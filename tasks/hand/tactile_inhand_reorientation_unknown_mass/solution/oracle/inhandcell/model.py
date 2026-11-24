@@ -12,7 +12,10 @@ from . import catalog
 # Palm site: where objects rest, z = palm outward normal (world up),
 # x toward the fingertips. Coordinates are palm-body local (measured on the
 # Menagerie model at eea4c74).
-PALM_SITE_POS = (-0.047, -0.042, -0.0345)
+# Palm site origin = the centre of the cup the parts rest in at q_home
+# (world (-0.014, 0.045, 0.150); the palm body frame maps (x,y,z) ->
+# (x, -y, 0.1 - z) in world coordinates).
+PALM_SITE_POS = (-0.014, -0.045, -0.05)
 PALM_SITE_XYAXES = "1 0 0  0 -1 0"
 
 # Pad sites on the fingertip bodies, on the pad's palmar surface:

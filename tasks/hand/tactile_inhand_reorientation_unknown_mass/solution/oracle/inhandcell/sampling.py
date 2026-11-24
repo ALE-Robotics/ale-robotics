@@ -50,6 +50,7 @@ class Episode:
     start_rest_class: int
     targets: tuple
     target_rest_classes: tuple
+    start_candidates: tuple
     weight_center: tuple
     com_offset_achieved: float
 
@@ -114,101 +115,66 @@ def episode_from_seed(seed, config, forced_shape=None):
                 uniform(seed, "fr-r", 0, *fr["rolling_m"]))
 
     sym = entry["symmetry"]
-    # Rare classes (< 5%) are drop-test noise: never start from them.
-    # Sliver supports (a narrow strip or edge) are excluded too unless the
-    # shape rolls on a continuous symmetry axis: for a finite-symmetry body
-    # a strong COM offset on a strip is a slow tip waiting to happen.
-    def _start_ok(c):
-        if c["frequency"] < 0.05:
-            return False
-        rot = quat.to_matrix(np.asarray(c["quat"], dtype=float))
-        pts = catalog.surface_points(shape) @ rot.T
-        lowest = pts[:, 2].min()
-        supp = pts[pts[:, 2] < lowest + 0.002, :2]
-        if len(supp) < 3:
-            return sym["type"] == "axis"
-        min_width = np.ptp(supp, axis=0).min()
-        return min_width >= config["spawn"]["min_support_width_m"] or \
-            sym["type"] == "axis"
-    start_classes = [c if _start_ok(c) else dict(c, frequency=0.0)
-                     for c in classes]
-    if not any(c["frequency"] for c in start_classes):
-        start_classes = [c if c["frequency"] >= 0.05 else dict(c, frequency=0.0)
-                         for c in classes]
-        if not any(c["frequency"] for c in start_classes):
-            start_classes = classes
     com = np.asarray(props["com"])
-    start_quat = start_xy = None
-    best_score, best, start_class = -np.inf, None, None
-    margin = config["spawn"]["support_margin_m"]
-    # Cycle every start class (first draw weighted) until a strictly-safe
-    # pose appears; keep the best seen in any class.
-    valid = [i for i, c in enumerate(start_classes) if c["frequency"] > 0.0]
-    first = _draw_rest(seed, "start-class", start_classes)
-    if first not in valid:
-        first = valid[0]
-    for attempt in range(len(valid)):
-        cls_draw = valid[(valid.index(first) + attempt) % len(valid)]
-        for draw in range(60):
-            yaw = uniform(seed, "start-yaw", attempt * 60 + draw, 0, 2 * np.pi)
-            cand_q = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
-                              np.asarray(classes[cls_draw]["quat"], float))
-            if sym["type"] == "axis":
-                cand_q = _hang_com(cand_q, sym["axis"], com)
-            elif shape == "mug" and abs(
-                    quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
-                # The cup axis is horizontal and the barrel is not circular:
-                # roll about the cup axis so the COM sits over the actual
-                # contact strip, never higher than the hang-down pose.
-                cand_q = _hang_to_support(
-                    shape, scale, cand_q, [0, 0, 1.0], com)
-            cand_xy = _draw_xy(seed, 2 * (attempt * 60 + draw), config)
-            score = _fit_score(shape, scale, cand_q, com, cand_xy, config,
-                           allow_sliver=sym["type"] == "axis")
-            if score is not None and score > best_score:
-                best_score, best, start_class = \
-                    score, (cand_q, cand_xy), cls_draw
-            if score is not None and score >= margin * 2:
-                # Good enough to stop early: deep inside the support polygon.
-                best_score, best, start_class = \
-                    score, (cand_q, cand_xy), cls_draw
-                start_quat, start_xy = best
-                break
-        if start_quat is not None:
-            break
-    if start_quat is None:
-        # Take the most stable candidate seen across all attempts.
-        if best is None:
-            # No candidate fit at all: take the class with the broadest
-            # nominal support patch rather than a random one.
-            def _width(c):
-                r0 = quat.to_matrix(np.asarray(c["quat"], dtype=float))
-                sp = catalog.surface_points(shape) @ r0.T
-                sup = sp[sp[:, 2] < sp[:, 2].min() + 0.002, :2]
-                return np.ptp(sup, axis=0).min() if len(sup) >= 3 else 0.0
-            cls_draw = max(range(len(classes)), key=lambda i: _width(classes[i]))
-            cand_q = quat.mul(
-                quat.from_axis_angle(
-                    [0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
-                np.asarray(classes[cls_draw]["quat"], float))
-            if sym["type"] == "axis":
-                cand_q = _hang_com(cand_q, sym["axis"], com)
-            elif shape == "mug" and abs(
-                    quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
-                cand_q = _hang_to_support(
-                    shape, scale, cand_q, [0, 0, 1.0], com)
-            best = (cand_q, np.array(config["spawn"]["xy"]))
-            start_class = cls_draw
-        start_quat, start_xy = best
 
-    targets, target_classes = [], []
+    # Start candidates, in draw order: the cell holdability-tests each in the
+    # cupped hand and takes the first one that stays.
+    start_candidates = []
+    for draw in range(16):
+        cls = _draw_rest(seed, "start-class", classes, draw)
+        yaw = uniform(seed, "start-yaw", draw, 0, 2 * np.pi)
+        cand_q = oriented(classes[cls]["quat"], yaw, sym, shape, scale, com)
+        ang = uniform(seed, "start-off-a", draw, 0, 2 * np.pi)
+        r = config["spawn"]["offset_radius_m"] * np.sqrt(
+            uniform(seed, "start-off-r", draw))
+        start_candidates.append(
+            (cls, tuple(cand_q.tolist()),
+             (r * np.cos(ang), r * np.sin(ang))))
+    first = start_candidates[0]
+    start_quat = np.asarray(first[1])
+
+    return Episode(
+        seed=seed, shape=shape, scale=scale, mass_kg=mass,
+        com=tuple(props["com"]), fullinertia=tuple(props["fullinertia"]),
+        friction=friction, start_quat=tuple(start_quat.tolist()),
+        start_xy=tuple(config["cup_xy"]), start_rest_class=first[0],
+        targets=(), target_rest_classes=(),
+        start_candidates=tuple(start_candidates),
+        weight_center=tuple(props["weight_center"]),
+        com_offset_achieved=props["com_offset_achieved_fraction"],
+    )
+
+
+def oriented(rest_quat, yaw, sym, shape, scale, com):
+    """rest class quat x yaw about the palm normal; roll axisymmetric (and
+    the sideways mug) so the hidden weight hangs down."""
+    cand_q = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                      np.asarray(rest_quat, dtype=float))
+    if sym["type"] == "axis":
+        return _hang_com(cand_q, sym["axis"], com)
+    if shape == "mug" and abs(quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
+        return _hang_to_support(shape, scale, cand_q, [0, 0, 1.0], com)
+    return cand_q
+
+
+def targets_from_seed(seed, config, entry, start_quat, holdable):
+    """Draw K targets deterministically; `holdable(cand_quat)` -> bool runs
+    the cell's static-holdability test in the cupped hand.
+
+    Returns (targets, target_classes, stats) where stats has the draw and
+    rejection counts per shape for reporting."""
+    classes = entry["rest_classes"]
+    sym = entry["symmetry"]
     n_targets = config["targets"]
     min_start = config["min_target_from_start_rad"]
     min_first = np.radians(config["min_target1_from_start_deg"])
     min_prev = np.radians(config["min_target_from_prev_deg"])
-    need_flip = len(classes) > 1
+    max_draws = config["holdability"]["max_draws"]
+    targets, target_classes, accepted = [], [], []
+    yaws = []
+    drawn = rejected = 0
     draw = 0
-    while len(targets) < n_targets:
+    while len(targets) < n_targets and draw < max_draws * n_targets:
         k = len(targets)
         cls = _draw_rest(seed, f"target{k}-class", classes, draw)
         yaw = uniform(seed, f"target{k}-yaw", draw, 0, 2 * np.pi)
@@ -217,100 +183,51 @@ def episode_from_seed(seed, config, forced_shape=None):
                         np.asarray(classes[cls]["quat"], float))
         if quat.sym_error(cand, start_quat, sym) < min_start:
             continue
-        if k == 0 and quat.sym_error(cand, start_quat, sym) < np.radians(60.0):
+        if k == 0 and quat.sym_error(cand, start_quat, sym) < min_first:
+            continue
+        if k > 0 and quat.sym_error(cand, targets[-1], sym) < min_prev:
+            continue
+        drawn += 1
+        if not holdable(cand):
+            rejected += 1
+            continue
+        targets.append(tuple(cand.tolist()))
+        target_classes.append(cls)
+        accepted.append((cls, cand, yaw))
+        yaws.append(yaw)
+    # Last resort: an episode must always carry K targets; top up from
+    # distance-valid candidates even if the holdability test failed them.
+    n_fallback = len(targets)
+    while len(targets) < n_targets and draw < max_draws * n_targets * 4:
+        k = len(targets)
+        cls = _draw_rest(seed, f"target{k}-class", classes, draw)
+        yaw = uniform(seed, f"target{k}-yaw", draw, 0, 2 * np.pi)
+        draw += 1
+        cand = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                        np.asarray(classes[cls]["quat"], float))
+        if quat.sym_error(cand, start_quat, sym) < min_start:
+            continue
+        if k == 0 and quat.sym_error(cand, start_quat, sym) < min_first:
             continue
         if k > 0 and quat.sym_error(cand, targets[-1], sym) < min_prev:
             continue
         targets.append(tuple(cand.tolist()))
         target_classes.append(cls)
-    # Guarantee a rest-class flip somewhere if the shape has >1 class.
-    if need_flip and all(c == target_classes[0] for c in target_classes):
-        others = [i for i in range(len(classes)) if i != target_classes[-1]]
-        flip_cls = others[keyed(seed, "flip-class") % len(others)]
-        yaw = uniform(seed, "flip-yaw", 0, 0, 2 * np.pi)
-        cand = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
-                        np.asarray(classes[flip_cls]["quat"], float))
+        yaws.append(yaw)
+    # A rest-class flip is required when more than one class passed the test.
+    others = [a for a in accepted if a[0] != target_classes[-1]]
+    if others and all(c == target_classes[0] for c in target_classes):
+        cls, cand, yaw = others[keyed(seed, "flip-class") % len(others)]
         if (quat.sym_error(cand, targets[-1], sym) >= min_prev
                 and quat.sym_error(cand, start_quat, sym) >= min_start):
             targets[-1] = tuple(cand.tolist())
-            target_classes[-1] = flip_cls
-
-    return Episode(
-        seed=seed, shape=shape, scale=scale, mass_kg=mass,
-        com=tuple(props["com"]), fullinertia=tuple(props["fullinertia"]),
-        friction=friction, start_quat=tuple(start_quat.tolist()),
-        start_xy=tuple(start_xy), start_rest_class=start_class,
-        targets=tuple(targets), target_rest_classes=tuple(target_classes),
-        weight_center=tuple(props["weight_center"]),
-        com_offset_achieved=props["com_offset_achieved_fraction"],
-    )
-
-
-def _draw_xy(seed, draw, config):
-    """Uniform point over the union of the palm's flat rectangles."""
-    rects = config["spawn"]["palm_flat_rects"]
-    areas = [(r["x"][1] - r["x"][0]) * (r["y"][1] - r["y"][0]) for r in rects]
-    r = uniform(seed, "start-rect", draw, 0, sum(areas))
-    acc, rect = 0.0, rects[-1]
-    for a, cand in zip(areas, rects):
-        acc += a
-        if r <= acc:
-            rect = cand
-            break
-    return np.array([
-        uniform(seed, "start-off", 2 * draw, *rect["x"]),
-        uniform(seed, "start-off", 2 * draw + 1, *rect["y"])])
-
-
-def _union_clearance(points, rects):
-    """Distance of the most exposed point to the union of rectangles: a point
-    counts as inside when it lies inside any one rect."""
-    best = np.full(len(points), -np.inf)
-    for r in rects:
-        d = np.minimum(np.minimum(points[:, 0] - r["x"][0], r["x"][1] - points[:, 0]),
-                       np.minimum(points[:, 1] - r["y"][0], r["y"][1] - points[:, 1]))
-        best = np.maximum(best, d)
-    return float(best.min())
-
-
-def _fit_score(shape, scale, orientation, com, xy, config, allow_sliver=False):
-    """Stability margin (metres) of a candidate start pose, or None if the
-    support patch leaves the palm's flat region (a union of rectangles).
-    Positive margin = the COM projects that far inside the support polygon
-    (or onto the supporting segment for a line contact)."""
-    from scipy.spatial import ConvexHull
-    margin = config["spawn"]["palm_margin_m"]
-    rot = quat.to_matrix(np.asarray(orientation, dtype=float))
-    pts = scale * catalog.surface_points(shape) @ rot.T
-    lowest = pts[:, 2].min()
-    support = pts[pts[:, 2] < lowest + 0.002, :2] + np.asarray(xy)
-    if len(support) < 3:
-        return None
-    if not allow_sliver and np.ptp(support, axis=0).min() < \
-            config["spawn"]["min_support_width_m"]:
-        return None
-    clearance = _union_clearance(support, config["spawn"]["palm_flat_rects"])
-    if clearance < margin:
-        return None
-    com_xy = (rot @ (scale * com))[:2] + np.asarray(xy)
-    edge = config["spawn"].get("support_margin_m", 0.002)
-    try:
-        hull = ConvexHull(support)
-    except Exception:
-        # Degenerate support (a line, e.g. a cylinder on its side): the COM
-        # must project near the supporting segment and within its extent.
-        d2 = ((support[:, None, :] - support[None, :, :]) ** 2).sum(-1)
-        i, j = np.unravel_index(np.argmax(d2), d2.shape)
-        a, b = support[i], support[j]
-        ab = b - a
-        tt = (com_xy - a) @ ab / (ab @ ab)
-        perp = float(np.linalg.norm(
-            com_xy - (a + np.clip(tt, 0.0, 1.0) * ab)))
-        beyond = -min(tt, 1.0 - tt) * float(np.sqrt(ab @ ab))
-        return min(edge - perp, edge + beyond)
-    depth = min(-(n @ com_xy + o)
-                for n, o in zip(hull.equations[:, :2], hull.equations[:, 2]))
-    return float(depth)
+            target_classes[-1] = cls
+            yaws[-1] = yaw
+    stats = {"drawn": drawn, "rejected": rejected,
+             "untested": max(0, n_targets - n_fallback),
+             "yaws": yaws,
+             "holdable_classes": sorted({a[0] for a in accepted})}
+    return tuple(targets), tuple(target_classes), stats
 
 
 def _hang_com(orientation, axis_obj, com):

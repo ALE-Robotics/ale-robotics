@@ -1,9 +1,13 @@
 """The hidden robot cell: one episode of in-hand reorientation."""
 
+import dataclasses
+import time
+
 import numpy as np
 import mujoco as mj
 
-from . import catalog, model as model_mod, quat, sensors as sensors_mod
+from . import catalog, model as model_mod, quat, sampling, \
+    sensors as sensors_mod
 from .sampling import noise_generator
 
 STATE = mj.mjtState.mjSTATE_INTEGRATION
@@ -46,6 +50,10 @@ class Cell:
         self.palm_site = self.model.site("palm").id
         self.sym = catalog.shape_entry(episode.shape)["symmetry"]
         self.crush_n = float(catalog.shape_entry(episode.shape)["crush_load_n"])
+        self.hand_qadr = np.array(
+            [int(self.model.jnt_qposadr[j]) for j in self.model.actuator_trnid[:, 0]])
+        self.q_home = np.asarray(config["q_home"], dtype=float)
+        self.scratch = mj.MjData(self.model)
         hz = config["control_hz"]
         self.limit_ticks = round(config["target_limit_seconds"] * hz)
         self.hold_ticks = round(config["hold_window_seconds"] * hz)
@@ -67,32 +75,148 @@ class Cell:
         self.peak_tip_n = 0.0
         self.peak_load_n = 0.0
 
-    def _spawn(self):
+    def _place(self, data, cand_quat, xy):
+        """Put the object at `cand_quat` over (x, y), its lowest point lifted
+        `lift_m` above first contact (bisected; never interpenetrating)."""
         s = self.episode.scale
         pts = s * catalog.surface_points(self.episode.shape)
-        rot = quat.to_matrix(np.asarray(self.episode.start_quat))
+        rot = quat.to_matrix(np.asarray(cand_quat, dtype=float))
         lowest = (pts @ rot.T)[:, 2].min()
-        mj.mj_forward(self.model, self.data)
-        palm_z = self.data.site(self.palm_site).xpos[2]
-        qpos = self.data.qpos
-        qpos[self.object_qpos:self.object_qpos + 3] = (
-            self.episode.start_xy[0], self.episode.start_xy[1],
-            palm_z + self.config["spawn"]["lift_m"] - lowest)
-        qpos[self.object_qpos + 3:self.object_qpos + 7] = self.episode.start_quat
+        zlo, zhi = self.config["spawn"]["contact_z"]
+
+        def pen(z):
+            data.qpos[self.object_qpos:self.object_qpos + 3] = (
+                xy[0], xy[1], z - lowest)
+            data.qpos[self.object_qpos + 3:self.object_qpos + 7] = cand_quat
+            data.qvel[:] = 0
+            mj.mj_forward(self.model, data)
+            md = 0.0
+            for c in data.contact[:data.ncon]:
+                if c.geom1 in self.object_geoms or c.geom2 in self.object_geoms:
+                    md = min(md, c.dist)
+            return md
+
+        if pen(zhi) < 0:
+            return False
+        for _ in range(24):
+            mid = 0.5 * (zlo + zhi)
+            if pen(mid) < 0:
+                zlo = mid
+            else:
+                zhi = mid
+        data.qpos[self.object_qpos + 2] = (
+            zhi - lowest + self.config["spawn"]["lift_m"])
+        mj.mj_forward(self.model, data)
+        return True
+
+    def _pose_scratch(self, cand_quat, xy):
+        """Reset the scratch data to the cup holding `cand_quat` at `xy`."""
+        d = self.scratch
+        mj.mj_resetData(self.model, d)
+        d.qpos[self.hand_qadr] = self.q_home
+        d.ctrl[:] = self.q_home
+        return self._place(d, cand_quat, xy)
+
+    def _holdable(self, cand_quat, xy=(0.0, 0.0), seconds=None,
+                  keep_orientation=True):
+        """Static-holdability test in the cupped hand: hold q_home for the
+        configured time, then require the part still in the workspace. With
+        keep_orientation the settled orientation must also match the
+        candidate (targets); start poses only need to stay seated — the
+        episode start is their settled orientation anyway."""
+        d = self.scratch
+        cup = np.asarray(self.config["cup_xy"]) + np.asarray(xy)
+        if not self._pose_scratch(cand_quat, cup):
+            return False
+        steps = round((seconds or self.config["holdability"]["seconds"])
+                      / self.config["physics_step"])
+        p0 = d.qpos[self.object_qpos:self.object_qpos + 3].copy()
+        for _ in range(steps):
+            mj.mj_step(self.model, d)
+        if keep_orientation:
+            q = self._object_quat_palm(d)
+            if quat.sym_error(q, np.asarray(cand_quat), self.sym) > \
+                    self.config["holdability"]["max_err_rad"]:
+                return False
+        else:
+            if np.linalg.norm(
+                    d.qpos[self.object_qpos:self.object_qpos + 3] - p0) > 0.015:
+                return False
+            # Still moving at the end of the test = a slow roller.
+            v = d.qvel[self.object_dof:self.object_dof + 6]
+            if np.linalg.norm(v[:3]) > 0.005 or np.linalg.norm(v[3:]) > 0.3:
+                return False
+        pos = d.qpos[self.object_qpos:self.object_qpos + 3]
+        box = self.config["drop_workspace_box"]
+        return (box["x"][0] < pos[0] < box["x"][1]
+                and box["y"][0] < pos[1] < box["y"][1]
+                and box["z"][0] < pos[2] < box["z"][1])
+
+    def _object_quat_palm(self, data):
+        rot = (data.site(self.palm_site).xmat.reshape(3, 3).T
+               @ data.body(self.object_body).xmat.reshape(3, 3))
+        q = np.empty(4)
+        mj.mju_mat2Quat(q, rot.ravel())
+        return q
+
+    def _spawn(self):
+        """Pick the first holdable start candidate, place it in the cup and
+        settle with the hand held at q_home."""
+        self.data.qpos[self.hand_qadr] = self.q_home
+        chosen = self.episode.start_candidates[0]
+        for cand in self.episode.start_candidates:
+            # Start poses get a longer test than targets: a slow roll-out
+            # must be caught before the episode clock starts. The settled
+            # pose need not match the spawn pose — seating into the cup is
+            # expected; leaving it is not.
+            if self._holdable(np.asarray(cand[1]), cand[2], seconds=2.0,
+                              keep_orientation=False):
+                chosen = cand
+                break
+        self._chosen_start = chosen
+        cup = np.asarray(self.config["cup_xy"]) + np.asarray(chosen[2])
+        if not self._place(self.data, np.asarray(chosen[1]), cup):
+            raise RuntimeError("start spawn interpenetrates the hand")
         self.data.qvel[:] = 0
-        self.data.ctrl[:] = 0
+        self.data.ctrl[:] = self.q_home
         mj.mj_forward(self.model, self.data)
 
     def reset(self):
+        t0 = time.perf_counter()
         self._reset_state()
         mj.mj_resetData(self.model, self.data)
         self._spawn()
+        target = np.clip(self.q_home - np.asarray(
+            self.nuisance.encoder_offset), *self.ctrlrange.T)
         for _ in range(round(self.config["settle_seconds"]
                              * self.config["control_hz"])):
-            self._physics(np.zeros(self.model.nu))
-        # The episode starts with the object placed at rest: kill any residual
-        # sway from the settle drop (rolling friction is too low to damp it).
+            self._physics(target)
+        # The episode starts with the object at rest in the cup: kill any
+        # residual sway from the settle drop.
         self.data.qvel[self.object_dof:self.object_dof + 6] = 0.0
+        # The episode's start orientation is the ACTUAL settled orientation;
+        # targets are drawn against it and holdability-tested in the cup.
+        settled = self._object_quat_palm(self.data)
+        ep = self.episode
+        entry = catalog.shape_entry(ep.shape)
+        com = np.asarray(ep.com)
+
+        def holdable(cand):
+            cand2 = sampling.oriented(
+                cand, 0.0, self.sym, ep.shape, ep.scale, com)
+            return self._holdable(cand2)
+
+        targets, tcls, stats = sampling.targets_from_seed(
+            ep.seed, self.config, entry, settled, holdable)
+        self.target_stats = stats
+        self.episode = dataclasses.replace(
+            ep, start_quat=tuple(settled.tolist()),
+            start_xy=tuple(
+                (np.asarray(self.config["cup_xy"])
+                 + np.asarray(self._chosen_start[2])).tolist()),
+            start_rest_class=self._chosen_start[0],
+            targets=targets, target_rest_classes=tcls)
+        self.reset_seconds = time.perf_counter() - t0
         self.prev_state = self._state()
         return self._observe(None, 0.0)
 
@@ -290,6 +414,7 @@ class Cell:
             "peak_tip_force_n": self.peak_tip_n,
             "peak_object_load_n": self.peak_load_n,
             "ticks": self.tick,
+            "target_stats": getattr(self, "target_stats", None),
         }
 
     def ground_truth(self):

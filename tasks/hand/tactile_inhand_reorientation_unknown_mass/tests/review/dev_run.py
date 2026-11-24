@@ -12,7 +12,7 @@ from inhandcell import cell, config, sampling  # noqa: E402
 
 
 def hold_still(obs):
-    return {"q": np.zeros(16), "hold": True}
+    return {"q": np.asarray(config.DEFAULT_CONFIG["q_home"]), "hold": True}
 
 
 GRASP = np.array([1.0, 0.0, 0.8, 0.8,

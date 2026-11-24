@@ -41,7 +41,7 @@ def check_stability(cfg, shapes):
             for _ in range(50):
                 if c.done:
                     break
-                c.step({"q": np.zeros(16), "hold": False})
+                c.step({"q": np.asarray(cfg["q_home"]), "hold": False})
                 mm = max(mm, 1000 * np.linalg.norm(
                     c.data.qpos[c.object_qpos:c.object_qpos + 3] - p0))
                 rad = max(rad, quat.geodesic(c.object_quat_palm(), q0))
@@ -73,23 +73,46 @@ def check_baseline(cfg, shapes):
 
 
 def check_targets(cfg):
+    """Target diversity over real resets: accepted rest classes, a 12-bin
+    yaw histogram, the holdability rejection fraction and reset wall time."""
     out = {}
     for shape in catalog.SHAPES:
-        flips, first_err = 0, []
         entry = catalog.shape_entry(shape)
-        for i in range(200):
-            ep = sampling.episode_from_seed(SEED0 + i, cfg, forced_shape=shape)
-            classes = ep.target_rest_classes
-            if any(b != a for a, b in zip(classes, classes[1:])):
+        flips, first_err = 0, []
+        classes_used, yaws = set(), []
+        drawn = rejected = 0
+        reset_s = []
+        for i in range(SEEDS_PER_SHAPE):
+            c, ep = make(SEED0 + i, cfg, shape)
+            c.reset()
+            ep = c.episode
+            tcls = ep.target_rest_classes
+            if any(b != a for a, b in zip(tcls, tcls[1:])):
                 flips += 1
-            first_err.append(quat.sym_error(
-                np.asarray(ep.targets[0]), np.asarray(ep.start_quat),
-                entry["symmetry"]))
-        out[shape] = {"rest_classes": len(entry["rest_classes"]),
-                      "episodes_with_flip": flips,
-                      "start_to_t1_rad": (round(min(first_err), 3),
-                                          round(float(np.median(first_err)), 3),
-                                          round(max(first_err), 3))}
+            classes_used.update(tcls)
+            stats = c.target_stats or {}
+            drawn += stats.get("drawn", 0)
+            rejected += stats.get("rejected", 0)
+            yaws += stats.get("yaws", [])
+            reset_s.append(c.reset_seconds or 0.0)
+            if ep.targets:
+                first_err.append(quat.sym_error(
+                    np.asarray(ep.targets[0]), np.asarray(ep.start_quat),
+                    entry["symmetry"]))
+            c.close()
+        hist = np.histogram(yaws, bins=12, range=(0, 2 * np.pi))[0].tolist()
+        out[shape] = {
+            "rest_classes": len(entry["rest_classes"]),
+            "classes_used": sorted(classes_used),
+            "episodes_with_flip": flips,
+            "yaw_hist_30deg": hist,
+            "rejection_fraction": round(rejected / max(drawn, 1), 3),
+            "reset_seconds": (round(min(reset_s), 2),
+                              round(float(np.median(reset_s)), 2),
+                              round(max(reset_s), 2)),
+            "start_to_t1_rad": (round(min(first_err), 3),
+                                round(float(np.median(first_err)), 3),
+                                round(max(first_err), 3)) if first_err else None}
     return out
 
 
@@ -127,7 +150,8 @@ def check_determinism(cfg):
 def _hold_at_deadline(obs):
     # Fill each 20 s target window, then hold: the full 84 s episode.
     left = obs["target_time_left_s"]
-    return {"q": np.zeros(16), "hold": 1.0 < left <= 1.5 and not obs["hold_active"]}
+    return {"q": np.asarray(config.DEFAULT_CONFIG["q_home"]),
+            "hold": 1.0 < left <= 1.5 and not obs["hold_active"]}
 
 
 def check_cost(cfg):

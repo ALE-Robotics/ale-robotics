@@ -20,6 +20,11 @@ _PRISM_CORNERS = ((-0.021, -0.015), (0.023, -0.010), (-0.004, 0.017))
 _PRISM_HALF_Z = 0.011
 
 
+# Nominal scale: all shape geometry is x1.4 vs the Gate-0 spike parts so the
+# parts sit in the cupped hand rather than on the palm heel.
+NOMINAL_SCALE = 1.4
+
+
 def geoms(shape):
     """Geom list in the shape's object frame (origin = bounding-box centre)."""
     g = []
@@ -43,6 +48,15 @@ def geoms(shape):
                   "fromto": [-0.013, 0, 0, 0.013, 0, 0], "pos": [0, 0, 0]})
     else:
         raise ValueError(f"unknown shape {shape!r}")
+    for geom in g:
+        for key in ("size", "pos", "corners", "fromto"):
+            if key in geom:
+                geom[key] = (np.asarray(geom[key], dtype=float)
+                             * NOMINAL_SCALE).tolist()
+        if "half_z" in geom:
+            geom["half_z"] *= NOMINAL_SCALE
+        if "radius" in geom:
+            geom["radius"] *= NOMINAL_SCALE
     return g
 
 
