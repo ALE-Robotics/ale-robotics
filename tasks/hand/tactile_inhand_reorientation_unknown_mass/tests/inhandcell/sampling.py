@@ -115,38 +115,91 @@ def episode_from_seed(seed, config, forced_shape=None):
 
     sym = entry["symmetry"]
     # Rare classes (< 5%) are drop-test noise: never start from them.
-    start_classes = [c if c["frequency"] >= 0.05 else dict(c, frequency=0.0)
+    # Sliver supports (a narrow strip or edge) are excluded too unless the
+    # shape rolls on a continuous symmetry axis: for a finite-symmetry body
+    # a strong COM offset on a strip is a slow tip waiting to happen.
+    def _start_ok(c):
+        if c["frequency"] < 0.05:
+            return False
+        rot = quat.to_matrix(np.asarray(c["quat"], dtype=float))
+        pts = catalog.surface_points(shape) @ rot.T
+        lowest = pts[:, 2].min()
+        supp = pts[pts[:, 2] < lowest + 0.002, :2]
+        if len(supp) < 3:
+            return sym["type"] == "axis"
+        min_width = np.ptp(supp, axis=0).min()
+        return min_width >= config["spawn"]["min_support_width_m"] or \
+            sym["type"] == "axis"
+    start_classes = [c if _start_ok(c) else dict(c, frequency=0.0)
                      for c in classes]
     if not any(c["frequency"] for c in start_classes):
-        start_classes = classes
-    radius = config["spawn"]["offset_radius_m"]
+        start_classes = [c if c["frequency"] >= 0.05 else dict(c, frequency=0.0)
+                         for c in classes]
+        if not any(c["frequency"] for c in start_classes):
+            start_classes = classes
     com = np.asarray(props["com"])
-    start_class = _draw_rest(seed, "start-class", start_classes)
     start_quat = start_xy = None
-    for draw in range(300):
-        yaw = uniform(seed, "start-yaw", draw, 0, 2 * np.pi)
-        cand_q = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
-                          np.asarray(classes[start_class]["quat"], float))
-        if sym["type"] == "axis":
-            cand_q = _hang_com(cand_q, sym["axis"], com)
-        elif shape == "mug" and abs(quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
-            # The cup axis is horizontal: roll the mug about it so the hidden
-            # weight hangs at the bottom (same equilibrium trick; the handle
-            # makes it finite-symmetry but the roll is still free).
-            cand_q = _hang_com(cand_q, [0, 0, 1.0], com)
-        rho = radius * np.sqrt(uniform(seed, "start-off", 2 * draw))
-        theta = uniform(seed, "start-off", 2 * draw + 1, 0, 2 * np.pi)
-        cand_xy = np.array([config["spawn"]["xy"][0] + rho * np.cos(theta),
-                            config["spawn"]["xy"][1] + rho * np.sin(theta)])
-        if _fits_palm(shape, scale, cand_q, com, cand_xy, config):
-            start_quat, start_xy = cand_q, cand_xy
+    best_score, best, start_class = -np.inf, None, None
+    margin = config["spawn"]["support_margin_m"]
+    # Cycle every start class (first draw weighted) until a strictly-safe
+    # pose appears; keep the best seen in any class.
+    valid = [i for i, c in enumerate(start_classes) if c["frequency"] > 0.0]
+    first = _draw_rest(seed, "start-class", start_classes)
+    if first not in valid:
+        first = valid[0]
+    for attempt in range(len(valid)):
+        cls_draw = valid[(valid.index(first) + attempt) % len(valid)]
+        for draw in range(60):
+            yaw = uniform(seed, "start-yaw", attempt * 60 + draw, 0, 2 * np.pi)
+            cand_q = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                              np.asarray(classes[cls_draw]["quat"], float))
+            if sym["type"] == "axis":
+                cand_q = _hang_com(cand_q, sym["axis"], com)
+            elif shape == "mug" and abs(
+                    quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
+                # The cup axis is horizontal and the barrel is not circular:
+                # roll about the cup axis so the COM sits over the actual
+                # contact strip, never higher than the hang-down pose.
+                cand_q = _hang_to_support(
+                    shape, scale, cand_q, [0, 0, 1.0], com)
+            cand_xy = _draw_xy(seed, 2 * (attempt * 60 + draw), config)
+            score = _fit_score(shape, scale, cand_q, com, cand_xy, config,
+                           allow_sliver=sym["type"] == "axis")
+            if score is not None and score > best_score:
+                best_score, best, start_class = \
+                    score, (cand_q, cand_xy), cls_draw
+            if score is not None and score >= margin * 2:
+                # Good enough to stop early: deep inside the support polygon.
+                best_score, best, start_class = \
+                    score, (cand_q, cand_xy), cls_draw
+                start_quat, start_xy = best
+                break
+        if start_quat is not None:
             break
     if start_quat is None:
-        start_class = _draw_rest(seed, "start-class", start_classes)
-        start_quat = quat.mul(
-            quat.from_axis_angle([0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
-            np.asarray(classes[start_class]["quat"], float))
-        start_xy = np.array(config["spawn"]["xy"])
+        # Take the most stable candidate seen across all attempts.
+        if best is None:
+            # No candidate fit at all: take the class with the broadest
+            # nominal support patch rather than a random one.
+            def _width(c):
+                r0 = quat.to_matrix(np.asarray(c["quat"], dtype=float))
+                sp = catalog.surface_points(shape) @ r0.T
+                sup = sp[sp[:, 2] < sp[:, 2].min() + 0.002, :2]
+                return np.ptp(sup, axis=0).min() if len(sup) >= 3 else 0.0
+            cls_draw = max(range(len(classes)), key=lambda i: _width(classes[i]))
+            cand_q = quat.mul(
+                quat.from_axis_angle(
+                    [0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
+                np.asarray(classes[cls_draw]["quat"], float))
+            if sym["type"] == "axis":
+                cand_q = _hang_com(cand_q, sym["axis"], com)
+            elif shape == "mug" and abs(
+                    quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
+                cand_q = _hang_to_support(
+                    shape, scale, cand_q, [0, 0, 1.0], com)
+            best = (cand_q, np.array(config["spawn"]["xy"]))
+            start_class = cls_draw
+        start_quat, start_xy = best
 
     targets, target_classes = [], []
     n_targets = config["targets"]
@@ -193,23 +246,71 @@ def episode_from_seed(seed, config, forced_shape=None):
     )
 
 
-def _fits_palm(shape, scale, orientation, com, xy, config):
-    """The object's contact patch and its COM projection must sit inside the
-    flat palm region (world-xy rect), with a margin."""
-    rect = config["spawn"]["palm_flat_rect"]
+def _draw_xy(seed, draw, config):
+    """Uniform point over the union of the palm's flat rectangles."""
+    rects = config["spawn"]["palm_flat_rects"]
+    areas = [(r["x"][1] - r["x"][0]) * (r["y"][1] - r["y"][0]) for r in rects]
+    r = uniform(seed, "start-rect", draw, 0, sum(areas))
+    acc, rect = 0.0, rects[-1]
+    for a, cand in zip(areas, rects):
+        acc += a
+        if r <= acc:
+            rect = cand
+            break
+    return np.array([
+        uniform(seed, "start-off", 2 * draw, *rect["x"]),
+        uniform(seed, "start-off", 2 * draw + 1, *rect["y"])])
+
+
+def _union_clearance(points, rects):
+    """Distance of the most exposed point to the union of rectangles: a point
+    counts as inside when it lies inside any one rect."""
+    best = np.full(len(points), -np.inf)
+    for r in rects:
+        d = np.minimum(np.minimum(points[:, 0] - r["x"][0], r["x"][1] - points[:, 0]),
+                       np.minimum(points[:, 1] - r["y"][0], r["y"][1] - points[:, 1]))
+        best = np.maximum(best, d)
+    return float(best.min())
+
+
+def _fit_score(shape, scale, orientation, com, xy, config, allow_sliver=False):
+    """Stability margin (metres) of a candidate start pose, or None if the
+    support patch leaves the palm's flat region (a union of rectangles).
+    Positive margin = the COM projects that far inside the support polygon
+    (or onto the supporting segment for a line contact)."""
+    from scipy.spatial import ConvexHull
     margin = config["spawn"]["palm_margin_m"]
     rot = quat.to_matrix(np.asarray(orientation, dtype=float))
     pts = scale * catalog.surface_points(shape) @ rot.T
     lowest = pts[:, 2].min()
     support = pts[pts[:, 2] < lowest + 0.002, :2] + np.asarray(xy)
-    if not (np.all(support[:, 0] > rect["x"][0] + margin)
-            and np.all(support[:, 0] < rect["x"][1] - margin)
-            and np.all(support[:, 1] > rect["y"][0] + margin)
-            and np.all(support[:, 1] < rect["y"][1] - margin)):
-        return False
+    if len(support) < 3:
+        return None
+    if not allow_sliver and np.ptp(support, axis=0).min() < \
+            config["spawn"]["min_support_width_m"]:
+        return None
+    clearance = _union_clearance(support, config["spawn"]["palm_flat_rects"])
+    if clearance < margin:
+        return None
     com_xy = (rot @ (scale * com))[:2] + np.asarray(xy)
-    return (rect["x"][0] + margin < com_xy[0] < rect["x"][1] - margin
-            and rect["y"][0] + margin < com_xy[1] < rect["y"][1] - margin)
+    edge = config["spawn"].get("support_margin_m", 0.002)
+    try:
+        hull = ConvexHull(support)
+    except Exception:
+        # Degenerate support (a line, e.g. a cylinder on its side): the COM
+        # must project near the supporting segment and within its extent.
+        d2 = ((support[:, None, :] - support[None, :, :]) ** 2).sum(-1)
+        i, j = np.unravel_index(np.argmax(d2), d2.shape)
+        a, b = support[i], support[j]
+        ab = b - a
+        tt = (com_xy - a) @ ab / (ab @ ab)
+        perp = float(np.linalg.norm(
+            com_xy - (a + np.clip(tt, 0.0, 1.0) * ab)))
+        beyond = -min(tt, 1.0 - tt) * float(np.sqrt(ab @ ab))
+        return min(edge - perp, edge + beyond)
+    depth = min(-(n @ com_xy + o)
+                for n, o in zip(hull.equations[:, :2], hull.equations[:, 2]))
+    return float(depth)
 
 
 def _hang_com(orientation, axis_obj, com):
@@ -231,3 +332,36 @@ def _hang_com(orientation, axis_obj, com):
     phi = np.arctan2(np.cross(p, d) @ a_w, p @ d)
     roll_world = quat.to_matrix(quat.from_axis_angle(a_w, phi))
     return quat.from_matrix(roll_world @ quat.to_matrix(q0))
+
+
+def _hang_to_support(shape, scale, orientation, axis_obj, com):
+    """_hang_com, then refine: roll about `axis_obj` within +-90 deg of the
+    hang-down pose until the COM's horizontal projection is as close as
+    possible to the centroid of the support patch (the mug's barrel contact
+    is a strip that need not sit under the geometric axis)."""
+    q = _hang_com(orientation, axis_obj, com)
+    a_obj = np.asarray(axis_obj, dtype=float)
+    com = np.asarray(com, dtype=float)
+    for _ in range(2):
+        rot = quat.to_matrix(q)
+        a_w = rot @ a_obj
+        if abs(a_w[2]) > 0.7:
+            return q
+        pts = scale * catalog.surface_points(shape) @ rot.T
+        lowest = pts[:, 2].min()
+        supp_xy = pts[pts[:, 2] < lowest + 0.002, :2].mean(0)
+        c_w = rot @ com
+        if np.linalg.norm(c_w[:2] - supp_xy) < 5e-4:
+            return q
+        best_phi, best_cost, z0 = 0.0, np.inf, c_w[2]
+        for phi in np.linspace(-np.pi / 2, np.pi / 2, 181):
+            cw2 = quat.rotate(quat.mul(quat.from_axis_angle(a_w, phi), q), com)
+            if cw2[2] > z0 + 0.001:
+                continue
+            cost = float(np.linalg.norm(cw2[:2] - supp_xy))
+            if cost < best_cost:
+                best_cost, best_phi = cost, phi
+        if best_phi == 0.0:
+            return q
+        q = quat.mul(quat.from_axis_angle(a_w, best_phi), q)
+    return q

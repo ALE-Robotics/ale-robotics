@@ -35,9 +35,14 @@ class Cell:
         self.object_body = self.model.body("object").id
         self.object_qpos = int(self.model.jnt_qposadr[
             self.model.joint("object_pose").id])
+        self.object_dof = int(self.model.jnt_dofadr[
+            self.model.joint("object_pose").id])
         self.floor_geom = self.model.geom("catch_floor").id
         self.object_geoms = set(np.flatnonzero(
             self.model.geom_bodyid == self.object_body))
+        palm_body = self.model.body("palm").id
+        self.palm_geoms = set(np.flatnonzero(
+            self.model.geom_bodyid == palm_body))
         self.palm_site = self.model.site("palm").id
         self.sym = catalog.shape_entry(episode.shape)["symmetry"]
         self.crush_n = float(catalog.shape_entry(episode.shape)["crush_load_n"])
@@ -85,6 +90,9 @@ class Cell:
         for _ in range(round(self.config["settle_seconds"]
                              * self.config["control_hz"])):
             self._physics(np.zeros(self.model.nu))
+        # The episode starts with the object placed at rest: kill any residual
+        # sway from the settle drop (rolling friction is too low to damp it).
+        self.data.qvel[self.object_dof:self.object_dof + 6] = 0.0
         self.prev_state = self._state()
         return self._observe(None, 0.0)
 
@@ -139,7 +147,11 @@ class Cell:
         tip_over = normal > self.config["tip_stop_n"]
         load = 0.0
         for idx, c in self.sensors.contacts():
-            if self.floor_geom in (c.geom1, c.geom2):
+            # The palm only supports the object's own weight; crushing is the
+            # load the fingers apply (also catches a finger squeezing the
+            # object into the palm, which appears at the finger contact).
+            if self.floor_geom in (c.geom1, c.geom2) or (
+                    c.geom1 in self.palm_geoms or c.geom2 in self.palm_geoms):
                 continue
             mj.mj_contactForce(self.model, self.data, idx, self.sensors.force)
             load += abs(self.sensors.force[0])

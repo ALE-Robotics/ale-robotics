@@ -80,13 +80,24 @@ def _solve_weight(g, direction, offset_fraction, weight_radius, mass_w, shell_pt
     ok = ~np.isnan(vals)
     if not ok.any():
         return None, 0.0
-    xs, ys = vals[ok], ts[ok]
-    if xs[0] > xs[-1]:
-        xs, ys = xs[::-1], ys[::-1]
-    target = np.clip(offset_fraction, xs[0], xs[-1])
-    t = float(np.interp(target, xs, ys))
-    com, centre, wvox = com_at(t)
-    achieved = float(np.dot(com, d)) / he
+    xs, ys = np.abs(vals[ok]), ts[ok]
+    # Offset magnitude along the requested axis: either sign of t qualifies.
+    best_t, best_gap = ys[0], np.inf
+    for k in range(len(ys)):
+        gap = abs(xs[k] - offset_fraction)
+        if gap < best_gap:
+            best_t, best_gap = ys[k], gap
+        if k + 1 < len(ys) and (xs[k] - offset_fraction) * (xs[k + 1] - offset_fraction) <= 0:
+            t_mid = float(np.interp(offset_fraction, [xs[k], xs[k + 1]],
+                                    [ys[k], ys[k + 1]]))
+            got = com_at(t_mid)
+            if got is not None:
+                return {"center": got[1], "voxels": got[2]}, offset_fraction
+    got = com_at(best_t)
+    if got is None:
+        return None, 0.0
+    com, centre, wvox = got
+    achieved = abs(float(np.dot(com, d))) / he
     return {"center": centre, "voxels": wvox}, achieved
 
 
