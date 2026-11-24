@@ -1,0 +1,169 @@
+"""Deterministic per-episode sampling from one 64-bit seed via keyed hashing."""
+
+import hashlib
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import catalog, massprops, quat
+
+
+def keyed(seed, field_name, draw=0):
+    """uint64 in [0, 2**64) from blake2b(seed || field || draw)."""
+    h = hashlib.blake2b(digest_size=8)
+    h.update(int(seed).to_bytes(8, "little"))
+    h.update(field_name.encode())
+    h.update(draw.to_bytes(4, "little"))
+    return int.from_bytes(h.digest(), "little")
+
+
+def uniform(seed, field_name, draw=0, lo=0.0, hi=1.0):
+    return lo + (hi - lo) * keyed(seed, field_name, draw) / 2**64
+
+
+def uniforms(seed, field_name, n, lo=0.0, hi=1.0):
+    return np.array([uniform(seed, field_name, i, lo, hi) for i in range(n)])
+
+
+def unit_vector(seed, field_name, draw=0):
+    z = uniform(seed, field_name, draw, -1.0, 1.0)
+    t = uniform(seed, field_name, draw, 0.0, 2 * np.pi) + 2 * np.pi * draw
+    r = np.sqrt(max(0.0, 1 - z * z))
+    return np.array([r * np.cos(t), r * np.sin(t), z])
+
+
+def noise_generator(seed):
+    return np.random.default_rng(keyed(seed, "sensor-noise"))
+
+
+@dataclass(frozen=True)
+class Episode:
+    seed: int
+    shape: str
+    scale: float
+    mass_kg: float
+    com: tuple
+    fullinertia: tuple
+    friction: tuple
+    start_quat: tuple
+    start_xy: tuple
+    start_rest_class: int
+    targets: tuple
+    target_rest_classes: tuple
+    weight_center: tuple
+    com_offset_achieved: float
+
+    def to_json(self):
+        return self.__dict__.copy()
+
+
+@dataclass(frozen=True)
+class HandNuisance:
+    encoder_offset: tuple
+    gain_scale: tuple
+    dead_taxels: tuple
+    taxel_bias: tuple
+
+    def to_json(self):
+        return self.__dict__.copy()
+
+
+def hand_nuisance(seed):
+    return HandNuisance(
+        encoder_offset=tuple(uniforms(seed, "enc", 16, -0.03, 0.03)),
+        gain_scale=tuple(uniforms(seed, "gain", 16, 0.85, 1.15)),
+        dead_taxels=tuple(sorted(_pick_dead(seed))),
+        taxel_bias=tuple(uniforms(seed, "bias", 4, -0.05, 0.05)),
+    )
+
+
+def _pick_dead(seed):
+    out, draw = set(), 0
+    while len(out) < 3:
+        out.add(keyed(seed, "dead", draw) % 64)
+        draw += 1
+    return out
+
+
+def _draw_rest(seed, field_name, classes, draw=0):
+    r = uniform(seed, field_name, draw)
+    acc = 0.0
+    for i, c in enumerate(classes):
+        acc += c["frequency"]
+        if r <= acc:
+            return i
+    return len(classes) - 1
+
+
+def episode_from_seed(seed, config, forced_shape=None):
+    shapes = catalog.SHAPES
+    shape = forced_shape or shapes[keyed(seed, "shape") % len(shapes)]
+    entry = catalog.shape_entry(shape)
+    classes = entry["rest_classes"]
+    scale = uniform(seed, "scale", 0, *config["scale"])
+    mass = uniform(seed, "mass", 0, *config["mass"]["total_kg"])
+    direction = unit_vector(seed, "com-dir")
+    offset_frac = uniform(seed, "com-frac", 0, *config["mass"]["com_offset_fraction"])
+    mc = config["mass"]
+    props = massprops.distribute(
+        shape, mass, mc["shell_fraction"], mc["fill_fraction"], mc["weight_fraction"],
+        direction, offset_frac, mc["voxel_m"], mc["shell_depth_m"], mc["weight_radius_m"])
+    fr = config["friction"]
+    friction = (uniform(seed, "fr-s", 0, *fr["sliding"]),
+                uniform(seed, "fr-t", 0, *fr["torsional_m"]),
+                uniform(seed, "fr-r", 0, *fr["rolling_m"]))
+
+    start_class = _draw_rest(seed, "start-class", classes)
+    start_quat = quat.mul(
+        quat.from_axis_angle([0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
+        np.asarray(classes[start_class]["quat"], float))
+    radius = config["spawn"]["offset_radius_m"]
+    rho = radius * np.sqrt(uniform(seed, "start-off", 0))
+    theta = uniform(seed, "start-off", 1, 0, 2 * np.pi)
+    start_xy = (config["spawn"]["xy"][0] + rho * np.cos(theta),
+                config["spawn"]["xy"][1] + rho * np.sin(theta))
+
+    sym = entry["symmetry"]
+    targets, target_classes = [], []
+    n_targets = config["targets"]
+    min_start = config["min_target_from_start_rad"]
+    min_first = np.radians(config["min_target1_from_start_deg"])
+    min_prev = np.radians(config["min_target_from_prev_deg"])
+    need_flip = len(classes) > 1
+    draw = 0
+    while len(targets) < n_targets:
+        k = len(targets)
+        cls = _draw_rest(seed, f"target{k}-class", classes, draw)
+        yaw = uniform(seed, f"target{k}-yaw", draw, 0, 2 * np.pi)
+        draw += 1
+        cand = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                        np.asarray(classes[cls]["quat"], float))
+        if quat.sym_error(cand, start_quat, sym) < min_start:
+            continue
+        if k == 0 and quat.sym_error(cand, start_quat, sym) < np.radians(60.0):
+            continue
+        if k > 0 and quat.sym_error(cand, targets[-1], sym) < min_prev:
+            continue
+        targets.append(tuple(cand.tolist()))
+        target_classes.append(cls)
+    # Guarantee a rest-class flip somewhere if the shape has >1 class.
+    if need_flip and all(c == target_classes[0] for c in target_classes):
+        others = [i for i in range(len(classes)) if i != target_classes[-1]]
+        flip_cls = others[keyed(seed, "flip-class") % len(others)]
+        yaw = uniform(seed, "flip-yaw", 0, 0, 2 * np.pi)
+        cand = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                        np.asarray(classes[flip_cls]["quat"], float))
+        if (quat.sym_error(cand, targets[-1], sym) >= min_prev
+                and quat.sym_error(cand, start_quat, sym) >= min_start):
+            targets[-1] = tuple(cand.tolist())
+            target_classes[-1] = flip_cls
+
+    return Episode(
+        seed=seed, shape=shape, scale=scale, mass_kg=mass,
+        com=tuple(props["com"]), fullinertia=tuple(props["fullinertia"]),
+        friction=friction, start_quat=tuple(start_quat.tolist()),
+        start_xy=start_xy, start_rest_class=start_class,
+        targets=tuple(targets), target_rest_classes=tuple(target_classes),
+        weight_center=tuple(props["weight_center"]),
+        com_offset_achieved=props["com_offset_achieved_fraction"],
+    )
