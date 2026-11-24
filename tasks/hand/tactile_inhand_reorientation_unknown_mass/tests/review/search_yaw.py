@@ -7,7 +7,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from spike import Hand, REST_TICKS, SETTLE_TICKS, SHAPES, TIPS, angle
+from spike import Hand, PEAK_TIP_LIMIT, REST_TICKS, SETTLE_TICKS, SHAPES, TIPS, angle
 
 
 NEUTRAL = np.zeros(16)
@@ -42,10 +42,11 @@ def snapshot(hand):
 def replay(hand, state, commands):
     mj.mj_setState(hand.model, hand.data, state, STATE)
     mj.mj_forward(hand.model, hand.data)
+    overload_ticks = np.zeros(4, dtype=int)
     for command in commands:
         hand.step(command)
-        x, y, z = hand.object_pos
-        if z < 0.116 or z > 0.235 or not (-0.101 < x < -0.011 and -0.016 < y < 0.094):
+        overload_ticks = np.where(hand.pad_loads() > PEAK_TIP_LIMIT, overload_ticks + 1, 0)
+        if not hand.in_workspace() or np.any(overload_ticks > 3):
             return False
     return hand.supported()
 
@@ -67,14 +68,16 @@ def stroke(rng, hand, indices, pose):
 def search(source, shape, seed, trials, rounds):
     hand = Hand(source, shape)
     rng = np.random.default_rng(seed)
-    for _ in range(SETTLE_TICKS + REST_TICKS):
+    for _ in range(SETTLE_TICKS):
+        hand.step(NEUTRAL)
+    pose = hand.pose.copy()
+    for _ in range(REST_TICKS):
         hand.step(NEUTRAL)
     start = snapshot(hand)
-    pose = hand.pose.copy()
     target = np.empty(4)
     mj.mju_mulQuat(target, np.array([2**-0.5, 0, 0, 2**-0.5]), pose[3:])
     commands = []
-    best_error = float(angle(target, pose[3:]))
+    best_error = float(angle(target, hand.object_quat))
     best_cost = best_error
     for round_id in range(rounds):
         mj.mj_setState(hand.model, hand.data, start, STATE)

@@ -18,9 +18,9 @@ REST_TICKS = 50
 WIDTH, HEIGHT = 96, 64
 SPAWN = (-0.047, 0.042, 0.155)
 OBJECT_FRICTION = "0.75 0.001 0.0001"
+PEAK_TIP_LIMIT = 12.0
 TIPS = ("if_tip", "mf_tip", "rf_tip", "th_tip")
 SHAPES = ("cuboid", "cylinder", "prism", "bracket", "mug", "capsule")
-IDENTITY = (1.0, 0.0, 0.0, 0.0)
 
 
 def add_object(root, shape):
@@ -32,7 +32,7 @@ def add_object(root, shape):
 
     def geom(name, kind, **attributes):
         ET.SubElement(body, "geom", name=f"object_{name}", type=kind, priority="1",
-                      friction=OBJECT_FRICTION, solref="0.004 1", condim="4",
+                      friction=OBJECT_FRICTION, solref="0.004 1", condim="6",
                       rgba="0.85 0.49 0.24 1", **attributes)
 
     if shape == "cuboid":
@@ -75,7 +75,7 @@ def make_model(source, shape):
                   size="0.25 0.25 0.01", rgba="0.24 0.25 0.29 1")
     visual = ET.SubElement(root, "visual")
     ET.SubElement(visual, "global", offwidth=str(WIDTH), offheight=str(HEIGHT))
-    ET.SubElement(visual, "quality", shadowsize="256")
+    ET.SubElement(visual, "quality", shadowsize="256", offsamples="0")
     add_object(root, shape)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
 
@@ -97,6 +97,11 @@ class Hand:
         self.object_quat = self.data.joint("object_pose").qpos[3:]
         self.ctrl = self.data.ctrl
         self.renderer = None
+        self.render_options = mj.MjvOption()
+        # At wrist-camera resolution use the hand's collision surfaces as a
+        # low-detail raster mesh. The object, including the handle, still uses
+        # its original geometry.
+        self.render_options.geomgroup[1] = False
         self.force = np.zeros(6)
         self.pose = self.data.joint("object_pose").qpos
         mj.mj_forward(self.model, self.data)
@@ -124,6 +129,18 @@ class Hand:
                 return False
             hand_contact = True
         return hand_contact
+
+    def in_workspace(self):
+        x, y, z = self.object_pos
+        return -0.101 < x < -0.011 and -0.016 < y < 0.094 and 0.116 < z < 0.235
+
+    def pad_loads(self):
+        normal = np.zeros(4)
+        for idx, other, _ in self.contacts():
+            if other in self.tip_ids:
+                mj.mj_contactForce(self.model, self.data, idx, self.force)
+                normal[self.tip_ids[other]] += self.force[0]
+        return normal
 
     def tactile(self):
         taxels = np.zeros((4, 4, 4))
@@ -154,7 +171,7 @@ class Hand:
     def frame(self):
         if self.renderer is None:
             self.renderer = mj.Renderer(self.model, height=HEIGHT, width=WIDTH)
-        self.renderer.update_scene(self.data, camera="wrist")
+        self.renderer.update_scene(self.data, camera="wrist", scene_option=self.render_options)
         self.renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = False
         return self.renderer.render()
 
@@ -175,12 +192,14 @@ def run(shape, source, seed, duration, commands, capture):
     max_rest_position, max_rest_angle, max_force, contact_ticks = 0.0, 0.0, 0.0, 0
     peak_four_tick_force = 0.0
     recent_forces = np.zeros((4, 4))
+    all_in_workspace = True
     final_errors = []
     poses = []
     for tick in range(round(50 * duration)):
         offset = tick - REST_TICKS
         command = commands[min(offset, len(commands) - 1)] if offset >= 0 and len(commands) else neutral
         hand.step(command)
+        all_in_workspace &= hand.in_workspace()
         tactile, normal = hand.tactile()
         contact_ticks += bool(np.any(normal))
         max_force = max(max_force, float(np.max(normal)))
@@ -206,6 +225,7 @@ def run(shape, source, seed, duration, commands, capture):
         "rest_drift_mm": 1000 * max_rest_position, "rest_drift_rad": max_rest_angle,
         "yaw_hold_mean_error_rad": float(np.mean(final_errors)),
         "yaw_hold_max_error_rad": max(final_errors), "on_hand_at_end": hand.supported(),
+        "in_workspace_throughout": all_in_workspace,
         "minimum_height_m": float(np.min(np.asarray(poses)[:, 2])),
         "peak_tip_force_n": max_force, "peak_four_tick_tip_force_n": peak_four_tick_force,
         "tip_contact_ticks": contact_ticks,
