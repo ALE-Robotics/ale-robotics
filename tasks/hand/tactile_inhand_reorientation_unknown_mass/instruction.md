@@ -1,7 +1,8 @@
 # In-hand reorientation of unknown parts
 
-A 16-joint four-finger hand (a LEAP Hand) is mounted palm-up on a fixed wrist. Each episode, a technician
-sets one part on its palm. Your controller must turn the part, inside the hand, through a sequence of four
+A 16-joint four-finger hand (a LEAP Hand) is mounted palm-up on a fixed wrist. Each episode, the hand
+holds its fingers in their cupped home pose (`hand/datasheet.md`, section 2) and a technician sets one part
+into the cup; the episode starts once the part has come to rest. Your controller must turn the part, inside the hand, through a sequence of four
 target orientations and hold each one, without dropping it and without crushing it.
 
 The parts come from a small catalogue of six rigid shapes (a block, a short cylinder, a triangular prism,
@@ -47,7 +48,7 @@ Every 20 ms (50 Hz) your controller receives an observation and answers an actio
 - `tactile`: each fingertip pad (index, middle, ring, thumb) carries a 4 x 4 taxel array;
   `pressure[pad][row][col]` is the normal force on each taxel (N) and `shear[pad]` the pad's resultant
   tangential force (N, pad frame). Only the four pads are sensorised;
-- `camera`: a 96 x 64 RGB image from the wrist camera, which looks along the palm toward the fingers, on
+- `camera`: a 96 x 64 RGB image from the wrist camera, which looks down along the palm toward the fingertips, on
   every 5th step (10 Hz) and `null` on the others, as `{"dtype": "uint8", "shape": [64, 96, 3], "b64":
   <raw row-major bytes, base64>}`. The fingers and the palm hide the part much of the time.
 
@@ -78,8 +79,10 @@ An episode has four targets, in order. For each target `k`:
   window, `credit_k = 0`. When the window closes, or the limit runs out, the next target becomes current,
   with the part wherever it is.
 
-Every target is an orientation in which its shape can rest on a flat surface (`catalog.json`,
-`rest_orientations`), turned by some angle about the palm normal. The first target is at least 60 degrees
+Every target is an orientation in which the part stays put in the cupped hand: one of its shape's
+orientations of rest on a flat surface (`catalog.json`, `rest_orientations`) turned by some angle about the
+palm normal, kept only if the part, set into the cup in that orientation with the hand at its home pose,
+stays within 0.12 rad of it. The first target is at least 60 degrees
 from the part's starting orientation, every target is at least 0.70 rad from the starting orientation and at
 least 45 degrees from the target before it, and whenever the shape has more than one way to rest, at least
 one target makes the part change the face it rests on.
