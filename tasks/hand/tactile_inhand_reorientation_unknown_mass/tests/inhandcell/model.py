@@ -68,7 +68,7 @@ def _add_object(root, episode, config):
         ET.SubElement(body, "geom", **attrs)
 
 
-def build_model(leap_dir, episode, nuisance, config):
+def build_model(leap_dir, episode, nuisance, config, extra_xml=None):
     source = Path(leap_dir) / "right_hand.xml"
     root = ET.parse(source).getroot()
     root.find("compiler").set("meshdir", str(source.parent / "assets"))
@@ -92,6 +92,8 @@ def build_model(leap_dir, episode, nuisance, config):
     ET.SubElement(visual, "quality", shadowsize="256", offsamples="0")
     _add_object(root, episode, config)
 
+    if extra_xml is not None:
+        extra_xml(root)
     fr = config["servo_forcerange"]
     for i, act in enumerate(root.find("actuator").findall("position")):
         g = nuisance.gain_scale[i]

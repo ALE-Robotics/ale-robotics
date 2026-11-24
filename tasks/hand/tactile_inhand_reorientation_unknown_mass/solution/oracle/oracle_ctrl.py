@@ -1,0 +1,351 @@
+"""Privileged MPC for the in-hand reorientation cell.
+
+Predictive sampling on the exact hidden model: the grader attaches
+``obs["_gt"]`` = ``Cell.ground_truth()`` (full integration state + episode +
+hand nuisance) when the submission carries the oracle token. The planner
+rebuilds the model once per episode, restores the true state every tick,
+samples N piecewise-linear 4-knot plans over a 0.5 s horizon, rolls them out
+in parallel threads and applies the first tick of the cheapest plan.
+
+Everything is deterministic: the planner RNG is seeded from (episode seed,
+tick) and a reply is cached per identical ground-truth state, so a repeated
+query of the same tick answers identically (the grader's probe lock).
+"""
+
+import hashlib
+import os
+import xml.etree.ElementTree as ET
+
+import mujoco as mj
+import numpy as np
+from mujoco import rollout
+
+import inhandcell.catalog as catalog
+import inhandcell.config as config_mod
+import inhandcell.model as model_mod
+import inhandcell.quat as quat
+import inhandcell.sampling as sampling
+
+N_SAMPLES = 32
+KNOTS = 4
+HORIZON = 25              # ticks = 0.5 s
+SIGMA = 0.25              # rad knot noise
+PAD_STOP = 8.0            # N per pad in the plan cost
+LOAD_STOP = 15.0          # N total contact load on the object in the plan cost
+HOLD_ERR = 0.08           # rad
+HOLD_OMEGA = 0.5          # rad/s mean over HOLD_TICKS
+HOLD_TICKS = 5
+LATE_ERR = 0.4            # rad when time runs out
+LATE_LEFT = 2.0           # s of target budget left
+RELIEF_N = 16.0           # measured load that triggers the relief guard
+RELIEF_PAD = 10.0         # per-pad normal force trigger (cell stops at 12)
+RELIEF_TICKS = 6          # ticks easing the command toward open
+STATE = mj.mjtState.mjSTATE_INTEGRATION
+SPEC = mj.mjtState.mjSTATE_FULLPHYSICS
+
+
+def _pad_sensors(root):
+    sensor = ET.SubElement(root, "sensor")
+    for tip in model_mod.PAD_SITES:
+        ET.SubElement(sensor, "touch", site=f"pad_{tip}")
+
+
+def _qmul(a, b):
+    """Quaternion product for batches: a, b -> (..., 4), w x y z."""
+    aw, ax, ay, az = np.moveaxis(a, -1, 0)
+    bw, bx, by, bz = np.moveaxis(b, -1, 0)
+    return np.stack([
+        aw * bw - ax * bx - ay * by - az * bz,
+        aw * bx + ax * bw + ay * bz - az * by,
+        aw * by - ax * bz + ay * bw + az * bx,
+        aw * bz + ax * by - ay * bx + az * bw], axis=-1)
+
+
+def _qconj(q):
+    out = np.array(q, dtype=float, copy=True)
+    out[..., 1:] *= -1
+    return out
+
+
+def _rotate_batch(q, v):
+    """Rotate vector v by each quaternion in q (batch, w x y z)."""
+    w, x, y, z = np.moveaxis(q, -1, 0)
+    vx, vy, vz = v
+    t = 2 * np.stack([-x * vx - y * vy - z * vz,
+                      w * vx + y * vz - z * vy,
+                      w * vy - x * vz + z * vx,
+                      w * vz + x * vy - y * vx], axis=0)
+    return np.stack([
+        -t[0] * x + t[1] * w - t[2] * z + t[3] * y,
+        -t[0] * y + t[2] * w - t[3] * x + t[1] * z,
+        -t[0] * z + t[3] * w - t[1] * y + t[2] * x], axis=-1)
+
+
+class Oracle:
+    """One instance per episode (the wire layer rebuilds it on reset)."""
+
+    def __init__(self, threads=None):
+        self.threads = min(threads or os.cpu_count() or 4, 4)
+        self.model = self.data = None
+        self.nominal = np.zeros((KNOTS, 16))
+        self.last_cmd = np.zeros(16)
+        self.omega_hist = []
+        self.holding = False
+        self.last_key = None
+        self.last_action = None
+        self.target_idx = -1
+        self.best_tick = 1
+        self.best_ctrl = None
+        self.prev_v = None
+        self.load_hist = []
+        self.pad_hist = []
+        self.relief = 0
+        self.hz = 50.0
+
+    # ---- model -----------------------------------------------------------
+
+    def _build(self, gt):
+        ep_json = dict(gt["episode"])
+        episode = sampling.Episode(
+            **{k: (tuple(v) if isinstance(v, list) else v)
+               for k, v in ep_json.items()})
+        nuisance = sampling.HandNuisance(
+            **{k: (tuple(v) if isinstance(v, list) else v)
+               for k, v in gt["hand_nuisance"].items()})
+        self.episode = episode
+        self.seed = int(ep_json["seed"])
+        self.sym = catalog.shape_entry(episode.shape)["symmetry"]
+        self.model = model_mod.build_model(
+            model_mod.leap_dir(), episode, nuisance,
+            config_mod.DEFAULT_CONFIG, extra_xml=_pad_sensors)
+        self.data = mj.MjData(self.model)
+        self.datas = [mj.MjData(self.model) for _ in range(self.threads)]
+        m = self.model
+        self.object_qpos = int(m.jnt_qposadr[m.joint("object_pose").id])
+        self.object_dof = int(m.jnt_dofadr[m.joint("object_pose").id])
+        mj.mj_forward(m, self.data)
+        ps = self.data.site("palm")
+        self.palm_pos = ps.xpos.copy()
+        self.palm_quat = np.empty(4)
+        mj.mju_mat2Quat(self.palm_quat, ps.xmat.reshape(3, 3).ravel())
+        self.ctrlrange = m.actuator_ctrlrange.copy()
+        self.offset = np.asarray(nuisance.encoder_offset)
+        obj_body = m.body("object").id
+        self.object_geoms = set(np.flatnonzero(m.geom_bodyid == obj_body))
+        palm_body = m.body("palm").id
+        self.palm_geoms = set(np.flatnonzero(m.geom_bodyid == palm_body))
+        self.floor_geom = m.geom("catch_floor").id
+        self.tip_geoms = np.array([m.geom(n).id for n in (
+            "if_tip", "mf_tip", "rf_tip", "th_tip")])
+        self.pad_sites = np.array([m.site(f"pad_{n}").id for n in (
+            "if_tip", "mf_tip", "rf_tip", "th_tip")])
+        self.pad_half = config_mod.DEFAULT_CONFIG["pad"]["half_size_m"]
+
+    # ---- planner ---------------------------------------------------------
+
+    def _knots_to_ctrl(self, knots):
+        """(n, KNOTS, 16) -> (n, HORIZON*10, 16) piecewise linear in time."""
+        tk = np.linspace(0, HORIZON, KNOTS)
+        tt = (np.arange(HORIZON * 10) + 1) / 10.0
+        seg = np.clip(np.searchsorted(tk, tt) - 1, 0, KNOTS - 2)
+        frac = ((tt - tk[seg]) / (tk[seg + 1] - tk[seg]))[:, None]
+        return (knots[:, seg] * (1 - frac[None])
+                + knots[:, seg + 1] * frac[None])
+
+    def _cost(self, states, sensors, ctrl):
+        # FULLPHYSICS layout: [time, qpos, qvel, act]
+        q = states[:, :, 1 + self.object_qpos:1 + self.object_qpos + 7]
+        pos, quat_obj = q[..., :3], q[..., 3:]
+        q_palm = _qmul(_qconj(self.palm_quat), quat_obj)
+        target = np.asarray(self.episode.targets[self.target_idx])
+        if self.sym["type"] == "axis":
+            axis = np.asarray(self.sym["axis"], dtype=float)
+            axis = axis / np.linalg.norm(axis)
+            a = _rotate_batch(q_palm, axis)
+            b = _rotate_batch(np.broadcast_to(target, q_palm.shape), axis)
+            ang = np.arccos(np.clip(np.abs((a * b).sum(-1)), 0, 1))
+        else:
+            errs = []
+            for g in self.sym["quats"]:
+                gq = quat.normalize(np.asarray(g, dtype=float))
+                dots = np.abs(np.einsum(
+                    "...k,k->...", q_palm, _qmul(target, gq)))
+                errs.append(2 * np.arccos(np.clip(dots, 0, 1)))
+            ang = np.min(np.stack(errs, 0), 0)
+        dpos = np.linalg.norm(pos[..., :2] - self.palm_pos[:2], axis=-1)
+        low = np.maximum(self.palm_pos[2] - 0.012 - pos[..., 2], 0)
+        away = np.maximum(
+            np.linalg.norm(pos - self.palm_pos, axis=-1) - 0.04, 0)
+        # The cell drops the object when its COM leaves the workspace box.
+        box_lo = np.array([-0.101, -0.016, 0.116])
+        box_hi = np.array([-0.011, 0.094, 0.235])
+        outside = (np.maximum(box_lo - pos, 0)
+                   + np.maximum(pos - box_hi, 0)).sum(-1)
+        pads = sensors[:, :, :4]
+        # Contact load estimate: object linear acceleration minus gravity,
+        # times mass. Catches finger crushes that miss the pad sites.
+        v0 = 1 + self.model.nq + self.object_dof
+        vel = states[:, :, v0:v0 + 3]
+        acc = np.diff(vel, axis=1, prepend=vel[:, :1]) / 0.002
+        load = self.episode.mass_kg * np.linalg.norm(
+            acc - np.array([0, 0, -9.81]), axis=-1)
+        pad_over = np.maximum(pads - PAD_STOP, 0).max(-1)
+        load_over = np.maximum(load - LOAD_STOP, 0)
+        # Prefer trajectories that land quietly: penalise the object's
+        # angular speed over the last quarter of the horizon.
+        om = np.linalg.norm(states[:, :, v0 + 3:v0 + 6], axis=-1)
+        om_end = om[:, -states.shape[1] // 4:].mean(1)
+        w = np.linspace(0.3, 1.0, ang.shape[1])
+        return ((ang * w).mean(1) + 10 * (dpos * w).mean(1)
+                + 300 * low.max(1) + 200 * away.max(1)
+                + 300 * outside.max(1)
+                + 0.15 * om_end
+                + 20 * pad_over.max(1) + 60 * load_over.max(1)
+                + 20 * load_over.mean(1))
+
+    def _plan(self, t):
+        """Replan and return the command for this tick; keeps the best
+        plan's control array so the following tick can reuse it."""
+        full0 = np.empty(mj.mj_stateSize(self.model, SPEC))
+        mj.mj_getState(self.model, self.data, full0, SPEC)
+        rng = np.random.default_rng(
+            (self.seed * 6364136223846793005 + t * 1442695040888963407)
+            % (2 ** 63))
+        lo, hi = self.ctrlrange.T
+        base = self.nominal.copy()
+        base[0] = self.last_cmd
+        noise = rng.normal(0, SIGMA, (N_SAMPLES, KNOTS, 16))
+        noise[:, 0] = 0
+        noise[0] = 0
+        knots = np.clip(base[None] + noise, lo, hi)
+        ctrl = self._knots_to_ctrl(knots)
+        true_ctrl = np.clip(np.clip(ctrl, lo, hi) - self.offset, lo, hi)
+        st, sens = rollout.rollout(
+            self.model, self.datas, np.tile(full0, (N_SAMPLES, 1)), true_ctrl)
+        cost = self._cost(st[:, 9::10], sens[:, 9::10], true_ctrl)
+        best_i = int(np.argmin(cost))
+        shifted = self._knots_to_ctrl(knots[best_i][None])[0]
+        idx = np.clip(np.round(np.linspace(0, HORIZON, KNOTS) * 10).astype(int)
+                      + 9, 0, HORIZON * 10 - 1)
+        self.nominal = shifted[idx]
+        self.best_ctrl = ctrl[best_i]
+        self.best_tick = 0
+        return ctrl[best_i, 9]
+
+    # ---- act -------------------------------------------------------------
+
+    def act(self, t, obs):
+        gt = obs.get("_gt")
+        if gt is None:
+            return {"q": [0.0] * 16, "hold": False}
+        # Reply cache for the probe lock: identical state at the SAME tick
+        # (real vs perturbed obs). A perfectly still object repeats its state
+        # across ticks too, so t must be part of the key or a latched action
+        # would replay forever.
+        key = hashlib.sha256(
+            np.asarray(gt["state"], dtype=np.float64).tobytes()
+            + int(t).to_bytes(8, "little")).digest()
+        if self.model is None:
+            self._build(gt)
+        if key == self.last_key:
+            return self.last_action
+        mj.mj_setState(self.model, self.data, np.asarray(gt["state"]), STATE)
+        idx = int(obs["target_index"])
+        if idx != self.target_idx:
+            self.holding = False
+            self.omega_hist = []
+            self.target_idx = idx
+        # Reactive crush guard: the actual contact load on the object,
+        # computed the same way the cell counts it (all non-palm contacts).
+        load = self._measured_load()
+        self.load_hist.append(load)
+        self.load_hist = self.load_hist[-3:]
+        self.pad_hist.append(float(self._pad_normal().max()))
+        self.pad_hist = self.pad_hist[-3:]
+        if (len(self.load_hist) == 3 and min(self.load_hist) > RELIEF_N) or (
+                len(self.pad_hist) == 3 and min(self.pad_hist) > RELIEF_PAD):
+            self.relief = RELIEF_TICKS
+        err, omega = self._object_err_omega()
+        self.omega_hist.append(omega)
+        self.omega_hist = self.omega_hist[-HOLD_TICKS:]
+        if self.relief > 0:
+            self.relief -= 1
+            # Ease off toward the open pose just enough to unload; keep some
+            # grip so the object is not released mid-manoeuvre.
+            cmd = self.last_cmd * 0.8
+            self.best_tick = 1  # force a replan next tick
+        elif self.best_tick >= 1:
+            cmd = self._plan(t)
+            self.best_tick = 0
+        else:
+            # Off tick: apply the next segment of the plan made last tick.
+            self.best_tick += 1
+            cmd = self.best_ctrl[min(9 + 10 * self.best_tick,
+                                     self.best_ctrl.shape[0] - 1)]
+        self.last_cmd = np.clip(np.asarray(cmd), *self.ctrlrange.T)
+        hold = self._hold(obs, err)
+        action = {"q": [float(v) for v in self.last_cmd], "hold": bool(hold)}
+        self.last_key, self.last_action = key, action
+        return action
+
+    def _pad_normal(self):
+        """Per-pad total normal force, counted exactly like the cell."""
+        normal = np.zeros(4)
+        force = np.zeros(6)
+        for k in range(self.data.ncon):
+            con = self.data.contact[k]
+            tip = con.geom1 if con.geom1 in self.tip_geoms else (
+                con.geom2 if con.geom2 in self.tip_geoms else -1)
+            if tip < 0:
+                continue
+            pad = int(np.flatnonzero(self.tip_geoms == tip)[0])
+            mj.mj_contactForce(self.model, self.data, k, force)
+            site = self.pad_sites[pad]
+            frame = self.data.site(site).xmat.reshape(3, 3)
+            u = frame.T @ (con.pos - self.data.site(site).xpos)
+            if (abs(u[0]) <= self.pad_half and abs(u[1]) <= self.pad_half
+                    and -0.005 <= u[2] <= 0.003):
+                normal[pad] += abs(force[0])
+        return normal
+
+    def _measured_load(self):
+        mj.mj_forward(self.model, self.data)
+        load, force = 0.0, np.zeros(6)
+        for k in range(self.data.ncon):
+            con = self.data.contact[k]
+            g1, g2 = con.geom1, con.geom2
+            if g1 not in self.object_geoms and g2 not in self.object_geoms:
+                continue
+            if self.floor_geom in (g1, g2) or (
+                    g1 in self.palm_geoms or g2 in self.palm_geoms):
+                continue
+            mj.mj_contactForce(self.model, self.data, k, force)
+            load += abs(force[0])
+        return load
+
+    def _object_err_omega(self):
+        q_palm = _qmul(_qconj(self.palm_quat),
+                       self.data.qpos[self.object_qpos + 3:
+                                      self.object_qpos + 7])
+        target = np.asarray(self.episode.targets[self.target_idx])
+        err = quat.sym_error(q_palm, target, self.sym)
+        omega = float(np.linalg.norm(
+            self.data.qvel[self.object_dof + 3:self.object_dof + 6]))
+        return err, omega
+
+    def _hold(self, obs, err):
+        """Pulse hold:true exactly once, on the tick the condition is met.
+
+        A hold:true arriving while no window is open starts the next
+        window, so it must never be echoed or repeated: a stale True at the
+        boundary would burn the next target.
+        """
+        if not self.holding:
+            still = (len(self.omega_hist) == HOLD_TICKS
+                     and np.mean(self.omega_hist) < HOLD_OMEGA)
+            late = (float(obs.get("target_time_left_s", 99.0)) < LATE_LEFT
+                    and err < LATE_ERR)
+            if (err < HOLD_ERR and still) or late:
+                self.holding = True
+                return True
+        return False
