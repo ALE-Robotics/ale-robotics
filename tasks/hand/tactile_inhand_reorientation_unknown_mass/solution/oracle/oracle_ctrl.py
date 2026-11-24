@@ -87,8 +87,10 @@ class Oracle:
     def __init__(self, threads=None):
         self.threads = min(threads or os.cpu_count() or 4, 4)
         self.model = self.data = None
-        self.nominal = np.zeros((KNOTS, 16))
-        self.last_cmd = np.zeros(16)
+        q_home = np.asarray(config_mod.DEFAULT_CONFIG["q_home"])
+        self.nominal = np.tile(q_home, (KNOTS, 1))
+        self.q_home = q_home
+        self.last_cmd = q_home.copy()
         self.omega_hist = []
         self.holding = False
         self.last_key = None
@@ -177,8 +179,9 @@ class Oracle:
         away = np.maximum(
             np.linalg.norm(pos - self.palm_pos, axis=-1) - 0.04, 0)
         # The cell drops the object when its COM leaves the workspace box.
-        box_lo = np.array([-0.101, -0.016, 0.116])
-        box_hi = np.array([-0.011, 0.094, 0.235])
+        box = config_mod.DEFAULT_CONFIG["drop_workspace_box"]
+        box_lo = np.array([box["x"][0], box["y"][0], box["z"][0]])
+        box_hi = np.array([box["x"][1], box["y"][1], box["z"][1]])
         outside = (np.maximum(box_lo - pos, 0)
                    + np.maximum(pos - box_hi, 0)).sum(-1)
         pads = sensors[:, :, :4]
@@ -195,8 +198,13 @@ class Oracle:
         # angular speed over the last quarter of the horizon.
         om = np.linalg.norm(states[:, :, v0 + 3:v0 + 6], axis=-1)
         om_end = om[:, -states.shape[1] // 4:].mean(1)
+        # Squeeze proxy: commanded position beyond the achieved joint
+        # position is applied torque on a blocked finger, i.e. crush load
+        # that the acceleration estimate misses in a slow squeeze.
+        sq = np.maximum(np.abs(ctrl[:, 9::10] - states[:, :, 1:17]) - 0.15, 0)
         w = np.linspace(0.3, 1.0, ang.shape[1])
         return ((ang * w).mean(1) + 10 * (dpos * w).mean(1)
+                + 3.0 * sq.mean((1, 2))
                 + 300 * low.max(1) + 200 * away.max(1)
                 + 300 * outside.max(1)
                 + 0.15 * om_end
@@ -237,7 +245,9 @@ class Oracle:
     def act(self, t, obs):
         gt = obs.get("_gt")
         if gt is None:
-            return {"q": [0.0] * 16, "hold": False}
+            return {"q": [float(v) for v in
+                          config_mod.DEFAULT_CONFIG["q_home"]],
+                    "hold": False}
         # Reply cache for the probe lock: identical state at the SAME tick
         # (real vs perturbed obs). A perfectly still object repeats its state
         # across ticks too, so t must be part of the key or a latched action
