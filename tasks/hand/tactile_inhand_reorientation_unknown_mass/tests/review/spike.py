@@ -132,7 +132,7 @@ class Hand:
 
     def in_workspace(self):
         x, y, z = self.object_pos
-        return -0.101 < x < -0.011 and -0.016 < y < 0.094 and 0.116 < z < 0.235
+        return bool(-0.101 < x < -0.011 and -0.016 < y < 0.094 and 0.116 < z < 0.235)
 
     def pad_loads(self):
         normal = np.zeros(4)
