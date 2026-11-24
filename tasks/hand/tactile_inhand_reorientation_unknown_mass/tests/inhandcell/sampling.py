@@ -113,17 +113,41 @@ def episode_from_seed(seed, config, forced_shape=None):
                 uniform(seed, "fr-t", 0, *fr["torsional_m"]),
                 uniform(seed, "fr-r", 0, *fr["rolling_m"]))
 
-    start_class = _draw_rest(seed, "start-class", classes)
-    start_quat = quat.mul(
-        quat.from_axis_angle([0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
-        np.asarray(classes[start_class]["quat"], float))
-    radius = config["spawn"]["offset_radius_m"]
-    rho = radius * np.sqrt(uniform(seed, "start-off", 0))
-    theta = uniform(seed, "start-off", 1, 0, 2 * np.pi)
-    start_xy = (config["spawn"]["xy"][0] + rho * np.cos(theta),
-                config["spawn"]["xy"][1] + rho * np.sin(theta))
-
     sym = entry["symmetry"]
+    # Rare classes (< 5%) are drop-test noise: never start from them.
+    start_classes = [c if c["frequency"] >= 0.05 else dict(c, frequency=0.0)
+                     for c in classes]
+    if not any(c["frequency"] for c in start_classes):
+        start_classes = classes
+    radius = config["spawn"]["offset_radius_m"]
+    com = np.asarray(props["com"])
+    start_class = _draw_rest(seed, "start-class", start_classes)
+    start_quat = start_xy = None
+    for draw in range(300):
+        yaw = uniform(seed, "start-yaw", draw, 0, 2 * np.pi)
+        cand_q = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
+                          np.asarray(classes[start_class]["quat"], float))
+        if sym["type"] == "axis":
+            cand_q = _hang_com(cand_q, sym["axis"], com)
+        elif shape == "mug" and abs(quat.rotate(cand_q, [0, 0, 1.0])[2]) < 0.5:
+            # The cup axis is horizontal: roll the mug about it so the hidden
+            # weight hangs at the bottom (same equilibrium trick; the handle
+            # makes it finite-symmetry but the roll is still free).
+            cand_q = _hang_com(cand_q, [0, 0, 1.0], com)
+        rho = radius * np.sqrt(uniform(seed, "start-off", 2 * draw))
+        theta = uniform(seed, "start-off", 2 * draw + 1, 0, 2 * np.pi)
+        cand_xy = np.array([config["spawn"]["xy"][0] + rho * np.cos(theta),
+                            config["spawn"]["xy"][1] + rho * np.sin(theta)])
+        if _fits_palm(shape, scale, cand_q, com, cand_xy, config):
+            start_quat, start_xy = cand_q, cand_xy
+            break
+    if start_quat is None:
+        start_class = _draw_rest(seed, "start-class", start_classes)
+        start_quat = quat.mul(
+            quat.from_axis_angle([0, 0, 1], uniform(seed, "start-yaw", 0, 0, 2 * np.pi)),
+            np.asarray(classes[start_class]["quat"], float))
+        start_xy = np.array(config["spawn"]["xy"])
+
     targets, target_classes = [], []
     n_targets = config["targets"]
     min_start = config["min_target_from_start_rad"]
@@ -162,8 +186,48 @@ def episode_from_seed(seed, config, forced_shape=None):
         seed=seed, shape=shape, scale=scale, mass_kg=mass,
         com=tuple(props["com"]), fullinertia=tuple(props["fullinertia"]),
         friction=friction, start_quat=tuple(start_quat.tolist()),
-        start_xy=start_xy, start_rest_class=start_class,
+        start_xy=tuple(start_xy), start_rest_class=start_class,
         targets=tuple(targets), target_rest_classes=tuple(target_classes),
         weight_center=tuple(props["weight_center"]),
         com_offset_achieved=props["com_offset_achieved_fraction"],
     )
+
+
+def _fits_palm(shape, scale, orientation, com, xy, config):
+    """The object's contact patch and its COM projection must sit inside the
+    flat palm region (world-xy rect), with a margin."""
+    rect = config["spawn"]["palm_flat_rect"]
+    margin = config["spawn"]["palm_margin_m"]
+    rot = quat.to_matrix(np.asarray(orientation, dtype=float))
+    pts = scale * catalog.surface_points(shape) @ rot.T
+    lowest = pts[:, 2].min()
+    support = pts[pts[:, 2] < lowest + 0.002, :2] + np.asarray(xy)
+    if not (np.all(support[:, 0] > rect["x"][0] + margin)
+            and np.all(support[:, 0] < rect["x"][1] - margin)
+            and np.all(support[:, 1] > rect["y"][0] + margin)
+            and np.all(support[:, 1] < rect["y"][1] - margin)):
+        return False
+    com_xy = (rot @ (scale * com))[:2] + np.asarray(xy)
+    return (rect["x"][0] + margin < com_xy[0] < rect["x"][1] - margin
+            and rect["y"][0] + margin < com_xy[1] < rect["y"][1] - margin)
+
+
+def _hang_com(orientation, axis_obj, com):
+    """Roll an axisymmetric object about its own symmetry axis (invisible to
+    sym_error) so the COM's off-axis component points straight down: the start
+    pose is then a rolling equilibrium."""
+    q0 = np.asarray(orientation, dtype=float)
+    a_w = quat.rotate(q0, np.asarray(axis_obj, dtype=float))
+    c_w = quat.rotate(q0, np.asarray(com, dtype=float))
+    p = c_w - (c_w @ a_w) * a_w
+    if np.linalg.norm(p) < 1e-9:
+        return q0
+    down = -np.array([0.0, 0.0, 1.0])
+    d = down - (down @ a_w) * a_w
+    if np.linalg.norm(d) < 1e-9:
+        return q0
+    d /= np.linalg.norm(d)
+    p /= np.linalg.norm(p)
+    phi = np.arctan2(np.cross(p, d) @ a_w, p @ d)
+    roll_world = quat.to_matrix(quat.from_axis_angle(a_w, phi))
+    return quat.from_matrix(roll_world @ quat.to_matrix(q0))

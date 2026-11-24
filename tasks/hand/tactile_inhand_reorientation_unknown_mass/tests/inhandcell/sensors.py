@@ -69,7 +69,7 @@ class Sensors:
             u = frame.T @ (c.pos - self.data.site(site).xpos)
             if (abs(u[0]) <= self.config["pad"]["half_size_m"]
                     and abs(u[1]) <= self.config["pad"]["half_size_m"]
-                    and u[2] >= -0.0005):
+                    and -0.005 <= u[2] <= 0.003):
                 normal[pad] += f_normal
                 # Contact frame: x = normal (world). Tangential force -> pad frame.
                 cframe = c.frame.reshape(3, 3)
@@ -93,7 +93,7 @@ class Sensors:
             frame = self.data.site(site).xmat.reshape(3, 3)
             u = frame.T @ (c.pos - self.data.site(site).xpos)
             if not (abs(u[0]) <= pad["half_size_m"] and abs(u[1]) <= pad["half_size_m"]
-                    and u[2] >= -0.0005):
+                    and -0.005 <= u[2] <= 0.003):
                 continue
             mj.mj_contactForce(self.model, self.data, idx, self.force)
             centres = self.taxel_centres

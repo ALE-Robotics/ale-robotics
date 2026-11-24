@@ -33,8 +33,8 @@ class Cell:
             self.model, self.data, hand_nuisance, config, self.rng)
         self.ctrlrange = self.model.actuator_ctrlrange
         self.object_body = self.model.body("object").id
-        self.object_joint = self.model.joint("object_pose")
-        self.object_qpos = self.object_joint.qposadr
+        self.object_qpos = int(self.model.jnt_qposadr[
+            self.model.joint("object_pose").id])
         self.floor_geom = self.model.geom("catch_floor").id
         self.object_geoms = set(np.flatnonzero(
             self.model.geom_bodyid == self.object_body))
@@ -67,6 +67,7 @@ class Cell:
         pts = s * catalog.surface_points(self.episode.shape)
         rot = quat.to_matrix(np.asarray(self.episode.start_quat))
         lowest = (pts @ rot.T)[:, 2].min()
+        mj.mj_forward(self.model, self.data)
         palm_z = self.data.site(self.palm_site).xpos[2]
         qpos = self.data.qpos
         qpos[self.object_qpos:self.object_qpos + 3] = (
@@ -206,7 +207,7 @@ class Cell:
                 held = self.hold["min_ok"]
                 credit = held * band(mean_err, self.full_err, self.zero_err)
                 self.results.append({"target": self.target_index,
-                                     "err": mean_err, "held": held,
+                                     "err": mean_err, "held": bool(held),
                                      "credit": credit})
                 self.hold = None
                 self._next_target()
@@ -230,7 +231,7 @@ class Cell:
         held = self.hold["min_ok"]
         credit = held * band(mean_err, self.full_err, self.zero_err)
         self.results.append({"target": self.target_index, "err": mean_err,
-                             "held": held, "credit": credit})
+                             "held": bool(held), "credit": credit})
         self.hold = None
         self._next_target()
 

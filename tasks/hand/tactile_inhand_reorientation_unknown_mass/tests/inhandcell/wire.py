@@ -27,7 +27,7 @@ def obs_to_json(obs):
         elif isinstance(v, float):
             out[k] = _round(v)
         else:
-            out[k] = v
+            out[k] = v.item() if isinstance(v, np.generic) else v
     return out
 
 

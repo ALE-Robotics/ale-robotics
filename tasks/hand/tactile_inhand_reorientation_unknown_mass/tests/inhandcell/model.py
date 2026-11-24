@@ -18,10 +18,10 @@ PALM_SITE_XYAXES = "1 0 0  0 -1 0"
 # Pad sites on the fingertip bodies, on the pad's palmar surface:
 # z = pad outward normal, x along the finger toward the tip.
 PAD_SITES = {
-    "if_tip": ("if_ds", (0.0, -0.037, 0.0024), "0 -1 0  -1 0 0"),
-    "mf_tip": ("mf_ds", (0.0, -0.037, 0.0024), "0 -1 0  -1 0 0"),
-    "rf_tip": ("rf_ds", (0.0, -0.037, 0.0024), "0 -1 0  -1 0 0"),
-    "th_tip": ("th_ds", (0.0, -0.047, -0.0265), "0 -1 0  -1 0 0"),
+    "if_tip": ("if_ds", (0.0, -0.044, 0.024), "0 -1 0  1 0 0"),
+    "mf_tip": ("mf_ds", (0.0, -0.044, 0.024), "0 -1 0  1 0 0"),
+    "rf_tip": ("rf_ds", (0.0, -0.044, 0.024), "0 -1 0  1 0 0"),
+    "th_tip": ("th_ds", (0.0, -0.055, -0.024), "0 -1 0  -1 0 0"),
 }
 
 CAMERA = {"pos": "-0.116 -0.040 -0.036", "xyaxes": "0 1 0  0.23 0 -1", "fovy": "57"}

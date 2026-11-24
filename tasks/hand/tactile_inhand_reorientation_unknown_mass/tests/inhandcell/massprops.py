@@ -22,7 +22,7 @@ def _grid(shape, step):
         dist = ndimage.distance_transform_edt(mask, sampling=step)
         _GRIDS[key] = {
             "grid": grid, "mask": mask, "axes": axes, "dist": dist,
-            "inside": grid[mask],
+            "inside": grid[mask.ravel()],
         }
     return _GRIDS[key]
 
@@ -43,7 +43,7 @@ def _sphere_voxels(g, centre, radius, step):
 def eroded_centres(g, radius):
     """Voxel centres where a sphere of `radius` fits fully inside."""
     idx = np.argwhere(g["mask"] & (g["dist"] >= radius - 1e-12))
-    axes, step = g["axes"], g["grid"][1, 1, 1] - g["grid"][0, 0, 0]
+    axes, step = g["axes"], g["axes"][0][1] - g["axes"][0][0]
     origin = np.array([a[0] for a in axes])
     return origin + idx * step
 
@@ -59,7 +59,7 @@ def _solve_weight(g, direction, offset_fraction, weight_radius, mass_w, shell_pt
     proj = centres @ d
     t_lo, t_hi = proj.min(), proj.max()
     he = _half_extent_along(g, d)
-    base = shell_pts * shell_mass + contents_pts * contents_mass
+    base = shell_pts.sum(0) * shell_mass + contents_pts.sum(0) * contents_mass
     base_mass = shell_pts.shape[0] * shell_mass + contents_pts.shape[0] * contents_mass
 
     def com_at(t):
@@ -67,7 +67,7 @@ def _solve_weight(g, direction, offset_fraction, weight_radius, mass_w, shell_pt
         w = _sphere_voxels(g, c, weight_radius, step)
         if len(w) == 0:
             return None
-        com = (base.sum(0) + w.sum(0) * (mass_w / len(w))) / (base_mass + mass_w)
+        com = (base + w.sum(0) * (mass_w / len(w))) / (base_mass + mass_w)
         return com, c, w
 
     # Sample the achievable interval; COM offset along d is monotonic in t.
