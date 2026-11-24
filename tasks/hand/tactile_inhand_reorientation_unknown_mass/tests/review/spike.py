@@ -176,7 +176,7 @@ class Hand:
         return self.renderer.render()
 
 
-def run(shape, source, seed, duration, commands, capture):
+def run(shape, source, seed, duration, commands, capture, camera_every=1):
     start = time.perf_counter()
     hand = Hand(source, shape, seed)
     if hand.model.nu != 16:
@@ -207,7 +207,7 @@ def run(shape, source, seed, duration, commands, capture):
         peak_four_tick_force = max(peak_four_tick_force, float(np.min(recent_forces, axis=0).max()))
         sample = np.concatenate((hand.data.qpos[hand.qpos], hand.data.qvel[hand.qvel], hand.ctrl, tactile))
         sensor_hash.update(sample.astype("<f8", copy=False).tobytes())
-        if capture:
+        if capture and tick % camera_every == 0:
             frame_hash.update(hand.frame().tobytes())
         if tick < REST_TICKS:
             max_rest_position = max(max_rest_position, float(np.linalg.norm(hand.object_pos - settled[:3])))
@@ -240,9 +240,12 @@ def main():
     parser.add_argument("--seconds", type=float, default=80)
     parser.add_argument("--commands", type=Path)
     parser.add_argument("--no-camera", action="store_true")
+    parser.add_argument("--camera-every", type=int, default=1,
+                        help="Render every Nth tick instead of every tick")
     args = parser.parse_args()
     commands = json.loads(args.commands.read_text()) if args.commands else []
-    print(json.dumps(run(args.shape, args.menagerie_hand, args.seed, args.seconds, commands, not args.no_camera)))
+    print(json.dumps(run(args.shape, args.menagerie_hand, args.seed, args.seconds, commands,
+                         not args.no_camera, max(1, args.camera_every))))
 
 
 if __name__ == "__main__":
