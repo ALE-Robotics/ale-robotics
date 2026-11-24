@@ -975,3 +975,23 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   `vendor/ale/.env` (gitignored, mode 600) carries the Anthropic key as
   `ALE_ANTHROPIC_API_KEY` — the name `provider_endpoint()` in
   `packages/ale-run/src/ale/run/secrets.py` derives (`ALE_<PROVIDER>_API_KEY`).
+
+### 2026-11-23 — in-hand task: hidden robot cell core (`tests/inhandcell/`, this worktree)
+
+- Package `tests/inhandcell/` (numpy/scipy/mujoco only): `catalog.py`+`catalog.json`
+  (6 shapes, symmetry found numerically, rest classes from 200-drop clustering),
+  `quat.py`, `massprops.py` (voxel shell+contents+hidden weight), `sampling.py`
+  (blake2b keyed hashing), `model.py`, `sensors.py`, `cell.py`, `config.py`,
+  `wire.py`; dev tools `tests/review/{rest_poses,dev_run,check_cell}.py`.
+- Measured choices recorded: palm site (-0.047,-0.042,-0.0345) palm-local, pad
+  sites at the tip-mesh apex faces, flat palm rect x[-0.060,-0.036] y[-0.025,0.091].
+- Placement gotcha: round objects roll off the palm pad (24 mm wide). Fixed by
+  resampling start yaw/offset until the support patch + COM projection sit in the
+  flat rect, and by rolling cylinder/capsule/mug about their horizontal contact
+  axis so the hidden weight hangs at the bottom (invisible to sym_error).
+- Pad contacts are rare (edge grazes correctly rejected); verified pad normal
+  reads when a contact lands on the pad. Torque limit -0.6..0.6 Nm keeps all
+  Gate 0 yaw command replays identical.
+- check_cell: stability 115/120 pass (marginal fails cuboid 1, bracket 2, mug 2,
+  zero drops); hold-still baseline exactly 0.0; targets satisfy all constraints;
+  deterministic across fresh processes; 78 s episode = 9.8 s wall amd64 --cpus 4.
