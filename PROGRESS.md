@@ -995,3 +995,23 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
 - check_cell: stability 115/120 pass (marginal fails cuboid 1, bracket 2, mug 2,
   zero drops); hold-still baseline exactly 0.0; targets satisfy all constraints;
   deterministic across fresh processes; 78 s episode = 9.8 s wall amd64 --cpus 4.
+
+### 2026-11-24 — in-hand task: cupped-hand cell + oracle retune
+
+- C0 (`b35315f6`): catalog geometry x1.4, mass U[0.06,0.16] kg, rest classes
+  regenerated; `q_home` cup pose; `palm` site + workspace box re-centred on the
+  cup; settle at q_home, start = actual settled orientation, targets sampled
+  after settle; `_holdable()` filters targets in a scratch MjData (starts:
+  stays-in-cup + low drift; targets: sym_error<0.12). 120 seeds: all stable,
+  hold-still exactly 0.0, yaw histograms continuous; target rejection
+  cuboid/cyl 0.42, prism 0.66, bracket 0.46, mug 0.91 (extreme), capsule 0.21.
+- C1 dev run (24 seeds, 4/shape), commit `ad684dd4`: mean 0.294
+  (cuboid 0.70, prism 0.53, capsule 0.14, cylinder 0.14, bracket 0.13,
+  mug 0.13). Endings: 7 crush stops, 1 drop, 16 completed; dominant failure is
+  target timeouts (orientation never reaches hold band) plus crush-load stops
+  during flips — peak loads up to 46 kN are solver impulses under multi-finger
+  pinch, not sustained squeezes.
+- Retune tried: W_HOME=0.25 home regulariser killed manipulation (all timeouts,
+  reverted); kept instead a squeeze proxy `3*|ctrl-q|-0.15` in the cost
+  (mean 0.22->0.29, crush stops down). N=64/every-tick and H=40 skipped:
+  wall/sim already 3-5 uncontended (25-35 under load from other tenants).
