@@ -72,8 +72,8 @@ Each fingertip (index, middle, ring, thumb; in that order) carries one pad.
 ## 6. Wrist camera
 
 - The camera `wrist` in `cell_frames.xml` (MuJoCo camera convention: it looks along its -z axis, image up
-  along +y), mounted on the wrist behind the palm and looking down along the palm toward the fingertips.
-- 96 x 64 pixels, RGB, pinhole, vertical field of view 45 degrees, principal point at the image centre.
+  along +y), mounted on the palm, looking along the palm toward the fingers.
+- 96 x 64 pixels, RGB, pinhole, vertical field of view 57 degrees, principal point at the image centre.
 - One image every 5th control step (10 Hz). Exposure 20 ms: a moving part is blurred.
 - Visible: the hand, the part and the tray below; the scene is lit by the cell's fixed lamps.
 

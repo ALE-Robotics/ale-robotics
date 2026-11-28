@@ -48,7 +48,7 @@ Every 20 ms (50 Hz) your controller receives an observation and answers an actio
 - `tactile`: each fingertip pad (index, middle, ring, thumb) carries a 4 x 4 taxel array;
   `pressure[pad][row][col]` is the normal force on each taxel (N) and `shear[pad]` the pad's resultant
   tangential force (N, pad frame). Only the four pads are sensorised;
-- `camera`: a 96 x 64 RGB image from the wrist camera, which looks down along the palm toward the fingertips, on
+- `camera`: a 96 x 64 RGB image from the wrist camera, which looks along the palm toward the fingers, on
   every 5th step (10 Hz) and `null` on the others, as `{"dtype": "uint8", "shape": [64, 96, 3], "b64":
   <raw row-major bytes, base64>}`. The fingers and the palm hide the part much of the time.
 
