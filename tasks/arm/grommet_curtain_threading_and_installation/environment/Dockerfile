@@ -28,11 +28,17 @@ COPY mujoco_scene.py mujoco_scene.xml mujoco_robot.py mujoco_robot_gui.py fr3_ik
 COPY robot_description/ /opt/curtain/robot_description/
 COPY simulation_assets/LICENSE /opt/curtain/simulation_assets/
 
-RUN curl --fail --silent --show-error --location \
+# The release archive includes both simulator variants. Extract the MuJoCo model and its shared geometry.
+RUN asset=mobile_fr3_duo_with_vision_and_manipulation_kit \
+    && curl --fail --silent --show-error --location \
       'https://github.com/frankarobotics/franka_simulation/releases/download/v0.1.0/mobile_fr3_duo_with_vision_and_manipulation_kit-isaacsim6.tar.gz' \
       --output /tmp/mobile_fr3_duo.tar.gz \
     && printf '26b3543fe23085304f20188196dcde67d13e90f779adf2b2428f89637e54ffb8  /tmp/mobile_fr3_duo.tar.gz\n' | sha256sum -c - \
     && tar -xzf /tmp/mobile_fr3_duo.tar.gz -C /opt/curtain/simulation_assets \
+       "$asset/$asset.usda" \
+       "$asset/payloads/base.usda" "$asset/payloads/geometries.usd" \
+       "$asset/payloads/instances.usda" "$asset/payloads/materials.usda" "$asset/payloads/robot.usda" \
+       "$asset/payloads/Physics/mujoco.usda" "$asset/payloads/Physics/physics.usda" \
     && rm /tmp/mobile_fr3_duo.tar.gz \
     && chmod -R a+rX /opt/curtain
 
