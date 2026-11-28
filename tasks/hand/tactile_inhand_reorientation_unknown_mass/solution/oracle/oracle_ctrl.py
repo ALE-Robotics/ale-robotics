@@ -27,8 +27,10 @@ import inhandcell.quat as quat
 import inhandcell.sampling as sampling
 
 N_SAMPLES = 32
+N_SAMPLES_FLIP = 48       # used while tracking a rest-class change
 KNOTS = 4
 HORIZON = 25              # ticks = 0.5 s
+HORIZON_FLIP = 40         # ticks = 0.8 s, flip subgoals only
 SIGMA = 0.25              # rad knot noise
 PAD_STOP = 9.0            # N per pad in the plan cost
 LOAD_STOP = 15.0          # N total contact load on the object in the plan cost
@@ -124,7 +126,8 @@ class Oracle:
         self.hz = 50.0
         self.scratch = None
         self.goal = None          # quat the MPC currently tracks
-        self.path = []
+        self.path = []            # list of (quat, rest_class) tuples
+        self.goal_is_flip = False
         self.path_since = -1
         self.reseat = 0
         self._holdable_cache = None
@@ -243,15 +246,24 @@ class Oracle:
                     cls["quat"], (b + 0.5) * np.pi / 6, self.sym,
                     self.episode.shape, self.episode.scale, com)
                 if self._holdable(cand):
-                    nodes.append(tuple(np.round(cand, 12)))
+                    nodes.append((tuple(np.round(cand, 12)),
+                                  entry["rest_classes"].index(cls)))
         self._holdable_cache = nodes
         return nodes
 
     def _plan_subgoals(self, cur, target):
         """Shortest path (summed sym_error) from `cur` to `target` through
         holdable nodes; returns the node list excluding `cur`."""
-        nodes = [tuple(np.round(n, 12)) for n in self._holdable_nodes()]
-        allq = [cur, target] + [np.asarray(n) for n in nodes]
+        nodes = self._holdable_nodes()
+        allq = [cur, target] + [np.asarray(nq) for nq, _ in nodes]
+        # The current orientation's nearest node defines its class; the
+        # target's class comes from the episode draw.
+        ncls = [c for _, c in nodes]
+        cur_cls = ncls[int(np.argmin(
+            [quat.sym_error(cur, np.asarray(nq), self.sym)
+             for nq, _ in nodes]))] if nodes else -1
+        tgt_cls = int(self.episode.target_rest_classes[self.target_idx])
+        classes = [cur_cls, tgt_cls] + ncls
         n = len(allq)
         dist = np.full(n, np.inf)
         dist[0] = 0.0
@@ -276,12 +288,12 @@ class Oracle:
                     dist[v] = edge[u, v] + dist[u]
                     prev[v] = u
         if not np.isfinite(dist[1]):
-            return [np.asarray(target)]
+            return [(np.asarray(target), tgt_cls)]
         path = [1]
         while path[-1] != 0:
             path.append(prev[path[-1]])
         path.reverse()
-        return [allq[i] for i in path[1:]]
+        return [(allq[i], classes[i]) for i in path[1:]]
 
     def _new_target(self, t):
         self.holding = False
@@ -292,7 +304,8 @@ class Oracle:
                                    self.object_qpos + 7])
         target = np.asarray(self.episode.targets[self.target_idx])
         self.path = self._plan_subgoals(cur, target)
-        self.goal = self.path[0]
+        self.goal = self.path[0][0]
+        self.goal_is_flip = False
         self.path_since = t
 
     def _advance_subgoal(self, t, omega):
@@ -304,8 +317,10 @@ class Oracle:
             self.goal, self.sym)
         final = len(self.path) == 1
         if not final and err < SUBGOAL_ERR and omega < SUBGOAL_OMEGA:
+            prev_cls = self.path[0][1]
             self.path = self.path[1:]
-            self.goal = self.path[0]
+            self.goal = self.path[0][0]
+            self.goal_is_flip = self.path[0][1] != prev_cls
             self.path_since = t
             self.reseat = RESEAT_TICKS
         elif t - self.path_since > SUBGOAL_LIMIT:
@@ -314,15 +329,16 @@ class Oracle:
                                        self.object_qpos + 7])
             target = np.asarray(self.episode.targets[self.target_idx])
             self.path = self._plan_subgoals(cur, target)
-            self.goal = self.path[0]
+            self.goal = self.path[0][0]
+            self.goal_is_flip = False
             self.path_since = t
 
     # ---- planner ---------------------------------------------------------
 
-    def _knots_to_ctrl(self, knots):
-        """(n, KNOTS, 16) -> (n, HORIZON*10, 16) piecewise linear in time."""
-        tk = np.linspace(0, HORIZON, KNOTS)
-        tt = (np.arange(HORIZON * 10) + 1) / 10.0
+    def _knots_to_ctrl(self, knots, horizon=HORIZON):
+        """(n, KNOTS, 16) -> (n, horizon*10, 16) piecewise linear in time."""
+        tk = np.linspace(0, horizon, KNOTS)
+        tt = (np.arange(horizon * 10) + 1) / 10.0
         seg = np.clip(np.searchsorted(tk, tt) - 1, 0, KNOTS - 2)
         frac = ((tt - tk[seg]) / (tk[seg + 1] - tk[seg]))[:, None]
         return (knots[:, seg] * (1 - frac[None])
@@ -403,21 +419,23 @@ class Oracle:
             (self.seed * 6364136223846793005 + t * 1442695040888963407)
             % (2 ** 63))
         lo, hi = self.ctrlrange.T
+        n_s = N_SAMPLES_FLIP if self.goal_is_flip else N_SAMPLES
+        hz = HORIZON_FLIP if self.goal_is_flip else HORIZON
         base = self.nominal.copy()
         base[0] = self.last_cmd
-        noise = rng.normal(0, SIGMA, (N_SAMPLES, KNOTS, 16))
+        noise = rng.normal(0, SIGMA, (n_s, KNOTS, 16))
         noise[:, 0] = 0
         noise[0] = 0
         knots = np.clip(base[None] + noise, lo, hi)
-        ctrl = self._knots_to_ctrl(knots)
+        ctrl = self._knots_to_ctrl(knots, hz)
         true_ctrl = np.clip(np.clip(ctrl, lo, hi) - self.offset, lo, hi)
         st, sens = rollout.rollout(
-            self.model, self.datas, np.tile(full0, (N_SAMPLES, 1)), true_ctrl)
+            self.model, self.datas, np.tile(full0, (n_s, 1)), true_ctrl)
         cost = self._cost(st[:, 9::10], sens[:, 9::10], true_ctrl)
         best_i = int(np.argmin(cost))
-        shifted = self._knots_to_ctrl(knots[best_i][None])[0]
-        idx = np.clip(np.round(np.linspace(0, HORIZON, KNOTS) * 10).astype(int)
-                      + 9, 0, HORIZON * 10 - 1)
+        shifted = self._knots_to_ctrl(knots[best_i][None], hz)[0]
+        idx = np.clip(np.round(np.linspace(0, hz, KNOTS) * 10).astype(int)
+                      + 9, 0, hz * 10 - 1)
         self.nominal = shifted[idx]
         self.best_ctrl = ctrl[best_i]
         self.best_tick = 0
