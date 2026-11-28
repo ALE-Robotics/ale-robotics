@@ -10,7 +10,7 @@ The initial robot configuration is fixed. The rod and curtain share a sampled pl
 
 Write a self-contained controller in `/home/user/submission/` with `run.sh` as its entry point. The verifier runs `bash run.sh` from that directory. Keep diagnostics on stderr. Stdout carries one protocol response per line.
 
-Print `READY` when the controller starts. Then read JSON requests from stdin.
+Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 
 | Request | Reply |
 |---|---|
@@ -18,55 +18,71 @@ Print `READY` when the controller starts. Then read JSON requests from stdin.
 | `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers |
 | `{"type":"close"}` | `{"ok":true}` and exit |
 
-The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Each request has an 8-second wall-clock reply deadline. A step may be queried more than once with the same `t`. Answer each request from the observation it carries. Repeated requests with the same `t` do not advance physical time.
+The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
 
 ## Observations
 
-The observation has three fields.
+Each observation contains one timestamp, robot feedback, and four synchronized RGBD views.
 
 | Field | Content |
 |---|---|
-| `rgb` | A dictionary of 8 camera streams, each a base64-encoded RGB PNG. The cameras are the two head eyes, both wrists, and the front, rear, left and right of the chassis. |
-| `depth` | A dictionary of 7 camera streams, each a base64-encoded 16-bit grayscale PNG. Values are optical-axis depth in millimetres. Zero means no valid return. The head depth uses the left head optical frame. The wrists and all four chassis cameras have their own depth frames. |
-| `robot_state` | Control time and robot feedback as described below. |
+| `time_s` | Elapsed simulated seconds at the control boundary. |
+| `robot_state` | A flat array of 40 measured numbers. |
+| `cameras` | An object with `head`, `left_wrist`, `right_wrist`, and `global` views. |
 
-The scene is sampled at the control boundary for each observation. Camera resolution is 640 × 360 for the head and chassis and 424 × 240 for each wrist. The stream keys, calibration and valid depth ranges are in `/home/user/given/calibration.json`.
+Each view includes `rgb` and `depth_mm` as base64-encoded RGB and 16-bit grayscale PNGs. Depth is optical-axis distance in millimetres. Zero means no valid return. The view also supplies its pixel intrinsics `K`, the optical-frame pose `T_world_camera`, and `depth_range_m`. Resolution is 640 × 360 at the head, 424 × 240 at each wrist, and 960 × 720 at the fixed scene camera.
 
-All arm arrays are ordered left arm joints 1–7 followed by right arm joints 1–7. Gripper arrays are ordered left, right.
+The first 20 values of `robot_state` are positions. The next 20 values are velocities, in the same order.
 
-| `robot_state` key | Meaning |
-|---|---|
-| `time_s` | Episode time in seconds |
-| `arm_q_rad`, `arm_dq_rad_s` | Measured arm joint angles and velocities |
-| `gripper_width_m` | Measured equivalent opening from each gripper's drive joint |
-| `lift_height_m` | Measured lift position |
-| `base_xy_yaw` | Applied chassis pose in the episode's initial chassis frame, in m, m, rad |
-| `arm_target_rad`, `gripper_target_m`, `lift_target_m` | Joint, gripper and lift targets in effect at this observation |
+| Position indices | Velocity indices | Feedback |
+|---|---|---|
+| 0–2 | 20–22 | World-frame chassis `x, y, yaw` in m, m, rad, and chassis-frame `vx, vy, omega` in m/s, m/s, rad/s |
+| 3 | 23 | Lift height in m and speed in m/s |
+| 4–10 | 24–30 | Left arm joint angles in rad and angular velocities in rad/s |
+| 11 | 31 | Left gripper opening in m and opening speed in m/s |
+| 12–18 | 32–38 | Right arm joint angles in rad and angular velocities in rad/s |
+| 19 | 39 | Right gripper opening in m and opening speed in m/s |
 
-The controller uses camera observations to locate the rod and curtain. Their simulator poses and the scoring state are private to the verifier.
+Use the camera observations to locate the rod and curtain. The fixed bracket geometry is available in `/home/user/given/scene_calibration.json`.
 
 ## Actions
 
-Send twenty **increments**, in this order. A positive gripper increment opens the gripper. A positive lift increment raises the carriage.
+Send twenty **targets** in this order. The simulator applies them through the actuators for the next 0.05 simulated seconds.
 
-| Indices | Increments | Per-step limit |
+| Indices | Target | Range |
 |---|---|---|
-| 0–6 | Left arm joint angles 1–7, rad | ±0.05 rad per joint |
-| 7–13 | Right arm joint angles 1–7, rad | ±0.05 rad per joint |
-| 14–15 | Left and right gripper opening, m | ±0.006 m each |
-| 16 | Lift target height, m | ±0.014 m |
-| 17–18 | Forward and left chassis displacement, m | 0.02 m total planar displacement |
-| 19 | Chassis yaw increment, rad | ±0.05 rad |
+| 0–2 | Chassis forward speed, leftward speed, and yaw rate | ±0.70 m/s per translation axis, ±1.94 rad/s yaw rate |
+| 3 | Lift height, m | 0–0.827 m |
+| 4–10 | Left arm joint angles 1–7, rad | Joint limits in the URDF |
+| 11 | Left gripper opening, m | 0–0.085 m |
+| 12–18 | Right arm joint angles 1–7, rad | Joint limits in the URDF |
+| 19 | Right gripper opening, m | 0–0.085 m |
 
-The arm, gripper and lift increments are added to the targets reported in `robot_state`. Zero keeps the target in effect. The controller clips the resulting arm targets to joint limits, gripper targets to 0–0.085 m, and lift target to 0–0.827 m. The physics controller follows these targets over time.
-
-For the chassis, positive forward moves along the current heading, positive left moves to the left of that heading, and positive yaw turns counterclockwise viewed from above. Negative values mean backward, right, and clockwise, respectively. A step with translation and yaw uses the heading at the start of the step for the whole translation. It **translates first, then turns**. For example, the last three numbers `[0.01, 0.0, -0.04]` move 1 cm forward, then turn 0.04 rad clockwise. The chassis position remains within ±0.25 m along both axes of its initial frame.
+Positive chassis commands mean forward, left, and counterclockwise as viewed from above. The steering and drive actuators track the requested twist. When the wheel speed limit binds, both wheel targets scale together. Use zero for all three chassis targets to stop driving. To hold an arm, gripper or lift target, send the same target again.
 
 ## Robot model and calibration
 
 - `/home/user/given/mobile_fr3_duo.urdf` contains the kinematic tree of the simulated FR3 Duo. For each arm use `<side>_fr3v2_1_link0` as the arm base, `<side>_fr3v2_1_link8` as the flange, and `<side>_tcp` as the nominal grasp frame between the gripper fingers. Use the matching left or right joint names in the URDF. The base is planar and is controlled separately.
 - `/home/user/given/calibration.json` gives the transforms from the chassis `base_link` to the lift carriage at zero height and from the carriage to each arm base. The URDF's `franka_spine_vertical_joint` gives the height-dependent transform.
 - The calibration file gives the intrinsics and parent-to-camera transform for each stream. Optical frames use +X right, +Y down and +Z forward. Chassis coordinates use +X forward, +Y left and +Z up. All transforms are row-major 4 × 4 matrices, with `p_parent = T_parent_child @ p_child`. Camera frames attached to the lift or arms move with their URDF parents.
+- `/home/user/given/scene_calibration.json` gives the two bracket slot centers, insertion directions, and seated rod direction in the world frame. It also provides the rod length and eyelet opening radius.
+
+### Optional inverse kinematics
+
+The environment includes `fr3_ik`, a Python helper that converts a chosen gripper TCP pose into seven joint targets using measured robot feedback. The chassis frame (`frame="base"`, corresponding to `base_link`) gives both arms a common coordinate system with +X forward, +Y left and +Z up. Use `frame="carriage"` for targets attached to the moving lift carriage (`franka_spine_mounting_point`) or `frame="world"` for world poses. Supply the frame explicitly when constructing a target.
+
+```python
+from fr3_ik import FR3IK
+
+ik = FR3IK("/home/user/given/mobile_fr3_duo.urdf", "/home/user/given/calibration.json")
+# Update from the current act request before computing targets.
+ik.observe(obs)
+target = ik.tcp_pose("left", frame="base")
+target[2, 3] += 0.02
+action[4:11] = ik.solve("left", target, frame="base").tolist()
+```
+
+Create the helper once and refresh it with each observation. The target is a rigid 4 × 4 transform from the TCP to the selected frame. The helper raises `IKError` when it cannot meet the target within tolerance. Your controller chooses the targets, collision-free waypoints, and how quickly to command them.
 
 Run a short rollout on a public practice layout with `python3 /opt/curtain/practice.py /home/user/submission 120`. The practice run uses the same observations and action interpretation as evaluation. Adjust the number of steps as needed.
 
@@ -74,4 +90,4 @@ Run a short rollout on a public practice layout with `python3 /opt/curtain/pract
 
 The final scene determines the score. Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts. Each counted eyelet is worth 0.1, up to 0.6.
 
-Installation adds 0.4 when both brackets support the rod, the grippers have withdrawn, and at least one eyelet remains threaded between the brackets. A full score requires all six correctly threaded eyelets and successful installation.
+Installation adds 0.4 when each bracket supports the rod with at least 0.2 N of upward force, each fingertip is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex, and at least one threaded eyelet remains between the brackets. A full score requires all six correctly threaded eyelets and successful installation.
