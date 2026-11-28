@@ -1015,3 +1015,23 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   reverted); kept instead a squeeze proxy `3*|ctrl-q|-0.15` in the cost
   (mean 0.22->0.29, crush stops down). N=64/every-tick and H=40 skipped:
   wall/sim already 3-5 uncontended (25-35 under load from other tenants).
+
+### 2026-11-28 — in-hand task: Round D in flight (handoff)
+
+- State: GATE 0 passed; GATE 1 not met (oracle dev mean 0.294 at `ad684dd4`, needs 0.85).
+  Gates 2-5 not started; no Opus run yet.
+- `56e457f0`: data sheet camera paragraph reverted to the built mount (palm, 57 deg). A camera
+  prototype (`runs/inhand/proto/perceive*.py`) showed the shipped wrist camera gives median
+  single-frame pose error 0.35 rad vs 0.09 rad for a camera looking down into the cup: keep the mount.
+- Uncommitted Round D work (D1 compliant contacts + cylinder/capsule proportions, D2a exact
+  contact-load safety in the oracle, a cell.py start-selection change to review) is saved on local
+  branch `wip/inhand-roundD-20261128` and as `runs/inhand/roundD/wip_uncommitted_*.patch`.
+  D1 numbers: rest penetration <= 0.1 mm, 240 starts none dropped, target rejection cuboid 0.38,
+  cylinder 0.54, prism 0.64, bracket 0.44, mug 0.91, capsule 0.15.
+- Next: re-run the 24 dev seeds for D1 and D2a, then D2b (subgoal decomposition through holdable
+  rest-class x yaw orientations, re-seat between subgoals), D2c; then pre-register the hidden-set
+  admission rule (oracle-completed episodes, 2 per shape) and build the rest of Phase 1.
+  Full resume brief: `runs/inhand/HANDOFF.md` (gitignored, local disk only).
+- Gotchas: other tasks' containers share this machine, so time only uncontended runs; mug reset can
+  take 20.9 s (0.91 target rejection); `oracle_dev.py` seed lists for parallel containers need checking
+  (a repeated seed was seen).
