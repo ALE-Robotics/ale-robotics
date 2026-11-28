@@ -8,7 +8,8 @@ import sys
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from fr3_ik import FR3IK, SIDES, pose_matrix
+from fr3_ik import FR3IK, IKError, SIDES, pose_matrix
+from mujoco_manipulation import ManipulationError, rot2
 
 
 ARM_SLICES = (slice(4, 11), slice(12, 19))
@@ -69,13 +70,16 @@ def angle_error(target, current):
 class RodCarry:
     """Place the rod on the extension of the eyelet line on the wall side."""
 
-    def __init__(self, urdf, calibration, fixtures):
+    def __init__(self, urdf, calibration, fixtures, *, initial_rod=None, initial_robot=None):
         self.ik = FR3IK(urdf, calibration)
         self.rod_length = fixtures["rod_length_m"]
+        self.initial_rod = initial_rod
+        self.initial_robot = initial_robot
         self.reset()
 
     def reset(self):
-        self.phase = "approach"
+        self.phase = "stage" if self.initial_rod is not None else "approach"
+        self.stage_goal = None
         self.phase_time = 0.
         self.last_t = None
 
@@ -86,12 +90,38 @@ class RodCarry:
         return max(np.linalg.norm(self.ik.tcp_pose(side, frame=frame)[:3, 3] - target[:3, 3])
                    for side, target in zip(SIDES, targets, strict=True))
 
+    def _stage(self, ends, feedback):
+        if self.stage_goal is None:
+            nominal = self.initial_rod[:, :2]
+            current = ends[:, :2]
+            a, b = nominal[1] - nominal[0], current[1] - current[0]
+            yaw = angle_error(np.arctan2(b[1], b[0]), np.arctan2(a[1], a[0]))
+            rotation = rot2(yaw)
+            xy = current.mean(axis=0) + rotation @ (self.initial_robot[:2] - nominal.mean(axis=0))
+            self.stage_goal = np.r_[xy, self.initial_robot[2] + yaw]
+            self.stage_hold = feedback[:20].copy()
+        error = self.stage_goal - feedback[:3]
+        error[2] = angle_error(self.stage_goal[2], feedback[2])
+        if (np.linalg.norm(error[:2]) < .002 and abs(error[2]) < .004
+                and np.linalg.norm(feedback[20:23]) < .020):
+            return None
+        command = self.stage_hold.copy()
+        world_to_base = rot2(-feedback[2])
+        command[:2] = world_to_base @ np.clip(2.6 * error[:2], -.17, .17)
+        command[2] = np.clip(2.4 * error[2], -.23, .23)
+        return command.tolist()
+
     def act(self, t, obs):
         self.ik.observe(obs)
         now = obs["time_s"]
         feedback = np.asarray(obs["robot_state"])
         measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
         ends = rod_ends(obs)
+        if self.phase == "stage":
+            command = self._stage(ends, feedback)
+            if command is not None:
+                return command
+            self._phase("approach", now)
         first_request = t != self.last_t
         if self.last_t is None:
             self.goals = grasp_poses(ends, APPROACH_OFFSET)
@@ -112,7 +142,7 @@ class RodCarry:
             self._phase("descend", now)
         elif first_request and self.phase == "descend" and age >= 2.5 and self._reach_error(self.goals, "world") < .004:
             self._phase("grip", now)
-        elif first_request and self.phase == "grip" and age >= .80:
+        elif first_request and self.phase == "grip" and age >= 1.45:
             self.goals = [self.ik.tcp_pose(side, q, frame="carriage")
                           for side, q in zip(SIDES, self.seed, strict=True)]
             self._phase("lift", now)
@@ -162,6 +192,8 @@ class RodCarry:
             progress = min(age / 2.4, 1.)
             height = APPROACH_OFFSET + (GRASP_OFFSET - APPROACH_OFFSET) * progress
             self.goals = grasp_poses(ends, height)
+        if phase == "grip":
+            self.goals = grasp_poses(ends, GRASP_OFFSET)
         if phase == "align":
             progress = .5 * (1. - np.cos(np.pi * min(1., age / ALIGN_DURATION)))
             center = self.align_origin + progress * (self.rod_goal - self.align_origin) + self.trim[:2]
@@ -187,6 +219,10 @@ class RodCarry:
             base = self.prior_base + np.clip(base - self.prior_base, -.012, .012)
         lift = LIFT if phase in ("lift", "carry", "align") else 0.
         opening = GRIP if phase in ("grip", "lift", "carry", "align", "lower") else OPEN
+        if phase == "descend":
+            opening = OPEN - .038 * min(age / 1.6, 1.)
+        if phase == "grip":
+            opening = .047 * .5 * (1. + np.cos(np.pi * min(age / 1., 1.)))
         if phase == "lower":
             lift = max(0., LIFT - LOWER_SPEED * age)
         if phase == "release":
@@ -227,39 +263,58 @@ class CurtainOracle:
         from mujoco_manipulation import Manipulate
         with np.load(Path(__file__).with_name("fixed_layout_motion.npz")) as archive:
             self.fixed = TrajectoryTracker(dict(archive))
+        self.fixtures = fixtures
         self.driver_type = Manipulate
-        self.carry = RodCarry(urdf, calibration, fixtures)
+        self.carry = RodCarry(urdf, calibration, fixtures, initial_rod=self.fixed.reference["initial_rod"],
+                              initial_robot=self.fixed.reference["position"][0])
         with np.load(Path(__file__).with_name("curtain_motion.npz")) as archive:
             self.reference = dict(archive)
         self.reset()
 
     def reset(self):
         self.carry.reset()
-        self.fixed_layout = None
+        self.stop_reason = None
+        self.held_action = None
+        self.floor_frame = None
         self.motion = None
         self.stream = None
         self.step = None
 
     @property
     def phase(self):
-        if self.fixed_layout:
-            return "fixed-layout trajectory"
+        if self.stop_reason is not None:
+            return "holding after a failed manipulation"
         return self.carry.phase if self.motion is None else self.motion.phase
 
     def act(self, t, obs):
-        if self.fixed_layout is None:
-            geom = obs["privileged"]
-            self.fixed_layout = (
-                np.allclose(geom["eyelets"]["centers_world_m"], self.fixed.reference["initial_rings"], rtol=0, atol=1e-6)
-                and np.allclose(geom["rod"]["endpoints_world_m"], self.fixed.reference["initial_rod"], rtol=0, atol=1e-6)
-            )
-        if self.fixed_layout:
-            return self.fixed.act(t, obs).tolist()
+        if self.stop_reason is not None:
+            return self.held_action.copy()
+        try:
+            command = self._advance(t, obs)
+        except (ManipulationError, IKError, MotionError) as error:
+            self.stop_reason = str(error)
+            print(f"Curtain controller stopped at step {t}: {error}", file=sys.stderr, flush=True)
+            hold = np.asarray(obs["robot_state"][:20]).copy()
+            hold[:3] = 0.
+            if self.held_action is not None:
+                hold[[11, 19]] = np.asarray(self.held_action)[[11, 19]]
+            self.held_action = hold.tolist()
+            return self.held_action.copy()
+        self.held_action = list(command)
+        return command
+
+    def _advance(self, t, obs):
+        if self.floor_frame is None:
+            from mujoco_manipulation import CurtainFrame
+            rings = obs["privileged"]["eyelets"]["centers_world_m"]
+            self.floor_frame = CurtainFrame(self.fixed.reference["initial_rings"], rings)
         if self.motion is None:
             action = self.carry.act(t, obs)
             if self.carry.phase != "ready":
                 return action
-            self.motion = self.driver_type(self.carry.ik, self.reference, action, obs)
+            self.motion = self.driver_type(self.carry.ik, self.reference, action, obs, self.floor_frame)
+            self.motion.bore_radius = self.fixtures["eyelet_inner_radius_m"]
+            self.motion.seats = np.array([seat["slot_center_world_m"] for seat in self.fixtures["brackets"].values()])
             self.stream = self.motion.sequence()
         if t == self.step:
             return self.motion.repeat(obs).tolist()
@@ -286,11 +341,11 @@ def main():
             policy.reset()
             reply = {"ok": True}
         elif kind == "act":
-            t = message["t"]
-            if policy.fixed_layout and t >= len(policy.fixed.reference["action"]):
-                reply = {"done": True}
-            else:
-                reply = {"action": policy.act(t, message["obs"])}
+            reply = {"action": policy.act(message["t"], message["obs"])}
+            if policy.phase == "installed" or policy.stop_reason is not None:
+                reply["done"] = True
+                if policy.stop_reason is not None:
+                    reply["reason"] = policy.stop_reason
         else:
             raise ValueError(f"Unknown request: {kind}")
         print(json.dumps(reply, allow_nan=False), flush=True)
