@@ -39,7 +39,8 @@ import mujoco
 # Constants
 #
 # Difficulty knobs (each documented to the agent in datasheet.md / cell_data.py; change both together):
-#   LATENCY_RANGE       command pipeline delay per shift (control steps), hidden     2-3
+#   LATENCY_RANGE       command pipeline delay (control steps), hidden               2-4, changes once
+#   LATENCY_SWITCH_S    when it changes (to another value in the range)              150-300 s
 #   ARM_GAIN/DAMPING    tracking stiffness x / damping ratio per shift, hidden       0.75-1.25 / 0.75-1.10
 #   GRAVITY_COMP_ERR    gravity compensation error per shift, hidden                 +-3 %
 #   CAM_COST_S          cell time an image costs                                     0.05 s
@@ -47,7 +48,7 @@ import mujoco
 #   BELT_DRIFT          slow drift of the belt speed over the first 400 s            +-10 %
 #   LIGHT_RANGE/TINT    lamp brightness and colour cast per shift                    0.7-1.3, +-6 % per channel
 #   FRICTION_RANGE      part/tray friction per shift                                 0.25-0.55
-#   RELEASE_GAP/FIRST   spacing of the parts on the belt                             44-54 s, first 20-26 s
+#   RELEASE_GAP/FIRST   spacing of the parts on the belt                             52-62 s, first 20-26 s
 #   RELEASES            parts per shift (6 needed + spares)                          8
 #   FLIP_P              share of parts lying upside down                             0.5
 #   CLEAR/BOSS_CLEAR    pocket clearance per side, key boss clearance                0.6 mm, 0.9 mm
@@ -57,14 +58,16 @@ import mujoco
 #   CAM_TOL             camera mount tolerances (wrist / inspection)                 1.0 mm 0.3 deg / 0.8 mm 0.3 deg
 #   KIT_JITTER          kit tray placement per shift                                 12 mm, 5 deg
 #   POCKET_TOL          each pocket's position on its tray (relative to the fiducials)  1.2 mm per axis
-# The practice budget (2 shifts) is in practice_service/practiced.py; the reply budget (0.1 s) in
+# The practice budget (1 shift) is in practice_service/practiced.py; the reply budget (0.1 s) in
 # tests/grader_config.json.
 # ----------------------------------------------------------------------------------------------
 TIMESTEP = 0.002
 SUBSTEPS = 50                     # -> a control step lasts 0.1 s (plus CAM_COST_S per image taken)
 CONTROL_DT = TIMESTEP * SUBSTEPS
 LATENCY = 2                       # nominal command pipeline delay (control steps); a shift draws LATENCY_RANGE
-LATENCY_RANGE = (2, 3)            # v4: the shift's real delay, fixed within the shift, never reported
+LATENCY_RANGE = (2, 4)            # the shift's real delay at its start, never reported
+LATENCY_SWITCH_S = (150.0, 300.0) # v6: once per shift, at a time in this window, the delay changes to another value
+                                  # in LATENCY_RANGE (the cell controller re-negotiates its command buffering)
 ARM_GAIN_RANGE = (0.75, 1.25)     # v4: the shift's tracking stiffness, relative to the nominal 400 / 200
 ARM_DAMPING_RANGE = (0.75, 1.10)  # v4: the shift's damping ratio (nominal 1.0, critically damped)
 GRAVITY_COMP_ERR = 0.03           # v4: the shift's gravity-compensation error, relative (a steady sag or lift)
@@ -142,7 +145,7 @@ LATERAL = 0.030                          # part centre within +- this of the bel
 FLIP_P = 0.5                             # chance a part lies upside down
 RELEASES = 8                             # parts per shift: one of every variant plus two spares
 RELEASE_FIRST = (20.0, 26.0)
-RELEASE_GAP = (44.0, 54.0)
+RELEASE_GAP = (52.0, 62.0)
 SHIFT_GRACE = 60.0                       # s after the last part leaves the pick zone
 
 # ---- turnover station: two nests side by side along y; a cycle turns the input nest's part over (180 degrees
@@ -630,8 +633,12 @@ def sample_layout(seed, releases=RELEASES):
     drift = float(rv.uniform(-BELT_DRIFT, BELT_DRIFT))
     tint = [float(u) for u in 1.0 + rv.uniform(-LIGHT_TINT, LIGHT_TINT, 3)]
     friction = float(rv.uniform(*FRICTION_RANGE))
+    rs = np.random.default_rng(s + [37])          # v6: the mid-shift latency change
+    others = [L for L in range(LATENCY_RANGE[0], LATENCY_RANGE[1] + 1) if L != latency]
+    latency2 = int(others[int(rs.integers(len(others)))])
+    switch_t = float(rs.uniform(*LATENCY_SWITCH_S))
     return {"kit": kit, "pocket_off": pocket_off, "parts": parts, "rgba": rgba, "light": light, "speed": speed,
-            "wobble": (wob_period, wob_phase), "latency": latency, "arm": arm, "drift": drift, "tint": tint,
+            "wobble": (wob_period, wob_phase), "latency": latency, "latency2": latency2, "switch_t": switch_t, "arm": arm, "drift": drift, "tint": tint,
             "friction": friction,
             "release_t": t_rel, "lateral": lateral, "yaw": yaw, "flipped": flipped, "cams": cams}
 
@@ -670,6 +677,7 @@ class CellEnv(object):
         self.time = 0.0
         self.belt_travel = 0.0
         self.pending = deque([(np.zeros(3), 0.0, -1.0)] * int(self.layout["latency"]))
+        self.latency_switched = False
         n = len(self.layout["parts"])
         self.status = ["parked"] * n              # parked -> released -> lost
         self.damaged = [False] * n
@@ -828,6 +836,16 @@ class CellEnv(object):
         if self.done:
             raise EnvError("shift already finished")
         dp_new, dyaw_new, g_new, cams, turn = parse_action(action)
+        if not self.latency_switched and self.time >= self.layout.get("switch_t", 1e9):
+            # the command delay changes: a longer one inserts holds (the gripper as last executed) ahead of the
+            # buffered commands, a shorter one drops the oldest buffered commands
+            self.latency_switched = True
+            new = int(self.layout["latency2"])
+            while len(self.pending) < new:
+                self.pending.appendleft((np.zeros(3), 0.0, self.pending[0][2] if self.pending else -1.0))
+            while len(self.pending) > new:
+                self.pending.popleft()
+            self.events.append({"t": self.t, "time": round(self.time, 2), "event": "latency", "to": new})
         self.pending.append((dp_new, dyaw_new, g_new))
         dp, dyaw, g = self.pending.popleft()
         d = self.data

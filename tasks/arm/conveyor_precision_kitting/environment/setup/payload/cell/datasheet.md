@@ -14,7 +14,7 @@ base stands at (-0.56, 0, 0.80) facing +x. Yaw is measured about +z from +x. Qua
 
 - A shift has one empty kit tray in the kit station and **8 parts** that the feeder puts on the belt one at a time:
   one part of each of the six variants plus two spares of random variants, in random order.
-- The first part is released 20 to 26 s into the shift, each next one 44 to 54 s after the one before it.
+- The first part is released 20 to 26 s into the shift, each next one 52 to 62 s after the one before it.
 - The shift ends 60 s after the last part has left the pick zone (or earlier on a safety stop, section 9). Then the
   kit goes to the downstream inspection (section 8).
 - Each shift has its own belt speed and drift, command latency, arm response, lamp brightness and colour, part
@@ -34,8 +34,11 @@ base stands at (-0.56, 0, 0.80) facing +x. Yaw is measured about +z from +x. Qua
 
 **Command latency.** The motion part (dx, dy, dz, dyaw) and the grip of an action are executed **L control steps**
 after the observation they answer: the action you return for observation `t` is executed during step t+L → t+L+1.
-The hand-over survey measured **L of 2 or 3** on different days (the cell controller's command buffering); it
-is constant within a shift and not reported. During the first L steps of a shift the robot holds. `cams` and `turn`
+The hand-over survey measured **L of 2, 3 or 4** on different days (the cell controller's command buffering), and
+found that the cell controller re-negotiates its buffering **once during every shift**, at some time between 150 and
+300 s into it: from then on L has another value in 2-4 (a longer delay inserts hold steps ahead of the buffered
+commands; a shorter one drops the oldest buffered commands). Neither value nor the moment is reported. During the
+first L steps of a shift the robot holds. `cams` and `turn`
 act at once.
 
 **Tracking law.** When a motion command is executed, the controller sets its target to *the grip point's position at
@@ -190,7 +193,7 @@ faster than 8 rad/s, a part faster than 6 m/s, or a non-finite state.
 
 Everything above is the drawing. Each shift the real station differs from it within these bounds (uniformly drawn,
 independently):
-- **command latency** 2 or 3 control steps; **arm tracking** stiffness ±25 %, damping ratio 0.75–1.10, gravity
+- **command latency** 2, 3 or 4 control steps, changing once per shift (between 150 and 300 s) to another value in 2-4; **arm tracking** stiffness ±25 %, damping ratio 0.75–1.10, gravity
   compensation ±3 % (section 2);
 - **belt** starting speed 30–55 mm/s, its periodic variation and drift (section 3);
 - kit tray pose (±12 mm, ±5°) and each pocket's position on the tray (section 5);
@@ -206,7 +209,7 @@ the belt are made to the drawing.
 
 ## 11. The practice cell
 
-The commissioning window gives you a few practice shifts on the real station (`~/practice/`, see the instruction).
+The commissioning window gives you one practice shift on the real station (`~/practice/`, see the instruction).
 The practice service reports, at the end of a practice shift, what the kit inspection found per pocket and how many
 parts were lost; nothing else about the cell's state. The practice station keeps moving like the graded one: from
 the moment it sends an observation, every whole 0.1 s until the next step request arrives runs one hold step first

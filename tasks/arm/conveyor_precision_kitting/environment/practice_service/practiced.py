@@ -39,7 +39,7 @@ import cpk_env as K  # noqa: E402
 SOCKET = "/run/kitcell/practice.sock"
 STATUS = "/run/kitcell/practice_status.json"
 STATE = os.path.join(HERE, "state")
-SHIFTS = 2                      # the practice budget (a difficulty knob)
+SHIFTS = 1                      # the practice budget (a difficulty knob)
 REPLY_BUDGET_S = 0.1            # per control step, as in grading (tests/grader_config.json reply_budget_s)
 REQUEST_LIMIT_S = 30.0          # a step request later than this ends the shift
 SHIFT_WALL_S = 90.0          # wall-clock cap per practice shift: the reference needs about 40 s (in the image,
@@ -109,7 +109,7 @@ def serve_one(conn):
                     continue
                 n = used()
                 if n >= SHIFTS:
-                    reply({"error": "the practice window is used up (%d shifts)" % SHIFTS})
+                    reply({"error": "the practice window is used up (%d shift%s)" % (SHIFTS, "" if SHIFTS == 1 else "s")})
                     break
                 set_used(n + 1)
                 env = K.CellEnv(render=True)

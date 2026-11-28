@@ -14,7 +14,8 @@ WORKSPACE_HI = (0.30, 0.42, 1.20)
 # ---- robot and controller
 CONTROL_DT = 0.1          # s per control step ...
 CAM_COST_S = 0.05         # ... plus this per image taken
-LATENCY_STEPS_RANGE = (2, 3)   # the action for observation t is executed during step t+L -> t+L+1; L fixed per shift
+LATENCY_STEPS_RANGE = (2, 4)   # the action for observation t is executed during step t+L -> t+L+1
+LATENCY_CHANGE_S = (150.0, 300.0)   # once per shift, in this window, L changes to another value in the range
 MAX_DPOS = 0.03
 MAX_DYAW = 0.15
 KP_POS_NOMINAL, KP_ROT_NOMINAL = 400.0, 200.0   # s^-2, nominally critically damped
@@ -39,7 +40,7 @@ BELT_DRIFT_S = 400.0
 FLIP_PROBABILITY = 0.5
 RELEASES = 8
 RELEASE_FIRST = (20.0, 26.0)
-RELEASE_GAP = (44.0, 54.0)
+RELEASE_GAP = (52.0, 62.0)
 SHIFT_GRACE = 60.0
 
 # ---- parts: (length, width, key, key dims, nominal linear RGB, mass)

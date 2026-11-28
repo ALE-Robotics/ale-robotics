@@ -214,9 +214,10 @@ def locate_kit(w):
             Rs = P.site_R(LY)
             cam_off = (Rs @ P.WRIST_POS)[:2]
             goal = np.array([kx + fx - cam_off[0], ky + fy - cam_off[1], z])
-            yield from S.move_to(w, goal, yaw=LY, grip=-0.2, tol=0.002, yaw_tol=0.02, max_steps=60, settle=1)
-            yield Intent(goal=goal, yaw=LY, grip=-0.2)
-            yield Intent(goal=goal, yaw=LY, grip=-0.2, cams=2)
+            # the camera's pose comes from the reported hand pose when the image is taken, so the hand only has to
+            # be near the look pose (the dot within the gate), not settled on it
+            yield from S.move_to(w, goal, yaw=LY, grip=None, tol=0.004, yaw_tol=0.03, max_steps=60)
+            yield Intent(goal=goal, yaw=LY, grip=None, cams=2)
             obs = w.obs
             img = obs["wrist"]
             cam = P.wrist_camera(obs["ee_pos"], obs["ee_yaw"])
@@ -299,7 +300,7 @@ def watch(w):
         w.came_back = False
         cands = yield from overview_scan(w)
         v = w.speed if w.speed is not None else 0.045
-        ys = [y for y, fam in cands if y - v * (6.0 + 1.5 * S.lx(w)) > PICK_ZONE[1] + 0.03 + v and y < WATCH_Y + 0.05]
+        ys = [y for y, fam in cands if y - v * (6.0 + 0.5 * S.lx(w)) > PICK_ZONE[1] + 0.03 + v and y < WATCH_Y + 0.05]
         if ys:
             looks = [np.array([BELT_X - 0.09, max(PICK_ZONE[1] + 0.12, min(ys) - v * 1.5), BELT_Z + 0.10]), WATCH]
     for li, pose in enumerate(looks):
@@ -325,7 +326,7 @@ def watch(w):
                     continue
                 v = tr.v if tr.v is not None else w.speed
                 x, y, yaw = tr.predict(t, v)
-                if y - v * (6.0 + 1.5 * S.lx(w)) < PICK_ZONE[1] + 0.03 + v or y > WATCH_Y + 0.02:
+                if y - v * (6.0 + 0.5 * S.lx(w)) < PICK_ZONE[1] + 0.03 + v or y > WATCH_Y + 0.02:
                     continue
                 if best is None or y < best[1]:
                     best = (tr, y)
@@ -370,9 +371,11 @@ def pick_track(w, tr, psi, width):
             ee = np.asarray(obs["ee_pos"], float)
             if y < PICK_ZONE[1] + 0.02 + v * (1.3 + 0.1 * S.lx(w)):   # it would leave the zone while closing
                 return False
-            tol = 0.002 + 0.001 * S.lx(w)          # a longer delay settles slower: start down a little earlier
+            # approach: start down as soon as the hand is roughly over the part (the descent has its own line-up
+            # gate); descend: grasp height reached
+            tol = 0.006 if phase == "approach" else 0.002 + 0.001 * S.lx(w)
             if np.linalg.norm(ee[:2] - goal[:2]) < tol and abs(ee[2] - goal[2]) < tol and \
-                    abs(w.R._yaw(obs) - psi) < 0.03:
+                    abs(w.R._yaw(obs) - psi) < (0.05 if phase == "approach" else 0.03):
                 break
             if phase == "descend":
                 if abs(w.R._yaw(obs) - psi) > 0.05 or np.linalg.norm(ee[:2] - goal[:2] - vel[:2]) > 0.009:
@@ -532,12 +535,13 @@ def fit_known(cam, mask, name, flipped, z, yaw0, xy0, fit_yaw=True):
     return {"x": cur[0], "y": cur[1], "yaw": wrap(cur[2]), "iou": best}
 
 
-def nest_part(w, name):
-    """Look at the output nest; fit the part lying there (upright after the turnover)."""
+def nest_part(w, name, which="out"):
+    """Look at the output nest (or the input nest); fit the part lying there."""
     sx, sy = STATION
+    ny = sy - NEST_OFF if which == "out" else sy + NEST_OFF
     ly = w.R._yaw(w.obs)                      # look with the hand's current yaw: put the camera above the nest
     cam_off = (P.site_R(ly) @ P.WRIST_POS)[:2]
-    goal = np.array([sx - cam_off[0], sy - NEST_OFF - cam_off[1], NEST_FLOOR + 0.07])
+    goal = np.array([sx - cam_off[0], ny - cam_off[1], NEST_FLOOR + 0.07])
     yield from S.move_to(w, goal, yaw=ly, grip=-0.2, tol=0.005, yaw_tol=0.05, max_steps=50)
     yield Intent(goal=goal, yaw=ly, grip=-0.2, cams=2)
     obs = w.obs
@@ -714,11 +718,31 @@ def turnover_ref(w, name, yaw_belt, psi_pick, width, pyaw=0.0):
     w.log.append(("t-turn", round(w.obs["time"], 1)))
     c0 = w.obs["station_cycles"]
     started = False
-    for _ in range(8):
-        yield Intent(goal=w.hold_goal(), grip=-0.2, turn=True)
-        if w.obs["station_busy"]:
-            started = True
+    for attempt in range(2):
+        for _ in range(8):
+            yield Intent(goal=w.hold_goal(), grip=-0.2, turn=True)
+            if w.obs["station_busy"]:
+                started = True
+                break
+        if started or attempt == 1:
             break
+        # refused: the part does not sit properly in the input nest (an off-centre grasp from the belt). Take it up
+        # again at its measured centre, put it back centred, ask again.
+        det = yield from nest_part(w, name, "in")
+        w.log.append(("turn-retry", name, det is not None, round(w.obs["time"], 1)))
+        if det is None:
+            break
+        psi_g, psi_p, _d = S.grasp_plan(det["yaw"], S.nest_yaw(pyaw), (det["x"], det["y"]), nin)
+        z = NEST_FLOOR + S.GRIP_H
+        gxy = np.array([det["x"], det["y"]])
+        yield from S.move_to(w, [gxy[0], gxy[1], z + 0.03], yaw=psi_g, grip=S.g_open(width), tol=0.0025,
+                             yaw_tol=0.03, max_steps=60)
+        yield from S.move_to(w, [gxy[0], gxy[1], z], yaw=psi_g, grip=S.g_open(width), tol=0.0015, max_steps=40,
+                             max_step=0.01)
+        for _ in range(6 + S.lx(w)):
+            yield Intent(goal=np.array([gxy[0], gxy[1], z]), yaw=psi_g, grip=1.0)
+        yield from S.move_to(w, [gxy[0], gxy[1], z + 0.03], grip=1.0, tol=0.003, max_steps=30)
+        yield from S.place_release(w, nin, NEST_FLOOR + S.GRIP_H + 0.001, psi_p)
     for _ in range(60):
         if not w.obs["station_busy"] and w.obs["station_cycles"] > c0:
             break
@@ -733,10 +757,10 @@ def turnover_ref(w, name, yaw_belt, psi_pick, width, pyaw=0.0):
     psi2, _pp, w.delta = S.grasp_plan(det["yaw"], pyaw, (det["x"], det["y"]), w.pocket_xy)
     z = NEST_FLOOR + S.GRIP_H
     xy = np.array([det["x"], det["y"]])
-    yield from S.move_to(w, [xy[0], xy[1], z + 0.03], yaw=psi2, grip=S.g_open(width), tol=0.0015, yaw_tol=0.03,
+    yield from S.move_to(w, [xy[0], xy[1], z + 0.03], yaw=psi2, grip=S.g_open(width), tol=0.0025, yaw_tol=0.03,
                          max_steps=60)
-    yield from S.move_to(w, [xy[0], xy[1], z], yaw=psi2, grip=S.g_open(width), tol=0.001, max_steps=40,
-                         max_step=0.008)
+    yield from S.move_to(w, [xy[0], xy[1], z], yaw=psi2, grip=S.g_open(width), tol=0.0015, max_steps=40,
+                         max_step=0.01)
     zs = []
     for _ in range(6 + S.lx(w)):
         yield Intent(goal=np.array([xy[0], xy[1], z]), yaw=psi2, grip=1.0)
@@ -757,6 +781,7 @@ class Reference(object):
     def reset(self):
         self.w = World(self.cfg)
         self.runner = Runner(reference_script(self.w), latency=self.latency, comp=self.cfg.get("comp", True))
+        self.runner.on_latency = lambda t, old, new, w=self.w: w.log.append(("latency-switch", t, old, new))
 
     def act(self, obs):
         return self.runner.act(obs)

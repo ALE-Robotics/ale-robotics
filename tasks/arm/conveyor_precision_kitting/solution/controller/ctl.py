@@ -43,6 +43,9 @@ class Runner(object):
         self.arm_a, self.arm_b = 0.05, 0.62
         self.stiffness = 1.0           # the shift's tracking stiffness relative to nominal (estimated from a, b)
         self.drift = np.zeros(3)       # the hand's drift per step under a zero command (gravity compensation error)
+        self.identified = False        # after identify(): watch the command delay (it can change during a shift)
+        self.lat_votes = []
+        self.lat_log = []
         self.comp = comp
         self.naive_gain = naive_gain
         self.script_factory = script_factory
@@ -77,13 +80,16 @@ class Runner(object):
         if t != self.last_t:
             # commit the previous step
             if self.last_t is not None:
-                if len(self.hist) < 400:
-                    self.hist.append((self.last_t, self.prev_ee.copy(), np.asarray(self.last_dp, float).copy()))
+                self.hist.append((self.last_t, self.prev_ee.copy(), np.asarray(self.last_dp, float).copy()))
+                if len(self.hist) > 600:
+                    del self.hist[:200]
                 self.pending.append(self.last_dp)
                 self.pending.popleft()
                 self.pending_yaw.append(self.last_dyaw)
                 self.pending_yaw.popleft()
             ee = np.asarray(obs["ee_pos"], float)
+            if self.identified and t % 10 == 0:
+                self._monitor_latency(t)
             if self.prev_ee is not None:
                 self.vel = ee - self.prev_ee
             self.prev_ee = ee
@@ -102,7 +108,8 @@ class Runner(object):
             if it.goal is not None and it.fn is None and self.comp:
                 if it.vel is None and self.last_goal is not None and np.linalg.norm(it.goal - self.last_goal) > 0.004:
                     self.integ[:] = 0.0
-                ki = (0.25 if it.vel is not None else 0.12) * (2.0 / max(2, int(self.latency))) ** 2
+                # moving goals: less integral at a longer delay (stability); static goals: the full rate (settling)
+                ki = 0.25 * (2.0 / max(2, int(self.latency))) ** 2 if it.vel is not None else 0.12
                 err = it.goal - ee
                 if it.vel is not None:
                     err[2] = 0.0 if abs(err[2]) > 0.004 else err[2]
@@ -116,6 +123,45 @@ class Runner(object):
                 self.integ[:] = 0.0
                 self.last_goal = None
         return self._action(obs)
+
+    def _monitor_latency(self, t):
+        """Every 10 steps: which command delay explains the last 40 steps best, with the shift's response (a, b,
+        drift)? Switch when another one fits clearly better twice in a row (the cell's delay can change once)."""
+        H = {tt: (ee, dp) for tt, ee, dp in self.hist[-48:]}
+        res = {}
+        for L in (2, 3, 4):
+            err, n, motion = 0.0, 0, 0.0
+            for k in range(t - 40, t - 1):
+                if not all(j in H for j in (k - 1, k, k + 1, k - L)):
+                    continue
+                d0 = H[k][0] - H[k - 1][0]
+                d1 = H[k + 1][0] - H[k][0]
+                u = H[k - L][1]
+                e = d1 - (self.arm_a * d0 + self.arm_b * u + self.drift)
+                err += float(e @ e)
+                n += 1
+                motion += float(np.abs(u).sum())
+            if n >= 25:
+                res[L] = (err / n, motion)
+        if len(res) < 3 or res[self.latency][1] < 0.03:      # too little commanded motion to tell
+            return
+        best = min(res, key=lambda L: res[L][0])
+        if best != self.latency and res[best][0] < 0.6 * res[self.latency][0]:
+            self.lat_votes.append(best)
+        else:
+            self.lat_votes = []
+        if len(self.lat_votes) >= 2 and self.lat_votes[-1] == self.lat_votes[-2]:
+            L = self.lat_votes[-1]
+            cmds = [dp for _t, _ee, dp in self.hist[-L:]]
+            while len(cmds) < L:
+                cmds.insert(0, np.zeros(3))
+            self.pending = deque([np.asarray(u, float) for u in cmds])
+            self.pending_yaw = deque([0.0] * L)
+            self.lat_log.append((t, self.latency, L))
+            if getattr(self, "on_latency", None) is not None:
+                self.on_latency(t, self.latency, L)
+            self.latency = L
+            self.lat_votes = []
 
     def predicted_ee(self, obs):
         p = np.asarray(obs["ee_pos"], float).copy()
@@ -157,6 +203,7 @@ class Runner(object):
         while len(hist_dp) < L:
             hist_dp.insert(0, np.zeros(3))
         self.latency, self.arm_a, self.arm_b = L, a, b
+        self.identified = True
         # stiffness relative to nominal, from the fitted response (regression over many shifts of the cell's
         # documented range; rms error about 0.04)
         self.stiffness = float(np.clip(1.064 - 4.686 * a + 0.811 * b, 0.5, 1.5))

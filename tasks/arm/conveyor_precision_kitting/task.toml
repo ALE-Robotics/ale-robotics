@@ -11,7 +11,7 @@ name = "grounded-intelligence-initiative/conveyor_precision_kitting"
 [metadata]
 platform = "arm"
 
-# The agent's machine: CPU only. The image holds the practice cell (2 practice shifts, its own account).
+# The agent's machine: CPU only. The image holds the practice cell (1 practice shift, its own account).
 [environment]
 cpus = 4
 memory_mb = 12288

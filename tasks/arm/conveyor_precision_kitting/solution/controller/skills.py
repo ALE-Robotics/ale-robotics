@@ -138,8 +138,9 @@ def lx(w):
 
 def place_release(w, xy, z_grip, yaw, lift_to=SAFE_Z):
     """Lower the held part to z_grip (grip-site height) at xy, open, lift."""
-    yield from move_to(w, [xy[0], xy[1], z_grip + 0.02], yaw=yaw, grip=1.0, tol=0.0015, yaw_tol=0.01, max_steps=60)
-    yield from move_to(w, [xy[0], xy[1], z_grip], yaw=yaw, grip=1.0, tol=0.0008, max_steps=40, max_step=0.006)
+    # the nests leave ~6 mm per side: a loose approach is enough (and much faster at a long command delay)
+    yield from move_to(w, [xy[0], xy[1], z_grip + 0.02], yaw=yaw, grip=1.0, tol=0.003, yaw_tol=0.02, max_steps=60)
+    yield from move_to(w, [xy[0], xy[1], z_grip], yaw=yaw, grip=1.0, tol=0.0015, max_steps=40, max_step=0.01)
     for _ in range(4 + lx(w)):
         yield Intent(goal=np.array([xy[0], xy[1], z_grip]), yaw=yaw, grip=-0.2)
     ee = np.asarray(w.obs["ee_pos"], float)
@@ -187,6 +188,7 @@ def insert_force(w, aim_xy, yaw, z_seat, f_touch=2.0, f_set=4.0, r_max=0.0036, r
             # slow near the expected contact (the commands in flight keep pushing for two steps after a reading)
             dz = -0.0012 if (z > z_seat + 0.0062 or z < z_seat + 0.0025) else -0.0008
             dz = dz / getattr(w.R, "stiffness", 1.0)    # the same contact force per step on a soft or stiff day
+            dz = dz * 2.0 / max(2, int(getattr(w.R, "latency", 2)))   # more commands in flight: smaller ones
             if use_force and f > f_hold:
                 dz = 0.0
             kl = 0.8 if f < 1.0 else k_lat          # firm until touching (descending drifts the hand), then soft
