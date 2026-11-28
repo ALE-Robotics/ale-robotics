@@ -27,12 +27,9 @@ PAD_SITES = {
     "th_tip": ("th_ds", (0.0, -0.055, -0.024), "0 -1 0  -1 0 0"),
 }
 
-# Wrist camera: mounted on the palm body, behind the cup, looking down the
-# palm toward the fingertips — an MjvCamera FREE at lookat=(cup_x, cup_y,
-# 0.15), distance 0.16, elevation -45 deg, azimuth 0, fovy 45, expressed in
-# the palm body frame (world->local maps (x,y,z) to (x,-y,0.1-z)).
-CAMERA = {"pos": "-0.127137 -0.045 -0.163137",
-          "xyaxes": "0 1 0  0.707107 0 -0.707107", "fovy": "45"}
+# Wrist camera: mounted on the palm body at the heel, looking along the palm;
+# the fingers block part of the view by design.
+CAMERA = {"pos": "-0.116 -0.040 -0.036", "xyaxes": "0 1 0  0.23 0 -1", "fovy": "57"}
 
 
 def _fmt(values):
