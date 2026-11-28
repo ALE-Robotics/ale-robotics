@@ -1,0 +1,7 @@
+{
+  "metric": "curtain_installation",
+  "direction": "higher",
+  "value": null,
+  "full_at": 1.0,
+  "source": "MuJoCo reference rollout pending."
+}
