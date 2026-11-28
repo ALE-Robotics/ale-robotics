@@ -31,7 +31,8 @@ def geoms(shape):
     if shape == "cuboid":
         g.append({"type": "box", "size": [0.023, 0.014, 0.011], "pos": [0, 0, 0]})
     elif shape == "cylinder":
-        g.append({"type": "cylinder", "size": [0.019, 0.011], "pos": [0, 0, 0]})
+        g.append({"type": "cylinder", "size": [0.022 / NOMINAL_SCALE,
+                                       0.019 / NOMINAL_SCALE], "pos": [0, 0, 0]})
     elif shape == "prism":
         g.append({"type": "prism", "corners": [list(c) for c in _PRISM_CORNERS],
                   "half_z": _PRISM_HALF_Z, "pos": [0, 0, 0]})
@@ -44,8 +45,9 @@ def geoms(shape):
         g.append({"type": "box", "size": [0.008, 0.003, 0.0035], "pos": [0.016, 0.007, 0]})
         g.append({"type": "box", "size": [0.003, 0.006, 0.0035], "pos": [0.023, 0, 0]})
     elif shape == "capsule":
-        g.append({"type": "capsule", "radius": 0.013,
-                  "fromto": [-0.013, 0, 0, 0.013, 0, 0], "pos": [0, 0, 0]})
+        g.append({"type": "capsule", "radius": 0.017 / NOMINAL_SCALE,
+                  "fromto": [-0.012 / NOMINAL_SCALE, 0, 0,
+                             0.012 / NOMINAL_SCALE, 0, 0], "pos": [0, 0, 0]})
     else:
         raise ValueError(f"unknown shape {shape!r}")
     for geom in g:

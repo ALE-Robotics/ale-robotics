@@ -159,38 +159,59 @@ class Cell:
         mj.mju_mat2Quat(q, rot.ravel())
         return q
 
-    def _spawn(self):
-        """Pick the first holdable start candidate, place it in the cup and
-        settle with the hand held at q_home."""
+    def _spawn(self, cand):
+        """Place start candidate `cand` in the cup, hand at q_home."""
         self.data.qpos[self.hand_qadr] = self.q_home
-        chosen = self.episode.start_candidates[0]
-        for cand in self.episode.start_candidates:
-            # Start poses get a longer test than targets: a slow roll-out
-            # must be caught before the episode clock starts. The settled
-            # pose need not match the spawn pose — seating into the cup is
-            # expected; leaving it is not.
-            if self._holdable(np.asarray(cand[1]), cand[2], seconds=2.0,
-                              keep_orientation=False):
-                chosen = cand
-                break
-        self._chosen_start = chosen
-        cup = np.asarray(self.config["cup_xy"]) + np.asarray(chosen[2])
-        if not self._place(self.data, np.asarray(chosen[1]), cup):
-            raise RuntimeError("start spawn interpenetrates the hand")
+        self._chosen_start = cand
+        cup = np.asarray(self.config["cup_xy"]) + np.asarray(cand[2])
+        if not self._place(self.data, np.asarray(cand[1]), cup):
+            return False
         self.data.qvel[:] = 0
         self.data.ctrl[:] = self.q_home
         mj.mj_forward(self.model, self.data)
+        return True
+
+    def _seated(self):
+        """The real settle left the part in the workspace, at rest."""
+        pos = self.data.qpos[self.object_qpos:self.object_qpos + 3]
+        box = self.config["drop_workspace_box"]
+        v = self.data.qvel[self.object_dof:self.object_dof + 6]
+        return (box["x"][0] < pos[0] < box["x"][1]
+                and box["y"][0] < pos[1] < box["y"][1]
+                and box["z"][0] < pos[2] < box["z"][1]
+                and np.linalg.norm(v[:3]) < 0.01
+                and np.linalg.norm(v[3:]) < 0.5)
 
     def reset(self):
         t0 = time.perf_counter()
         self._reset_state()
-        mj.mj_resetData(self.model, self.data)
-        self._spawn()
         target = np.clip(self.q_home - np.asarray(
             self.nuisance.encoder_offset), *self.ctrlrange.T)
-        for _ in range(round(self.config["settle_seconds"]
-                             * self.config["control_hz"])):
-            self._physics(target)
+        settle = round(self.config["settle_seconds"]
+                       * self.config["control_hz"])
+        seated = False
+        self.seat_retries = 0
+        for cand in self.episode.start_candidates:
+            # Start poses get a longer test than targets: a slow roll-out
+            # must be caught before the episode clock starts. The settled
+            # pose need not match the spawn pose — seating into the cup is
+            # expected; leaving it is not. The scratch test misses cases
+            # where the real tracked pose differs (encoder offsets), so a
+            # candidate that fails the real settle is dropped for the next.
+            if not self._holdable(np.asarray(cand[1]), cand[2], seconds=2.0,
+                                  keep_orientation=False):
+                continue
+            mj.mj_resetData(self.model, self.data)
+            if not self._spawn(cand):
+                continue
+            for _ in range(settle):
+                self._physics(target)
+            if self._seated():
+                seated = True
+                break
+            self.seat_retries += 1
+        if not seated:
+            raise RuntimeError("no seated start candidate")
         # The episode starts with the object at rest in the cup: kill any
         # residual sway from the settle drop.
         self.data.qvel[self.object_dof:self.object_dof + 6] = 0.0

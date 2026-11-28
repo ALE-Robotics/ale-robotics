@@ -167,10 +167,31 @@ def check_cost(cfg):
             "seconds_simulated": round(c.tick / cfg["control_hz"], 1)}
 
 
+def check_start_dropped(cfg, shape=None):
+    """reset() must never end with the object already dropped."""
+    failures = []
+    seeds = range(240)
+    for seed in seeds:
+        sh = catalog.SHAPES[seed % len(catalog.SHAPES)]
+        if shape and sh != shape:
+            continue
+        c, ep = make(seed, cfg, sh)
+        c.reset()
+        if c._dropped():
+            failures.append({"seed": seed, "shape": sh,
+                             "pos": [round(v, 4) for v in c.data.qpos[
+                                 c.object_qpos:c.object_qpos + 3]]})
+        c.close()
+    return {"seeds": len([s for s in seeds
+                          if not shape
+                          or catalog.SHAPES[s % len(catalog.SHAPES)] == shape]),
+            "start_dropped": failures}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--det", nargs=2, metavar=("SEED", "SHAPE"))
-    ap.add_argument("--part", choices=["a", "b", "c", "d", "e", "all"],
+    ap.add_argument("--part", choices=["a", "b", "c", "d", "e", "f", "all"],
                     default="all")
     ap.add_argument("--shape", choices=catalog.SHAPES)
     args = ap.parse_args()
@@ -192,6 +213,9 @@ def main():
         print(json.dumps({"d_determinism": check_determinism(cfg)}))
     if args.part in ("e", "all"):
         print(json.dumps({"e_cost": check_cost(cfg)}))
+    if args.part in ("f", "all"):
+        print(json.dumps({"f_no_dropped_start":
+                          check_start_dropped(cfg, args.shape)}))
 
 
 if __name__ == "__main__":

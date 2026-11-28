@@ -27,7 +27,12 @@ PAD_SITES = {
     "th_tip": ("th_ds", (0.0, -0.055, -0.024), "0 -1 0  -1 0 0"),
 }
 
-CAMERA = {"pos": "-0.116 -0.040 -0.036", "xyaxes": "0 1 0  0.23 0 -1", "fovy": "57"}
+# Wrist camera: mounted on the palm body, behind the cup, looking down the
+# palm toward the fingertips — an MjvCamera FREE at lookat=(cup_x, cup_y,
+# 0.15), distance 0.16, elevation -45 deg, azimuth 0, fovy 45, expressed in
+# the palm body frame (world->local maps (x,y,z) to (x,-y,0.1-z)).
+CAMERA = {"pos": "-0.127137 -0.045 -0.163137",
+          "xyaxes": "0 1 0  0.707107 0 -0.707107", "fovy": "45"}
 
 
 def _fmt(values):
@@ -48,6 +53,7 @@ def _add_object(root, episode, config):
     for i, geom in enumerate(catalog.geoms(episode.shape)):
         attrs = {"name": f"object_{i}", "priority": str(obj["priority"]),
                  "friction": friction, "solref": _fmt(obj["solref"]),
+                 "solimp": _fmt(obj["solimp"]),
                  "condim": str(obj["condim"]), "rgba": catalog.RGBA}
         pos = [scale * p for p in geom.get("pos", [0, 0, 0])]
         if any(pos):
