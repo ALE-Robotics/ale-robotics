@@ -30,7 +30,7 @@ N_SAMPLES = 32
 KNOTS = 4
 HORIZON = 25              # ticks = 0.5 s
 SIGMA = 0.25              # rad knot noise
-PAD_STOP = 8.0            # N per pad in the plan cost
+PAD_STOP = 9.0            # N per pad in the plan cost
 LOAD_STOP = 15.0          # N total contact load on the object in the plan cost
 HOLD_ERR = 0.08           # rad
 HOLD_OMEGA = 0.5          # rad/s mean over HOLD_TICKS
@@ -44,10 +44,20 @@ STATE = mj.mjtState.mjSTATE_INTEGRATION
 SPEC = mj.mjtState.mjSTATE_FULLPHYSICS
 
 
+CHAINS = ("if_bs", "mf_bs", "rf_bs", "th_mp")
+CONTACT_SLOTS = 8        # contacts reported per finger subtree
+
+
 def _pad_sensors(root):
     sensor = ET.SubElement(root, "sensor")
     for tip in model_mod.PAD_SITES:
         ET.SubElement(sensor, "touch", site=f"pad_{tip}")
+    # Exact crush signal: summed |normal force| over every object contact
+    # that is not palm or floor, i.e. object vs each finger subtree — the
+    # quantity the cell's protective stop counts.
+    for chain in CHAINS:
+        ET.SubElement(sensor, "contact", subtree1=chain, subtree2="object",
+                      data="force", num=str(CONTACT_SLOTS))
 
 
 def _qmul(a, b):
@@ -184,14 +194,16 @@ class Oracle:
         box_hi = np.array([box["x"][1], box["y"][1], box["z"][1]])
         outside = (np.maximum(box_lo - pos, 0)
                    + np.maximum(pos - box_hi, 0)).sum(-1)
-        pads = sensors[:, :, :4]
-        # Contact load estimate: object linear acceleration minus gravity,
-        # times mass. Catches finger crushes that miss the pad sites.
+        # Sensor layout: 16 jointpos (base model), 4 pad touch, then the
+        # per-finger contact sensors.
+        pads = sensors[:, :, 16:20]
+        # Exact contact load on the object from the finger subtrees,
+        # summed |normal force| like the cell's crush-load counter.
+        force = sensors[:, :, 20:].reshape(
+            sensors.shape[0], sensors.shape[1],
+            len(CHAINS), CONTACT_SLOTS, 3)
+        load = np.abs(force[..., 0]).sum((2, 3))
         v0 = 1 + self.model.nq + self.object_dof
-        vel = states[:, :, v0:v0 + 3]
-        acc = np.diff(vel, axis=1, prepend=vel[:, :1]) / 0.002
-        load = self.episode.mass_kg * np.linalg.norm(
-            acc - np.array([0, 0, -9.81]), axis=-1)
         pad_over = np.maximum(pads - PAD_STOP, 0).max(-1)
         load_over = np.maximum(load - LOAD_STOP, 0)
         # Prefer trajectories that land quietly: penalise the object's
@@ -208,8 +220,8 @@ class Oracle:
                 + 300 * low.max(1) + 200 * away.max(1)
                 + 300 * outside.max(1)
                 + 0.15 * om_end
-                + 20 * pad_over.max(1) + 60 * load_over.max(1)
-                + 20 * load_over.mean(1))
+                + 1e3 * pad_over.max(1) + 1e3 * load_over.max(1)
+                + 50 * load_over.mean(1))
 
     def _plan(self, t):
         """Replan and return the command for this tick; keeps the best
