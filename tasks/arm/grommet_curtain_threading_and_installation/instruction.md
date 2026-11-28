@@ -18,7 +18,7 @@ Print `READY` when the controller starts. Then read JSON requests from stdin.
 | `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers |
 | `{"type":"close"}` | `{"ok":true}` and exit |
 
-The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Each request has an 8-second wall-clock reply deadline. A step may be queried more than once with the same `t`. Answer each request from the observation it carries. Repeated requests with the same `t` do not advance physical time.
+The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Each request has an 8-second wall-clock reply deadline.
 
 ## Observations
 
