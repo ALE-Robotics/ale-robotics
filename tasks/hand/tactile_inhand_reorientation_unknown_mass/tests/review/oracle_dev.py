@@ -68,12 +68,16 @@ def _run(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", help="seed list overrides the dev set "
-                    "(all shapes, round-robin)")
+                    "(all shapes, round-robin; or seed:shape pairs)")
     ap.add_argument("--jobs", type=int, default=4)
     args = ap.parse_args()
     if args.seeds:
-        seeds = [(int(s), sorted(DEV_SEEDS)[i % len(DEV_SEEDS)])
-                 for i, s in enumerate(args.seeds.split(","))]
+        if ":" in args.seeds:
+            seeds = [(int(s.split(":")[0]), s.split(":")[1])
+                     for s in args.seeds.split(",")]
+        else:
+            seeds = [(int(s), sorted(DEV_SEEDS)[i % len(DEV_SEEDS)])
+                     for i, s in enumerate(args.seeds.split(","))]
     else:
         seeds = [(s, shape) for shape, lst in DEV_SEEDS.items() for s in lst]
     results = []
