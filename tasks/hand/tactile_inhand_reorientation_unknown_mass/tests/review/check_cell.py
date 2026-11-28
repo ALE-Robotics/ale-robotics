@@ -168,15 +168,23 @@ def check_cost(cfg):
 
 
 def check_start_dropped(cfg, shape=None):
-    """reset() must never end with the object already dropped."""
+    """reset() must never end with the object already dropped. Also count
+    seeds whose target draw raises TargetsUnavailable per shape (those
+    seeds are not valid episodes)."""
     failures = []
+    unavailable = {}
     seeds = range(240)
     for seed in seeds:
         sh = catalog.SHAPES[seed % len(catalog.SHAPES)]
         if shape and sh != shape:
             continue
         c, ep = make(seed, cfg, sh)
-        c.reset()
+        try:
+            c.reset()
+        except sampling.TargetsUnavailable:
+            unavailable[sh] = unavailable.get(sh, 0) + 1
+            c.close()
+            continue
         if c._dropped():
             failures.append({"seed": seed, "shape": sh,
                              "pos": [round(v, 4) for v in c.data.qpos[
@@ -185,7 +193,8 @@ def check_start_dropped(cfg, shape=None):
     return {"seeds": len([s for s in seeds
                           if not shape
                           or catalog.SHAPES[s % len(catalog.SHAPES)] == shape]),
-            "start_dropped": failures}
+            "start_dropped": failures,
+            "targets_unavailable_per_shape": unavailable}
 
 
 def main():

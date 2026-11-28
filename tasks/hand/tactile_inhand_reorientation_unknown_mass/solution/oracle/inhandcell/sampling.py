@@ -157,6 +157,12 @@ def oriented(rest_quat, yaw, sym, shape, scale, com):
     return cand_q
 
 
+class TargetsUnavailable(Exception):
+    """This seed cannot produce a full set of holdable targets: it is not
+    a valid episode. Selection code (training ground, hidden set) must
+    skip seeds that raise it."""
+
+
 def targets_from_seed(seed, config, entry, start_quat, holdable):
     """Draw K targets deterministically; `holdable(cand_quat)` -> bool runs
     the cell's static-holdability test in the cupped hand.
@@ -195,25 +201,10 @@ def targets_from_seed(seed, config, entry, start_quat, holdable):
         target_classes.append(cls)
         accepted.append((cls, cand, yaw))
         yaws.append(yaw)
-    # Last resort: an episode must always carry K targets; top up from
-    # distance-valid candidates even if the holdability test failed them.
-    n_fallback = len(targets)
-    while len(targets) < n_targets and draw < max_draws * n_targets * 4:
-        k = len(targets)
-        cls = _draw_rest(seed, f"target{k}-class", classes, draw)
-        yaw = uniform(seed, f"target{k}-yaw", draw, 0, 2 * np.pi)
-        draw += 1
-        cand = quat.mul(quat.from_axis_angle([0, 0, 1], yaw),
-                        np.asarray(classes[cls]["quat"], float))
-        if quat.sym_error(cand, start_quat, sym) < min_start:
-            continue
-        if k == 0 and quat.sym_error(cand, start_quat, sym) < min_first:
-            continue
-        if k > 0 and quat.sym_error(cand, targets[-1], sym) < min_prev:
-            continue
-        targets.append(tuple(cand.tolist()))
-        target_classes.append(cls)
-        yaws.append(yaw)
+    if len(targets) < n_targets:
+        raise TargetsUnavailable(
+            f"seed {seed}: {len(targets)}/{n_targets} holdable targets "
+            f"after {draw} draws")
     # A rest-class flip is required when more than one class passed the test.
     others = [a for a in accepted if a[0] != target_classes[-1]]
     if others and all(c == target_classes[0] for c in target_classes):
@@ -224,7 +215,7 @@ def targets_from_seed(seed, config, entry, start_quat, holdable):
             target_classes[-1] = cls
             yaws[-1] = yaw
     stats = {"drawn": drawn, "rejected": rejected,
-             "untested": max(0, n_targets - n_fallback),
+             "untested": 0,
              "yaws": yaws,
              "holdable_classes": sorted({a[0] for a in accepted})}
     return tuple(targets), tuple(target_classes), stats
