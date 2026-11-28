@@ -2,7 +2,7 @@
 # Manage the arb-inhand droplet fleet. Reads droplet IPs from
 # runs/inhand/fleet/droplets.json at the repo root.
 set -e
-ROOT=$(cd "$(dirname "$0")/../../../../../../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/../../../../../../" && pwd)
 T=tasks/hand/tactile_inhand_reorientation_unknown_mass
 JSON=$ROOT/runs/inhand/fleet/droplets.json
 KEY=${ARB_SSH_KEY:-$HOME/.ssh/arb_screen_ed25519}

@@ -13,7 +13,7 @@ for d in sorted(glob.glob("*/")):
     jobs[name] = {"episodes": rows,
                   "running": os.path.exists(os.path.join(d, "running"))}
 load = os.getloadavg()[0]
-df = subprocess.check_output(["df", "-P", "/"]).split()[-2]
+df = subprocess.check_output(["df", "-P", "/"], text=True).split()[-2]
 jobs["_sys"] = {"load1": round(load, 2), "disk_free": df,
                 "t": int(time.time())}
 json.dump(jobs, open("status.json.tmp", "w"))
