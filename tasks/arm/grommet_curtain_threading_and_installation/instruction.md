@@ -10,7 +10,7 @@ The initial robot configuration is fixed. The rod and curtain share a sampled pl
 
 Write a self-contained controller in `/home/user/submission/` with `run.sh` as its entry point. The verifier runs `bash run.sh` from that directory. Keep diagnostics on stderr. Stdout carries one protocol response per line.
 
-Print `READY` when the controller starts. Then read JSON requests from stdin.
+Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 
 | Request | Reply |
 |---|---|
@@ -18,7 +18,7 @@ Print `READY` when the controller starts. Then read JSON requests from stdin.
 | `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers |
 | `{"type":"close"}` | `{"ok":true}` and exit |
 
-The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Each request has an 8-second wall-clock reply deadline.
+The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
 
 ## Observations
 
@@ -90,4 +90,4 @@ Run a short rollout on a public practice layout with `python3 /opt/curtain/pract
 
 The final scene determines the score. Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts. Each counted eyelet is worth 0.1, up to 0.6.
 
-Installation adds 0.4 when both brackets support the rod, the grippers have withdrawn, and at least one eyelet remains threaded between the brackets. A full score requires all six correctly threaded eyelets and successful installation.
+Installation adds 0.4 when each bracket supports the rod with at least 0.2 N of upward force, each fingertip is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex, and at least one threaded eyelet remains between the brackets. A full score requires all six correctly threaded eyelets and successful installation.
