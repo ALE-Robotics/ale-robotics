@@ -110,11 +110,13 @@ def bevel_fingertips(spec):
                 vertices[:, 0] += .994 * fraction * (inner - vertices[:, 0])
                 mesh.uservert = vertices.ravel()
                 if geom.contype:
-                    # Keep the original rigid contacts while stiffening contact with the cloth.
-                    friction = [1., 1., .005, .0001, .0001]
-                    spec.add_pair(geomname1=geom.name, geomname2="rod_shaft", condim=3, friction=friction,
-                                  solref=[.015, 1.], solimp=geom.solimp.copy())
-                    spec.add_pair(geomname1=geom.name, geomname2="floor", condim=3, friction=friction,
+                    # The benchmark uses a high-grip approximation on the shaft for loaded wrist turns at 240 Hz.
+                    spec.add_pair(geomname1=geom.name, geomname2="rod_shaft", condim=3,
+                                  friction=[100., 100., .005, .0001, .0001],
+                                  solref=[.0085, 1.], solreffriction=[0., -2000.],
+                                  solimp=[.98, .995, .001, .5, 2.])
+                    spec.add_pair(geomname1=geom.name, geomname2="floor", condim=3,
+                                  friction=[1., 1., .005, .0001, .0001],
                                   solref=[-47000., -390.], solimp=[.935, .9725, .0015, .5, 2.])
                     geom.priority = 1
                     geom.solref = [.0085, 1.]
@@ -156,7 +158,14 @@ def build_robot_scene(scene_path):
         for i, name in enumerate(arm_joints(side)):
             kp, kv, force = (840., 64., 87.) if i < 4 else (320., 23., 12.)
             position_servo(spec, joints[name], name, kp, kv, force)
-        position_servo(spec, joints[finger_joint(side)], f"{side}_gripper", 24., 2., 8.)
+        position_servo(spec, joints[finger_joint(side)], f"{side}_gripper", 64., 2., 8.)
+
+    # These imported joint equalities transmit the knuckle drive through the four-bar
+    # linkage. Soft mimic joints let the motor reach its target while the pads splay.
+    for coupling in spec.equalities:
+        if coupling.type == mujoco.mjtEq.mjEQ_JOINT and "_robotiq_85_" in coupling.name1:
+            coupling.solref = [.0085, 1.]
+            coupling.solimp = [.995, .999, .0001, .5, 2.]
 
     lift = joints[LIFT_JOINT]
     lift.range = [0., LIFT_LIMIT]

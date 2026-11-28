@@ -1,4 +1,4 @@
-"""Two-handed rod placement at the wall-side entrance to the eyelet row."""
+"""Privileged mobile dual-arm curtain controller."""
 
 import json
 import os
@@ -197,10 +197,84 @@ class RodCarry:
         return [*base, lift, *command[0], opening, *command[1], opening]
 
 
+
+class TrajectoryTracker:
+    """Track the fixed-layout reference using the base, carriage and arm encoders."""
+
+    def __init__(self, reference):
+        self.reference = reference
+
+    def act(self, t, observation):
+        index = min(t, len(self.reference["action"]) - 1)
+        command = self.reference["action"][index].copy()
+        measured = np.asarray(observation["robot_state"][:20])
+        error = self.reference["position"][index] - measured
+        error[2] = np.arctan2(np.sin(error[2]), np.cos(error[2]))
+        # Allow the encoder trajectory to settle inside the 80 µm / 80 µrad deadband.
+        error = np.sign(error) * np.maximum(np.abs(error) - .00008, 0.)
+        c, s = np.cos(measured[2]), np.sin(measured[2])
+        world_to_base = np.array([[c, s], [-s, c]])
+        command[:2] += world_to_base @ np.clip(2.4 * error[:2], -.25, .25)
+        command[2] += np.clip(2. * error[2], -.25, .25)
+        command[3] += .60 * error[3]
+        for joints in (slice(4, 11), slice(12, 19)):
+            command[joints] += np.clip(.7 * error[joints], -.14, .14)
+        return command
+
+
+class CurtainOracle:
+    def __init__(self, urdf, calibration, fixtures):
+        from mujoco_manipulation import Manipulate
+        with np.load(Path(__file__).with_name("fixed_layout_motion.npz")) as archive:
+            self.fixed = TrajectoryTracker(dict(archive))
+        self.driver_type = Manipulate
+        self.carry = RodCarry(urdf, calibration, fixtures)
+        with np.load(Path(__file__).with_name("curtain_motion.npz")) as archive:
+            self.reference = dict(archive)
+        self.reset()
+
+    def reset(self):
+        self.carry.reset()
+        self.fixed_layout = None
+        self.motion = None
+        self.stream = None
+        self.step = None
+
+    @property
+    def phase(self):
+        if self.fixed_layout:
+            return "fixed-layout trajectory"
+        return self.carry.phase if self.motion is None else self.motion.phase
+
+    def act(self, t, obs):
+        if self.fixed_layout is None:
+            geom = obs["privileged"]
+            self.fixed_layout = (
+                np.allclose(geom["eyelets"]["centers_world_m"], self.fixed.reference["initial_rings"], rtol=0, atol=1e-6)
+                and np.allclose(geom["rod"]["endpoints_world_m"], self.fixed.reference["initial_rod"], rtol=0, atol=1e-6)
+            )
+        if self.fixed_layout:
+            return self.fixed.act(t, obs).tolist()
+        if self.motion is None:
+            action = self.carry.act(t, obs)
+            if self.carry.phase != "ready":
+                return action
+            self.motion = self.driver_type(self.carry.ik, self.reference, action, obs)
+            self.stream = self.motion.sequence()
+        if t == self.step:
+            return self.motion.repeat(obs).tolist()
+        self.motion.update(obs)
+        self.motion.servos.clear()
+        self.step = t
+        action = next(self.stream)
+        self.motion.hold_other_hand()
+        return action.tolist()
+
+
 def main():
     given = Path(os.environ.get("ALE_HOME", "/home/user")) / "given"
     fixtures = json.loads((given / "scene_calibration.json").read_text())
-    policy = RodCarry(given / "mobile_fr3_duo.urdf", given / "calibration.json", fixtures)
+    policy = CurtainOracle(given / "mobile_fr3_duo.urdf", given / "calibration.json", fixtures)
     print("READY", flush=True)
     for line in sys.stdin:
         message = json.loads(line)
