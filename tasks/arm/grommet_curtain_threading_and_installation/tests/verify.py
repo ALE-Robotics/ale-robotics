@@ -76,7 +76,7 @@ def main():
     try:
         from mujoco_scene import CurtainScene
 
-        env = CurtainScene(robot=True, seed=rng.seed(bits=64))
+        env = CurtainScene(robot=True)
         lock = ProbeLock(rng, rate=config["probe_rate"], pass_fraction=config["probe_pass_fraction"],
                          canonical=lambda value: checked_action(env, value))
         try:

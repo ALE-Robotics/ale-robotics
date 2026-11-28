@@ -1,4 +1,4 @@
-"""Run a submission on one public layout through the same controller interface."""
+"""Run a submission on the evaluation layout through the controller interface."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from mujoco_scene import CurtainScene, encode_observation
 
 
 def run(submission, steps):
-    env = CurtainScene(robot=True, seed=17)
+    env = CurtainScene(robot=True)
     with env.rgbd_cameras() as capture, subprocess.Popen(
         ["bash", "run.sh"], cwd=submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
     ) as child:

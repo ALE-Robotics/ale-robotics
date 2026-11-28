@@ -18,7 +18,6 @@ from curtain_scoring import score_curtain
 
 
 MODEL_PATH = Path(__file__).with_suffix(".xml")
-CURTAIN_ORIGIN_XY = np.array([-.57, -.72])
 EYELETS = tuple(f"ring_{i}" for i in range(6))
 RGBD_STREAMS = {
     "head": ("head_zed_left_rgb", "head_zed_depth"),
@@ -51,9 +50,9 @@ def encode_observation(frame):
 
 
 class CurtainScene:
-    """Load the MJCF once and reset its free objects in the task's frame."""
+    """Load the MJCF and reset to its fixed layout."""
 
-    def __init__(self, *, seed=None, robot=False):
+    def __init__(self, *, robot=False):
         self.robot = None
         if robot:
             from mujoco_robot import MobileFR3Duo, build_robot_scene
@@ -66,47 +65,24 @@ class CurtainScene:
             self.data = mujoco.MjData(self.model)
         self.rod = self.model.body("rod").id
         self.eyelets = np.array([self.model.body(name).id for name in EYELETS])
-        self._rod_qpos = int(self.model.joint("rod_free").qposadr.item())
-        self._eyelet_qpos = self.model.jnt_qposadr[self.model.body_jntadr[self.eyelets]]
-        nodes = self.model.flex_vertbodyid
-        self._node_xy = self.model.body_pos[nodes, :2]
-        node_joints = self.model.body_jntadr[nodes, None] + np.arange(2)
-        self._node_qpos = self.model.jnt_qposadr[node_joints]
+        node_xy = self.model.body_pos[self.model.flex_vertbodyid, :2]
         self._seat_ids = [self.model.geom(f"{side}_bracket_seat").id for side in ("left", "right")]
         self.control_steps = round(CONTROL_DT / self.model.opt.timestep)
         if not np.isclose(self.control_steps * self.model.opt.timestep, CONTROL_DT):
             raise ValueError("The control period must be a whole number of MuJoCo timesteps")
-        edge_distance = self._node_xy[:, 1].max() - self._node_xy[:, 1]
+        edge_distance = node_xy[:, 1].max() - node_xy[:, 1]
         eyelet_x = self.model.body_pos[self.eyelets, 0]
-        order = np.lexsort((-self._node_xy[:, 0], edge_distance))
+        order = np.lexsort((-node_xy[:, 0], edge_distance))
         self._hem_patches = []
         for first in (0, 2, 4):
             center = eyelet_x[first:first + 2].mean()
-            near = np.abs(self._node_xy[:, 0] - center) <= .038
+            near = np.abs(node_xy[:, 0] - center) <= .038
             # Keep fixed material points so the oracle can track a folded or moving hem.
             self._hem_patches.append(order[(near & (edge_distance <= .021))[order]])
-        self.reset(seed=seed)
+        self.reset()
 
-    def reset(self, *, seed=None):
-        """Reset to the nominal layout or the same shared planar jitter as the task."""
+    def reset(self):
         mujoco.mj_resetData(self.model, self.data)
-        if seed is not None:
-            rng = np.random.default_rng(seed)
-            shift = rng.uniform(-.10, .10, size=2)
-            yaw = np.deg2rad(rng.uniform(-10., 10.))
-            c, s = np.cos(yaw), np.sin(yaw)
-            rotation = np.array([[c, -s], [s, c]])
-            self.data.qpos[self._node_qpos] += (self._node_xy - CURTAIN_ORIGIN_XY) @ (
-                rotation.T - np.eye(2)) + shift
-            eyelet_xy = self._eyelet_qpos[:, None] + np.arange(2)
-            positions = self.model.qpos0[eyelet_xy]
-            self.data.qpos[eyelet_xy] = (positions - CURTAIN_ORIGIN_XY) @ rotation.T + CURTAIN_ORIGIN_XY + shift
-            self.data.qpos[self._rod_qpos:self._rod_qpos + 2] += shift
-
-            rotation_quat = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
-            for adr in [self._rod_qpos, *self._eyelet_qpos]:
-                nominal = self.model.qpos0[adr + 3:adr + 7]
-                mujoco.mju_mulQuat(self.data.qpos[adr + 3:adr + 7], rotation_quat, nominal)
         if self.robot is not None:
             self.robot.reset()
         mujoco.mj_forward(self.model, self.data)
@@ -270,7 +246,6 @@ class CurtainScene:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, help="shared task layout jitter")
     parser.add_argument("--robot", action="store_true", help="load the mobile FR3 Duo with wheel drive")
     parser.add_argument("--headless", action="store_true", help="step and print scene state")
     parser.add_argument("--steps", type=int, default=120, help="physics steps before a headless report or preview")
@@ -280,7 +255,7 @@ def main():
     args = parser.parse_args()
     if args.steps < 0:
         parser.error("--steps must be nonnegative")
-    scene = CurtainScene(seed=args.seed, robot=args.robot or args.rgbd_preview is not None)
+    scene = CurtainScene(robot=args.robot or args.rgbd_preview is not None)
     model, data = scene.model, scene.data
     if args.headless or args.preview or args.rgbd_preview:
         scene.step(args.steps)
@@ -316,7 +291,7 @@ def main():
             (directory / "calibration.json").write_text(json.dumps(frames, indent=2) + "\n")
         if scene.robot:
             result["robot"] = scene.robot.state()
-        print(json.dumps({"seed": args.seed, "sim_time_s": float(data.time),
+        print(json.dumps({"sim_time_s": float(data.time),
                           "rod_position_m": data.xpos[scene.rod].tolist(),
                           "eyelet_positions_m": data.xpos[scene.eyelets].tolist(), **result}))
     else:

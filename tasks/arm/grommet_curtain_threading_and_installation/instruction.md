@@ -4,7 +4,7 @@ A Mobile FR3 Duo starts on the ground beside a residential window, facing the as
 
 Thread the rod through consecutive eyelets starting from either end of the curtain. Alternate the entry face at each eyelet. Carry the assembly to the window, raise the lift, lower the rod into both brackets, and withdraw both grippers. Keep the curtain threaded on the rod between the brackets.
 
-The initial robot configuration is fixed. The rod and curtain share a sampled planar translation within ±0.10 m along each axis and a yaw offset within ±10°. The brackets remain fixed.
+The robot, rod, curtain and brackets have the same initial configuration in every practice and evaluation rollout.
 
 ## Deliverable
 
@@ -84,7 +84,7 @@ action[4:11] = ik.solve("left", target, frame="base").tolist()
 
 Create the helper once and refresh it with each observation. The target is a rigid 4 × 4 transform from the TCP to the selected frame. The helper raises `IKError` when it cannot meet the target within tolerance. Your controller chooses the targets, collision-free waypoints, and how quickly to command them.
 
-Run a short rollout on a public practice layout with `python3 /opt/curtain/practice.py /home/user/submission 120`. The practice run uses the same observations and action interpretation as evaluation. Adjust the number of steps as needed.
+Run a short rollout with `python3 /opt/curtain/practice.py /home/user/submission 120`. The practice run uses the evaluation layout, observations and action interpretation. Adjust the number of steps as needed.
 
 ## Scoring
 
