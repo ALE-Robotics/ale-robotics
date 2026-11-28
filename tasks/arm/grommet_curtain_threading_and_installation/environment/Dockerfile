@@ -21,6 +21,7 @@ RUN uv venv /opt/venv --python 3.12 \
     && UV_CACHE_DIR=/tmp/uv-cache UV_HTTP_TIMEOUT=600 uv pip install --python /opt/venv \
        -r /tmp/requirements.txt \
     && rm -rf /tmp/uv-cache \
+    && mkdir -p /opt/uv-python \
     && chmod -R a+rX /opt/venv /opt/uv-python
 
 COPY mujoco_scene.py mujoco_scene.xml mujoco_robot.py mujoco_robot_gui.py fr3_ik.py curtain_scoring.py practice.py /opt/curtain/
