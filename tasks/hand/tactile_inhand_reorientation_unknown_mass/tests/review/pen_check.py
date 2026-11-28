@@ -1,10 +1,10 @@
 import sys, os, json
-sys.path.insert(0, "/work/tasks/hand/tactile_inhand_reorientation_unknown_mass/tests")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
 import numpy as np, mujoco as mj
-from inhandcell import cell as cellmod, config, sampling
+from inhandcell import catalog, cell as cellmod, config, sampling
 cfg = config.DEFAULT_CONFIG
 out = {}
-for shape in sorted(catalog_shapes := ["bracket","capsule","cuboid","cylinder","mug","prism"]):
+for shape in sorted(catalog_shapes := list(catalog.SHAPES)):
     pens = []
     for seed in (7000, 7040):
         ep = sampling.episode_from_seed(seed, cfg, forced_shape=shape)

@@ -26,14 +26,28 @@ def make(seed, cfg, shape=None):
                      model.leap_dir()), ep
 
 
+def _reset_or_skip(c, unavailable, shape):
+    """Seeds that raise TargetsUnavailable are not valid episodes; count
+    them per shape and skip (E0). Returns the reset obs or None."""
+    try:
+        return c.reset()
+    except sampling.TargetsUnavailable:
+        unavailable[shape] = unavailable.get(shape, 0) + 1
+        return None
+
+
 def check_stability(cfg, shapes):
     failures = defaultdict(list)
     drift_rows = {}
+    unavailable = {}
     for shape in shapes:
         worst_mm, worst_rad = 0.0, 0.0
         for i in range(SEEDS_PER_SHAPE):
             c, ep = make(SEED0 + i, cfg, shape)
-            obs = c.reset()
+            obs = _reset_or_skip(c, unavailable, shape)
+            if obs is None:
+                c.close()
+                continue
             p0 = np.array(c.data.qpos[c.object_qpos:c.object_qpos + 3])
             q0 = c.object_quat_palm()
             mm, rad = 0.0, 0.0
@@ -53,23 +67,27 @@ def check_stability(cfg, shapes):
                     "dropped": c._dropped()})
             c.close()
         drift_rows[shape] = (round(worst_mm, 3), round(worst_rad, 4))
-    return drift_rows, failures
+    return drift_rows, failures, unavailable
 
 
 def check_baseline(cfg, shapes):
     scores = {}
+    unavailable = {}
     for shape in shapes:
         vals = []
         for i in range(SEEDS_PER_SHAPE):
             c, ep = make(SEED0 + i, cfg, shape)
-            obs = c.reset()
+            obs = _reset_or_skip(c, unavailable, shape)
+            if obs is None:
+                c.close()
+                continue
             done = False
             while not done:
                 obs, done, info = c.step(hold_still(obs))
             vals.append(c.episode_score())
             c.close()
-        scores[shape] = (min(vals), max(vals))
-    return scores
+        scores[shape] = (min(vals), max(vals)) if vals else None
+    return scores, unavailable
 
 
 def check_targets(cfg):
@@ -84,7 +102,11 @@ def check_targets(cfg):
         reset_s = []
         for i in range(SEEDS_PER_SHAPE):
             c, ep = make(SEED0 + i, cfg, shape)
-            c.reset()
+            try:
+                c.reset()
+            except sampling.TargetsUnavailable:
+                c.close()
+                continue
             ep = c.episode
             tcls = ep.target_rest_classes
             if any(b != a for a, b in zip(tcls, tcls[1:])):
@@ -210,12 +232,15 @@ def main():
     cfg = config.DEFAULT_CONFIG
     if args.part in ("a", "all"):
         shapes = [args.shape] if args.shape else catalog.SHAPES
-        drift, failures = check_stability(cfg, shapes)
+        drift, failures, unavail = check_stability(cfg, shapes)
         print(json.dumps({"a_drift_worst_per_shape_mm_rad": drift,
-                          "a_failures": failures}, default=str))
+                          "a_failures": failures,
+                          "a_targets_unavailable": unavail}, default=str))
     if args.part in ("b", "all"):
         shapes = [args.shape] if args.shape else catalog.SHAPES
-        print(json.dumps({"b_hold_still_score_minmax": check_baseline(cfg, shapes)}))
+        b, unavail = check_baseline(cfg, shapes)
+        print(json.dumps({"b_hold_still_score_minmax": b,
+                          "b_targets_unavailable": unavail}))
     if args.part in ("c", "all"):
         print(json.dumps({"c_targets": check_targets(cfg)}))
     if args.part in ("d", "all"):

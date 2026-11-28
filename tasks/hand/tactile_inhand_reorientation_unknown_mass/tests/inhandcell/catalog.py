@@ -19,10 +19,18 @@ RGBA = "0.85 0.49 0.24 1"
 _PRISM_CORNERS = ((-0.021, -0.015), (0.023, -0.010), (-0.004, 0.017))
 _PRISM_HALF_Z = 0.011
 
-
 # Nominal scale: all shape geometry is x1.4 vs the Gate-0 spike parts so the
 # parts sit in the cupped hand rather than on the palm heel.
 NOMINAL_SCALE = 1.4
+
+# Regular hexagonal prism: 17 mm circumradius, 25 mm half-length along z
+# are the intended final dims; divided by NOMINAL_SCALE so the scaled part
+# lands inside the cuboid envelope (34 mm across corners, 50 mm long).
+_HEX_R = 0.017 / NOMINAL_SCALE
+_HEX_HALF_Z = 0.025 / NOMINAL_SCALE
+_HEX_CORNERS = tuple(
+    (_HEX_R * np.cos(k * np.pi / 3), _HEX_R * np.sin(k * np.pi / 3))
+    for k in range(6))
 
 
 def geoms(shape):
@@ -30,9 +38,6 @@ def geoms(shape):
     g = []
     if shape == "cuboid":
         g.append({"type": "box", "size": [0.023, 0.014, 0.011], "pos": [0, 0, 0]})
-    elif shape == "cylinder":
-        g.append({"type": "cylinder", "size": [0.022 / NOMINAL_SCALE,
-                                       0.019 / NOMINAL_SCALE], "pos": [0, 0, 0]})
     elif shape == "prism":
         g.append({"type": "prism", "corners": [list(c) for c in _PRISM_CORNERS],
                   "half_z": _PRISM_HALF_Z, "pos": [0, 0, 0]})
@@ -44,10 +49,14 @@ def geoms(shape):
         g.append({"type": "box", "size": [0.008, 0.003, 0.0035], "pos": [0.016, -0.007, 0]})
         g.append({"type": "box", "size": [0.008, 0.003, 0.0035], "pos": [0.016, 0.007, 0]})
         g.append({"type": "box", "size": [0.003, 0.006, 0.0035], "pos": [0.023, 0, 0]})
-    elif shape == "capsule":
-        g.append({"type": "capsule", "radius": 0.017 / NOMINAL_SCALE,
-                  "fromto": [-0.012 / NOMINAL_SCALE, 0, 0,
-                             0.012 / NOMINAL_SCALE, 0, 0], "pos": [0, 0, 0]})
+    elif shape == "hexprism":
+        g.append({"type": "prism", "corners": [list(c) for c in _HEX_CORNERS],
+                  "half_z": _HEX_HALF_Z, "pos": [0, 0, 0]})
+    elif shape == "tee":
+        g.append({"type": "box", "size": [0.022, 0.0055, 0.011],
+                  "pos": [0, 0.0085, 0]})
+        g.append({"type": "box", "size": [0.006, 0.009, 0.011],
+                  "pos": [0, -0.0055, 0]})
     else:
         raise ValueError(f"unknown shape {shape!r}")
     for geom in g:
@@ -62,7 +71,7 @@ def geoms(shape):
     return g
 
 
-SHAPES = ("cuboid", "cylinder", "prism", "bracket", "mug", "capsule")
+SHAPES = ("cuboid", "hexprism", "prism", "bracket", "mug", "tee")
 
 
 def load():
@@ -100,11 +109,11 @@ def inside(geom, pts):
         return (d * d).sum(1) <= geom["radius"] ** 2
     if t == "prism":
         c = np.asarray(geom["corners"])
-        # Point-in-triangle via same-side edge tests.
+        # Point-in-convex-polygon via same-side edge tests.
         signs = []
-        for i in range(3):
+        for i in range(len(c)):
             ax, ay = c[i]
-            bx, by = c[(i + 1) % 3]
+            bx, by = c[(i + 1) % len(c)]
             cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax)
             signs.append(cross)
         inside_xy = (np.all(np.array(signs) >= -1e-12, axis=0)
@@ -175,19 +184,23 @@ def _capsule_surface(radius, fromto, n=12):
 
 def _prism_surface(corners, half_z, n=8):
     c = [np.array([x, y]) for x, y in corners]
+    nc = len(c)
+    centre = np.mean(c, axis=0)
     pts = []
-    for i in range(3):
-        a, b = c[i], c[(i + 1) % 3]
+    for i in range(nc):
+        a, b = c[i], c[(i + 1) % nc]
         for s in np.linspace(0, 1, n):
             p = a + s * (b - a)
             for z in np.linspace(-half_z, half_z, 3):
                 pts.append([p[0], p[1], z])
     for z in (-half_z, half_z):
-        for s in np.linspace(0.15, 0.85, 5):
-            p = c[0] + s * (c[1] - c[0])
-            for tt in np.linspace(0.15, 0.85, 5):
-                q = p + tt * (c[2] - p)
-                pts.append([q[0], q[1], z])
+        for i in range(nc):
+            a, b = c[i], c[(i + 1) % nc]
+            for s in np.linspace(0.1, 0.95, 8):
+                p = centre + s * (a - centre)
+                for tt in np.linspace(0.1, 0.95, 8):
+                    q = p + tt * (b - a) * (1 - s)
+                    pts.append([q[0], q[1], z])
     pts += [[x, y, half_z] for x, y in corners]
     pts += [[x, y, -half_z] for x, y in corners]
     return np.array(pts)
@@ -275,9 +288,15 @@ def obj_mesh(shape):
         elif t == "prism":
             c = geom["corners"]
             hz = geom["half_z"]
+            nc = len(c)
             v = np.array([[x, y, z] for z in (-hz, hz) for x, y in c], float)
-            f = [(0, 2, 1), (3, 4, 5), (0, 1, 4), (0, 4, 3),
-                 (1, 2, 5), (1, 5, 4), (2, 0, 3), (2, 3, 5)]
+            f = []
+            for i in range(1, nc - 1):
+                f.append((0, i + 1, i))                    # bottom cap
+                f.append((nc, nc + i, nc + i + 1))        # top cap
+            for i in range(nc):
+                j = (i + 1) % nc
+                f += [(i, j, nc + j), (i, nc + j, nc + i)]
             emit(v, f, geom)
     return np.array(verts, float), np.array(faces, int)
 
@@ -324,6 +343,9 @@ def symmetry_candidates():
     axes = [np.array(v, float) for v in
             ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1),
              (1, 1, 1), (1, -1, 0), (1, 0, -1), (0, 1, -1), (1, 1, -1), (1, -1, 1))]
+    for deg in (30, 60, 120, 150):
+        axes.append(np.array(
+            [np.cos(np.radians(deg)), np.sin(np.radians(deg)), 0.0]))
     out = [np.eye(3)]
     for axis in axes:
         axis /= np.linalg.norm(axis)
