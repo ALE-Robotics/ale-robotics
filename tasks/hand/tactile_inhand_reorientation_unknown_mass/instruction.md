@@ -5,8 +5,8 @@ holds its fingers in their cupped home pose (`hand/datasheet.md`, section 2) and
 into the cup; the episode starts once the part has come to rest. Your controller must turn the part, inside the hand, through a sequence of four
 target orientations and hold each one, without dropping it and without crushing it.
 
-The parts come from a small catalogue of six rigid shapes (a block, a short cylinder, a triangular prism,
-an L-bracket, a mug with a handle and a capsule; meshes and nominal dimensions in `~/objects/catalog/`).
+The parts come from a small catalogue of six rigid shapes (a block, a hexagonal prism, a triangular prism,
+an L-bracket, a T-section bar and a mug with a handle; meshes and nominal dimensions in `~/objects/catalog/`).
 Every physical part is its own unit: its size is within +-10 % of the catalogue's, its mass within the
 catalogue's range, and **how its mass is distributed and how slippery its surface is differ from part to
 part and are not given.** The parts all have the same colour. Nobody tells your controller which
@@ -69,7 +69,7 @@ An episode has four targets, in order. For each target `k`:
 - `err_k` is the orientation error averaged over the 50 steps of the window: on each step, the angle of
   the rotation between the part's true orientation and the target, taken over the shape's rotational
   symmetries listed in `catalog.json` (a rotation that maps the shape onto itself does not count as an
-  error; for the cylinder and the capsule only the direction of the symmetry axis counts, either end).
+  error).
 - `held_k` is 1 if the part stays in the hand for the whole window and the error stays below 0.50 rad on
   every step of it, else 0.
 - `credit_k = held_k x band(err_k)`, where `band` is 1 for `err_k <= 0.15` rad, 0 for `err_k >= 0.50` rad
