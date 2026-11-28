@@ -40,6 +40,11 @@ LATE_LEFT = 2.0           # s of target budget left
 RELIEF_N = 16.0           # measured load that triggers the relief guard
 RELIEF_PAD = 10.0         # per-pad normal force trigger (cell stops at 12)
 RELIEF_TICKS = 6          # ticks easing the command toward open
+EDGE_RAD = np.radians(100)  # subgoal graph edges
+SUBGOAL_ERR = 0.25        # rad, subgoal reached
+SUBGOAL_OMEGA = 1.0       # rad/s
+SUBGOAL_LIMIT = 300       # ticks before the path is replanned
+RESEAT_TICKS = 15         # 0.3 s at q_home between subgoals
 STATE = mj.mjtState.mjSTATE_INTEGRATION
 SPEC = mj.mjtState.mjSTATE_FULLPHYSICS
 
@@ -58,6 +63,10 @@ def _pad_sensors(root):
     for chain in CHAINS:
         ET.SubElement(sensor, "contact", subtree1=chain, subtree2="object",
                       data="force", num=str(CONTACT_SLOTS))
+    # Pad positions, for the contact-engagement shaping term.
+    for tip in model_mod.PAD_SITES:
+        ET.SubElement(sensor, "framepos", objtype="site",
+                      objname=f"pad_{tip}")
 
 
 def _qmul(a, b):
@@ -113,6 +122,12 @@ class Oracle:
         self.pad_hist = []
         self.relief = 0
         self.hz = 50.0
+        self.scratch = None
+        self.goal = None          # quat the MPC currently tracks
+        self.path = []
+        self.path_since = -1
+        self.reseat = 0
+        self._holdable_cache = None
 
     # ---- model -----------------------------------------------------------
 
@@ -131,6 +146,7 @@ class Oracle:
             model_mod.leap_dir(), episode, nuisance,
             config_mod.DEFAULT_CONFIG, extra_xml=_pad_sensors)
         self.data = mj.MjData(self.model)
+        self.scratch = mj.MjData(self.model)
         self.datas = [mj.MjData(self.model) for _ in range(self.threads)]
         m = self.model
         self.object_qpos = int(m.jnt_qposadr[m.joint("object_pose").id])
@@ -153,6 +169,154 @@ class Oracle:
             "if_tip", "mf_tip", "rf_tip", "th_tip")])
         self.pad_half = config_mod.DEFAULT_CONFIG["pad"]["half_size_m"]
 
+    def _scratch_place(self, d, cand_quat, xy):
+        """Bisect the drop height like cell._place (no interpenetration)."""
+        pts = self.episode.scale * catalog.surface_points(
+            self.episode.shape)
+        rot = quat.to_matrix(np.asarray(cand_quat, dtype=float))
+        lowest = (pts @ rot.T)[:, 2].min()
+        zlo, zhi = config_mod.DEFAULT_CONFIG["spawn"]["contact_z"]
+
+        def pen(z):
+            d.qpos[self.object_qpos:self.object_qpos + 3] = (
+                xy[0], xy[1], z - lowest)
+            d.qpos[self.object_qpos + 3:self.object_qpos + 7] = cand_quat
+            d.qvel[:] = 0
+            mj.mj_forward(self.model, d)
+            md = 0.0
+            for c in d.contact[:d.ncon]:
+                if c.geom1 in self.object_geoms or c.geom2 in self.object_geoms:
+                    md = min(md, c.dist)
+            return md
+
+        if pen(zhi) < 0:
+            return False
+        for _ in range(24):
+            mid = 0.5 * (zlo + zhi)
+            if pen(mid) < 0:
+                zlo = mid
+            else:
+                zhi = mid
+        d.qpos[self.object_qpos + 2] = (
+            zhi - lowest + config_mod.DEFAULT_CONFIG["spawn"]["lift_m"])
+        mj.mj_forward(self.model, d)
+        return True
+
+    def _holdable(self, cand_quat):
+        """Same test as cell._holdable for targets: hold q_home for
+        holdability.seconds, then err < max_err_rad and in the workspace."""
+        cfg = config_mod.DEFAULT_CONFIG
+        d = self.scratch
+        mj.mj_resetData(self.model, d)
+        d.qpos[:self.object_qpos] = self.q_home
+        d.ctrl[:] = self.q_home
+        cup = np.asarray(cfg["cup_xy"])
+        if not self._scratch_place(d, cand_quat, cup):
+            return False
+        for _ in range(round(cfg["holdability"]["seconds"]
+                             / cfg["physics_step"])):
+            mj.mj_step(self.model, d)
+        rot = (d.site("palm").xmat.reshape(3, 3).T
+               @ d.body("object").xmat.reshape(3, 3))
+        q = np.empty(4)
+        mj.mju_mat2Quat(q, rot.ravel())
+        if quat.sym_error(q, np.asarray(cand_quat),
+                          self.sym) > cfg["holdability"]["max_err_rad"]:
+            return False
+        pos = d.qpos[self.object_qpos:self.object_qpos + 3]
+        box = cfg["drop_workspace_box"]
+        return (box["x"][0] < pos[0] < box["x"][1]
+                and box["y"][0] < pos[1] < box["y"][1]
+                and box["z"][0] < pos[2] < box["z"][1])
+
+    def _holdable_nodes(self):
+        """rest class x 12 yaw bins orientations that sit stably in the
+        cup; computed once per episode."""
+        if self._holdable_cache is not None:
+            return self._holdable_cache
+        entry = catalog.shape_entry(self.episode.shape)
+        com = np.asarray(self.episode.com)
+        nodes = []
+        for cls in entry["rest_classes"]:
+            for b in range(12):
+                cand = sampling.oriented(
+                    cls["quat"], (b + 0.5) * np.pi / 6, self.sym,
+                    self.episode.shape, self.episode.scale, com)
+                if self._holdable(cand):
+                    nodes.append(tuple(np.round(cand, 12)))
+        self._holdable_cache = nodes
+        return nodes
+
+    def _plan_subgoals(self, cur, target):
+        """Shortest path (summed sym_error) from `cur` to `target` through
+        holdable nodes; returns the node list excluding `cur`."""
+        nodes = [tuple(np.round(n, 12)) for n in self._holdable_nodes()]
+        allq = [cur, target] + [np.asarray(n) for n in nodes]
+        n = len(allq)
+        dist = np.full(n, np.inf)
+        dist[0] = 0.0
+        prev = [-1] * n
+        done = [False] * n
+        edge = np.full((n, n), np.inf)
+        for i in range(n):
+            for j in range(i + 1, n):
+                e = quat.sym_error(allq[i], allq[j], self.sym)
+                if e <= EDGE_RAD:
+                    edge[i, j] = edge[j, i] = e
+        for _ in range(n):
+            u = -1
+            for i in range(n):
+                if not done[i] and (u < 0 or dist[i] < dist[u]):
+                    u = i
+            if u < 0 or u == 1:
+                break
+            done[u] = True
+            for v in range(n):
+                if edge[u, v] + dist[u] < dist[v]:
+                    dist[v] = edge[u, v] + dist[u]
+                    prev[v] = u
+        if not np.isfinite(dist[1]):
+            return [np.asarray(target)]
+        path = [1]
+        while path[-1] != 0:
+            path.append(prev[path[-1]])
+        path.reverse()
+        return [allq[i] for i in path[1:]]
+
+    def _new_target(self, t):
+        self.holding = False
+        self.omega_hist = []
+        self.reseat = 0
+        cur = _qmul(_qconj(self.palm_quat),
+                    self.data.qpos[self.object_qpos + 3:
+                                   self.object_qpos + 7])
+        target = np.asarray(self.episode.targets[self.target_idx])
+        self.path = self._plan_subgoals(cur, target)
+        self.goal = self.path[0]
+        self.path_since = t
+
+    def _advance_subgoal(self, t, omega):
+        """Re-seat between subgoals, or replan the path on timeout."""
+        err = quat.sym_error(
+            _qmul(_qconj(self.palm_quat),
+                  self.data.qpos[self.object_qpos + 3:
+                                   self.object_qpos + 7]),
+            self.goal, self.sym)
+        final = len(self.path) == 1
+        if not final and err < SUBGOAL_ERR and omega < SUBGOAL_OMEGA:
+            self.path = self.path[1:]
+            self.goal = self.path[0]
+            self.path_since = t
+            self.reseat = RESEAT_TICKS
+        elif t - self.path_since > SUBGOAL_LIMIT:
+            cur = _qmul(_qconj(self.palm_quat),
+                        self.data.qpos[self.object_qpos + 3:
+                                       self.object_qpos + 7])
+            target = np.asarray(self.episode.targets[self.target_idx])
+            self.path = self._plan_subgoals(cur, target)
+            self.goal = self.path[0]
+            self.path_since = t
+
     # ---- planner ---------------------------------------------------------
 
     def _knots_to_ctrl(self, knots):
@@ -169,19 +333,19 @@ class Oracle:
         q = states[:, :, 1 + self.object_qpos:1 + self.object_qpos + 7]
         pos, quat_obj = q[..., :3], q[..., 3:]
         q_palm = _qmul(_qconj(self.palm_quat), quat_obj)
-        target = np.asarray(self.episode.targets[self.target_idx])
+        goal = np.asarray(self.goal)
         if self.sym["type"] == "axis":
             axis = np.asarray(self.sym["axis"], dtype=float)
             axis = axis / np.linalg.norm(axis)
             a = _rotate_batch(q_palm, axis)
-            b = _rotate_batch(np.broadcast_to(target, q_palm.shape), axis)
+            b = _rotate_batch(np.broadcast_to(goal, q_palm.shape), axis)
             ang = np.arccos(np.clip(np.abs((a * b).sum(-1)), 0, 1))
         else:
             errs = []
             for g in self.sym["quats"]:
                 gq = quat.normalize(np.asarray(g, dtype=float))
                 dots = np.abs(np.einsum(
-                    "...k,k->...", q_palm, _qmul(target, gq)))
+                    "...k,k->...", q_palm, _qmul(goal, gq)))
                 errs.append(2 * np.arccos(np.clip(dots, 0, 1)))
             ang = np.min(np.stack(errs, 0), 0)
         dpos = np.linalg.norm(pos[..., :2] - self.palm_pos[:2], axis=-1)
@@ -199,7 +363,7 @@ class Oracle:
         pads = sensors[:, :, 16:20]
         # Exact contact load on the object from the finger subtrees,
         # summed |normal force| like the cell's crush-load counter.
-        force = sensors[:, :, 20:].reshape(
+        force = sensors[:, :, 20:116].reshape(
             sensors.shape[0], sensors.shape[1],
             len(CHAINS), CONTACT_SLOTS, 3)
         load = np.abs(force[..., 0]).sum((2, 3))
@@ -210,6 +374,13 @@ class Oracle:
         # angular speed over the last quarter of the horizon.
         om = np.linalg.norm(states[:, :, v0 + 3:v0 + 6], axis=-1)
         om_end = om[:, -states.shape[1] // 4:].mean(1)
+        # Contact shaping: fingers that hover far from the part can never
+        # move it; pull the pads in to engage (MJPC-style shaping).
+        padpos = sensors[:, :, 116:].reshape(
+            sensors.shape[0], sensors.shape[1], 4, 3)
+        engage = np.maximum(
+            np.linalg.norm(padpos - pos[..., None, :], axis=-1) - 0.02, 0)
+        engage = engage.mean((1, 2))
         # Squeeze proxy: commanded position beyond the achieved joint
         # position is applied torque on a blocked finger, i.e. crush load
         # that the acceleration estimate misses in a slow squeeze.
@@ -219,7 +390,7 @@ class Oracle:
                 + 3.0 * sq.mean((1, 2))
                 + 300 * low.max(1) + 200 * away.max(1)
                 + 300 * outside.max(1)
-                + 0.15 * om_end
+                + 0.15 * om_end + 4.0 * engage
                 + 1e3 * pad_over.max(1) + 1e3 * load_over.max(1)
                 + 50 * load_over.mean(1))
 
@@ -274,9 +445,8 @@ class Oracle:
         mj.mj_setState(self.model, self.data, np.asarray(gt["state"]), STATE)
         idx = int(obs["target_index"])
         if idx != self.target_idx:
-            self.holding = False
-            self.omega_hist = []
             self.target_idx = idx
+            self._new_target(t)
         # Reactive crush guard: the actual contact load on the object,
         # computed the same way the cell counts it (all non-palm contacts).
         load = self._measured_load()
@@ -290,7 +460,12 @@ class Oracle:
         err, omega = self._object_err_omega()
         self.omega_hist.append(omega)
         self.omega_hist = self.omega_hist[-HOLD_TICKS:]
-        if self.relief > 0:
+        self._advance_subgoal(t, omega)
+        if self.reseat > 0:
+            self.reseat -= 1
+            cmd = self.q_home
+            self.best_tick = 1
+        elif self.relief > 0:
             self.relief -= 1
             # Ease off toward the open pose just enough to unload; keep some
             # grip so the object is not released mid-manoeuvre.
