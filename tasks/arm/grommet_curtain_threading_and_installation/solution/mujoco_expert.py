@@ -286,7 +286,11 @@ def main():
             policy.reset()
             reply = {"ok": True}
         elif kind == "act":
-            reply = {"action": policy.act(message["t"], message["obs"])}
+            t = message["t"]
+            if policy.fixed_layout and t >= len(policy.fixed.reference["action"]):
+                reply = {"done": True}
+            else:
+                reply = {"action": policy.act(t, message["obs"])}
         else:
             raise ValueError(f"Unknown request: {kind}")
         print(json.dumps(reply, allow_nan=False), flush=True)

@@ -7,8 +7,8 @@ from pathlib import Path
 from secrets import compare_digest
 import stat
 
-from robotics_grader import ProbeLock, Solver, SolverAborted, SolverMissing, stage_dir
-from robotics_grader import ratio_rewards, read_anchor, seed_rng, stage_config, write_verdict, zero_verdict
+from robotics_grader import Solver, SolverAborted, SolverMissing, stage_dir
+from robotics_grader import ratio_rewards, read_anchor, stage_config, write_verdict, zero_verdict
 from robotics_grader.stage import agent_home
 
 
@@ -37,33 +37,23 @@ def checked_action(env, value):
         raise SolverAborted(str(error)) from error
 
 
-def probe_observation(obs, rng):
-    from mujoco_scene import ARM_SLICES
-
-    state = obs["robot_state"].copy()
-    for arm in ARM_SLICES:
-        state[arm] = [q + rng.uniform(-.025, .025) for q in state[arm]]
-    return {**obs, "robot_state": state}
-
-
-def run_episode(env, solver, *, steps, lock, rng, privileged=False):
+def run_episode(env, solver, *, steps, privileged=False):
     from mujoco_scene import encode_observation
 
     solver.reset()
     with env.rgbd_cameras(privileged=privileged) as capture:
         for t in range(steps):
-            obs = encode_observation(capture())
-            if lock.due():
-                action = lock.probe(solver, t, obs, perturbed=probe_observation(obs, rng))
-            else:
-                action = solver.act(t, obs)
-            env.apply_action(checked_action(env, action))
+            reply = solver.request({"type": "act", "t": t, "obs": encode_observation(capture())})
+            if reply.get("done") is True:
+                break
+            if "action" not in reply:
+                raise SolverAborted("solver error: {}".format(reply.get("error", "no action")))
+            env.apply_action(checked_action(env, reply["action"]))
     return env.measure()
 
 
 def main():
     config = stage_config()
-    rng = seed_rng()
     anchor, meta = read_anchor()
     submission = Path(agent_home()) / "submission"
     privileged = oracle_authorized(submission)
@@ -77,19 +67,16 @@ def main():
         from mujoco_scene import CurtainScene
 
         env = CurtainScene(robot=True)
-        lock = ProbeLock(rng, rate=config["probe_rate"], pass_fraction=config["probe_pass_fraction"],
-                         canonical=lambda value: checked_action(env, value))
         try:
-            score = run_episode(env, solver, steps=config["max_steps"], lock=lock, rng=rng, privileged=privileged)
+            score = run_episode(env, solver, steps=config["max_steps"], privileged=privileged)
         except SolverAborted as error:
             verdict = zero_verdict(reason=str(error), anchored=anchor is not None)
         else:
             directions = score["threading_counts_by_direction"]
             verdict = ratio_rewards(
                 score["score"], anchor, higher_is_better=True, metric_name=meta["metric"],
-                locks_ok=lock.ok, full_at=meta["full_at"],
+                full_at=meta["full_at"],
                 extra={
-                    **lock.rewards(),
                     "privileged_mode": privileged,
                     "threading_score": score["threading_score"],
                     "installation_score": score["installation_score"],

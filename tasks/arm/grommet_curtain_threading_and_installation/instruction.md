@@ -15,10 +15,12 @@ Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 | Request | Reply |
 |---|---|
 | `{"type":"reset"}` | `{"ok":true}` after clearing episode state |
-| `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers |
+| `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers, or `{"done":true}` to end the episode |
 | `{"type":"close"}` | `{"ok":true}` and exit |
 
-The control period is 0.05 simulated seconds. The episode lasts 3,600 control steps (180 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
+The control period is 0.05 simulated seconds. The episode allows up to 7,200 control steps (360 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
+
+Reply with `{"done":true}` once the robot has released the rod and the scene has settled. The verifier scores the current scene immediately and sends `close`. Keep the controller running until it receives that request. An episode that reaches 7,200 actions is scored on the scene after the last action.
 
 ## Observations
 

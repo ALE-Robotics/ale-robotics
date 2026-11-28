@@ -23,6 +23,8 @@ def run(submission, steps):
             request({"type": "reset"})
             for t in range(steps):
                 reply = request({"type": "act", "t": t, "obs": encode_observation(capture())})
+                if reply.get("done") is True:
+                    break
                 env.apply_action(reply["action"])
             request({"type": "close"})
             result = env.measure()
