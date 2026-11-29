@@ -82,9 +82,13 @@ class Solver(object):
                                     max(0.05, end - time.monotonic()))
             if not r:
                 continue
-            ch = self.proc.stdout.read(1)
-            if ch == "":
+            # os.read, not .read(1): the text-mode buffer would prefetch the
+            # whole chunk, drain the fd, and leave select blocking while the
+            # rest of the line sits in the buffer.
+            b = os.read(self.proc.stdout.fileno(), 1)
+            if not b:
                 raise WireError("closed stdout during " + what)
+            ch = b.decode("utf-8", "replace")
             buf += ch
             if ch == "\n":
                 return buf

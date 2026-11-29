@@ -61,11 +61,14 @@ def main():
                                         max(0.05, end - time.monotonic()))
                 if not r:
                     continue
-                ch = proc.stdout.read(1)
-                if ch == "":
+                # os.read, not .read(1): the text-mode buffer would prefetch
+                # the chunk, drain the fd, and leave select blocking while the
+                # rest of the line sits in the buffer.
+                b = os.read(proc.stdout.fileno(), 1)
+                if not b:
                     raise WireError("closed stdout during " + what)
-                buf += ch
-                if ch == "\n":
+                buf += b.decode("utf-8", "replace")
+                if buf.endswith("\n"):
                     return buf
                 if len(buf) > MAX_LINE:
                     raise WireError("reply line over 64 KiB")
