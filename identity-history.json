@@ -1890,6 +1890,12 @@
     "spec_hash": "sha256:2549de9866fdfb51d56a5e77afa47385088b0c889e0fd6261103639fe9956449"
   },
   {
+    "content_digest": "sha256:49ffeebb0444ff11a4b049e687ef3914f19588d251de46fad55c15c30f3a07cb",
+    "since": "2026-11-29T04:41:50Z",
+    "slug": "tensegrity_cad_design_from_photos",
+    "spec_hash": "sha256:fb46ec9a6cbda4dba50084c185ebf87d8124fdfb04a995be4779393190c8c331"
+  },
+  {
     "content_digest": "sha256:ded3a55693882d5699f7c00bda860c5756c1a78f230f4a6250a513d837f401a4",
     "since": "2026-11-24T14:22:28Z",
     "slug": "tensegrity_cad_design_from_photos",

@@ -1,4 +1,5 @@
-"""Scoring item S, shape (weight 0.25), and what the three surface items share: the reference features
+"""Scoring item S, shape (the shape factor of each part's design recovery under aggregate.mode "recovery"; weight
+0.25 under the first version's mode "sum"), and what the three surface items share: the reference features
 (features.json), the "can be seen" marks (seen.json) and the per-Body weights.
 
 Per Body (each of the 13 reference tags; a Body is scored against its family's design at the pose the whole-strut
