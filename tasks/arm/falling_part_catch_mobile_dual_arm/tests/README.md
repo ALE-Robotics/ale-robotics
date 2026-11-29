@@ -119,5 +119,37 @@ through `verify.py` on the six hidden shifts on an idle host:
 Mean raw score 0.783 (the model's own estimate on five practice shifts: 0.925); reward 0.783 / 0.975 / 0.90 = 0.89.
 Equal-chance places did not make the task harder: the controller does not guess the place, it sees which rod starts
 to fall and has the time to bring the hand under it (about half a second from release to the floor, at most 0.2 m to
-travel). The task is still easier than the benchmark's guide asks; what would tighten it is the time between seeing
+travel). At that point the task was still easier than the benchmark's guide asks; what would tighten it is the time between seeing
 and catching (rack height, camera latency, rack width), not the choice of place.
+
+## Delayed frames (2026-11-28) and the measurements that led to them
+
+Since the task was too easy because the controller could watch for the rod that starts to fall, the frames of a request
+now reach the controller `FRAME_LAG_STEPS` = 5 steps (0.17 s) after they were taken (`cell_env.py`, `step()`): they are
+taken on the path that was verified against the simulator's own stepping (the action's step and the three steps a frame
+costs, all rendered), then the cell runs five more steps with the robot holding, and the observation carries the old
+frames with current proprioception, odometry and step index. `instruction.md` states the rule. The reference asks for
+no frames (`frames_charged` 0 on every shift), so this code is never run for it and the anchor (0.975) is unchanged.
+
+Lowering the rack instead was tried and dropped: with the feeder at 1.10 to 1.25 m the reference scored 0.00, 0.05,
+0.00 on three shifts, at 1.30 to 1.45 m 0.55, 1.00, 0.85.
+
+Same model and conditions as above, a fresh run for each version, graded through `verify.py` on the six hidden shifts
+on an idle host. Raw score (placed / held only of 20):
+
+| shift seed | no delay | 3 steps (0.1 s) | 5 steps (0.17 s), this version |
+|---|---|---|---|
+| 4418 | 0.825 (15 / 3) | 0.550 (10 / 2) | 0.150 (1 / 4) |
+| 7093 | 0.800 (15 / 2) | 0.200 (4 / 0) | 0.075 (1 / 1) |
+| 1256 | 0.775 (15 / 1) | 0.725 (14 / 1) | 0.050 (1 / 0) |
+| 8830 | 0.825 (15 / 3) | 0.350 (7 / 0) | 0.300 (6 / 0) |
+| 3607 | 0.750 (12 / 6) | 0.625 (12 / 1) | 0.100 (2 / 0) |
+| 5971 | 0.725 (13 / 3) | 0.450 (9 / 0) | 0.100 (2 / 0) |
+| mean | 0.783 | 0.483 | 0.129 |
+| reward | 0.89 | 0.55 | 0.15 |
+| model's own estimate | 0.925 | 0.650 | 0.150 |
+| agent time used of 3 h | 1 h 33 min | 2 h 10 min | 3 h (limit) |
+
+Both delayed-frame controllers compensate for the age of the frames and predict when the rod reaches the gripper; no
+forbidden access was found in their code. With five steps the model's own closing note was that reactive interception
+remains limited. A four-step delay was not measured.

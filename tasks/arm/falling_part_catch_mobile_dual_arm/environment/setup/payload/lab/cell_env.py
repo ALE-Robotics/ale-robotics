@@ -17,6 +17,7 @@ import shift as SH
 
 HZ = 30
 FRAME_COST_STEPS = 3
+FRAME_LAG_STEPS = 5     # a frame reaches the controller this many steps after it was taken
 FAST = os.environ.get("CELL_FAST", "1") != "0"     # fast stepping path (validated by the ramp session, job 62700367: 51 against 18 steps/s, identical proprioception)
 ITEMS_JSON = Path(os.environ.get("CELL_ITEMS", "/opt/cell_items/items.json"))
 ROOM_USD = os.environ.get("CELL_ROOM", "/opt/isaac_assets/Isaac/Environments/Simple_Room/simple_room.usd")
@@ -402,6 +403,16 @@ class Cell:
                     if self.done: break
                     self._advance(hold, render=True)
                 self.frames_charged += len(frames)
+                if FRAME_LAG_STEPS:
+                    # The frames are taken here and reach the controller FRAME_LAG_STEPS later: what it sees is that old
+                    # (2026-11-28: with a fresh frame a frontier model watched for the rod that starts to fall and still
+                    # got a hand under it in time). Proprioception and odometry are current; the robot holds meanwhile.
+                    shot = self.observe(frames)
+                    for _ in range(FRAME_LAG_STEPS):
+                        if self.done: break
+                        self._advance(hold)
+                    out = self.observe(())
+                    out.update({c: shot[c] for c in frames if c in shot}); return out
         return self.observe(cameras)
 
     def observe(self, cameras=()):

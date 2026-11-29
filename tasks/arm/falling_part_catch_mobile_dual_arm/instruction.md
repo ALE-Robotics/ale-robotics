@@ -49,7 +49,10 @@ previous targets and the base stopped, and the rod doing whatever it was doing: 
 what state of the cell your action meets. `practice.py` applies the same rule and prints how many steps went by this way.
 
 **Every camera frame you ask for also costs 0.1 s**: the cell advances three more steps before your next action is
-applied. How often to look, and with which camera, is yours to decide.
+applied. **And the frames reach you five steps (0.17 s) after they were taken**: once the frames of a request have been taken, the cell
+runs five further steps (once per request, however many cameras it names) before the observation is handed to you, so
+the scene in a frame is 0.17 s older than the proprioception, odometry and step index that come with it. The robot holds
+its targets during all of these steps. How often to look, and with which camera, is yours to decide.
 
 ## A shift
 

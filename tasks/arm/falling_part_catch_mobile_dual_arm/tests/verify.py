@@ -6,7 +6,7 @@ state; nothing the controller prints is a scoring input.
 
 Wire, per step t: obs = {"t", "proprio"[61], "odometry"[3], "cameras": {name: {rgb_png, depth_mm_u16, shape, K, pos_base,
 rot_base}}}; reply = {"action": [26 numbers]}: the robot's 23, then one flag per camera for the next observation. Every frame asked for costs
-a fixed 0.1 s of simulated time inside the cell.
+a fixed 0.1 s of simulated time inside the cell, and the frames of a request are delivered a further five steps (0.17 s) after they were taken.
 """
 import json, math, os, sys, time
 
