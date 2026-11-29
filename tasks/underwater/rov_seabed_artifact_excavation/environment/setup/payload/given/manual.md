@@ -142,9 +142,10 @@ Each find has hidden properties of its own, independent of the other finds and o
   dark line on its surface: on a jar's or a bowl's side wall along its axis, on a sherd's face from its centre to its
   rim. Jaws whose contact points lie within 30 deg (round the axis) of the flaw's line, or of its opposite side,
   break it at 25-45 % of its grip limit.
-- **Knocks**: a find hitting something hard (the frame, a tool, another find, the vehicle's basket walls count soft)
-  at a speed above its impact limit, 0.25-0.45 m/s, breaks it; against the basket's padding the limit is 2.5 times
-  higher, against the silt twice. A tool pressing on a bedded find with more than 60 % of its grip limit breaks it.
+- **Knocks**: a find hitting something hard (the frame, any part of an arm, another find, the vehicle's basket walls
+  count soft) at a speed above its impact limit, 0.25-0.45 m/s, breaks it; against the basket's padding the limit is
+  2.5 times higher, against the silt twice. Any part of either arm (a tool or a link) pressing on a bedded find with a
+  contact force of more than 60 % of its grip limit breaks it.
 - **The dredge**: the nozzle's mouth closer to a find's surface than its stand-off (0.025-0.045) for 0.3 s with the
   pump running pulls it apart.
 
