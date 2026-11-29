@@ -1,8 +1,8 @@
 """Pantry jar refilling: an episode and its credit.
 
-An episode ends after EPISODE_STEPS control steps; or once every listed jar has been opened and is closed again
-(its own lid in the thread and seated) with both hands open and at least CLEAR m from every jar's top for HOLD steps;
-or at an unstable simulation (credit 0).
+An episode ends after EPISODE_STEPS control steps; or when the controller's action carries `"done": true` (that step
+is applied, then HOLD steps of both hands open and still, and the counter is read as it then stands; nothing tells
+the controller whether a jar is done); or at an unstable simulation (credit 0).
 
 The credit follows the job, counted from the simulation at the end. A listed jar is DONE when both hold:
 - it holds exactly the pieces listed for it: the listed number of its own kind and nothing else (one piece too few,
@@ -25,8 +25,7 @@ An untouched run scores 0 (nothing done).
 
 
 EPISODE_STEPS = 12000           # 20 simulated minutes
-HOLD = 20
-CLEAR = 0.12
+HOLD = 20                       # steps of both hands open and still after the action that says done
 TORQUE_WINDOW = (0.5, 2.5)        # hand-tight; 2.5 N m is about what turning hard at the seat reaches
 FALLEN = 45.0
 PENALTY = 0.5
@@ -40,29 +39,23 @@ class Episode:
         return getattr(self.env, k)
 
     def reset(self):
-        self.hold = 0
         self.done = False
+        self.declared = False
         return self.env.reset(self.seed)
-
-    def finished(self):
-        w = self.env.w
-        listed = self.env.episode["listed"]
-        if not all(w.opened[j] and w.seated(j) for j in listed):
-            return False
-        for a in w.arms.values():
-            if a.gripper() < 0.07:
-                return False
-            p = a.pos()
-            if any(((p - w.neck_top(j)) ** 2).sum() ** 0.5 < CLEAR for j in range(w.nj)):
-                return False
-        return True
 
     def step(self, action):
         obs = self.env.step(action)
         if self.env.unstable():
             self.done = True
-        self.hold = self.hold + 1 if self.finished() else 0
-        if self.hold >= HOLD or self.env.t >= EPISODE_STEPS:
+        elif isinstance(action, dict) and action.get("done") is True:
+            # the controller says it has finished: its step is applied (above), then both hands open and still for
+            # HOLD steps (a jar or a lid still in a hand is let go where it is), and the counter is read as it stands
+            for _ in range(min(HOLD, EPISODE_STEPS - self.env.t)):
+                obs = self.env.step(hold_action())
+                if self.env.unstable():
+                    break
+            self.done = self.declared = True
+        elif self.env.t >= EPISODE_STEPS:
             self.done = True
         return obs, self.done, {}
 
@@ -88,7 +81,8 @@ class Episode:
             done = bool(filled and sealed)
             moved = float(((w.jar_pos(j)[:2] - w.jar_start[j][:2]) ** 2).sum() ** 0.5)
             jars[k] = {"done": done, "filled": filled, "sealed": sealed, "opened": bool(w.opened[j]),
-                       "seated": bool(w.seated(j)), "pieces_in": right, "wrong_in": wrong, "listed": int(listed_n),
+                       "caught": bool(w.engaged[j]), "seated": bool(w.seated(j)), "pieces_in": right,
+                       "wrong_in": wrong, "listed": int(listed_n),
                        "seat_peak": round(w.seat_peak[j], 3), "tilt": round(w.jar_tilt_deg(j), 2),
                        "moved": round(moved, 4), "credit": 1.0 if done else 0.0}
         credit = sum(v["credit"] for v in jars.values()) / len(jars)
@@ -106,7 +100,7 @@ class Episode:
             credit = 0.0
         return {"credit": round(float(credit), 4), "jars": jars, "unlisted_opened": unlisted_opened,
                 "unlisted_not_restored": unlisted_not_restored, "fallen": fallen, "pieces_off_counter": off,
-                "penalized": penalized, "unstable": unstable, "steps": int(env.t)}
+                "penalized": penalized, "unstable": unstable, "declared": bool(self.declared), "steps": int(env.t)}
 
 
 def hold_action():

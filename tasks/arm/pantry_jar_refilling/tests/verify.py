@@ -11,12 +11,20 @@ root's PATH directories (robotics_grader.stage.secure_exec_path).
 Episodes: the fixed hidden set tests/hidden/episodes.json, the same for every submission: `episodes_per_unit`
 episodes on each hidden unit (tests/units.json: three jars' thread turns, running torque, mass, counter friction,
 sizes and label kinds), each a 64-bit seed (where each jar stands, the refill list, the tray's pieces, the sensor and
-image noise), run in the file's order (selected and shuffled by tests/review/select_set.py; the record is
-tests/hidden/episode_selection.json). The probe schedule of an episode is a function of its index in the set and its
-seed alone (jar_grade.probe_stream), so the grader adds no run-to-run randomness of its own: a deterministic
-controller that stays inside the time limits gets one result. episode.py owns the credit; jar_env.py and jar_sim.py
-are the environment (all three byte-identical to the agent's copies). The metric `mean_episode_credit` is the mean
-over the set of each episode's credit (episode.py); an episode that is aborted or not run counts 0.
+image noise, the wrist sensors' zero offsets), run in the file's order (selected and shuffled by
+tests/review/select_set.py; the record is tests/hidden/episode_selection.json). Each unit also carries where its
+cameras stand and its calibration on file (tests/units.json "offset" and "calib", drawn by tests/review/unit_cams.py).
+The probe schedule of an episode is a function of its index in the set and its seed alone (jar_grade.probe_stream),
+so the grader adds no run-to-run randomness of its own: a deterministic controller that stays inside the time limits
+gets one result. episode.py owns the credit and the end (the step limit, the controller's `"done": true`, an unstable
+simulation); jar_env.py and jar_sim.py are the environment (byte-identical to the commissioning service's copies,
+which the agent's account cannot read; the agent gets the equipment sheets). The metric `mean_episode_credit` is the
+mean over the set of each episode's credit (episode.py); an episode that is aborted or not run counts 0. The metrics
+`part_*` (jar_grade.parts) say where the episodes stopped along the job; no score depends on them.
+
+The grading sandbox is built from the task image (there is no separate verifier image): it holds the commissioning
+service's folder and the render bundle, both closed to the agent's account; this stage runs as root and draws the
+images itself. The service is not started here (setup.sh does not run in the verifier sandbox).
 
 The budget (grader_config.json `grader_budget_s`) is the controller's own time: what the grader waits for READY and
 for every reply (jar_grade.Clock), plus `image_cost_s` for every image an applied action asks for, a fixed price
@@ -41,7 +49,7 @@ then does every observation also carry `truth` (the unit, the seed, the full sim
 submission never sees it.
 
 Images: jar_sim.render draws the cameras through jar_render.py (MuJoCo 3.16's Filament on the CPU, the render bundle
-in /opt/task-assets/payload/render), exactly as the agent's copy does. Before
+in /opt/task-assets/payload/render), exactly as the commissioning service's copy does. Before
 the first episode a render self-test draws every camera of one episode (the set's first unit at a fixed seed, not a
 graded episode) and checks their shapes, that none is flat and that their brightness is sane (metric
 `render_selftest`). A renderer failure, in the self-test or at any later image (jar_env.RenderError), is the grader's
@@ -283,8 +291,8 @@ def agent_inet_sockets(uid):
 
 def stage_submission(uid, gid):
     """Make the restored submission the agent account's own folder, in place at ~user/submission: the
-    folder the instruction names, where run.sh is started and where the controller may write, as it can in
-    the practice grader. Ownership changes never follow a symlink (lchown, a walk that does not
+    folder the instruction names, where run.sh is started and where the controller may write, as it can on
+    a commissioning bench (run_bench.py). Ownership changes never follow a symlink (lchown, a walk that does not
     follow links); size and file count are capped. Returns the path, or None if there is no usable
     submission."""
     src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
