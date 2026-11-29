@@ -1,5 +1,5 @@
 {
- "step_timeout_s": 90,
+ "step_timeout_s": 30,
  "episode_wall_cap_s": 1800,
  "wall_cap_s": 22200,
  "probe_rate": 0.01,

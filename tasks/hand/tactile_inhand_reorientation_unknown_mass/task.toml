@@ -35,7 +35,7 @@ memory_mb = 16384
 
 # setup (no field: the engine bounds it at a fixed 1800 s): the givens in the agent home and the training ground.
 # [agent] timeout_sec: 8 h. [verifier] timeout_sec: the import check (at most 120 s), the desktop settle (at most
-# 60 s), then 12 hidden episodes, each a cell build (about 10-30 s on 8 CPUs) plus the controller within its 90 s
+# 60 s), then 12 hidden episodes, each a cell build (about 10-30 s on 8 CPUs) plus the controller within its 30 s
 # per-tick step deadline, a 600 s controller budget and the episode wall cap of 1800 s
 # (max(2.5 x the oracle's worst episode wall, 1800 s). Measured on the task image, 8 vCPUs (validate-01ee89d3): total grading wall 2946.5 s for the 12 episodes under contention (per-episode walls are not recorded in the grader's metrics); the oracle's longest episode was mug seed 3109200668333095679 at 2520 ticks = 50.4 s simulated, and an uncontended control run of the oracle measured 6.08 wall-s per sim-s, i.e. about 310-490 s per episode at the 80 s simulated cap -- 1800 s holds with margin). The grader's own
 # wall_cap_s is 22200 = 12 x 1800 + 600; timeout_sec adds 1200 s of startup/shutdown margin -> 23400 s.

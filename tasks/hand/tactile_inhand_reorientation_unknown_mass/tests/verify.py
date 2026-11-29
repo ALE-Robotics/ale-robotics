@@ -348,7 +348,7 @@ def numerics_ok():
 
 def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with_gt,
                  pristine=None, gid=None, baseline=None):
-    step_timeout = float(cfg_grader.get("step_timeout_s", 90))
+    step_timeout = float(cfg_grader.get("step_timeout_s", 30))
     ep_cap = float(cfg_grader.get("episode_wall_cap_s", 1800))
     budget = float(cfg_grader.get("controller_budget_s", 600))
     wall_cap = float(cfg_grader.get("wall_cap_s", 12 * ep_cap + 1800))
