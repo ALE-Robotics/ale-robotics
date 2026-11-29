@@ -828,6 +828,12 @@
     "spec_hash": "sha256:0d2a96af8a34aea16bcab25acd50759aae60b555106839eaa5c2f88b5d7d0159"
   },
   {
+    "content_digest": "sha256:99e4613f13add85ea01bcad32993abbaf8aa3034f82edef14a677d31e619f040",
+    "since": "2026-11-29T02:52:49Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:983186b6ea71d1177fff64f2aac7065299e1b5387eda5a8c4f4ecaf046abe77b"
+  },
+  {
     "content_digest": "sha256:691e0b6d12860de6383322ad3ec5fd3ddf2b82bbb2ed940ee3324f6e84f5eb71",
     "since": "2026-11-25T09:19:48Z",
     "slug": "longtail_manipulation_recovery",

@@ -3,7 +3,9 @@
 raw outcome per state and per job. It uses the grader's own wire rules (`wire_rules.py`, the same file the grader
 imports): deadlines, READY, the controller time cap, the action check, the 64 KiB line cap, the bounded reply queue,
 discarding lines written without a request, restarts after an aborted episode (at most 3), the image cap, the success
-rule and the step budget. Like the grader it pauses the controller (SIGSTOP) whenever no request is outstanding; here
+rule and each job's time limit (the state's `step_budget` in practice_states/index.json). Each practice state is run
+with its own robot unit (its `sensor_seed` in index.json, through kitchen_sim.py's sensor layer, as every graded
+state has its own); `--sensor-seed N` runs every chosen state with unit N instead. Like the grader it pauses the controller (SIGSTOP) whenever no request is outstanding; here
 that pauses run.sh's process group (the grader pauses every process of your account and also caps their number), and
 the pause is not checked: the grader confirms that every thread of every process of your account has stopped and
 ends the episode when one has not within 5 s.
@@ -14,6 +16,7 @@ it was recovered, per job the recovered fraction and their mean over the jobs on
 the grader's ratio or reward.
 
   /opt/venv/bin/python3 practice_grader/grade.py [--submission ~/submission] [--states p00,p03] [--max-steps N]
+                                                 [--sensor-seed N]
 """
 import argparse
 import fcntl
@@ -223,12 +226,13 @@ class Controller:
         self._stop()
 
 
-def run_state(ctrl, st, max_steps):
+def run_state(ctrl, st, max_steps, sensor_seed=None):
     budget = min(max_steps or st["step_budget"], st["step_budget"])
     spec = {"id": st["id"], "task": st["task"], "seed": st["seed"], "split": st["split"],
             "prefix_file": os.path.join(STATES, st["prefix"]), "qpos_T_file": os.path.join(STATES, st["qpos"]),
             "cards_file": os.path.join(STATES, st["card"]), "roles": st.get("roles"), "step_budget": budget,
-            "max_frames": W.MAX_FRAMES, "privileged": False}
+            "max_frames": W.MAX_FRAMES, "privileged": False,
+            "sensor_seed": st["sensor_seed"] if sensor_seed is None else sensor_seed}
     sim = subprocess.Popen(["/opt/venv/bin/python3", "-s", "-B", os.path.join(HOME, "sim_worker.py")], stdin=subprocess.PIPE,
                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1)
 
@@ -284,7 +288,11 @@ def main():
     ap.add_argument("--submission", default=os.path.join(HOME, "submission"))
     ap.add_argument("--states", default="")
     ap.add_argument("--max-steps", type=int, default=0, help="shorter episodes for quick tests")
+    ap.add_argument("--sensor-seed", type=int, default=None,
+                    help="run every chosen state with this robot unit (0 to 2**64 - 1) instead of the state's own")
     args = ap.parse_args()
+    if args.sensor_seed is not None and not 0 <= args.sensor_seed < 2 ** 64:
+        ap.error("--sensor-seed must be from 0 to 2**64 - 1")
     index = json.load(open(os.path.join(STATES, "index.json")))
     wanted = set(args.states.split(",")) if args.states else None
     try:
@@ -297,7 +305,7 @@ def main():
         for st in index["states"]:
             if wanted and st["id"] not in wanted:
                 continue
-            ok, note = run_state(ctrl, st, args.max_steps)
+            ok, note = run_state(ctrl, st, args.max_steps, args.sensor_seed)
             results.append((st["task"], ok))
             print("{} {}: recovered={} {}".format(st["id"], st["task"], ok, note), flush=True)
     finally:
