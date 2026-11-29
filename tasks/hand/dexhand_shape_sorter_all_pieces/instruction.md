@@ -4,16 +4,18 @@ A right-handed **Wuji Hand 2** on a floating wrist must post the pieces of a woo
 the matching holes. The cube is clamped to a table; **11 pieces** lie on the table next to it. There are **four
 scenes**, `inst_a`, `inst_b`, `inst_c` and `inst_d`, each with its own piece layout. For each scene you deliver one
 **open-loop plan** (wrist poses and finger targets at 25 Hz). The grader runs your plan in the physics simulator from
-that scene's exact start state and counts the pieces that passed **through their own hole** into the cube.
+that scene's exact start state on **four units** of the kit and hand, which differ in friction, piece mass and finger
+gain, and counts the pieces that passed **through their own hole** into the cube **on every one of the four**.
 
 You know each scene's start state only from **RGB-D images** taken by two calibrated cameras. You do not get the
 piece poses, nor the exact cube placement, of any scene. The simulator, the hand, the cube geometry, the controller and
-the scoring code are exactly the ones the grader uses, and you have them (below), with two exceptions: **each graded
-scene has its own hidden physical parameters** (friction, piece mass, finger actuator gain) and **its own hand-eye
-calibration error** (the wrist ends up slightly offset from where you command it), both drawn within bounds given
-below. The physical parameters are not given. The calibration error is not given either, but each scene comes with
-images of a short hand-eye calibration routine from which you can measure it (see below). Your simulator uses the
-nominal values and no calibration error, so a plan that works in your simulator may not work in the graded scene.
+the scoring code are exactly the ones the grader uses, and you have them (below), with two exceptions: **each of a
+graded scene's four units has its own hidden physical parameters** (friction, piece mass, finger actuator gain), and
+**each graded scene has its own hand-eye calibration error** (the wrist ends up slightly offset from where you command
+it), all drawn within bounds given below. The physical parameters are not given. The calibration error is not given
+either, but each scene comes with images of a short hand-eye calibration routine from which you can measure it (see
+below). Your simulator uses the nominal values and no calibration error unless you set others, so a plan that works in
+your simulator may not work on every unit of the graded scene.
 
 ## What you have
 
@@ -30,9 +32,9 @@ nominal values and no calibration error, so a plan that works in your simulator 
 - `~/instances/inst_X/`: the start images of each scene (`top` and `left`: `<cam>_rgb.png` and `<cam>_depth.png`),
   `cameras.json`, and `calib/`: the images of the scene's hand-eye calibration routine with `calibration.json`
   (section "Hand-eye calibration error of each scene, and the calibration images").
-- `~/practice/practice_1..3/`: the same for three more scenes drawn the same way (cube placement, physical parameters
-  and calibration error included). Their start states and calibration errors are not given, and nothing grades plans
-  on them.
+- `~/practice/practice_1..3/`: the same for three more scenes drawn the same way (cube placement and calibration
+  error included). Their start states and calibration errors are not given, and nothing runs or grades plans on
+  them.
 - `~/examples/example_plan.json`: a valid plan that only holds the start pose for 1 s.
 - `/opt/superdex_assets/`: the public SuperDex asset files used here: `prefabs/shape_box/` (collision SDFs
   `collision/*.mochi.h5` with their surface meshes, textured render meshes `render/*.glb`, CAD-derived geometry) and
@@ -76,8 +78,8 @@ nominal values and no calibration error, so a plan that works in your simulator 
   millimetre apart. A start-state file is `{"pieces": {name: {"pos": [x, y, z], "quat": [x, y, z, w]}},
   "box": {"dx": .., "dy": .., "yaw": ..}}` (the SuperDex actor frame of each piece; the cube offset in metres and
   radians, see `sorter.world.box_pose`; `box` defaults to zero offset). An optional `"physics"` entry sets the
-  scene's physical parameters, and an optional `"calibration"` entry its calibration error (next sections); without
-  them the nominal values and no error are used.
+  physical parameters of the run (one unit's values), and an optional `"calibration"` entry the calibration error (next
+  sections); without them the nominal values and no error are used.
 - **Cameras** `top`, `left`: 640×480 pinhole cameras, the same rig in every scene; `cameras.json` gives
   `fx, fy, cx, cy` and `world_from_camera` (4×4, OpenCV convention: x right, y down, z forward). A camera-frame point
   projects to u = fx·X/Z + cx, v = fy·Y/Z + cy; pixel (column i, row j) samples (u, v) = (i + 0.5, j + 0.5).
@@ -89,16 +91,21 @@ nominal values and no calibration error, so a plan that works in your simulator 
   Filament renderer) under the office's ceiling lights and daylight. Noise: RGB σ = 2 (8-bit units; values are then
   truncated to integers), depth σ = 2 mm + 0.2 % of the depth, independent per pixel.
   The images show the start state that the grader simulates, after its 0.5 s settle (rendered from a settle with
-  the nominal physics; with a scene's hidden physics the settled piece positions differ by at most about 0.02 mm).
+  the nominal physics; with any unit's hidden physics the settled piece positions differ by at most about 0.05 mm).
   The hand is not in the start images (it is in the calibration images, below).
 
-## Hidden physics of each scene
+## Hidden physics: four units per graded scene
 
-Each of the seven scenes (the four graded ones and the three practice ones) has its own values of five physical
-parameters. Each value was drawn once, independently and uniformly within the bounds below, from OS entropy. The
-values are not given for any scene. The grader simulates each graded scene with that scene's values;
-`World(start_state)` reads them from `start_state["physics"]` (see `sorter.world.physics_params`,
-`config.PHYSICS_NOMINAL`, `config.PHYSICS_BOUNDS`), so you can simulate any values you like.
+Each graded scene is run on **four units**: four sets of the same pieces, cube and hand that differ in five physical
+parameters (table below). A unit has one value of each parameter for the whole run. The four units of a scene share
+its start state, its cube placement and its hand-eye calibration error; only these five parameters differ. For every
+scene and every parameter, the four units' values lie **one in each quarter of the bounds**: which unit has which
+quarter was drawn at random and the value is uniform within its quarter, independently for every parameter and scene,
+from OS entropy. So for each parameter, in every scene, one unit's value lies in the lowest quarter of the range and
+one in the highest. The values are not given for any unit. The grader simulates each graded scene once per unit with
+that unit's values; `World(start_state)` reads the values from `start_state["physics"]` (see
+`sorter.world.physics_params`, `config.PHYSICS_NOMINAL`, `config.PHYSICS_BOUNDS`), so you can simulate any values you
+like.
 
 | key | meaning | nominal | bounds |
 |---|---|---|---|
@@ -110,7 +117,7 @@ values are not given for any scene. The grader simulates each graded scene with 
 
 Everything else is fixed and known: the table friction (0.6), the wrist controller, the geometry, the start poses
 (not given to you, as above), the calibration error (next section; not given to you, but measurable from the
-calibration images) and the scoring.
+calibration images) and the scoring; all of it is the same on the four units of a scene.
 
 ## Hand-eye calibration error of each scene, and the calibration images
 
@@ -124,7 +131,7 @@ fingertips too: 0.5° about the wrist shifts a point 0.15 m away by about 1.3 mm
 
 The values are not given. Instead, each scene comes with the images of a hand-eye calibration routine that the hand
 executed in that scene **with that scene's calibration error**. The error is the same during this routine and during
-the graded run of your plan. Estimating `dp` and `q_err` from these images is part of your job.
+the graded runs of your plan on all four units. Estimating `dp` and `q_err` from these images is part of your job.
 
 - Files: `~/instances/inst_X/calib/` and `~/practice/practice_N/calib/` hold `calibration.json` and, for each capture
   k = 0..3 and each camera, `<k>_<cam>_rgb.png` and `<k>_<cam>_depth.png`.
@@ -135,7 +142,7 @@ the graded run of your plan. Estimating `dp` and `q_err` from these images is pa
   was taken at waypoint `captures[k]["waypoint_index"]`, the last waypoint of that hold. The fingers keep the asset's
   default posture (`sorter.plan.FINGER_DEFAULT`) throughout. At each capture the hand is at rest: the wrist is at
   (p + dp, q_err ⊗ q) for that capture's commanded pose (p, q), and the fingers are at their targets (within 1 µm and
-  1e-4 rad in our tests). Nothing touches the hand, so its pose does not depend on the scene's hidden physics. Running
+  1e-4 rad in our tests). Nothing touches the hand, so its pose does not depend on the hidden physics. Running
   these waypoints in `World(start_state)` with a `"calibration"` entry reproduces the routine in your simulator for any
   error you want to test (`w.hand_link_poses()` gives every link's pose).
 - The images come from the same two cameras (`cameras.json`), with the same conventions (pixel centres, depth units,
@@ -159,7 +166,7 @@ the graded run of your plan. Estimating `dp` and `q_err` from these images is pa
 - Hand: public SuperDex `wuji_hand2_beta1` (right), 20 finger joints. Its root link `link_00_mount` (the "wrist") is
   free-floating and gravity-compensated. An implicit PD controller in the simulator drives the wrist position
   (5000 N/m, 100 N·s/m), the wrist orientation (500 N·m/rad, 10 N·m·s/rad) and every finger joint
-  (30 N·m/rad, 1.2 N·m·s/rad nominal, scaled by the scene's `finger_gain`) toward their set-points.
+  (30 N·m/rad, 1.2 N·m·s/rad nominal, scaled by the unit's `finger_gain`) toward their set-points.
 - Joint ranges: positive flexion bends a finger toward the palm. The flexion joints (thumb mcp and ip; mcp_flex, pip
   and dip of the other four fingers) range from 0 (straight) to their full flexion; the fingers cannot bend backward
   (no hyperextension). This is stricter than the asset file, which allows about −1.05 rad. The abduction joints and
@@ -221,8 +228,9 @@ Write `~/submission/plans/<scene>.json` for each scene, for example `~/submissio
 
 ## Scoring
 
-The grader rebuilds each scene from its exact start state, settles 0.5 s, executes your plan, holds 2 s and applies
-`sorter/score.py`. Throughout the run it tracks each piece's centroid at every physics step:
+For each of a scene's four units the grader rebuilds the scene from its exact start state with that unit's physical
+parameters, settles 0.5 s, executes your plan, holds 2 s and applies `sorter/score.py`. Throughout each run it tracks
+each piece's centroid at every physics step:
 
 - a piece **enters** through a hole when its centroid crosses the face's mid-wall plane inward inside that hole's
   outline (3 mm tolerance); a crossing anywhere else is an entry "through the wall" (the simulator does not allow it,
@@ -231,9 +239,11 @@ The grader rebuilds each scene from its exact start state, settles 0.5 s, execut
   are inside the cube's cavity (1 mm tolerance). A piece pushed in through a different hole does not count and stays
   in the cube.
 
-Scene score = passed pieces / 11. The reported raw metric is the mean of the four scene scores; the task reward is
-that value relative to a reference solution. If the simulation of a scene ever produces a non-finite state, the run
-stops and that scene scores 0.
+A piece **counts** for a scene when it is passed on **every one of the scene's four units**: a plan that posts a
+piece only for some values of the friction, mass or finger gain has not solved that piece. Scene score = pieces that
+count / 11. The task reward is the mean of the four scene scores, that is, the fraction of the 44 pieces that count:
+1.0 means every piece of every scene posted on every unit. If the simulation of a scene on any unit ever produces a
+non-finite state, that run stops and the scene scores 0.
 
 ## Simulator facts that matter for planning
 
@@ -249,8 +259,8 @@ stops and that scene scores 0.
   written in the JSON (as Python floats) to `World.step_waypoint`, which normalises the quaternion itself, in a fresh
   process with one World.
 - Speed on one core: about 1 s of wall time per simulated second when nothing touches anything, and about 4–10 s per
-  simulated second while the fingers hold or push a piece. A full 180 s plan takes roughly 10–25 minutes on one core.
-  The grader runs the four scenes in parallel on four cores.
+  simulated second while the fingers hold or push a piece. A full 180 s plan takes roughly 10–25 minutes on one core
+  for one unit. The grader runs the sixteen simulations (four scenes, four units each) four at a time on four cores.
 - Contact: pieces, cube and lid use the prefab's contact settings with nominal friction 0.8 (pieces) and 0.6 (cube,
   table; see the hidden physics above),
   friction regularisation velocity 1e-3 m/s; the hand uses its asset contact settings except a friction
