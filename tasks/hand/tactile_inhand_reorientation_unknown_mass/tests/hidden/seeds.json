@@ -1,0 +1,131 @@
+{
+ "hidden": [
+  {
+   "shape": "cuboid",
+   "seed": 1619449171820725832
+  },
+  {
+   "shape": "cuboid",
+   "seed": 1816102088403082850
+  },
+  {
+   "shape": "hexprism",
+   "seed": 8769409924137513069
+  },
+  {
+   "shape": "hexprism",
+   "seed": 6784793024267441352
+  },
+  {
+   "shape": "prism",
+   "seed": 1320073651153893079
+  },
+  {
+   "shape": "prism",
+   "seed": 3072315481951170435
+  },
+  {
+   "shape": "bracket",
+   "seed": 2406431477013456249
+  },
+  {
+   "shape": "bracket",
+   "seed": 7863598276936880166
+  },
+  {
+   "shape": "tee",
+   "seed": 4569676489887539070
+  },
+  {
+   "shape": "tee",
+   "seed": 1074486735445625714
+  },
+  {
+   "shape": "mug",
+   "seed": 3109200668333095679
+  },
+  {
+   "shape": "mug",
+   "seed": 7165485370719860431
+  }
+ ],
+ "training": [
+  {
+   "shape": "cuboid",
+   "seed": 4077828502917937757
+  },
+  {
+   "shape": "cuboid",
+   "seed": 5824752835847490111
+  },
+  {
+   "shape": "cuboid",
+   "seed": 2066440864574093852
+  },
+  {
+   "shape": "cuboid",
+   "seed": 7589135301511699852
+  },
+  {
+   "shape": "hexprism",
+   "seed": 1810945889671138417
+  },
+  {
+   "shape": "hexprism",
+   "seed": 4932790532552978036
+  },
+  {
+   "shape": "hexprism",
+   "seed": 8891249695538036042
+  },
+  {
+   "shape": "hexprism",
+   "seed": 8606754006503405722
+  },
+  {
+   "shape": "prism",
+   "seed": 1271890629084442740
+  },
+  {
+   "shape": "prism",
+   "seed": 3843612849156884370
+  },
+  {
+   "shape": "prism",
+   "seed": 8098367941397337008
+  },
+  {
+   "shape": "prism",
+   "seed": 5201449798759736658
+  },
+  {
+   "shape": "bracket",
+   "seed": 2807216863407463205
+  },
+  {
+   "shape": "bracket",
+   "seed": 4305211675804230957
+  },
+  {
+   "shape": "tee",
+   "seed": 2494887776086274330
+  },
+  {
+   "shape": "tee",
+   "seed": 3877828279997303320
+  },
+  {
+   "shape": "tee",
+   "seed": 7069709297800892453
+  },
+  {
+   "shape": "tee",
+   "seed": 5017543111226899489
+  },
+  {
+   "shape": "mug",
+   "seed": 124197755380152811
+  }
+ ],
+ "note": "hidden and training sets chosen by the pre-registered rule of selection.json (rule version 1): first 2 (hidden) and first 4 (training) admitted candidates per shape in listed order"
+}
