@@ -72,6 +72,15 @@ def test_the_pool_matches_the_chosen_training_objects():
     assert sum(len(v) for v in per.values()) <= TRIALS
 
 
+def test_the_pool_states_the_training_hand():
+    pool = json.loads(_text("environment/training_ground/pool.json"))
+    sel = json.loads(_text("tests/hidden/selection.json"))
+    assert pool["hand_seed"] == sel["training_hand_seed"]
+    assert pool["hand_seed"] != 0xA17E                     # never the hidden hand
+    src = _text("environment/training_ground/ground.py")
+    assert 'POOL["hand_seed"]' in src
+
+
 def test_the_hidden_set_is_twelve_objects_from_the_selection_record():
     seeds = json.loads(_text("tests/hidden/seeds.json"))
     sel = json.loads(_text("tests/hidden/selection.json"))

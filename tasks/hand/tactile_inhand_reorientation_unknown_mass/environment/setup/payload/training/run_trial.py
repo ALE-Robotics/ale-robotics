@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Run one training-ground trial through ~/submission/run.sh and save the log.
+"""Run one training-ground trial through ~/submission/run.sh and record the log.
 
-    /opt/venv/bin/python3 ~/training/run_trial.py [--out ~/training/runs]
+    /opt/venv/bin/python3 ~/training/run_trial.py --part 1 [--record FILE]
                      [--submission ~/submission]
 
-Spends one unit of the 24-trial budget (check first with client.Ground().status()).
-run.sh is started the way the grader starts it: `bash run.sh` in a copy of the submission,
-READY within 120 s, 30 s per reply, one JSON object per line, replies at most 64 KiB, only
-AF_UNIX sockets, the numerics pin. Every control tick the cell's observation is sent as
-{"type": "act", "t": t, "obs": obs} and the reply's action is applied.
+--part picks the object (1..24; `python3 ~/training/client.py --status` lists them; every
+trial of a part is the same episode). Spends one unit of the 24-trial budget.
 
-Writes <out>/<NNN>_<shape>_<ending>.jsonl: the header line (shape, ending, sim_s, the
-inspection-station end orientation), then one {"t", "obs", "action"} line per control tick —
-the robot's own log, nothing else (no score, no truth, no parameters).
+run.sh is started the way the grader starts it: a fresh copy of the submission, `bash
+run.sh` under the no-network filter with the grader's environment (the numerics pin,
+MUJOCO_GL/PYOPENGL_PLATFORM=osmesa, HOME, PATH with /opt/venv/bin), READY within 120 s,
+30 s per reply, one JSON object per line, replies at most 64 KiB. About 1% of steps are
+asked twice — once with a perturbed copy of the observation, once with the real one, in a
+random order; the reply to the real one is applied, like the grader's probes. The
+controller gets a 600 s budget charged on launch + READY + reset + every reply; when it is
+used up the trial is cut short (ending "closed").
+
+Prints ending, the inspection-station quat_palm, sim_s, budget used and the reply max/mean.
+With --record FILE the header line (shape, part, ending, sim_s, inspection) plus one
+{"t", "obs", "action"} line per tick go to FILE — the robot's own log, nothing else
+(no score, no truth, no parameters).
 """
 
 import argparse
@@ -30,13 +37,30 @@ sys.path.insert(0, os.path.expanduser("~/practice_grader"))
 import submission_checks as SC  # noqa: E402
 from client import Ground  # noqa: E402
 
+import numpy as np  # noqa: E402
+
 READY_S = 120.0
 STEP_S = 30.0
 MAX_LINE = 65536
+BUDGET_S = 600.0      # controller budget, charged launch + READY + reset + replies
+PROBE_RATE = 0.01     # ~1% of steps carry a repeated-t probe
 
 
 class WireError(Exception):
     pass
+
+
+def perturbed_observation(obs, rng):
+    """The grader's probe perturbation (same function, same magnitudes)."""
+    out = dict(obs)
+    out["q"] = (np.asarray(obs["q"]) + rng.normal(0, 0.002, 16)).tolist()
+    out["dq"] = (np.asarray(obs["dq"]) + rng.normal(0, 0.01, 16)).tolist()
+    out["effort"] = (np.asarray(obs["effort"]) + rng.normal(0, 0.002, 16)).tolist()
+    pressure = np.clip(np.asarray(obs["tactile"]["pressure"])
+                       + rng.normal(0, 0.01, (4, 4, 4)), 0, None)
+    shear = np.asarray(obs["tactile"]["shear"]) + rng.normal(0, 0.005, (4, 2))
+    out["tactile"] = {"pressure": pressure.tolist(), "shear": shear.tolist()}
+    return out
 
 
 class Solver(object):
@@ -84,6 +108,9 @@ class Solver(object):
             raise WireError("%s error: %r" % (what, rep["error"][:160]))
         return rep
 
+    def act(self, t, obs):
+        return self.request({"type": "act", "t": int(t), "obs": obs}, "act")
+
     def close(self):
         try:
             self.request({"type": "close"}, "close")
@@ -94,7 +121,10 @@ class Solver(object):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.expanduser("~/training/runs"))
+    ap.add_argument("--part", type=int, required=True,
+                    help="object number 1..24 (client.py --status lists them)")
+    ap.add_argument("--record", metavar="FILE",
+                    help="write the trial log (header + per-tick lines) to FILE")
     ap.add_argument("--submission", default=os.path.expanduser("~/submission"))
     args = ap.parse_args()
 
@@ -105,34 +135,59 @@ def main():
 
     g = Ground()
     st = g.status()
-    print("status:", json.dumps(st))
     if not st.get("ok"):
+        print("status failed:", json.dumps(st))
         return 1
 
-    head = g.open_trial()
+    head = g.open_trial(args.part)
     if not head.get("ok"):
         print("trial refused:", json.dumps(head))
         return 1
-    print("trial object:", head["shape"])
+    print("trial: part %d (%s), budget %d/%d used" % (
+        head["part"], head["shape"], st["used"] + 1, st["budget"]))
 
     workdir = tempfile.mkdtemp(prefix="trial-")
     work = os.path.join(workdir, "submission")
     shutil.copytree(args.submission, work, symlinks=True)
     env = SC.run_environment(os.path.expanduser("~"), workdir)
 
+    rng = np.random.default_rng()
     ticks = []
-    result = {"shape": head["shape"], "ending": "aborted"}
+    reply_s = []
+    spent = 0.0
+    cut_short = None
+    result = {"shape": head["shape"], "part": head["part"], "ending": "aborted"}
     solver = None
     try:
         obs = head["obs"]
+        t0 = time.monotonic()
         solver = Solver(work, env)
         solver.start()
         rep = solver.request({"type": "reset"}, "reset")
+        spent = time.monotonic() - t0
         if not rep.get("ok"):
             raise WireError("reset refused")
         while True:
-            rep = solver.request({"type": "act", "t": int(obs["t"]),
-                                  "obs": obs}, "act")
+            rep = None
+            if rng.random() < PROBE_RATE:
+                other = perturbed_observation(json.loads(json.dumps(obs)), rng)
+                asked = time.monotonic()
+                if rng.random() < 0.5:
+                    solver.act(obs["t"], other)
+                    rep = solver.act(obs["t"], obs)
+                else:
+                    rep = solver.act(obs["t"], obs)
+                    solver.act(obs["t"], other)
+                reply_s.append(time.monotonic() - asked)
+            else:
+                asked = time.monotonic()
+                rep = solver.act(obs["t"], obs)
+                reply_s.append(time.monotonic() - asked)
+            spent += reply_s[-1]
+            if spent > BUDGET_S:
+                cut_short = "controller budget (%.0f s) used up at t=%d" % (
+                    BUDGET_S, obs["t"])
+                break
             action = rep["action"]
             step = g.act(action)
             if not step.get("ok"):
@@ -148,19 +203,23 @@ def main():
     finally:
         if solver is not None:
             solver.close()
-        g.close()
+        g.close()          # a trial left open here ends "closed" (or "idle")
         shutil.rmtree(workdir, ignore_errors=True)
 
-    os.makedirs(args.out, exist_ok=True)
-    name = "%03d_%s_%s.jsonl" % (st["used"] + 1, result["shape"],
-                               str(result["ending"]).replace(":", "_"))
-    path = os.path.join(args.out, name)
-    with open(path, "w") as f:
-        f.write(json.dumps(result) + "\n")
-        for tk in ticks:
-            f.write(json.dumps(tk) + "\n")
+    if cut_short:
+        result["ending"] = "closed"
+        result["reason"] = cut_short
+    result["budget_used_s"] = round(spent, 1)
+    result["reply_s_max"] = round(max(reply_s), 3) if reply_s else 0.0
+    result["reply_s_mean"] = (round(sum(reply_s) / len(reply_s), 3)
+                             if reply_s else 0.0)
+    if args.record:
+        with open(args.record, "w") as f:
+            f.write(json.dumps(result) + "\n")
+            for tk in ticks:
+                f.write(json.dumps(tk) + "\n")
+        print("log:", args.record)
     print("trial:", json.dumps(result))
-    print("log:", path)
     return 0 if "error" not in result else 1
 
 

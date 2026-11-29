@@ -92,7 +92,8 @@ stops on some seeds.
 - `tests/review/`: maintainer tooling (check_cell, oracle_dev, select_set, make_practice,
   fleet scripts).
 - `environment/training_ground/`: the trial service (training hand only, 24-trial budget,
-  60 s per trial, fixed round-robin order, robot log + ending + ~3 deg inspection).
+  60 s per trial, agent picks the part 1..24 in a fixed round-robin-by-shape order,
+  robot log + ending + ~3 deg inspection).
 - `environment/setup/payload/`: the agent's givens (hand datasheet + nominal model +
   cell_frames.xml, public object catalogue, practice objects, training client,
   submission_checks, wire skeleton, session_time).

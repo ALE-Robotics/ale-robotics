@@ -4,16 +4,26 @@
 Listens on /run/inhand/ground.sock (AF_UNIX, one JSON object per line, world
 access — the cell itself, the object parameters and the seeds stay in this account the agent
 cannot read). One trial consumes one unit of the 24-trial budget, persisted in a ledger this
-account owns; objects go out in a fixed round-robin-by-shape order (pool.json).
+account owns. The agent picks the part it trains on: pool.json's objects are numbered
+1..24 in a fixed round-robin-by-shape order, and every trial of part k builds the same
+episode (same seed, same start, same targets).
 
 A client opens ONE connection per trial:
 
-    {"cmd": "status"} -> {"ok": true, "used": k, "budget": 24, "next_shape": ...}
-    {"cmd": "trial"}  -> {"ok": true, "shape": ..., "obs": {...}}      # spends one trial
+    {"cmd": "status"} -> {"ok": true, "used": k, "budget": 24,
+                         "parts": ["cuboid", "hexprism", ...]}   # part k -> parts[k-1]
+    {"cmd": "trial", "part": k}
+        -> {"ok": true, "shape": ..., "part": k, "obs": {...}}   # spends one trial
+        -> {"ok": false, "error": ...}                            # bad part / budget out
     {"cmd": "act", "action": {"q": [16], "hold": bool}}
         -> {"ok": true, "obs": {...}, "done": false}
-        -> {"ok": true, "done": true, "ending": ..., "inspection": {"quat_xyzw_palm": [...]}}
-    {"cmd": "trial"} with the budget spent -> {"ok": false, "error": "budget exhausted"}
+        -> {"ok": true, "done": true, "ending": ..., "shape": ..., "part": k,
+            "sim_s": ..., "inspection": {"quat_palm": [w, x, y, z]}}
+
+Endings: "completed", "dropped", "protective_stop:<reason>", "timeout" (the 60 s
+simulated cap), "idle" (no request for 120 s; the trial ends and its slot frees),
+"closed" (the client went away before done — nothing is sent, the slot frees).
+A trial with no request for IDLE_S seconds ends as "idle".
 
 The agent's side (~/training/client.py, ~/training/run_trial.py) starts the submission's
 run.sh itself (it is already the agent account) and plays the grading wire against it:
@@ -28,13 +38,14 @@ import json
 import math
 import os
 import signal
+import socket
 import socketserver
 import sys
 import threading
 
 BASE = "/opt/arb/inhand/ground"
 sys.path.insert(0, BASE)
-from inhandcell import cell as cellmod, config, sampling, wire  # noqa: E402
+from inhandcell import cell as cellmod, sampling, wire  # noqa: E402
 import numpy as np  # noqa: E402
 
 LEAP_DIR = os.path.join(BASE, "leap_hand")
@@ -46,6 +57,7 @@ SOCK_PATH = os.path.join(RUN_DIR, "ground.sock")
 BUDGET = 24
 MAX_CONCURRENT = 2          # at most 2 trials at a time
 TRIAL_TICKS = 3000          # 60 s simulated at 50 Hz
+IDLE_S = 120.0              # a trial with no request for this long ends "idle"
 INSPECT_RMS_RAD = 0.052     # ~3 deg RMS
 
 
@@ -81,7 +93,7 @@ def ledger_save(ledger):
 
 
 def _inspection_quat(cell, seed):
-    """End palm-frame object orientation x a seeded random rotation of ~3 deg RMS."""
+    """End palm-frame object orientation (w, x, y, z) x a seeded random rotation of ~3 deg RMS."""
     q = np.asarray(cell.object_quat_palm())
     rng = np.random.default_rng((int(seed) ^ 0x5EED5EED) & 0xFFFFFFFFFFFFFFFF)
     axis = rng.normal(size=3)
@@ -98,7 +110,10 @@ def _inspection_quat(cell, seed):
 
 class Handler(socketserver.StreamRequestHandler):
     def handle(self):
+        self.request.settimeout(IDLE_S)
         cell = None
+        shape = None
+        part = None
         ep_seed = None
         try:
             for line in self.rfile:
@@ -112,12 +127,17 @@ class Handler(socketserver.StreamRequestHandler):
                     with LOCK:
                         led = ledger_load()
                     self._send({"ok": True, "used": led["used"], "budget": BUDGET,
-                                "objects": len(ORDER),
-                                "next_shape": ORDER[led["used"]][0]
-                                if led["used"] < len(ORDER) else None})
+                                "parts": [s for s, _ in ORDER]})
                 elif cmd == "trial":
                     if cell is not None:
                         self._send({"ok": False, "error": "trial already open"})
+                        continue
+                    part = req.get("part")
+                    if not (isinstance(part, int) and 1 <= part <= len(ORDER)):
+                        self._send({"ok": False,
+                                    "error": "part must be an integer 1..%d"
+                                             % len(ORDER)})
+                        part = None
                         continue
                     with LOCK:
                         led = ledger_load()
@@ -126,29 +146,28 @@ class Handler(socketserver.StreamRequestHandler):
                                         "error": "at most %d trials at a time"
                                                  % MAX_CONCURRENT})
                             continue
-                        if led["used"] >= min(BUDGET, len(ORDER)):
+                        if led["used"] >= BUDGET:
                             self._send({"ok": False, "error": "budget exhausted",
                                         "used": led["used"], "budget": BUDGET})
                             continue
-                        shape, ep_seed = ORDER[led["used"]]
+                        shape, ep_seed = ORDER[part - 1]
                         led["used"] += 1
                         OPEN_TRIALS[0] += 1
                         ledger_save(led)
                     try:
-                        cfg = dict(config.DEFAULT_CONFIG)
-                        ep = sampling.episode_from_seed(ep_seed, cfg,
+                        ep = sampling.episode_from_seed(ep_seed, dict(CFG),
                                                         forced_shape=shape)
-                        cell = cellmod.Cell(
-                            ep, sampling.hand_nuisance(cfg["hand_seed"]), cfg,
-                            leap_dir=LEAP_DIR)
-                        cell._shape = shape
+                        cell = cellmod.Cell(ep, HAND, dict(CFG),
+                                            leap_dir=LEAP_DIR)
                         obs = cell.reset()
                     except Exception as e:
                         cell = None
-                        self._send({"ok": False, "shape": shape,
+                        with LOCK:
+                            OPEN_TRIALS[0] -= 1
+                        self._send({"ok": False, "shape": shape, "part": part,
                                     "error": "cell failed: %s" % str(e)[:160]})
                         continue
-                    self._send({"ok": True, "shape": shape,
+                    self._send({"ok": True, "shape": shape, "part": part,
                                 "obs": wire.obs_to_json(obs)})
                 elif cmd == "act":
                     if cell is None:
@@ -163,9 +182,9 @@ class Handler(socketserver.StreamRequestHandler):
                     if done or obs["t"] >= TRIAL_TICKS:
                         ending = (cell.ending or "timeout") if done else "timeout"
                         self._send({"ok": True, "done": True, "ending": ending,
-                                    "shape": cell._shape,
+                                    "shape": shape, "part": part,
                                     "sim_s": round(obs["t"] / 50.0, 2),
-                                    "inspection": {"quat_xyzw_palm":
+                                    "inspection": {"quat_palm":
                                                    _inspection_quat(cell, ep_seed)}})
                         cell.close()
                         cell = None
@@ -176,6 +195,12 @@ class Handler(socketserver.StreamRequestHandler):
                                     "obs": wire.obs_to_json(obs)})
                 else:
                     self._send({"ok": False, "error": "unknown cmd"})
+        except (socket.timeout, TimeoutError):
+            if cell is not None:
+                self._send({"ok": True, "done": True, "ending": "idle",
+                            "shape": shape, "part": part,
+                            "inspection": {"quat_palm":
+                                           _inspection_quat(cell, ep_seed)}})
         finally:
             if cell is not None:
                 try:
@@ -193,6 +218,11 @@ LOCK = threading.Lock()
 OPEN_TRIALS = [0]
 POOL = json.load(open(POOL_PATH))
 ORDER = pool_order(POOL)
+
+from inhandcell import config  # noqa: E402
+CFG = dict(config.DEFAULT_CONFIG)
+CFG["hand_seed"] = int(POOL["hand_seed"])     # the TRAINING hand, not the hidden one
+HAND = sampling.hand_nuisance(CFG["hand_seed"])
 
 
 class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
