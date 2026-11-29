@@ -223,7 +223,31 @@
     4345240971893989959,
     3607546065288873200,
     2733619294912397198,
-    2772718715542994961
+    2772718715542994961,
+    649312736256014544,
+    2122652301503756465,
+    6361407369510966829,
+    44480262771546086,
+    4589596846881666866,
+    2117389983988140616,
+    4639939444855113818,
+    5276476296781366027,
+    5273828320757655601,
+    8531178768948528633,
+    5853519530468936062,
+    6756731189133145328,
+    3574774723486296285,
+    5386993919832342591,
+    4303665481028715167,
+    5910612844609031175,
+    5236196461073219419,
+    414887096625457999,
+    4379515236246865479,
+    5853604516034946811,
+    2157893226727038167,
+    6787075602142761536,
+    5936206828919628472,
+    7837667097072319627
    ],
    "tee": [
     2494887776086274330,
@@ -8438,6 +8462,22 @@
       59
      ],
      "reason": "12/12 training mug candidates run, 1 admitted (quota 4); at the observed mug admission rate (3/44 so far) three batches of 16 are registered at once, all of which are run and recorded"
+    }
+   ],
+   "source": "operating system entropy (Python secrets.randbits(63))"
+  },
+  {
+   "number": 3,
+   "registered": "2026-11-29 (UTC), committed before any of these candidates ran; the hidden set is complete and unaffected",
+   "batches": [
+    {
+     "pool": "training",
+     "shape": "bracket",
+     "indices": [
+      28,
+      51
+     ],
+     "reason": "28/28 training bracket candidates run, 3 admitted (quota 4); at the observed training bracket admission rate (3/28) a batch of 24 is registered, all of which are run and recorded"
     }
    ],
    "source": "operating system entropy (Python secrets.randbits(63))"
