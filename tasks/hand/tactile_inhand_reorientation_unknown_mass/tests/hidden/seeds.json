@@ -107,6 +107,14 @@
    "seed": 4305211675804230957
   },
   {
+   "shape": "bracket",
+   "seed": 1879995724121909541
+  },
+  {
+   "shape": "bracket",
+   "seed": 2117389983988140616
+  },
+  {
    "shape": "tee",
    "seed": 2494887776086274330
   },
@@ -125,6 +133,18 @@
   {
    "shape": "mug",
    "seed": 124197755380152811
+  },
+  {
+   "shape": "mug",
+   "seed": 3372357240301190310
+  },
+  {
+   "shape": "mug",
+   "seed": 3683497833963999161
+  },
+  {
+   "shape": "mug",
+   "seed": 5866715331310297647
   }
  ],
  "note": "hidden and training sets chosen by the pre-registered rule of selection.json (rule version 1): first 2 (hidden) and first 4 (training) admitted candidates per shape in listed order"

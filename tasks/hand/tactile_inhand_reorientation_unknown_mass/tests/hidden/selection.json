@@ -7234,6 +7234,1606 @@
   },
   {
    "pool": "training",
+   "shape": "bracket",
+   "index": 12,
+   "seed": 7993183304334001063,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.03415095354501456,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.056010920276939574,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 12.835503867541657,
+   "peak_tip_force_n": 1.6843612118110254,
+   "sim_s": 65.78,
+   "wall_s": 673.9
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 13,
+   "seed": 1401300204712150183,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.04839336044287644,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.017362384314207512,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.015230169077835136,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 8.978220051104316,
+   "peak_tip_force_n": 1.351415398906279,
+   "sim_s": 48.8,
+   "wall_s": 581.2
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 14,
+   "seed": 5689193146505696539,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.3693877927700178,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.33285709012197506,
+     "held": true,
+     "credit": 0.4775511710800713
+    },
+    {
+     "target": 3,
+     "err": 0.0762304491892678,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 14.19165739145763,
+   "peak_tip_force_n": 8.85743911625167,
+   "sim_s": 66.06,
+   "wall_s": 590.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 15,
+   "seed": 6672268711024846160,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.039277014028345186,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.1097764402111072,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 19.285063049993944,
+   "peak_tip_force_n": 4.084408797387913,
+   "sim_s": 71.04,
+   "wall_s": 682.6
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 16,
+   "seed": 7576927065647727089,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.4761480911705609,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.18339267236121481,
+     "held": true,
+     "credit": 0.9045923646822435
+    },
+    {
+     "target": 1,
+     "err": 0.002626816653181813,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 19.37952022976214,
+   "peak_tip_force_n": 1.050821212388885,
+   "sim_s": 56.66,
+   "wall_s": 754.6
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 17,
+   "seed": 5418829066079706982,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.03922729171704162,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 12.383020945915998,
+   "peak_tip_force_n": 4.241866135338642,
+   "sim_s": 74.9,
+   "wall_s": 895.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 18,
+   "seed": 8717720110660856160,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.7327110285274374,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.030231357481621396,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.17420456006158772,
+     "held": true,
+     "credit": 0.9308441141097495
+    },
+    {
+     "target": 2,
+     "err": 0.1165397398862837,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 16.58093527744001,
+   "peak_tip_force_n": 2.6886608813306703,
+   "sim_s": 67.48,
+   "wall_s": 814.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 19,
+   "seed": 8523287146627652020,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.008136595752308816,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.002006918804685265,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 13.710850951471324,
+   "peak_tip_force_n": 4.106375751554348,
+   "sim_s": 50.38,
+   "wall_s": 613.5
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 20,
+   "seed": 1202958355490908890,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.08465808961614303,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": 0.060912538347458876,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.579422026525569,
+   "peak_tip_force_n": 8.534114211213332,
+   "sim_s": 47.42,
+   "wall_s": 508.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 21,
+   "seed": 5746627964136891549,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.01295952500274073,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.04248424371109267,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 11.147498342837018,
+   "peak_tip_force_n": 2.7381742517458987,
+   "sim_s": 51.06,
+   "wall_s": 513.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 22,
+   "seed": 6738879442021923288,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.07386918867125675,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.11338581490613812,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.12216700934253469,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.092406217670009,
+   "peak_tip_force_n": 3.039687614881227,
+   "sim_s": 60.22,
+   "wall_s": 749.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 23,
+   "seed": 1879995724121909541,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.07789069140486149,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.07514988510273549,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.011328140218011859,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.02771371174614996,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 28.12209497899203,
+   "peak_tip_force_n": 8.022047355326329,
+   "sim_s": 40.36,
+   "wall_s": 457.9
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 24,
+   "seed": 4345240971893989959,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.08731328394788852,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.027556489746553958,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 16.240482846523125,
+   "peak_tip_force_n": 4.019243276673803,
+   "sim_s": 11.42,
+   "wall_s": 144.5
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 25,
+   "seed": 3607546065288873200,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.146663087092085,
+   "peak_tip_force_n": 0.7040931616078472,
+   "sim_s": 80.0,
+   "wall_s": 828.5
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 26,
+   "seed": 2733619294912397198,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.7174853699984601,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02048199012458897,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.1182377185360833,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.1955204820021559,
+     "held": true,
+     "credit": 0.8699414799938404
+    }
+   ],
+   "peak_object_load_n": 27.813614046191876,
+   "peak_tip_force_n": 3.238703422786606,
+   "sim_s": 52.3,
+   "wall_s": 527.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 27,
+   "seed": 2772718715542994961,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.045787808499831904,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.04975996475178681,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.020149054788893107,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.335972411369507,
+   "peak_tip_force_n": 2.8240635376913117,
+   "sim_s": 46.4,
+   "wall_s": 421.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 28,
+   "seed": 649312736256014544,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.08180472035440539,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.044161403322928595,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.01568207209267649,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.877153334254528,
+   "peak_tip_force_n": 6.0560994978028395,
+   "sim_s": 60.44,
+   "wall_s": 674.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 29,
+   "seed": 2122652301503756465,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.03288223231660829,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.14113491621269839,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.04768533952633365,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.737704997143513,
+   "peak_tip_force_n": 3.112066248552999,
+   "sim_s": 60.42,
+   "wall_s": 605.9
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 30,
+   "seed": 6361407369510966829,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.47996049686733183,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02564606666714259,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.17805530438573544,
+     "held": true,
+     "credit": 0.9198419874693273
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 13.906899245924667,
+   "peak_tip_force_n": 2.7859621224382214,
+   "sim_s": 66.02,
+   "wall_s": 660.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 31,
+   "seed": 44480262771546086,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.011738207348141906,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.019069692540136254,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.522818118778124,
+   "peak_tip_force_n": 1.8126147693534809,
+   "sim_s": 48.06,
+   "wall_s": 480.9
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 32,
+   "seed": 4589596846881666866,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.21270249423299678,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.20221650807380456,
+     "held": true,
+     "credit": 0.8508099769319871
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 12.382934777772352,
+   "peak_tip_force_n": 4.866161631050972,
+   "sim_s": 79.02,
+   "wall_s": 838.3
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 33,
+   "seed": 2117389983988140616,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.007671650768423719,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.049111334963856154,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.022711196041939413,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.01188980517318988,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 12.921308956270211,
+   "peak_tip_force_n": 5.402995390132596,
+   "sim_s": 16.06,
+   "wall_s": 171.8
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 34,
+   "seed": 4639939444855113818,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.025090188235490588,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 17.111512062528398,
+   "peak_tip_force_n": 5.310308546587998,
+   "sim_s": 62.62,
+   "wall_s": 660.2
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 35,
+   "seed": 5276476296781366027,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02967079265579037,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": 0.01613504789959377,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 14.120612486226262,
+   "peak_tip_force_n": 5.3734348650532375,
+   "sim_s": 48.14,
+   "wall_s": 318.8
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 36,
+   "seed": 5273828320757655601,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.08331437424439418,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.05566120388101429,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": 0.10419667487465709,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.066525303702736,
+   "peak_tip_force_n": 3.6164865102494277,
+   "sim_s": 48.08,
+   "wall_s": 502.5
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 37,
+   "seed": 8531178768948528633,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.052668023416731005,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.07701906671522343,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.04608197930396066,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 14.819629841755253,
+   "peak_tip_force_n": 1.7189527922369596,
+   "sim_s": 48.58,
+   "wall_s": 578.2
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 38,
+   "seed": 5853519530468936062,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.011293563320185454,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 14.046308285782136,
+   "peak_tip_force_n": 4.77446664028914,
+   "sim_s": 76.4,
+   "wall_s": 891.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 39,
+   "seed": 6756731189133145328,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.10690538387225916,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.360934838205697,
+   "peak_tip_force_n": 3.976539560288374,
+   "sim_s": 79.02,
+   "wall_s": 1197.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 40,
+   "seed": 3574774723486296285,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.11509436526448663,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.015328752349142829,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.018105198245522838,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.024253118516145936,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 12.788779627892076,
+   "peak_tip_force_n": 1.9626155836309187,
+   "sim_s": 28.08,
+   "wall_s": 329.2
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 41,
+   "seed": 5386993919832342591,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 14.442042070603375,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 80.0,
+   "wall_s": 920.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 42,
+   "seed": 4303665481028715167,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.056685332448437424,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.12360464748577775,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 9.333472520028813,
+   "peak_tip_force_n": 3.4629590743288783,
+   "sim_s": 50.82,
+   "wall_s": 608.8
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 43,
+   "seed": 5910612844609031175,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.6868757299966388,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.0013124164728163126,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.041742870026070696,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.23837397800470567,
+     "held": true,
+     "credit": 0.7475029199865553
+    }
+   ],
+   "peak_object_load_n": 12.981315702844096,
+   "peak_tip_force_n": 6.064526922180905,
+   "sim_s": 56.18,
+   "wall_s": 431.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 44,
+   "seed": 5236196461073219419,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.04302817842106629,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.027580663059985987,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.028324408052102977,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.33052631143841,
+   "peak_tip_force_n": 3.2527665242663457,
+   "sim_s": 34.4,
+   "wall_s": 379.9
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 45,
+   "seed": 414887096625457999,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.11000080040946632,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.045340732972719885,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 15.964797689999042,
+   "peak_tip_force_n": 5.096863763851388,
+   "sim_s": 52.14,
+   "wall_s": 623.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 46,
+   "seed": 4379515236246865479,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.04615238631707941,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.10590335217614028,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.039665893346874245,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 26.138344666031273,
+   "peak_tip_force_n": 2.7504307405640223,
+   "sim_s": 37.6,
+   "wall_s": 410.4
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 47,
+   "seed": 5853604516034946811,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.07925551595620016,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.05849152289118509,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": 0.008549664863804983,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 14.791493757680103,
+   "peak_tip_force_n": 5.366223217936169,
+   "sim_s": 48.94,
+   "wall_s": 594.3
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 48,
+   "seed": 2157893226727038167,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.04807848481383216,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.028211868855815513,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 11.990154716143763,
+   "peak_tip_force_n": 2.1658470027033183,
+   "sim_s": 50.06,
+   "wall_s": 548.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 49,
+   "seed": 6787075602142761536,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.026712683527766415,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.12566896052703225,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 15.838812112022064,
+   "peak_tip_force_n": 2.2141464304909872,
+   "sim_s": 56.46,
+   "wall_s": 579.1
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 50,
+   "seed": 5936206828919628472,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.008698825517763027,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.010509297447646955,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 16.428485273939398,
+   "peak_tip_force_n": 1.1188189493281986,
+   "sim_s": 62.42,
+   "wall_s": 698.0
+  },
+  {
+   "pool": "training",
+   "shape": "bracket",
+   "index": 51,
+   "seed": 7837667097072319627,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.14664822555322218,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 14.638379554504557,
+   "peak_tip_force_n": 5.1975650473390855,
+   "sim_s": 80.9,
+   "wall_s": 628.8
+  },
+  {
+   "pool": "training",
    "shape": "tee",
    "index": 0,
    "seed": 2494887776086274330,
@@ -7710,7 +9310,7 @@
    "peak_object_load_n": 13.274168289913764,
    "peak_tip_force_n": 6.080981716173695,
    "sim_s": 61.88,
-   "wall_s": 643.6
+   "wall_s": 660.7
   },
   {
    "pool": "training",
@@ -7805,7 +9405,7 @@
    "peak_object_load_n": 700.7295103758009,
    "peak_tip_force_n": 1.639332782601418,
    "sim_s": 33.98,
-   "wall_s": 387.3
+   "wall_s": 392.8
   },
   {
    "pool": "training",
@@ -7925,7 +9525,7 @@
    "peak_object_load_n": 99.12737267474503,
    "peak_tip_force_n": 2.9013321058710653,
    "sim_s": 5.72,
-   "wall_s": 58.8
+   "wall_s": 54.6
   },
   {
    "pool": "training",
@@ -8045,7 +9645,7 @@
    "peak_object_load_n": 37.19068880526682,
    "peak_tip_force_n": 4.594836148630011,
    "sim_s": 7.74,
-   "wall_s": 94.1
+   "wall_s": 93.3
   },
   {
    "pool": "training",
@@ -8165,7 +9765,1677 @@
    "peak_object_load_n": 384.33598187634686,
    "peak_tip_force_n": 6.412250552358124,
    "sim_s": 54.2,
-   "wall_s": 361.8
+   "wall_s": 351.4
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 12,
+   "seed": 7106494373459646505,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 7106494373459646505: 3/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 13,
+   "seed": 3372357240301190310,
+   "admitted": true,
+   "error": null,
+   "episode_score": 0.9744034375330883,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.010831483342518891,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.05558427368697628,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.1858351874536763,
+     "held": true,
+     "credit": 0.8976137501323534
+    },
+    {
+     "target": 3,
+     "err": 0.10812978513297937,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 16.268232171649654,
+   "peak_tip_force_n": 3.2532231880962974,
+   "sim_s": 30.86,
+   "wall_s": 278.5
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 14,
+   "seed": 2210155080651190928,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 46.15123381814061,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 0.12,
+   "wall_s": 3.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 15,
+   "seed": 3802035786714675128,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 3802035786714675128: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 16,
+   "seed": 8071573832420584501,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.45276242264043787,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.21613260830338699,
+     "held": true,
+     "credit": 0.8110496905617515
+    },
+    {
+     "target": 1,
+     "err": 0.047761666762741156,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 1906.7953839692102,
+   "peak_tip_force_n": 3.941542961206937,
+   "sim_s": 24.28,
+   "wall_s": 183.2
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 17,
+   "seed": 4069611494605376946,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.8931373122076466,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.07057110355380242,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.29960776290929475,
+     "held": true,
+     "credit": 0.5725492488305864
+    },
+    {
+     "target": 2,
+     "err": 0.008488109866370407,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.019964670359255678,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 601.854121763349,
+   "peak_tip_force_n": 11.015311699060872,
+   "sim_s": 19.48,
+   "wall_s": 213.7
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 18,
+   "seed": 3238297351843356533,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 35.29925807924593,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 19.4,
+   "wall_s": 221.8
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 19,
+   "seed": 1151617507330864049,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 1151617507330864049: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 20,
+   "seed": 6118048900359060120,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 6118048900359060120: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 21,
+   "seed": 8911747837861109736,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 1154.0820371867542,
+   "peak_tip_force_n": 0.8310525196925758,
+   "sim_s": 5.88,
+   "wall_s": 60.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 22,
+   "seed": 4576660048221485440,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.7338721014946726,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.04648635410717806,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.17257905790745834,
+     "held": true,
+     "credit": 0.9354884059786907
+    },
+    {
+     "target": 2,
+     "err": 0.004351786477305733,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 160.35786445806212,
+   "peak_tip_force_n": 2.338438381706069,
+   "sim_s": 45.46,
+   "wall_s": 490.8
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 23,
+   "seed": 3683497833963999161,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.022248378095979612,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.04079699282372452,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.08975581713866272,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.07413755777941095,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.628314586544604,
+   "peak_tip_force_n": 1.4868727270413418,
+   "sim_s": 16.62,
+   "wall_s": 191.4
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 24,
+   "seed": 6043576070564885834,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 24.61743995043492,
+   "peak_tip_force_n": 1.7267257773543274,
+   "sim_s": 60.66,
+   "wall_s": 608.0
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 25,
+   "seed": 8931505027015169230,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 235.31583140782936,
+   "peak_tip_force_n": 0.2644409652601545,
+   "sim_s": 22.22,
+   "wall_s": 235.5
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 26,
+   "seed": 1432857941001478110,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 353.43353677952354,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 0.42,
+   "wall_s": 9.3
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 27,
+   "seed": 18328601644389824,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 18328601644389824: 0/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 28,
+   "seed": 1638038326779975886,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.03482952469394928,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.028396855431251155,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.036036014754936764,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 39.00826666641133,
+   "peak_tip_force_n": 8.389914799513784,
+   "sim_s": 36.08,
+   "wall_s": 457.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 29,
+   "seed": 697223592221928509,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 716.9351134642395,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 3.04,
+   "wall_s": 31.0
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 30,
+   "seed": 5342926539345204281,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.47127844045263984,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.19021018336630424,
+     "held": true,
+     "credit": 0.8851137618105593
+    },
+    {
+     "target": 3,
+     "err": 0.042862878498805455,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 21.47407866208263,
+   "peak_tip_force_n": 14.027620594713891,
+   "sim_s": 66.72,
+   "wall_s": 852.3
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 31,
+   "seed": 1499107502698178176,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.11382855874377976,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 52.83137089127083,
+   "peak_tip_force_n": 4.507066662868487,
+   "sim_s": 47.12,
+   "wall_s": 622.2
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 32,
+   "seed": 1980882132351871209,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 277.56557901753774,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 19.2,
+   "wall_s": 281.4
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 33,
+   "seed": 6889396253414770851,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 6889396253414770851: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 34,
+   "seed": 3857708016567674423,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.021097231254447225,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.01607916862142275,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 197.95298702568883,
+   "peak_tip_force_n": 2.3227965543026703,
+   "sim_s": 45.88,
+   "wall_s": 636.0
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 35,
+   "seed": 3776519545419667535,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.6069021979685223,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.10741717573214064,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.07235740692486438,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.3503369228440688,
+     "held": true,
+     "credit": 0.4276087918740891
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 12.552207038216308,
+   "peak_tip_force_n": 1.6660532796955405,
+   "sim_s": 60.0,
+   "wall_s": 717.2
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 36,
+   "seed": 6990040100693044061,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.018881677550892966,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 123.09140623765,
+   "peak_tip_force_n": 1.3100254648802803,
+   "sim_s": 13.88,
+   "wall_s": 188.7
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 37,
+   "seed": 5866715331310297647,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.07721780315212425,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.016122908093670615,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.07635593163360521,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.015599096263162715,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 10.53199235371223,
+   "peak_tip_force_n": 4.705090412518711,
+   "sim_s": 25.18,
+   "wall_s": 179.1
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 38,
+   "seed": 8536510096245536382,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 8536510096245536382: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 39,
+   "seed": 6624598821069336364,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 6624598821069336364: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 40,
+   "seed": 5661044023277384150,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.15390986260268205,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": 0.28452619235624516,
+     "held": true,
+     "credit": 0.6156394504107282
+    }
+   ],
+   "peak_object_load_n": 849.4154757020076,
+   "peak_tip_force_n": 3.156363649564324,
+   "sim_s": 79.02,
+   "wall_s": 923.5
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 41,
+   "seed": 8768400450373355059,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.5,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02696504128051647,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.017101215831299813,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 18.998039382664416,
+   "peak_tip_force_n": 4.068865791487783,
+   "sim_s": 19.9,
+   "wall_s": 240.3
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 42,
+   "seed": 5264707909274614236,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 3.6307634755384304,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 0.6,
+   "wall_s": 8.1
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 43,
+   "seed": 2602844744427362879,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "dropped",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 1617.0749550021214,
+   "peak_tip_force_n": 0.6766116050818101,
+   "sim_s": 3.1,
+   "wall_s": 31.2
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 44,
+   "seed": 6206588479995974532,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.0959002371031948,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.01701573477671956,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.006767293814922995,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 14.75871232171106,
+   "peak_tip_force_n": 5.391785967728412,
+   "sim_s": 43.74,
+   "wall_s": 500.8
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 45,
+   "seed": 7934781966181535872,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 1899.4184223018015,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 7.1,
+   "wall_s": 81.5
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 46,
+   "seed": 3352295021917840061,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": 0.061255895965165875,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.030210526494992923,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.08581782280473671,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 44.401383194324396,
+   "peak_tip_force_n": 9.800233924683498,
+   "sim_s": 51.62,
+   "wall_s": 558.7
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 47,
+   "seed": 1848393928083212754,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.03159629980792325,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.020722087115127335,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.014238015827333795,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.07172173521744883,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 196.7835134759715,
+   "peak_tip_force_n": 1.6122876800481336,
+   "sim_s": 17.96,
+   "wall_s": 207.3
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 48,
+   "seed": 3977299124973491394,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 3977299124973491394: 0/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 49,
+   "seed": 5815693563467494301,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 90.2701363609263,
+   "peak_tip_force_n": 8.16114361395366,
+   "sim_s": 21.38,
+   "wall_s": 273.6
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 50,
+   "seed": 2767251024112070838,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.75,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02892222537448187,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.02033717123032503,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.07559656964730078,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 63.02516585955882,
+   "peak_tip_force_n": 8.741028721151503,
+   "sim_s": 44.92,
+   "wall_s": 590.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 51,
+   "seed": 8886107324427702801,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.02457529481747025,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.04128672644630556,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.05249682378946005,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.05640887737204613,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 16.099292851140227,
+   "peak_tip_force_n": 3.201388918964651,
+   "sim_s": 18.12,
+   "wall_s": 229.7
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 52,
+   "seed": 7703119177364518693,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.0,
+   "ending": "protective_stop:crush load",
+   "targets": [
+    {
+     "target": 0,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 67.96495995853866,
+   "peak_tip_force_n": 12.404695850960184,
+   "sim_s": 25.12,
+   "wall_s": 337.1
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 53,
+   "seed": 3571329972552472046,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.9061998452606794,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.0671183288017716,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.2813202166350488,
+     "held": true,
+     "credit": 0.6247993810427177
+    },
+    {
+     "target": 2,
+     "err": 0.05387629578867626,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.019314182923382387,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 20.09545769231387,
+   "peak_tip_force_n": 1.9196918820245377,
+   "sim_s": 40.92,
+   "wall_s": 427.3
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 54,
+   "seed": 6171679298567435551,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.012368535240825993,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.02020992576203154,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.03274279270742003,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.026185325309721442,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 61.82273174046682,
+   "peak_tip_force_n": 6.701771046406948,
+   "sim_s": 25.4,
+   "wall_s": 270.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 55,
+   "seed": 2860802919077208944,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.3591533390547391,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.05837611674093504,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": 0.34718532532336527,
+     "held": true,
+     "credit": 0.4366133562189564
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 10.753239662767294,
+   "peak_tip_force_n": 7.790530594341672,
+   "sim_s": 62.7,
+   "wall_s": 655.9
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 56,
+   "seed": 2682092494209603072,
+   "admitted": false,
+   "error": "TargetsUnavailable: seed 2682092494209603072: 1/4 holdable targets after 240 draws",
+   "episode_score": null,
+   "ending": null,
+   "targets": null,
+   "peak_object_load_n": null,
+   "peak_tip_force_n": null,
+   "sim_s": null,
+   "wall_s": null
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 57,
+   "seed": 2228093528698984064,
+   "admitted": true,
+   "error": null,
+   "episode_score": 1.0,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.027161798425121324,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.008255216761992925,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 2,
+     "err": 0.021589609318544395,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 3,
+     "err": 0.023917938608720518,
+     "held": true,
+     "credit": 1.0
+    }
+   ],
+   "peak_object_load_n": 97.37603872177739,
+   "peak_tip_force_n": 3.9158510133661175,
+   "sim_s": 35.42,
+   "wall_s": 435.2
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 58,
+   "seed": 4874530380251405762,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.25,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.10800619200166095,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 2,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    },
+    {
+     "target": 3,
+     "err": null,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 236.22249108753593,
+   "peak_tip_force_n": 0.0,
+   "sim_s": 79.02,
+   "wall_s": 795.1
+  },
+  {
+   "pool": "training",
+   "shape": "mug",
+   "index": 59,
+   "seed": 918758160742565595,
+   "admitted": false,
+   "error": null,
+   "episode_score": 0.7031185126789239,
+   "ending": "completed",
+   "targets": [
+    {
+     "target": 0,
+     "err": 0.019543310325583176,
+     "held": true,
+     "credit": 1.0
+    },
+    {
+     "target": 1,
+     "err": 0.17504614722176767,
+     "held": true,
+     "credit": 0.9284395793663781
+    },
+    {
+     "target": 2,
+     "err": 0.19058793502773885,
+     "held": true,
+     "credit": 0.8840344713493177
+    },
+    {
+     "target": 3,
+     "err": 0.4018021826846775,
+     "held": false,
+     "credit": 0.0
+    }
+   ],
+   "peak_object_load_n": 88.7328248784936,
+   "peak_tip_force_n": 7.275904775911028,
+   "sim_s": 55.76,
+   "wall_s": 584.8
   }
  ],
  "chosen": {
@@ -8319,17 +11589,22 @@
    "bracket": {
     "indices": [
      7,
-     9
+     9,
+     23,
+     33
     ],
     "seeds": [
      2807216863407463205,
-     4305211675804230957
+     4305211675804230957,
+     1879995724121909541,
+     2117389983988140616
     ],
     "scores": [
      1.0,
+     1.0,
+     1.0,
      1.0
-    ],
-    "shortfall": 2
+    ]
    },
    "tee": {
     "indices": [
@@ -8353,15 +11628,23 @@
    },
    "mug": {
     "indices": [
-     10
+     10,
+     13,
+     23,
+     37
     ],
     "seeds": [
-     124197755380152811
+     124197755380152811,
+     3372357240301190310,
+     3683497833963999161,
+     5866715331310297647
     ],
     "scores": [
+     1.0,
+     0.9744034375330883,
+     1.0,
      1.0
-    ],
-    "shortfall": 3
+    ]
    }
   },
   "admission": {
@@ -8402,16 +11685,16 @@
     "candidates": 28
    },
    "training/bracket": {
-    "admitted": 2,
-    "candidates": 12
+    "admitted": 5,
+    "candidates": 52
    },
    "training/tee": {
     "admitted": 5,
     "candidates": 12
    },
    "training/mug": {
-    "admitted": 1,
-    "candidates": 12
+    "admitted": 8,
+    "candidates": 60
    }
   }
  },
