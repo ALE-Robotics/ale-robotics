@@ -49,7 +49,8 @@ Every 20 ms (50 Hz) your controller receives an observation and answers an actio
   `pressure[pad][row][col]` is the normal force on each taxel (N) and `shear[pad]` the pad's resultant
   tangential force (N, pad frame). Only the four pads are sensorised;
 - `camera`: a 96 x 64 RGB image from the wrist camera, which looks along the palm toward the fingers, on
-  every 5th step (10 Hz) and `null` on the others, as `{"dtype": "uint8", "shape": [64, 96, 3], "b64":
+  every step whose `t` is a multiple of 5 (10 Hz; each frame averages the views at the start and the end of its 20 ms step,
+  like a short exposure) and `null` on the others, as `{"dtype": "uint8", "shape": [64, 96, 3], "b64":
   <raw row-major bytes, base64>}`. The fingers and the palm hide the part much of the time.
 
 What the sensors measure, their ranges, noise and tolerances: `hand/datasheet.md`. There is no part pose,
@@ -89,7 +90,8 @@ one target makes the part change the face it rests on.
 
 Two events end an episode early:
 
-- **Drop**: the part's centre of mass leaves the hand's workspace ({{box in palm frame}}) or the part touches
+- **Drop**: the part's centre of mass leaves the hand's workspace (the box x in [-0.076, 0.069], y in [-0.070, 0.060], z in [-0.045, 0.090] m in
+  the palm frame) or the part touches
   the catch tray below the hand. The current target and every later one score 0.
 - **Protective stop**: any fingertip pad's normal force above **12 N** for more than 3 consecutive steps,
   or the hand's total normal load on the part above the part's crush load (`catalog.json`, 20 N) for more
@@ -145,10 +147,13 @@ one. The grader records whether the two replies differ; this record does not cha
 controller may keep state between the steps of an episode (`helpers/wire_skeleton.py` shows one way to do
 that safely with repeated `t`).
 
-The controller's arithmetic must give the same results on every grading machine: the grader starts it with
+The controller's arithmetic must give the same results on every grading machine. The grader starts it
+with exactly this environment, and `run_trial.py` does the same: `HOME=/home/user`,
+`PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin`, `LANG=C.UTF-8`, `TMPDIR`, `MPLBACKEND=Agg`,
+`MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2` (MuJoCo renders offscreen on the CPU),
 `OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENCV_IPP=avx2` (your sandbox has the same
-settings), and `{{MUJOCO_GL / threads note}}`.
+MKL_NUM_THREADS=1 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENCV_IPP=avx2`, and
+`OPENCV_CPU_DISABLE=AVX512-SKX` on a machine with AVX-512.
 
 ## The training ground (no rehearsal of the graded parts)
 
