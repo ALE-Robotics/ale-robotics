@@ -540,6 +540,12 @@
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
+    "content_digest": "sha256:aa83969edeb9d8081de0e860969c89ec5a071b3e37e98ea60ffcc3ef699d2baf",
+    "since": "2026-11-29T02:52:14Z",
+    "slug": "furniture_assembly_from_drawings",
+    "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
+  },
+  {
     "content_digest": "sha256:ad9096d7c22e97fb300945aaf65e110a41fccf2fcaa40248858fdc17961ceea3",
     "since": "2026-11-24T14:22:28Z",
     "slug": "furniture_assembly_from_drawings",

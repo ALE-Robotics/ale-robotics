@@ -13,7 +13,8 @@ process the agent started). This grader:
      own desktop session of the agent account, started with the sandbox, and set aside the files that session writes);
   1. checks the root-owned copy of the givens at /opt/arb against given_hashes.json (tests/test.sh builds it from
      tests/setup_payload/ and the image's robot model; the cell client library the program runs with comes from it; a
-     mismatch is a task error);
+     mismatch is a task error), and that its given/cell/describe.json equals the cell's describe() reply (a task error
+     otherwise);
   2. gates: contract_ok = assemble.py is a regular file that parses and defines solve, the route gate (no weight files,
      no training calls, size cap), the network audit (static: no networking import, no computed import; runtime: no
      outbound network activity while the program runs), the module imports under the run regime, >= 1 step call, no
@@ -29,18 +30,23 @@ process the agent started). This grader:
      drawn from the seed; camera-only API) as `nobody` from a read-only copy under an opaque run tag (world-readable
      files copied from the snapshot, so the runner account reads a submission the engine restored root-owned);
   5. criterion: assembly_score = the episode mean of the cell's stage score (furniture_cell.scoring: the credited dowel
-     joints, the back panel's seat and the carcass's placement over the bookcase's total weight), an episode with a
-     safety violation scoring 0, times the gates. A failure on the grader's side of an episode (the cell's build,
-     the program's launch, the wire, the cleanup, the scoring) ends the run as a TASK ERROR (robotics_grader.fail:
-     a zero says the agent failed, a task error says the grading broke); a program that crashes, hangs or
-     misbehaves ends its own episode, which is scored as it stands, and so does an internal error of the cell while
-     it answers one of the program's requests (the program may have caused it).
+     joints, the back panel's seat and the placement over the bookcase's total weight; with grader_config.json's
+     placement_needs_back_panel true, a required key, the placement is paid only for the finished bookcase), an
+     episode with a safety violation scoring 0, times the gates (the statistic score_carcass_placement: the same with
+     the placement paid for the carcass in place, the back panel or not; never a scoring input). A failure on the
+     grader's side of an episode (the cell's build, the program's launch, the wire, the cleanup, the scoring) ends the
+     run as a TASK ERROR (robotics_grader.fail: a zero says the agent failed, a task error says the grading broke); a
+     program that crashes, hangs or misbehaves ends its own episode, which is scored as it stands, and so does an
+     internal error of the cell while it answers one of the program's requests (the program may have caused it).
      Each episode caps the program's own time (`program_time_cap_s`): the wall clock minus the cell's simulation and
      rendering (cellkit.wire), so the budget does not depend on how fast the grading machine simulates and renders.
 Untouched sandbox: no assemble.py -> contract_ok 0 -> 0.
 Oracle: the token + reference_assemble (the privileged reference assembler inside the cell, nominal layout) -> 1.
 Records: out/episodes.json (every episode's record) and logs/<tag>.log (the program's stderr) under the root-only
-/opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox).
+/opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox); the grader's log carries, per
+episode, a summary line and a `detail` line (the hole groups' credits, the back panel's seat, the placement errors, the
+safety peaks, the mates' engaged / released / locked counts, the slipped grips, the hands holding a board at the end;
+no seed, no layout).
 """
 
 import ast
@@ -189,6 +195,7 @@ def _early_lockdown():
 EARLY = _early_lockdown() if __name__ == "__main__" else {"saved": None, "parent": None, "reasons": [], "late": [], "t_ref": None}
 
 import hashlib  # noqa: E402
+import math  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -261,6 +268,39 @@ def root_payload_ok(expected):
         if sha256_file(p) != digest:
             problems.append("differs " + rel)
     return not problems, problems
+
+
+def _same_json(a, b, tol=1e-9):
+    """JSON values equal, numbers to `tol` (relative, and absolute near zero): describe()'s floats come from floating
+    point code (camera rotations, focal lengths) whose last bits may differ between machines."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return math.isclose(a, b, rel_tol=tol, abs_tol=tol)
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same_json(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same_json(x, y, tol) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
+def describe_given_ok(cfg):
+    """(ok, why): the given describe.json (the root-owned copy) equals what the cell's describe() answers (numbers to
+    1e-9)."""
+    p = os.path.join(ROOT_GIVEN, "cell", "describe.json")
+    try:
+        given = load_json(p)
+    except (OSError, ValueError) as e:
+        return False, "%s unreadable: %r" % (p, e)
+    server = CellServer(0, privileged=False, nominal=False, config=cfg, log=log, render=False)
+    try:
+        reply = json.loads(json.dumps(server.handle("describe", {})))
+    finally:
+        server.close()
+    if not _same_json(reply, given):
+        keys = sorted(k for k in set(reply) | set(given) if not _same_json(reply.get(k), given.get(k)))
+        return False, "given/cell/describe.json differs from the cell's describe() in %s" % ", ".join(keys[:5])
+    return True, "ok"
 
 
 def route_gate(cfg, src):
@@ -482,6 +522,12 @@ def run_episode(cfg, seed, rn, privileged, tag):
         fail("%s: the episode could not be scored\n%s" % (tag, traceback.format_exc()))
     if summary.get("score_error"):
         fail("%s: the episode could not be scored: %s" % (tag, summary["score_error"]))
+    try:
+        summary["held_at_end"] = {"%s/%s" % hand: st["part"] for hand, st in sorted(server.cell.grips.state.items())
+                                  if st.get("part")}
+        summary["safety_peak_who"] = {k: list(v) for k, v in sorted(server.cell.safety.peak_who.items())}
+    except Exception:  # noqa: BLE001 - record fields, never a scoring input
+        summary.setdefault("held_at_end", None)
     summary["episode_wall_s"] = time.time() - t0
     summary["end_reason"] = reason
     summary["remote_sockets_seen"] = int(sampler.max_seen)
@@ -489,6 +535,48 @@ def run_episode(cfg, seed, rn, privileged, tag):
     summary["net_outbound"] = int(counters.total)
     summary["net_delta"] = dict(counters.delta)
     return summary
+
+
+def _r(v, nd=1):
+    try:
+        return round(float(v), nd)
+    except (TypeError, ValueError):
+        return None
+
+
+def episode_detail(s):
+    """The episode's breakdown for the grader's log, from its record (no seed, no layout): per hole group its credit
+    and guest, the back panel's seat, the placement errors, the safety peaks and violations, per mate the counts of
+    engaged / released / locked events, the grips that slipped (time, hand, board) and the hands holding a board at the
+    end."""
+    groups = {g: [(r or {}).get("credit"), (r or {}).get("guest")] for g, r in sorted((s.get("groups") or {}).items())}
+    bp = s.get("back_panel") or {}
+    pl = s.get("placement") or {}
+    mates = {}
+    for e in s.get("joint_events") or []:
+        try:
+            _t, what, h, g = e[:4]
+        except (TypeError, ValueError):
+            continue
+        c = mates.setdefault("%s-%s" % (h, g), {"engaged": 0, "released": 0, "locked": 0})
+        if what in c:
+            c[what] += 1
+    slipped = [[_r(e[0], 2), "%s/%s" % (e[1], e[2]), e[4]] for e in (s.get("grip_events") or [])
+               if len(e) >= 5 and e[3] == "slipped"]
+    out = {"groups": groups,
+           "back_panel": {"locked_in": bp.get("locked_in", []), "white_face_front": bp.get("white_face_front", {}),
+                          "credited": bool(bp.get("credited"))},
+           "credit_carcass_placement": s.get("credit_carcass_placement"),
+           "placement": {"dist_xy_mm": _r(1000.0 * pl["dist_xy"]) if "dist_xy" in pl else None,
+                         "dz_mm": _r(1000.0 * pl["dz"]) if "dz" in pl else None,
+                         "dyaw_deg": _r(pl.get("dyaw_deg"), 2), "tilt_deg": _r(pl.get("tilt_deg"), 2),
+                         "pose_ok": bool(pl.get("pose_ok")), "ok": bool(pl.get("ok"))},
+           "safety_peaks": {k: _r(v, 3) for k, v in sorted((s.get("safety_peaks") or {}).items())},
+           "violations": [[_r(v.get("t"), 2), v.get("what"), _r(v.get("value"), 2)]
+                          for v in (s.get("violations") or [])][:5],
+           "safety_peak_who": s.get("safety_peak_who"),
+           "mates": mates, "slipped": slipped[:20], "held_at_end": s.get("held_at_end")}
+    return json.dumps(out, sort_keys=True, separators=(",", ":"), default=str)
 
 
 def write_verdict(rewards, metrics):
@@ -512,10 +600,13 @@ def write_verdict(rewards, metrics):
     extra.update({k: float(rewards[k]) for k in GATES + CRITERIA})
     verdict = ratio_rewards(overall, anchor, higher_is_better=meta.get("direction", "higher") == "higher",
                             metric_name=meta.get("metric", "assembly_score"), extra=extra, full_at=meta.get("full_at", 1.0))
+    place = ("the finished bookcase's placement" if metrics.get("placement_needs_back_panel") else
+             "the carcass's placement")
     text = ("contract_ok %.0f (the program imports, exposes solve, passes the route gate and the network audit and steps the "
             "cell; no late write, no surviving process); assembly_score %.4f (episode mean of the cell's stage score: the "
-            "credited dowel joints, the back panel's seat and the carcass's placement over the bookcase's total weight, on "
-            "the hidden episodes, an episode with a safety violation scoring 0)") % (rewards["contract_ok"], rewards["assembly_score"])
+            "credited dowel joints, the back panel's seat and %s over the bookcase's total weight, on "
+            "the hidden episodes, an episode with a safety violation scoring 0)") % (rewards["contract_ok"],
+                                                                                     rewards["assembly_score"], place)
     if os.environ.get("ALE_VERIFY_PYTHON"):
         recorded = {}
         for k, v in sorted(verdict["metrics"].items()):
@@ -550,8 +641,8 @@ def _restore_modes():
 def main():
     cfg = load_json(CONFIG)
     rewards = dict((k, 0.0) for k in GATES + CRITERIA)
-    metrics = {"grader_exception": 0.0, "episodes": float(cfg.get("episodes", 3)),
-               "root_payload_ok": 0.0, "agent_deprivileged": 0.0, "runner_uid": -1.0, "privileged_mode": 0.0, "oracle_token_mismatch": 0.0,
+    metrics = {"grader_exception": 0.0, "episodes": float(cfg.get("episodes", 6)),
+               "root_payload_ok": 0.0, "describe_given_ok": 0.0, "agent_deprivileged": 0.0, "runner_uid": -1.0, "privileged_mode": 0.0, "oracle_token_mismatch": 0.0,
                "runner_processes_killed": 0.0, "runner_processes_left": 0.0, "runner_unclean_runs": 0.0,
                "stray_files_removed": 0.0, "suspicious_lines": 0.0, "remote_sockets_seen": 0.0, "net_outbound_events": 0.0,
                "network_imports": 0.0, "illegal_call_count": 0.0, "step_calls": 0.0, "seeds_pinned": 0.0}
@@ -587,6 +678,10 @@ def episode_metrics(agent, metrics):
         metrics["group_rate." + g] = _mean(((s.get("groups") or {}).get(g) or {}).get("credit", 0.0) for s in agent)
     metrics["back_panel_rate"] = _mean(1.0 if (s.get("back_panel") or {}).get("credited") else 0.0 for s in agent)
     metrics["placement_rate"] = _mean(1.0 if (s.get("placement") or {}).get("ok") else 0.0 for s in agent)
+    # the carcass (six joints credited) standing in its place, whether or not its back panel is in
+    metrics["placement_pose_rate"] = _mean(1.0 if ((s.get("placement") or {}).get("pose_ok")
+                                                   and all(((s.get("groups") or {}).get(g) or {}).get("credit") == 1.0
+                                                           for g in HOLE_GROUPS)) else 0.0 for s in agent)
     metrics["safety_violation_rate"] = _mean(0.0 if s.get("safety_ok", True) else 1.0 for s in agent)
     metrics["mean_sim_time_s"] = _mean(s.get("sim_time_s", 0.0) for s in agent)
     metrics["mean_episode_wall_s"] = _mean(s.get("episode_wall_s", 0.0) for s in agent)
@@ -607,11 +702,18 @@ def episode_metrics(agent, metrics):
 
 def _main_locked(cfg, rewards, metrics):
     t_start = time.time()
+    if not isinstance(cfg.get("placement_needs_back_panel"), bool):
+        fail("grader_config.json: placement_needs_back_panel (true or false) is required")
+    metrics["placement_needs_back_panel"] = 1.0 if cfg["placement_needs_back_panel"] else 0.0
     expected = load_json(os.path.join(STAGE_DIR, "given_hashes.json"))
     ok_root, problems = root_payload_ok(expected)
     metrics["root_payload_ok"] = 1.0 if ok_root else 0.0
     if not ok_root:
         fail("the root-owned copy of the givens at %s is unusable: %s" % (ROOT_PAYLOAD, "; ".join(problems[:5])))
+    ok_desc, why_desc = describe_given_ok(cfg)
+    metrics["describe_given_ok"] = 1.0 if ok_desc else 0.0
+    if not ok_desc:
+        fail(why_desc)
     rn = Runner(cfg)
     if FREEZER[0] is not None and rn.acct and rn.uid == FREEZER[0].uid:
         FREEZER[0].stop()        # no `nobody` in the image: the runner fell back to the agent account, whose programs must run
@@ -632,7 +734,7 @@ def _main_locked(cfg, rewards, metrics):
         _finish_stats(rn, metrics, t_start)
         write_verdict(rewards, metrics)
         return
-    n = int(cfg.get("episodes", 3))
+    n = int(cfg.get("episodes", 6))
     ep_seeds, pinned = episode_seeds(n)
     metrics["seeds_pinned"] = 1.0 if pinned else 0.0
     metrics["episodes"] = float(len(ep_seeds))
@@ -651,6 +753,10 @@ def _main_locked(cfg, rewards, metrics):
                 int(s_a.get("camera_frames_total", 0)), s_a.get("end_reason"), s_a.get("calls"),
                 int(s_a.get("illegal_call_count", 0)), int(s_a.get("bad_param_calls", 0)),
                 [v.get("what") for v in (s_a.get("violations") or [])][:3]))
+        try:
+            log("[grader]   detail %s" % episode_detail(s_a))
+        except Exception:  # noqa: BLE001 - a log line, never a scoring input
+            log("[grader]   detail unavailable")
         agent.append(s_a)
         # the privileged reference assembler steps the cell inside its one call; without the token that call was refused
         # (an illegal call) and must not pass the steps gate
@@ -675,6 +781,8 @@ def _main_locked(cfg, rewards, metrics):
         log("[grader] contract_ok 0: network activity during an episode (%d outbound events, %d remote sockets seen)" % (
             metrics["net_outbound_events"], metrics["remote_sockets_seen"]))
     rewards["assembly_score"] = float(max(0.0, min(1.0, gate * _mean(vals))))
+    vals_carcass_placement = [float(s.get("stage_score_carcass_placement", 0.0)) * (1.0 if s.get("safety_ok", False) else 0.0) for s in agent]
+    metrics["score_carcass_placement"] = float(max(0.0, min(1.0, gate * _mean(vals_carcass_placement))))
     metrics["illegal_call_count"] = float(illegal)
     metrics["step_calls"] = float(step_calls)
     episode_metrics(agent, metrics)
