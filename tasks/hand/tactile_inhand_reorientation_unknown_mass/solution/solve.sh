@@ -15,6 +15,7 @@ cat > "$SUB/run.sh" <<'SH'
 set -euo pipefail
 cd "$(dirname "$0")"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export INHAND_LEAP_DIR="$(cd "$(dirname "$0")" && pwd)/leap_hand"
 exec /opt/venv/bin/python3 -I oracle_main.py
 SH
 chmod +x "$SUB/run.sh"

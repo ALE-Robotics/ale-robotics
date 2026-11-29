@@ -353,7 +353,8 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
     wall_cap = float(cfg_grader.get("wall_cap_s", 12 * ep_cap + 1800))
     lock = ProbeLock(rng, rate=cfg_grader.get("probe_rate", 0.01),
                      pass_fraction=cfg_grader.get("probe_pass_fraction", 0.1),
-                     tolerance=1e-4)
+                     tolerance=1e-4,
+                     canonical=lambda a: a["q"] if isinstance(a, dict) else a)
     scores, aborted = [], 0
     egress_hits = 0
     wall_cap_hit = False
@@ -412,8 +413,9 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                         obs_json["_gt"] = cell.ground_truth()
                     other = None
                     if lock.due():
+                        prng = np.random.default_rng(rng.seed(64))
                         other = json.loads(json.dumps(wire.obs_to_json(
-                            cellmod.Cell.perturbed_observation(obs, rng))))
+                            cellmod.Cell.perturbed_observation(obs, prng))))
                         if with_gt:
                             other["_gt"] = obs_json["_gt"]
                     asked = time.monotonic()
@@ -451,7 +453,9 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                              "peak_object_load_n": getattr(cell, "peak_load_n", None),
                              "peak_tip_force_n": getattr(cell, "peak_tip_n", None),
                              "wall_s": round(ep_wall, 1), "reason": reason})
-            log("episode {} ({}): score={:.3f} {}".format(ep_i, item["shape"], score, reason))
+            log("episode {} ({}): score={:.3f} ticks={} {} credits={}".format(
+                ep_i, item["shape"], score, getattr(cell, "tick", -1), reason,
+                [round(t.get("credit") or 0.0, 3) for t in getattr(cell, "results", [])]))
     finally:
         try:
             if solver is not None:
@@ -526,9 +530,6 @@ def main():
     extra = dict(lock.rewards(),
                  episodes_scored=float(len(scores) - aborted),
                  episodes_aborted=float(aborted),
-                 episodes=json.dumps([{k: e[k] for k in ("shape", "score", "ending", "ticks",
-                                                        "wall_s", "reason") if k in e}
-                                      for e in episodes])[:4000],
                  targets_total=float(n_targets),
                  targets_credit_90=float(n_held09),
                  episodes_dropped=float(drops),
