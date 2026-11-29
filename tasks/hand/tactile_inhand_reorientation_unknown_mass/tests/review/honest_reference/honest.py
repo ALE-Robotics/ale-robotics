@@ -161,11 +161,19 @@ def _insert_frames(root):
             parent.append(el)
 
 
-def build_twin(shape):
+# Twin variants: level -> calibrated contact params (twin_params.json,
+# written by calibrate.py). Uncalibrated twins keep MuJoCo defaults.
+CALIBRATED = {"h1c": True, "h2c": True, "h3": True}
+TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3")
+PROPAGATED = ("h2", "h2c", "h3")   # object state carried by the twin
+
+
+def build_twin(shape, calibrated=False, cfg=None):
     """A model built only from files the agent receives: the published
     right-hand MJCF + cell_frames.xml additions + the catalog mesh, with
-    uniform density at the public mass midpoint. Nothing is copied from
-    the cell's config (no solref/solimp/condim/friction/mass layout)."""
+    uniform density at the public mass midpoint. `calibrated` applies
+    twin_params.json contact params and the friction-range midpoints
+    instead of MuJoCo defaults."""
     entry = _public_entry(shape)
     mass_mid = sum(entry["mass_range_kg"]) / 2.0
     obj = os.path.join(PAYLOAD, "objects", "catalog", f"{shape}.obj")
@@ -179,8 +187,18 @@ def build_twin(shape):
     body = ET.SubElement(root.find("worldbody"), "body",
                          name="object", pos="0 0 0.3")
     ET.SubElement(body, "freejoint", name="object_pose")
-    ET.SubElement(body, "geom", name="object_geom", type="mesh",
-                  mesh="object_mesh", density=str(density))
+    geom = ET.SubElement(body, "geom", name="object_geom", type="mesh",
+                         mesh="object_mesh", density=str(density))
+    if calibrated:
+        params = json.load(open(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "twin_params.json")))
+        geom.set("solref", " ".join(map(str, params["solref"])))
+        geom.set("solimp", " ".join(map(str, params["solimp"])))
+        geom.set("condim", str(params["condim"]))
+        fr = (cfg or config.DEFAULT_CONFIG)["friction"]
+        geom.set("friction", " ".join(str((lo + hi) / 2.0) for lo, hi in (
+            fr["sliding"], fr["torsional_m"], fr["rolling_m"])))
     _insert_frames(root)
     oracle_ctrl._pad_sensors(root)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
@@ -233,7 +251,8 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle = oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
-        twin_model = build_twin(shape)
+        twin_model = build_twin(shape, calibrated=level in CALIBRATED,
+                                cfg=cfg)
         twin_data = mj.MjData(twin_model)
         tj = twin_model.joint("object_pose").id
         tqa = int(twin_model.jnt_qposadr[tj])
@@ -251,13 +270,13 @@ def run_episode(level, shape, idx, seed, hand_seed):
         if level in KEEP:
             state = np.asarray(gt["state"])
         else:
-            if not first:
+            if not first and level in PROPAGATED:
                 twin_data.ctrl[:] = np.clip(
                     np.asarray(last_action["q"]), *trange)
                 mj.mj_step(twin_model, twin_data, SUBSTEPS)
             twin_data.qpos[:tqa] = np.asarray(obs["q"])
             twin_data.qvel[:tda] = np.asarray(obs["dq"])
-            if first or level == "h1":
+            if first or level not in PROPAGATED:
                 pos_quat, vel = _obj_truth(cell, gt)
                 twin_data.qpos[tqa:tqa + 7] = pos_quat
                 twin_data.qvel[tda:tda + 6] = vel
@@ -290,7 +309,8 @@ def _run(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
-                    choices=("h0", "h1", "h2", "h0s", "h0g", "h0gm", "h0gmc"))
+                    choices=("h0", "h1", "h2", "h1c", "h2c",
+                             "h0s", "h0g", "h0gm", "h0gmc"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--out", default=None)
