@@ -7,8 +7,11 @@ graded feature of that kind and 0 when the item raised; each design counts once 
 task's: 1 + graded hole steps + graded flat faces of the design. Stdlib only.
 """
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
+
+sys.dont_write_bytecode = True
 
 SLUG = "tensegrity_cad_design_from_photos"
 GRADE = Path(__file__).resolve().parents[1] / "tasks" / "soft" / SLUG / "tests" / "grade.py"
