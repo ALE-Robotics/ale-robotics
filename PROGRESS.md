@@ -1057,3 +1057,22 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   hand only, grader verify.py with fork-per-episode + numerics check, payload, task.toml).
 - Gotchas: loaded droplet runs read ~2x slower than uncontended; `disk_free` in status.json is
   actually df Use%.
+
+### 2026-11-29 — in-hand task: selection complete, packaged, GATE 1 met
+
+- Selection (rule v1 + amendments 1-3, `tests/hidden/selection.json`): hidden 2/shape, training pool
+  4/shape, all chosen indices verified against the rule. Admission rates hidden: cuboid 9/16,
+  hexprism 7/16, prism 2/16, bracket 2/16, tee 4/16, mug 2/32; training: 8/12, 4/12, 6/28, 5/52,
+  5/12, 8/60. Risk: low-rate shapes' graded parts are the oracle-completable minority.
+- Packaging (`480f732e`..`1fad50f6`): payload, training ground (24 trials, part-addressed 1..24,
+  training hand seed from pool.json, shape label returned, ~3 deg inspection quat_palm wxyz),
+  run_trial.py with grader parity (env, READY 120 s, 30 s/reply, probes, 600 s controller budget),
+  verify.py (cut-short episodes keep earned credit; wall_cap 22200 < timeout 23400), instruction.md
+  (lead, `0026c56b`).
+- anchor 0.9946606005461103 (validate-01ee89d3). GATE 1: `ale validate` PASS twice
+  (validate-3616ec04, validate-0d7c17e3 on 1fad50f6): untouched 0.0, oracle 1.0; grading ~38 min.
+- In flight: 2 exploratory Opus 5.5 runs on arb-inhand-2/3; honest-reference ladder H0-H2 on
+  arb-inhand-1 over the training pool (Gate 2 needs the honest reference >= 0.45).
+- Gotchas: account at 10 droplets (5 arb-screen belong to another task); `disk_free` in status.json
+  is df Use%; the original brief's middle (Gate 2/3 wording) is truncated in the saved history —
+  HANDOFF.md's summary (honest reference >= 0.45; shortcut ladder table) is what we have.
