@@ -12,7 +12,7 @@ cpus = 8
 memory_mb = 32768
 storage_mb = 100000
 gpus = 1
-gpu_types = ["RTX-4090", "H200"]
+gpu_types = ["RTX-4090", "RTX-5090", "H200"]
 
 [agent]
 timeout_sec = 14400
@@ -26,4 +26,4 @@ environment_mode = "separate"
 cpus = 8
 memory_mb = 32768
 gpus = 1
-gpu_types = ["RTX-4090", "H200"]
+gpu_types = ["RTX-4090", "RTX-5090", "H200"]

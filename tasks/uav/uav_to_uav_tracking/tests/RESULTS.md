@@ -11,11 +11,34 @@ They are not formal ALE validation records for this submission.
 | Docker CPU verifier: missing / truncated / privileged GT submission | 0 / 0 / 1 |
 | Full H200 reference: 24,000 training steps, checkpoint export, GT packaging | Completed; held-out AP50=1 |
 | Docker-derived Apptainer on H200: CUDA optimizer steps and 1,190 public frames | Passed |
-| Formal GPU `ale validate` | Incomplete: Docker unavailable on the GPU host |
+| Formal GPU `ale validate`, Docker provider, RTX 5090 | Passed: untouched 0.0, oracle 1.0 |
 
 The Docker CPU tests used the normal verifier with real root/user and network
 isolation. H200 author runs used Apptainer and do not establish the complete ALE
-sandbox lifecycle. H200 is tested; RTX 4090 is allowed but untested.
+sandbox lifecycle. H200 and RTX 5090 are tested; RTX 4090 is allowed but untested.
+
+## Formal GPU validation
+
+`ale validate` at engine commit `bfb7505`, Docker 29.10.1 with the NVIDIA Container
+Toolkit 1.20.2, one RTX 5090 (driver 591.86), default 64 MiB `/dev/shm`:
+
+```
+ok    grounded-intelligence-initiative/uav_to_uav_tracking: untouched={'reward': 0.0}, oracle={'reward': 1.0}
+```
+
+The reference trained all 24,000 steps in 1,267 s (peak GPU memory 0.96 GB); the
+oracle agent phase took 1,345 s and verification 179 s. Three changes were needed
+for this run and are part of the task:
+
+- `gpu_types` lists `RTX-5090`;
+- both images install `torch==2.7.1+cu128` and `torchvision==0.22.1+cu128`
+  (the default 2.7.1 wheel has no kernels for the RTX 5090);
+- `solution/train.py` hands batches from its loader workers as NumPy arrays.
+  Worker tensors go through `/dev/shm`, and with Docker's 64 MiB default the
+  reference crashed with a bus error after about three minutes.
+
+The learned-detector numbers below predate these changes (default wheel, tensor
+batches) and were not measured again.
 
 ## Learned detector results
 

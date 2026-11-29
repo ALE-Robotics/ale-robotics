@@ -58,11 +58,8 @@ class Frames(Dataset):
         im = self.jitter(im)
         if random.random() < 0.1:
             im = im.convert("L").convert("RGB")
-        tensor = torch.from_numpy(np.array(im)).permute(2, 0, 1).float().div_(255)
-        return tensor, {
-            "boxes": torch.from_numpy(boxes),
-            "labels": torch.ones(len(boxes), dtype=torch.int64),
-        }
+        # NumPy, not tensors: worker tensors travel through /dev/shm, which is 64 MiB in a default Docker sandbox.
+        return np.array(im), boxes
 
 
 def collate(batch):
@@ -116,7 +113,6 @@ def main():
         sampler=sampler,
         num_workers=a.workers,
         collate_fn=collate,
-        pin_memory=True,
     )
     model = build_model(a.initialization).cuda().train()
     groups = [
@@ -147,10 +143,17 @@ def main():
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, schedule)
     started = time.monotonic()
     with (out / "training_log.jsonl").open("w", buffering=1) as log:
-        for step, (ims, targets) in enumerate(loader, 1):
-            ims = [x.cuda(non_blocking=True) for x in ims]
+        for step, (ims, boxes) in enumerate(loader, 1):
+            ims = [
+                torch.from_numpy(x).cuda().permute(2, 0, 1).float().div_(255)
+                for x in ims
+            ]
             targets = [
-                {k: v.cuda(non_blocking=True) for k, v in t.items()} for t in targets
+                {
+                    "boxes": torch.from_numpy(b).cuda(),
+                    "labels": torch.ones(len(b), dtype=torch.int64, device="cuda"),
+                }
+                for b in boxes
             ]
             losses = model(ims, targets)
             loss = sum(losses.values())
