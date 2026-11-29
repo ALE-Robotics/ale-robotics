@@ -1035,3 +1035,25 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
 - Gotchas: other tasks' containers share this machine, so time only uncontended runs; mug reset can
   take 20.9 s (0.91 target rejection); `oracle_dev.py` seed lists for parallel containers need checking
   (a repeated seed was seen).
+
+### 2026-11-28 (evening) — in-hand task: oracle rounds D-G, shape swap, selection registered
+
+- Dev runs moved to DigitalOcean: droplets `arb-inhand-1..3` (ids 624372584/594/600, tag
+  `arb-inhand`, s-8vcpu-16gb-amd nyc3, token Doppler verlet-server/prd DIGITAL_OCEAN_PAT, ssh key
+  ~/.ssh/arb_screen_ed25519 user arb). Scripts `T/tests/review/fleet/` (`fleet.sh sync|run|status|collect`).
+  DESTROY them when the work is done. Cross-host determinism (Mac Rosetta vs droplet native): identical.
+- Oracle dev means (24 seeds, 4/shape): D1 0.256, D2a 0.277 (exact contact-load cost), D2b 0.424
+  (subgoal graph + re-seat), E1/E2 reverted (0.393/0.359), F0 0.642 after swapping cylinder/capsule
+  for hexprism/tee (owner-approved design change: the cup cannot roll round parts), G1 0.658,
+  G2 0.669, G3 0.739 (`049acd0c`; 8/24 episodes >= 0.95, 0 drops, 2 mug crush stops).
+  Uncontended timing 6.1 wall-s/sim-s (worst-case 80 sim-s episode ~490 s).
+- E0 (`5a82ba4b`): seeds that cannot draw 4 holdable targets raise TargetsUnavailable (no untested
+  fallback targets). Camera stays on the palm mount (`0950ca99`).
+- Selection rule v1 pre-registered (`df39c82d`, `T/tests/hidden/selection.json`): 16 hidden + 12
+  training OS-entropy candidates per shape; admitted when the frozen G3 oracle scores >= 0.95 with
+  ending completed; hidden = first 2 admitted per shape (hidden hand), training pool = first 4 per
+  shape (training hand). Amendment batches are lead-registered only.
+- Next: run the admission on the fleet, then Phase 1 packaging (training ground with the training
+  hand only, grader verify.py with fork-per-episode + numerics check, payload, task.toml).
+- Gotchas: loaded droplet runs read ~2x slower than uncontended; `disk_free` in status.json is
+  actually df Use%.
