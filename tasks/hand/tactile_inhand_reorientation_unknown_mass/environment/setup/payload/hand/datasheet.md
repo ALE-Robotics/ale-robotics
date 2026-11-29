@@ -29,7 +29,7 @@ the actuator order of `right_hand.xml`:
 Commands outside a joint's range are clipped to it.
 
 Home pose (the cup the parts are set into; every episode starts with the hand commanded to it):
-`q_home` = {{q_home}} (radians, in this order).
+`q_home` = `[0.2, 0.0, 0.9, 0.7, 0.2, 0.0, 0.9, 0.7, 0.2, 0.0, 0.9, 0.7, 1.3, 0.4, 0.2, 0.4]` (radians, in this order).
 
 ## 3. Servos
 
@@ -81,7 +81,8 @@ Each fingertip (index, middle, ring, thumb; in that order) carries one pad.
 
 - Pad overload: any pad's total normal force above 12 N for more than 3 consecutive control steps trips
   the protective stop.
-- Part crush: the hand's total normal load on the part above the part's crush load (`catalog.json`) for
+- Part crush: the total normal load the fingers (every link except the palm) put on the part above the part's crush load (`catalog.json`) for
   more than 3 consecutive control steps trips the protective stop.
-- Workspace: the part counts as dropped when its centre of mass leaves {{workspace box, palm frame}} or it
+- Workspace: the part counts as dropped when its centre of mass leaves the box x in [-0.076, 0.069], y in [-0.070, 0.060], z in [-0.045, 0.090] m in the palm
+  frame or it
   touches the catch tray.

@@ -94,7 +94,8 @@ Two events end an episode early:
   the palm frame) or the part touches
   the catch tray below the hand. The current target and every later one score 0.
 - **Protective stop**: any fingertip pad's normal force above **12 N** for more than 3 consecutive steps,
-  or the hand's total normal load on the part above the part's crush load (`catalog.json`, 20 N) for more
+  or the total normal load the fingers (every link except the palm) put on the part above the part's
+  crush load (`catalog.json`, 20 N) for more
   than 3 consecutive steps. The episode ends at once; the credits already earned stand and the rest score 0.
 
 `episode_score` is the mean of the four credits. Your result, **`reorientation_score`**, is the mean of the
