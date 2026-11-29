@@ -47,6 +47,9 @@ SUBGOAL_ERR = 0.25        # rad, subgoal reached
 SUBGOAL_OMEGA = 1.0       # rad/s
 SUBGOAL_LIMIT = 300       # ticks before the path is replanned
 RESEAT_TICKS = 15         # 0.3 s at q_home between subgoals
+PRIM_TICKS = 40           # 0.8 s scripted primitive
+STALL_TICKS = 75          # 1.5 s without progress triggers a primitive try
+STALL_EPS = 0.05          # rad of progress that counts as not stalled
 STATE = mj.mjtState.mjSTATE_INTEGRATION
 SPEC = mj.mjtState.mjSTATE_FULLPHYSICS
 
@@ -131,6 +134,9 @@ class Oracle:
         self.path_since = -1
         self.reseat = 0
         self._holdable_cache = None
+        self.err_mark = (0, np.inf)   # (tick, err) progress reference
+        self.primitive = None         # ctrl trajectory being played
+        self.prim_tick = 0
 
     # ---- model -----------------------------------------------------------
 
@@ -307,6 +313,8 @@ class Oracle:
         self.goal = self.path[0][0]
         self.goal_is_flip = False
         self.path_since = t
+        self.err_mark = (t, np.inf)
+        self.primitive = None
 
     def _advance_subgoal(self, t, omega):
         """Re-seat between subgoals, or replan the path on timeout."""
@@ -323,6 +331,8 @@ class Oracle:
             self.goal_is_flip = self.path[0][1] != prev_cls
             self.path_since = t
             self.reseat = RESEAT_TICKS
+            self.err_mark = (t, np.inf)
+            self.primitive = None
         elif t - self.path_since > SUBGOAL_LIMIT:
             cur = _qmul(_qconj(self.palm_quat),
                         self.data.qpos[self.object_qpos + 3:
@@ -332,6 +342,85 @@ class Oracle:
             self.goal = self.path[0][0]
             self.goal_is_flip = False
             self.path_since = t
+            self.err_mark = (t, np.inf)
+            self.primitive = None
+
+    # ---- scripted primitives (G2, flip subgoals only) ---------------------
+    #
+    # Parametric ctrl trajectories over q_home, evaluated open-loop on the
+    # exact model from the true state. Deterministic: no RNG anywhere.
+    # Unlike E2, safety is verified per control tick on the scratch data
+    # with the cell-exact measures (_pad_normal, _measured_load, shrunk
+    # workspace box), not the touch sensors.
+
+    def _primitive_trajectories(self):
+        """(P, PRIM_TICKS, 16) ctrl trajectories, deterministic order."""
+        ramp = np.concatenate([
+            np.linspace(0, 1, 9)[1:],            # 8 ticks close in
+            np.ones(22),                          # 22 ticks hold/sweep
+            np.linspace(1, 0, 11)[1:],            # 10 ticks release
+        ])                                        # 40 ticks = 0.8 s
+        deltas = []
+        for f in range(3):                        # if, mf, rf bases
+            for d in (0.4, -0.4, 0.8, -0.8):      # tangential push, CW/CCW
+                v = np.zeros(16)
+                v[4 * f] = d
+                deltas.append(v)
+        for d in (0.4, -0.4, 0.8, -0.8):          # swirl: all bases together
+            v = np.zeros(16)
+            for f in range(4):
+                v[4 * f] = d
+            deltas.append(v)
+        for f in range(4):                        # tip-over: curl one finger
+            for a in (0.4, 0.7):
+                v = np.zeros(16)
+                v[4 * f + 1:4 * f + 4] = a
+                v[12] = -0.3                      # thumb blocks the base
+                deltas.append(v)
+        deltas = np.asarray(deltas)               # (P, 16)
+        traj = (self.q_home[None, None]
+                + ramp[None, :, None] * deltas[:, None, :])
+        return np.clip(traj, *self.ctrlrange.T)
+
+    def _choose_primitive(self, err_now):
+        """Simulate every primitive per-tick on the scratch data; start the
+        one with the best subgoal progress that stays cell-exact safe."""
+        full0 = np.empty(mj.mj_stateSize(self.model, SPEC))
+        mj.mj_getState(self.model, self.data, full0, SPEC)
+        box = config_mod.DEFAULT_CONFIG["drop_workspace_box"]
+        m = 0.008
+        lo = np.array([box["x"][0] + m, box["y"][0] + m, box["z"][0] + m])
+        hi = np.array([box["x"][1] - m, box["y"][1] - m, box["z"][1]])
+        trajs = self._primitive_trajectories()
+        goal = np.asarray(self.goal)
+        best, best_p = -1, 0.02            # need > 0.02 rad of progress
+        for i in range(trajs.shape[0]):
+            mj.mj_setState(self.model, self.scratch, full0, SPEC)
+            safe = True
+            for k in range(PRIM_TICKS):
+                self.scratch.ctrl[:] = np.clip(
+                    trajs[i, k] - self.offset, *self.ctrlrange.T)
+                mj.mj_step(self.model, self.scratch, 10)
+                pos = self.scratch.qpos[self.object_qpos:
+                                        self.object_qpos + 3]
+                if (np.any(pos < lo) or np.any(pos > hi)
+                        or self._pad_normal(self.scratch).max() > PAD_STOP
+                        or self._measured_load(self.scratch) > LOAD_STOP):
+                    safe = False
+                    break
+            if not safe:
+                continue
+            q_palm = _qmul(_qconj(self.palm_quat),
+                           self.scratch.qpos[self.object_qpos + 3:
+                                            self.object_qpos + 7])
+            progress = err_now - quat.sym_error(q_palm, goal, self.sym)
+            if progress > best_p:
+                best, best_p = i, progress
+        if best < 0:
+            return None
+        self.primitive = trajs[best]
+        self.prim_tick = 1
+        return trajs[best][0]
 
     # ---- planner ---------------------------------------------------------
 
@@ -479,10 +568,27 @@ class Oracle:
         self.omega_hist.append(omega)
         self.omega_hist = self.omega_hist[-HOLD_TICKS:]
         self._advance_subgoal(t, omega)
+        if err < self.err_mark[1] - STALL_EPS:
+            self.err_mark = (t, err)      # progress: reset the stall clock
         if self.reseat > 0:
             self.reseat -= 1
             cmd = self.q_home
             self.best_tick = 1
+        elif self.primitive is not None:
+            cmd = self.primitive[self.prim_tick]
+            self.prim_tick += 1
+            if self.prim_tick >= len(self.primitive):
+                self.primitive = None
+                self.best_tick = 1   # MPC resumes next tick
+        elif self.goal_is_flip and (
+                t - self.err_mark[0] > STALL_TICKS
+                and err > self.err_mark[1] - STALL_EPS):
+            # Stalled on a flip: try a scripted primitive; fall back to MPC.
+            self.err_mark = (t, err)
+            cmd = self._choose_primitive(err)
+            if cmd is None:
+                cmd = self._plan(t)
+            self.best_tick = 0
         elif self.relief > 0:
             self.relief -= 1
             # Ease off toward the open pose just enough to unload; keep some
@@ -503,38 +609,42 @@ class Oracle:
         self.last_key, self.last_action = key, action
         return action
 
-    def _pad_normal(self):
+    def _pad_normal(self, d=None):
         """Per-pad total normal force, counted exactly like the cell."""
+        if d is None:
+            d = self.data
         normal = np.zeros(4)
         force = np.zeros(6)
-        for k in range(self.data.ncon):
-            con = self.data.contact[k]
+        for k in range(d.ncon):
+            con = d.contact[k]
             tip = con.geom1 if con.geom1 in self.tip_geoms else (
                 con.geom2 if con.geom2 in self.tip_geoms else -1)
             if tip < 0:
                 continue
             pad = int(np.flatnonzero(self.tip_geoms == tip)[0])
-            mj.mj_contactForce(self.model, self.data, k, force)
+            mj.mj_contactForce(self.model, d, k, force)
             site = self.pad_sites[pad]
-            frame = self.data.site(site).xmat.reshape(3, 3)
-            u = frame.T @ (con.pos - self.data.site(site).xpos)
+            frame = d.site(site).xmat.reshape(3, 3)
+            u = frame.T @ (con.pos - d.site(site).xpos)
             if (abs(u[0]) <= self.pad_half and abs(u[1]) <= self.pad_half
                     and -0.005 <= u[2] <= 0.003):
                 normal[pad] += abs(force[0])
         return normal
 
-    def _measured_load(self):
-        mj.mj_forward(self.model, self.data)
+    def _measured_load(self, d=None):
+        if d is None:
+            d = self.data
+        mj.mj_forward(self.model, d)
         load, force = 0.0, np.zeros(6)
-        for k in range(self.data.ncon):
-            con = self.data.contact[k]
+        for k in range(d.ncon):
+            con = d.contact[k]
             g1, g2 = con.geom1, con.geom2
             if g1 not in self.object_geoms and g2 not in self.object_geoms:
                 continue
             if self.floor_geom in (g1, g2) or (
                     g1 in self.palm_geoms or g2 in self.palm_geoms):
                 continue
-            mj.mj_contactForce(self.model, self.data, k, force)
+            mj.mj_contactForce(self.model, d, k, force)
             load += abs(force[0])
         return load
 
