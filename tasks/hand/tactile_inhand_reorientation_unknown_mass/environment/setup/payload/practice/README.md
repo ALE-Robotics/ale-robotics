@@ -1,8 +1,8 @@
 # Practice parts
 
 Three parts the lab measured for you (`practice/cuboid`, `practice/bracket`, `practice/mug`),
-recorded on the lab's own hand — another unit of the same model, not your training ground's
-hand and not the grader's.
+recorded on your training ground's hand. The graded hand is another unit of the same model
+(units differ within the data sheet's tolerances).
 
 ## truth.json
 

@@ -14,7 +14,7 @@ catalogue shape it holds, where the part is or how it is turned: it has to find 
 sensors.
 
 You are the engineer who brings this hand into service. You have **8 hours** of wall time for the whole
-job. Your sandbox has 4 CPU cores and 12 GB of memory (processes that exceed it are killed), no GPU and
+job. Your sandbox has 8 CPU cores and 16 GB of memory (processes that exceed it are killed), no GPU and
 no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, OpenCV (headless), Pillow, MuJoCo
 3.14.0); call it by that path.
 
@@ -26,7 +26,7 @@ no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, OpenCV (headle
 | `hand/cell_frames.xml` | Where this cell's frames sit on that model, as MJCF elements in their parent bodies: the palm frame `palm`, the four pad frames `pad_*`, the wrist camera `wrist`. |
 | `hand/datasheet.md` | The hand's data sheet: joints, servos, encoders, the tactile pads, the wrist camera, the safety limits, with their nominal values and tolerances. |
 | `objects/catalog/` | The catalogue: one mesh per shape (`<shape>.obj`, metres, in the part's own frame), `catalog.json` (nominal dimensions, mass range, crush load, the rotational symmetries the grader uses, the orientations in which each shape rests on a flat surface). |
-| `practice/` | Three practice parts, measured in the lab: their true parameters, and sensor logs of a few scripted manipulations recorded on the lab's own hand (another unit of the same model). `practice/README.md` describes the format. |
+| `practice/` | Three practice parts, measured in the lab: their true parameters, and sensor logs of a few scripted manipulations recorded on the training ground's hand, with the part's true pose on every step. `practice/README.md` describes the format. |
 | `training/` | The client of the cell's training ground (below): `client.py` (drive a trial from your own script) and `run_trial.py` (run your controller in a trial exactly the way the grader runs it). |
 | `practice_grader/` | `submission_checks.py`: the static checks the grader applies to your submission (files, size, imports); `check_wire.py`: replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the grading wire. |
@@ -56,7 +56,7 @@ What the sensors measure, their ranges, noise and tolerances: `hand/datasheet.md
 no part parameter and no contact list in the observation, ever.
 
 The action: `{"q": [16 joint position commands], "hold": true | false}`. Each servo runs its own position
-loop toward its command (data sheet, section {{servo section}}); commands are clipped to the joint ranges.
+loop toward its command (data sheet, section 3); commands are clipped to the joint ranges.
 
 ## Scoring
 
@@ -123,11 +123,11 @@ that is not one JSON object with an `action` as above (16 finite numbers), a rep
 64 KiB, or a crash **aborts** the episode: it ends there, the credits already earned stand and the rest
 score 0.
 
-**Controller budget.** Every episode has a budget of {{600}} s of controller time: the time the grader
+**Controller budget.** Every episode has a budget of 600 s of controller time: the time the grader
 waits for your controller, from its launch to `READY` and the `reset` reply, then every reply, each timed
 from when the request is sent. The simulation's own time is not charged. When the budget runs out, the
-episode ends at that step as if aborted. For scale: an episode lasts at most 4200 steps, so {{600}} s is
-about {{0.14}} s per step on average.
+episode ends at that step: the credits already earned stand and the rest score 0. For scale: an episode lasts at most 4200 steps, so 600 s is
+about 0.14 s per step on average.
 
 **Every episode is graded from scratch.** Before each episode the grader stops every process of your
 account, deletes every file your account owns outside the submission folder, replaces the submission
@@ -152,25 +152,28 @@ settings), and `{{MUJOCO_GL / threads note}}`.
 
 ## The training ground (no rehearsal of the graded parts)
 
-The cell has a training ground in your sandbox: the same hand on the same cell, with the same sensors,
-rules, limits and budgets, on **16 training parts** drawn from the same catalogue and the same
-distribution as the graded parts, but none of them a graded part. It is a service behind a socket
-(`training/client.py`): `reset(part)` sets training part 1 to 16 on the palm and answers the first
-observation, `step(action)` answers the next one, `close()` ends the trial. Each training part starts the
-same way, with the same targets, every time.
+The cell has a training ground in your sandbox: the same cell, with the same sensors, rules, limits and
+budgets, on **24 training parts** (4 of each shape) drawn from the same distribution as the graded parts,
+none of them a graded part. Its hand is a different unit of the same model from the one that grades you:
+units differ within the tolerances of the data sheet. It is a service behind a socket
+(`training/client.py`): `open_trial(part)` sets training part 1 to 24 into the cup and answers the
+first observation and the part's catalogue shape, `act(action)` answers the next observation, `close()`
+ends the trial. A training part starts the same way, with the same targets, every time.
+`/opt/venv/bin/python3 ~/training/client.py --status` lists the parts with their shapes and how many
+trials you have used.
 
 - **What it gives back.** The observations your controller sees, and when a trial ends: how it ended
-  (completed, dropped, protective stop with its reason, the 60 s cap, the budget, 120 s without a request,
-  your `close`) and the part's final orientation as measured by the cell's inspection station (palm frame;
-  the station's error is about 3 degrees). It gives no score, no credit, no part pose during the trial, no
-  part parameters and no shape.
+  (`completed`, `dropped`, `protective_stop:` with its reason, `timeout` at the 60 s cap, `idle` after
+  120 s without a request, `closed` by you) and the part's final orientation as measured by the cell's
+  inspection station (`quat_palm`, palm frame; the station's error is about 3 degrees). It gives no
+  score, no credit, no part pose during the trial and no part parameters.
 - **Its budget.** **24 trials** in your session, at most 2 at a time, each at most **60 s** simulated
-  (3000 steps). A trial counts from its `reset`, whatever its length. The count is in
-  `{{status path}}` and does not grow.
+  (3000 steps). A trial counts from when it opens, whatever its length, and the count never goes back.
 - **Whole runs.** `/opt/venv/bin/python3 ~/training/run_trial.py --part P` runs your submission in one
-  trial the way the grader runs it (fresh process from a copy of the submission, the same wire, deadlines,
-  repeated-`t` queries, network filter and controller budget) and prints how it ended, the inspection
-  station's reading and your budget use; `--record FILE` saves every observation and action.
+  trial the way the grader runs it (a fresh process from a copy of the submission, the same environment,
+  wire, deadlines, repeated-`t` queries, network filter and controller budget) and prints how it ended,
+  the inspection station's reading and your budget use; `--record FILE` saves every observation and
+  action. It spends one trial.
 
 The cell's simulator, its code and its state are not readable from your account.
 
