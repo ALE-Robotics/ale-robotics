@@ -22,11 +22,11 @@ memory_mb = 16384
 timeout_sec = 14400
 network_mode = "no-network"
 
-# 432 graded throws (36 runs of 12) of up to 450 control steps each at 50 Hz, two cameras rendered per step on the
-# CPU, plus the controller's replies: 154 s for the reference (validate-0fef4f3b), at most about 260 s if every
-# throw runs its full 9 s; about 3x that.
+# 432 graded throws (36 runs of 12) of up to 450 control steps each at 50 Hz (physics, the arm's inverse kinematics and
+# two camera images rendered on the CPU per step), plus the controller's replies: 3045 s for the reference
+# (validate-b6398ebd), nearly all throws running their full 9 s; about 3.5x that.
 [verifier]
-timeout_sec = 7200
+timeout_sec = 10800
 environment_mode = "separate"
 
 [verifier.environment]

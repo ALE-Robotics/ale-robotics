@@ -1,16 +1,16 @@
 # Catch tossed tools with a dexterous hand and regrasp them for use
 
-You are commissioning tool-catching cell TC-1 in a workshop: a Wonik Allegro hand on a fast wrist that catches the
-tools a technician tosses to it (a hammer, a screwdriver, a wrench, a spatula) and then has to hold each one the way
-it is used: by the handle, in the grip zone the job asks for, working end up, steady. A tool caught by its head or
-at the wrong end of the handle is no use until the hand has regrasped it, and the hand must do that **without
-putting the tool down**: there is no table in reach. Deliver the controller that does it. It sees only what the
-cell's two cameras, the hand's joint and touch sensors and the wrist's force/torque sensor report, and it is judged
-on hidden runs of throws.
+You are commissioning tool-catching cell TC-1 in a workshop: a Wonik Allegro hand on a Franka Emika Panda arm that
+catches the tools a technician tosses to it (a hammer, a screwdriver, a wrench, a spatula) and then has to hold each
+one the way it is used: by the handle, in the grip zone the job asks for, working end up, steady. A tool caught by
+its head or at the wrong end of the handle is no use until the hand has regrasped it, and the hand must do that
+**without putting the tool down**: there is no table in reach. Deliver the controller that does it. It sees only
+what the cell's two cameras, the arm's and the hand's joint sensors, the touch sensors and the wrist force/torque
+sensor report, and it is judged on hidden runs of throws.
 
 ## What you have
 
-- `~/cell/interface.md`: the hand and its wrist, the frames, the sensors, the cameras and their calibration, the
+- `~/cell/interface.md`: the hand and the arm, the frames, the sensors, the cameras and their calibration, the
   timing (latency, the per-step reply budget), the action and observation, what a run of throws is and exactly what
   earns credit. Read it first.
 - `~/cell/tools.md`: the nominal drawings of the four tools, their handles and grip zones.
@@ -20,8 +20,8 @@ on hidden runs of throws.
   (caught and held, the credit and its parts) and your reply times; it can save a video of both cameras
   (`--video out.mp4`) and a log of what your controller saw and did (`--log out.jsonl`). **The whole session has 4
   practice runs, 16 throws** (`/run/dexcell/practice_status.json`); a run is spent when it starts. There is no other
-  simulator of the cell on this machine; MuJoCo is installed, and the hand's model is the public MuJoCo Menagerie
-  `wonik_allegro` (not on this machine; there is no network).
+  simulator of the cell on this machine; MuJoCo is installed, and the hand's and the arm's models are the public
+  MuJoCo Menagerie `wonik_allegro` and `franka_emika_panda` (neither is on this machine; there is no network).
 - Python: `/opt/venv/bin/python3` (Python 3.12) with numpy, scipy, opencv (headless), pillow and mujoco. Nothing
   else can be installed.
 - 8 CPUs, 16 GB of memory, no GPU, and **4 hours** in total. Leave a working submission in place early and improve

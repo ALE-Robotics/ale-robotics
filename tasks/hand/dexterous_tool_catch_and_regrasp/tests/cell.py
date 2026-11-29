@@ -1,5 +1,5 @@
-"""Tool-catching cell (development copy): a Wonik Allegro right hand on a servoed 6-DoF wrist catches tools tossed
-to it, then regrasps them in the hand to a functional grasp.
+"""Tool-catching cell: a Wonik Allegro right hand on a Franka Emika Panda arm catches tools tossed to it, then
+regrasps them in the hand to a functional grasp.
 
 Frames and units: world frame, z up, metres, radians, seconds, quaternions (w, x, y, z).
 Hand frame H = the Allegro palm body frame: +X palm normal (the grasp side), +Y towards the index finger (and the
@@ -19,7 +19,7 @@ KNOBS = dict(
     latency_steps=4,                # control steps between an observation and the step its reply takes effect
     flight_time=(0.5, 0.7),         # s, release to arrival in the catch zone
     release_dist=(1.9, 2.3),        # m, thrower's release point along +x
-    spin_endover=7.0,               # rad/s, max end-over-end spin
+    spin_endover=1.5,               # rad/s, max end-over-end spin
     spin_roll=3.0,                  # rad/s, max roll about the tool axis
     scale=(0.95, 1.05),             # tool size factor
     head_mass=(0.6, 1.6),           # density factor of the non-handle parts
@@ -36,8 +36,7 @@ KNOBS = dict(
 )
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ALLEGRO_XML = os.environ.get(
-    "ALLEGRO_XML", os.path.join(HERE, "..", "downloads", "mujoco_menagerie", "wonik_allegro", "right_hand.xml"))
+ALLEGRO_XML = os.environ.get("ALLEGRO_XML", os.path.join(HERE, "wonik_allegro", "right_hand.xml"))
 
 TIMESTEP = 0.001
 SUBSTEPS = 20                     # -> 50 Hz control
@@ -51,15 +50,33 @@ FINGER_KP = 2.0                   # N m / rad
 FINGER_TAU = 0.8                  # N m, joint torque limit
 FINGER_DAMPING = 0.03             # N m s / rad (fast catching hand; Menagerie default 0.1)
 
-# wrist servo limits (commanded pose is rate limited, then tracked by a stiff impedance)
-V_LIN, A_LIN = 2.0, 20.0
-V_ANG, A_ANG = 8.0, 80.0
+# The arm: a Franka Emika Panda (MuJoCo Menagerie model, kinematic) on a pedestal, carrying the hand on a short
+# adapter. The commanded hand pose is first rate-limited with Franka's end-effector limits; every 5 ms the cell solves
+# that setpoint with damped-least-squares inverse kinematics under the joint limits; the joints then move towards the
+# solution under Franka's joint velocity and acceleration limits; the hand follows the flange through a stiff
+# impedance (it gives a little at an impact).
+PANDA_XML = os.environ.get("PANDA_XML", os.path.join(HERE, "franka_emika_panda", "panda_nohand.xml"))
+ARM_BASE = np.array([-0.50, 0.0, 0.75])          # link0 origin (on a pedestal), the arm faces +x
+# The hand continues the flange axis (its fingers along the flange z axis, its palm normal along the flange's -x axis)
+# on a 30 mm adapter: the hand frame's origin (the base of the fingers) is 0.125 m out from the flange.
+MOUNT_R = np.array([[-1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, 1.0]])   # H axes (columns) in the flange frame
+MOUNT_P = np.array([0.0, 0.0, 0.125])             # H origin relative to the flange, in H coordinates
+ARM_QD_MAX = np.array([2.175, 2.175, 2.175, 2.175, 2.61, 2.61, 2.61])   # rad/s (Franka datasheet)
+ARM_QDD_MAX = np.array([15.0, 7.5, 10.0, 12.5, 15.0, 20.0, 20.0])       # rad/s^2 (Franka datasheet)
+ARM_Q_REST = np.array([0.0, -0.074, 0.0, -2.31, 0.0, 2.236, 0.785])   # the home posture
+IK_ITERS = 12
+IK_JUMP_COST = 0.08                               # residual-equivalent cost per rad of joint jump between IK branches
+IK_EVERY = 5                                      # physics steps between IK solves (4 per control step)
+# Cartesian limits of the hand setpoint (Franka's documented end-effector limits)
+V_LIN, A_LIN = 1.7, 13.0                          # m/s, m/s^2
+V_ANG, A_ANG = 2.5, 25.0                          # rad/s, rad/s^2
+IK_DAMP = 0.05
 WS_LO = np.array([-0.45, -0.45, 0.70])
 WS_HI = np.array([0.45, 0.45, 1.45])
 
 HOME_POS = np.array([0.0, 0.0, 1.00])
-# palm up, fingers towards the thrower (+x): X_H = +z, Z_H = +x, Y_H = -y
-HOME_R = np.array([[0.0, 0.0, 1.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]])
+# palm towards the thrower, fingers down (the arm's flange points down): X_H = +x, Y_H = -y, Z_H = -z
+HOME_R = np.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
 
 # ------------------------------------------------------------------------------------------------
 # Tools: nominal drawings. Tool frame: origin at the butt of the handle, +x along the axis to the working end,
@@ -153,10 +170,9 @@ def mat_to_rotvec(R):
 
 # ------------------------------------------------------------------------------------------------
 def sample_throw(rng, tool=None, strata=None):
-    """strata: optional {"T": u, "spin": u} in [0, 1) replacing the uniform draws of the flight time and of the
-    end-over-end spin (a run stratifies them; the distribution of a single throw is unchanged)."""
+    """Hidden per-throw parameters. strata: optional {"T": u, "spin": u} in [0, 1) replacing the uniform draws of the
+    flight time and of the end-over-end spin (a run stratifies them; the distribution of a single throw is unchanged)."""
     strata = strata or {}
-    """Hidden per-throw parameters."""
     drawn = TOOL_NAMES[int(rng.integers(len(TOOL_NAMES)))]
     tool = drawn if tool is None else tool
     scale = float(rng.uniform(*KNOBS["scale"]))
@@ -222,8 +238,8 @@ def build_model(throw):
     <body name="wrist_target" mocap="true" pos="{HOME_POS[0]} {HOME_POS[1]} {HOME_POS[2]}"/>
     <body name="wrist" pos="{HOME_POS[0]} {HOME_POS[1]} {HOME_POS[2]}" gravcomp="1">
       <freejoint name="wrist_free"/>
-      <inertial pos="0 0 -0.12" mass="1.2" diaginertia="0.004 0.004 0.002"/>
-      <geom name="forearm" type="cylinder" size="0.04 0.07" pos="0 0 -0.165" rgba="0.75 0.75 0.78 1" contype="0" conaffinity="0"/>
+      <inertial pos="0 0 -0.11" mass="0.2" diaginertia="0.0003 0.0003 0.0003"/>
+      <geom name="spacer" type="cylinder" size="0.035 0.015" pos="0 0 -0.11" rgba="0.75 0.75 0.78 1" contype="0" conaffinity="0"/>
       <site name="mount" pos="0 0 0"/>
     </body>
   </worldbody>
@@ -256,7 +272,7 @@ def build_model(throw):
         g = tb.add_geom(name=f"tool_{pname}", type=getattr(mujoco.mjtGeom, f"mjGEOM_{gtype.upper()}"),
                         size=[v * s for v in size] + [0] * (3 - len(size)), pos=[v * s for v in pos],
                         rgba=list(MATERIALS[mat]), density=d, friction=[throw["friction"], 0.01, 0.001],
-                        condim=4, priority=1, solref=[TOOL_SOLREF, 1.0],
+                        condim=4, priority=1, solref=[TOOL_SOLREF, 1.0], conaffinity=3,
                         solimp=[0.95, 0.99, 0.001, 0.5, 2])
         if gtype in ("capsule", "cylinder"):
             # MuJoCo capsules/cylinders run along their local z: turn onto the tool's x axis
@@ -264,6 +280,25 @@ def build_model(throw):
                 g.quat = [1, 0, 0, 0]
             else:
                 g.quat = list(quat_from_mat(np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)))
+    # the arm (kinematic: its joint positions and velocities are set by the cell every physics step)
+    arm = mujoco.MjSpec.from_file(PANDA_XML)
+    for a in list(arm.actuators):
+        arm.delete(a)
+    for k in list(arm.keys):
+        arm.delete(k)
+    for b in arm.bodies:
+        b.gravcomp = 1.0
+    for j in arm.joints:
+        j.armature = 50.0
+        j.damping = [0.0, 0.0, 0.0]
+    for g in arm.geoms:
+        if g.group == 3:        # collision meshes: hit the tool only; never drawn
+            g.contype, g.conaffinity = 2, 0
+    frame = spec.worldbody.add_frame(pos=list(ARM_BASE))
+    frame.attach_body(arm.body("link0"), "a_", "")
+    spec.worldbody.add_geom(name="pedestal", type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.11, ARM_BASE[2] / 2, 0],
+                            pos=[ARM_BASE[0], ARM_BASE[1], ARM_BASE[2] / 2], rgba=[0.35, 0.35, 0.37, 1],
+                            contype=0, conaffinity=0)
     m = spec.compile()
     hand_dofs = [m.jnt_dofadr[m.actuator_trnid[i, 0]] for i in range(m.nu)]
     m.dof_damping[hand_dofs] = FINGER_DAMPING
@@ -272,6 +307,74 @@ def build_model(throw):
     m.actuator_forcelimited[:] = 1
     m.actuator_forcerange[:] = [-FINGER_TAU, FINGER_TAU]
     return spec, m
+
+
+class ArmKin:
+    """Kinematics of the arm alone (the same MJCF): forward kinematics of the hand frame and damped-least-squares IK."""
+
+    def __init__(self):
+        spec = mujoco.MjSpec.from_file(PANDA_XML)
+        for a in list(spec.actuators):
+            spec.delete(a)
+        for k in list(spec.keys):
+            spec.delete(k)
+        self.m = spec.compile()
+        self.d = mujoco.MjData(self.m)
+        self.site = self.m.site("attachment_site").id
+        self.lo = self.m.jnt_range[:7, 0].copy()
+        self.hi = self.m.jnt_range[:7, 1].copy()
+        self.jp = np.zeros((3, self.m.nv))
+        self.jr = np.zeros((3, self.m.nv))
+
+    def flange(self, q):
+        self.d.qpos[:7] = q
+        mujoco.mj_kinematics(self.m, self.d)
+        mujoco.mj_comPos(self.m, self.d)
+        return self.d.site_xpos[self.site].copy(), self.d.site_xmat[self.site].reshape(3, 3).copy()
+
+    def hand(self, q):
+        """pose of the hand frame H in the arm's base frame"""
+        p, R = self.flange(q)
+        RH = R @ MOUNT_R
+        return p + RH @ MOUNT_P, RH
+
+    def ik(self, q0, p_t, R_t, iters=IK_ITERS):
+        """joint positions (within the limits) whose hand frame is closest to (p_t, R_t), both in the base frame"""
+        q = np.clip(np.array(q0, float), self.lo, self.hi)
+        for _ in range(iters):
+            p, R = self.hand(q)
+            e = np.concatenate([p_t - p, 0.5 * mat_to_rotvec(R_t @ R.T)])
+            if np.linalg.norm(e[:3]) < 1e-4 and np.linalg.norm(e[3:]) < 1e-3:
+                break
+            mujoco.mj_jacSite(self.m, self.d, self.jp, self.jr, self.site)
+            # the hand origin is offset from the flange: shift the positional Jacobian accordingly
+            off = R @ MOUNT_P
+            Jp = self.jp[:, :7] - np.cross(off[:, None], self.jr[:, :7], axis=0)
+            J = np.vstack([Jp, 0.5 * self.jr[:, :7]])
+            dq = J.T @ np.linalg.solve(J @ J.T + IK_DAMP ** 2 * np.eye(6), e)
+            # a little pull towards the rest posture in the null space keeps the elbow sensible
+            N = np.eye(7) - np.linalg.pinv(J) @ J
+            dq = dq + 0.05 * N @ (ARM_Q_REST - q)
+            q = np.clip(q + dq, self.lo, self.hi)
+        return q
+
+
+    def residual(self, q, p_t, R_t):
+        p, R = self.hand(q)
+        return float(np.linalg.norm(p_t - p) + 0.1 * np.linalg.norm(mat_to_rotvec(R_t @ R.T)))
+
+    def best_ik(self, seeds, p_t, R_t, q_now):
+        best = None
+        for i, q0 in enumerate(seeds):
+            q = self.ik(q0, p_t, R_t)
+            r = self.residual(q, p_t, R_t)
+            # prefer a solution near the current joints unless another is clearly closer to the target
+            score = r + IK_JUMP_COST * float(np.linalg.norm(q - q_now))
+            if best is None or score < best[0]:
+                best = (score, q)
+            if i == 0 and r < 0.005:
+                break
+        return best[1]
 
 
 class Cell:
@@ -289,17 +392,26 @@ class Cell:
         self.mocap = m.body("wrist_target").mocapid[0]
         self.finger_act = np.arange(m.nu)
         self.hand_bodies = set(i for i in range(m.nbody) if m.body(i).name.startswith("h_"))
+        self.arm_bodies = set(i for i in range(m.nbody) if m.body(i).name.startswith("a_"))
+        self.robot_bodies = self.hand_bodies | self.arm_bodies | {m.body("wrist").id}
         self.floor_gid = m.geom("floor").id
         d = self.d
-        # wrist home
-        R_wrist = HOME_R  # palm frame == wrist frame orientation
-        self.set_wrist_pose(HOME_POS - HOME_R @ np.array([0, 0, -0.095]) * 0, HOME_R)
+        # the arm: kinematics, joint addresses, the home posture
+        self.kin = ArmKin()
+        self.arm_qadr = [m.jnt_qposadr[m.joint("a_joint%d" % i).id] for i in range(1, 8)]
+        self.arm_dadr = [m.jnt_dofadr[m.joint("a_joint%d" % i).id] for i in range(1, 8)]
+        self.q_cmd = self.kin.ik(ARM_Q_REST, HOME_POS - ARM_BASE, HOME_R, iters=200)
+        self.qd_cmd = np.zeros(7)
+        self.q_tgt = self.q_cmd.copy()
+        self._apply_arm()
+        p, R = self.hand_from_arm()
+        self.set_wrist_pose(p, R)
         mujoco.mj_forward(m, d)
-        self.cmd_pos = d.mocap_pos[self.mocap].copy()
-        self.cmd_R = mat_from_quat(d.mocap_quat[self.mocap])
-        self.tgt_pos, self.tgt_R = self.cmd_pos.copy(), self.cmd_R.copy()
-        self.v_lin = np.zeros(3)
-        self.w_ang = np.zeros(3)
+        self.tgt_pos, self.tgt_R = p.copy(), R.copy()
+        self.sp_pos, self.sp_R = p.copy(), R.copy()
+        self.sp_v = np.zeros(3)
+        self.sp_w = np.zeros(3)
+        self.n_sub = 0
         self.finger_tgt = np.zeros(m.nu)
         self.step_i = 0
         self.released = False
@@ -336,38 +448,59 @@ class Cell:
     def tool_pose(self):
         return self.d.xpos[self.tool_bid].copy(), self.d.xmat[self.tool_bid].reshape(3, 3).copy()
 
+    def hand_from_arm(self):
+        p, R = self.kin.hand(self.q_cmd)
+        return p + ARM_BASE, R
+
+    def _apply_arm(self):
+        self.d.qpos[self.arm_qadr] = self.q_cmd
+        self.d.qvel[self.arm_dadr] = self.qd_cmd
+
     def command(self, pos, R, fingers):
         self.tgt_pos = np.clip(np.asarray(pos, float), WS_LO, WS_HI)
         self.tgt_R = np.asarray(R, float)
         self.finger_tgt = np.clip(np.asarray(fingers, float), self.m.actuator_ctrlrange[:, 0],
                                   self.m.actuator_ctrlrange[:, 1])
 
-    def _servo_substep(self, dt):
-        # second-order rate limiter on position
-        e = self.tgt_pos - self.cmd_pos
+    def _cart_substep(self, dt):
+        # the hand setpoint moves towards the commanded pose under the Cartesian limits (second order)
+        e = self.tgt_pos - self.sp_pos
         dist = np.linalg.norm(e)
-        if dist > 1e-9:
-            vdes = e / dist * min(V_LIN, math.sqrt(2 * A_LIN * dist))
-        else:
-            vdes = np.zeros(3)
-        dv = vdes - self.v_lin
+        vdes = e / dist * min(V_LIN, math.sqrt(2 * A_LIN * dist)) if dist > 1e-9 else np.zeros(3)
+        dv = vdes - self.sp_v
         n = np.linalg.norm(dv)
         if n > A_LIN * dt:
             dv *= A_LIN * dt / n
-        self.v_lin = self.v_lin + dv
-        self.cmd_pos = self.cmd_pos + self.v_lin * dt
-        # orientation
-        rv = mat_to_rotvec(self.tgt_R @ self.cmd_R.T)  # world-frame rotation from cmd to tgt
+        self.sp_v = self.sp_v + dv
+        self.sp_pos = self.sp_pos + self.sp_v * dt
+        rv = mat_to_rotvec(self.tgt_R @ self.sp_R.T)
         ang = np.linalg.norm(rv)
         wdes = rv / ang * min(V_ANG, math.sqrt(2 * A_ANG * ang)) if ang > 1e-9 else np.zeros(3)
-        dw = wdes - self.w_ang
+        dw = wdes - self.sp_w
         n = np.linalg.norm(dw)
         if n > A_ANG * dt:
             dw *= A_ANG * dt / n
-        self.w_ang = self.w_ang + dw
-        self.cmd_R = rotvec_to_mat(self.w_ang * dt) @ self.cmd_R
-        self.d.mocap_pos[self.mocap] = self.cmd_pos
-        self.d.mocap_quat[self.mocap] = quat_from_mat(self.cmd_R)
+        self.sp_w = self.sp_w + dw
+        self.sp_R = rotvec_to_mat(self.sp_w * dt) @ self.sp_R
+
+    def _servo_substep(self, dt):
+        self._cart_substep(dt)
+        self.n_sub += 1
+        if self.n_sub % IK_EVERY == 0:
+            # inverse kinematics of the setpoint, warm-started; when that lands far from the target (a local minimum
+            # against a joint limit), also try from the home posture and keep the better one
+            self.q_tgt = self.kin.best_ik([self.q_tgt, self.q_cmd, ARM_Q_REST], self.sp_pos - ARM_BASE, self.sp_R,
+                                          self.q_cmd)
+        # every joint moves towards the IK solution under its velocity and acceleration limits
+        e = self.q_tgt - self.q_cmd
+        vdes = np.sign(e) * np.minimum(ARM_QD_MAX, np.sqrt(2.0 * ARM_QDD_MAX * np.abs(e)))
+        dv = np.clip(vdes - self.qd_cmd, -ARM_QDD_MAX * dt, ARM_QDD_MAX * dt)
+        self.qd_cmd = self.qd_cmd + dv
+        self.q_cmd = np.clip(self.q_cmd + self.qd_cmd * dt, self.kin.lo, self.kin.hi)
+        self._apply_arm()
+        p, R = self.hand_from_arm()
+        self.d.mocap_pos[self.mocap] = p
+        self.d.mocap_quat[self.mocap] = quat_from_mat(R)
 
     def step(self):
         m, d = self.m, self.d
@@ -540,7 +673,7 @@ class Episode:
         m.vis.quality.offsamples = 0
         if self.render_on:
             self.renderer = mujoco.Renderer(m, IMG_H, IMG_W)
-        hold = (self.cell.cmd_pos.copy(), self.cell.cmd_R.copy(), np.zeros(m.nu))
+        hold = (self.cell.tgt_pos.copy(), self.cell.tgt_R.copy(), np.zeros(m.nu))
         self.queue = [hold] * LATENCY
         self.step_in_throw = 0
         self.announced = False
@@ -593,6 +726,7 @@ class Episode:
             "wrist_pos": p.tolist(), "wrist_quat": quat_from_mat(R).tolist(),
             "wrist_linvel": wv[3:].tolist(), "wrist_angvel": wv[:3].tolist(),
             "finger_q": d.qpos[self.act_ids].tolist(), "finger_qd": d.qvel[self.act_dofs].tolist(),
+            "arm_q": c.q_cmd.tolist(), "arm_qd": c.qd_cmd.tolist(),
             "finger_tau": d.actuator_force.tolist(),
             "touch": touch.tolist(),
             "ft_force": d.sensor("ft_force").data.tolist(), "ft_torque": d.sensor("ft_torque").data.tolist(),
@@ -639,11 +773,8 @@ def render_backgrounds():
     m, d = c.m, c.d
     m.light_castshadow[:] = 0
     m.vis.quality.offsamples = 0
-    for g in range(m.ngeom):
-        if m.geom_bodyid[g] in c.hand_bodies or m.geom_bodyid[g] == c.wrist_bid:
-            m.geom_rgba[g, 3] = 0
-    m.mat_rgba[:, 3] = 0 if False else m.mat_rgba[:, 3]
-    hidden = [g for g in range(m.ngeom) if m.geom_bodyid[g] in c.hand_bodies or m.geom_bodyid[g] == c.wrist_bid]
+    hidden = [g for g in range(m.ngeom) if m.geom_bodyid[g] in c.robot_bodies or m.geom(g).name == "pedestal"]
+    m.geom_rgba[hidden, 3] = 0
     m.geom_matid[hidden] = -1
     r = mujoco.Renderer(m, IMG_H, IMG_W)
     out = {}

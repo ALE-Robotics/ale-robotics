@@ -105,3 +105,62 @@ def axis_from_blobs(cams, bs, bh, p):
     if na < 1e-6:
         return None
     return a / na
+
+
+def blobs(mask, min_px=3, top=3):
+    """the largest connected components of a mask (8-connected), as blob() dicts, biggest first"""
+    import cv2
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+    order = sorted(range(1, n), key=lambda i: -stats[i, cv2.CC_STAT_AREA])[:top]
+    out = []
+    for i in order:
+        if stats[i, cv2.CC_STAT_AREA] < min_px:
+            break
+        b = blob(lab == i, min_px)
+        if b is not None:
+            out.append(b)
+    return out
+
+
+def locate(cams, ims, imh, tool, max_res=0.04):
+    """triangulated handle position from the best-agreeing pair of handle-coloured components of the two images
+    (the robot carries small coloured parts that the colour masks can also pick up)"""
+    S = blobs(handle_mask(ims, tool)); H = blobs(handle_mask(imh, tool))
+    best = None
+    for bs in S:
+        for bh in H:
+            p, res = triangulate_blob(cams, bs, bh)
+            if res <= max_res and (best is None or res < best[1] - 0.005 or (res < best[1] + 0.005 and bs["n"] + bh["n"] > best[2]["n"] + best[3]["n"])):
+                best = (p, res, bs, bh)
+    return best
+
+
+_BG = {}
+
+
+def background(name):
+    if name not in _BG:
+        from PIL import Image
+        _BG[name] = np.asarray(Image.open(os.path.join(HERE, "background_%s.png" % name)).convert("RGB")).astype(np.int16)
+    return _BG[name]
+
+
+def head_side(img, cam_name, b, reach, thr=30, band=1.5):
+    """which way along the blob's image direction the rest of the tool lies: +1 (along b['dir']), -1, or 0 (unsure).
+    Foreground = differs from the empty-cell view; counts foreground pixels beyond each end of the handle blob."""
+    fg = np.abs(img.astype(np.int16) - background(cam_name)).max(axis=2) > thr
+    H, W = fg.shape
+    cx, cy = b["c"][0] - 0.5, b["c"][1] - 0.5
+    d = np.asarray(b["dir"], float)
+    nrm = np.array([-d[1], d[0]])
+    half = 0.5 * b["len"]
+    cnt = {1: 0, -1: 0}
+    for sg in (1, -1):
+        for u in np.arange(half + 1.0, half + 1.0 + reach, 1.0):
+            for w in np.arange(-band, band + 1e-9, 1.0):
+                x = int(round(cx + sg * u * d[0] + w * nrm[0])); y = int(round(cy + sg * u * d[1] + w * nrm[1]))
+                if 0 <= x < W and 0 <= y < H and fg[y, x]:
+                    cnt[sg] += 1
+    if cnt[1] == cnt[-1] or max(cnt.values()) < 2:
+        return 0, cnt
+    return (1 if cnt[1] > cnt[-1] else -1), cnt

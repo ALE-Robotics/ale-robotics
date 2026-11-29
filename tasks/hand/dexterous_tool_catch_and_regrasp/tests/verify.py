@@ -31,6 +31,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ.setdefault("ALLEGRO_XML", os.path.join(HERE, "wonik_allegro", "right_hand.xml"))
+os.environ.setdefault("PANDA_XML", os.path.join(HERE, "franka_emika_panda", "panda_nohand.xml"))
 
 import numpy as np  # noqa: E402
 

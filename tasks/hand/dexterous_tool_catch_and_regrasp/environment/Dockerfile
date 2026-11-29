@@ -41,7 +41,7 @@ RUN mkdir -p /opt/dexcell/state /opt/dexcell_public/calibration && chown -R dexc
     && chmod -R u+rwX,go-rwx /opt/dexcell \
     && runuser -u dexcell -- env -i HOME=/opt/dexcell/state PATH=/opt/venv/bin:/usr/bin:/bin MUJOCO_GL=egl \
         PYOPENGL_PLATFORM=egl OMP_NUM_THREADS=1 LP_NUM_THREADS=1 MESA_SHADER_CACHE_DISABLE=true PYTHONNOUSERSITE=1 \
-        ALLEGRO_XML=/opt/dexcell/wonik_allegro/right_hand.xml \
+        ALLEGRO_XML=/opt/dexcell/wonik_allegro/right_hand.xml PANDA_XML=/opt/dexcell/franka_emika_panda/panda_nohand.xml \
         /opt/venv/bin/python3 -B -s -c "import sys, json; sys.path.insert(0, '/opt/dexcell'); import cell as C, practiced; from PIL import Image; bg = C.render_backgrounds(); [Image.fromarray(v).save('/opt/dexcell_public/calibration/background_%s.png' % k) for k, v in bg.items()]; json.dump({'image_width': C.IMG_W, 'image_height': C.IMG_H, 'cameras': {k: {'pos': list(p), 'look_at': list(t), 'up': [0, 0, 1], 'fovy_deg': f} for k, (p, t, f) in C.CAMS.items()}}, open('/opt/dexcell_public/calibration/cameras.json', 'w'), indent=1); e = C.Episode(1, n_throws=1); o = e.reset(); assert o['img_side'].shape == (C.IMG_H, C.IMG_W, 3) and o['img_side'].std() > 5 and o['img_head'].std() > 5; e.close(); print('[image] practice cell loads and renders for its account')" \
     && chown -R root:root /opt/dexcell_public && chmod -R a+rX,go-w /opt/dexcell_public \
     && rm -rf /opt/dexcell/state && mkdir -p /opt/dexcell/state && chown dexcell:dexcell /opt/dexcell/state && chmod 700 /opt/dexcell/state \
