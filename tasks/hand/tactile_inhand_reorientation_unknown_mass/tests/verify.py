@@ -439,8 +439,11 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                     score = cell.episode_score()
                     reason = "ending: " + str(cell.ending or info.get("ending"))
                 else:
-                    score = 0.0
-                    reason = "charged 0: " + reason
+                    # cut short (budget / caps / tick cap): the targets already
+                    # credited stand, the rest count 0 (denominator stays 4)
+                    score = (sum(t.get("credit") or 0.0 for t in cell.results)
+                             / cell.config["targets"])
+                    reason = "cut short: " + reason
             except (SolverAborted, SolverMissing, cellmod.ActionError, ValueError, TypeError,
                     OverflowError, KeyError, AttributeError, RecursionError) as exc:
                 aborted += 1

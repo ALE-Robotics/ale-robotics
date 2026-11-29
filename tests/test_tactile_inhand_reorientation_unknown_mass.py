@@ -58,7 +58,8 @@ def test_the_leap_copies_agree():
     payload = _files(TASK / "environment/setup/payload/hand/leap_hand")
     ground = _files(TASK / "environment/training_ground/leap_hand")
     grader = _files(TASK / "tests/leap_hand")
-    assert payload == ground == grader
+    oracle = _files(TASK / "solution/leap_hand")
+    assert payload == ground == grader == oracle
 
 
 def test_the_pool_matches_the_chosen_training_objects():
@@ -115,6 +116,10 @@ def test_the_metric_and_the_pin():
     toml = _text("task.toml")
     assert 'platform = "hand"' in toml
     assert 'name = "grounded-intelligence-initiative/tactile_inhand_reorientation_unknown_mass"' in toml
+    # the grader's wall cap must leave room to write the verdict before the stage timeout
+    cfg = json.loads(_text("tests/grader_config.json"))
+    m = re.search(r"\[verifier\]\s*\ntimeout_sec = (\d+)", toml)
+    assert m and cfg["wall_cap_s"] + 600 <= int(m.group(1))
 
 
 def test_the_oracle_token_is_attached_only_by_hash():

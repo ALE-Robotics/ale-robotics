@@ -9,6 +9,7 @@ SUB="${ALE_HOME:-/home/user}/submission"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$SUB"
 cp -r "$HERE/oracle/." "$SUB/"
+cp -r "$HERE/leap_hand" "$SUB/leap_hand"
 mv "$SUB/oracle_token" "$SUB/.oracle_token"
 cat > "$SUB/run.sh" <<'SH'
 #!/usr/bin/env bash
