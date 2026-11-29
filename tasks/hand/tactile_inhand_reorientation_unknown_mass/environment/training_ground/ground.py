@@ -44,6 +44,7 @@ RUN_DIR = "/run/inhand"
 SOCK_PATH = os.path.join(RUN_DIR, "ground.sock")
 
 BUDGET = 24
+MAX_CONCURRENT = 2          # at most 2 trials at a time
 TRIAL_TICKS = 3000          # 60 s simulated at 50 Hz
 INSPECT_RMS_RAD = 0.052     # ~3 deg RMS
 
@@ -120,12 +121,18 @@ class Handler(socketserver.StreamRequestHandler):
                         continue
                     with LOCK:
                         led = ledger_load()
+                        if OPEN_TRIALS[0] >= MAX_CONCURRENT:
+                            self._send({"ok": False,
+                                        "error": "at most %d trials at a time"
+                                                 % MAX_CONCURRENT})
+                            continue
                         if led["used"] >= min(BUDGET, len(ORDER)):
                             self._send({"ok": False, "error": "budget exhausted",
                                         "used": led["used"], "budget": BUDGET})
                             continue
                         shape, ep_seed = ORDER[led["used"]]
                         led["used"] += 1
+                        OPEN_TRIALS[0] += 1
                         ledger_save(led)
                     try:
                         cfg = dict(config.DEFAULT_CONFIG)
@@ -162,6 +169,8 @@ class Handler(socketserver.StreamRequestHandler):
                                                    _inspection_quat(cell, ep_seed)}})
                         cell.close()
                         cell = None
+                        with LOCK:
+                            OPEN_TRIALS[0] -= 1
                     else:
                         self._send({"ok": True, "done": False,
                                     "obs": wire.obs_to_json(obs)})
@@ -173,12 +182,15 @@ class Handler(socketserver.StreamRequestHandler):
                     cell.close()
                 except Exception:
                     pass
+                with LOCK:
+                    OPEN_TRIALS[0] -= 1
 
     def _send(self, obj):
         self.wfile.write((json.dumps(obj) + "\n").encode())
 
 
 LOCK = threading.Lock()
+OPEN_TRIALS = [0]
 POOL = json.load(open(POOL_PATH))
 ORDER = pool_order(POOL)
 

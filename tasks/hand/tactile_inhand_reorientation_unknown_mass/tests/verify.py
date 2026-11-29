@@ -350,6 +350,7 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                  pristine=None, gid=None, baseline=None):
     step_timeout = float(cfg_grader.get("step_timeout_s", 90))
     ep_cap = float(cfg_grader.get("episode_wall_cap_s", 1800))
+    budget = float(cfg_grader.get("controller_budget_s", 600))
     wall_cap = float(cfg_grader.get("wall_cap_s", 12 * ep_cap + 1800))
     lock = ProbeLock(rng, rate=cfg_grader.get("probe_rate", 0.01),
                      pass_fraction=cfg_grader.get("probe_pass_fraction", 0.1),
@@ -382,6 +383,7 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                 continue
             score = 0.0
             reason = "ok"
+            spent = 0.0              # this episode's controller time (launch + replies)
             ep_wall0 = time.monotonic()
             cell = None
             try:
@@ -391,9 +393,11 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                 cell = cellmod.Cell(episode, sampling.hand_nuisance(cfg["hand_seed"]),
                                     cfg, leap_dir=LEAP_DIR)
                 obs = cell.reset()
+                started = time.monotonic()
                 solver = GuardedSolver(step_timeout=step_timeout, submission=workdir,
                                        max_restarts=0)
                 solver.reset()
+                spent += time.monotonic() - started
                 done, info = False, {}
                 while not done:
                     if time.monotonic() - ep_wall0 > ep_cap:
@@ -423,7 +427,13 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                         action = lock.probe(solver, int(obs["t"]), obs_json, perturbed=other)
                     else:
                         action = solver.act(int(obs["t"]), obs_json)
-                    reply_s.append(time.monotonic() - asked)
+                    dt = time.monotonic() - asked
+                    reply_s.append(dt)
+                    spent += dt
+                    if spent > budget:
+                        reason = "controller budget ({:.0f} s) used up at t={}".format(
+                            budget, obs["t"])
+                        break
                     obs, done, info = cell.step(action)
                 if done:
                     score = cell.episode_score()
