@@ -178,6 +178,12 @@ class GuardedSolver(Solver):
         if not self.guard:
             cmd = ["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i",
                    "PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8",
+                   "TMPDIR=/tmp", "TMP=/tmp", "TEMP=/tmp", "MPLBACKEND=Agg",
+                   "MUJOCO_GL=osmesa", "PYOPENGL_PLATFORM=osmesa", "LP_NUM_THREADS=2",
+                   "OPENBLAS_CORETYPE=Haswell", "OPENBLAS_L2_SIZE=256",
+                   "OPENBLAS_NUM_THREADS=1", "OMP_NUM_THREADS=1", "MKL_NUM_THREADS=1",
+                   "NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR",
+                   "OPENCV_IPP=avx2",
                    "bash", self.entry]
         try:
             return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

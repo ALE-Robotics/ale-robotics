@@ -12,7 +12,9 @@ In this process, before exec, it:
      socketpair() succeed only for AF_UNIX and fail with EPERM for every other address
      family, io_uring_setup fails, and any non-native syscall ABI (i386, x32) fails;
   4. drops to the agent account (setgroups([]), setgid, setuid);
-  5. execs the command with a fixed whitelist environment (PATH, HOME, LANG only).
+  5. execs the command with a fixed whitelist environment: HOME, PATH (with
+     /opt/venv/bin), LANG, the headless-rendering variables and the numerics pin
+     (the same set the training ground's run regime gives the controller).
 
 The filter is inherited by every descendant and cannot be removed. No capability is needed.
 """
@@ -39,7 +41,35 @@ ARCH = {
 }
 LD_W_ABS, JEQ_K, JGE_K, RET_K = 0x20, 0x15, 0x35, 0x06
 OFF_NR, OFF_ARCH, OFF_ARG0 = 0, 4, 16
-WHITELIST_ENV = {"PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME": "/home/user", "LANG": "C.UTF-8"}
+WHITELIST_ENV = {
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin",
+    "HOME": "/home/user",
+    "LANG": "C.UTF-8",
+    "TMPDIR": "/tmp", "TMP": "/tmp", "TEMP": "/tmp",
+    "MPLBACKEND": "Agg",
+    "MUJOCO_GL": "osmesa",
+    "PYOPENGL_PLATFORM": "osmesa",
+    "LP_NUM_THREADS": "2",
+    "OPENBLAS_CORETYPE": "Haswell",
+    "OPENBLAS_L2_SIZE": "256",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+    "OPENCV_IPP": "avx2",
+}
+
+
+def whitelist_env():
+    """The whitelist environment, plus OPENCV_CPU_DISABLE on an AVX-512 host."""
+    env = dict(WHITELIST_ENV)
+    try:
+        with open("/proc/cpuinfo") as f:
+            if "avx512f" in f.read():
+                env["OPENCV_CPU_DISABLE"] = "AVX512-SKX"
+    except OSError:
+        pass
+    return env
 
 
 def _ins(code, jt, jf, k):
@@ -117,7 +147,7 @@ def main():
         sys.exit("nonet_exec: cannot change user without root")
     if a.cwd:
         os.chdir(a.cwd)
-    os.execvpe(cmd[0], cmd, dict(WHITELIST_ENV))
+    os.execvpe(cmd[0], cmd, whitelist_env())
 
 
 if __name__ == "__main__":
