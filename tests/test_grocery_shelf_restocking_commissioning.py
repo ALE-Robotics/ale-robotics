@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -288,6 +289,7 @@ class RunnerStart(unittest.TestCase):
         self.assertLess(main.index("ctl = Controller(a.submission)"), main.index("bench = Bench()"))
         self.assertLess(main.index("bench = Bench()"), main.index("bench.reset(a.unit, a.episode)"))
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "the runner's launcher installs a Linux socket filter")
     def test_a_controller_that_never_prints_ready_is_stopped(self):
         scope = self.runner_scope()
         scope["READY_TIMEOUT"] = 3.0
