@@ -197,6 +197,12 @@ summary = "Program a Franka Panda to build a four-digit robot hand from its nine
 platforms = ["hand"]
 stages = ["assembly"]
 
+[tactile_inhand_reorientation_unknown_mass]
+title = "Reorient unseen parts in a tactile hand"
+summary = "Program a 16-DoF LEAP hand to turn small machined parts — each with its own hidden mass and friction — through four target orientations in the cup, from fingertip tactile pads and a wrist camera."
+platforms = ["hand"]
+stages = ["behavior"]
+
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
 summary = "Turn clips of people moving objects with both hands into joint targets that make a pair of Sharpa robot hands move the objects the same way."
