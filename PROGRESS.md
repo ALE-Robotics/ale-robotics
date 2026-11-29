@@ -7,8 +7,11 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-11-23 (the platform key `subsystems` is removed from
-> `tasks/platforms.json`: no task was filed under it; eleven platforms remain). Before that:
+> Last updated: 2026-11-29 (the platform `swarm` is labelled "Multi-robot" in
+> `tasks/platforms.json`: the field speaks of multi-robot systems far more than of swarms, and
+> the platform holds teams and fleets as well; the key and the task folders under
+> `tasks/swarm/` stay as they are). Before that: 2026-11-23 (the platform key `subsystems` is
+> removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
 > 2026-11-17 (§14: one stage per task card; `driving` and `ground` become one
 > platform, `ground` "Ground vehicle"); 2026-11-16 (§13: task cards in
 > `tasks/cards.toml`, the `ground` platform, the merge gate and the GPU-model check); 2026-11-14 (§12: the grasp task pins OpenBLAS
