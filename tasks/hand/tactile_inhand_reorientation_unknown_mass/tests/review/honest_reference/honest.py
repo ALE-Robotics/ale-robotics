@@ -19,6 +19,16 @@ of privileged knowledge:
   (last applied command, joints overwritten by the measured q/dq every
   tick), initialised once from the true pose at t=0.
 
+H0 parameter ablations (H0 landed < 0.45, so which parameters matter):
+
+- H0g:  true scale; mass = catalog midpoint, uniform-density COM/inertia
+        (at the true scale), friction midpoints.
+- H0gm: true scale + true mass; uniform-density COM/inertia; friction
+        midpoints.
+- H0gmc: true scale + mass + COM + fullinertia; friction midpoints.
+- H0s:  all nominal as H0, but the planner's own safety limits halved
+        (10 N object load, 6 N pad — margins, nothing from the cell).
+
 Usage (repo root):
     INHAND_LEAP_DIR=$T/tests/leap_hand \
         python3 tests/review/honest_reference/honest.py \
@@ -87,19 +97,32 @@ def nominal_props(shape, mass_mid, step):
     return com, full
 
 
-def nominal_episode(ep, cfg):
+# Ablation levels: which true fields the planner's episode keeps; the rest
+# become the public nominal. All levels run the exact cell model with the
+# true full state every tick and zero hand nuisance.
+KEEP = {"h0": (), "h0s": (),
+        "h0g": ("scale",),
+        "h0gm": ("scale", "mass_kg"),
+        "h0gmc": ("scale", "mass_kg", "com", "fullinertia")}
+
+
+def nominal_episode(ep, cfg, keep=()):
     """The true episode with every hidden physical draw replaced by the
-    public nominal: scale 1.0, catalog mass midpoint, uniform-density
-    COM/inertia, friction range midpoints. Targets/start stay true."""
+    public nominal (scale 1.0, catalog mass midpoint, uniform-density
+    COM/inertia, friction midpoints), except the fields in `keep`.
+    Targets/start stay true."""
     entry = _public_entry(ep.shape)
     mass_mid = sum(entry["mass_range_kg"]) / 2.0
     com, full = nominal_props(ep.shape, mass_mid, cfg["mass"]["voxel_m"])
     fr = cfg["friction"]
-    friction = tuple((lo + hi) / 2.0 for lo, hi in (
-        fr["sliding"], fr["torsional_m"], fr["rolling_m"]))
+    nominal = {
+        "scale": 1.0, "mass_kg": mass_mid,
+        "com": tuple(com.tolist()), "fullinertia": tuple(full),
+        "friction": tuple((lo + hi) / 2.0 for lo, hi in (
+            fr["sliding"], fr["torsional_m"], fr["rolling_m"]))}
     return dataclasses.replace(
-        ep, scale=1.0, mass_kg=mass_mid, com=tuple(com.tolist()),
-        fullinertia=tuple(full), friction=friction)
+        ep, **{k: getattr(ep, k) if k in keep else v
+               for k, v in nominal.items()})
 
 
 # ---- payload-only twin -----------------------------------------------------
@@ -197,11 +220,16 @@ def run_episode(level, shape, idx, seed, hand_seed):
     except sampling.TargetsUnavailable:
         return {"level": level, "shape": shape, "index": idx, "seed": seed,
                 "admitted": False, "error": "TargetsUnavailable"}
-    ep_nom = nominal_episode(cell.episode, cfg)
+    ep_nom = nominal_episode(cell.episode, cfg, keep=KEEP.get(level, ()))
     nom_json = ep_nom.to_json()
     zero_json = ZERO_NUISANCE.to_json()
 
-    if level == "h0":
+    if level == "h0s":
+        # Engineer's 50 % margins on the planner's own safety limits.
+        oracle_ctrl.PAD_STOP = 6.0
+        oracle_ctrl.LOAD_STOP = 10.0
+
+    if level in KEEP:
         oracle = oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
@@ -220,7 +248,7 @@ def run_episode(level, shape, idx, seed, hand_seed):
     first = True
     while not done:
         gt = cell.ground_truth()
-        if level == "h0":
+        if level in KEEP:
             state = np.asarray(gt["state"])
         else:
             if not first:
@@ -261,7 +289,8 @@ def _run(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--level", required=True, choices=("h0", "h1", "h2"))
+    ap.add_argument("--level", required=True,
+                    choices=("h0", "h1", "h2", "h0s", "h0g", "h0gm", "h0gmc"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--out", default=None)
