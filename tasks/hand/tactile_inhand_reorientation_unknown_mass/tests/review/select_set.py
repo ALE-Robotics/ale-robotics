@@ -187,6 +187,8 @@ def main():
     ap.add_argument("--shard", help="K/N: run the K-th of N shards")
     ap.add_argument("--skip", type=int, default=0,
                     help="drop the first N jobs of the shard (resume)")
+    ap.add_argument("--only", help="comma list of pool:shape:lo-hi index "
+                    "ranges to run (amendment batches)")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--apply", metavar="ROWS_JSONL",
                     help="merge collected rows into selection.json")
@@ -206,6 +208,15 @@ def main():
         return
 
     jobs = candidates(selection)
+    if args.only:
+        keep = set()
+        for spec in args.only.split(","):
+            pool, shape, rng = spec.split(":")
+            lo, hi = (int(x) for x in rng.split("-"))
+            keep.add((pool, shape, lo, hi))
+        jobs = [j for j in jobs
+                if any(j[0] == p and j[1] == s and lo <= j[2] <= hi
+                       for p, s, lo, hi in keep)]
     if args.shard:
         k, n = (int(x) for x in args.shard.split("/"))
         jobs = jobs[k::n]
