@@ -118,18 +118,22 @@ ENSEMBLE_K = int(os.environ.get("INHAND_ENSEMBLE_K", "8"))
 ENSEMBLE_RISK = 1.0   # weight on the ensemble max of the safety terms
 
 
-def ensemble_episodes(ep, cfg, k):
-    """k perturbed planner episodes from the public ranges (see above)."""
+def ensemble_draws(ep, k):
+    """k (scale, mass) draws from the public ranges, seeded per episode."""
     entry = _public_entry(ep.shape)
     lo_m, hi_m = entry["mass_range_kg"]
+    rng = np.random.default_rng(ep.seed ^ 0xE05E11E)
+    return [(float(rng.uniform(0.9, 1.1)),
+             float(rng.uniform(lo_m, hi_m))) for _ in range(k)]
+
+
+def ensemble_episodes(ep, cfg, k):
+    """k perturbed planner episodes from the public ranges (see above)."""
     fr = cfg["friction"]
     fr_mid = tuple((a + b) / 2.0 for a, b in (
         fr["sliding"], fr["torsional_m"], fr["rolling_m"]))
-    rng = np.random.default_rng(ep.seed ^ 0xE05E11E)
     out = []
-    for _ in range(k):
-        s = float(rng.uniform(0.9, 1.1))
-        m = float(rng.uniform(lo_m, hi_m))
+    for s, m in ensemble_draws(ep, k):
         com, full = nominal_props(ep.shape, m, cfg["mass"]["voxel_m"])
         out.append(dataclasses.replace(
             ep, scale=s, mass_kg=m,
@@ -286,27 +290,30 @@ def _insert_frames(root):
 
 # Twin variants: level -> calibrated contact params (twin_params.json,
 # written by calibrate.py). Uncalibrated twins keep MuJoCo defaults.
-CALIBRATED = {"h1c": True, "h2c": True, "h3": True}
-TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3")
+CALIBRATED = {"h1c": True, "h2c": True, "h3": True, "r1": True}
+TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1")
 PROPAGATED = ("h2", "h2c", "h3")   # object state carried by the twin
 
 
-def build_twin(shape, calibrated=False, cfg=None):
+def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None):
     """A model built only from files the agent receives: the published
     right-hand MJCF + cell_frames.xml additions + the catalog mesh, with
-    uniform density at the public mass midpoint. `calibrated` applies
+    uniform density at `mass` (default: the public mass midpoint) and the
+    mesh scaled by `scale` (the catalog's +-10 %). `calibrated` applies
     twin_params.json contact params and the friction-range midpoints
     instead of MuJoCo defaults."""
     entry = _public_entry(shape)
-    mass_mid = sum(entry["mass_range_kg"]) / 2.0
+    mass = mass if mass is not None else sum(entry["mass_range_kg"]) / 2.0
     obj = os.path.join(PAYLOAD, "objects", "catalog", f"{shape}.obj")
-    density = mass_mid / _mesh_volume(obj)
+    density = mass / (_mesh_volume(obj) * scale ** 3)
     src = os.path.join(PAYLOAD, "hand", "leap_hand", "right_hand.xml")
     root = ET.parse(src).getroot()
     root.find("compiler").set(
         "meshdir", os.path.join(os.path.dirname(src), "assets"))
     ET.SubElement(root.find("asset"), "mesh",
-                  name="object_mesh", file=obj)
+                  name="object_mesh", file=obj,
+                  **({"scale": f"{scale} {scale} {scale}"} if scale != 1.0
+                     else {}))
     body = ET.SubElement(root.find("worldbody"), "body",
                          name="object", pos="0 0 0.3")
     ET.SubElement(body, "freejoint", name="object_pose")
@@ -336,6 +343,24 @@ class TwinOracle(oracle_ctrl.Oracle):
         model = self.twin_model
         real = model_mod.build_model
         model_mod.build_model = lambda *a, **k: model
+        try:
+            super()._build(gt)
+        finally:
+            model_mod.build_model = real
+
+
+class TwinEnsembleOracle(EnsembleOracle):
+    """R1: R0's ensemble planner on payload-only twins (the nominal one
+    plus K-1 perturbed draws), calibrated to the practice logs. Every
+    model_mod.build_model call in EnsembleOracle._build returns the next
+    pre-built twin."""
+
+    twin_models = None
+
+    def _build(self, gt):
+        it = iter(self.twin_models)
+        real = model_mod.build_model
+        model_mod.build_model = lambda *a, **k: next(it)
         try:
             super()._build(gt)
         finally:
@@ -374,15 +399,25 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle = EnsembleOracle() if level == "r0" else oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
-        twin_model = build_twin(shape, calibrated=level in CALIBRATED,
-                                cfg=cfg)
+        if level == "r1":
+            twins = [build_twin(shape, calibrated=True, cfg=cfg)]
+            twins += [build_twin(shape, calibrated=True, cfg=cfg,
+                                 scale=s, mass=m)
+                      for s, m in ensemble_draws(
+                          cell.episode, ENSEMBLE_K - 1)]
+            twin_model = twins[0]
+            oracle = TwinEnsembleOracle()
+            oracle.twin_models = twins
+        else:
+            twin_model = build_twin(shape, calibrated=level in CALIBRATED,
+                                    cfg=cfg)
+            oracle = TwinOracle()
+            oracle.twin_model = twin_model
         twin_data = mj.MjData(twin_model)
         tj = twin_model.joint("object_pose").id
         tqa = int(twin_model.jnt_qposadr[tj])
         tda = int(twin_model.jnt_dofadr[tj])
         trange = twin_model.actuator_ctrlrange.T
-        oracle = TwinOracle()
-        oracle.twin_model = twin_model
 
     t0 = time.time()
     done = False
@@ -433,7 +468,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
                     choices=("h0", "h1", "h2", "h1c", "h2c",
-                             "h0s", "h0g", "h0gm", "h0gmc", "r0"))
+                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--per-shape", type=int, default=2)
