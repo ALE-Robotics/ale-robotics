@@ -35,8 +35,11 @@ import oracle_ctrl  # noqa: E402
 SETTINGS = {
     "p1": {"com_offset_fraction": [0.10, 0.20], "weight_fraction": 0.40},
     "p2": {"com_offset_fraction": [0.00, 0.10], "weight_fraction": 0.30},
+    "p3": {"com_offset_fraction": [0.00, 0.10], "weight_fraction": 0.30,
+           "fill_fraction": 1.0},
 }
-DEV_SEEDS = {s: [9000 + 2 * i, 9001 + 2 * i]
+# pilot1 used seeds 9000-9011 (2/shape); pilot2 pairs on 9100-9123 (4/shape)
+DEV_SEEDS = {s: [9100 + 4 * i, 9101 + 4 * i, 9102 + 4 * i, 9103 + 4 * i]
              for i, s in enumerate(("cuboid", "hexprism", "prism",
                                     "bracket", "tee", "mug"))}
 
@@ -121,7 +124,7 @@ def stats(setting, shard, nshards, jobs, n=2000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--setting", choices=("p0", "p1", "p2"))
+    ap.add_argument("--setting", choices=("p0", "p1", "p2", "p3"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--stats", action="store_true")
