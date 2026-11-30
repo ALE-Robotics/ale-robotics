@@ -35,13 +35,17 @@ def names(model, objtype):
     return [mj.mj_id2name(model, objtype, i) or f"#{i}" for i in range(n)]
 
 
+def _fdict(model, fields):
+    return {f: getattr(model, f) for f in fields if hasattr(model, f)}
+
+
 def geom_fields(model):
-    return {f: getattr(model, f) for f in (
+    return _fdict(model, (
         "geom_type", "geom_contype", "geom_conaffinity", "geom_condim",
         "geom_bodyid", "geom_pos", "geom_quat", "geom_size", "geom_friction",
         "geom_solref", "geom_solimp", "geom_margin", "geom_gap",
         "geom_priority", "geom_solmix", "geom_sameframe",
-        "geom_dataid")}
+        "geom_dataid"))
 
 
 def _avail(m, fields):
@@ -92,29 +96,30 @@ def main():
         for l in g["field_diffs"]:
             print(l)
         # bodies
-        bf = lambda m: {f: getattr(m, f) for f in (
+        bf = lambda m: _fdict(m, (
             "body_pos", "body_quat", "body_ipos", "body_iquat",
-            "body_mass", "body_inertia", "body_gravcomp")}
+            "body_mass", "body_inertia", "body_gravcomp"))
         b = compare_named(m1, m2, mj.mjtObj.mjOBJ_BODY, bf, _avail(m1, list(bf(m1))))
         print("bodies only in CELL:", b["only_cell"])
         print("bodies only in TWIN:", b["only_twin"])
         for l in b["field_diffs"]:
             print(l)
         # joints
-        jf = lambda m: {f: getattr(m, f) for f in (
+        jf = lambda m: _fdict(m, (
             "jnt_pos", "jnt_axis", "jnt_stiffness",
             "jnt_range", "jnt_margin", "jnt_solref_limit",
-            "jnt_solimp_limit")}
+            "jnt_solimp_limit", "jnt_solref", "jnt_solimp",
+            "jnt_limited", "jnt_actfrclimited", "jnt_actfrcrange"))
         j = compare_named(m1, m2, mj.mjtObj.mjOBJ_JOINT, jf, _avail(m1, list(jf(m1))))
         print("joints only in CELL:", j["only_cell"])
         print("joints only in TWIN:", j["only_twin"])
         for l in j["field_diffs"]:
             print(l)
         # dofs via jnt index (same count as jnt dofadr mapping differs)
-        df = lambda m: {f: getattr(m, f) for f in (
+        df = lambda m: _fdict(m, (
             "dof_damping", "dof_armature", "dof_frictionloss",
             "dof_solref_friction", "dof_solimp_friction",
-            "dof_invweight0", "dof_M0")}
+            "dof_invweight0", "dof_M0"))
         # map dof index -> owning joint name
         def dof_name(m, d):
             ji = int(np.argmax(m.jnt_dofadr > d) - 1) if np.any(m.jnt_dofadr > d) else m.njnt - 1
@@ -125,10 +130,12 @@ def main():
         for l in ddd["field_diffs"]:
             print("dof:" + l)
         # actuators
-        af = lambda m: {f: getattr(m, f) for f in (
+        af = lambda m: _fdict(m, (
             "actuator_gainprm", "actuator_biasprm", "actuator_dynprm",
             "actuator_forcerange", "actuator_ctrlrange", "actuator_gear",
-            "actuator_actrange")}
+            "actuator_actrange", "actuator_trntype", "actuator_dyntype",
+            "actuator_gaintype", "actuator_forcelimited",
+            "actuator_ctrllimited", "actuator_actlimited"))
         a = compare_named(m1, m2, mj.mjtObj.mjOBJ_ACTUATOR, af, _avail(m1, list(af(m1))))
         print("actuators only in CELL:", a["only_cell"])
         print("actuators only in TWIN:", a["only_twin"])
