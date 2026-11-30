@@ -84,7 +84,7 @@ Each fingertip (index, middle, ring, thumb; in that order) carries one pad.
 - Per-part tolerances, drawn per unit within: overall scale +-10 % of the nominal dimensions; mass
   inside `mass_range_kg`; sliding friction coefficient 0.35 to 1.2, torsional friction 0.5 to 4 mm,
   rolling friction 0.05 to 0.5 mm (the MuJoCo `friction` triple on the part's geoms).
-- Centre of mass: a part need not be homogeneous; its centre of mass may sit off the geometric centre
+- Centre of mass: a part need not be homogeneous; its centre of mass may sit off the part-frame origin (the centre of its bounding box)
   by up to the fraction of the part's half-extent along each part axis given in `catalog.json`
   (`com_offset_fraction_max`).
 

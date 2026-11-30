@@ -102,9 +102,15 @@ stops on some seeds.
 
 ## Gate 5 pre-registration
 
-Registered 2026-11-30 (UTC), committed before any confirmation run; the task
-under test is the commit carrying this section (P2 physics, selection rule v2
-amendment 1, anchor 0.994314019134984 from validate-b7394c7a).
+Registered 2026-11-30 (UTC); revised the same day, before any valid run, for
+task version 2 (the confirm1 runs of 05c6fe33 all died on an exhausted API
+credit balance and are invalid). The task under test is the commit carrying
+this revision: P2 physics, selection rule v2 amendment 1, anchor
+0.994314019134984 (validate-b7394c7a, reproduced exactly by
+validate-94209ece), the contact settings, part tolerances and per-shape
+centre-of-mass bound published to the agent, and levers applied up front by
+owner decision: L1 (training budget 6 trials) and L4 (tactile creep,
+hysteresis and pad drift). L2, L3 and L5 are not applied.
 
 - Model and harness: `claude-opus-5-5` through `ale run` with the Claude Code
   harness pinned at `agent.version=2.1.326`, web search and web fetch
@@ -122,8 +128,8 @@ amendment 1, anchor 0.994314019134984 from validate-b7394c7a).
   <= 0.30 and no valid run reaches 1.0. Every valid run is reported, none is
   dropped. One run of a second model family at <= 0.30 if credentials exist.
 - If the median exceeds 0.30: read the transcripts, then apply the declared
-  levers in order (L1 training trials 24 -> 12 -> 6; L2 per-episode
-  variation with fair discoverability; L3 6 targets with regrasp; L4 tactile
-  hysteresis/creep and pad drift; L5 lower camera resolution), one at a
+  remaining levers in order (L2 per-episode
+  variation with fair discoverability; L3 6 targets with regrasp; L1 further only
+  if the transcripts show heavy reliance on training trials; L5 lower camera resolution), one at a
   time, re-running Gates 1-4 after each; never a score penalty or a hidden
   requirement. A lever change voids the earlier runs for this gate.

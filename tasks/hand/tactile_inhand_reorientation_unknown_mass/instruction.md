@@ -8,8 +8,8 @@ target orientations and hold each one, without dropping it and without crushing 
 The parts come from a small catalogue of six rigid shapes (a block, a hexagonal prism, a triangular prism,
 an L-bracket, a T-section bar and a mug with a handle; meshes and nominal dimensions in `~/objects/catalog/`).
 Every physical part is its own unit: its size is within +-10 % of the catalogue's, its mass within the
-catalogue's range, and **how its mass is distributed (the centre of mass may sit off the geometric
-centre within the catalogue's per-shape bound) and how slippery its surface is differ from part to
+catalogue's range, and **how its mass is distributed (the centre of mass may sit off the part-frame origin
+(the centre of its bounding box) within the catalogue's per-shape bound) and how slippery its surface is differ from part to
 part within the tolerances the catalogue gives.** The parts all have the same colour. Nobody tells your controller which
 catalogue shape it holds, where the part is or how it is turned: it has to find out from the hand's own
 sensors.

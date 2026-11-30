@@ -67,7 +67,7 @@
      -0.49913795775670955
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.13,
     0.17,
@@ -131,7 +131,7 @@
      0.680125
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.11,
     0.19,
@@ -189,7 +189,7 @@
      0.002528629843090935
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.07,
     0.13,
@@ -253,7 +253,7 @@
      -0.49833643531605665
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.18,
     0.3,
@@ -359,7 +359,7 @@
      -0.007557592846741346
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.16,
     0.25,
@@ -423,7 +423,7 @@
      0.5045567104321153
     ]
    ],
-   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the part-frame origin (the centre of its bounding box) by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
    "com_offset_fraction_max": [
     0.08,
     0.22,
