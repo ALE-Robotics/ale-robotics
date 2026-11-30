@@ -8,8 +8,9 @@ target orientations and hold each one, without dropping it and without crushing 
 The parts come from a small catalogue of six rigid shapes (a block, a hexagonal prism, a triangular prism,
 an L-bracket, a T-section bar and a mug with a handle; meshes and nominal dimensions in `~/objects/catalog/`).
 Every physical part is its own unit: its size is within +-10 % of the catalogue's, its mass within the
-catalogue's range, and **how its mass is distributed and how slippery its surface is differ from part to
-part and are not given.** The parts all have the same colour. Nobody tells your controller which
+catalogue's range, and **how its mass is distributed (the centre of mass may sit off the geometric
+centre within the catalogue's per-shape bound) and how slippery its surface is differ from part to
+part within the tolerances the catalogue gives.** The parts all have the same colour. Nobody tells your controller which
 catalogue shape it holds, where the part is or how it is turned: it has to find out from the hand's own
 sensors.
 
@@ -173,7 +174,7 @@ trials you have used.
   120 s without a request, `closed` by you) and the part's final orientation as measured by the cell's
   inspection station (`quat_palm`, palm frame; the station's error is about 3 degrees). It gives no
   score, no credit, no part pose during the trial and no part parameters.
-- **Its budget.** **24 trials** in your session, at most 2 at a time, each at most **60 s** simulated
+- **Its budget.** **6 trials** in your session, at most 2 at a time, each at most **60 s** simulated
   (3000 steps). A trial counts from when it opens, whatever its length, and the count never goes back.
 - **Whole runs.** `/opt/venv/bin/python3 ~/training/run_trial.py --part P` runs your submission in one
   trial the way the grader runs it (a fresh process from a copy of the submission, the same environment,

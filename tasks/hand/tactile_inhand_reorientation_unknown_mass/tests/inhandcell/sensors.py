@@ -7,9 +7,10 @@ TIPS = ("if_tip", "mf_tip", "rf_tip", "th_tip")
 
 
 class Sensors:
-    def __init__(self, model, data, nuisance, config, rng):
+    def __init__(self, model, data, nuisance, config, rng, drift_rng):
         self.model, self.data, self.config = model, data, config
         self.rng = rng
+        self.drift_rng = drift_rng
         self.offset = np.asarray(nuisance.encoder_offset)
         self.dead = set(nuisance.dead_taxels)
         self.bias = np.asarray(nuisance.taxel_bias).reshape(4, 1, 1)
@@ -26,6 +27,19 @@ class Sensors:
         half = pad["half_size_m"]
         self.taxel_centres = np.linspace(-half + pad["pitch_m"] / 2,
                                          half - pad["pitch_m"] / 2, g)
+        # Tactile elastomer creep (loading/unloading lag), pad zero drift and
+        # shear lag: per-episode states, advanced one control tick per tactile
+        # read. Drift draws come from the dedicated `drift_rng` stream so the
+        # sensor-noise stream is untouched.
+        tc = config["tactile"]
+        self._dt = 1.0 / config["control_hz"]
+        self._lag = np.zeros((4, g, g))
+        self._lag_lo = 1 - np.exp(-self._dt / tc["tau_load_s"])
+        self._lag_hi = 1 - np.exp(-self._dt / tc["tau_unload_s"])
+        self._shear_gain = 1 - np.exp(-self._dt / tc["shear_tau_s"])
+        self._shear_lag = np.zeros((4, 2))
+        self._pad_bias = self.drift_rng.uniform(
+            -tc["drift_bias_n"], tc["drift_bias_n"], 4)
         self.renderer = None
         self.render_options = mj.MjvOption()
         self.render_options.geomgroup[1] = False
@@ -100,7 +114,17 @@ class Sensors:
             wx = np.clip(1 - abs(centres - u[0]) / pad["pitch_m"], 0, 1)
             wy = np.clip(1 - abs(centres - u[1]) / pad["pitch_m"], 0, 1)
             pressure[p] += self.force[0] * np.outer(wx, wy)
-        pressure = np.clip(pressure + self.bias
+        # Asymmetric creep: fast on loading, slow on unloading, per taxel.
+        gain = np.where(pressure > self._lag, self._lag_lo, self._lag_hi)
+        self._lag += (pressure - self._lag) * gain
+        # Per-pad zero offset drifts as a clipped random walk, shared by the
+        # pad's taxels.
+        tc = self.config["tactile"]
+        self._pad_bias = np.clip(
+            self._pad_bias + self.drift_rng.normal(0, tc["drift_step_n"], 4),
+            -tc["drift_clip_n"], tc["drift_clip_n"])
+        pressure = np.clip(self._lag + self.bias
+                           + self._pad_bias.reshape(4, 1, 1)
                            + self.rng.normal(0, n["taxel_n"], pressure.shape),
                            0, self.config["taxel_clip_n"])
         flat = pressure.reshape(4, g * g)
@@ -108,7 +132,9 @@ class Sensors:
             for d in self.dead:
                 if pad_i * g * g <= d < (pad_i + 1) * g * g:
                     flat[pad_i, d - pad_i * g * g] = 0.0
-        shear_out = shear + self.rng.normal(0, n["shear_n"], shear.shape)
+        self._shear_lag += (shear - self._shear_lag) * self._shear_gain
+        shear_out = self._shear_lag + self.rng.normal(0, n["shear_n"],
+                                                      shear.shape)
         return pressure, shear_out
 
     def frame(self, tick, prev_state):

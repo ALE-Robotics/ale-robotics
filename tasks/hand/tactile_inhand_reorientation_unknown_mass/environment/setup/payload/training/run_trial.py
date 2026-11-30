@@ -5,7 +5,7 @@
                      [--submission ~/submission]
 
 --part picks the object (1..24; `python3 ~/training/client.py --status` lists them; every
-trial of a part is the same episode). Spends one unit of the 24-trial budget.
+trial of a part is the same episode). Spends one unit of the 6-trial budget.
 
 run.sh is started the way the grader starts it: a fresh copy of the submission, `bash
 run.sh` under the no-network filter with the grader's environment (the numerics pin,

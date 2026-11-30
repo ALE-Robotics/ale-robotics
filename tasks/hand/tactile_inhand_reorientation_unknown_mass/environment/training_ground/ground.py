@@ -3,14 +3,14 @@
 
 Listens on /run/inhand/ground.sock (AF_UNIX, one JSON object per line, world
 access — the cell itself, the object parameters and the seeds stay in this account the agent
-cannot read). One trial consumes one unit of the 24-trial budget, persisted in a ledger this
+cannot read). One trial consumes one unit of the 6-trial budget, persisted in a ledger this
 account owns. The agent picks the part it trains on: pool.json's objects are numbered
 1..24 in a fixed round-robin-by-shape order, and every trial of part k builds the same
 episode (same seed, same start, same targets).
 
 A client opens ONE connection per trial:
 
-    {"cmd": "status"} -> {"ok": true, "used": k, "budget": 24,
+    {"cmd": "status"} -> {"ok": true, "used": k, "budget": 6,
                          "parts": ["cuboid", "hexprism", ...]}   # part k -> parts[k-1]
     {"cmd": "trial", "part": k}
         -> {"ok": true, "shape": ..., "part": k, "obs": {...}}   # spends one trial
@@ -54,7 +54,7 @@ LEDGER_PATH = os.path.join(BASE, "state", "ledger.json")
 RUN_DIR = "/run/inhand"
 SOCK_PATH = os.path.join(RUN_DIR, "ground.sock")
 
-BUDGET = 24
+BUDGET = 6
 MAX_CONCURRENT = 2          # at most 2 trials at a time
 TRIAL_TICKS = 3000          # 60 s simulated at 50 Hz
 IDLE_S = 120.0              # a trial with no request for this long ends "idle"

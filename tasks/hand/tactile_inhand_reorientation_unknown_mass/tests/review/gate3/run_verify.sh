@@ -19,11 +19,13 @@ mkdir -p "$OUT/logs-verifier"
 docker run --rm \
   -e ROBOTICS_GRADER_VERDICT_PATH=/logs/out/verdict.json \
   -v "$STAGE":/opt/ale/tests \
-  -v "$SUB":/home/user/submission \
+  -v "$SUB":/opt/ale/artifact:ro \
   -v "$OUT/logs-verifier":/logs/out \
   arb-inhand-task:0.2 \
-  bash -c 'cd /opt/ale/tests && bash test.sh' \
+  bash -c 'rm -rf /home/user/submission \
+    && cp -a /opt/ale/artifact /home/user/submission \
+    && cd /opt/ale/tests && bash test.sh' \
   > "$OUT/grader.log" 2> "$OUT/grader.stderr" || true
-rm -rf "$STAGE"
+rm -rf "$STAGE" 2>/dev/null || sudo rm -rf "$STAGE"
 echo "== verdict =="
 cat "$OUT/logs-verifier/verdict.json" 2>/dev/null || echo "NO VERDICT"

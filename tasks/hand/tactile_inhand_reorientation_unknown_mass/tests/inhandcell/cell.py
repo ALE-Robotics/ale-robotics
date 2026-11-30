@@ -33,8 +33,11 @@ class Cell:
         self.model = model_mod.build_model(leap_dir, episode, hand_nuisance, config)
         self.data = mj.MjData(self.model)
         self.rng = noise_generator(episode.seed)
+        self.drift_rng = np.random.default_rng(
+            sampling.keyed(episode.seed, "tactile-drift"))
         self.sensors = sensors_mod.Sensors(
-            self.model, self.data, hand_nuisance, config, self.rng)
+            self.model, self.data, hand_nuisance, config, self.rng,
+            self.drift_rng)
         self.ctrlrange = self.model.actuator_ctrlrange
         self.object_body = self.model.body("object").id
         self.object_qpos = int(self.model.jnt_qposadr[

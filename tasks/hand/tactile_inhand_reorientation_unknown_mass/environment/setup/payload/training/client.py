@@ -19,7 +19,7 @@ controller for at most 60 s simulated (3000 control ticks). Every trial of part 
 same episode — same start, same targets. Each observation is the dict the grading wire
 carries: t, the current target quat and index, target_time_left_s, the hold flags,
 q/dq/q_cmd/effort, the tactile pressure/shear arrays, a camera frame every 5th tick. A trial
-that hears nothing for 120 s ends with the ending "idle". The budget is 24 trials; the
+that hears nothing for 120 s ends with the ending "idle". The budget is 6 trials; the
 ground refuses {"ok": false, "error": "budget exhausted"} afterwards.
 """
 

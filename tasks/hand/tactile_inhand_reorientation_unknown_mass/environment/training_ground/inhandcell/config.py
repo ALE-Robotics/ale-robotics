@@ -31,6 +31,10 @@ DEFAULT_CONFIG = {
     "noise": {"q_rad": 0.001, "dq_rad_s": 0.02, "effort_nm": 0.005,
               "taxel_n": 0.02, "shear_n": 0.03},
     "taxel_clip_n": 4.0,
+    # Tactile elastomer creep + pad zero drift (L4 sensor spec).
+    "tactile": {"tau_load_s": 0.05, "tau_unload_s": 0.30,
+                "shear_tau_s": 0.10, "drift_bias_n": 0.10,
+                "drift_step_n": 0.004, "drift_clip_n": 0.25},
     "pad": {"half_size_m": 0.008, "pitch_m": 0.004, "grid": 4},
     "spawn": {"lift_m": 0.004, "offset_radius_m": 0.005,
             "contact_z": [0.10, 0.34]},

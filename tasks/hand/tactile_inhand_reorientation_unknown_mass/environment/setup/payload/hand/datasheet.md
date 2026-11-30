@@ -66,10 +66,29 @@ Each fingertip (index, middle, ring, thumb; in that order) carries one pad.
 - Spatial response: a point load is shared among the taxels whose centres lie within one pitch of it, in
   each direction, with a weight that falls linearly from 1 at the taxel centre to 0 at one pitch.
 - Range: 0 to 4 N per taxel (a reading saturates at 4 N). Noise: 0.02 N rms per taxel.
-- Shear: `shear[pad]` = the resultant tangential force on the pad, `(x, y)` in the pad frame, N; noise
-  0.03 N rms per component.
+- Response (elastomer creep): each taxel's reading lags the true pressure first-order, time constant
+  about 50 ms on loading and about 300 ms on unloading.
+- Zero offset: each pad carries a shared offset across its taxels, up to +-0.10 N at the start of an
+  episode, then a slow random drift bounded to +-0.25 N per pad.
+- Shear: `shear[pad]` = the resultant tangential force on the pad, `(x, y)` in the pad frame, N; a
+  first-order lag of about 100 ms, noise 0.03 N rms per component.
 
-## 6. Wrist camera
+## 6. The manipulated part
+
+- One rigid body, free in the hand. Its geoms use MuJoCo contact dimension 6 (sliding, torsional and
+  rolling friction), `solref` 0.006 1.0, `solimp` 0.9 0.97 0.001 0.5 2 and contact `priority` 1. The
+  hand's own geoms keep the contact parameters of `right_hand.xml`.
+- The simulator steps with a 0.002 s timestep, 10 substeps per 20 ms control step; the solver options
+  are the `<option>` block of `right_hand.xml` (`integrator="implicitfast"`, `cone="elliptic"`,
+  `impratio="100"`) with MuJoCo defaults elsewhere.
+- Per-part tolerances, drawn per unit within: overall scale +-10 % of the nominal dimensions; mass
+  inside `mass_range_kg`; sliding friction coefficient 0.35 to 1.2, torsional friction 0.5 to 4 mm,
+  rolling friction 0.05 to 0.5 mm (the MuJoCo `friction` triple on the part's geoms).
+- Centre of mass: a part need not be homogeneous; its centre of mass may sit off the geometric centre
+  by up to the fraction of the part's half-extent along each part axis given in `catalog.json`
+  (`com_offset_fraction_max`).
+
+## 7. Wrist camera
 
 - The camera `wrist` in `cell_frames.xml` (MuJoCo camera convention: it looks along its -z axis, image up
   along +y), mounted on the palm, looking along the palm toward the fingers.
@@ -77,7 +96,7 @@ Each fingertip (index, middle, ring, thumb; in that order) carries one pad.
 - One image every 5th control step (10 Hz). Exposure 20 ms: a moving part is blurred.
 - Visible: the hand, the part and the tray below; the scene is lit by the cell's fixed lamps.
 
-## 7. Safety limits
+## 8. Safety limits
 
 - Pad overload: any pad's total normal force above 12 N for more than 3 consecutive control steps trips
   the protective stop.

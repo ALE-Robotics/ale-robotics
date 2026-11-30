@@ -1,5 +1,26 @@
 {
  "units": "metres, kg, N; quats (w,x,y,z), part frame = mesh frame",
+ "tolerances": {
+  "scale": [
+   0.9,
+   1.1
+  ],
+  "friction": {
+   "sliding": [
+    0.35,
+    1.2
+   ],
+   "torsional_m": [
+    0.0005,
+    0.004
+   ],
+   "rolling_m": [
+    5e-05,
+    0.0005
+   ]
+  },
+  "com_offset": "per shape, com_offset_fraction_max of each half-extent along each part axis"
+ },
  "shapes": {
   "mug": {
    "dims": [
@@ -46,7 +67,12 @@
      -0.49913795775670955
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.13,
+    0.17,
+    0.29
+   ]
   },
   "cuboid": {
    "dims": [
@@ -105,7 +131,12 @@
      0.680125
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.11,
+    0.19,
+    0.28
+   ]
   },
   "prism": {
    "dims": [
@@ -158,7 +189,12 @@
      0.002528629843090935
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.07,
+    0.13,
+    0.33
+   ]
   },
   "bracket": {
    "dims": [
@@ -217,7 +253,12 @@
      -0.49833643531605665
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.18,
+    0.3,
+    0.29
+   ]
   },
   "hexprism": {
    "dims": [
@@ -318,7 +359,12 @@
      -0.007557592846741346
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.16,
+    0.25,
+    0.26
+   ]
   },
   "tee": {
    "dims": [
@@ -377,7 +423,12 @@
      0.5045567104321153
     ]
    ],
-   "note": "every physical part is its own unit: its size is within +-10% of the nominal dims, its mass inside the range below; how its mass is distributed and how slippery its surface is differ from part to part and are not given"
+   "note": "every physical part is its own unit: its size is within the scale tolerance of the nominal dims, its mass inside the range below; its centre of mass may sit off the geometric centre by up to com_offset_fraction_max of each half-extent along each part axis, and its friction coefficients lie anywhere in the tolerance ranges",
+   "com_offset_fraction_max": [
+    0.08,
+    0.22,
+    0.25
+   ]
   }
  }
 }

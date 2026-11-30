@@ -93,7 +93,7 @@ stops on some seeds.
   OpenBLAS/NumPy pin (written on the reference machine).
 - `tests/review/`: maintainer tooling (check_cell, oracle_dev, select_set, make_practice,
   fleet scripts).
-- `environment/training_ground/`: the trial service (training hand only, 24-trial budget,
+- `environment/training_ground/`: the trial service (training hand only, 6-trial budget,
   60 s per trial, agent picks the part 1..24 in a fixed round-robin-by-shape order,
   robot log + ending + ~3 deg inspection).
 - `environment/setup/payload/`: the agent's givens (hand datasheet + nominal model +

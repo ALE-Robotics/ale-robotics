@@ -17,7 +17,8 @@ import re
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 TASK = REPO / "tasks" / "hand" / "tactile_inhand_reorientation_unknown_mass"
-TRIALS = 24
+TRIALS = 6
+POOL = 24
 TRIAL_S = 60
 EPISODES = 12
 SHAPES = ["cuboid", "hexprism", "prism", "bracket", "tee", "mug"]
@@ -69,7 +70,7 @@ def test_the_pool_matches_the_chosen_training_objects():
     for e in seeds["training"]:
         per[e["shape"]].append(e["seed"])
     assert pool["seeds"] == per
-    assert sum(len(v) for v in per.values()) <= TRIALS
+    assert sum(len(v) for v in per.values()) == POOL
 
 
 def test_the_pool_states_the_training_hand():
