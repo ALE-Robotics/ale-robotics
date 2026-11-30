@@ -1097,3 +1097,29 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   11, selftest pass. Commits 07c6fe30.
 - Gotchas: runs/inhand/selection_v2/rows.jsonl holds every v2 row; mug's first-16 admission rate
   on the training hand was 1/40 — amendment needed for it, bracket, cuboid, tee.
+
+### 2026-12-01 — in-hand task: option A publish + L1 (6 trials) + L4 (tactile creep/drift)
+
+- Published (agent-facing only): datasheet §6 "The manipulated part" gives the object geom
+  contact model (condim 6, solref [0.006,1.0], solimp [0.9,0.97,0.001,0.5,2], priority 1), the
+  solver options (0.002 s timestep, 10 substeps, right_hand.xml's <option> block) and the
+  per-part tolerances (scale +-10%, mass range, friction 0.35-1.2 / 0.5-4 mm / 0.05-0.5 mm).
+  catalog.json gains a top-level `tolerances` block and per-shape `com_offset_fraction_max`
+  (p99 of 2000 generator draws per part axis, rounded up to 0.01; tests/review/com_bounds.py,
+  output committed). The weight/fill mechanism is NOT described. Diff verified by compiling
+  the hidden cell vs the payload twin: options identical, only the object geom differed.
+- L1: training budget 24 -> 6 (ground.py BUDGET, instruction, client/run_trial docstrings,
+  repo test). Pool stays 24 parts; agent picks 6. MAX_CONCURRENT stays 2.
+- L4: sensors.py gains asymmetric taxel creep (tau 50 ms load / 300 ms unload), per-pad
+  zero drift (b0 ~ U(+-0.10) N, random walk N(0,0.004)/tick, clip +-0.25 N) and shear lag
+  (tau 100 ms). New RNG stream `keyed(seed, "tactile-drift")` — existing streams and physics
+  untouched. Both inhandcell copies byte-identical except hand_seed. Protective stop and
+  crush keep using TRUE loads (cell.py pad_raw -> _stop_reason).
+- Fairness: tests/review/fairness_invariance.py — oracle trajectory/state/score on hidden
+  cuboid seed 6655341313602503011 is bit-identical pre vs post change (1612 ticks, score
+  0.9993331801645677, 0 mismatched hashes; reference in tests/review/fairness/).
+- Practice recordings regenerated on the training cell (new sensor stream in the logs).
+- GATE 1 re-met on the new build: validate-94209ece untouched 0.0, oracle 1.0,
+  reorientation_score EXACTLY 0.994314019134984 (grading_wall 3101 s). Gates: repo pytest 11,
+  ale lint ok, lint_domain ok, task_assets ok, selftest pass.
+- Awaiting owner review of agent-facing wording before any Opus relaunch.
