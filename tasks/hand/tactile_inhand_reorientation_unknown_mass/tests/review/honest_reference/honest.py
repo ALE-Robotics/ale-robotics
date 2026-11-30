@@ -481,7 +481,7 @@ PUBLISHED_CONTACT = {"solref": "0.006 1.0",
 
 
 def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None,
-               published=False, com=None, friction=None):
+               published=False, com=None, friction=None, fullinertia=None):
     """A model built only from files the agent receives: the published
     right-hand MJCF + cell_frames.xml additions + the catalog mesh, with
     uniform density at `mass` (default: the public mass midpoint) and the
@@ -526,7 +526,7 @@ def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None,
     if friction is not None:
         geom.set("friction", " ".join(map(str, friction)))
     if com is not None:
-        full = _fullinertia_about(
+        full = fullinertia if fullinertia is not None else _fullinertia_about(
             com, shape, mass, scale,
             (cfg or config.DEFAULT_CONFIG)["mass"]["voxel_m"])
         geom.attrib.pop("density", None)
