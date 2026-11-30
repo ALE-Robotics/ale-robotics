@@ -54,7 +54,7 @@ TASK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
 sys.path.insert(0, os.path.join(TASK, "solution", "oracle"))
 sys.path.insert(0, os.path.join(TASK, "tests"))
 
-from inhandcell import cell as cellmod, catalog, config, sampling, wire  # noqa: E402
+from inhandcell import cell as cellmod, catalog, config, quat, sampling, wire  # noqa: E402
 import inhandcell.model as model_mod  # noqa: E402
 import oracle_ctrl  # noqa: E402
 
@@ -290,9 +290,151 @@ def _insert_frames(root):
 
 # Twin variants: level -> calibrated contact params (twin_params.json,
 # written by calibrate.py). Uncalibrated twins keep MuJoCo defaults.
-CALIBRATED = {"h1c": True, "h2c": True, "h3": True, "r1": True}
-TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1")
-PROPAGATED = ("h2", "h2c", "h3")   # object state carried by the twin
+CALIBRATED = {"h1c": True, "h2c": True, "h3": True, "r1": True, "r2": True}
+TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1", "r2")
+PROPAGATED = ("h2", "h2c", "h3", "r2")   # object state carried by the twin
+
+
+# ---- R2: wrist-camera pose estimation on the twin --------------------------
+#
+# Render-and-compare. At the first frame: hypotheses = shape x rest
+# orientation x yaw (10 deg bins) x scale {0.9, 1.0, 1.1} at the cup
+# position; the pose used is the best WITHIN the episode's true shape --
+# the global best shape is recorded as the shape-ID diagnostic instead of
+# switching the planner's shape (an honest agent that mis-IDs the shape is
+# a different failure mode; kept separate so R2 measures tracking only).
+# Between frames the twin propagates the object with the applied command;
+# on every camera frame a local search (+-0.1 rad about the 3 axes, +-5 mm)
+# overwrites the twin object pose whenever it lowers the image loss.
+
+def _render(renderer, model, data):
+    renderer.update_scene(data, camera="wrist")
+    renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = False
+    return renderer.render()
+
+
+def _loss(a, b):
+    return float(np.abs(a.astype(np.int16) - b.astype(np.int16)).mean())
+
+
+class CameraEstimator:
+    """One per episode; holds a nominal search twin per (shape, scale)."""
+
+    def __init__(self, shape_true, shapes, cfg):
+        self.shape_true = shape_true
+        self.cfg = cfg
+        self.cfg_shapes = shapes
+        self.twins = {}           # (shape, scale) -> (model, data, renderer)
+        self.shape_guess = None
+        self.init_err = None
+        self.track_errs = []
+
+    def _twin(self, shape, scale):
+        key = (shape, scale)
+        if key not in self.twins:
+            m = build_twin(shape, calibrated=True, cfg=self.cfg, scale=scale)
+            d = mj.MjData(m)
+            r = mj.Renderer(m, height=self.cfg["camera"]["height"],
+                            width=self.cfg["camera"]["width"])
+            self.twins[key] = (m, d, r)
+        return self.twins[key]
+
+    def _place(self, m, d, quat_c, xy):
+        """Bisect the drop height like the cell's placement (no
+        interpenetration); returns the resting z or None."""
+        tj = m.joint("object_pose").id
+        qa = int(m.jnt_qposadr[tj])
+        pts = catalog.surface_points(self._shape) * self._scale
+        rot = quat.to_matrix(np.asarray(quat_c, dtype=float))
+        lowest = (pts @ rot.T)[:, 2].min()
+
+        def pen(z):
+            d.qpos[qa:qa + 3] = (xy[0], xy[1], z - lowest)
+            d.qpos[qa + 3:qa + 7] = quat_c
+            d.qvel[:] = 0
+            mj.mj_forward(m, d)
+            md = 0.0
+            for c in d.contact[:d.ncon]:
+                if c.geom1 == self._ogeom or c.geom2 == self._ogeom:
+                    md = min(md, c.dist)
+            return md
+
+        palm_z = d.body("palm").xpos[2]
+        zlo, zhi = palm_z, palm_z + 0.20
+        if pen(zhi) < 0:
+            return None
+        for _ in range(20):
+            mid = 0.5 * (zlo + zhi)
+            if pen(mid) < 0:
+                zlo = mid
+            else:
+                zhi = mid
+        return zhi - lowest
+
+    def init(self, frame, q_meas):
+        """Full hypothesis search on the first frame. Returns
+        (pos, quat) in the twin world for the planner's shape."""
+        entry = _public_entry(self.shape_true)
+        best_true = best_any = (np.inf, None)
+        cup = np.asarray(self.cfg["cup_xy"])
+        for shape in self.cfg_shapes:
+            centry = _public_entry(shape)
+            sym = {"type": "finite", "quats": centry["symmetry_quats"]}
+            mass_mid = sum(centry["mass_range_kg"]) / 2.0
+            for scale in (0.9, 1.0, 1.1):
+                m, d, r = self._twin(shape, scale)
+                self._shape, self._scale = shape, scale
+                self._ogeom = m.geom("object_geom").id
+                d.qpos[:16] = q_meas
+                com, _ = nominal_props(shape, mass_mid,
+                                       self.cfg["mass"]["voxel_m"])
+                com = np.asarray(com) * scale
+                for cls in centry["rest_orientations"]:
+                    for b in range(36):
+                        cand = sampling.oriented(
+                            cls, (b + 0.5) * np.pi / 18, sym,
+                            shape, scale, com)
+                        z = self._place(m, d, cand, cup)
+                        if z is None:
+                            continue
+                        img = _render(r, m, d)
+                        l = _loss(img, frame)
+                        pos = np.array([cup[0], cup[1], z])
+                        if l < best_any[0]:
+                            best_any = (l, (shape, pos, np.asarray(cand)))
+                        if shape == self.shape_true and l < best_true[0]:
+                            best_true = (l, (shape, pos, np.asarray(cand)))
+        self.shape_guess = best_any[1][0] if best_any[1] else None
+        return best_true[1]
+
+    def correct(self, model, data, renderer, frame, tqa):
+        """Local search around the twin's object pose; overwrite on a
+        lower image loss."""
+        pos0 = data.qpos[tqa:tqa + 3].copy()
+        quat0 = data.qpos[tqa + 3:tqa + 7].copy()
+        cur_img = _render(renderer, model, data)
+        base = _loss(cur_img, frame)
+        best = (base, pos0, quat0)
+        cands = []
+        for ax in np.eye(3):
+            for dth in (-0.1, 0.1):
+                qd = quat.from_axis_angle(ax, dth)
+                cands.append((pos0, quat.mul(qd, quat0)))
+        for i in range(3):
+            for s in (-0.005, 0.005):
+                p = pos0.copy()
+                p[i] += s
+                cands.append((p, quat0))
+        for p, q in cands:
+            data.qpos[tqa:tqa + 3] = p
+            data.qpos[tqa + 3:tqa + 7] = q
+            mj.mj_forward(model, data)
+            l = _loss(_render(renderer, model, data), frame)
+            if l < best[0]:
+                best = (l, p.copy(), q.copy())
+        data.qpos[tqa:tqa + 3] = best[1]
+        data.qpos[tqa + 3:tqa + 7] = best[2]
+        mj.mj_forward(model, data)
 
 
 def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None):
@@ -399,7 +541,7 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle = EnsembleOracle() if level == "r0" else oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
-        if level == "r1":
+        if level in ("r1", "r2"):
             twins = [build_twin(shape, calibrated=True, cfg=cfg)]
             twins += [build_twin(shape, calibrated=True, cfg=cfg,
                                  scale=s, mass=m)
@@ -418,6 +560,21 @@ def run_episode(level, shape, idx, seed, hand_seed):
         tqa = int(twin_model.jnt_qposadr[tj])
         tda = int(twin_model.jnt_dofadr[tj])
         trange = twin_model.actuator_ctrlrange.T
+        if level == "r2":
+            pub = json.load(open(PUBLIC_CATALOG))["shapes"]
+            est = CameraEstimator(shape, list(pub), cfg)
+            corr_renderer = mj.Renderer(
+                twin_model, height=cfg["camera"]["height"],
+                width=cfg["camera"]["width"])
+            sym_true = catalog.shape_entry(shape)["symmetry"]
+            est_ready = False
+            # Parked pose until the first frame: above the cup in the
+            # first catalog rest orientation (the agent knows the cup).
+            cup = np.asarray(cfg["cup_xy"])
+            twin_data.qpos[tqa:tqa + 3] = (cup[0], cup[1], 0.16)
+            twin_data.qpos[tqa + 3:tqa + 7] = pub[shape][
+                "rest_orientations"][0]
+            twin_data.qvel[tda:tda + 6] = 0
 
     t0 = time.time()
     done = False
@@ -434,7 +591,30 @@ def run_episode(level, shape, idx, seed, hand_seed):
                 mj.mj_step(twin_model, twin_data, SUBSTEPS)
             twin_data.qpos[:tqa] = np.asarray(obs["q"])
             twin_data.qvel[:tda] = np.asarray(obs["dq"])
-            if first or level not in PROPAGATED:
+            if level == "r2":
+                frame = obs.get("camera")
+                if frame is not None:
+                    frame = np.asarray(frame)
+                    if not est_ready:
+                        found = est.init(frame, np.asarray(obs["q"]))
+                        if found is not None:
+                            _, pos, cq = found
+                            twin_data.qpos[tqa:tqa + 3] = pos
+                            twin_data.qpos[tqa + 3:tqa + 7] = cq
+                            twin_data.qvel[tda:tda + 6] = 0
+                            tpq, _ = _obj_truth(cell, gt)
+                            est.init_err = float(quat.sym_error(
+                                np.asarray(cq), np.asarray(tpq[3:]),
+                                sym_true))
+                            est_ready = True
+                    else:
+                        est.correct(twin_model, twin_data, corr_renderer,
+                                    frame, tqa)
+                        tpq, _ = _obj_truth(cell, gt)
+                        est.track_errs.append(float(quat.sym_error(
+                            np.asarray(twin_data.qpos[tqa + 3:tqa + 7]),
+                            np.asarray(tpq[3:]), sym_true)))
+            elif first or level not in PROPAGATED:
                 pos_quat, vel = _obj_truth(cell, gt)
                 twin_data.qpos[tqa:tqa + 7] = pos_quat
                 twin_data.qvel[tda:tda + 6] = vel
@@ -456,6 +636,13 @@ def run_episode(level, shape, idx, seed, hand_seed):
     summ.update({"level": level, "index": idx,
                  "wall_s": round(wall, 1), "sim_s": sim_s,
                  "wall_per_sim": round(wall / max(sim_s, 1e-9), 3)})
+    if level == "r2":
+        summ.update({
+            "shape_guess": est.shape_guess,
+            "shape_correct": est.shape_guess == shape,
+            "init_err_rad": est.init_err,
+            "track_err_mean": (float(np.mean(est.track_errs))
+                               if est.track_errs else None)})
     cell.close()
     return summ
 
@@ -468,7 +655,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
                     choices=("h0", "h1", "h2", "h1c", "h2c",
-                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1"))
+                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1", "r2"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--per-shape", type=int, default=2)
