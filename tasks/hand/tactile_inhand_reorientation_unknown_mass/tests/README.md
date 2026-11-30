@@ -102,4 +102,28 @@ stops on some seeds.
 
 ## Gate 5 pre-registration
 
-(placeholder — the owner records the pre-registration here)
+Registered 2026-11-30 (UTC), committed before any confirmation run; the task
+under test is the commit carrying this section (P2 physics, selection rule v2
+amendment 1, anchor 0.994314019134984 from validate-b7394c7a).
+
+- Model and harness: `claude-opus-5-5` through `ale run` with the Claude Code
+  harness pinned at `agent.version=2.1.326`, web search and web fetch
+  disabled, the task's own `task.toml` limits (agent 28800 s, no network,
+  8 vCPU / 16 GB), one run per droplet (s-8vcpu-16gb-amd), no hint or prompt
+  beyond `instruction.md`.
+- Validity: a run counts only if its agent phase ends without a harness or
+  evaluation failure: no credential or API error, no 600 s silent-stream
+  cutoff, no `stop_reason: max_tokens` empty turns dominating the end of the
+  run, no 30-minute request timeout, no ModuleNotFoundError of the stack, no
+  agent-phase crash, and the verifier writes a verdict. Agent-phase timeout
+  at 28800 s is the task's own limit and is valid. An invalid run is
+  reported with its cause and replaced by a fresh run; it is never counted.
+- Pass: at least 3 valid runs; the median `reward` (engine-rounded) is
+  <= 0.30 and no valid run reaches 1.0. Every valid run is reported, none is
+  dropped. One run of a second model family at <= 0.30 if credentials exist.
+- If the median exceeds 0.30: read the transcripts, then apply the declared
+  levers in order (L1 training trials 24 -> 12 -> 6; L2 per-episode
+  variation with fair discoverability; L3 6 targets with regrasp; L4 tactile
+  hysteresis/creep and pad drift; L5 lower camera resolution), one at a
+  time, re-running Gates 1-4 after each; never a score penalty or a hidden
+  requirement. A lever change voids the earlier runs for this gate.
