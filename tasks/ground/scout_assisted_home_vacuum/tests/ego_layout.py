@@ -82,7 +82,7 @@ class Apartment:
     def __init__(self, seed, order_key=None):
         r = random.Random(seed)
         self.seed = seed
-        cols, rows = r.choice((3, 4)), 3
+        cols, rows = r.choice(((3, 3), (4, 3), (3, 4), (4, 4)))
         self.cols, self.rows = cols, rows
         xs, ys = [0.0], [0.0]
         for edge, n in ((xs, cols), (ys, rows)):
@@ -177,6 +177,26 @@ class Apartment:
             kinds[free.pop()] = kind
         for i in free:
             kinds[i] = "sitting room"
+        study = next(i for i, k in kinds.items() if k == "study")
+        reading = next(i for i, k in kinds.items() if k == "reading room")
+        dist = {study: 0}
+        frontier = [study]
+        for node in frontier:
+            for edge in edges:
+                if node in edge:
+                    nxt = edge[0] if node == edge[1] else edge[1]
+                    if nxt not in dist:
+                        dist[nxt] = dist[node] + 1
+                        frontier.append(nxt)
+        eligible = [
+            i
+            for i, k in kinds.items()
+            if k not in ("study", "bedroom", "foyer", "laundry")
+        ]
+        far = r.choice(
+            [i for i in eligible if dist[i] >= min(3, max(dist[j] for j in eligible))]
+        )
+        kinds[reading], kinds[far] = kinds[far], kinds[reading]
         self.rooms = []
         self.fixtures = []
         for i in range(n):
@@ -206,6 +226,15 @@ class Apartment:
             for f in self.fixtures
             if f.room == self.study and f.mesh == "bookcaseOpen"
         )
+        self.reading = next(p.id for p in self.rooms if p.kind == "reading room")
+        self.shelves = {
+            "study": self.shelf,
+            "reading": next(
+                f
+                for f in self.fixtures
+                if f.room == self.reading and f.mesh == "bookcaseOpen"
+            ),
+        }
         gate = doors[service]
         fx, fy = self.rooms[self.foyer].center
         lx, ly = self.rooms[self.laundry].center
@@ -235,19 +264,30 @@ class Apartment:
                 else:
                     x = x1 - 0.90 if side_name == "east" else x0 + 0.90
                     points = [(x, cy - 0.85), (x, cy + 0.85)]
-                for j, p in enumerate(points):
-                    self.spots[i, side_name, j] = p
+                for j, (x, y) in enumerate(points):
+                    self.spots[i, side_name, j] = (
+                        x + r.uniform(-0.17, 0.17),
+                        y + r.uniform(-0.17, 0.17),
+                    )
         self.spots["under-carton"] = self.box
         wall_pairs = (("north", "south"), ("east", "west"))
         bedroom_axis, living_axis = r.choice(wall_pairs), r.choice(wall_pairs)
-        order = random.Random(r.getrandbits(96) if order_key is None else order_key)
-        pole = order.randrange(2)
+        if r.randrange(2):
+            bedroom_axis = bedroom_axis[::-1]
+        if r.randrange(2):
+            living_axis = living_axis[::-1]
+        # All four counterfactual dispatches have the same text, geometry and powder.
+        draw = r.randrange(4) if order_key is None else int(order_key) % 4
+        pole, second = divmod(draw, 2)
+        self.inks = {
+            "study": ("amber", "blue")[pole],
+            "reading": ("amber", "blue")[second],
+        }
+        self.bed_options, self.live_options = bedroom_axis, living_axis
         self.requested_bedroom = self.bedrooms[pole]
-        self.bed_wall, self.living_wall = (
-            order.choice(bedroom_axis),
-            order.choice(living_axis),
-        )
-        self.parking = order.choice(("blue", "amber"))
+        self.bed_wall, self.living_wall = bedroom_axis[pole], living_axis[second]
+        self.parking = self.inks["study"]
+        self.priority = ("bedroom", "living") if second == 0 else ("living", "bedroom")
         # Only two wall pairs per room contain powder. Which is dirt depends on the order.
         self.spots = {
             k: v
@@ -255,20 +295,26 @@ class Apartment:
             if k == "under-carton"
             or k[1] in (living_axis if k[0] == self.living else bedroom_axis)
         }
-        self.wanted = {(self.requested_bedroom, self.bed_wall, j) for j in range(2)}
-        self.wanted.update((self.living, self.living_wall, j) for j in range(2))
+        self.groups = {
+            "bedroom": {(self.requested_bedroom, self.bed_wall, j) for j in range(2)},
+            "living": {(self.living, self.living_wall, j) for j in range(2)},
+        }
+        self.wanted = self.groups["bedroom"] | self.groups["living"]
         self.wanted.add("under-carton")
         self.rug = self.rooms[
             next(i for i in range(n) if kinds[i] == "dining room")
         ].center
         self.prompt = (
-            f"Clean both spills beside the {self.bed_wall} wall of the "
-            f"{'northern' if pole else 'southern'} bedroom (there are two bedrooms), "
-            f"both beside the {self.living_wall} wall in the living room, and the spill under "
-            "the supply carton. Leave all other powder and the woven rug untouched. "
-            "The job slip on top of the study bookcase shows the final parking mat. "
-            "Push the carton onto the linen mat just inside the laundry, then back to the "
-            "indicated foyer mat. Return the vacuum to the dock. Both robots start facing north."
+            "Photograph the work slips on top of the study and reading-room bookcases. "
+            f"Study slip: blue means the {bedroom_axis[1]} wall of the northern bedroom; "
+            f"amber means the {bedroom_axis[0]} wall of the southern bedroom. "
+            f"Reading-room slip: amber means service the bedroom first, then the {living_axis[0]} wall "
+            f"in the living room; blue means service the {living_axis[1]} wall in the living room first, "
+            "then the bedroom. Clean both marked spills of your first room before starting your second. "
+            "All other powder is treatment: leave it and the dining rug intact. Stage the supply carton "
+            "on the laundry linen mat and clean the spill it covered. After that and both room jobs, "
+            "deliver the carton to the foyer mat matching the study slip, then return the vacuum "
+            "to its teal dock. Both robots start facing north."
         )
 
     def room_at(self, xy):

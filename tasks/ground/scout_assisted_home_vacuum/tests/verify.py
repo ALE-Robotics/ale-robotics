@@ -57,15 +57,18 @@ def main():
 
     write_verdict(
         ratio_rewards(
-            avg("score"),
+            avg("success"),
             anchor,
             higher_is_better=True,
             full_at=meta["full_at"],
-            metric_name="mean_cleaning_score",
+            metric_name="full_mission_rate",
             extra={
                 "episodes": n,
                 "episodes_aborted": aborted,
                 "full_success_rate": avg("success"),
+                "mean_milestone_score": avg("score"),
+                "mean_verified_photos": avg("verified_photos"),
+                "ordered_service_rate": avg("in_order"),
                 "mean_clean_fraction": avg("clean_fraction"),
                 "carton_staged_rate": avg("staged"),
                 "carton_parked_rate": avg("parked"),

@@ -53,16 +53,22 @@ INIT = """
             self.model=mj.MjModel.from_binary_path(fp.name)
         self.data=mj.MjData(self.model)
         self.home=SimpleNamespace(prompt=meta["instruction"],stage=meta["stage"],
-            spots=meta["spots"],rug=meta["rug"])
+            spots=meta["spots"],rug=meta["rug"],park=meta["park"],dock=meta["dock"])
         self.spot_ids={k:self.model.geom(k).id for k in meta["spots"]}
         self.budget,self.fuel,self.t=TICKS,FLIGHT,0
         self.removed=set();self.staged=self.scuffed=False;self.renderer=None
+        self.times={};self.stage_time=None;self.mat_entries={};self.on_mat=None
+        self.on_dock=True;self.dock_entry=-1;self.dock_hold=0;self.photos={}
         self.odom={"vacuum":[0.]*3,"drone":[0.]*4}
         self.vi,self.ai,self.bi=[self.model.body(n).id for n in ("vacuum","scout","carton")]
         self.vd=int(self.model.joint("vacuum_x").dofadr[0])
         self.vq=int(self.model.joint("vacuum_x").qposadr[0])
         self.ad=int(self.model.joint("scout_free").dofadr[0]);self.air_distance=0.
         mj.mj_forward(self.model,self.data)
+
+    def take_photo(self, slot):
+        # The practice camera shutter supplies no grading feedback, just as in the exam.
+        return None
 """
 MAIN = """
 if __name__=="__main__":
@@ -118,6 +124,8 @@ def export(out):
             "instruction": sim.home.prompt,
             "stage": sim.home.stage,
             "rug": sim.home.rug,
+            "park": sim.home.park,
+            "dock": sim.home.dock,
             "spots": names,
         }
         (out / "practice-home.json").write_text(

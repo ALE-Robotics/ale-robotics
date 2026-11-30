@@ -17,7 +17,7 @@ from interior import ROOT, add_materials, sweepings
 
 WIDTH, HEIGHT = 160, 112
 DT, SUBSTEPS = 0.02, 20
-TICKS, FLIGHT = 600, 190
+TICKS, FLIGHT = 700, 310
 COLORS = {
     "oak": "bea17c",
     "sage": "aea283",
@@ -217,38 +217,40 @@ def make_scene(a):
             furnish("computerScreen", (x, y, dz + 0.01), (0.53, 0.22, 0.38), f.turn)
         if f.mesh == "tableCoffee":
             furnish("books", (x + 0.055, y, dz + 0.01), (0.33, 0.26, 0.13), f.turn)
-    x, y, z = a.shelf.xyz
-    top = a.shelf.size[2]
-    block(
-        root,
-        (x, y, top + 0.016),
-        (0.22, 0.17, 0.012),
-        rgba=".98 .95 .82 1",
-        solid=False,
-    )
-    block(
-        root,
-        (x, y, top + 0.030),
-        (0.15, 0.105, 0.003),
-        rgba=BLUE if a.parking == "blue" else AMBER,
-        solid=False,
-    )
-    # Narrow lip on all sides: no line of sight from below the shelf.
-    for sg in (-1, 1):
+    for station, shelf in a.shelves.items():
+        x, y, z = shelf.xyz
+        top = shelf.size[2]
         block(
             root,
-            (x + sg * 0.22, y, top + 0.040),
-            (0.012, 0.18, 0.043),
-            rgba=".47 .34 .22 1",
+            (x, y, top + 0.016),
+            (0.22, 0.17, 0.012),
+            rgba=".98 .95 .82 1",
             solid=False,
         )
         block(
             root,
-            (x, y + sg * 0.17, top + 0.040),
-            (0.22, 0.012, 0.043),
-            rgba=".47 .34 .22 1",
+            (x, y, top + 0.030),
+            (0.15, 0.105, 0.003),
+            name=station + "_ink",
+            rgba=BLUE if a.inks[station] == "blue" else AMBER,
             solid=False,
         )
+        # The real lip occludes the slip from below; there is no visibility radius.
+        for sg in (-1, 1):
+            block(
+                root,
+                (x + sg * 0.22, y, top + 0.040),
+                (0.012, 0.18, 0.043),
+                rgba=".47 .34 .22 1",
+                solid=False,
+            )
+            block(
+                root,
+                (x, y + sg * 0.17, top + 0.040),
+                (0.22, 0.012, 0.043),
+                rgba=".47 .34 .22 1",
+                solid=False,
+            )
     for pt, c in (
         (a.dock, ".14 .52 .46 1"),
         (a.stage, ".58 .75 .57 1"),
@@ -386,8 +388,16 @@ def encode(rgb):
 
 
 def parse(action):
-    if not isinstance(action, dict) or set(action) != {"vacuum", "drone"}:
-        raise ValueError("expected vacuum and drone")
+    if not isinstance(action, dict) or set(action) not in (
+        {"vacuum", "drone"},
+        {"vacuum", "drone", "photo"},
+    ):
+        raise ValueError("expected vacuum, drone, optional photo")
+    photo = action.get("photo")
+    if photo is not None and (
+        not isinstance(photo, str) or photo not in ("study", "reading")
+    ):
+        raise ValueError("photo must be null, study, or reading")
     g, a = action["vacuum"], action["drone"]
     if (
         not isinstance(g, list)
@@ -402,7 +412,7 @@ def parse(action):
         for v in [*g[:2], *a]
     ):
         raise ValueError("controls must be finite normalized numbers")
-    return g, a
+    return g, a, photo
 
 
 class Simulation:
@@ -415,6 +425,14 @@ class Simulation:
         self.budget, self.fuel, self.t = ticks, flight, 0
         self.renderer = None
         self.staged = self.scuffed = False
+        self.times = {}
+        self.stage_time = None
+        self.mat_entries = {}
+        self.on_mat = None
+        self.on_dock = True
+        self.dock_entry = -1
+        self.dock_hold = 0
+        self.photos = {}
         self.odom = {"vacuum": [0.0] * 3, "drone": [0.0] * 4}
         self.vi, self.ai, self.bi = [
             self.model.body(n).id for n in ("vacuum", "scout", "carton")
@@ -456,12 +474,39 @@ class Simulation:
             "flight": self.fuel,
         }
 
+    def take_photo(self, slot):
+        # Segment the *same* perspective, resolution and occluders as the observed RGB.
+        # Segmentation and photo acceptance are never returned to a participant.
+        if not self.fuel:
+            return False
+        if self.renderer is None or (self.renderer.width, self.renderer.height) != (
+            WIDTH,
+            HEIGHT,
+        ):
+            self.view("air")
+        r = self.renderer
+        try:
+            r.enable_segmentation_rendering()
+            r.update_scene(self.data, camera="air")
+            ids = r.render()[10:-10, 14:-14]
+            ink = self.model.geom(slot + "_ink").id
+            return bool(
+                np.count_nonzero(
+                    (ids[:, :, 0] == ink) & (ids[:, :, 1] == int(mj.mjtObj.mjOBJ_GEOM))
+                )
+                >= 24
+            )
+        finally:
+            r.disable_segmentation_rendering()
+
     def advance(self, action):
-        g, air = parse(action)
+        g, air, photo = parse(action)
         if self.t >= self.budget:
             raise ValueError("episode ended")
+        if photo:
+            self.photos[photo] = self.take_photo(photo)
         before = [self.pose(False), self.pose(True)]
-        for _ in range(SUBSTEPS):
+        for sub in range(SUBSTEPS):
             pos, yaw = self.pose()
             front, right = frame(yaw)
             v = self.data.qvel[self.vd : self.vd + 3]
@@ -502,12 +547,27 @@ class Simulation:
             mj.mj_step(self.model, self.data)
             vp = self.data.xpos[self.vi, :2]
             bp = self.data.xpos[self.bi, :2]
+            stamp = self.t * SUBSTEPS + sub
             if np.linalg.norm(bp - self.home.stage) < 0.42:
                 self.staged = True
+                if self.stage_time is None:
+                    self.stage_time = stamp
+            mat = next(
+                (k for k, pt in self.home.park.items() if math.dist(bp, pt) < 0.43),
+                None,
+            )
+            if mat != self.on_mat and mat is not None:
+                self.mat_entries[mat] = stamp
+            self.on_mat = mat
+            dock = math.dist(vp, self.home.dock) < 0.46
+            if dock and not self.on_dock:
+                self.dock_entry = stamp
+            self.on_dock = dock
             if g[2]:
                 for key, pt in self.home.spots.items():
                     if key not in self.removed and math.dist(vp, pt) < 0.36:
                         self.removed.add(key)
+                        self.times[key] = stamp
                         self.model.geom_rgba[self.spot_ids[key], 3] = 0
                 if (
                     abs(vp[0] - self.home.rug[0]) < 1.0
@@ -527,30 +587,51 @@ class Simulation:
             self.odom[nm] = [round(x, 5) for x in [*values, wrap(yaw - old)]]
         self.t += 1
         self.fuel = max(0, self.fuel - 1)
+        travel = math.dist(self.pose()[0][:2], before[0][0][:2])
+        self.dock_hold = self.dock_hold + 1 if self.on_dock and travel < 0.045 else 0
 
     def result(self):
         h = self.home
         protected = h.spots.keys() - h.wanted
         integrity = 1 - len(self.removed & protected) / len(protected)
         clean = len(self.removed & h.wanted) / len(h.wanted)
+        first, second = (h.groups[g] for g in h.priority)
+        ordered = first | second <= self.times.keys() and max(
+            self.times[k] for k in first
+        ) < min(self.times[k] for k in second)
+        entry = self.mat_entries.get(h.parking, -1)
         parked = (
             self.staged
-            and math.dist(self.data.xpos[self.bi, :2], h.park[h.parking]) < 0.43
+            and self.on_mat == h.parking
+            and clean == 1
+            and entry > max(self.stage_time, *(self.times[k] for k in h.wanted))
         )
-        docked = math.dist(self.data.xpos[self.vi, :2], h.dock) < 0.46
+        docked = self.on_dock and self.dock_hold >= 3 and self.dock_entry > entry >= 0
+        evidence = sum(self.photos.get(k, False) for k in ("study", "reading"))
         success = (
-            clean == 1 and integrity == 1 and parked and docked and not self.scuffed
+            clean == 1
+            and integrity == 1
+            and ordered
+            and parked
+            and docked
+            and not self.scuffed
+            and evidence == 2
         )
         score = (
-            0.45 * clean * integrity
-            + 0.125 * (int(self.staged) + int(parked))
-            + 0.30 * success
+            0.08 * evidence
+            + 0.32 * clean * integrity
+            + 0.12 * ordered
+            + 0.10 * self.staged
+            + 0.12 * parked
+            + 0.18 * success
         )
         return {
             "success": bool(success),
             "score": float(score),
             "ticks": self.t,
             "clean_fraction": clean,
+            "verified_photos": evidence,
+            "in_order": bool(ordered),
             "staged": self.staged,
             "parked": bool(parked),
             "docked": docked,

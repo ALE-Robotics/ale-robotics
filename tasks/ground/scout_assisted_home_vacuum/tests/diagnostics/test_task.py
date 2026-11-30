@@ -41,8 +41,11 @@ class Layouts(unittest.TestCase):
             )
             self.assertEqual(len(beds), 2)
             self.assertEqual(
-                h.requested_bedroom, beds[1 if "northern bedroom" in h.prompt else 0].id
+                h.requested_bedroom, beds[int(h.inks["study"] == "blue")].id
             )
+            self.assertNotEqual(h.shelves["study"].room, h.shelves["reading"].room)
+            self.assertIn("northern bedroom", h.prompt)
+            self.assertIn("southern bedroom", h.prompt)
             self.assertEqual(len(h.wanted), 5)
             for key, pt in h.spots.items():
                 if key == "under-carton":
@@ -63,7 +66,7 @@ class Layouts(unittest.TestCase):
                     for f in h.fixtures
                 )
             )
-        self.assertEqual(sizes, {9, 12})
+        self.assertEqual(sizes, {9, 12, 16})
         self.assertEqual(cycle_counts, {1, 2, 3, 4})
         self.assertGreater(len(topologies), 80 // 2)
 
@@ -74,11 +77,14 @@ class Layouts(unittest.TestCase):
                 h.spots == xs[0].spots
                 and h.rooms == xs[0].rooms
                 and h.doors == xs[0].doors
+                and h.prompt == xs[0].prompt
                 for h in xs
             )
         )
         self.assertGreater(len({frozenset(h.wanted) for h in xs}), 3)
         self.assertEqual({h.parking for h in xs}, {"blue", "amber"})
+        self.assertEqual(len({tuple(h.inks.values()) for h in xs}), 4)
+        self.assertEqual(len({h.priority for h in xs}), 2)
 
     def test_controls_are_numbers_not_waypoints(self):
         for bad in (
@@ -87,6 +93,9 @@ class Layouts(unittest.TestCase):
             {**STOP, "drone": [0, 0, float("nan"), 0]},
             {**STOP, "vacuum": [1.1, 0, False]},
             {**STOP, "drone": [0, 0, True, 0]},
+            {**STOP, "photo": {"pixels": "fake"}},
+            {**STOP, "photo": "dock"},
+            {**STOP, "success": True},
         ):
             with self.assertRaises(ValueError):
                 parse(bad)
@@ -187,6 +196,7 @@ class CamerasAndPhysics(unittest.TestCase):
         try:
             for a in (
                 STOP,
+                {**STOP, "photo": "study"},
                 {"vacuum": [0.4, 0.2, False], "drone": [0.2, -0.1, 0.5, 0.25]},
             ):
                 self.s.advance(a)
@@ -194,6 +204,82 @@ class CamerasAndPhysics(unittest.TestCase):
                 self.assertEqual(self.s.observation(), p.observation())
         finally:
             p.close()
+
+    def test_photo_comes_from_the_current_camera_and_correct_slot(self):
+        s = self.s
+        self.assertFalse(s.take_photo("study"))
+        for slot, other in (("study", "reading"), ("reading", "study")):
+            shelf = s.home.shelves[slot]
+            xy = np.array(shelf.xyz[:2])
+            v = np.asarray(s.home.rooms[shelf.room].center) - xy
+            v /= np.linalg.norm(v)
+            eye = xy + v * 1.25
+            yaw = math.atan2(-v[0], -v[1])
+            q = int(s.model.joint("scout_free").qposadr[0])
+            s.data.qpos[q : q + 7] = (
+                *eye,
+                2.12,
+                math.cos(yaw / 2),
+                0,
+                0,
+                -math.sin(yaw / 2),
+            )
+            mj.mj_forward(s.model, s.data)
+            self.assertTrue(s.take_photo(slot))
+            self.assertFalse(s.take_photo(other))
+            s.advance({**STOP, "photo": slot})
+            self.assertTrue(s.photos[slot])
+        self.assertEqual(s.result()["verified_photos"], 2)
+        s.advance({**STOP, "photo": "study"})
+        self.assertEqual(s.result()["verified_photos"], 1)
+        s.fuel = 0
+        s.advance({**STOP, "photo": "reading"})
+        self.assertEqual(s.result()["verified_photos"], 0)
+
+    def test_full_verdict_requires_every_milestone_in_order(self):
+        s, h = self.s, self.s.home
+        first, second = (sorted(h.groups[k]) for k in h.priority)
+        events = [*first, *second, "under-carton"]
+
+        def complete():
+            s.removed = set(events)
+            s.times = {k: i + 2 for i, k in enumerate(events)}
+            s.staged, s.stage_time, s.on_mat = True, 1, h.parking
+            s.mat_entries = {h.parking: 8}
+            s.on_dock, s.dock_entry, s.dock_hold = True, 10, 3
+            s.photos, s.scuffed = {"study": True, "reading": True}, False
+
+        complete()
+        self.assertTrue(s.result()["success"])
+        for missing in (
+            "photo",
+            "order",
+            "park_early",
+            "stage_late",
+            "dock_early",
+            "rolling",
+            "rug",
+            "protected",
+        ):
+            complete()
+            if missing == "photo":
+                s.photos["reading"] = False
+            if missing == "order":
+                s.times[second[0]] = s.times[first[0]]
+            if missing == "park_early":
+                s.mat_entries[h.parking] = s.times["under-carton"]
+            if missing == "stage_late":
+                s.stage_time = 9
+            if missing == "dock_early":
+                s.dock_entry = 7
+            if missing == "rolling":
+                s.dock_hold = 2
+            if missing == "rug":
+                s.scuffed = True
+            if missing == "protected":
+                s.removed.add(next(iter(h.spots.keys() - h.wanted)))
+            with self.subTest(missing=missing):
+                self.assertFalse(s.result()["success"])
 
 
 if __name__ == "__main__":

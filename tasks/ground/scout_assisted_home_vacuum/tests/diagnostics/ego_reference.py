@@ -22,7 +22,7 @@ class Navigator:
             np.arange(0, home.width + 0.3, 0.3), np.arange(0, home.depth + 0.3, 0.3)
         )
         x, y = self.x, self.y
-        margin = 0.34 if air else 0.36
+        margin = 0.56 if air else 0.36
         self.clear = (
             (x > margin)
             & (x < home.width - margin)
@@ -137,7 +137,8 @@ def drone_controls(sim, goal, z, yaw_target):
     p, yaw = sim.pose(True)
     f, r = frame(yaw)
     v = sim.data.qvel[sim.ad : sim.ad + 3]
-    wanted = np.clip((np.asarray(goal) - p[:2]) * 1.45, -1.75, 1.75)
+    wanted = (np.asarray(goal) - p[:2]) * 1.12
+    wanted *= min(1.0, 1.25 / max(1e-8, np.linalg.norm(wanted)))
     accel = np.clip((wanted - v[:2]) * 1.45 + 1.18 * wanted, -3.0, 3.0)
     vz = float(np.clip((z - p[2]) * 1.55, -0.9, 0.9))
     return [
@@ -148,9 +149,9 @@ def drone_controls(sim, goal, z, yaw_target):
     ]
 
 
-def read_slip(sim):
+def read_slip(sim, station="study"):
     """Read actual shelf pixels; the privileged pilot knows where to point, not the ink."""
-    s = sim.home.shelf
+    s = sim.home.shelves[station]
     pt = np.array([*s.xyz[:2], s.size[2] + 0.033])
     cid = sim.model.camera("air").id
     rot = sim.data.cam_xmat[cid].reshape(3, 3)
@@ -185,14 +186,23 @@ class Pilot:
         self.active = None
         self.align = None
         self.u = np.asarray(h.axis, dtype=float)
-        self.shelf = np.array(h.shelf.xyz[:2])
-        center = np.array(h.rooms[h.study].center)
+        self.log = {}
+        self.readings = {}
+        self.shutter = None
+        self.station = None
+        self.set_station("study")
+
+    def set_station(self, station):
+        sim, h = self.sim, self.sim.home
+        self.station = station
+        shelf = h.shelves[station]
+        self.shelf = np.array(shelf.xyz[:2])
+        center = np.array(h.rooms[shelf.room].center)
         self.eye = (
             self.shelf
             + (center - self.shelf) / np.linalg.norm(center - self.shelf) * 1.28
         )
         self.airpath = self.airnav.path(sim.pose(True)[0][:2], self.eye)
-        self.log = {}
 
     def move(self, goal, box=True, tol=0.17):
         s = self.sim
@@ -214,19 +224,33 @@ class Pilot:
     def aerial(self):
         s = self.sim
         p, _ = s.pose(True)
-        if not s.fuel or self.read:
+        self.shutter = None
+        if not s.fuel:
+            return [0.0, 0.0, 0.0, 0.0]
+        if self.station in self.readings:
+            if self.station == "study":
+                if p[2] > 1.46:
+                    return drone_controls(s, self.eye, 1.30, s.pose(True)[1])
+                self.set_station("reading")
+            else:
+                return [0.0, 0.0, 0.0, 0.0]
+        if self.station is None:
             return [0.0, 0.0, 0.0, 0.0]
         if p[2] < 1.12 and s.t < 8:
             return drone_controls(s, p[:2], 1.32, 0.0)
-        while self.airpath and math.dist(p[:2], self.airpath[0]) < 0.40:
+        while self.airpath and math.dist(p[:2], self.airpath[0]) < 0.22:
             self.airpath.pop(0)
         target = self.airpath[0] if self.airpath else self.eye
         look = (target if self.airpath else self.shelf) - p[:2]
         yaw = math.atan2(look[0], look[1])
-        if not self.airpath and math.dist(p[:2], self.eye) < 0.43 and p[2] > 1.90:
-            self.read = read_slip(s)
-            if self.read:
-                self.log["slip_tick"] = s.t
+        if not self.airpath and math.dist(p[:2], self.eye) < 0.32 and p[2] > 2.02:
+            ink = read_slip(s, self.station)
+            if ink:
+                self.shutter = self.station
+                self.readings[self.station] = ink
+                self.log[self.station + "_tick"] = s.t
+                if self.station == "study":
+                    self.read = ink
         return drone_controls(s, target, 1.31 if self.airpath else 2.15, yaw)
 
     def ground(self):
@@ -266,7 +290,7 @@ class Pilot:
             if (inbound and s.result()["parked"] and remaining < 0.24) or (
                 not inbound and s.staged and remaining < 0.10
             ):
-                self.job = "clean" if inbound else "reverse"
+                self.job = "dock" if inbound else "clean"
                 self.target = None
                 self.log["park" if inbound else "stage"] = s.t
             else:
@@ -278,9 +302,27 @@ class Pilot:
                 turn = float(np.clip(err * 0.68, -0.28, 0.28))
                 cmd = [v / 1.54 + turn, v / 1.54 - turn]
         elif self.job == "clean":
-            remaining = h.wanted - s.removed
+            if len(self.readings) < 2:
+                return [0.0, 0.0, False]
+            # Perception selects the branch; geometry assists only the author pilot.
+            room = h.bedrooms[int(self.readings["study"] == "blue")]
+            bed_side = h.bed_options[int(self.readings["study"] == "blue")]
+            live_side = h.live_options[int(self.readings["reading"] == "blue")]
+            bed = {(room, bed_side, j) for j in range(2)}
+            living = {(h.living, live_side, j) for j in range(2)}
+            groups = (
+                (living, bed) if self.readings["reading"] == "blue" else (bed, living)
+            )
+            remaining = next(
+                (
+                    group - s.removed
+                    for group in (*groups, {"under-carton"})
+                    if group - s.removed
+                ),
+                set(),
+            )
             if not remaining:
-                self.job = "dock"
+                self.job = "reverse"
                 self.target = None
             else:
                 if self.active not in remaining:
@@ -297,11 +339,14 @@ class Pilot:
         return [*cmd, brush]
 
     def act(self):
-        return {"drone": self.aerial(), "vacuum": self.ground()}
+        cmd = {"drone": self.aerial(), "vacuum": self.ground()}
+        if self.shutter:
+            cmd["photo"] = self.shutter
+        return cmd
 
 
-def run(seed, directory=None, trace=False, actions_out=None):
-    sim = Simulation(seed)
+def run(seed, directory=None, trace=False, actions_out=None, order_key=None):
+    sim = Simulation(seed, order_key=order_key)
     pilot = Pilot(sim)
     capture = directory is not None
     if capture:
@@ -321,8 +366,8 @@ def run(seed, directory=None, trace=False, actions_out=None):
                 label = None
                 if tick == 0:
                     label = "dock"
-                elif tick == pilot.log.get("slip_tick"):
-                    label = "slip"
+                elif pilot.shutter:
+                    label = pilot.shutter + "-slip"
                 elif rid is not None and ap[2] > 1.0 and (rid not in seen or tick == 8):
                     label = "room-" + str(rid)
                     seen.add(rid)
@@ -365,6 +410,9 @@ def run(seed, directory=None, trace=False, actions_out=None):
             doors=len(h.doors),
             read=pilot.read,
             expected=h.parking,
+            readings=pilot.readings,
+            expected_inks=h.inks,
+            order_key=order_key,
             mission=h.prompt,
             **sim.result(),
             events=pilot.log,
@@ -379,6 +427,7 @@ if __name__ == "__main__":
     ap.add_argument("--seeds", nargs="+", type=int, required=True)
     ap.add_argument("--capture", type=Path)
     ap.add_argument("--trace", action="store_true")
+    ap.add_argument("--order-key", type=int, choices=range(4))
     ap.add_argument(
         "--actions", type=Path, help="export the actual action sequence for replay"
     )
@@ -391,6 +440,7 @@ if __name__ == "__main__":
                     args.capture / str(seed) if args.capture else None,
                     args.trace,
                     args.actions,
+                    args.order_key,
                 )
             ),
             flush=True,
