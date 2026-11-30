@@ -47,6 +47,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import mujoco as mj
 import numpy as np
+from mujoco import rollout
 
 TASK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))
@@ -69,11 +70,11 @@ ZERO_NUISANCE = sampling.HandNuisance(
     dead_taxels=(), taxel_bias=(0.0,) * 4)
 
 
-def eval_set():
+def eval_set(per_shape=2):
     pool = json.load(open(POOL))
     jobs = []
     for shape in pool["shapes"]:
-        for idx, seed in enumerate(pool["seeds"][shape][:2]):
+        for idx, seed in enumerate(pool["seeds"][shape][:per_shape]):
             jobs.append((shape, idx, int(seed)))
     return jobs, int(pool["hand_seed"])
 
@@ -100,10 +101,132 @@ def nominal_props(shape, mass_mid, step):
 # Ablation levels: which true fields the planner's episode keeps; the rest
 # become the public nominal. All levels run the exact cell model with the
 # true full state every tick and zero hand nuisance.
-KEEP = {"h0": (), "h0s": (),
+KEEP = {"h0": (), "h0s": (), "r0": (),
         "h0g": ("scale",),
         "h0gm": ("scale", "mass_kg"),
         "h0gmc": ("scale", "mass_kg", "com", "fullinertia")}
+
+# R0: robust planning. The frozen G3 planner, true full state every tick,
+# but every sampled plan is rolled out over an ensemble of K models drawn
+# from the PUBLIC payload ranges only: mass ~ U(catalog mass_range_kg of
+# the shape) and scale ~ U(0.9, 1.1) (the catalog's +-10 %). The COM
+# distribution and the friction ranges are stated as "not given" in the
+# payload, so those ensemble members keep the nominal value: uniform-
+# density COM/inertia and the friction midpoints used by every other
+# nominal level (they are what an agent's payload twin would use too).
+ENSEMBLE_K = int(os.environ.get("INHAND_ENSEMBLE_K", "8"))
+ENSEMBLE_RISK = 1.0   # weight on the ensemble max of the safety terms
+
+
+def ensemble_episodes(ep, cfg, k):
+    """k perturbed planner episodes from the public ranges (see above)."""
+    entry = _public_entry(ep.shape)
+    lo_m, hi_m = entry["mass_range_kg"]
+    fr = cfg["friction"]
+    fr_mid = tuple((a + b) / 2.0 for a, b in (
+        fr["sliding"], fr["torsional_m"], fr["rolling_m"]))
+    rng = np.random.default_rng(ep.seed ^ 0xE05E11E)
+    out = []
+    for _ in range(k):
+        s = float(rng.uniform(0.9, 1.1))
+        m = float(rng.uniform(lo_m, hi_m))
+        com, full = nominal_props(ep.shape, m, cfg["mass"]["voxel_m"])
+        out.append(dataclasses.replace(
+            ep, scale=s, mass_kg=m,
+            com=tuple((np.asarray(com) * s).tolist()),
+            fullinertia=tuple((np.asarray(full) * s * s).tolist()),
+            friction=fr_mid))
+    return out
+
+
+class EnsembleOracle(oracle_ctrl.Oracle):
+    """G3 planner scoring each sampled plan over K perturbed models."""
+
+    k = ENSEMBLE_K
+
+    def _build(self, gt):
+        super()._build(gt)
+        self.models = [self.model]
+        self.models += [
+            model_mod.build_model(
+                model_mod.leap_dir(), ep_k, self._zero_nuisance(),
+                config.DEFAULT_CONFIG, extra_xml=oracle_ctrl._pad_sensors)
+            for ep_k in ensemble_episodes(
+                self.episode, config.DEFAULT_CONFIG, self.k - 1)]
+
+    @staticmethod
+    def _zero_nuisance():
+        return sampling.HandNuisance(
+            encoder_offset=(0.0,) * 16, gain_scale=(1.0,) * 16,
+            dead_taxels=(), taxel_bias=(0.0,) * 4)
+
+    def _safety(self, states, sensors, ctrl):
+        """The plan-cost safety terms only: per-pad (tip) load, object
+        crush load and the drop/rim margins (out of the workspace box)."""
+        q = states[:, :, 1 + self.object_qpos:1 + self.object_qpos + 7]
+        pos = q[..., :3]
+        low = np.maximum(self.palm_pos[2] - 0.012 - pos[..., 2], 0)
+        away = np.maximum(
+            np.linalg.norm(pos - self.palm_pos, axis=-1) - 0.04, 0)
+        box = config.DEFAULT_CONFIG["drop_workspace_box"]
+        box_lo = np.array([box["x"][0], box["y"][0], box["z"][0]])
+        box_hi = np.array([box["x"][1], box["y"][1], box["z"][1]])
+        outside = (np.maximum(box_lo - pos, 0)
+                   + np.maximum(pos - box_hi, 0)).sum(-1)
+        pads = sensors[:, :, 16:20]
+        force = sensors[:, :, 20:116].reshape(
+            sensors.shape[0], sensors.shape[1],
+            len(oracle_ctrl.CHAINS), oracle_ctrl.CONTACT_SLOTS, 3)
+        load = np.abs(force[..., 0]).sum((2, 3))
+        pad_over = np.maximum(pads - oracle_ctrl.PAD_STOP, 0).max(-1)
+        load_over = np.maximum(load - oracle_ctrl.LOAD_STOP, 0)
+        return (1e3 * pad_over.max(1) + 1e3 * load_over.max(1)
+                + 50 * load_over.mean(1)
+                + 300 * low.max(1) + 200 * away.max(1)
+                + 300 * outside.max(1))
+
+    def _plan(self, t):
+        full0 = np.empty(mj.mj_stateSize(self.model, oracle_ctrl.SPEC))
+        mj.mj_getState(self.model, self.data, full0, oracle_ctrl.SPEC)
+        rng = np.random.default_rng(
+            (self.seed * 6364136223846793005 + t * 1442695040888963407)
+            % (2 ** 63))
+        lo, hi = self.ctrlrange.T
+        n_s = oracle_ctrl.N_SAMPLES_FLIP if self.goal_is_flip \
+            else oracle_ctrl.N_SAMPLES
+        hz = oracle_ctrl.HORIZON_FLIP if self.goal_is_flip \
+            else oracle_ctrl.HORIZON
+        base = self.nominal.copy()
+        base[0] = self.last_cmd
+        noise = rng.normal(0, oracle_ctrl.SIGMA, (n_s, oracle_ctrl.KNOTS, 16))
+        noise[:, 0] = 0
+        noise[0] = 0
+        knots = np.clip(base[None] + noise, lo, hi)
+        ctrl = self._knots_to_ctrl(knots, hz)
+        true_ctrl = np.clip(np.clip(ctrl, lo, hi) - self.offset, lo, hi)
+        k = len(self.models)
+        st, sens = rollout.rollout(
+            [m for m in self.models for _ in range(n_s)],
+            self.datas,
+            np.tile(full0, (k * n_s, 1)),
+            np.tile(true_ctrl, (k, 1, 1)))
+        st = st[:, 9::10]
+        sens = sens[:, 9::10]
+        cost = np.mean([self._cost(st[i * n_s:(i + 1) * n_s],
+                                 sens[i * n_s:(i + 1) * n_s], true_ctrl)
+                        for i in range(k)], axis=0)
+        risk = np.max([self._safety(st[i * n_s:(i + 1) * n_s],
+                                    sens[i * n_s:(i + 1) * n_s], true_ctrl)
+                       for i in range(k)], axis=0)
+        cost = cost + ENSEMBLE_RISK * risk
+        best_i = int(np.argmin(cost))
+        shifted = self._knots_to_ctrl(knots[best_i][None], hz)[0]
+        idx = np.clip(np.round(np.linspace(0, hz, oracle_ctrl.KNOTS) * 10)
+                      .astype(int) + 9, 0, hz * 10 - 1)
+        self.nominal = shifted[idx]
+        self.best_ctrl = ctrl[best_i]
+        self.best_tick = 0
+        return ctrl[best_i, 9]
 
 
 def nominal_episode(ep, cfg, keep=()):
@@ -248,7 +371,7 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle_ctrl.LOAD_STOP = 10.0
 
     if level in KEEP:
-        oracle = oracle_ctrl.Oracle()
+        oracle = EnsembleOracle() if level == "r0" else oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
         twin_model = build_twin(shape, calibrated=level in CALIBRATED,
@@ -310,13 +433,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
                     choices=("h0", "h1", "h2", "h1c", "h2c",
-                             "h0s", "h0g", "h0gm", "h0gmc"))
+                             "h0s", "h0g", "h0gm", "h0gmc", "r0"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
+    ap.add_argument("--per-shape", type=int, default=2)
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     k, n = (int(x) for x in args.shard.split("/"))
-    jobs, hand_seed = eval_set()
+    jobs, hand_seed = eval_set(args.per_shape)
     mine = [j for i, j in enumerate(jobs) if i % n == k - 1]
     out = args.out or f"rows_{args.level}.jsonl"
     with ProcessPoolExecutor(args.jobs) as ex:
