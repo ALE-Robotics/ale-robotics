@@ -40,7 +40,7 @@ def geom_fields(model):
         "geom_type", "geom_contype", "geom_conaffinity", "geom_condim",
         "geom_bodyid", "geom_pos", "geom_quat", "geom_size", "geom_friction",
         "geom_solref", "geom_solimp", "geom_margin", "geom_gap",
-        "geom_priority", "geom_solmix", "geom_mass", "geom_sameframe",
+        "geom_priority", "geom_solmix", "geom_sameframe",
         "geom_dataid")}
 
 
