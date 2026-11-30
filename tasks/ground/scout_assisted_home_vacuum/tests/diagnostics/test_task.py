@@ -60,6 +60,11 @@ class Layouts(unittest.TestCase):
                 }
                 self.assertEqual(min(dist, key=dist.get), side)
                 self.assertEqual(h.room_at(pt), room)
+                for f in h.fixtures:
+                    if f.room == room:
+                        dx = max(abs(pt[0] - f.xyz[0]) - f.half_xy[0], 0)
+                        dy = max(abs(pt[1] - f.xyz[1]) - f.half_xy[1], 0)
+                        self.assertGreaterEqual(math.hypot(dx, dy), 0.44)
             self.assertTrue(
                 any(
                     f.mesh == "bedDouble" and f.room == h.requested_bedroom

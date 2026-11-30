@@ -290,7 +290,8 @@ class Pilot:
             if (inbound and s.result()["parked"] and remaining < 0.24) or (
                 not inbound and s.staged and remaining < 0.10
             ):
-                self.job = "dock" if inbound else "clean"
+                self.job = "dock" if inbound else "disengage"
+                self.backoff = 4
                 self.target = None
                 self.log["park" if inbound else "stage"] = s.t
             else:
@@ -301,6 +302,11 @@ class Pilot:
                 v = 0.32 if remaining < 0.65 else 0.67
                 turn = float(np.clip(err * 0.68, -0.28, 0.28))
                 cmd = [v / 1.54 + turn, v / 1.54 - turn]
+        elif self.job == "disengage":
+            if self.backoff:
+                self.backoff -= 1
+                return [-0.45, -0.45, False]
+            self.job = "clean"
         elif self.job == "clean":
             if len(self.readings) < 2:
                 return [0.0, 0.0, False]

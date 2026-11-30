@@ -265,9 +265,41 @@ class Apartment:
                     x = x1 - 0.90 if side_name == "east" else x0 + 0.90
                     points = [(x, cy - 0.85), (x, cy + 0.85)]
                 for j, (x, y) in enumerate(points):
-                    self.spots[i, side_name, j] = (
-                        x + r.uniform(-0.17, 0.17),
-                        y + r.uniform(-0.17, 0.17),
+                    x, y = x + r.uniform(-0.17, 0.17), y + r.uniform(-0.17, 0.17)
+                    # A target under a furnishing would measure collision geometry rather
+                    # than navigation. Slide it toward the wall midpoint if necessary.
+                    dx, dy = (0, 1) if side_name in ("east", "west") else (1, 0)
+                    direction = 1 if j == 0 else -1
+                    candidates = [
+                        (x + dx * direction * step, y + dy * direction * step)
+                        for step in (0.0, 0.08, 0.16, 0.24, 0.32, 0.40, 0.48)
+                    ]
+                    local = [f for f in self.fixtures if f.room == i]
+
+                    def clear(pt):
+                        return all(
+                            math.hypot(
+                                max(abs(pt[0] - f.xyz[0]) - f.half_xy[0], 0),
+                                max(abs(pt[1] - f.xyz[1]) - f.half_xy[1], 0),
+                            )
+                            >= 0.44
+                            for f in local
+                        )
+
+                    if not any(clear(pt) for pt in candidates):
+                        normal = {
+                            "north": (0, -1),
+                            "south": (0, 1),
+                            "east": (-1, 0),
+                            "west": (1, 0),
+                        }[side_name]
+                        candidates += [
+                            shift(pt, normal, d)
+                            for d in (0.25, 0.50, 0.75)
+                            for pt in candidates[:7]
+                        ]
+                    self.spots[i, side_name, j] = next(
+                        pt for pt in candidates if clear(pt)
                     )
         self.spots["under-carton"] = self.box
         wall_pairs = (("north", "south"), ("east", "west"))
