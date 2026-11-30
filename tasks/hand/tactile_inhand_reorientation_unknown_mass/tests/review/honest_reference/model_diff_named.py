@@ -98,7 +98,7 @@ def main():
             print(l)
         # joints
         jf = lambda m: {f: getattr(m, f) for f in (
-            "jnt_pos", "jnt_axis", "jnt_stiffness", "jnt_springref",
+            "jnt_pos", "jnt_axis", "jnt_stiffness",
             "jnt_range", "jnt_margin", "jnt_solref_limit",
             "jnt_solimp_limit")}
         j = compare_named(m1, m2, mj.mjtObj.mjOBJ_JOINT, jf, list(jf(m1)))
