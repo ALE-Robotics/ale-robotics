@@ -329,7 +329,7 @@ def _insert_frames(root):
 # Twin variants: level -> calibrated contact params (twin_params.json,
 # written by calibrate.py). Uncalibrated twins keep MuJoCo defaults.
 CALIBRATED = {"h1c": True, "h2c": True, "h3": True, "r1": True, "r2": True}
-TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1", "r1p", "r2")
+TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1", "r1p", "r2", "t0", "t1")
 PROPAGATED = ("h2", "h2c", "h3", "r2")   # object state carried by the twin
 
 
@@ -533,6 +533,9 @@ def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None,
         ET.SubElement(body, "inertial", pos=" ".join(map(str, com)),
                       mass=str(mass),
                       fullinertia=" ".join(map(str, full)))
+    fr = (cfg or config.DEFAULT_CONFIG)["servo_forcerange"]
+    for act in root.find("actuator").findall("position"):
+        act.set("forcerange", " ".join(str(v) for v in fr))
     _insert_frames(root)
     oracle_ctrl._pad_sensors(root)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
@@ -603,7 +606,22 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle = EnsembleOracle() if level == "r0" else oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
-        if level == "r1p":
+        if level == "t0":
+            twin_model = build_twin(shape, published=True, cfg=cfg)
+            oracle = TwinOracle()
+            oracle.twin_model = twin_model
+        elif level == "t1":
+            sc = cell.episode.scale
+            twin_model = build_twin(
+                shape, published=True, cfg=cfg, scale=sc,
+                mass=cell.episode.mass_kg,
+                com=tuple((np.asarray(cell.episode.com) * sc).tolist()),
+                friction=cell.episode.friction,
+                fullinertia=tuple(
+                    (np.asarray(cell.episode.fullinertia) * sc * sc).tolist()))
+            oracle = TwinOracle()
+            oracle.twin_model = twin_model
+        elif level == "r1p":
             # R1': R0's ensemble planner on payload twins carrying the
             # published contact model; ensemble over every tolerance.
             fr = (cfg["friction"])
@@ -732,7 +750,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
                     choices=("h0", "h1", "h2", "h1c", "h2c",
-                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1", "r1p", "r2"))
+                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1", "r1p",
+                             "r2", "t0", "t1"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--per-shape", type=int, default=2)
