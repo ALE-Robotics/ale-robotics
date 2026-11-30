@@ -127,6 +127,44 @@ def ensemble_draws(ep, k):
              float(rng.uniform(lo_m, hi_m))) for _ in range(k)]
 
 
+# R1': the ensemble now draws from EVERY published tolerance — scale and
+# mass as before, the friction triple, and a COM offset uniform within
+# +-com_offset_fraction_max of each half-extent per part axis (all read
+# from the public catalog.json).
+def ensemble_draws_pub(ep, cfg, k):
+    """k (scale, mass, com, friction) draws from the published tolerances."""
+    pub = json.load(open(PUBLIC_CATALOG))
+    tol = pub["tolerances"]
+    entry = pub["shapes"][ep.shape]
+    lo_m, hi_m = entry["mass_range_kg"]
+    lo_s, hi_s = tol["scale"]
+    fr = tol["friction"]
+    bound = np.asarray(entry["com_offset_fraction_max"], dtype=float)
+    half = np.array([catalog.half_extent(ep.shape, a) for a in np.eye(3)])
+    rng = np.random.default_rng(ep.seed ^ 0xE05E11E)
+    draws = []
+    for _ in range(k):
+        s = float(rng.uniform(lo_s, hi_s))
+        m = float(rng.uniform(lo_m, hi_m))
+        com = tuple((rng.uniform(-1.0, 1.0, 3) * bound * half * s).tolist())
+        f = tuple(float(rng.uniform(a, b)) for a, b in (
+            fr["sliding"], fr["torsional_m"], fr["rolling_m"]))
+        draws.append((s, m, com, f))
+    return draws
+
+
+def _fullinertia_about(com, shape, mass, scale, voxel_m):
+    """Uniform-density fullinertia about an off-centre point `com`:
+    parallel axis from the centroid inertia."""
+    c0, full0 = nominal_props(shape, mass, voxel_m)
+    ixx, iyy, izz, ixy, ixz, iyz = full0
+    I = np.array([[ixx, ixy, ixz], [ixy, iyy, iyz], [ixz, iyz, izz]])
+    I *= scale * scale
+    d = np.asarray(com, dtype=float) - np.asarray(c0) * scale
+    I += mass * (float(d @ d) * np.eye(3) - np.outer(d, d))
+    return (I[0, 0], I[1, 1], I[2, 2], I[0, 1], I[0, 2], I[1, 2])
+
+
 def ensemble_episodes(ep, cfg, k):
     """k perturbed planner episodes from the public ranges (see above)."""
     fr = cfg["friction"]
@@ -291,7 +329,7 @@ def _insert_frames(root):
 # Twin variants: level -> calibrated contact params (twin_params.json,
 # written by calibrate.py). Uncalibrated twins keep MuJoCo defaults.
 CALIBRATED = {"h1c": True, "h2c": True, "h3": True, "r1": True, "r2": True}
-TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1", "r2")
+TWIN_LEVELS = ("h1", "h2", "h1c", "h2c", "h3", "r1", "r1p", "r2")
 PROPAGATED = ("h2", "h2c", "h3", "r2")   # object state carried by the twin
 
 
@@ -437,13 +475,22 @@ class CameraEstimator:
         mj.mj_forward(model, data)
 
 
-def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None):
+PUBLISHED_CONTACT = {"solref": "0.006 1.0",
+                     "solimp": "0.9 0.97 0.001 0.5 2",
+                     "condim": "6", "priority": "1"}
+
+
+def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None,
+               published=False, com=None, friction=None):
     """A model built only from files the agent receives: the published
     right-hand MJCF + cell_frames.xml additions + the catalog mesh, with
     uniform density at `mass` (default: the public mass midpoint) and the
     mesh scaled by `scale` (the catalog's +-10 %). `calibrated` applies
     twin_params.json contact params and the friction-range midpoints
-    instead of MuJoCo defaults."""
+    instead of MuJoCo defaults. `published` applies the datasheet's
+    object contact model and stepping (timestep 0.002) instead; `com`/
+    `friction` set a drawn COM offset (inertial frame) and friction
+    triple for ensemble draws."""
     entry = _public_entry(shape)
     mass = mass if mass is not None else sum(entry["mass_range_kg"]) / 2.0
     obj = os.path.join(PAYLOAD, "objects", "catalog", f"{shape}.obj")
@@ -452,6 +499,8 @@ def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None):
     root = ET.parse(src).getroot()
     root.find("compiler").set(
         "meshdir", os.path.join(os.path.dirname(src), "assets"))
+    if published:
+        root.find("option").set("timestep", "0.002")
     ET.SubElement(root.find("asset"), "mesh",
                   name="object_mesh", file=obj,
                   **({"scale": f"{scale} {scale} {scale}"} if scale != 1.0
@@ -471,6 +520,19 @@ def build_twin(shape, calibrated=False, cfg=None, scale=1.0, mass=None):
         fr = (cfg or config.DEFAULT_CONFIG)["friction"]
         geom.set("friction", " ".join(str((lo + hi) / 2.0) for lo, hi in (
             fr["sliding"], fr["torsional_m"], fr["rolling_m"])))
+    if published:
+        for a, v in PUBLISHED_CONTACT.items():
+            geom.set(a, v)
+    if friction is not None:
+        geom.set("friction", " ".join(map(str, friction)))
+    if com is not None:
+        full = _fullinertia_about(
+            com, shape, mass, scale,
+            (cfg or config.DEFAULT_CONFIG)["mass"]["voxel_m"])
+        geom.attrib.pop("density", None)
+        ET.SubElement(body, "inertial", pos=" ".join(map(str, com)),
+                      mass=str(mass),
+                      fullinertia=" ".join(map(str, full)))
     _insert_frames(root)
     oracle_ctrl._pad_sensors(root)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
@@ -541,7 +603,22 @@ def run_episode(level, shape, idx, seed, hand_seed):
         oracle = EnsembleOracle() if level == "r0" else oracle_ctrl.Oracle()
         twin_model = twin_data = None
     else:
-        if level in ("r1", "r2"):
+        if level == "r1p":
+            # R1': R0's ensemble planner on payload twins carrying the
+            # published contact model; ensemble over every tolerance.
+            fr = (cfg["friction"])
+            fr_mid = tuple((a + b) / 2.0 for a, b in (
+                fr["sliding"], fr["torsional_m"], fr["rolling_m"]))
+            twins = [build_twin(shape, published=True, cfg=cfg,
+                                friction=fr_mid)]
+            twins += [build_twin(shape, published=True, cfg=cfg,
+                                 scale=s, mass=m, com=c, friction=f)
+                      for s, m, c, f in ensemble_draws_pub(
+                          cell.episode, cfg, ENSEMBLE_K - 1)]
+            twin_model = twins[0]
+            oracle = TwinEnsembleOracle()
+            oracle.twin_models = twins
+        elif level in ("r1", "r2"):
             twins = [build_twin(shape, calibrated=True, cfg=cfg)]
             twins += [build_twin(shape, calibrated=True, cfg=cfg,
                                  scale=s, mass=m)
@@ -655,7 +732,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--level", required=True,
                     choices=("h0", "h1", "h2", "h1c", "h2c",
-                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1", "r2"))
+                             "h0s", "h0g", "h0gm", "h0gmc", "r0", "r1", "r1p", "r2"))
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--per-shape", type=int, default=2)
