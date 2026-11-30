@@ -44,6 +44,10 @@ def geom_fields(model):
         "geom_dataid")}
 
 
+def _avail(m, fields):
+    return [f for f in fields if hasattr(m, f)]
+
+
 def compare_named(m1, m2, objtype, field_fn, fields):
     n1, n2 = names(m1, objtype), names(m2, objtype)
     only1 = [n for n in n1 if n not in n2]
@@ -82,7 +86,7 @@ def main():
         m1, m2 = cell.model, twin
         print(f"===== {shape} =====")
         g = compare_named(m1, m2, mj.mjtObj.mjOBJ_GEOM, geom_fields,
-                          list(geom_fields(m1)))
+                          _avail(m1, list(geom_fields(m1))))
         print("geoms only in CELL:", g["only_cell"])
         print("geoms only in TWIN:", g["only_twin"])
         for l in g["field_diffs"]:
@@ -91,7 +95,7 @@ def main():
         bf = lambda m: {f: getattr(m, f) for f in (
             "body_pos", "body_quat", "body_ipos", "body_iquat",
             "body_mass", "body_inertia", "body_gravcomp")}
-        b = compare_named(m1, m2, mj.mjtObj.mjOBJ_BODY, bf, list(bf(m1)))
+        b = compare_named(m1, m2, mj.mjtObj.mjOBJ_BODY, bf, _avail(m1, list(bf(m1))))
         print("bodies only in CELL:", b["only_cell"])
         print("bodies only in TWIN:", b["only_twin"])
         for l in b["field_diffs"]:
@@ -101,7 +105,7 @@ def main():
             "jnt_pos", "jnt_axis", "jnt_stiffness",
             "jnt_range", "jnt_margin", "jnt_solref_limit",
             "jnt_solimp_limit")}
-        j = compare_named(m1, m2, mj.mjtObj.mjOBJ_JOINT, jf, list(jf(m1)))
+        j = compare_named(m1, m2, mj.mjtObj.mjOBJ_JOINT, jf, _avail(m1, list(jf(m1))))
         print("joints only in CELL:", j["only_cell"])
         print("joints only in TWIN:", j["only_twin"])
         for l in j["field_diffs"]:
@@ -117,7 +121,7 @@ def main():
             return mj.mj_id2name(m, mj.mjtObj.mjOBJ_JOINT, ji) or f"j{ji}"
         ddd = compare_named(m1, m2, mj.mjtObj.mjOBJ_JOINT,
                             lambda m: {k: np.asarray([v[int(m.jnt_dofadr[ji])] for ji in range(m.njnt)]) for k, v in df(m).items()},
-                            list(df(m1)))
+                            _avail(m1, list(df(m1))))
         for l in ddd["field_diffs"]:
             print("dof:" + l)
         # actuators
@@ -125,7 +129,7 @@ def main():
             "actuator_gainprm", "actuator_biasprm", "actuator_dynprm",
             "actuator_forcerange", "actuator_ctrlrange", "actuator_gear",
             "actuator_actrange")}
-        a = compare_named(m1, m2, mj.mjtObj.mjOBJ_ACTUATOR, af, list(af(m1)))
+        a = compare_named(m1, m2, mj.mjtObj.mjOBJ_ACTUATOR, af, _avail(m1, list(af(m1))))
         print("actuators only in CELL:", a["only_cell"])
         print("actuators only in TWIN:", a["only_twin"])
         for l in a["field_diffs"]:
