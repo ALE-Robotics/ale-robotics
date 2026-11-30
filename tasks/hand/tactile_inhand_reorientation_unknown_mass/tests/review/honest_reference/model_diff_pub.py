@@ -151,9 +151,13 @@ def main():
             cell.reset()
         except sampling.TargetsUnavailable:
             print(f"== {shape}[{idx}] TargetsUnavailable"); continue
+        sc = ep.scale
         variants = {
-            "twin_ud": dict(com=ep.com),          # uniform-density inertia
-            "twin_true": dict(com=ep.com, fullinertia=ep.fullinertia),
+            "twin_ud": dict(com=tuple((np.asarray(ep.com) * sc).tolist())),
+            "twin_true": dict(
+                com=tuple((np.asarray(ep.com) * sc).tolist()),
+                fullinertia=tuple(
+                    (np.asarray(ep.fullinertia) * sc * sc).tolist())),
         }
         for vname, kw in variants.items():
             twin = honest.build_twin(
@@ -175,7 +179,9 @@ def main():
         twin = honest.build_twin(
             shape, published=True, cfg=cfg, scale=ep.scale,
             mass=ep.mass_kg, friction=ep.friction,
-            com=ep.com, fullinertia=ep.fullinertia)
+            com=tuple((np.asarray(ep.com) * sc).tolist()),
+            fullinertia=tuple(
+                (np.asarray(ep.fullinertia) * sc * sc).tolist()))
         log = os.path.join(PRACTICE, shape, "yaw_sweep.jsonl")
         actions = [json.loads(l)["action"]["q"] for l in open(log)
                    if "action" in json.loads(l)]
