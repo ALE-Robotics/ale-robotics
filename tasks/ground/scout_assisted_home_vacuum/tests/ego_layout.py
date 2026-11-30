@@ -298,6 +298,13 @@ class Apartment:
                             for d in (0.25, 0.50, 0.75)
                             for pt in candidates[:7]
                         ]
+                    # Rooms span at least 6.3 m and corner fixtures extend at most
+                    # 2.43 m along a wall. These midpoint fallbacks always leave
+                    # the robot's 0.44 m clearance, independently of the seed.
+                    mid = (cx, y) if dx else (x, cy)
+                    candidates.append(
+                        (mid[0] - direction * dx * 0.18, mid[1] - direction * dy * 0.18)
+                    )
                     self.spots[i, side_name, j] = next(
                         pt for pt in candidates if clear(pt)
                     )

@@ -16,10 +16,11 @@ from ego_sim import Simulation, frame, wrap
 
 class Navigator:
     def __init__(self, home, air=False):
-        self.res = 0.30
+        self.res = 0.30 if air else 0.22
         self.home = home
         self.x, self.y = np.meshgrid(
-            np.arange(0, home.width + 0.3, 0.3), np.arange(0, home.depth + 0.3, 0.3)
+            np.arange(0, home.width + self.res, self.res),
+            np.arange(0, home.depth + self.res, self.res),
         )
         x, y = self.x, self.y
         margin = 0.56 if air else 0.36
@@ -284,7 +285,13 @@ class Pilot:
             brush = not inbound
             if inbound and self.read is None:
                 return [0.0, 0.0, False]
-            target = np.array(h.park[self.read] if inbound else h.stage)
+            # Continue past the staging mat to leave a turning pocket behind
+            # the carton before approaching it from the opposite side.
+            target = (
+                np.array(h.park[self.read])
+                if inbound
+                else np.array(h.stage) + 0.64 * self.u
+            )
             direction = (-1 if inbound else 1) * self.u
             remaining = float((target - b) @ direction)
             if (inbound and s.result()["parked"] and remaining < 0.24) or (
@@ -320,11 +327,7 @@ class Pilot:
                 (living, bed) if self.readings["reading"] == "blue" else (bed, living)
             )
             remaining = next(
-                (
-                    group - s.removed
-                    for group in (*groups, {"under-carton"})
-                    if group - s.removed
-                ),
+                (group - s.removed for group in groups if group - s.removed),
                 set(),
             )
             if not remaining:

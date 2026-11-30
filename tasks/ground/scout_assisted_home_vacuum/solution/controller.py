@@ -1,13 +1,15 @@
-"""Unprivileged wall-following bootstrap control, not the map-assisted feasibility oracle."""
+"""RGB/odometry baseline: commission the bay visually, then explore without a map."""
 
 import base64
 from io import BytesIO
 import json
 import math
+from pathlib import Path
 import sys
 
 import numpy as np
 from PIL import Image
+from public_depot import Depot
 
 
 def image(s):
@@ -17,13 +19,14 @@ def image(s):
 
 
 class Baseline:
-    def __init__(self):
+    def __init__(self, practice=None):
         self.avoid = 0
         self.air_z = 0.29
         self.yaw = 0.0
         self.pos = np.zeros(2)
         self.last_forward = False
         self.visits = {}
+        self.depot = Depot(practice) if practice is not None else None
 
     def act(self, t, obs):
         f, r, turn = obs["body_delta"]["vacuum"]
@@ -57,18 +60,23 @@ class Baseline:
         self.last_forward = left + right > 0.6
         lift = float(np.clip((1.35 - self.air_z) * 0.85, -0.48, 0.65))
         air = [0.48, 0.0, lift, 0.32 if t % 17 < 3 else 0.0]
-        return {"vacuum": [left, right, brush], "drone": air}
+        bay = self.depot.command(t, im, self.pos, self.yaw) if self.depot else None
+        return {
+            "vacuum": bay if bay is not None else [left, right, brush],
+            "drone": air,
+        }
 
 
 if __name__ == "__main__":
     print("READY", flush=True)
-    b = Baseline()
+    practice = json.loads(Path(__file__).with_name("commissioning.json").read_text())
+    b = Baseline(practice)
     for line in sys.stdin:
         m = json.loads(line)
         if m["type"] == "act":
             out = {"action": b.act(m["t"], m["obs"])}
         else:
-            b = Baseline()
+            b = Baseline(practice)
             out = {"ok": True}
         print(json.dumps(out), flush=True)
         if m["type"] == "close":

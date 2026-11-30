@@ -19,6 +19,18 @@ STOP = {"vacuum": [0, 0, False], "drone": [0, 0, 0, 0]}
 
 
 class Layouts(unittest.TestCase):
+    def test_hidden_batch_covers_all_four_dispatches(self):
+        from verify import evaluation_homes, seed_rng
+
+        batches = set()
+        for salt in range(64):
+            pairs = evaluation_homes(seed_rng(salt), 6)
+            layouts, orders = zip(*pairs)
+            self.assertEqual(len(set(layouts)), 6)
+            self.assertEqual(sorted(orders.count(k) for k in range(4)), [1, 1, 2, 2])
+            batches.add(orders)
+        self.assertGreater(len(batches), 32)
+
     def test_graph_and_language(self):
         topologies = set()
         sizes = set()

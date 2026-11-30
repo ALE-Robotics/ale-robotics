@@ -18,6 +18,16 @@ from robotics_grader import (
 )
 
 
+def evaluation_homes(rng, count):
+    # Layouts and orders are independent. Every six-home test contains all four
+    # orders without making their sequence or the two extras predictable.
+    dispatch = []
+    while len(dispatch) < count:
+        dispatch.extend(sorted(range(4), key=lambda _: rng.seed(bits=64)))
+    dispatch = sorted(dispatch[:count], key=lambda _: rng.seed(bits=64))
+    return [(rng.seed(bits=64), order) for order in dispatch]
+
+
 def main():
     cfg = stage_config()
     anchor, meta = read_anchor()
@@ -30,8 +40,8 @@ def main():
     rows = []
     aborted = 0
     try:
-        for _ in range(cfg["episodes"]):
-            sim = Simulation(rng.seed(bits=64), cfg["ticks"], cfg["flight_ticks"])
+        for layout, order in evaluation_homes(rng, cfg["episodes"]):
+            sim = Simulation(layout, cfg["ticks"], cfg["flight_ticks"], order_key=order)
             try:
                 solver.reset()
                 while sim.t < sim.budget:
