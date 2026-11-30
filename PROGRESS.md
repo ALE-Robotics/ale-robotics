@@ -1076,3 +1076,24 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
 - Gotchas: account at 10 droplets (5 arb-screen belong to another task); `disk_free` in status.json
   is df Use%; the original brief's middle (Gate 2/3 wording) is truncated in the saved history —
   HANDOFF.md's summary (honest reference >= 0.45; shortcut ladder table) is what we have.
+
+### 2026-11-30 — in-hand task: P2 physics, selection v2 complete, anchor re-measured
+
+- Honest-reference findings (Gate 2 reframed by owner): H0 (nominal object params, true state,
+  exact model) = 0.345 < 0.45 — unknown parameters alone halve the oracle. Ablations: COM+inertia
+  is the dominant hidden parameter (h0gmc 0.742); safety margins don't help (h0s 0.271). Payload-
+  only twin: calibrated H1c = 0.207, propagated H2c = 0.000 — an honest agent needs online state
+  estimation AND parameter ID (the intended difficulty).
+- Decision: keep the task but narrow the COM draw. Pilot on dev seeds (tests/review/
+  honest_reference/pilot_mass.py): P2 = com_offset_fraction [0.00,0.10], weight_fraction 0.30 won
+  (H0 0.340 vs P0 0.268, h0-on-admitted 0.351 vs 0.219). P3 (fill 1.0) hurt the oracle itself.
+- P2 committed (8cb053d0, the new frozen commit); selection rule v2 (1d1135ef) + amendment 1
+  (73aabaa5): 488 candidates run on the fleet, all quotas met — hidden 2/shape, training 4/shape.
+  Admission: hidden 6/16, 8/16, 7/32, 7/32, 5/16, 3/32; training 8/28, 6/12, 6/40, 4/80, 5/24,
+  18/160. 29 TargetsUnavailable (all mug). Finalized 69c17a6f: seeds.json, pool.json (training
+  hand kept), practice parts regenerated on P2.
+- anchor 0.994314019134984 (validate-b7394c7a). GATE 1 re-met: validate-9743d33c untouched 0.0,
+  oracle 1.0; grading ~30 min. Gates: ale lint ok, lint_domain ok, task_assets ok, repo pytest
+  11, selftest pass. Commits 07c6fe30.
+- Gotchas: runs/inhand/selection_v2/rows.jsonl holds every v2 row; mug's first-16 admission rate
+  on the training hand was 1/40 — amendment needed for it, bracket, cuboid, tee.
