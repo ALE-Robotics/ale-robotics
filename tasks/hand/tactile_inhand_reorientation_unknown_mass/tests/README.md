@@ -36,26 +36,28 @@ The six shapes: cuboid, hexprism (regular hexagonal prism, 12-element symmetry g
 bracket, mug, tee (two-box T profile, 2-element group). cylinder/capsule were swapped out in
 F0 — the cupped hand cannot roll round parts even with the true state.
 
-## Selection (tests/hidden/selection.json, pre-registered df39c82d, amendments 92176820 /
-89089543)
+## Selection (tests/hidden/selection.json, rule version 2, pre-registered 1d1135ef,
+## amendment 73aabaa5)
 
 The rule: frozen cell + oracle (hash-pinned), one candidate per (seed, shape), admitted iff the
 episode builds AND `episode_score >= 0.95` AND `ending == "completed"`, on the pool's own hand
 (hidden hand for the hidden pool, training hand for the training pool). First 2 admitted per
 shape become the hidden set; first 4 become the training pool. `tests/review/select_set.py`
-executes it (`--shard` / `--only`); rows in `runs/inhand/selection/rows.jsonl`.
+executes it (`--shard` / `--only`); rows in `runs/inhand/selection_v2/rows.jsonl`. Rule v2
+re-drew everything after the hidden mass distribution was narrowed
+(`com_offset_fraction` [0.00, 0.10], `weight_fraction` 0.30); the v1 sets are retired.
 
-Admission rates (200 candidates, oracle 049acd0c, ~25 h of fleet wall time):
+Admission rates (488 candidates, frozen commit 8cb053d0, ~10 h of fleet wall time):
 
-| pool     | cuboid | hexprism | prism | bracket | tee  | mug   |
-|----------|--------|----------|-------|---------|------|-------|
-| hidden   | 9/16   | 7/16     | 2/16  | 2/16    | 4/16 | 2/32* |
-| training | 8/12   | 4/12     | 6/28* | ?/28*   | 5/12 | ?/59* |
+| pool     | cuboid | hexprism | prism | bracket | tee  | mug    |
+|----------|--------|----------|-------|---------|------|--------|
+| hidden   | 6/16   | 8/16     | 7/32  | 7/32    | 5/16 | 3/32   |
+| training | 8/28*  | 6/12     | 6/40  | 4/80*   | 5/24*| 18/160*|
 
-(* = amendment-extended lists; bracket/mug training counts pending the amendment-2 run.)
+(* = amendment-extended lists.)
 
-Chosen hidden mean oracle score: **0.9947** (all 12 episodes completed, >= 0.962). Errors: 7
-`TargetsUnavailable` (6 hidden mug + 1 training mug; mug rejects ~88% of drawn targets).
+Chosen hidden mean oracle score: **0.9943** (12 completed, >= 0.969). Errors: 29 `TargetsUnavailable`
+(8 hidden mug + 21 training mug; mug rejects ~85% of drawn targets).
 
 ## Oracle development (numbers = mean over 24 DEV seeds, tests/review/oracle_dev.py)
 

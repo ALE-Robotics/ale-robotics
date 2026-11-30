@@ -175,7 +175,8 @@ def apply_rows(selection, rows):
                      for s, c in chosen["training"].items()
                      for sd in c["seeds"]],
         "note": ("hidden and training sets chosen by the pre-registered "
-                 "rule of selection.json (rule version 1): first 2 (hidden) "
+                 "rule of selection.json (rule version "
+                 f"{selection['rule_version']}): first 2 (hidden) "
                  "and first 4 (training) admitted candidates per shape in "
                  "listed order"),
     }
