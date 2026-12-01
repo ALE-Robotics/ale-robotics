@@ -1195,3 +1195,7 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
 ## 2026-12-01 — YAM ordinary RGB-D artifact audit
 
 Frozen AGP-authored v3 in tasks/arm/yam_multi_object_precision_tossing/tests/review/ordinary-controller. Full unchanged isolated verifier:12/104 (left9,right3),reward0.19,8/8 probes,zero aborted layouts,privileged_reference0. Ten self-tests and two real isolated regression tests pass. Training layout5/13 in20 actions,max reply0.087694s. V1 formal3/104 and rejected V2 integration retained. Schedule covers wood/up to six left pieces;13/13 per-piece study remains separate. Temporary setup-only ALE nop audit copy is not_reportable (not Git-refetchable); no new frontier-model benchmark claim. PR reply drafted locally; no push/comment.
+
+## 2026-12-01 — Publish fixed-commit YAM audit
+
+User authorized pushing the PR branch and posting the review reply. Added a small frozen-artifact harness using upstream ALE APIs; it installs only manifest-verified submission files as the agent and leaves task setup/verifier/physics unchanged. Boundary tests pass (tamper/extra-file rejection and agent-only installation). Next: push fixed source, fresh checkout, full isolated verification with reportable Git provenance, then publish measured results.
