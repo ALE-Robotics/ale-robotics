@@ -1,5 +1,6 @@
 """Task-local confinement for the canonical stdio Solver; kit remains unchanged."""
 import os
+import json
 from pathlib import Path
 import pwd
 import stat
@@ -30,6 +31,7 @@ class IsolatedSolver(Solver):
         if kwargs.get('clear_account') is False:
             raise RuntimeError('isolated solver cannot retain the agent account session')
         self.stderr_logs = []
+        self._stderr_reported = set()
         self._stderr_workers = []
         super().__init__(*args, **kwargs)
 
@@ -77,5 +79,12 @@ class IsolatedSolver(Solver):
 
     def _stop(self, grace):
         super()._stop(grace)
-        for worker in self._stderr_workers:
+        for worker, path in zip(self._stderr_workers, self.stderr_logs):
             worker.join(timeout=2)
+            if not worker.is_alive() and path not in self._stderr_reported:
+                # ALE retains verify-stage stderr in trace.execution.jsonl; arbitrary
+                # private files in /logs/verifier are not automatically exported.
+                print('[controller-stderr] ' + json.dumps({
+                    'file': path.name, 'text': path.read_bytes().decode('utf-8', errors='replace'),
+                }), file=sys.stderr, flush=True)
+                self._stderr_reported.add(path)

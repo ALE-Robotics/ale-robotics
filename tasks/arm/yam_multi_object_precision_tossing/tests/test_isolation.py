@@ -1,5 +1,7 @@
 """Run as root in a disposable task image; never on a workstation or shared host."""
 import errno
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -119,9 +121,12 @@ class IsolationTests(unittest.TestCase):
                 "print('READY',flush=True)\nfor line in sys.stdin:\n msg=json.loads(line)\n"
                 " print(json.dumps({'action':{'finish':True}} if msg['type']=='act' else {'ok':True}),flush=True)\n"
                 " if msg['type']=='close':break\n")
-            with IsolatedSolver(submission=directory, step_timeout=2) as solver:
+            captured = io.StringIO()
+            with contextlib.redirect_stderr(captured), IsolatedSolver(submission=directory, step_timeout=2) as solver:
                 solver.reset()
                 self.assertEqual(solver.act(0, {}), {'finish': True})
+            self.assertIn('[controller-stderr]', captured.getvalue())
+            self.assertIn('truncated', captured.getvalue())
             path = solver.stderr_logs[0]
             self.assertLessEqual(path.stat().st_size, STDERR_LIMIT + 100)
             self.assertIn(b'truncated', path.read_bytes())
@@ -139,13 +144,18 @@ class IsolationTests(unittest.TestCase):
                 "import json,os,sys\nprint('READY',flush=True)\nfor line in sys.stdin:\n"
                 " msg=json.loads(line)\n if msg['type']=='act':\n  os.write(2,b'crash diagnostic\\n')\n  os._exit(1)\n"
                 " print(json.dumps({'ok':True}),flush=True)\n")
-            with IsolatedSolver(submission=directory, step_timeout=2) as solver:
+            captured = io.StringIO()
+            with contextlib.redirect_stderr(captured), IsolatedSolver(submission=directory, step_timeout=2) as solver:
                 for _ in range(4):
                     solver.reset()
                     with self.assertRaises(SolverAborted):
                         solver.act(0, {})
                 with self.assertRaises(SolverAborted):
                     solver.reset()
+            records = [json.loads(line.removeprefix('[controller-stderr] '))
+                       for line in captured.getvalue().splitlines() if line.startswith('[controller-stderr] ')]
+            self.assertEqual(len(records), 4)
+            self.assertEqual(len({record['file'] for record in records}), 4)
             self.assertEqual(solver.restarts, 3)
             self.assertEqual(len(solver.stderr_logs), 4)
             self.assertTrue(all(b'crash diagnostic' in p.read_bytes() for p in solver.stderr_logs))
