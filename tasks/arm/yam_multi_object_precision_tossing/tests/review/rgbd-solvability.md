@@ -8,7 +8,7 @@ uses the selected public layout (seed 17) and records each reset as a separate
 training trial. Results across trials must not be presented as one complete
 thirteen-piece episode.
 
-Currently verified:
+All thirteen pieces now have terminal-confirmed successes and independent replays:
 
 | Piece | Fresh native AGP trial | Actions | Independent replay |
 | --- | --- | ---: | --- |
@@ -24,12 +24,14 @@ Currently verified:
 | Left item 5 (yellow round) | left-item5-01 / 5 | 3 | Success |
 | Medium disk | slot-medium01 / 118 | 8 | Success |
 | Large disk | slot-large02 / 17 | 6 | Success |
+| Small disk | slot-small09 / 47, 49 | 6 | Both successful sequences replay successfully |
 
 Wood also had three terminal-confirmed successes before the evaluator correction
 (wood04 / 50, 52, 54). Its original and fresh verification trajectories replay
 successfully. The small-ring old/new replay has an identical complete physics
 trace; only event bookkeeping changes its credit. See continuous-scoring.md.
-The remaining piece is the small disk, still under investigation at this checkpoint.
+The final small-disk branch transfers the successful large-disk history,
+remeasures its own geometry, and adjusts its grasp and throw through public trials.
 Medium and large disks use face regrasp procedures discovered by the native
 policy. Neighboring release timings failed; these are existence proofs, not
 robustness estimates.
@@ -42,7 +44,7 @@ retain their native policy history and previously emitted public observations.
 The medium-disk branch also receives a verbatim, provenance-recorded failed
 small-disk checkpoint written by another AGP continuation from public inputs.
 The large-disk branch resumes the successful medium-disk policy history, then
-identifies and measures its new target from fresh RGB-D. The remaining small-disk
+identifies and measures its new target from fresh RGB-D. The small-disk
 branches transfer these own-policy lessons with the same information boundary.
 The adapter reuses the RoboDojo AGP runner's unchanged pixel-candidate measurement,
 label handling, quaternion conventions and arm-step expansion. Public robot FK
@@ -79,20 +81,22 @@ Successful native sessions save perception evidence and exact action recipes.
 No standalone run.sh has yet been produced or verified against the formal
 fifteen-second response deadline. The evidence currently establishes online
 RGB-D-only per-piece execution on the selected layout, not generalization or a
-complete thirteen-piece ordinary submission. Continue the remaining pieces and
-keep every success separately reproducible.
+complete thirteen-piece ordinary submission. The requested iterative per-piece
+study is complete. Formal controller packaging and joint-episode or held-out
+evaluation remain separate work.
 
 Public evidence: current chat outputs/yam-agp-next/verified-sessions and
 verified-public-cases.json. Full study records are retained in the author's
 yam-agp-next workspace on the validation host. Credentials are excluded from
 all exported evidence.
 
-## Reproduce the twelve verified cases
+## Reproduce the thirteen verified cases
 
 `fixtures/agp-selected-layout-successes.json` contains one frozen successful
 model-authored sequence per verified piece. From the task directory, run
 `PYTHONPATH=environment MUJOCO_GL=egl python tests/review/replay_agp.py` in the
 task's physics environment. This is a maintainer audit, not an evaluated policy:
 it replays saved actions and checks terminal rewards on the studied layout.
+The final fixture audit reports `13 independently reset cases passed`.
 The source native policies measured RGB-D and developed these actions through
 iterative trials; this audit does not measure perception or held-out performance.

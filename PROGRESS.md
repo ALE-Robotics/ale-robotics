@@ -1,5 +1,20 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — all thirteen pieces have RGB-D AGP solvability evidence
+
+Completed the requested iterative, selected-layout per-piece study. Small disk
+slot-small09 trials 47 and 49 each use six actions and both independently replay
+successfully. The final branch measures the new target from RGB-D and transfers
+its own prior successful large-disk policy history. The checked-in fixture now
+contains one exact successful model-authored sequence for each of thirteen pieces.
+Nineteen recorded sequences across those pieces have independent audit results.
+A final run of the checked-in fixture passes all thirteen independently reset cases.
+All alternative failed branches and diagnostic trials are retained; redundant
+policy runs were stopped after verification. No physics or success thresholds
+changed for the disk successes. Each piece starts from a separate reset, so this
+is not a full thirteen-piece, twenty-action episode or a one-shot success rate.
+Formal run.sh packaging and held-out/generalization checks remain separate work.
+
 ## 2026-12-01 — medium and large disks independently verified by AGP
 
 Twelve of thirteen pieces now have separate selected-layout success evidence.
