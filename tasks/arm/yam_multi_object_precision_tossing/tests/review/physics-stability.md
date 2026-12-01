@@ -1,5 +1,8 @@
 # Free-body rotational stability
 
+This records the physics-fix checkpoint at 6dba8c4a, before the subsequent
+reference timing calibration described in reference-calibration.md.
+
 The shared scene builder uses MuJoCo 3.3.7 `implicit` at the existing 2 ms
 step. `implicitfast` omits the gyroscopic velocity derivatives and injected
 rotational energy into tumbling task objects before contact. Changing the

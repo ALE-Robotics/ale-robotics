@@ -1,5 +1,25 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — recalibrated YAM large-ring reference release
+
+Following the implicit-integrator fix, advanced only the large-ring release
+parameter by 8 ms. A seed-17 timing scan identified the change; parameters were
+frozen before paired regression. Updated the authenticated reference manifest.
+Public seed 17 returns to 13/13 in 14 actions. A new full-layout regression failed
+at 12/13 before calibration and passes after it; final task suite: 73 passed.
+
+Paired seeds 0..31 improve from 268/416 to 275/416: seven layouts gain one and
+none regress. Excluding tuned seed 17, the other 31 improve 256/403 -> 262/403.
+Six 5/20 mm biased-observation rollouts also finish without numerical errors.
+ALE validate-f2736a82 passes: untouched 0, oracle 1, 65/104, zero aborted layouts,
+all eight probes passed. Physics and reward thresholds are unchanged. Linux root
+pytest, ALE/domain lint and independent review pass. Reference hashes match.
+
+Details: task tests/review/reference-calibration.md. Evidence and comparison video:
+current chat outputs/yam-reference-retune; remote yam-13-harder-experiments/reference-retune.
+Committed and synchronized to validation host, not pushed. Next: owner review and
+integration; ordinary RGB-D completability remains deferred.
+
 ## 2026-12-01 — fixed shared YAM free-body rotational instability
 
 Changed the common scene builder from MuJoCo 3.3.7 implicitfast to implicit at

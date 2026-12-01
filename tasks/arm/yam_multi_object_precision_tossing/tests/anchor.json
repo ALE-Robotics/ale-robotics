@@ -3,6 +3,6 @@
   "direction": "higher",
   "value": 0.6153846153846154,
   "full_at": 0.9687499999999999,
-  "source": "Historical scale retained from commit 4ae07a0: bootstrap validate-3b1437aa measured 64/104; four independent eight-layout rollouts measured 64, 62, 68 and 67/104, setting the existing full_at ratio. After the MuJoCo 3.3.7 integrator was changed to implicit to prevent free-body rotational energy growth, ALE validate-7724da79 measured 65/104 across eight hidden layouts, zero numerical aborts, eight passing probes, untouched reward 0 and oracle reward 1 with these unchanged thresholds. The unchanged reference scores 12/13 on public seed 17 under the new physics. Evaluated agents use the isolated RGB-D interface.",
+  "source": "Historical scale retained from commit 4ae07a0: bootstrap validate-3b1437aa measured 64/104; four independent eight-layout rollouts measured 64, 62, 68 and 67/104, setting the existing full_at ratio. With MuJoCo 3.3.7 implicit and the large-ring release recalibrated 8 ms earlier, ALE validate-f2736a82 measured 65/104 across eight hidden layouts, zero numerical aborts, eight passing probes, untouched reward 0 and oracle reward 1 with these unchanged thresholds. Public seed 17 scores 13/13 in 14 actions. Paired nominal seeds 0..31 improve from 268/416 before timing calibration to 275/416. Evaluated agents use the isolated RGB-D interface.",
   "reference_commit": "fcb39a2ddb7c3dec81ae1016de483c4ffe384fca"
 }
