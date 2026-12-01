@@ -18,12 +18,16 @@ Currently verified:
 | Large ring | ring-large01 / 84 | 4 | Success |
 | Left item 0 (orange) | left02 / 117 | 3 | Success |
 | Left item 1 (blue) | left-item1-01 / 52, 54, 56 | 3 | All three successful sequences replay successfully |
+| Left item 2 (yellow oval) | left-item2-01 / 36, 41 | 3 | Both successful sequences replay successfully |
+| Left item 3 (orange oval) | left-item3-01 / 10 | 3 | Success |
+| Left item 4 (violet) | left-item4-01 / 70, 72 | 3 | Both successful sequences replay successfully |
+| Left item 5 (yellow round) | left-item5-01 / 5 | 3 | Success |
 
 Wood also had three terminal-confirmed successes before the evaluator correction
 (wood04 / 50, 52, 54). Its original and fresh verification trajectories replay
 successfully. The small-ring old/new replay has an identical complete physics
 trace; only event bookkeeping changes its credit. See continuous-scoring.md.
-The remaining seven pieces are the three disks and left items 2 through 5.
+The remaining three pieces are the small, medium and large disks.
 They remain under investigation at this checkpoint.
 
 ## Policy information boundary
@@ -76,7 +80,7 @@ verified-public-cases.json. Full study records are retained in the author's
 yam-agp-next workspace on the validation host. Credentials are excluded from
 all exported evidence.
 
-## Reproduce the six verified cases
+## Reproduce the ten verified cases
 
 `fixtures/agp-selected-layout-successes.json` contains one frozen successful
 model-authored sequence per verified piece. From the task directory, run

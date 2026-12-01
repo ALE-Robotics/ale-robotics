@@ -1,5 +1,19 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — all six left pieces verified by RGB-D AGP
+
+The selected-layout study now independently verifies ten of thirteen pieces:
+wood, all three rings, and all six left sorting pieces. Added yellow oval
+trials 36/41, orange oval trial 10, violet trials 70/72, and yellow round trial 5;
+each uses three actions and every reported successful sequence replays. The
+checked-in audit fixture now retains one case for each of the ten pieces.
+
+Remaining work is the three disk/slot tasks, with separate small/medium/large
+AGP continuations. Public-only failed checkpoints are shared with recorded
+provenance; fresh target geometry is measured in every new task. Per-piece
+successes are separate resets and do not establish a complete 20-action episode,
+first-attempt success rate, held-out generalization or formal run.sh deployment.
+
 ## 2026-12-01 — six AGP RGB-D per-piece successes independently replayed
 
 Extended the selected-layout study to six pieces: wood (2 actions), small and
