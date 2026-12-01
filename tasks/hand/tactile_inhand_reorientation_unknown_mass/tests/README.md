@@ -142,7 +142,8 @@ hysteresis and pad drift). L2, L3 and L5 are not applied.
 - Gate 1 (engine): `ale validate` passed three times on the final task (validate-94209ece,
   validate-c042d158, validate-15274c1d): untouched reward 0.0, oracle reward 1.0, the oracle's
   reorientation_score 0.994314019134984 each time (12/12 episodes completed, 47/48 targets at
-  credit >= 0.9, no drops or stops). The L4 sensor change leaves the oracle bit-identical
+  credit >= 0.9, no drops or stops). After merging main and re-vendoring the kit (lowest-priority solver), validate-98a66095
+  on the pull request's head reproduced the same: untouched 0.0, oracle 1.0, 0.994314019134984. The L4 sensor change leaves the oracle bit-identical
   (`tests/review/fairness_invariance.py`: 1612/1612 tick hashes).
 - Gate 3 (shortcuts, hidden set through verify.py, `tests/review/gate3/results.md`): empty 0.0,
   hold q_home 0.0, q_home + noise 0.0, looped yaw_sweep 0.0, looped flip_attempt 0.0; the
