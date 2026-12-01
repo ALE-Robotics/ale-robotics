@@ -1,5 +1,35 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-11-30 — reproduced YAM ring energy divergence
+
+Follow-up to the scoped fixes below. Original MuJoCo 3.3.7 physics and reference
+assets were used for author-only diagnosis. Thirty-two layouts with independent
+5 mm-standard-deviation position/target offsets completed without a numerical
+failure. A second search sharing one offset between each piece's position and
+target stopped at its third layout: layout seed 2, noise seed 2, medium ring,
+`mjWARN_BADQACC at index 68; time 21.814`, peak speed 39.89265081711272 m/s.
+The PR does not specify whether these two offsets share a draw; this is our own
+reproducer, not the validator's exact small-ring/index-61/31.604 s case.
+
+Replaying the four saved actions reproduces the error, peak speed and full trace
+hash exactly: `cde693ceeacbe937df915f5a58a75fdc99fbb25efea866be5515a032d3e58ce2`.
+From its exact integration state at 16.880 s, holding the same robot actuator
+inputs, `implicitfast` reproduces the failure and `implicit` runs six more seconds
+without warnings (peak speed 6.212683703190972 m/s). The affected ring only contacts
+the floor after this branch. Energy grows already in free flight under
+`implicitfast`; floor contacts accompany translational speed increases. A separate
+contact-free, zero-gravity spin control corroborates rotational numerical energy
+growth. This matches the documented fast-spinning free-body limitation of 3.3.7.
+
+Production physics, task scoring and anchor remain unchanged. Evidence, snapshots,
+exact actions, scripts and comparison video are saved in the current Codex chat's
+`outputs/yam-ring-repro`; remote originals are under
+`/home/realhand01/ALE-Robotics-Contribution/yam-13-harder-experiments/ring-repro-shared`
+and `ring-snapshot-compare`. Next: use this deterministic case to evaluate an
+integrator/timestep remedy, then regress original grasp/toss outcomes, the numerical
+fingerprint and anchor. A stable `implicit` diagnostic alone is not a validated
+production fix. RGB-D completability remains deferred by the owner.
+
 ## 2026-11-30 — YAM PR #223 numerical-failure handling and actuator contract
 
 Addressed the implementation portions of validator blockers 2 and 3 on top of
@@ -32,7 +62,7 @@ was started in this change.
   perturbation values or exact action sequence are still needed for targeted
   root-cause work; do not describe the ring energy instability as fixed.
 
-Next: keep blocker 1 deferred until requested. For blocker 2's remaining physical
+Next at that checkpoint (superseded by the follow-up above): keep blocker 1 deferred until requested. For blocker 2's remaining physical
 investigation, obtain the validator's failing inputs and replay them with the new
 diagnostics. No full ALE validation, anchor recalibration, new frontier-model run,
 PR comment or remote push was performed for this scoped change.
