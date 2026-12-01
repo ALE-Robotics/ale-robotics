@@ -770,6 +770,51 @@ order of §13 (§5's platform list predates both).
   is recorded here for the first time, with this kit; its content as merged by #138 has no
   entry of its own.
 
+## 17. 2026-11-23 — the solver cannot slow the grader; one rule for probe pairs; probe copies as real observations
+
+- **The findings** (validation reviews of #158 and #81, which name `pantry_jar_refilling` and
+  `lab_sample_handling` too). (1) The grader's own simulation and rendering are not charged to
+  the solver and share the sandbox's CPUs with it; a solver that keeps them busy slowed the
+  grader many-fold (measured in a task image as the engine runs it — the grader root with
+  Docker's default capabilities, the solver in the agent's account, two CPUs: 8- to 13-fold
+  with 24 busy children, 89- to 131-fold with 250; a process the grader starts afterwards,
+  such as a simulator, 12- to 21-fold and 127- to 216-fold), far enough to pass the
+  verifier's timeout with no verdict. (2) Practice graders
+  counted two replies of different lengths as differing; since #147 the lock does not, so a
+  practice count could look fine for a controller the lock fails. (3) A probe copy whose
+  poses were the exact kinematics of its offset joints had a residual of exactly zero, while
+  a real observation's poses come from the joint positions before the last physics step: a
+  threshold told them apart (400 of 400 moving pairs on `arm_hidden_mechanism_box` and
+  `keyed_nut_peg_assembly`).
+- **The fix.** `Solver._start` starts the solver from a thread that lowers itself to nice 19
+  (`LOWEST_NICE`) first and then ends: a child inherits the nice value of the thread that
+  forks it, so the solver and everything it starts never run at the grader's priority,
+  whatever `_spawn` a task's subclass uses, and no thread of the grader is ever lowered. After,
+  in the same measurement: 0.6-fold and 1.3-fold (a process started afterwards: 1.5-fold and
+  2.0-fold). A first version lowered the grader's own thread for the spawn and raised it back;
+  root in the sandbox holds no `CAP_SYS_NICE` and cannot raise a priority, so the grader
+  stayed at nice 19 beside the solver (2.4-fold and 28-fold in the same measurement). The self-test and the unit tests now check every
+  thread of the grader and a process started after the solver; `Solver.idle_class` (off) adds
+  the kernel's idle class. `Solver.max_processes` (0 = off) ends an episode when the solver's account holds
+  more processes; nothing counts unless a task sets it and says the number in its instruction.
+  `replies_differ` is the lock's rule as a function; `ProbeLock.record` uses it, and
+  `tests/test_kit_priority_lock_probe.py` runs every practice grader's `differ` against it.
+  `probe.stale_copy` gives a copy's poses from the older positions plus the copy's offsets.
+  `deadline.VerifierDeadline` is a last deadline for a grader that arms it.
+- **Tasks.** The practice graders of `pantry_jar_refilling` and `arm_hidden_mechanism_box`
+  count by the lock's rule and give each request one deadline with a non-blocking write.
+  `arm_hidden_mechanism_box` and `keyed_nut_peg_assembly` build their probe copies from the
+  older positions (after: the real observation has the larger residual in 199 and 215 of 400
+  moving pairs, 189 and 159 of 400 at rest). `keyed_nut_peg_assembly` amendments 9 (the first version)
+  and 10 (the corrected kit): same hidden set, same development kits, the anchor's verify
+  repeats to the step. The kit is re-vendored
+  into every task and the template.
+- **Left.** `nonet_exec.py` is unchanged (a frozen file in four tasks; the priority does not
+  need it). `lab_sample_handling`, `kitchen_appliance_tending` and `grocery_shelf_restocking`
+  change their own practice graders and probe copies in their own pull requests.
+  `pantry_jar_refilling`'s probe copy keeps its first-order form. No task's `verify.py` arms
+  `VerifierDeadline` yet, and no task sets `max_processes`.
+
 ## Open items
 
 - Website, display-only pull request: remove the backend (API, database service, sign-in,
@@ -950,176 +995,3 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
 - 2026-10-23 night: oracle c788106 re-measured through the verify stage on 3 hidden seeds: 0.4219 (0.163 / 0.507 / 0.596; 2 of 12 requests won, 7 expired). The tilted grasps did not move the hidden-seed mean (earlier oracle 0.434). Pooled per-episode sd ~0.16 over six oracle episodes, so a 3-episode mean varies by ~22% of the anchor: anchor set to 0.4219 with full_at 0.6 (`f93a8f9`, chosen before run 3's score was read). Opus 5.5 run 3 on the 1 h budget: agent ended after 22 min; mean_episode_score 0.200 (0.162 / 0.277 / 0.161; episode 1 cut by the 45 min wall budget), engine reward 0.615 against the old anchor, 0.79 against the new one. It never held a requested object (0 first holds, 8 wrong absence claims of 12). The grader now prints each episode's full seed and request log after the episode ends (stderr only), so a failed hidden episode can be replayed; the env's sim.log keeps only 16 bits of the seed, so the oracle's 0.163 episode cannot be replayed. Confirmation `ale validate` on f93a8f9 running (frozen copy).
 - 2026-10-24 00:00 UTC: confirmation `ale validate` on f93a8f9 passed (validate-b76c111b): untouched 0.0, oracle 1.0 (mean_episode_score 0.426 = 0.315 / 0.584 / 0.379 against the anchor 0.4219, ratio 1.01). The grader's new per-episode line shows two of its twelve requests were ABSENT requests that expired: the oracle never claims absence while a container it could not dig out may still hide the object, which under the current scoring costs the same as a wrong claim. Oracle failure census on four visible seeds (281 grasps): desk grasps lift 70%, in-container grasps 24% (geometric ceiling with the Franka hand 20.5 cm long in a 28 x 22 cm interior: 32% of the floor upright, 52% with tilts); 11 of 16 requests lost (5 grasp execution, 3 no feasible grasp, 2 perception misses, 2 decision logic). Owner decision: enlarge the containers to interior 36 x 24 cm (CONTAINER_SCALE 1.43 x 1.375 x 1.30, nominal x 0.41; reachable floor 73% with tilts). Staged in the scratch copy, reach test and probe episodes to follow; anchor, Opus 1 h run, task card, instruction, README and hero images must then be redone. Dev oracle (A/B on seeds 31/58/77/90 running): grasp height from the top right under the grasp point, re-centring around the anchor only, delivered mark when the target went into red unconfirmed; next: mark absent instead of expiring.
 - 2026-10-24 night (`ccab991`): the oracle's request success was capped by geometry: the Franka hand body (20.5 cm wide, 6.2 cm above the fingertips) fits a 28 x 24 cm container only within +-3.4 / +-1.35 cm of the centre line for low objects; tilted grasps reached their plan within 0.5 cm yet lifted 2 of 16. Owner decisions: red delivery container right in front of the base (0.25, 0; 0.237 x 0.272 m), the three class containers behind it (gray (0.44, -0.31), lightblue (0.575, 0), blue (0.44, 0.31); 0.326 x 0.272 m), walls 0.19 -> 0.12 m, a fourth task camera `oblique` (the scene image's viewpoint), and hi-res frames on request (optional ninth action element, camera bitmask; 1920x1080 RGB-D of those cameras in the same observation; the hi-res render products run every frame, about 9 ms per step, and are only encoded when asked: about 0.1 s and 3 MB per camera; switching an Isaac render product off and on again stops it for good, so they stay on). Free arrival spots 174 -> 406, all class-container floor within reach. Arrivals never spawn the open request's model. Oracle v3: mark 20 steps before the deadline whatever the arm is doing, stuck-arm recovery then give the object up, loose objects only within r 0.40-0.76, no grasp retries (0 of 23 lifted), clamps told apart by length, failed spots and stalled containers move the dig on, tilted grasps compensate the fingertip offset, carry height 0.38. Four visible seeds (31/58/77/90) on the new layout: 0.572 / 0.627 / 0.623 / 0.416 (mean 0.56), 8 of 16 requests won (was 6 of 16), container grasps 41% lifted (was 24%); seed 90 lost its second half to a loose clamp pushed to r = 0.80, hence the 0.76 limit. Every probe episode now records a composed video and one clip per request (host folder `video/`, git-ignored). Running: hidden-seed oracle measurement on the frozen copy of `ccab991` (3 episodes); then anchor, `ale validate`, Opus 1 h, PR numbers.
-
-### 2026-11-23 — in-hand task: Gate 0 feasibility spike passed (this worktree, arb-inhand)
-
-- New task branch `task/tactile_inhand_reorientation_unknown_mass`; spike scripts live in
-  `tasks/hand/tactile_inhand_reorientation_unknown_mass/tests/review/` (`spike.py`,
-  `search_yaw.py`, `Dockerfile.spike`); raw outputs in `runs/inhand/gate0/` (gitignored).
-- Spike image `arb-inhand-spike:deps` (linux/amd64; the engine base has no arm64 manifest,
-  so `--platform linux/arm64` builds fail — use a host venv with `mujoco==3.14.0` for a
-  native bound). Numerics pins baked in the image: `OPENBLAS_CORETYPE=Haswell`,
-  `NPY_DISABLE_CPU_FEATURES`, thread counts = 1.
-- GATE 0 results: all 6 shapes rest on the palm (drift <= 0.11 mm / 0.0031 rad over 1 s,
-  on hand, in workspace); a replayable 90 deg palm-normal yaw was found for 6/6 shapes
-  (final hold error 0.038-0.107 rad <= 0.15, on hand; capsule needed seed 2502 + 8 rounds
-  x 300 trials; cylinder's four-tick peak tip force 11.99 N sits right at the 12 N limit).
-- Cost, 84 s episode at 50 Hz with tactile every tick, --cpus 4 under Rosetta amd64:
-  camera every tick 9.34 s wall, every 5th tick 5.01 s, no camera 3.17 s; native arm64
-  (host venv): 3.39 s with camera, 2.22 s without. Far under the 240 s gate.
-- Determinism: same seed + commands in two fresh amd64 containers give byte-identical
-  `sensor_sha256` and `frame_sha256`; two runs in one process also identical.
-- `spike.py` gained `--camera-every N`. LEAP hand model (MuJoCo Menagerie): MIT licence,
-  Copyright 2023 Ananye Agarwal.
-- `ale-qemu-runner:0.1.1` is present locally (build.sh pulled the published image).
-  `vendor/ale/.env` (gitignored, mode 600) carries the Anthropic key as
-  `ALE_ANTHROPIC_API_KEY` — the name `provider_endpoint()` in
-  `packages/ale-run/src/ale/run/secrets.py` derives (`ALE_<PROVIDER>_API_KEY`).
-
-### 2026-11-23 — in-hand task: hidden robot cell core (`tests/inhandcell/`, this worktree)
-
-- Package `tests/inhandcell/` (numpy/scipy/mujoco only): `catalog.py`+`catalog.json`
-  (6 shapes, symmetry found numerically, rest classes from 200-drop clustering),
-  `quat.py`, `massprops.py` (voxel shell+contents+hidden weight), `sampling.py`
-  (blake2b keyed hashing), `model.py`, `sensors.py`, `cell.py`, `config.py`,
-  `wire.py`; dev tools `tests/review/{rest_poses,dev_run,check_cell}.py`.
-- Measured choices recorded: palm site (-0.047,-0.042,-0.0345) palm-local, pad
-  sites at the tip-mesh apex faces, flat palm rect x[-0.060,-0.036] y[-0.025,0.091].
-- Placement gotcha: round objects roll off the palm pad (24 mm wide). Fixed by
-  resampling start yaw/offset until the support patch + COM projection sit in the
-  flat rect, and by rolling cylinder/capsule/mug about their horizontal contact
-  axis so the hidden weight hangs at the bottom (invisible to sym_error).
-- Pad contacts are rare (edge grazes correctly rejected); verified pad normal
-  reads when a contact lands on the pad. Torque limit -0.6..0.6 Nm keeps all
-  Gate 0 yaw command replays identical.
-- check_cell: stability 115/120 pass (marginal fails cuboid 1, bracket 2, mug 2,
-  zero drops); hold-still baseline exactly 0.0; targets satisfy all constraints;
-  deterministic across fresh processes; 78 s episode = 9.8 s wall amd64 --cpus 4.
-
-### 2026-11-24 — in-hand task: cupped-hand cell + oracle retune
-
-- C0 (`b35315f6`): catalog geometry x1.4, mass U[0.06,0.16] kg, rest classes
-  regenerated; `q_home` cup pose; `palm` site + workspace box re-centred on the
-  cup; settle at q_home, start = actual settled orientation, targets sampled
-  after settle; `_holdable()` filters targets in a scratch MjData (starts:
-  stays-in-cup + low drift; targets: sym_error<0.12). 120 seeds: all stable,
-  hold-still exactly 0.0, yaw histograms continuous; target rejection
-  cuboid/cyl 0.42, prism 0.66, bracket 0.46, mug 0.91 (extreme), capsule 0.21.
-- C1 dev run (24 seeds, 4/shape), commit `ad684dd4`: mean 0.294
-  (cuboid 0.70, prism 0.53, capsule 0.14, cylinder 0.14, bracket 0.13,
-  mug 0.13). Endings: 7 crush stops, 1 drop, 16 completed; dominant failure is
-  target timeouts (orientation never reaches hold band) plus crush-load stops
-  during flips — peak loads up to 46 kN are solver impulses under multi-finger
-  pinch, not sustained squeezes.
-- Retune tried: W_HOME=0.25 home regulariser killed manipulation (all timeouts,
-  reverted); kept instead a squeeze proxy `3*|ctrl-q|-0.15` in the cost
-  (mean 0.22->0.29, crush stops down). N=64/every-tick and H=40 skipped:
-  wall/sim already 3-5 uncontended (25-35 under load from other tenants).
-
-### 2026-11-28 — in-hand task: Round D in flight (handoff)
-
-- State: GATE 0 passed; GATE 1 not met (oracle dev mean 0.294 at `ad684dd4`, needs 0.85).
-  Gates 2-5 not started; no Opus run yet.
-- `56e457f0`: data sheet camera paragraph reverted to the built mount (palm, 57 deg). A camera
-  prototype (`runs/inhand/proto/perceive*.py`) showed the shipped wrist camera gives median
-  single-frame pose error 0.35 rad vs 0.09 rad for a camera looking down into the cup: keep the mount.
-- Uncommitted Round D work (D1 compliant contacts + cylinder/capsule proportions, D2a exact
-  contact-load safety in the oracle, a cell.py start-selection change to review) is saved on local
-  branch `wip/inhand-roundD-20261128` and as `runs/inhand/roundD/wip_uncommitted_*.patch`.
-  D1 numbers: rest penetration <= 0.1 mm, 240 starts none dropped, target rejection cuboid 0.38,
-  cylinder 0.54, prism 0.64, bracket 0.44, mug 0.91, capsule 0.15.
-- Next: re-run the 24 dev seeds for D1 and D2a, then D2b (subgoal decomposition through holdable
-  rest-class x yaw orientations, re-seat between subgoals), D2c; then pre-register the hidden-set
-  admission rule (oracle-completed episodes, 2 per shape) and build the rest of Phase 1.
-  Full resume brief: `runs/inhand/HANDOFF.md` (gitignored, local disk only).
-- Gotchas: other tasks' containers share this machine, so time only uncontended runs; mug reset can
-  take 20.9 s (0.91 target rejection); `oracle_dev.py` seed lists for parallel containers need checking
-  (a repeated seed was seen).
-
-### 2026-11-28 (evening) — in-hand task: oracle rounds D-G, shape swap, selection registered
-
-- Dev runs moved to DigitalOcean: droplets `arb-inhand-1..3` (ids 624372584/594/600, tag
-  `arb-inhand`, s-8vcpu-16gb-amd nyc3, token Doppler verlet-server/prd DIGITAL_OCEAN_PAT, ssh key
-  ~/.ssh/arb_screen_ed25519 user arb). Scripts `T/tests/review/fleet/` (`fleet.sh sync|run|status|collect`).
-  DESTROY them when the work is done. Cross-host determinism (Mac Rosetta vs droplet native): identical.
-- Oracle dev means (24 seeds, 4/shape): D1 0.256, D2a 0.277 (exact contact-load cost), D2b 0.424
-  (subgoal graph + re-seat), E1/E2 reverted (0.393/0.359), F0 0.642 after swapping cylinder/capsule
-  for hexprism/tee (owner-approved design change: the cup cannot roll round parts), G1 0.658,
-  G2 0.669, G3 0.739 (`049acd0c`; 8/24 episodes >= 0.95, 0 drops, 2 mug crush stops).
-  Uncontended timing 6.1 wall-s/sim-s (worst-case 80 sim-s episode ~490 s).
-- E0 (`5a82ba4b`): seeds that cannot draw 4 holdable targets raise TargetsUnavailable (no untested
-  fallback targets). Camera stays on the palm mount (`0950ca99`).
-- Selection rule v1 pre-registered (`df39c82d`, `T/tests/hidden/selection.json`): 16 hidden + 12
-  training OS-entropy candidates per shape; admitted when the frozen G3 oracle scores >= 0.95 with
-  ending completed; hidden = first 2 admitted per shape (hidden hand), training pool = first 4 per
-  shape (training hand). Amendment batches are lead-registered only.
-- Next: run the admission on the fleet, then Phase 1 packaging (training ground with the training
-  hand only, grader verify.py with fork-per-episode + numerics check, payload, task.toml).
-- Gotchas: loaded droplet runs read ~2x slower than uncontended; `disk_free` in status.json is
-  actually df Use%.
-
-### 2026-11-29 — in-hand task: selection complete, packaged, GATE 1 met
-
-- Selection (rule v1 + amendments 1-3, `tests/hidden/selection.json`): hidden 2/shape, training pool
-  4/shape, all chosen indices verified against the rule. Admission rates hidden: cuboid 9/16,
-  hexprism 7/16, prism 2/16, bracket 2/16, tee 4/16, mug 2/32; training: 8/12, 4/12, 6/28, 5/52,
-  5/12, 8/60. Risk: low-rate shapes' graded parts are the oracle-completable minority.
-- Packaging (`480f732e`..`1fad50f6`): payload, training ground (24 trials, part-addressed 1..24,
-  training hand seed from pool.json, shape label returned, ~3 deg inspection quat_palm wxyz),
-  run_trial.py with grader parity (env, READY 120 s, 30 s/reply, probes, 600 s controller budget),
-  verify.py (cut-short episodes keep earned credit; wall_cap 22200 < timeout 23400), instruction.md
-  (lead, `0026c56b`).
-- anchor 0.9946606005461103 (validate-01ee89d3). GATE 1: `ale validate` PASS twice
-  (validate-3616ec04, validate-0d7c17e3 on 1fad50f6): untouched 0.0, oracle 1.0; grading ~38 min.
-- In flight: 2 exploratory Opus 5.5 runs on arb-inhand-2/3; honest-reference ladder H0-H2 on
-  arb-inhand-1 over the training pool (Gate 2 needs the honest reference >= 0.45).
-- Gotchas: account at 10 droplets (5 arb-screen belong to another task); `disk_free` in status.json
-  is df Use%; the original brief's middle (Gate 2/3 wording) is truncated in the saved history —
-  HANDOFF.md's summary (honest reference >= 0.45; shortcut ladder table) is what we have.
-
-### 2026-11-30 — in-hand task: P2 physics, selection v2 complete, anchor re-measured
-
-- Honest-reference findings (Gate 2 reframed by owner): H0 (nominal object params, true state,
-  exact model) = 0.345 < 0.45 — unknown parameters alone halve the oracle. Ablations: COM+inertia
-  is the dominant hidden parameter (h0gmc 0.742); safety margins don't help (h0s 0.271). Payload-
-  only twin: calibrated H1c = 0.207, propagated H2c = 0.000 — an honest agent needs online state
-  estimation AND parameter ID (the intended difficulty).
-- Decision: keep the task but narrow the COM draw. Pilot on dev seeds (tests/review/
-  honest_reference/pilot_mass.py): P2 = com_offset_fraction [0.00,0.10], weight_fraction 0.30 won
-  (H0 0.340 vs P0 0.268, h0-on-admitted 0.351 vs 0.219). P3 (fill 1.0) hurt the oracle itself.
-- P2 committed (8cb053d0, the new frozen commit); selection rule v2 (1d1135ef) + amendment 1
-  (73aabaa5): 488 candidates run on the fleet, all quotas met — hidden 2/shape, training 4/shape.
-  Admission: hidden 6/16, 8/16, 7/32, 7/32, 5/16, 3/32; training 8/28, 6/12, 6/40, 4/80, 5/24,
-  18/160. 29 TargetsUnavailable (all mug). Finalized 69c17a6f: seeds.json, pool.json (training
-  hand kept), practice parts regenerated on P2.
-- anchor 0.994314019134984 (validate-b7394c7a). GATE 1 re-met: validate-9743d33c untouched 0.0,
-  oracle 1.0; grading ~30 min. Gates: ale lint ok, lint_domain ok, task_assets ok, repo pytest
-  11, selftest pass. Commits 07c6fe30.
-- Gotchas: runs/inhand/selection_v2/rows.jsonl holds every v2 row; mug's first-16 admission rate
-  on the training hand was 1/40 — amendment needed for it, bracket, cuboid, tee.
-
-### 2026-12-01 — in-hand task: option A publish + L1 (6 trials) + L4 (tactile creep/drift)
-
-- Published (agent-facing only): datasheet §6 "The manipulated part" gives the object geom
-  contact model (condim 6, solref [0.006,1.0], solimp [0.9,0.97,0.001,0.5,2], priority 1), the
-  solver options (0.002 s timestep, 10 substeps, right_hand.xml's <option> block) and the
-  per-part tolerances (scale +-10%, mass range, friction 0.35-1.2 / 0.5-4 mm / 0.05-0.5 mm).
-  catalog.json gains a top-level `tolerances` block and per-shape `com_offset_fraction_max`
-  (p99 of 2000 generator draws per part axis, rounded up to 0.01; tests/review/com_bounds.py,
-  output committed). The weight/fill mechanism is NOT described. Diff verified by compiling
-  the hidden cell vs the payload twin: options identical, only the object geom differed.
-- L1: training budget 24 -> 6 (ground.py BUDGET, instruction, client/run_trial docstrings,
-  repo test). Pool stays 24 parts; agent picks 6. MAX_CONCURRENT stays 2.
-- L4: sensors.py gains asymmetric taxel creep (tau 50 ms load / 300 ms unload), per-pad
-  zero drift (b0 ~ U(+-0.10) N, random walk N(0,0.004)/tick, clip +-0.25 N) and shear lag
-  (tau 100 ms). New RNG stream `keyed(seed, "tactile-drift")` — existing streams and physics
-  untouched. Both inhandcell copies byte-identical except hand_seed. Protective stop and
-  crush keep using TRUE loads (cell.py pad_raw -> _stop_reason).
-- Fairness: tests/review/fairness_invariance.py — oracle trajectory/state/score on hidden
-  cuboid seed 6655341313602503011 is bit-identical pre vs post change (1612 ticks, score
-  0.9993331801645677, 0 mismatched hashes; reference in tests/review/fairness/).
-- Practice recordings regenerated on the training cell (new sensor stream in the logs).
-- GATE 1 re-met on the new build: validate-94209ece untouched 0.0, oracle 1.0,
-  reorientation_score EXACTLY 0.994314019134984 (grading_wall 3101 s). Gates: repo pytest 11,
-  ale lint ok, lint_domain ok, task_assets ok, selftest pass.
-- Awaiting owner review of agent-facing wording before any Opus relaunch.

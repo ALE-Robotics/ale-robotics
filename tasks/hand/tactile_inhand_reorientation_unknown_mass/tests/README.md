@@ -11,10 +11,12 @@ full/zero bands (0.15 / 0.50 rad); a drop or a protective stop (fingertip load o
 crush limit, or object load) ends the episode early. `reorientation_score` = mean episode
 score over the 12 hidden objects.
 
-What makes it hard: the part's mass distribution (shell/weight/fill) and friction are drawn
-per object and never given, the 4x4 taxel pads and a wrist camera are the only object sensing,
-and flips require breaking and remaking contact without leaving the cup or exceeding crush
-loads.
+What makes it hard: the part's mass, centre of mass and friction are drawn per object and only
+their tolerances are published (catalog.json: scale, friction triple, per-shape
+`com_offset_fraction_max`; the shell/weight/fill mechanism is not described), the 4x4 taxel
+pads (with creep, hysteresis and pad zero drift) and a 96x64 wrist camera are the only object
+sensing, the training service grants 6 trials, and flips require breaking and remaking contact
+without leaving the cup or exceeding crush loads.
 
 ## The cell (tests/inhandcell/)
 
@@ -23,7 +25,8 @@ right_hand.xml plus a palm site, four `pad_*` fingertip sites and the `wrist` ca
 frames the payload's `hand/cell_frames.xml` gives the agent), a catch floor, and the object
 geoms from the episode record. `episode_from_seed(seed, cfg, forced_shape)` derives the whole
 object deterministically from the seed (shape forced; scale x0.9-1.1, mass 60-160 g, COM offset
-25-35% of bounding radius via shell/weight voxel distribution, friction drawn per axis). The
+0-10% of bounding radius for the concentrated weight (30% of the mass) on top of a bottom-loaded
+fill, via a shell/weight/fill voxel distribution; friction drawn per axis). The
 hand itself is perturbed by `hand_nuisance(seed)`: per-actuator gains — the hidden hand
 (`config.hand_seed = 0xA17E`) differs from the training hand (`7999500270599402466`, the only
 seed in `environment/`).
@@ -84,7 +87,7 @@ stops on some seeds.
 
 - `tests/verify.py` + `test.sh`: closed-loop grader (kit Solver as agent UID, nonet seccomp,
   ProbeLock, per-episode wall cap, oracle token `_gt`). Metric `reorientation_score`, mean of
-  the 12 episode scores; anchor null (bootstrap).
+  the 12 episode scores; anchor 0.994314019134984 (validate-b7394c7a).
 - `tests/hidden/`: seeds.json (12 hidden + 24 training), selection.json (the rule + runs +
   chosen), oracle_token.sha256.
 - `tests/inhandcell/` + `tests/leap_hand/`: the grader's cell (hidden hand) and the nominal
@@ -133,3 +136,34 @@ hysteresis and pad drift). L2, L3 and L5 are not applied.
   if the transcripts show heavy reliance on training trials; L5 lower camera resolution), one at a
   time, re-running Gates 1-4 after each; never a score penalty or a hidden
   requirement. A lever change voids the earlier runs for this gate.
+
+## Results (task commit 7d766374)
+
+- Gate 1 (engine): `ale validate` passed three times on the final task (validate-94209ece,
+  validate-c042d158, validate-15274c1d): untouched reward 0.0, oracle reward 1.0, the oracle's
+  reorientation_score 0.994314019134984 each time (12/12 episodes completed, 47/48 targets at
+  credit >= 0.9, no drops or stops). The L4 sensor change leaves the oracle bit-identical
+  (`tests/review/fairness_invariance.py`: 1612/1612 tick hashes).
+- Gate 3 (shortcuts, hidden set through verify.py, `tests/review/gate3/results.md`): empty 0.0,
+  hold q_home 0.0, q_home + noise 0.0, looped yaw_sweep 0.0, looped flip_attempt 0.0; the
+  token oracle reproduces the anchor (diagnostic only).
+- Gate 4: `ale lint`, lint_domain, task_assets, the repository test and the kit selftest pass.
+- Gate 2 (honest reference) is NOT met. The ladder on the 24 training-pool parts, true pose
+  given (`tests/review/honest_reference/`): exact model + nominal values (H0) 0.372; exact model +
+  mass/scale ensemble (R0) 0.384; payload-only twin + published contact settings, true part
+  values (T1, the twin's ceiling) 0.526; same twin, nominal values (T0) 0.126; same twin,
+  ensemble over every published tolerance (R1') 0.225. The twin is faithful (field-by-field
+  model diff; replay divergence 0.005 rad cuboid, 0.075 rad bracket) except for the mug, whose
+  primitive collision geoms are not published (1.0 rad replay divergence over 2 s; left as a
+  documented CAD-vs-part limitation by owner decision). A sensors-only controller (camera pose)
+  was not built: the stop rule (>= 0.25 with true pose) was not reached. The gap between T0/R1'
+  and T1 is online identification of the part's values, which the reference does not attempt.
+- Gate 5 (frontier difficulty) is NOT confirmed: no valid Opus 5.5 run exists. Every run so far
+  ended its agent phase early on a harness-side failure, so by the pre-registration none
+  counts. Last recorded rewards on 7d766374 (confirm2): 0.05 (agent phase 3 h 11 min), 0.02
+  (~3 h 37 min) and 0.05 (1 h 28 min), all three ended by `Credit balance is too low`; an
+  earlier confirm2 run scored 0.00 after the agent's own `pkill` killed its session at 53 min.
+  Earlier versions: 0.02 / 0.03 (explore1, revoked key), 0.04 / 0.00 / credit-ended
+  (confirm1, 05c6fe33). In every run Opus built a MuJoCo twin from the payload, a camera pose
+  estimator and a primitive/MPC controller within the first hour.
+
