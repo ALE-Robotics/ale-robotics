@@ -493,7 +493,7 @@ def build_model(site):
     spec.visual.headlight.diffuse = [0.0, 0.0, 0.0]
     spec.visual.headlight.specular = [0.0, 0.0, 0.0]
     spec.visual.headlight.active = 0
-    spec.visual.map.znear = 0.01
+    spec.visual.map.znear = 0.0002          # x extent (8-9.4 m): 1.6-1.9 mm, so a close camera cannot see inside a part
     spec.visual.map.zfar = 60.0
     spec.visual.quality.shadowsize = 0
     wb = spec.worldbody
@@ -1044,6 +1044,7 @@ class World:
         mujoco.mj_forward(m, d)
         for fd in self.finds:
             self._update_exposure(fd)
+        self.q_lag = d.qpos.copy()          # the joints the present poses were computed at (see step)
 
     # ----- helpers
     def veh_R(self):
@@ -1608,6 +1609,7 @@ class World:
             self.thrust = self.thrust_cmd + (self.thrust - self.thrust_cmd) * math.exp(-PHYS_DT / THRUST_TAU)
             d.qfrc_applied[:] = 0.0
             self._hydro(u)
+            self.q_lag = d.qpos.copy()      # the joints the poses of the next observation are computed at
             mujoco.mj_step(m, d)
             self._contacts()
             self._find_loads()

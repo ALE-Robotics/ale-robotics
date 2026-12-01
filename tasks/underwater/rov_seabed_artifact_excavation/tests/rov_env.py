@@ -238,14 +238,20 @@ class RovEnv:
     def perturbed_observation(self, obs, rng):
         """The probe pair's other copy: each arm's joints offset by up to 1 mrad (tool poses recomputed), wrist
         forces by up to 0.2 N, depth by up to 2 mm, attitude by up to 1 mrad, rates by up to 1 mrad/s, DVL by up
-        to 2 mm/s; frames unchanged."""
+        to 2 mm/s; frames unchanged. A real observation's tool poses are the simulation's, computed at the joints of
+        the last integration step's start (World.q_lag), while its joints are the step's end: the copy keeps that
+        relation (its poses at q_lag + offset, its joints at q + offset), so that a pose recomputed from the reported
+        joints differs from the reported pose by the same lag in both."""
         w, m = self.w, self.w.m
         out = dict(obs)
         d = mujoco.MjData(m)
-        d.qpos[:] = w.d.qpos
+        lag = getattr(w, "q_lag", w.d.qpos)
+        d.qpos[:] = lag
+        offs = {}
         for s in ("d", "g"):
             a = w.arm[s]
-            d.qpos[a["jq"]] = np.asarray(obs[s]["q"], float) + rng.uniform(-0.001, 0.001, 6)
+            offs[s] = rng.uniform(-0.001, 0.001, 6)
+            d.qpos[a["jq"]] = lag[a["jq"]] + offs[s]
         mujoco.mj_kinematics(m, d)
         Rv = d.xmat[w.veh].reshape(3, 3)
         pv = d.xpos[w.veh]
@@ -256,7 +262,7 @@ class RovEnv:
             ps = Rv.T @ (d.site_xpos[a["site"]] - pv)
             wr = np.asarray(obs[s]["wrench"], float).copy()
             wr[:3] += rng.uniform(-0.2, 0.2, 3)
-            arm.update(q=d.qpos[a["jq"]].copy(), pos=ps, quat=S.mat_quat(Rs), wrench=wr)
+            arm.update(q=np.asarray(obs[s]["q"], float) + offs[s], pos=ps, quat=S.mat_quat(Rs), wrench=wr)
             out[s] = arm
         nav = dict(obs["nav"])
         nav["depth"] = nav["depth"] + float(rng.uniform(-0.002, 0.002))

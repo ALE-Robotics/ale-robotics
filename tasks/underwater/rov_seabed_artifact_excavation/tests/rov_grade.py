@@ -10,9 +10,10 @@
 - Images are rendered for the cameras an action's `cams` asks for (the next observation carries them).
 - `truth` (`RovEnv.truth()`) is added to every observation only in a token run (the caller decides).
 - The budget (`grader_budget_s`) is the controller's own time (`Clock`: the waits for READY, resets and replies, plus
-  `image_cost_s` for every image an applied action asks for; the simulation and the drawing are not counted): the
-  episode running when it runs out is aborted and the episodes after it are not run; both score 0 and neither counts
-  as scored. A simulator fatal error (`mujoco.FatalError`) or an unstable
+  `image_cost_s` for every image an action asks for; the simulation and the drawing are not counted). It is checked
+  before every request and again after each reply is charged, before the reply is applied: the episode running when
+  it runs out is aborted (the reply that used it up is not applied, even an episode's last) and the episodes after it
+  are not run; both score 0 and neither counts as scored. A simulator fatal error (`mujoco.FatalError`) or an unstable
   simulation ends that episode at 0 and grading goes on. A renderer failure (`rov_env.RenderError`) propagates: it is
   the grader's own error, not the controller's.
 """
@@ -119,7 +120,7 @@ def wire_obs(env, obs, unit_id, truth):
 
 class Clock(object):
     """The controller's own time (s): what the grader waited for READY, for the reset and for each reply, and what
-    `run_episodes` adds for the images an applied action asks for. The simulation and the drawing happen outside
+    `run_episodes` adds for the images an action asks for. The simulation and the drawing happen outside
     `timed`, so the count does not depend on how fast the grading machine simulates or renders."""
 
     def __init__(self):
@@ -179,8 +180,9 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
     record per episode: index, unit, seed, credit, reason, `scored` (it ran to its end), steps and the score's parts.
     The budget (config `grader_budget_s`) is charged to the controller's own time, `clock` (lock.clock on return):
     what the grader waited for READY (the caller starts the solver inside `clock.timed`), for each reset and reply,
-    plus config `image_cost_s` for every image an applied action asks for. It aborts the episode running when it
-    runs out and skips the rest (credit 0, not scored). The log names an episode by its index and unit, never by
+    plus config `image_cost_s` for every image an action asks for. It aborts the episode running when it runs out,
+    also when a reply's own charge runs it out (that reply is not applied), and skips the rest (credit 0, not
+    scored). The log names an episode by its index and unit, never by
     its seed. A simulator fatal error or an unstable simulation ends that episode
     (credit 0, not scored, `sim_fault`). A renderer failure (E.RenderError) propagates: it is the grader's own
     error. `on_step()`, if given, runs before every step (the grader's egress watch)."""
@@ -217,6 +219,8 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
                     on_step()
                 action = ask(lock, solver, env, t, obs, uid, truth, clock)
                 clock.s += image_cost * images_asked(action)
+                if over():                          # this reply (and its frames) used the budget up: not applied
+                    raise SolverAborted("controller time budget exhausted")
                 obs, done, _info = ep.step(action)
                 t += 1
                 if env.unstable():

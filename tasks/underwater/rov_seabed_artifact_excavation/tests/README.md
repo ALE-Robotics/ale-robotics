@@ -34,7 +34,9 @@ What the task is built on:
   `robotics_grader/` (the kit, byte-identical to `shared/robotics_grader/`).
 - `review/make_sets.py` (development sites, hidden candidates, salts), `review/run_local.py` (the grader's loop
   over the real wire without root), `review/select_set.py` (the hidden set), `review/naive_baseline/` (the
-  reference without calibration and without breakout knowledge, pulling at once).
+  reference without calibration and without breakout knowledge, pulling at once), `review/test_budget.py` (the
+  regression test for the budget check after a reply's charge: an over-budget reply, an episode's last included,
+  is not applied).
 
 ## 3. The reference and the anchor
 

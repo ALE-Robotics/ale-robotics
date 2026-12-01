@@ -17,9 +17,9 @@ credit (all or nothing); rov_env.py and rov_sim.py are the environment. The metr
 counts 0.
 
 The budget (grader_config.json `grader_budget_s`) is charged to the controller's own time: what the grader waits
-for READY, for each reset and for each reply, plus `image_cost_s` for every frame an applied action asks for. The
+for READY, for each reset and for each reply, plus `image_cost_s` for every frame an action asks for. The
 simulation and the drawing are the grader's and are not counted. The episode running when the budget runs out is
-aborted and the later ones are not run.
+aborted (a reply whose own charge runs it out is not applied) and the later ones are not run.
 
 Numerics: the arms' Cartesian steps call LAPACK every control step; tests/numerics_check.py
 fingerprints a short scripted run and a set of NumPy, SciPy and OpenCV results and the grader compares it with
