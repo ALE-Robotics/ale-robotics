@@ -3,6 +3,6 @@
   "direction": "higher",
   "value": 0.6153846153846154,
   "full_at": 0.9687499999999999,
-  "source": "Historical measured anchor reused from commit 4ae07a0. Pinned ALE bootstrap validate-3b1437aa measured 64 of 104. Four independent eight-layout rollouts in be595ae5 scored 64, 62, 68 and 67 of 104. The lowest observed ratio sets full_at. The original physical scene, implicitfast integrator, numerical fingerprint and nine reference files are restored. Current protected reference integration reproduced public seed17 at13/13 in14actions (validate-367da7a2). This single-layout check does not recalibrate the historical multi-layout anchor. Evaluated agents use the isolated RGB-D interface.",
+  "source": "Historical scale retained from commit 4ae07a0: bootstrap validate-3b1437aa measured 64/104; four independent eight-layout rollouts measured 64, 62, 68 and 67/104, setting the existing full_at ratio. After the MuJoCo 3.3.7 integrator was changed to implicit to prevent free-body rotational energy growth, ALE validate-7724da79 measured 65/104 across eight hidden layouts, zero numerical aborts, eight passing probes, untouched reward 0 and oracle reward 1 with these unchanged thresholds. The unchanged reference scores 12/13 on public seed 17 under the new physics. Evaluated agents use the isolated RGB-D interface.",
   "reference_commit": "fcb39a2ddb7c3dec81ae1016de483c4ffe384fca"
 }

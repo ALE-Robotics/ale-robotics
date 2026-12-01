@@ -1,5 +1,37 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — fixed shared YAM free-body rotational instability
+
+Changed the common scene builder from MuJoCo 3.3.7 implicitfast to implicit at
+2 ms. The diagnosed gyroscopic energy injection affects 12/13 task objects in
+a six-second contact-free spin test; all 13 now pass. All 13 high-spin floor-drop
+controls also remain finite and energy-bounded. Compiled object mass/inertia
+checks found no separate defect requiring parameter edits. Geometry, contact
+parameters, gains, reference motions and success criteria are unchanged.
+
+Added per-object energy regressions and the actual seed-2 four-action failure
+fixture. Before the fix: 13 failed, 1 passed; final task suite: 72 passed. The
+original stationary-receiver constant assertion was removed in favor of the
+new behavioral coverage; stationary/exported-state checks still pass. Regenerated
+the physics fingerprint; the controller fingerprint remains unchanged.
+
+Validation: 32 nominal seeds 0..31 score 268/416, plus 27 fixed-offset reference
+rollouts (5/10/20 mm per-axis standard deviation, seeds 17 and 0..7), all without
+numerical failure. Paired seeds 0..7: old 66/104, new 67/104. Public seed 17 changes
+from 13/13 to 12/13; old motion templates were not retuned. ALE validate-7724da79
+passes unchanged reward thresholds: untouched 0, oracle 1, 65/104 completions,
+zero numerical aborts, all eight probes pass. Anchor provenance now records this
+revalidation without changing value/full_at. Image build, ALE/domain lint,
+Linux repository pytest and independent code review pass. macOS repository pytest
+is unsuitable for its Linux process tests (100 failures, including missing /proc);
+the same complete suite passed on the Linux host. This is not a task-code failure.
+
+Evidence: current chat outputs/yam-physics-fix, also remote
+/home/realhand01/ALE-Robotics-Contribution/yam-13-harder-experiments/physics-fix.
+Details and limitations: task tests/review/physics-stability.md. Changes are
+committed locally and synchronized to the validation host, not pushed. Next:
+owner review/integration; ordinary RGB-D completability remains explicitly deferred.
+
 ## 2026-11-30 — reproduced YAM ring energy divergence
 
 Follow-up to the scoped fixes below. Original MuJoCo 3.3.7 physics and reference
