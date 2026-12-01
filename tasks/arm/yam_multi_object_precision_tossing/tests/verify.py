@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from arena_episode import run_episode
-from workcell import MAX_ACTIONS
+from workcell import MAX_ACTIONS, NumericalPhysicsError
 from robotics_grader import (ProbeLock, SolverAborted, SolverMissing, read_anchor,
                              seed_rng, stage_config, write_verdict, zero_verdict)
 from isolated_solver import IsolatedSolver
@@ -33,6 +33,7 @@ def main(single_set=False):
             record_root = Path("/logs/verifier/rounds")
             record_root.mkdir(mode=0o700, parents=True, exist_ok=True)
             for index in range(count):
+                seed = None
                 try:
                     solver.reset()
                     seed = 17 if single_set else rng.seed(bits=64)
@@ -40,8 +41,9 @@ def main(single_set=False):
                     result = run_episode(seed, other_seed, solver, lock,
                                          record_path=record_root / str(index),
                                          max_actions=action_limit, observe=observe)
-                except (SolverAborted, ValueError) as exc:
-                    episodes.append({"aborted": type(exc).__name__, "message": str(exc)})
+                except (SolverAborted, ValueError, NumericalPhysicsError) as exc:
+                    episodes.append({"aborted": type(exc).__name__, "message": str(exc),
+                                     "seed": seed})
                     aborted += 1
                     continue
                 for side in totals:

@@ -1,5 +1,42 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-11-30 — YAM PR #223 numerical-failure handling and actuator contract
+
+Addressed the implementation portions of validator blockers 2 and 3 on top of
+`367bcfd85eb85facc46b6bcf6453af611abb33d4`. The owner explicitly deferred blocker 1
+(ordinary RGB-D path completability); no sensor-only controller or model evaluation
+was started in this change.
+
+- `NumericalPhysicsError` now aborts only its layout with 0/13, keeps that layout in
+  the denominator, and continues the remaining layouts without consuming a solver
+  restart. Numerical preflight and unrelated runtime errors still fail verification.
+- Private episode records retain the reason, phase, turn, seeds, attempted actions,
+  valid recorded frames and failed-world arrays. Invalid state is not passed to
+  `arena.result()`. Alternate-world initialization and observation failures are
+  covered, including cleanup and correct failed-world attribution.
+- The public kit now includes `robot_actuators.json`: the 2 ms timestep, reference
+  slew limits, PD gains, bias compensation, motor limits, gripper servo/coupling,
+  damping and armature. Instruction and kit documentation explain execution order.
+- Validation: original task baseline 46 passed; 11 new regressions failed before
+  implementation, then passed. Independent review caught an alternate-world
+  diagnostic mismatch; its additional regression failed before correction. Final
+  task suite: 58 passed. Repository pytest, ALE lint, domain lint and diff check
+  passed. The actual task image builds; the original physics/controller numerical
+  fingerprints match; the agent UID can read actuator calibration and cannot
+  import MuJoCo. No scored physics parameters, success criteria or anchor changed.
+- Ring investigation: four explicitly synthetic six-second seed-17 drops at
+  5.5 m/s, varying tilt and spin, settled without numerical warnings. The final
+  compiled small ring has 24 box geoms, mass 0.03475272 kg, solref [0.004, 1],
+  solimp [0.98, 0.999, 0.001, 0.5, 2] and a 0.002 s timestep. These short diagnostics
+  do not reproduce or explain the validator's failing rollout. Its layout seed,
+  perturbation values or exact action sequence are still needed for targeted
+  root-cause work; do not describe the ring energy instability as fixed.
+
+Next: keep blocker 1 deferred until requested. For blocker 2's remaining physical
+investigation, obtain the validator's failing inputs and replay them with the new
+diagnostics. No full ALE validation, anchor recalibration, new frontier-model run,
+PR comment or remote push was performed for this scoped change.
+
 > **What this is:** the progress source of truth for this repository, maintained by people
 > and agents alike. It records milestone state, the last stopping point, known gotchas and the
 > next step. **Disk is the truth** (git + this file + `CLAUDE.md`); a session's context is a

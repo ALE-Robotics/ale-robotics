@@ -38,6 +38,23 @@ tcp_world = forward_kinematics(obs["arms"]["left"]["joints"], "left")
 
 The two arm records contain `joints`, `joint_velocity`, `finger_positions`, `finger_velocity`, `reference`, and `jaw_reference`. Angles are radians; finger positions and jaw half-gap are metres. `robot_kinematics.json` provides fixed own-robot link transforms, joint axes and limits, base calibration, and the grasp TCP. `forward_kinematics` returns a 4×4 grasp-TCP transform from six measured joint angles. It is a geometric calculation.
 
+## Actuator calibration
+
+`robot_actuators.json` is installed beside `robot_kinematics.json`, both in the agent home and in `/opt/public-kit` in the scoring environment. Its joint arrays apply to both arms in `joint_order`. Unit suffixes are part of the field names.
+
+Every 0.002 s, the linearly interpolated waypoint target first updates the persistent joint reference:
+
+```text
+q_ref += clip(q_target - q_ref, -reference_rate_limit_rad_s * dt,
+                              reference_rate_limit_rad_s * dt)
+tau = clip(kp_nm_rad * (q_ref - q) - kd_nm_s_rad * qdot + bias_force,
+           -torque_limit_nm, torque_limit_nm)
+```
+
+`bias_force` is gravity, Coriolis and centrifugal compensation at the current state. Passive joint damping and armature are listed separately. The rate limit bounds the reference, not actual joint speed. References persist across actions, and both arms' servos run on every tick, including the arm holding its pose. A six-second action samples targets at 0 through 5.998 s in 0.002 s increments; targets are held after the last waypoint for any remaining ticks.
+
+The gripper uses a zero-order-held half-gap target. Its joint7 position servo has gains `kp_n_m` and `kv_n_s_m` and clips its force to `±force_limit_n`. The joint equality constraint couples joint8 to joint7; the 18 N limit is the actuator force, not a per-pad contact-force guarantee. Both fingers' damping and armature are listed. The gripper has no extra target-rate limiter. See `instruction.md` for the numerical values and the full execution contract.
+
 ## Identify the static action IDs
 
 Identify pieces from the initial images and track their identities after motion.
