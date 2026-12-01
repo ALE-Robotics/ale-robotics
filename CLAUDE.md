@@ -207,7 +207,8 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   penalties. Check runs for the pinned stack's own limits first (`docs/contributing-a-task.md`
   §7: a stream silent for 600 s is cut off; the CLI caps a response at 64k tokens and the
   gateway a request at 30 minutes, which leave long-thinking models with empty turns). The
-  pinned engine (`bfb7505`) keeps the image's `/opt/venv/bin` on the agent's `PATH`;
+  pinned engine (`bfb7505` and the current pin `01de168`) keeps the image's `/opt/venv/bin` on
+  the agent's `PATH`;
   `PROGRESS.md` §8.
 - Maintainer flow: read `tests/` and `solution/`, check out the branch, re-run `ale lint` +
   `ale validate` from `vendor/ale`, fix the anchor on the branch if the measurement
@@ -289,7 +290,7 @@ uv run pytest -q
   else the framework's own Python, which lacks the task's packages, and names the one it used
   in `ALE_VERIFY_PYTHON`, set for the verify stage only:
   `tests/test.sh` runs `exec "${ALE_VERIFY_PYTHON:-python3}" verify.py`, never a bare `python3`.
-- The desktop's size is a run setting at `bfb7505` (`desktop_resolution`, default 1024x768):
+- The desktop's size is a run setting since `bfb7505` (`desktop_resolution`, default 1024x768):
   the docker provider overrides an image's `VNC_RESOLUTION`, and a task cannot declare it. The
   three CAD tasks are 1440x900: run them with `--set desktop_resolution=1440x900`.
 - `reward` is rounded half-up to two decimals before any gate reads it: an oracle at 0.995

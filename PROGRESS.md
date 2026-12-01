@@ -7,8 +7,9 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-11-23 (the platform key `subsystems` is removed from
-> `tasks/platforms.json`: no task was filed under it; eleven platforms remain). Before that:
+> Last updated: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the Antigravity CLI adapter lists
+> Gemini 4 Neon, Carbon and Hydrogen). Before that: 2026-11-23 (the platform key `subsystems`
+> is removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
 > 2026-11-17 (§14: one stage per task card; `driving` and `ground` become one
 > platform, `ground` "Ground vehicle"); 2026-11-16 (§13: task cards in
 > `tasks/cards.toml`, the `ground` platform, the merge gate and the GPU-model check); 2026-11-14 (§12: the grasp task pins OpenBLAS
@@ -814,6 +815,42 @@ order of §13 (§5's platform list predates both).
   change their own practice graders and probe copies in their own pull requests.
   `pantry_jar_refilling`'s probe copy keeps its first-order form. No task's `verify.py` arms
   `VerifierDeadline` yet, and no task sets `max_processes`.
+
+## 18. 2026-11-30 — the engine pin runs Gemini 4 Neon, Carbon and Hydrogen
+
+`vendor/ale` moves from `bfb7505` to `01de168`: one commit on top of `bfb7505`, in the
+Antigravity CLI adapter only (engine version still 0.1.1). At `bfb7505` the adapter pinned
+`agy` 1.4.7, whose model catalog ends at Gemini 4 Argon, so
+`ale run --agent antigravity-cli --model gemini-4-neon` (or `gemini-4-carbon`) was refused
+before launch.
+
+- **What the commit changes.** The adapter pins `agy` 1.5.20 for its five platforms (each
+  release file, and the executable inside each archive, by SHA-256 from Google's updater
+  manifests) and lists `gemini-4-neon` and `gemini-4-hydrogen` (efforts `low` to `xhigh`) and
+  `gemini-4-carbon` (`low` to `high`). The harness setting `effort` accepts `xhigh`; a model
+  that does not offer it is refused as before. Five files differ from `bfb7505`: the
+  adapter, its settings, its preset, its README and its unit test.
+- **Where the commit is.** Not on the engine's `main`: it is the tip of the branch
+  `feat/antigravity-gemini-4` of a fork in the engine's repository network. The submodule's
+  URL serves it by commit ID, so `.gitmodules` is unchanged, and both a fresh
+  `git clone --recurse-submodules` and `git submodule update --init` in an existing clone
+  check it out (tested without credentials). Keep that branch: if it is deleted, the pin can
+  stop resolving.
+- **Checked.** The adapter's unit tests. `agy` 1.5.20 started with the adapter's command line
+  in API-key mode against a stand-in Gemini endpoint. One whole episode of a merged task
+  (`ale run`, Docker) with that stand-in as the Gateway's upstream: the sandbox installed
+  the CLI and verified its checksums, the Gateway forwarded
+  `models/gemini-4-neon:streamGenerateContent` with `thinkingLevel` `HIGH`, the trajectory
+  and the result were recorded and the verify stage ran. One real turn each of
+  `gemini-4-neon` and `gemini-4-carbon` through `agy` 1.5.20 with the adapter's command line
+  (a Google-account login, outside the engine), one of them with a shell call, read by the
+  adapter's result and trajectory readers. **Not checked:** an episode against Google's API
+  with an API key.
+- **Nothing else changes.** `ale lint` of `tasks/` and `templates/` and the GPU-model check
+  pass as at `bfb7505`. The registry export gives every one of the 72 tasks the same
+  `spec_hash` and `content_digest` under both pins, so `identity-history.json` needs no
+  re-export. What this file, `CLAUDE.md` and `docs/contributing-a-task.md` §7 say about
+  `bfb7505` holds at `01de168`.
 
 ## Open items
 
