@@ -36,7 +36,26 @@ Leave `/home/user/submission/run.sh`. The grader starts it as `bash run.sh`, as 
 
 Everything it needs must be inside `/home/user/submission`, because only that folder is carried into a fresh grading
 machine. That machine runs the same image as yours, with the Python environment at `/opt/venv` (numpy, scipy,
-pillow, mujoco), and has no network and no practice cell.
+pillow, mujoco), and has no practice cell.
+
+- **Environment.** `run.sh` gets only `PATH` (`/opt/venv/bin` first), `HOME=/home/user` and `LANG=C.UTF-8`; nothing
+  else from your shell or the image's settings reaches it. A `/opt/venv` Python still sets the image's defaults for
+  itself (see "Numerics").
+- **No network.** Your controller and everything it starts can make unix sockets only. Any other socket fails
+  (`PermissionError`), so there is no internet, no DNS, and no TCP or UDP, not even to `localhost`.
+- `~/practice/run_practice.py` starts `run.sh` with the same three variables, but not under the network block.
+
+**Numerics.** Every `/opt/venv` Python computes the same here and in the graded run, on whatever machine. The image
+sets these defaults whenever a variable is missing:
+
+- NumPy's linear algebra on one fixed set of kernels (`OPENBLAS_CORETYPE=Haswell` with `OPENBLAS_L2_SIZE=256`) and
+  on one thread (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`);
+- NumPy without its AVX-512 loops (`NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`);
+- MuJoCo's offscreen rendering through EGL on the CPU (`MUJOCO_GL=egl`, `PYOPENGL_PLATFORM=egl`,
+  `LP_NUM_THREADS=2`).
+
+Do not unset or change them. If you do, your controller's results depend on the grading machine's CPU. The grader
+checks that its machine reproduces these numerics before it grades.
 
 ## What you have
 
@@ -51,7 +70,9 @@ pillow, mujoco), and has no network and no practice cell.
   - Ruler ticks are 1 mm apart, with longer ticks every 5 mm and 10 mm. Within one picture the ruler and the
     orthographic view share one scale.
 - **`~/examples/car_1` … `car_6`**: six cars of the family. Each holds `kit.json` (the car's numbers, see "What a
-  kit is made of") and `manual/step_*.png` (its manual, exactly as the controller receives it at t = 0). Use them to
+  kit is made of") and `manual/step_*.png` (its manual, drawn by the code that draws the controller's copy at t = 0).
+  The grader draws each episode's manual when the episode starts, on the CPU of the grading machine, so the copy
+  your controller receives can differ from such files by a few pixels. Use them to
   check how you read a manual. Your practice episodes build `car_1` to `car_3`; graded episodes draw other cars of
   the same family.
 - **The practice cell**: the real cell, unseen, behind the unix socket `/run/toycell/practice.sock`.
@@ -70,9 +91,11 @@ pillow, mujoco), and has no network and no practice cell.
     |---|---|
     | `{"method": "reset"}` | `{"result": {"obs": ..., "episodes_left": n}}` |
     | `{"method": "step", "params": {"action": [...]}}` | `{"result": {"obs": ..., "done": bool}}` |
+    | `{"method": "probe"}` | `{"result": {"obs": ...}}`: the current observation perturbed as in the grader's repeated `t` (see "The wire"); nothing moves |
     | `{"method": "close"}` | `{"result": {"steps", "mates_with_kit_parts", "rolls"}}` |
 
-    Errors come back as `{"error": ...}`. One episode per connection, under the deadlines above.
+    Errors come back as `{"error": ...}`. A malformed request gets an error and changes nothing. One episode per
+    connection, under the deadlines above.
   - The cell answers nothing else: no poses and no latch events.
 
 ## The cell (world frame, metres, radians)
@@ -166,10 +189,10 @@ grip command is ≤ 0, or the part touches neither finger.
   wheel within about 3 mm and 6° of the axle's axis, is guided onto its seat; farther off, the part meets the seat's
   shoulder and goes nowhere.
 - A few millimetres short of home (about 4 mm above the notch floor for an axle, 3 mm short of flush for a wheel)
-  the part meets a detent and stops there. It passes only when pushed into its seat with at least **10 N**,
-  held for a moment (a few hundredths of a second). It then slides home and seats; you need not let go first.
-- A push of **30 N** or more on the detent breaks the part. A broken part never seats, and that mate stays empty
-  unless another part is pressed into it.
+  the part meets a detent and stops there. It passes only when pushed into its seat with at least **10 N** and
+  less than 30 N, held without a break for 30 ms. It then slides home and seats; you need not let go first.
+- A push of **30 N** or more on the detent, held without a break for 20 ms, breaks the part; a shorter peak does
+  not. A broken part never seats, and that mate stays empty unless another part is pressed into it.
 - A part left at the detent, or resting on an axle's tip, has not seated: it fills no mate, and a wheel left there
   falls off in the roll test.
 - `wrench` in the observation is the wrist's force/torque sensor (see "Observation"), so you can feel the push.
@@ -196,17 +219,27 @@ For all mates:
   - 3000 steps (300 s of cell time) have passed;
   - your controller's own reply time in the episode exceeds 600 s;
   - the cell faults (a robot joint or a part moves faster than the cell's limits);
-  - your controller aborts the episode (see "The wire").
+  - your controller aborts the episode (see "The wire");
+  - the grader's wall-clock cap is reached (below).
 - **Episode score** = 0.8 × (mates holding a part of the kit, out of 8) / 8 + 0.2 × (the car is the manual's car,
   with all 8 mates holding kit parts, and it passes the roll test).
 - **Roll test.**
   - Everything latched on the stand is set onto a flat table and pushed along its length at 0.6 m/s.
   - It passes when the car has its cabin, travels at least 0.25 m in 2 s and tilts at most 15°.
-  - All four wheels must stay on the table.
+  - All four wheels must stay on the table: each must touch it in at least 90 % of the test's 2000 samples
+    (one per millisecond).
   - A wheel turns on its axle unless it binds against the chassis, which happens on an axle too short for the
     chassis.
-- **Six episodes.** The metric `assembly_score` is the mean of six episodes. Your reward is that mean relative to a
-  reference controller's measured value on the same protocol, capped at 1.
+- **Six episodes.** The metric `assembly_score` is the mean of six episodes.
+- **Reward.** Your reward is `min(1, assembly_score / (0.85 × R))`, where R is a reference controller's measured
+  `assembly_score` on the same protocol (R = 1.0). It saturates: an `assembly_score` of 0.85 × R already earns 1.
+  Any reward needs the probe lock to pass (see "The wire").
+- **Wall-clock cap.** The whole graded run (six episodes, with the grader's own simulation, rendering and roll tests)
+  has a wall-clock cap of 9000 s. A controller that keeps within its 600 s per episode never reaches it on a
+  grading machine of normal speed: the grader's own work for six full-length episodes takes about 12 minutes.
+  - If the cap is reached during an episode, that episode ends at that step. It is scored as built, mates and roll
+    test, as if its steps had run out.
+  - Episodes not yet started score 0.
 
 ## Observation
 
@@ -248,13 +281,23 @@ One JSON object per line. Your stdout is the wire; log to stderr.
 **Repeated `t`.** The grader sometimes asks the same `t` twice in a row. One request carries the real observation;
 the other carries a copy whose joint readings and hand pose are slightly perturbed. The order is random, nothing
 marks which is which, and only the reply to the real one is applied.
+- Only `q` and the hand pose (`ee_pos`, `ee_quat`, `ee_yaw`, `ee_tilt`) are perturbed. Each joint reading moves by
+  up to 0.002 rad and the hand pose is that of the moved joints. `t`, `gripper`, `wrench`, both images and the
+  manual are the real ones.
 - Answer each request from its own observation.
 - Do not advance your internal state twice for one `t`.
-- If too few of these pairs get different answers, the grader concludes that the controller ignores its input, and
-  the whole run scores 0.
+- About 1 % of the steps are asked twice. Two answers differ when some number differs by more than 1e-4.
+- If fewer than **30 %** of the pairs in the run get different answers, the grader concludes that the controller
+  ignores its input, and the whole run scores 0.
+- So a reply that does not depend on the joint readings or the hand pose counts as unchanged. Examples are a hold,
+  a fixed push, or a rule driven by the images alone. A controller that answers that way in more than 70 % of the
+  repeated steps loses the whole run.
+- `run_practice.py` asks repeated steps the same way, with the practice cell's perturbed copy. It prints how many
+  of its pairs differed.
 
 **Aborts.** A missed deadline, a crash, a non-JSON line on stdout or a malformed action aborts the episode. It is
 scored as built so far, without further steps. Your `run.sh` is then restarted before the next episode and must
 print `READY` again. After 3 restarts every remaining episode is aborted.
 
-**Limits.** Your controller runs at the lowest CPU priority beside the simulator, on 4 CPUs and 8 GB of memory.
+**Limits.** Your controller runs at the lowest CPU priority beside the simulator, on 4 CPUs and 8 GB of memory, with
+no network (see "What you deliver").

@@ -16,7 +16,7 @@ timeout_sec = 21600
 network_mode = "no-network"
 
 [verifier]
-timeout_sec = 7200
+timeout_sec = 10800
 environment_mode = "separate"
 
 [verifier.environment]

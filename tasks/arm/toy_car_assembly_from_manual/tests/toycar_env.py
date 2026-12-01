@@ -2,17 +2,18 @@
 
 Where this file runs: in the grader (tests/toycar_env.py) and, as a byte copy (environment/cell/toycar_env.py), in
 the practice cell of the agent's sandbox (/opt/toycell, readable by the practice cell's own account only, building
-the practice kit only). The agent never reads it. The graded kit's numbers are not in this file: they are in the kit
-file the grader holds (tests/kit.json), and the agent gets only that kit's picture manual.
+the practice cars only). The agent never reads it. Each episode draws its car of the toy family from the episode's
+seed (sample_kit, in reset); the graded seeds exist only in the grader's memory, and the controller gets only the
+car's picture manual.
 
 The robot, its hand and its tracking law follow tasks/arm/keyed_nut_peg_assembly (robosuite 1.5.2's Panda assets,
 an operational-space controller at 10 Hz); the scene, the kit, the latches and the roll test are this task's own.
 
 Frames and units: world frame, metres, radians, seconds; quaternions (w, x, y, z). The table top is z = 0.80.
-The Panda base stands at (-0.56, 0, 0.80) facing +x. The assembly stand is a fixed post on the table at
-STAND_XY whose top is STAND_H above the table.
+The Panda base stands at (-0.56, 0, 0.80) facing +x. The assembly stand is a post on the table whose top is STAND_H
+above the table; its nominal place is STAND_XY, and each episode moves and turns it (STAND_JITTER).
 
-    env = ToyCarEnv(kit)                 # kit: a dict or a path to a kit JSON file
+    env = ToyCarEnv()                    # a car of the family per episode, from its seed (or ToyCarEnv(kit): one car)
     obs = env.reset(seed)
     obs, done, info = env.step(action)   # 10 Hz
 
@@ -89,7 +90,6 @@ PRESS = {"axle": {"lip": 0.004, "top": 0.016, "lat": 0.001, "ang": math.radians(
          "wheel": {"lip": 0.003, "lat": 0.003, "ang": math.radians(6.0)}}
 N_DETENT_BARS, N_DETENT_COLLARS = 2, 4
 BORE_R = 0.0056                  # visual radius of a wheel's bore (the axle is 10 mm thick)
-LATCHED_MASS_SCALE = float(os.environ.get("TC_LMS", "1"))   # >1 makes latched parts solid to the fingers (the reference then needs another axle press)
 AXLE_ALONG_TOL = 0.004           # how far off centre (along the notch) an axle may sit and still seat
 F_SEAT = 10.0                    # N
 F_DAMAGE = 30.0                  # N
@@ -1208,11 +1208,6 @@ class ToyCarEnv(object):
     def _latch(self, i, mt, hit):
         pos, quat = hit
         self.latched[i] = (np.array(pos), np.array(quat))
-        # a latched part is fixed to the car: make it as heavy as one for contact (pushing on it meets the stand and
-        # the arm, not a few grams of wood that the per-step hold then puts back)
-        b = self.pbody[i]
-        self.model.body_mass[b] *= LATCHED_MASS_SCALE
-        self.model.body_inertia[b] *= LATCHED_MASS_SCALE
         mt.part = i
         p = self.parts[i]
         self.events.append({"t": self.t, "part": i, "type": p["type"], "model": p["model"], "mate": mt.name})

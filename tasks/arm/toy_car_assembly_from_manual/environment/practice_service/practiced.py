@@ -13,9 +13,13 @@ the graded kit). Requests are JSON lines {"method": ..., "params": {...}}; repli
 
     reset            -> {"obs": <wire observation>, "episodes_left": n}      (spends one episode of the window)
     step {action}    -> {"obs": <wire observation>, "done": bool}
+    probe            -> {"obs": <wire observation>}   the current observation with the joint readings and the hand
+                        pose perturbed as in the grader's repeated-t copy (toycar_env.perturbed_observation); the
+                        simulation does not move
     close            -> {"steps": t, "mates_with_kit_parts": n, "rolls": bool}
 
-Nothing else of the simulator is ever answered: no poses, no latch events. At most EPISODES episodes in the whole
+Nothing else of the simulator is ever answered: no poses, no latch events. A malformed request (not a JSON object,
+`params` not an object, a malformed action) gets an {"error": ...} reply and changes nothing. At most EPISODES episodes in the whole
 session (the count survives a restart, in state/ledger.json); one at a time; an episode with no request for
 SILENCE_S seconds is closed.
 """
@@ -25,6 +29,8 @@ import os
 import socket
 import sys
 import time
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -80,7 +86,8 @@ def serve_one(conn):
     conn.settimeout(SILENCE_S)
     rf = conn.makefile("rb")
     wf = conn.makefile("wb")
-    env, done = None, False
+    env, done, obs = None, False, None
+    probe_rng = np.random.default_rng()            # the probe copies' offsets: never the episode's own draws
     clock = {"sent": None, "used": 0.0}
 
     def reply(obj):
@@ -107,10 +114,17 @@ def serve_one(conn):
                 break
             try:
                 req = json.loads(line)
-                method = req.get("method")
-                params = req.get("params") or {}
-            except (ValueError, AttributeError):
-                reply({"error": "malformed request"})
+            except ValueError:
+                req = None
+            if not isinstance(req, dict):
+                reply({"error": "malformed request: one JSON object per line"})
+                continue
+            method = req.get("method")
+            params = req.get("params")
+            if params is None:
+                params = {}
+            if not isinstance(params, dict):
+                reply({"error": "malformed request: params must be a JSON object"})
                 continue
             if method == "reset":
                 if env is not None:
@@ -130,11 +144,18 @@ def serve_one(conn):
                     reply({"error": "no episode running" if env is None else "the episode is over; close it"})
                     continue
                 try:
-                    obs, done, _info = env.step(params.get("action"))
-                except E.ActionError as exc:
-                    reply({"error": str(exc)})
+                    action = E.parse_action(params.get("action"))
+                except (E.ActionError, TypeError, ValueError, OverflowError):
+                    reply({"error": "action must be a list of 6 finite numbers"})
                     continue
+                del action                                 # checked here; env.step parses it again
+                obs, done, _info = env.step(params.get("action"))
                 reply({"result": {"obs": E.to_wire(obs), "done": bool(done)}})
+            elif method == "probe":
+                if env is None or done:
+                    reply({"error": "no episode running" if env is None else "the episode is over; close it"})
+                    continue
+                reply({"result": {"obs": E.to_wire(env.perturbed_observation(obs, probe_rng))}})
             elif method == "close":
                 reply({"result": counts(env) if env is not None else {"steps": 0, "mates_with_kit_parts": 0,
                                                                        "rolls": False}})

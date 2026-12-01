@@ -18,6 +18,39 @@ RUN python3 -m venv /opt/venv \
     && rm -f /tmp/requirements.txt \
     && chmod -R a+rX /opt/venv
 
+# Numerics: every /opt/venv Python computes the same on every grading host (the cell, the practice cell and the agent's
+# controller alike). The cell's operational-space controller calls LAPACK every physics step and NumPy's OpenBLAS
+# picks its kernels by CPU; and a controller's own NumPy results differ in the last bit where NumPy's AVX-512 loops
+# are on (measured in the review of PR #226 on one seed: with an AVX2 host's dispatch emulated on an AVX-512 host the
+# reference's episode took 1812 instead of 1813 steps, every hash different). The .pth below sets, as defaults (a
+# variable already set is kept), for any /opt/venv Python, also one started with PATH, HOME and LANG only, as the
+# grader starts run.sh:
+#   * OPENBLAS_CORETYPE=Haswell with OPENBLAS_L2_SIZE=256 (the OpenBLAS of numpy 2.5.2 to 2.5.5, 2.5.4 here, raises
+#     its block size on AMD Zen 4 / Zen 5 even for a forced kernel; 256 keeps it the same on every host);
+#   * OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 (a threaded product is split by the host's core count);
+#   * NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR": numpy 2.5's names of its AVX-512 dispatch groups. A
+#     name this numpy does not know is rejected with an ImportWarning that nobody sees and then nothing is disabled,
+#     so the build fails below on that warning and checks the names against numpy's own list;
+#   * MUJOCO_GL=egl, PYOPENGL_PLATFORM=egl and LP_NUM_THREADS=2, the image's rendering setup below, which a Python
+#     started with a scrubbed environment would otherwise lack.
+# There is no OpenCV in the image. tests/numerics_check.py fingerprints the result and the grader refuses to grade
+# on a machine that does not reproduce tests/numerics.json.
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256
+RUN printf '%s\n' \
+      'import os' \
+      'os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")' \
+      'os.environ.setdefault("OPENBLAS_L2_SIZE", "256")' \
+      'os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")' \
+      'os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OMP_NUM_THREADS", "1")' \
+      'os.environ.setdefault("MUJOCO_GL", "egl")' \
+      'os.environ.setdefault("PYOPENGL_PLATFORM", "egl")' \
+      'os.environ.setdefault("LP_NUM_THREADS", "2")' \
+      > /opt/venv/lib/python3.12/site-packages/toycar_numerics_pin.py \
+    && printf '%s\n' 'import toycar_numerics_pin' > /opt/venv/lib/python3.12/site-packages/toycar_numerics_pin.pth \
+    && chmod 0644 /opt/venv/lib/python3.12/site-packages/toycar_numerics_pin.py /opt/venv/lib/python3.12/site-packages/toycar_numerics_pin.pth \
+    && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp LANG=C.UTF-8 /opt/venv/bin/python3 -I -W error::ImportWarning -c "import os; e = os.environ; assert (e.get('OPENBLAS_CORETYPE'), e.get('OPENBLAS_L2_SIZE'), e.get('OPENBLAS_NUM_THREADS'), e.get('OMP_NUM_THREADS'), e.get('MUJOCO_GL'), e.get('PYOPENGL_PLATFORM'), e.get('LP_NUM_THREADS')) == ('Haswell', '256', '1', '1', 'egl', 'egl', '2'), dict(e); import numpy; from numpy._core._multiarray_umath import __cpu_dispatch__ as D, __cpu_features__ as F; assert set(e['NPY_DISABLE_CPU_FEATURES'].split()) == set(D) - {'X86_V3'}, D; assert [k for k in D if F[k]] in ([], ['X86_V3']), [k for k in D if F[k]]; print('[image] numerics pin OK', D)"
+
 # Software rendering for MuJoCo's OpenGL renderer: Mesa llvmpipe through EGL, CPU only (the task has no GPU).
 RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri \
     && rm -rf /var/lib/apt/lists/*

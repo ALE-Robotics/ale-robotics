@@ -2,7 +2,8 @@
 
     /opt/venv/bin/python3 ~/practice/run_practice.py [--submission ~/submission] [--frames DIR] [--every 10]
 
-Starts `bash run.sh` in the submission folder, waits for READY (120 s, as the grader does), sends {"type": "reset"},
+Starts `bash run.sh` in the submission folder with the grader's environment (PATH, HOME and LANG only; the grader
+also takes the network away, which this tool does not), waits for READY (120 s, as the grader does), sends {"type": "reset"},
 then for every control step {"type": "act", "t": t, "obs": ...} and applies the reply's action to the practice cell,
 until the episode ends; then {"type": "close"}. Each reply must come within 30 s, as in the graded run. At the end it
 prints what the cell reports: the steps taken, how many of the 8 mates hold a part of the kit, and whether the car
@@ -15,9 +16,11 @@ car of practice episode k (k = 1, 2, 3) is ~/examples/car_k (numbers in kit.json
 EACH RUN SPENDS ONE OF THE SESSION'S 3 PRACTICE EPISODES (see /run/toycell/practice_status.json). The episode is
 spent as soon as it starts, also if your controller crashes.
 
-Repeated t: a few steps are asked twice with the same t and the SAME observation (the grader's second copy is
-perturbed; see the instruction). This tool checks that the two replies are identical, i.e. that your controller does
-not advance its state twice for one t, and applies the first.
+Repeated t: about 1 % of the steps are asked twice with the same t, as the grader does: once with the real
+observation and once with the practice cell's perturbed copy (the joint readings and the hand pose moved as in the
+grader's; method "probe"), in a random order. Only the reply to the real one is applied. At the end it prints how many
+of these pairs got different replies, counted as the grader counts them (the same count of numbers, one differing by
+more than 1e-4); the grader needs at least 30 % of its pairs to differ.
 
 --frames DIR saves the overview and wrist images every --every steps as PNG files.
 """
@@ -39,6 +42,10 @@ SOCKET = "/run/toycell/practice.sock"
 STEP_TIMEOUT_S = 30.0
 READY_TIMEOUT_S = 120.0
 REPEAT_RATE = 0.01
+PASS_FRACTION = 0.3
+TOLERANCE = 1e-4
+CONTROLLER_ENV = {"PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME": os.path.expanduser("~"),
+                  "LANG": "C.UTF-8"}
 
 
 class PracticeCell(object):
@@ -65,7 +72,7 @@ class Controller(object):
 
     def __init__(self, submission):
         self.proc = subprocess.Popen(["bash", "run.sh"], cwd=submission, stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, text=True, bufsize=1)
+                                     stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(CONTROLLER_ENV))
         self.lines = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
 
@@ -123,6 +130,16 @@ def decode(d):
     return np.frombuffer(base64.b64decode(d["b64"]), np.uint8).reshape(d["shape"])
 
 
+def differ(a, b):
+    """The grader's rule for one repeated-t pair: the same count of numbers, and one differing by more than 1e-4."""
+    try:
+        x = [float(v) for v in a]
+        y = [float(v) for v in b]
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return len(x) == len(y) and max([abs(u - v) for u, v in zip(x, y)] or [0.0]) > TOLERANCE
+
+
 def save_frames(obs, t, frames):
     from PIL import Image
     for cam in ("overview", "wrist"):
@@ -145,21 +162,31 @@ def main():
     r = cell.call("reset")
     print("practice episodes left after this one:", r["episodes_left"], flush=True)
     obs, done = r["obs"], False
-    rng = random.Random(2026)
-    repeats = same = 0
+    rng = random.Random()
+    repeats = differing = 0
     ctl.ask({"type": "reset"})
     t = 0
     try:
         while not done:
             if a.frames and t % a.every == 0:
                 save_frames(obs, t, a.frames)
-            rep = ctl.ask({"type": "act", "t": t, "obs": obs})
-            if "action" not in rep:
-                raise SystemExit("reply without an action at t=%d: %s" % (t, rep))
-            if rng.random() < REPEAT_RATE:
-                rep2 = ctl.ask({"type": "act", "t": t, "obs": obs})
+            pair = rng.random() < REPEAT_RATE
+            if pair:                                       # the grader's repeated t: real and perturbed, random order
+                pert = cell.call("probe")["obs"]
+                if rng.random() < 0.5:
+                    rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
+                    rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+                else:
+                    rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+                    rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
+            else:
+                rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+            for one in ([rep, rep_pert] if pair else [rep]):
+                if "action" not in one:
+                    raise SystemExit("reply without an action at t=%d: %s" % (t, one))
+            if pair:
                 repeats += 1
-                same += int(rep2.get("action") == rep["action"])
+                differing += int(differ(rep_pert["action"], rep["action"]))
             r = cell.call("step", action=rep["action"])
             obs, done = r["obs"], r["done"]
             t += 1
@@ -169,8 +196,9 @@ def main():
         res = cell.call("close")
         ctl.close()
     print(json.dumps({"steps": res["steps"], "mates_with_kit_parts": res["mates_with_kit_parts"],
-                      "rolls": res["rolls"], "repeated_t_with_the_same_obs": repeats,
-                      "identical_replies_to_those": same, "note": "practice car and layout only"}))
+                      "rolls": res["rolls"], "repeated_t_pairs": repeats, "pairs_with_different_replies": differing,
+                      "lock_would_pass": repeats == 0 or differing >= PASS_FRACTION * repeats,
+                      "note": "practice car and layout only"}))
 
 
 if __name__ == "__main__":
