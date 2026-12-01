@@ -310,8 +310,8 @@ class Oracle:
         yield from self.run(None, self.seq(
             self.g_move(B, (pB + 0.15 * up, Rs), v=V_SLOW, tol=0.006, integ=True),
             self.g_move(B, (pB + 0.15 * up - 0.15 * front, Rs), v=V_SLOW, tol=0.01, integ=True),
-            self.g_move(B, (np.array([0.20, -0.12, 0.50]), R_SIDE[B]), v=V_MED, tol=0.02, maxn=150, integ=True),
-            self.g_move(B, (np.array([0.20, -0.12, 0.44]), R_SIDE[B]), v=V_MED, tol=0.02, maxn=60, integ=True),
+            self.g_move(B, (np.array([0.20, -0.08, 0.50]), R_SIDE[B]), v=V_MED, tol=0.02, maxn=150, integ=True),
+            self.g_move(B, (np.array([0.20, -0.08, 0.44]), R_SIDE[B]), v=V_MED, tol=0.02, maxn=60, integ=True),
             self.g_grip(B, -1.0, 15),
             self.g_move(B, (np.array([0.20, -0.20, 0.52]), R_SIDE[B]), v=V_FAST, tol=0.02),
             self.g_move(B, self.park(B), v=V_FAST, tol=0.03)))
@@ -423,9 +423,10 @@ class Oracle:
             self.g_move(A, lambda: (self.fan("fs")[0] + 0.20 * up, Ry), v=V_MED, tol=0.01, maxn=40),
             self.g_move(A, self.park(A), v=V_FAST, tol=0.03)),
             self.seq(
-            self.g_move(B, (np.array([0.24, -0.12, 0.48]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=150),
-            self.g_move(B, (np.array([0.21, -0.11, 0.31]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=120),
+            # the old fan goes to the bin's far (-y) end, clear of the caddy dropped at its near end
+            self.g_move(B, (np.array([0.24, -0.17, 0.48]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=150),
+            self.g_move(B, (np.array([0.21, -0.175, 0.31]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=120),
             self.g_grip(B, -1.0, 10),
-            self.g_move(B, (np.array([0.21, -0.11, 0.42]), R_DY), v=V_MED, tol=0.015, maxn=60),
-            self.g_move(B, (np.array([0.22, -0.20, 0.50]), R_DY), v=V_FAST, tol=0.02),
+            self.g_move(B, (np.array([0.21, -0.175, 0.42]), R_DY), v=V_MED, tol=0.015, maxn=60),
+            self.g_move(B, (np.array([0.22, -0.22, 0.50]), R_DY), v=V_FAST, tol=0.02),
             self.g_move(B, self.park(B), v=V_FAST, tol=0.03)))

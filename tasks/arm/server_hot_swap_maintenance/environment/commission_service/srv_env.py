@@ -147,14 +147,20 @@ class SrvEnv:
 
     def perturbed_observation(self, obs, rng):
         """The probe lock's other copy: each arm's joints offset by up to 1 mrad, the tool poses recomputed from them,
-        each force by up to 0.2 N; frames unchanged."""
+        each force by up to 0.2 N; frames unchanged. A real observation's tool poses are the simulation's, computed
+        at the joints of the last integration step's start (World.q_lag), while its joints are the step's end: the
+        copy keeps that relation (its poses at q_lag + offset, its joints at q + offset), so that a pose recomputed
+        from the reported joints differs from the reported pose by the same lag in both."""
         w, m = self.w, self.w.m
         out = dict(obs)
         d = mujoco.MjData(m)
-        d.qpos[:] = w.d.qpos
+        lag = getattr(w, "q_lag", w.d.qpos)
+        d.qpos[:] = lag
+        offs = {}
         for s in ("l", "r"):
             a = w.arms[s]
-            d.qpos[a.jq] = np.asarray(obs[s]["q"], float) + rng.uniform(-0.001, 0.001, 7)
+            offs[s] = rng.uniform(-0.001, 0.001, 7)
+            d.qpos[a.jq] = lag[a.jq] + offs[s]
         mujoco.mj_kinematics(m, d)
         for s in ("l", "r"):
             a = w.arms[s]
@@ -164,7 +170,8 @@ class SrvEnv:
             mujoco.mju_mat2Quat(qq, Rs.flatten())
             wr = np.asarray(obs[s]["wrench"], float).copy()
             wr[:3] += rng.uniform(-0.2, 0.2, 3)
-            arm.update(q=d.qpos[a.jq].copy(), ee_pos=d.site_xpos[a.site].copy(), ee_quat=qq, wrench=wr)
+            arm.update(q=np.asarray(obs[s]["q"], float) + offs[s], ee_pos=d.site_xpos[a.site].copy(), ee_quat=qq,
+                       wrench=wr)
             out[s] = arm
         return out
 

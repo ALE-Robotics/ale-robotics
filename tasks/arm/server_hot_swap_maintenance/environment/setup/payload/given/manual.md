@@ -44,13 +44,15 @@ z) within +-3 deg.
 
 - A caddy is a box 32 mm (x) by 66 mm (y) by 150 mm tall, its bottom 12 mm a lead-in 3 mm narrower each side. Mass
   hidden, 0.8-1.2 kg (per server, all caddies alike). Seated, its top stands 4 mm proud of the chassis top.
-- **Status LED**: a 2.4 mm square on the caddy's front face (the -x face), 2.4 mm below its top, 18 mm right of
-  its centre (-y), under a 3 mm visor: it is seen from in front of the face, and not from above steeper than about
-  35 deg. Healthy and seated: green, with short dark flickers (activity). Failed: amber (per server steady, or
-  blinking at 1 Hz). A caddy not seated: dark. Brightness hidden (45-100 %).
+- **Status LED**: a 2.4 mm square on the caddy's front face (the -x face), 2.4 mm below its top, 29.5 mm right of
+  its centre (-y; 3.5 mm in from the face's right edge, beside the lever's hinge bracket), under a 3 mm visor: it is
+  seen from in front of the face, and not from above steeper than about 35 deg. Seated and healthy: green, with
+  short dark flickers (activity). Seated and failed: amber (per server steady, or blinking at 1 Hz). A caddy not
+  seated (a spare, or a failed caddy once drawn out): dark. Brightness hidden (45-100 %).
 - A white label (24 x 8 mm) on the front face, left of centre, carries nothing you need.
 - **Lever**: a plate 24 mm long, 60 mm wide, 5 mm thick, hinged along y on a bracket 8 mm in front of the caddy's
-  front face at the height of the caddy's top. Closed, it lies flat on the caddy's top, its free end toward +x. It
+  front face at the height of the caddy's top (the bracket: 8 mm deep, 52 mm wide, centred, from the top down 4 mm
+  over the face). Closed, it lies flat on the caddy's top, its free end toward +x. It
   opens upward and stops at 90 deg (standing up). A spring holds an open lever against its stop.
 - **Release button**: on the closed lever's top near the free end, 10 mm (x) by 24 mm (y), 3 mm proud, centred
   7 mm in front of the caddy's centre line and 15 mm left of it (+y). Pressed in 2 mm (of 3 mm travel) against its
@@ -72,7 +74,7 @@ z) within +-3 deg.
 - A fan module is a box 60 x 60 x 50 mm, 0.15-0.30 kg (hidden). Seated, its top stands 10 mm proud of the chassis
   top. Handle: a bar 44 mm long (along y), 8 x 8 mm, its top 16 mm above the module's top, on two posts.
 - **Status LED** on the module's front face (-x), 4 mm below its top, 18 mm left of centre (+y), under a visor as on
-  the caddies: green (healthy, seated), amber (failed; steady or blinking per server), dark (not seated).
+  the caddies: green (seated, healthy), amber (seated, failed; steady or blinking per server), dark (not seated).
 - **Connector**: as the drives', insertion 6-16 N, retention 6-14 N (hidden), seat within 0.8 mm, unseat at 1.8 mm.
 - **Overheat**: a bay without a seated fan for longer than the server's window (hidden, 20-40 s, counted in
   simulated time) shuts the server down.

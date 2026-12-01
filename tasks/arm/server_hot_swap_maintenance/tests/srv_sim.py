@@ -48,6 +48,7 @@ SLOT_FLOOR = CHASSIS["height"] + CAD_PROTRUDE - CAD_D - 0.0002   # the slot floo
 LEV_T, LEV_L, LEV_W = 0.005, 0.024, 0.060       # lever plate thickness, length (hinge to free end), width
 LEV_STOP = math.radians(90.0)
 LEV_HINGE_OUT = 0.008                           # the lever's hinge sits on a bracket this far in front of the caddy
+LED_Y = -0.0315                                 # a drive LED: on the front face, clear of the bracket and the closed lever
 LEV_POP = math.radians(100.0)                   # the lever spring's rest angle (beyond the stop: a released lever stands up)
 LEV_SPRING = 0.04                               # N m / rad, the lever's opening spring
 LEV_DET_ANGLE = math.radians(12.0)              # the closing detent's span
@@ -229,13 +230,14 @@ def _visor_led(body, name, pos, axis_out):
     front of the face, not from above."""
     x, y, z = pos
     body.add_geom(name=name + "_led", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.0003, 0.0012, 0.0012],
-                  pos=[x - 0.0002, y, z], rgba=[0.05, 0.05, 0.05, 1], contype=0, conaffinity=0, group=1)
+                  pos=[x - 0.0002, y, z], rgba=[0.05, 0.05, 0.05, 1], contype=0, conaffinity=0, group=1, density=0)
     body.add_geom(name=name + "_visor", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.0016, 0.0024, 0.0003],
-                  pos=[x - 0.0016, y, z + 0.0016], rgba=[0.06, 0.06, 0.07, 1], contype=0, conaffinity=0, group=1)
+                  pos=[x - 0.0016, y, z + 0.0016], rgba=[0.06, 0.06, 0.07, 1], contype=0, conaffinity=0, group=1,
+                  density=0)
     for s_ in (-1, 1):
         body.add_geom(name=name + "_cheek%d" % (s_ > 0), type=mujoco.mjtGeom.mjGEOM_BOX,
                       size=[0.0016, 0.0003, 0.0016], pos=[x - 0.0016, y + s_ * 0.0021, z + 0.0002],
-                      rgba=[0.06, 0.06, 0.07, 1], contype=0, conaffinity=0, group=1)
+                      rgba=[0.06, 0.06, 0.07, 1], contype=0, conaffinity=0, group=1, density=0)
 
 
 def _caddy(wb, name, pos, quat, unit, rgba_body, spare=False):
@@ -250,7 +252,9 @@ def _caddy(wb, name, pos, quat, unit, rgba_body, spare=False):
     b.add_geom(name=name + "_label", type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.0002, 0.012, 0.004],
                pos=[-CAD_T / 2 - 0.0002, 0.010, -0.007], rgba=[0.85, 0.85, 0.80, 1], contype=0, conaffinity=0,
                group=1)
-    _visor_led(b, name, (-CAD_T / 2, -0.018, -0.0024), -1)
+    # the status LED sits at the front face's right edge, clear of the hinge bracket (y +-26 mm) and of the closed
+    # lever's overhang (y +-30 mm)
+    _visor_led(b, name, (-CAD_T / 2, LED_Y, -0.0024), -1)
     # lever: hinge along y at the top front edge; closed, the plate lies on the top face; it opens upward
     lv = b.add_body(name=name + "_lever", pos=[-CAD_T / 2 - LEV_HINGE_OUT, 0, 0])
     _box(b, name + "_bracket", (LEV_HINGE_OUT / 2, LEV_W / 2 - 0.004, 0.002), (-CAD_T / 2 - LEV_HINGE_OUT / 2, 0, -0.002),
@@ -362,7 +366,7 @@ def build(unit, episode):
     xml = """<mujoco model="server_hot_swap">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="{dt}" integrator="implicitfast" cone="elliptic" impratio="10" noslip_iterations="3"/>
-  <visual><global offwidth="640" offheight="480"/><quality shadowsize="0"/><map znear="0.01" zfar="6"/>
+  <visual><global offwidth="640" offheight="480"/><quality shadowsize="0"/><map znear="0.001" zfar="6"/>
     <headlight ambient="{a} {a} {a}" diffuse="{h} {h} {h}" specular="0.1 0.1 0.1"/></visual>
   <worldbody>
     <light name="ceiling" pos="0.4 0 2.2" dir="0 0 -1" diffuse="{l} {l} {l}" specular="0.3 0.3 0.3" directional="true" castshadow="false"/>
@@ -862,6 +866,7 @@ class World:
             d.ctrl[a.act] = a.torque()
             d.ctrl[a.gact] = a.grip_ctrl()
         self._mechanisms()
+        self.q_lag = d.qpos.copy()          # the joints the poses of the next observation were computed at
         mujoco.mj_step(m, d)
         self._checks()
         self.sim_t += TIMESTEP
@@ -916,21 +921,21 @@ class World:
         on_blink = ((self.sim_t + E["blink_phase"]) % 1.0) < 0.5
         failed = set(E["failed_slots"])
         for n in self.caddies:
-            if n.startswith("c") and int(n[1:]) in failed:
+            if not (self.seated[n] and self.where[n] is not None):
+                col = off                                   # a part not seated in its bay is unpowered: dark
+            elif n.startswith("c") and int(n[1:]) in failed:
                 col = amber if (not U["amber_blink"] or on_blink) else off
-            elif self.seated[n] and self.where[n] is not None:
-                col = green if self.flicker.uniform() > 0.15 else off
             else:
-                col = off
+                col = green if self.flicker.uniform() > 0.15 else off
             m.geom_rgba[self.led[n], :3] = col
             m.geom_matid[self.led[n]] = -1
         for n in self.fans:
-            if n == "f%d" % E["failed_fan"]:
-                col = amber if (not U["amber_blink"] or on_blink) else off
-            elif self.fan_seated[n] and self.fan_where[n] is not None:
-                col = green
-            else:
+            if not (self.fan_seated[n] and self.fan_where[n] is not None):
                 col = off
+            elif n == "f%d" % E["failed_fan"]:
+                col = amber if (not U["amber_blink"] or on_blink) else off
+            else:
+                col = green
             m.geom_rgba[self.led[n], :3] = col
 
     # --- status for the end and the score ----------------------------------------------------------------------

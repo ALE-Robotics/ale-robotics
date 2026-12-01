@@ -3,82 +3,82 @@
  "n": 10,
  "order_salt": "srv-order-51b7",
  "frozen_sha256": {
-  "srv_sim.py": "3080355267090e29fafae23af4da9a45d8229de7c3d15958579d9c9527fa7154",
-  "srv_env.py": "3f95fd39c20e4fc88a65def716429fbdf6e25c60d0a89e0f51000b3d3d4ae126",
+  "srv_sim.py": "32b44a576d320de7c6294d68c59f14309e2e4084133173a27c253abe59b2b38e",
+  "srv_env.py": "01343a915c67eca61036de0926b47237e9d17686529726e7194ffe1a91170765",
   "episode.py": "439f066e83e956ce815ddee8a80caced2900d0c535f769495e6e29380128d890",
-  "srv_grade.py": "07457ad64f454c34e0e12da8c311bec950d2fa7279a7890206878119e1d83702"
+  "srv_grade.py": "0c250421dc42343cb3ff1234df3b21c147475ceb9f4917a7a4c8692ef6acb967"
  },
  "graded_order": [
   {
    "unit": "u2",
-   "candidate": 5
-  },
-  {
-   "unit": "u7",
-   "candidate": 11
-  },
-  {
-   "unit": "u4",
-   "candidate": 7
-  },
-  {
-   "unit": "u1",
-   "candidate": 4
-  },
-  {
-   "unit": "u8",
-   "candidate": 12
-  },
-  {
-   "unit": "u9",
-   "candidate": 13
-  },
-  {
-   "unit": "u3",
-   "candidate": 6
-  },
-  {
-   "unit": "u0",
    "candidate": 2
   },
   {
+   "unit": "u7",
+   "candidate": 9
+  },
+  {
+   "unit": "u4",
+   "candidate": 6
+  },
+  {
+   "unit": "u1",
+   "candidate": 1
+  },
+  {
+   "unit": "u8",
+   "candidate": 10
+  },
+  {
+   "unit": "u9",
+   "candidate": 11
+  },
+  {
+   "unit": "u3",
+   "candidate": 5
+  },
+  {
+   "unit": "u0",
+   "candidate": 0
+  },
+  {
    "unit": "u5",
-   "candidate": 8
+   "candidate": 7
   },
   {
    "unit": "u6",
-   "candidate": 10
+   "candidate": 8
   }
  ],
  "candidates": [
   {
    "index": 0,
-   "credit": 0.0,
-   "steps": 6000,
-   "end": "time",
+   "credit": 1.0,
+   "steps": 2131,
+   "end": "done",
    "incident": null,
    "failed_slots": [
     9
    ],
    "failed_fan": 2,
-   "kept": false
+   "kept": true
   },
   {
    "index": 1,
-   "credit": 0.0,
-   "steps": 6000,
-   "end": "time",
+   "credit": 1.0,
+   "steps": 3025,
+   "end": "done",
    "incident": null,
    "failed_slots": [
     10
    ],
    "failed_fan": 3,
-   "kept": false
+   "kept": true
   },
   {
    "index": 2,
    "credit": 1.0,
-   "steps": 2483,
+   "steps": 2691,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -90,9 +90,9 @@
   {
    "index": 3,
    "credit": 0.0,
-   "steps": 4142,
-   "end": "incident",
-   "incident": "a fan module was dropped (f3)",
+   "steps": 6000,
+   "end": "time",
+   "incident": null,
    "failed_slots": [
     3
    ],
@@ -101,20 +101,20 @@
   },
   {
    "index": 4,
-   "credit": 1.0,
-   "steps": 2462,
-   "end": "done",
+   "credit": 0.0,
+   "steps": 6000,
+   "end": "time",
    "incident": null,
    "failed_slots": [
     10
    ],
    "failed_fan": 2,
-   "kept": true
+   "kept": false
   },
   {
    "index": 5,
    "credit": 1.0,
-   "steps": 2162,
+   "steps": 2032,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -126,7 +126,7 @@
   {
    "index": 6,
    "credit": 1.0,
-   "steps": 2426,
+   "steps": 2454,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -138,7 +138,7 @@
   {
    "index": 7,
    "credit": 1.0,
-   "steps": 3055,
+   "steps": 2433,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -150,7 +150,7 @@
   {
    "index": 8,
    "credit": 1.0,
-   "steps": 2579,
+   "steps": 2787,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -161,20 +161,20 @@
   },
   {
    "index": 9,
-   "credit": 0.0,
-   "steps": 4139,
-   "end": "incident",
-   "incident": "a fan module was dropped (f0)",
+   "credit": 1.0,
+   "steps": 2282,
+   "end": "done",
+   "incident": null,
    "failed_slots": [
     6
    ],
    "failed_fan": 0,
-   "kept": false
+   "kept": true
   },
   {
    "index": 10,
    "credit": 1.0,
-   "steps": 2308,
+   "steps": 2084,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -186,7 +186,7 @@
   {
    "index": 11,
    "credit": 1.0,
-   "steps": 2092,
+   "steps": 2059,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -198,31 +198,31 @@
   {
    "index": 12,
    "credit": 1.0,
-   "steps": 2182,
+   "steps": 2056,
    "end": "done",
    "incident": null,
    "failed_slots": [
     8
    ],
    "failed_fan": 0,
-   "kept": true
+   "kept": false
   },
   {
    "index": 13,
    "credit": 1.0,
-   "steps": 2121,
+   "steps": 2022,
    "end": "done",
    "incident": null,
    "failed_slots": [
     0
    ],
    "failed_fan": 2,
-   "kept": true
+   "kept": false
   },
   {
    "index": 14,
    "credit": 1.0,
-   "steps": 2082,
+   "steps": 1988,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -233,9 +233,9 @@
   },
   {
    "index": 15,
-   "credit": 0.0,
-   "steps": 6000,
-   "end": "time",
+   "credit": 1.0,
+   "steps": 1970,
+   "end": "done",
    "incident": null,
    "failed_slots": [
     0
@@ -246,7 +246,7 @@
   {
    "index": 16,
    "credit": 1.0,
-   "steps": 2055,
+   "steps": 2187,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -258,7 +258,7 @@
   {
    "index": 17,
    "credit": 1.0,
-   "steps": 2327,
+   "steps": 2509,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -282,7 +282,7 @@
   {
    "index": 19,
    "credit": 1.0,
-   "steps": 2224,
+   "steps": 2211,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -293,9 +293,9 @@
   },
   {
    "index": 20,
-   "credit": 0.0,
-   "steps": 6000,
-   "end": "time",
+   "credit": 1.0,
+   "steps": 2462,
+   "end": "done",
    "incident": null,
    "failed_slots": [
     10
@@ -306,7 +306,7 @@
   {
    "index": 21,
    "credit": 1.0,
-   "steps": 2495,
+   "steps": 2443,
    "end": "done",
    "incident": null,
    "failed_slots": [
@@ -318,9 +318,9 @@
   {
    "index": 22,
    "credit": 0.0,
-   "steps": 2932,
-   "end": "incident",
-   "incident": "overheat: fan bay 2 stayed empty too long",
+   "steps": 6000,
+   "end": "time",
+   "incident": null,
    "failed_slots": [
     11
    ],
@@ -330,7 +330,7 @@
   {
    "index": 23,
    "credit": 1.0,
-   "steps": 2100,
+   "steps": 2026,
    "end": "done",
    "incident": null,
    "failed_slots": [

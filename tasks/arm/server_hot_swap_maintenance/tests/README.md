@@ -37,9 +37,13 @@ The four levers the task is built on:
 
 `solution/oracle/oracle.py` reads the token truth and plans every move from it (its own tool pose included, so the
 plan does not depend on which copy of a probe pair comes first); each reply's Cartesian step is measured from the
-observed tool pose (so probe pairs differ). The hidden set holds 10 of the first 14 candidates (in index order, the
+observed tool pose (so probe pairs differ). The hidden set holds 10 of the first 12 candidates (in index order, the
 ones the reference completed over the real wire; `hidden/episode_selection.json` records all 24 candidate runs:
-16 completed). `anchor.json` records the reference's measured value on the set.
+20 completed; re-selected by the same rule after the PR #236 review fixes). `anchor.json` records the reference's
+measured value on the set.
+
+`review/test_budget.py` is the regression test for the budget check after a reply's charge (an over-budget reply,
+an episode's last included, is not applied).
 
 ## 4. Measurements
 

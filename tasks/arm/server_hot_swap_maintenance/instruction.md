@@ -108,7 +108,8 @@ keyed by `t`, or steps computed from images alone do not.
 **Failures and budgets.** A crash, a late or oversize reply or a malformed action scores that episode 0 and grading
 goes on (after a crash or a late reply the next episode restarts the controller; after 3 restarts the rest score 0).
 Your controller has 9000 s of its own time over the run (the waits for READY, resets and replies, plus 0.05 s per
-frame asked for); when it runs out, the rest score 0. The simulation's own time is not counted. Your controller runs
+frame asked for); when it runs out, the episode running (a reply that runs it out is not applied) and the rest score
+0. The simulation's own time is not counted. Your controller runs
 as one process for the whole run. It cannot open internet sockets; leftover processes the grader cannot stop score
 the run 0.
 
