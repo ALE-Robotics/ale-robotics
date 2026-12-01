@@ -1,5 +1,20 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — six AGP RGB-D per-piece successes independently replayed
+
+Extended the selected-layout study to six pieces: wood (2 actions), small and
+medium rings (3 each), large ring (4), orange left item 0 and blue left item 1
+(3 each). Medium-ring trials 47/48 and blue trials 52/54/56 all replay; the
+fixture retains one representative successful sequence for each piece. These
+are independent reset trials, not one six-piece or thirteen-piece episode.
+
+Added a small audit replay script and frozen public-policy action fixture.
+The adapter now has read-only public-image crops and calibrated own-robot
+FK/Jacobian/twist queries. Twenty-one adapter tests, actual MCP smoke checks,
+and independent code review pass. Physics and scoring remain at the prior
+continuous-scoring correction. Remaining work: three disks and left items 2..5;
+no formal run.sh, response-deadline or held-out-layout claim yet.
+
 ## 2026-12-01 — AGP RGB-D successes and continuous scoring correction
 
 Started the owner-authorized iterative AGP Next study on one representative

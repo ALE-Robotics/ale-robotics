@@ -14,18 +14,25 @@ Currently verified:
 | --- | --- | ---: | --- |
 | Wood | wood05 / 1 | 2 | Success before and after the continuity correction |
 | Small ring | ring-small04 / 1 | 3 | Success with continuous scoring; old evaluator misses it |
+| Medium ring | ring-medium02 / 47, 48 | 3 | Both successful sequences replay successfully |
+| Large ring | ring-large01 / 84 | 4 | Success |
+| Left item 0 (orange) | left02 / 117 | 3 | Success |
+| Left item 1 (blue) | left-item1-01 / 52, 54, 56 | 3 | All three successful sequences replay successfully |
 
 Wood also had three terminal-confirmed successes before the evaluator correction
 (wood04 / 50, 52, 54). Its original and fresh verification trajectories replay
 successfully. The small-ring old/new replay has an identical complete physics
 trace; only event bookkeeping changes its credit. See continuous-scoring.md.
-The other eleven pieces remain under investigation at this checkpoint.
+The remaining seven pieces are the three disks and left items 2 through 5.
+They remain under investigation at this checkpoint.
 
 ## Policy information boundary
 
 An independent gpt-6-astra native model session calls an AGP Next task adapter.
 Initial sessions used medium reasoning; continuations use high reasoning and
-retain only their own policy history and previously emitted public observations.
+retain their native policy history and previously emitted public observations.
+The medium-disk branch also receives a verbatim, provenance-recorded failed
+small-disk checkpoint written by another AGP continuation from public inputs.
 The adapter reuses the RoboDojo AGP runner's unchanged pixel-candidate measurement,
 label handling, quaternion conventions and arm-step expansion. Public robot FK
 and scipy IK compile stages to ordinary joint waypoints. This is a task-specific
@@ -43,7 +50,11 @@ The policy can propose batches of up to eight independent candidates. Each gets
 its own reset, at most twenty ordinary six-second actions, and a terminal result.
 Execution failure locks that trial and forces failure. Historical depth queries
 read only previously emitted public RGB-D; their labels cannot enter live plans.
-The adapter has fourteen passing tests plus real native-MCP protocol checks.
+Read-only crops enlarge existing public RGB pixels. A public-calibration-only
+kinematics query supplies FK, the world geometric Jacobian and J*qdot for
+caller-specified joint states; it predicts neither dynamics nor object flight.
+The adapter has twenty-one passing tests plus real native-MCP protocol checks
+and independent source review.
 
 ## Interpretation and remaining work
 
@@ -64,3 +75,13 @@ Public evidence: current chat outputs/yam-agp-next/verified-sessions and
 verified-public-cases.json. Full study records are retained in the author's
 yam-agp-next workspace on the validation host. Credentials are excluded from
 all exported evidence.
+
+## Reproduce the six verified cases
+
+`fixtures/agp-selected-layout-successes.json` contains one frozen successful
+model-authored sequence per verified piece. From the task directory, run
+`PYTHONPATH=environment MUJOCO_GL=egl python tests/review/replay_agp.py` in the
+task's physics environment. This is a maintainer audit, not an evaluated policy:
+it replays saved actions and checks terminal rewards on the studied layout.
+The source native policies measured RGB-D and developed these actions through
+iterative trials; this audit does not measure perception or held-out performance.
