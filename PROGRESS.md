@@ -1,5 +1,15 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — medium and large disks independently verified by AGP
+
+Twelve of thirteen pieces now have separate selected-layout success evidence.
+Medium disk slot-medium01 trial 118 uses eight actions; large disk slot-large02
+trial 17 uses six. Both frozen sequences replay successfully in fresh simulator
+instances. Added these exact model-authored actions to the audit fixture and
+recorded their public-only policy-history transfer. No physics, thresholds or
+reference actions changed. The small disk remains in active AGP development.
+These cases remain independent resets, not a complete thirteen-piece episode.
+
 ## 2026-12-01 — all six left pieces verified by RGB-D AGP
 
 The selected-layout study now independently verifies ten of thirteen pieces:

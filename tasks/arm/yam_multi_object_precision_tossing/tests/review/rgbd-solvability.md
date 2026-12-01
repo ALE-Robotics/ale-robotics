@@ -22,13 +22,17 @@ Currently verified:
 | Left item 3 (orange oval) | left-item3-01 / 10 | 3 | Success |
 | Left item 4 (violet) | left-item4-01 / 70, 72 | 3 | Both successful sequences replay successfully |
 | Left item 5 (yellow round) | left-item5-01 / 5 | 3 | Success |
+| Medium disk | slot-medium01 / 118 | 8 | Success |
+| Large disk | slot-large02 / 17 | 6 | Success |
 
 Wood also had three terminal-confirmed successes before the evaluator correction
 (wood04 / 50, 52, 54). Its original and fresh verification trajectories replay
 successfully. The small-ring old/new replay has an identical complete physics
 trace; only event bookkeeping changes its credit. See continuous-scoring.md.
-The remaining three pieces are the small, medium and large disks.
-They remain under investigation at this checkpoint.
+The remaining piece is the small disk, still under investigation at this checkpoint.
+Medium and large disks use face regrasp procedures discovered by the native
+policy. Neighboring release timings failed; these are existence proofs, not
+robustness estimates.
 
 ## Policy information boundary
 
@@ -37,6 +41,9 @@ Initial sessions used medium reasoning; continuations use high reasoning and
 retain their native policy history and previously emitted public observations.
 The medium-disk branch also receives a verbatim, provenance-recorded failed
 small-disk checkpoint written by another AGP continuation from public inputs.
+The large-disk branch resumes the successful medium-disk policy history, then
+identifies and measures its new target from fresh RGB-D. The remaining small-disk
+branches transfer these own-policy lessons with the same information boundary.
 The adapter reuses the RoboDojo AGP runner's unchanged pixel-candidate measurement,
 label handling, quaternion conventions and arm-step expansion. Public robot FK
 and scipy IK compile stages to ordinary joint waypoints. This is a task-specific
@@ -80,7 +87,7 @@ verified-public-cases.json. Full study records are retained in the author's
 yam-agp-next workspace on the validation host. Credentials are excluded from
 all exported evidence.
 
-## Reproduce the ten verified cases
+## Reproduce the twelve verified cases
 
 `fixtures/agp-selected-layout-successes.json` contains one frozen successful
 model-authored sequence per verified piece. From the task directory, run
