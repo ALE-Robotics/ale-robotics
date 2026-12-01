@@ -2,7 +2,9 @@
 # The verify stage's entry point. After the agent phase the engine uploads tests/ to
 # /opt/ale/tests (root-only) and runs `bash test.sh` there as root, cwd = that folder,
 # network open — while the agent worked this folder was absent, which is the whole
-# mechanism keeping the anchor and the grader out of reach.
+# mechanism keeping the anchor and the grader out of reach. The controller gets no network:
+# verify.py starts it through nonet_exec.py (only AF_UNIX sockets) and refuses to grade if
+# that launcher fails its self-test.
 #
 # `$ALE_VERIFY_PYTHON` and nothing else: before this script starts, the engine stages its
 # `ale_verify` package into the first interpreter that is Python 3.12 or newer — `python3`,
