@@ -31,8 +31,8 @@ sensor report, and it is judged on hidden runs of throws.
 
 `/home/user/submission/run.sh`, which starts your controller, plus everything it loads, at most 200 MB in that folder.
 Only that folder is kept. The grader starts `bash run.sh` with that folder as the working directory, as your user,
-with the same Python and packages, no network and no GPU, and talks to it over standard input and output, one JSON
-object per line:
+with the same Python and packages, no network (only Unix-domain sockets can be opened, not even a loopback one) and no
+GPU, and talks to it over standard input and output, one JSON object per line:
 
 1. Your program prints `READY` once it is ready (within 40 s of starting).
 2. `{"type": "reset"}` at the start of each run of throws: answer `{"ok": true}`.

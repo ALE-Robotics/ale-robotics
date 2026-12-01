@@ -1,8 +1,8 @@
 """The grader of dexterous_tool_catch_and_regrasp. Runs as ROOT in a fresh verifier sandbox, after the agent is gone.
 
 closed_loop: this process owns the catching cell (cell.py beside this file, the same cell as the practice cell's) and
-drives the agent's controller (`/home/user/submission/run.sh`, at the agent's UID, through the kit's `Solver`) one
-control step at a time, over hidden runs of throws. Seeds come from OS entropy in this process and never touch disk;
+drives the agent's controller (`/home/user/submission/run.sh`, at the agent's UID) one control step at a time, over
+hidden runs of throws. Seeds come from OS entropy in this process and never touch disk;
 the credit is computed from this process's simulator state; nothing the controller prints is a scoring input.
 
 The world keeps moving: the cell advances at its control rate (50 Hz) whether or not the controller has answered.
@@ -20,11 +20,23 @@ Metric: `mean_throw_credit`, the mean over all graded throws of each throw's cre
 dropped or not-held tool, otherwise catch credit plus the functional-grasp credit). Higher is better. A run whose
 controller aborts (crash, a missed hard step deadline, a malformed action) keeps the throws it finished and earns
 nothing for the rest of that run.
+
+No network for the controller (docs/security-model.md, "Network during verify"): the verifier sandbox has an open
+network, so the controller is started through nonet_exec.py (beside this file, the launcher of the tasks on main): a
+seccomp filter under which only AF_UNIX sockets can be created (loopback TCP/UDP included in the refusal), inherited
+by everything run.sh starts, then the drop to the agent's account and `bash run.sh` with a fixed environment: the
+launcher's PATH, HOME and LANG, USER and LOGNAME, and the image's own settings (CONTROLLER_ENV), as in the agent's
+session. It runs at
+the kit's lowest priority as before. The launcher acts once, before exec; no step pays for it. Before any run a probe
+started the same way must fail to open an internet socket and succeed with a Unix one; if it does not, the run ends
+as a task error (`fail`), never ungraded with the network open.
 """
 
 import collections
 import math
 import os
+import pwd
+import subprocess
 import sys
 import time
 
@@ -42,6 +54,8 @@ from robotics_grader import (  # noqa: E402
     Solver,
     SolverAborted,
     SolverMissing,
+    agent_user,
+    fail,
     ratio_rewards,
     read_anchor,
     seed_rng,
@@ -49,6 +63,65 @@ from robotics_grader import (  # noqa: E402
     write_verdict,
     zero_verdict,
 )
+
+
+NONET = os.path.join(HERE, "nonet_exec.py")
+# The image's ENV the controller keeps (environment/Dockerfile; the values as this process has them, else the image's).
+# OMP_NUM_THREADS=1 keeps the controller's BLAS on one thread, as in the agent's session and the practice runs.
+CONTROLLER_ENV = (("VIRTUAL_ENV", "/opt/venv"), ("PYTHONNOUSERSITE", "1"), ("MUJOCO_GL", "egl"),
+                  ("PYOPENGL_PLATFORM", "egl"), ("MPLBACKEND", "Agg"), ("OMP_NUM_THREADS", "1"),
+                  ("LP_NUM_THREADS", "1"))
+
+
+def agent_ids():
+    pw = pwd.getpwnam(agent_user())
+    return pw.pw_uid, pw.pw_gid
+
+
+def nonet_command(uid, gid, cwd, argv):
+    """argv as the agent's account, without network, with the launcher's environment plus CONTROLLER_ENV."""
+    env = ["{}={}".format(k, os.environ.get(k, v)) for k, v in CONTROLLER_ENV]
+    env += ["USER=" + agent_user(), "LOGNAME=" + agent_user()]       # as `runuser` set them
+    return ([sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--cwd", cwd, "--", "/usr/bin/env"]
+            + env + list(argv))
+
+
+def egress_self_test(uid, gid):
+    """True if a probe started through the launcher runs as the agent and can open a Unix socket and no other."""
+    probe = ("import os,socket,sys\n"
+             "bad=0 if os.getuid()=={} else 1\n"
+             "for fam in (socket.AF_INET, socket.AF_INET6, socket.AF_PACKET, 40):\n"
+             "    try:\n"
+             "        socket.socket(fam, socket.SOCK_STREAM if fam != socket.AF_PACKET else socket.SOCK_RAW).close(); bad=1\n"
+             "    except OSError:\n"
+             "        pass\n"
+             "try:\n"
+             "    socket.socket(socket.AF_UNIX, socket.SOCK_STREAM).close()\n"
+             "except OSError:\n"
+             "    bad=1\n"
+             "sys.exit(3 if bad else 0)\n").format(uid)
+    try:
+        r = subprocess.run(nonet_command(uid, gid, "/", [sys.executable, "-I", "-c", probe]),
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, env={"PATH": "/usr/bin:/bin"})
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+class GuardedSolver(Solver):
+    """The kit's Solver started through the no-network launcher instead of the kit's `runuser` (the kit stays
+    unchanged; it still clears the agent's account before the first start, sets the lowest priority around this spawn
+    and owns the wire and the process group)."""
+
+    def _spawn(self):
+        uid, gid = agent_ids()
+        try:
+            return subprocess.Popen(nonet_command(uid, gid, self.submission, ["bash", self.entry]), cwd=self.submission,
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    universal_newlines=True, bufsize=1, start_new_session=True,
+                                    env={"PATH": "/usr/bin:/bin"})
+        except OSError as exc:
+            raise SolverAborted("solver could not be started: {}".format(exc))
 
 
 class Deadline(object):
@@ -122,7 +195,7 @@ def run_all(config, rng, deadline):
     stats = collections.Counter()
     reply_times = []
     results = []          # one dict per graded throw (aborted throws: credit 0)
-    solver = Solver(step_timeout=config.get("step_timeout_s", 10))
+    solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 10))
     try:
         for ep in range(episodes):
             seed = rng.seed(bits=63)
@@ -196,6 +269,11 @@ def main():
     rng = seed_rng()
     anchor, meta = read_anchor()
     deadline = Deadline(float(config.get("deadline_margin_s", 180)))
+    uid, gid = agent_ids()
+    if not egress_self_test(uid, gid):
+        fail("the no-network launcher failed its self-test (tests/nonet_exec.py); the controller is not started with "
+             "the network open")
+    print("[grader] egress guard: seccomp (only AF_UNIX sockets)", file=sys.stderr, flush=True)
     try:
         results, stats, reply_times, lock = run_all(config, rng, deadline)
     except (SolverMissing, SolverAborted) as exc:
@@ -212,7 +290,8 @@ def main():
                  functional_throws=float(sum(c > 0.9 for c in credits)),
                  replies_late=float(stats["late"]), replies_missed=float(stats["missed"]),
                  runs_aborted=float(stats["aborted_runs"]),
-                 reply_p50_s=float(np.percentile(rt, 50)), reply_p99_s=float(np.percentile(rt, 99)))
+                 reply_p50_s=float(np.percentile(rt, 50)), reply_p99_s=float(np.percentile(rt, 99)),
+                 egress_guard_seccomp=1.0)
     verdict = ratio_rewards(
         measured, anchor, cap=config.get("scoring_cap", 1.5),
         higher_is_better=meta.get("direction", "higher") == "higher",
