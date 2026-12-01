@@ -1,5 +1,28 @@
 # PROGRESS.md · progress log for agentic-robotics-benchmark
 
+## 2026-12-01 — AGP RGB-D successes and continuous scoring correction
+
+Started the owner-authorized iterative AGP Next study on one representative
+layout per piece. Independent RGB-D-only policies verified wood in two actions
+and the small ring in three, with frozen-action replay. Wood first succeeded
+under the old evaluator; the small-ring replay exposed an action-boundary scoring
+defect. Other eleven pieces remain in progress. These are separate trials, not
+a thirteen-piece episode or a one-shot evaluation.
+
+Fixed persistent hold/release/flight/net/lateral history across actions and
+continued tracking previously selected items when the action target changes.
+Unselected items cannot gain incidental credit; regrasp invalidates old credit.
+Physical inputs, thresholds and reference parameters are unchanged. Identical
+full physics hashes accompany the scoring-boundary counterexample and real
+small-ring old/new replay.
+
+Validation: 91 full task tests plus six added support/order tests pass; independent
+review passes. ALE validate-6389b11b passes untouched0/oracle1, 68/104, no aborts,
+8/8 probes. Details: task tests/review/continuous-scoring.md and rgbd-solvability.md.
+Next: continue AGP medium/large rings, disk/slot family and six left items; keep
+training trials distinct, then assess ordinary submission packaging. No standalone
+RGB-D run.sh or full thirteen-piece ordinary rollout is claimed yet.
+
 ## 2026-12-01 — recalibrated YAM large-ring reference release
 
 Following the implicit-integrator fix, advanced only the large-ring release

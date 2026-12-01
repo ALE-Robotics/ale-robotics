@@ -1,6 +1,7 @@
 """One persistent two-arm simulation and its raw per-side outcome counts."""
 
 from dataclasses import dataclass
+from collections import deque
 import math
 
 import mujoco as mj
@@ -46,6 +47,14 @@ class Item:
     geoms: frozenset
     attempts: int = 0
     landed: bool = False
+    held: int = 0
+    air: int = 0
+    in_flight: bool = False
+    last_held: float = -1.0
+    crossed: bool = False
+    release_z: float = 0.0
+    lateral_rotation: float = 0.0
+    previous: np.ndarray | None = None
 
 
 class ArenaRound:
@@ -66,6 +75,7 @@ class ArenaRound:
                 "pads": {self.model.geom(f"{side}_tip_{finger}_pad").id for finger in ("left", "right")},
                 "ref": self.data.qpos[positions[:6]].copy(),
                 "jaw": float(self.data.qpos[positions[6]]),
+                "headings": deque([float(self.data.qpos[positions[0]])] * 81, maxlen=81),
             }
         self.items = {}
         for obj in scene(seed)["objects"]:
@@ -88,7 +98,8 @@ class ArenaRound:
         body = self.model.body(ident).id
         geoms = frozenset(int(i) for i in np.flatnonzero(self.model.geom_bodyid == body)
                           if self.model.geom_contype[i])
-        self.items[ident] = Item(ident, arm, mode, variant, label, target, body, geoms)
+        self.items[ident] = Item(ident, arm, mode, variant, label, target, body, geoms,
+                                 previous=self.data.xpos[body].copy())
 
     def capture(self, action):
         if self.frames is not None:
@@ -234,6 +245,70 @@ class ArenaRound:
     def scored(self, item):
         return bool(item.landed and self.geometry_ok(item) and self.valid_receiver(item, self.contacts(item)))
 
+    def track_items(self):
+        """Advance scoring events once per physical tick, independent of action boundaries."""
+        swings = {}
+        for side, arm in self.arms.items():
+            heading = float(self.data.qpos[arm["qpos"][0]])
+            swings[side] = heading - arm["headings"][0]
+            arm["headings"].append(heading)
+        picked, released, landings = set(), set(), []
+        for item in self.items.values():
+            # Selection enables tracking; moving an unrelated piece cannot earn credit.
+            if not item.attempts:
+                continue
+            arm = self.arms[item.arm]
+            neighbors = self.contacts(item)
+            position = self.data.xpos[item.body].copy()
+            net = (self.model.geom(f"left_net_{item.variant}")
+                   if item.mode == "sorting" and item.variant in ("blue", "violet") else None)
+            if arm["pads"] <= neighbors and position[2] > TABLE_HEIGHT + .04:
+                item.held += 1
+                if item.held * DT >= .035:
+                    item.last_held = self.data.time
+                    picked.add(item.id)
+                    item.landed = False
+                    item.in_flight = False
+            else:
+                item.held = 0
+            if not neighbors and 0 <= self.data.time - item.last_held < .055 and not item.in_flight:
+                item.in_flight = True
+                item.air = 0
+                released.add(item.id)
+                item.crossed = False
+                item.lateral_rotation = swings[item.arm]
+                item.release_z = float(position[2])
+                item.last_held = -1.
+            if item.in_flight and not neighbors:
+                item.air += 1
+                if net is not None:
+                    plane = self.data.geom(net.id)
+                    axes = plane.xmat.reshape(3, 3)
+                    a = axes.T @ (item.previous - plane.xpos)
+                    b = axes.T @ (position - plane.xpos)
+                    if a[0] < 0 <= b[0]:
+                        lower, upper = self.bounds(item, plane.xpos, axes)
+                        item.crossed = bool(lower[2] > net.size[2]
+                                            and lower[1] >= -net.size[1] and upper[1] <= net.size[1]
+                                            and position[2] >= item.release_z + .12)
+            if item.in_flight and neighbors:
+                flight_min = {"sorting": .06, "wood": .20, "ring": .25, "slot": .25}
+                lane = True
+                if net is not None:
+                    lane = item.crossed and abs(item.lateral_rotation) < .13
+                elif item.mode == "sorting":
+                    lane = item.lateral_rotation > .18 if item.variant == "orange" else item.lateral_rotation < -.18
+                landings.append((item, item.air * DT >= flight_min[item.mode] and lane, neighbors))
+                item.in_flight = False
+            item.previous = position
+        # Simultaneous landings may use only already-landed support pieces.
+        # Evaluate all receiver predicates before changing any landing flags.
+        outcomes = [(item, eligible and self.valid_receiver(item, neighbors))
+                    for item, eligible, neighbors in landings]
+        for item, landed in outcomes:
+            item.landed = landed
+        return picked, released
+
     def step(self, action):
         item, arm, rows = self.validate_action(action)
         data = self.data
@@ -242,16 +317,7 @@ class ArenaRound:
         times = np.arange(round(DURATION / DT)) * DT
         angles = np.column_stack([np.interp(times, rows[:, 0], joint) for joint in rows[:, 1:7].T])
         jaws = rows[np.searchsorted(rows[:, 0], times, side="right") - 1, 7]
-        held = air = 0
-        in_flight = False
-        last_held = -1.0
-        picked = crossed = attempted_throw = False
-        release_z = lateral_rotation = 0.
-        previous = data.xpos[item.body].copy()
-        origins = [float(data.qpos[arm["qpos"][0]])] * 81
-        net = None
-        if item.mode == "sorting" and item.variant in ("blue", "violet"):
-            net = self.model.geom(f"left_net_{item.variant}")
+        picked = attempted_throw = False
         for tick, (angle, jaw) in enumerate(zip(angles, jaws)):
             for side, state in self.arms.items():
                 if side == item.arm:
@@ -261,51 +327,9 @@ class ArenaRound:
             previous_time = float(data.time)
             mj.mj_step(self.model, data)
             check_physics(data, previous_time)
-            neighbors = self.contacts(item)
-            position = data.xpos[item.body].copy()
-            heading = float(data.qpos[arm["qpos"][0]])
-            swing = heading - origins[tick % 81]
-            origins[tick % 81] = heading
-            if arm["pads"] <= neighbors and position[2] > TABLE_HEIGHT + .04:
-                held += 1
-                if held * DT >= .035:
-                    last_held = data.time
-                    picked = True
-                    item.landed = False
-                    in_flight = False
-            else:
-                held = 0
-
-            if not neighbors and 0 <= data.time - last_held < .055 and not in_flight:
-                in_flight = True
-                air = 0
-                attempted_throw = True
-                crossed = False
-                lateral_rotation = swing
-                release_z = float(position[2])
-                last_held = -1.
-            if in_flight and not neighbors:
-                air += 1
-                if net is not None:
-                    plane = data.geom(net.id)
-                    axes = plane.xmat.reshape(3,3)
-                    a = axes.T @ (previous - plane.xpos)
-                    b = axes.T @ (position - plane.xpos)
-                    if a[0] < 0 <= b[0]:
-                        lower, upper = self.bounds(item, plane.xpos, axes)
-                        crossed = bool(lower[2] > net.size[2]
-                                       and lower[1] >= -net.size[1] and upper[1] <= net.size[1]
-                                       and position[2] >= release_z + .12)
-            if in_flight and neighbors:
-                flight_min = {"sorting": .06, "wood": .20, "ring": .25, "slot": .25}
-                lane = True
-                if net is not None:
-                    lane = crossed and abs(lateral_rotation) < .13
-                elif item.mode == "sorting":
-                    lane = lateral_rotation > .18 if item.variant == "orange" else lateral_rotation < -.18
-                item.landed = air * DT >= flight_min[item.mode] and lane and self.valid_receiver(item, neighbors)
-                in_flight = False
-            previous = position
+            picked_now, released_now = self.track_items()
+            picked = picked or item.id in picked_now
+            attempted_throw = attempted_throw or item.id in released_now
             if tick % RECORD_EVERY == 0:
                 self.capture(len(self.actions))
         arm["jaw"] = float(jaws[-1])
