@@ -83,8 +83,10 @@ It passes the actual isolated protocol and response checks and scores12/104
 (reward0.19) over eight fresh layouts, with8/8 probes and zero aborted layouts.
 Its schedule attempts wood and up to six left pieces. This remains distinct
 from the separately reset thirteen-piece evidence above. See that fixture's
-audit-report.md for the limited cross-layout performance, earlier failed
-iterations and ALE's not_reportable local-copy provenance limitation.
+audit-report.md for the earlier limited cross-layout performance and failed
+iterations. The subsequent fixed-source audit at1435dbc5 scores10/104
+(reward0.16), passes8/8 probes with zero aborted layouts, and passes ALE's
+reportable-provenance check. See ordinary-controller/fixed-audit-report.md.
 
 Public evidence: current chat outputs/yam-agp-next/verified-sessions and
 verified-public-cases.json. Full study records are retained in the author's

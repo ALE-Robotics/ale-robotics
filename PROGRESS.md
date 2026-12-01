@@ -1199,3 +1199,5 @@ Frozen AGP-authored v3 in tasks/arm/yam_multi_object_precision_tossing/tests/rev
 ## 2026-12-01 — Publish fixed-commit YAM audit
 
 User authorized pushing the PR branch and posting the review reply. Added a small frozen-artifact harness using upstream ALE APIs; it installs only manifest-verified submission files as the agent and leaves task setup/verifier/physics unchanged. Boundary tests pass (tamper/extra-file rejection and agent-only installation). Next: push fixed source, fresh checkout, full isolated verification with reportable Git provenance, then publish measured results.
+
+Fixed-source run completed on1435dbc5238b4070327cf108af7f6b9d3462f974 fetched from GitHub:10/104(left7,right3),reward0.16,8/8 responsiveness probes,zero aborted layouts,privileged_reference0. Engine lock clean Git source and require_reportable passed. Collected artifact hashes equal frozen v3; prior12/104 is retained as a different random-layout run. Evidence committed after evaluated source. Next: push evidence-only update and publish PR reply with immutable source/evidence links.
