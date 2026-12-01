@@ -78,12 +78,13 @@ and failures under the defective evaluator; they are not an unbiased difficulty
 or first-attempt success-rate estimate. All raw records are retained.
 
 Successful native sessions save perception evidence and exact action recipes.
-No standalone run.sh has yet been produced or verified against the formal
-fifteen-second response deadline. The evidence currently establishes online
-RGB-D-only per-piece execution on the selected layout, not generalization or a
-complete thirteen-piece ordinary submission. The requested iterative per-piece
-study is complete. Formal controller packaging and joint-episode or held-out
-evaluation remain separate work.
+A subsequently frozen ordinary controller is recorded in ordinary-controller/.
+It passes the actual isolated protocol and response checks and scores12/104
+(reward0.19) over eight fresh layouts, with8/8 probes and zero aborted layouts.
+Its schedule attempts wood and up to six left pieces. This remains distinct
+from the separately reset thirteen-piece evidence above. See that fixture's
+audit-report.md for the limited cross-layout performance, earlier failed
+iterations and ALE's not_reportable local-copy provenance limitation.
 
 Public evidence: current chat outputs/yam-agp-next/verified-sessions and
 verified-public-cases.json. Full study records are retained in the author's
