@@ -1,4 +1,4 @@
-"""Normalize completion against the task's recorded historical reference."""
+"""Normalize completion against the task's measured current reference."""
 
 from robotics_grader import ratio_rewards, read_anchor
 
@@ -15,3 +15,12 @@ def score_verdict(left, right, episodes, aborted, lock):
                "left_total": 6 * episodes, "right_total": 7 * episodes,
                "episodes": episodes, "episodes_aborted": aborted, **lock},
     )
+
+
+def diagnostic_verdict(left, right, aborted):
+    """Public-layout diagnostics never award the formal benchmark reward."""
+    return {"rewards": {"reward": 0.0}, "metrics": {
+        "diagnostic_only": 1, "diagnostic_completion_fraction": (left + right) / 13,
+        "left": left, "right": right, "left_total": 6, "right_total": 7,
+        "episodes": 1, "episodes_aborted": aborted,
+    }}

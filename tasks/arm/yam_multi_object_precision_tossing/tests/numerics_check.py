@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import pwd
 
 
 def fingerprint():
@@ -24,11 +25,18 @@ def fingerprint():
             h.update(arena.data.qpos.astype("<f8").tobytes())
     finally:
         arena.close()
-    data = np.arange(117, dtype=float).reshape(9, 13) / 57
-    values = np.sin(data) + np.cos(data**1.25)
-    solved = np.linalg.solve(np.eye(9) + values @ values.T, np.arctan2(data, 1.5))
-    return {"physics": h.hexdigest(),
-            "controller": hashlib.sha256(solved.astype("<f8").tobytes()).hexdigest()}
+    return {"physics": h.hexdigest()}
+
+
+def public_fingerprint():
+    """Use exactly the controller's UID, seccomp, scrubbed env and Python."""
+    here = Path(__file__).resolve().parent
+    account = pwd.getpwnam('user')
+    command = [sys.executable, '-I', '-S', str(here / 'nonet_exec.py'),
+               '--uid', str(account.pw_uid), '--gid', str(account.pw_gid),
+               '--cwd', account.pw_dir, '--', '/opt/venv/bin/python',
+               '-W', 'error::ImportWarning', '-c', (here / 'controller_numerics.py').read_text()]
+    return json.loads(subprocess.check_output(command, env={'PATH': '/usr/bin:/bin'}, timeout=120))
 
 
 def verify_numerics():
@@ -36,6 +44,7 @@ def verify_numerics():
     env = {"PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8",
            "PYTHONPATH": "/opt/station:/opt/physics/lib/python3.12/site-packages"}
     actual = json.loads(subprocess.check_output([sys.executable, str(here)], env=env, timeout=120))
+    actual["controller"] = public_fingerprint()
     expected = json.loads(here.with_name("numerics.json").read_text())
     if actual != expected:
         raise RuntimeError(f"YAM reproducibility check failed: {actual}, expected {expected}")

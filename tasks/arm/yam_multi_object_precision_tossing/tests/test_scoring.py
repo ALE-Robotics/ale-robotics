@@ -1,4 +1,4 @@
-"""Regression coverage for historical-reference normalization."""
+"""Regression coverage for reference-relative normalization with an explicit synthetic calibration."""
 import importlib.util
 from pathlib import Path
 
@@ -14,6 +14,7 @@ def score(monkeypatch):
     spec = importlib.util.spec_from_file_location("task_scoring", ROOT / "scoring.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "read_anchor", lambda: (64 / 104, {"full_at": 62 / 64}))
     return module.score_verdict
 
 
@@ -26,9 +27,9 @@ def test_zero_completion_scores_zero(score):
 
 
 @pytest.mark.parametrize("left,right", [(31, 31), (32, 32), (42, 38), (48, 56)])
-def test_historical_reference_band_scores_full(score, left, right):
+def test_calibrated_reference_band_scores_full(score, left, right):
     verdict = score(left, right, 8, 0, {"match_lock_ok": 1})
-    assert verdict["rewards"]["reward"] == 1
+    assert verdict["rewards"]["reward"] == pytest.approx(1)
     assert verdict["metrics"]["completion_fraction"] == pytest.approx((left + right) / 104)
     assert verdict["metrics"]["ratio"] == pytest.approx(min((left + right) / 64, 1.5))
 
@@ -66,3 +67,12 @@ def test_aborted_rounds_stay_in_denominator(score):
 def test_invalid_completion_counts_are_rejected(score, left, right, episodes):
     with pytest.raises(ValueError, match="invalid completion counts"):
         score(left, right, episodes, 0, {"match_lock_ok": 1})
+
+
+def test_public_diagnostic_never_emits_formal_credit():
+    from scoring import diagnostic_verdict
+    verdict = diagnostic_verdict(6, 7, 0)
+    assert verdict['rewards']['reward'] == 0
+    assert verdict['metrics']['diagnostic_completion_fraction'] == 1
+    assert verdict['metrics']['diagnostic_only'] == 1
+    assert 'completion_fraction' not in verdict['metrics']

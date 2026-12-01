@@ -51,6 +51,8 @@ def is_reference_episode():
             payload = json.load(stream)
         except (ValueError, UnicodeError) as exc:
             raise RuntimeError('malformed engine trajectory') from exc
+    if isinstance(payload, dict) and isinstance(payload.get('schema_version'), str) and payload['schema_version'] != 'ATIF-v1.8':
+        return False
     if (not isinstance(payload, dict) or payload.get('schema_version') != 'ATIF-v1.8'
             or not isinstance(payload.get('agent'), dict)
             or not isinstance(payload['agent'].get('name'), str)):

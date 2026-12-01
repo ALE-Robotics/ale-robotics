@@ -34,6 +34,11 @@ class ReferenceTests(unittest.TestCase):
         self.provenance()
         self.assertTrue(reference.is_reference_episode())
 
+    def test_unknown_schema_selects_ordinary_path(self):
+        for version in ('ATIF-v1.7', 'ATIF-v2.0'):
+            self.trajectory.write_text(json.dumps({'schema_version': version, 'agent': {'name': 'oracle'}}))
+            self.assertFalse(reference.is_reference_episode())
+
     def test_alternate_trajectory_path_denied(self):
         self.provenance()
         with patch.dict(os.environ, {'ALE_TRAJECTORY_PATH': str(self.root / 'fake.json')}):
@@ -41,7 +46,7 @@ class ReferenceTests(unittest.TestCase):
                 reference.is_reference_episode()
 
     def test_malformed_or_writable_provenance_fails_closed(self):
-        for value in ('garbage', '[]', '{}', '{"schema_version":"ATIF-v1.7","agent":{"name":"oracle"}}'):
+        for value in ('garbage', '[]', '{}'):
             self.trajectory.write_text(value)
             with self.assertRaises(RuntimeError):
                 reference.is_reference_episode()

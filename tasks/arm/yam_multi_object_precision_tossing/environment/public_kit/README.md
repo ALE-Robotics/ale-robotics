@@ -86,3 +86,7 @@ The smoke test launches the controller, waits up to 60 seconds for `READY`, and 
 The action schema is unchanged: select `arm`, `item`, and 2–60 waypoint rows `[time,q1,q2,q3,q4,q5,q6,jaw_half_gap]`, or return `{"finish":true}`. Waypoint time starts at zero, increases strictly, and ends by six seconds. The evaluation applies the final command through the remainder of that action. A round contains at most 20 actions. Follow `instruction.md` for the complete task and acceptance rules.
 
 Repeated step indices can occur during responsiveness checks. Compute each reply from its supplied observation; request count is not an action clock. The recorded sample smoke checks one request and does not measure task performance or responsiveness across layouts.
+
+## Numerical execution and diagnostics
+
+The supplied Python environments and isolated launcher pin OpenBLAS to Haswell with L2 size 256, one BLAS/OMP thread, NumPy AVX-512 loops disabled (`X86_V4 AVX512_ICL AVX512_SPR`), and OpenCV IPP to avx2. See instruction.md for exact environment-variable names and restart limits. Private maintainer logs retain at most 1 MiB of stderr payload plus a truncation marker per controller process; stderr is not a controller observation. Left-piece material parameters vary independently of visual color and shape, so static images do not identify them.

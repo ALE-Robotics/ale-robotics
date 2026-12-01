@@ -137,3 +137,22 @@ def test_alternate_observation_saves_the_failed_world(monkeypatch, tmp_path):
     assert saved['failure']['phase'] == 'alternate_observation'
     assert saved['result'] is None
 
+
+
+def test_single_set_verifier_reports_diagnostic_without_formal_reward(monkeypatch):
+    monkeypatch.setenv('ALE_STAGE_DIR', str(Path(__file__).parent))
+    monkeypatch.setattr(verify, 'verify_numerics', lambda: None)
+    monkeypatch.setattr(verify, 'is_reference_episode', lambda: False)
+    class Solver:
+        def __init__(self, **kwargs): pass
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def reset(self): pass
+    monkeypatch.setattr(verify, 'IsolatedSolver', Solver)
+    monkeypatch.setattr(verify, 'run_episode', lambda *args, **kwargs: {'left': 6, 'right': 7, 'actions': 14})
+    verdicts = []
+    monkeypatch.setattr(verify, 'write_verdict', lambda verdict, **kwargs: verdicts.append(verdict))
+    verify.main(single_set=True)
+    assert verdicts[0]['rewards']['reward'] == 0
+    assert verdicts[0]['metrics']['diagnostic_completion_fraction'] == 1
+    assert verdicts[0]['metrics']['diagnostic_only'] == 1

@@ -29,12 +29,21 @@ class NumericalProbeTests(unittest.TestCase):
              patch("workcell.check_physics") as check, \
              patch("mujoco.mj_step", side_effect=step) as physics:
             actual = numerics_check.fingerprint()
-        self.assertEqual(set(actual), {"physics", "controller"})
+        self.assertEqual(set(actual), {"physics"})
         self.assertTrue(all(len(value) == 64 for value in actual.values()))
         self.assertEqual(physics.call_count, 160)
         self.assertEqual(check.call_count, 160)
         self.assertEqual(self.arena.drive.call_count, 320)
         self.arena.close.assert_called_once_with()
+
+    def test_public_arithmetic_is_repeatable_under_controller_boundary(self):
+        first = numerics_check.public_fingerprint()
+        second = numerics_check.public_fingerprint()
+        self.assertEqual(first, second)
+        for name in ('numpy', 'scipy', 'opencv'):
+            self.assertEqual(len(first[name]), 64)
+        self.assertEqual(first['pins']['OPENCV_IPP'], 'avx2')
+        self.assertEqual(first['pins']['OPENBLAS_L2_SIZE'], '256')
 
     def test_physics_failure_closes_arena(self):
         with patch("workcell.ArenaRound", return_value=self.arena), \
@@ -46,7 +55,8 @@ class NumericalProbeTests(unittest.TestCase):
 
     def test_verifier_rejects_changed_fingerprint(self):
         changed = {"physics": "changed", "controller": "changed"}
-        with patch("subprocess.check_output", return_value=json.dumps(changed).encode()):
+        with patch("subprocess.check_output", return_value=json.dumps(changed).encode()), \
+             patch.object(numerics_check, "public_fingerprint", return_value={"numpy": "changed"}):
             with self.assertRaisesRegex(RuntimeError, "YAM reproducibility check failed"):
                 numerics_check.verify_numerics()
 

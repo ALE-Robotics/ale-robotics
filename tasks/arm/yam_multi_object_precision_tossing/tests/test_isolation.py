@@ -108,6 +108,48 @@ class IsolationTests(unittest.TestCase):
                 IsolatedSolver()
             start.assert_not_called()
 
+    def test_stderr_is_bounded_private_and_does_not_block(self):
+        from isolated_solver import IsolatedSolver, STDERR_LIMIT
+        with tempfile.TemporaryDirectory() as directory:
+            os.chmod(directory, 0o755)
+            folder = Path(directory)
+            (folder / 'run.sh').write_text("exec /opt/venv/bin/python3 protocol.py\n")
+            (folder / 'protocol.py').write_text(
+                "import os,json,sys\nos.write(2,b'x'*(2*" + str(STDERR_LIMIT) + "))\n"
+                "print('READY',flush=True)\nfor line in sys.stdin:\n msg=json.loads(line)\n"
+                " print(json.dumps({'action':{'finish':True}} if msg['type']=='act' else {'ok':True}),flush=True)\n"
+                " if msg['type']=='close':break\n")
+            with IsolatedSolver(submission=directory, step_timeout=2) as solver:
+                solver.reset()
+                self.assertEqual(solver.act(0, {}), {'finish': True})
+            path = solver.stderr_logs[0]
+            self.assertLessEqual(path.stat().st_size, STDERR_LIMIT + 100)
+            self.assertIn(b'truncated', path.read_bytes())
+            denied = subprocess.run(self.command(['/bin/cat', str(path)]), capture_output=True)
+            self.assertNotEqual(denied.returncode, 0)
+
+    def test_crash_restarts_have_separate_bounded_logs_and_stop_after_three(self):
+        from isolated_solver import IsolatedSolver
+        from robotics_grader import SolverAborted
+        with tempfile.TemporaryDirectory() as directory:
+            os.chmod(directory, 0o755)
+            folder = Path(directory)
+            (folder / 'run.sh').write_text("exec /opt/venv/bin/python3 crash.py\n")
+            (folder / 'crash.py').write_text(
+                "import json,os,sys\nprint('READY',flush=True)\nfor line in sys.stdin:\n"
+                " msg=json.loads(line)\n if msg['type']=='act':\n  os.write(2,b'crash diagnostic\\n')\n  os._exit(1)\n"
+                " print(json.dumps({'ok':True}),flush=True)\n")
+            with IsolatedSolver(submission=directory, step_timeout=2) as solver:
+                for _ in range(4):
+                    solver.reset()
+                    with self.assertRaises(SolverAborted):
+                        solver.act(0, {})
+                with self.assertRaises(SolverAborted):
+                    solver.reset()
+            self.assertEqual(solver.restarts, 3)
+            self.assertEqual(len(solver.stderr_logs), 4)
+            self.assertTrue(all(b'crash diagnostic' in p.read_bytes() for p in solver.stderr_logs))
+
     def test_solver_stdio_protocol(self):
         from isolated_solver import IsolatedSolver
         with tempfile.TemporaryDirectory() as directory:

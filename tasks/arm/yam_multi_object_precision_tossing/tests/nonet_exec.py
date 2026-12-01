@@ -58,7 +58,10 @@ def main():
     if account.pw_gid != args.gid:
         raise RuntimeError('controller UID/GID do not match the account')
     environment = {'PATH': PUBLIC_PATH, 'HOME': account.pw_dir, 'LANG': 'C.UTF-8',
-                   'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'}
+                   'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1',
+                   'OPENBLAS_CORETYPE': 'Haswell', 'OPENBLAS_L2_SIZE': '256',
+                   'NPY_DISABLE_CPU_FEATURES': 'X86_V4 AVX512_ICL AVX512_SPR',
+                   'OPENCV_IPP': 'avx2'}
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     # Enumerate rather than trusting RLIMIT_NOFILE: inherited FDs may exceed a
     # newly lowered limit. No agent code has run in this process yet.
