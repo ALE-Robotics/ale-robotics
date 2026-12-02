@@ -23,6 +23,7 @@ The grader's ground truth and the oracle's reference artifact stay in the task's
 | `tasks/<platform>/<name>/environment/fetch_assets.py` | a byte-identical copy (the image's build context is the task's `environment/` folder, less `setup/`) |
 | `tasks/<platform>/<name>/environment/assets.sha256` | the task's asset list: a header, then one `<sha256>  <relative path>` line per file |
 | `tasks/<platform>/<name>/tests/fetch_assets.py`, `tests/assets.sha256` | the same two files for a separate verifier image that fetches assets too (a task with a `tests/Dockerfile`, whose build context is `tests/`) |
+| `tasks/<platform>/<name>/tests/grader_config.json` | where a task whose grader downloads a verifier-side archive at verify time pins it: a full URL under the task's own folder of the dataset (`.../resolve/<commit>/tasks/<platform>/<name>/verifier/...`) with its sha256 |
 | `scripts/task_assets.py` | `sync`, `check`, `list`, `url` (below) |
 
 An asset list looks like this:
@@ -110,19 +111,15 @@ Replacing a file is the same procedure: upload, re-run `list` with the new commi
 3. Run the sync and commit the result together with the configuration change:
 
    ```bash
-   python3 scripts/task_assets.py sync     # rewrites endpoint / repo in every asset list
+   python3 scripts/task_assets.py sync     # rewrites endpoint / repo in every asset list and verifier-side URL
    python3 scripts/task_assets.py check    # what CI runs
    ```
 
-4. A task whose grader downloads a verifier-side archive (the dataset's `tasks/<platform>/<name>/verifier/`) pins it
-   by a full URL in `tests/grader_config.json`. `sync` and `check` do not read those files: list the URLs and edit
-   the dataset (and, for a mirror, the endpoint) in each by hand.
+   `sync` also moves the verifier-side archives' URLs: in each task's `tests/grader_config.json`, every URL under
+   the task's own folder of a Hub dataset gets the configured endpoint and dataset; its commit and its path stay.
+   `git grep -n '/resolve/' -- 'tasks/*/tests/grader_config.json'` lists them. A URL kept anywhere else is not read.
 
-   ```bash
-   git grep -n '/resolve/' -- 'tasks/*/tests/grader_config.json'
-   ```
-
-5. Find what else names the dataset, and treat each by what it is:
+4. Find what else names the dataset, and treat each by what it is:
 
    ```bash
    git grep -n '<old owner>/<old name>' -- tasks docs
@@ -148,7 +145,9 @@ task to confirm the new location serves the files.
 - its `environment/fetch_assets.py` is missing or differs from `shared/task_assets/fetch_assets.py`;
 - the same for a separate verifier image's `tests/assets.sha256` and `tests/fetch_assets.py`, where a task has them;
 - its `prefix` is not `tasks/<platform>/<name>/payload`, its `revision` is not a 40-hex commit, or a line is
-  malformed.
+  malformed;
+- a verifier-side URL in its `tests/grader_config.json` (a URL under the task's own folder of a Hub dataset) names
+  another endpoint or dataset than `task-assets.toml`.
 
 CI does not download anything; the downloads happen in the image build that `ale validate` runs.
 

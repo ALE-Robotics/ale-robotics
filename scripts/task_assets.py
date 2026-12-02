@@ -9,7 +9,12 @@ dataset name has to be written into each task; this script writes it from the on
 nothing drifted. A task whose separate verifier image (`tests/Dockerfile`, built from `tests/`) fetches assets as well
 carries the same two files in `tests/`, and they are synced and checked the same way.
 
-    python3 scripts/task_assets.py sync            # rewrite every task's endpoint / repo header, re-vendor the fetcher
+A task whose grader downloads a verifier-side archive at verify time pins it by a full URL in `tests/grader_config.json`,
+`<endpoint>/datasets/<owner>/<name>/resolve/<revision>/tasks/<platform>/<name>/...`. Those URLs name the dataset too, so
+they are synced and checked as well: the endpoint and the dataset of each, never its revision or its path.
+
+    python3 scripts/task_assets.py sync            # rewrite every task's endpoint / repo header and verifier-side URLs,
+                                                   # re-vendor the fetcher
     python3 scripts/task_assets.py check           # CI: fail on any task that disagrees with task-assets.toml
     python3 scripts/task_assets.py list TASK_DIR PAYLOAD_DIR --revision COMMIT [--context tests]
                                                    # write TASK_DIR/environment/assets.sha256 for PAYLOAD_DIR's files
@@ -22,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import shutil
 import sys
@@ -47,6 +53,10 @@ SYNCED_KEYS = ("endpoint", "repo")
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 DIGEST = re.compile(r"^[0-9a-f]{64}$")
 DATASET = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$")
+#: Where a task pins a verifier-side archive, relative to the task folder.
+GRADER_CONFIG = Path("tests") / "grader_config.json"
+#: A file of a Hub dataset at a revision: `<endpoint>/datasets/<owner>/<name>/resolve/<revision>/<path>`.
+RESOLVE_URL = re.compile(r"^(https?://[^/\s]+)/datasets/([^/\s]+/[^/\s]+)/resolve/([^/\s]+)/(\S+)$")
 
 
 def _read_toml(path: Path) -> dict:
@@ -130,6 +140,42 @@ def expected_prefix(list_path: Path, root: Path = ROOT) -> str | None:
     return None
 
 
+def grader_configs(root: Path = ROOT) -> list[Path]:
+    """Every task's tests/grader_config.json."""
+    return sorted((root / "tasks").glob(f"*/*/{GRADER_CONFIG.as_posix()}"))
+
+
+def verifier_urls(config: Path, root: Path = ROOT) -> list[tuple[str, str, str]]:
+    """(url, endpoint, dataset) of every string in a task's tests/grader_config.json that addresses a file under the
+    task's own folder of a Hub dataset, `.../resolve/<revision>/tasks/<platform>/<name>/...`: a verifier-side archive,
+    which the grader downloads at verify time. Only the benchmark's asset repository has that folder, so a URL into
+    any other place (another dataset, another task's folder) is not read. A file that is not JSON has none: the lints
+    that own the file report that."""
+    own = config.parent.parent.relative_to(root).as_posix() + "/"
+    try:
+        doc = json.loads(config.read_text())
+    except (OSError, ValueError):
+        return []
+    found: list[tuple[str, str, str]] = []
+    stack = [doc]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, str):
+            m = RESOLVE_URL.match(node)
+            if m and m.group(4).startswith(own):
+                found.append((node, m.group(1), m.group(2)))
+    return sorted(set(found))
+
+
+def moved_url(url: str, endpoint: str, repo: str, cfg: dict[str, str]) -> str:
+    """The same file at the same revision in the configured repository."""
+    return f"{cfg['endpoint']}/datasets/{cfg['repo']}" + url[len(f"{endpoint}/datasets/{repo}"):]
+
+
 def check(root: Path = ROOT) -> list[str]:
     cfg = load_config(root)
     canonical = (root / CANONICAL_FETCHER).read_bytes()
@@ -155,6 +201,12 @@ def check(root: Path = ROOT) -> list[str]:
         elif fetcher.read_bytes() != canonical:
             problems.append(f"{fetcher.relative_to(root).as_posix()}: differs from {CANONICAL_FETCHER.as_posix()}; "
                             f"run 'python3 scripts/task_assets.py sync'")
+    for config in grader_configs(root):
+        for url, endpoint, repo in verifier_urls(config, root):
+            if (endpoint, repo) != (cfg["endpoint"], cfg["repo"]):
+                problems.append(f"{config.relative_to(root).as_posix()}: {url} is not in "
+                                f"{cfg['endpoint']}/datasets/{cfg['repo']} ({CONFIG}); "
+                                f"run 'python3 scripts/task_assets.py sync'")
     return problems
 
 
@@ -177,6 +229,21 @@ def sync(root: Path = ROOT) -> list[str]:
         if not fetcher.is_file() or fetcher.read_bytes() != canonical.read_bytes():
             shutil.copyfile(canonical, fetcher)
             changed.append(fetcher.relative_to(root).as_posix())
+    for config in grader_configs(root):
+        rel = config.relative_to(root).as_posix()
+        text = new = config.read_text()
+        for url, endpoint, repo in verifier_urls(config, root):
+            if (endpoint, repo) == (cfg["endpoint"], cfg["repo"]):
+                continue
+            # The file keeps its formatting: the URL is replaced as it is written, nothing is re-serialized.
+            written = json.dumps(url)[1:-1]
+            if written not in new:
+                raise SystemExit(f"{rel}: {url} is not written in the file the way json.dumps writes it; "
+                                 f"edit it by hand to {moved_url(url, endpoint, repo, cfg)}")
+            new = new.replace(written, json.dumps(moved_url(url, endpoint, repo, cfg))[1:-1])
+        if new != text:
+            config.write_text(new)
+            changed.append(rel)
     return changed
 
 
@@ -213,7 +280,8 @@ def write_list(task_dir: Path, payload: Path, revision: str, root: Path = ROOT, 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("sync", help="write task-assets.toml into every task's asset list and re-vendor the fetcher")
+    sub.add_parser("sync", help="write task-assets.toml into every task's asset list and verifier-side URLs, and "
+                                "re-vendor the fetcher")
     sub.add_parser("check", help="fail if any task disagrees with task-assets.toml or the canonical fetcher")
     p = sub.add_parser("list", help="write a task's environment/assets.sha256 from a local copy of its payload")
     p.add_argument("task_dir", type=Path)
@@ -231,7 +299,9 @@ def main(argv: list[str] | None = None) -> int:
         for line in problems:
             print("::error::" + line if not sys.stdout.isatty() else "ERROR " + line)
         n = len(asset_lists(root))
-        print(f"task assets: {n} asset list(s) checked against {CONFIG}; {len(problems)} problem(s)")
+        urls = sum(len(verifier_urls(config, root)) for config in grader_configs(root))
+        print(f"task assets: {n} asset list(s) checked against {CONFIG}, {urls} verifier-side URL(s); "
+              f"{len(problems)} problem(s)")
         return 1 if problems else 0
     if args.cmd == "sync":
         changed = sync(root)
