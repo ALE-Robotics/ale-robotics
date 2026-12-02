@@ -38,6 +38,32 @@ RUN uv venv /opt/venv --python 3.12 \
 # ships a standalone CPython 3.12 (at /opt/python, behind /usr/local/bin/python3), so uv
 # links the venv against that instead of downloading one.
 
+# Numerics. A controller is a program the grader runs, and its arithmetic and the range's have to repeat on every
+# grading host, or one submission scores differently on two machines (measured by this task's validator: with
+# OpenBLAS on its Haswell kernels and NumPy's AVX-512 loops off, a reference episode applied other actions than
+# on the same AVX-512 host unpinned, and again other ones with the variables given to the grader's process
+# alone). OpenBLAS picks its kernels by CPU and splits a threaded product by the host's core count; NumPy 2.2
+# rounds arctan2, exp, log, power, arcsin and others differently in its AVX-512 loops. So, for every /opt/venv
+# Python, the grader's and a controller's alike (the grader starts run.sh with PATH, HOME and LANG only, so the
+# .pth is what carries them there):
+#   * OPENBLAS_CORETYPE=Haswell, OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=1;
+#   * NPY_DISABLE_CPU_FEATURES with numpy 2.2's names of its AVX-512 dispatch groups. A name this numpy does not
+#     know is rejected with an ImportWarning that nobody sees and then nothing is disabled: the build fails below
+#     on that warning, and if any AVX-512 group is still on after the import.
+# Each is a default: a variable that is already set is kept. tests/numerics_check.py fingerprints the result, and
+# the grader refuses to grade on a machine that does not reproduce tests/numerics.json.
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+RUN printf '%s\n' \
+      'import os' \
+      'os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")' \
+      'os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OMP_NUM_THREADS", "1")' \
+      'os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL")' \
+      > /opt/venv/lib/python3.12/site-packages/lab_numerics_pin.py \
+    && printf '%s\n' 'import lab_numerics_pin' > /opt/venv/lib/python3.12/site-packages/lab_numerics_pin.pth \
+    && chmod 0644 /opt/venv/lib/python3.12/site-packages/lab_numerics_pin.py /opt/venv/lib/python3.12/site-packages/lab_numerics_pin.pth \
+    && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp /opt/venv/bin/python3 -I -W error::ImportWarning -c "import os; e = os.environ; assert (e.get('OPENBLAS_CORETYPE'), e.get('OPENBLAS_NUM_THREADS'), e.get('OMP_NUM_THREADS')) == ('Haswell', '1', '1'), dict(e); import numpy; from numpy._core._multiarray_umath import __cpu_dispatch__ as D, __cpu_features__ as F; assert set(e['NPY_DISABLE_CPU_FEATURES'].split()) == {k for k in D if k.startswith('AVX512')}, D; assert not [k for k in D if k.startswith('AVX512') and F[k]], [k for k in D if F[k]]; print('[image] numerics pin OK', numpy.__version__, D)"
+
 # The lab's furniture: a kit of CC0 models (lab_assets/README.md) with its manifest.
 # The live range draws its furniture from it, and it is there for the agent to look at.
 COPY lab_assets /opt/lab_assets

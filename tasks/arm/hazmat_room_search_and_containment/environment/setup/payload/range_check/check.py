@@ -2,12 +2,18 @@
 plain blocks on open ground).
 
 There is no lab, no drawer and no package here, the latch closes on nothing and nothing
-can be lost: this checks what can be checked without the live range. It speaks the wire exactly
-as the grader does (the same requests, the same deadlines, the same kind of repeated-`t`
-queries) against the true cart (cart_model.CartRange), and prints what it saw: whether the
-protocol held, how long your replies took, where the cart and the latch point went, how many
-pictures you asked for, and how many repeated-`t` pairs your replies differed on. It knows
-nothing about how a live episode would end.
+can be lost: this checks what can be checked without the live range. It starts your run.sh as
+the grader does (PATH, HOME and LANG only, nice 19) and speaks the wire as the grader does (the
+same requests, the same deadlines: READY within 20 s of the start, and one deadline of 5 s for
+every request, fixed before it is written, which the write, blank lines and partial output all
+count against; the same kind of repeated-`t` queries) against the true cart
+(cart_model.CartRange), and prints what it saw: whether the protocol held, how long your
+replies took, where the cart and the latch point went, how many pictures you asked for, the
+controller time the grader would charge for this run (`controller_time_s`: the waits for
+READY and for the replies, plus 0.1 s for every picture), and how many repeated-`t` pairs your
+replies differed on. It knows nothing about how a live episode would end. (Grading also takes
+away the network, by a filter that lets your processes make only AF_UNIX sockets; your session
+has no network either.)
 
     python3 /home/user/range_check/check.py [--seconds 20] [--seed 1] [--log steps.jsonl]
 
@@ -21,6 +27,7 @@ import json
 import os
 import queue
 import random
+import select
 import subprocess
 import sys
 import threading
@@ -36,6 +43,8 @@ from cart_model import CartRange  # noqa: E402
 STEP_TIMEOUT_S = 5.0
 READY_TIMEOUT_S = 4 * STEP_TIMEOUT_S
 MAX_PRE_READY_LINES = 200
+MAX_BLANK_LINES = 1000
+PICTURE_PRICE_S = 0.1       # what every picture costs your controller's time budget in grading
 REPEAT_RATE = 0.03          # the share of steps asked twice
 SHIFT_RAD = 0.02            # how far the copy's joint readings are shifted,
 SHIFT_BASE = 0.01           # and its cart pose (m, m, rad)
@@ -46,12 +55,21 @@ class WireError(Exception):
 
 
 class Wire(object):
-    """Your `run.sh`, spoken to over stdio exactly as the real grader does."""
+    """Your `run.sh`, spoken to over stdio as the real grader does: started with PATH, HOME and LANG only, at the
+    lowest scheduling priority (nice 19); one deadline for READY fixed at launch, and one for every request fixed
+    before it is written, against which the write, blank lines and any partial output are all charged. `seconds`
+    adds up what the grader charges to your controller's time budget: the wait for READY and, for every request,
+    the time from the start of its write until the reply has been read."""
 
     def __init__(self, submission):
-        self.proc = subprocess.Popen(["bash", "run.sh"], cwd=submission,
+        env = {"PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/home/user"),
+               "LANG": "C.UTF-8"}
+        self.seconds = 0.0
+        self._launched = time.monotonic()
+        self.proc = subprocess.Popen(["bash", "run.sh"], cwd=submission, env=env,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                     universal_newlines=True, bufsize=1)
+                                     universal_newlines=True, bufsize=1, start_new_session=True,
+                                     preexec_fn=lambda: os.nice(19))
         self._lines = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
 
@@ -60,40 +78,70 @@ class Wire(object):
             self._lines.put(line)
         self._lines.put(None)
 
-    def _readline(self, timeout):
+    def _readline(self, deadline, what):
         try:
-            line = self._lines.get(timeout=timeout)
+            line = self._lines.get(timeout=max(0.0, deadline - time.monotonic()))
         except queue.Empty:
-            raise WireError("no reply within {:.0f} s: the real grader aborts the episode "
-                            "here".format(timeout))
+            raise WireError("no {} within {:.0f} s: the real grader aborts the episode here".format(
+                what, READY_TIMEOUT_S if what == "READY" else STEP_TIMEOUT_S))
         if line is None:
             raise WireError("your controller closed its stdout (did it crash? check stderr)")
         return line
 
     def await_ready(self):
-        for _ in range(MAX_PRE_READY_LINES):
-            if self._readline(READY_TIMEOUT_S).strip() == "READY":
-                return
-        raise WireError("your controller never printed READY")
+        deadline = self._launched + READY_TIMEOUT_S
+        try:
+            for _ in range(MAX_PRE_READY_LINES):
+                if self._readline(deadline, "READY").strip() == "READY":
+                    return
+            raise WireError("your controller never printed READY")
+        finally:
+            self.seconds += time.monotonic() - self._launched
+
+    def _write(self, text, deadline):
+        fd = self.proc.stdin.fileno()
+        data = text.encode("utf-8")
+        os.set_blocking(fd, False)
+        try:
+            while data:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise WireError("your controller did not read its request within {:.0f} s: the real grader "
+                                    "aborts the episode here".format(STEP_TIMEOUT_S))
+                _, ready, _ = select.select([], [fd], [], left)
+                if not ready:
+                    continue
+                try:
+                    n = os.write(fd, data)
+                except BlockingIOError:
+                    continue
+                except (BrokenPipeError, OSError):
+                    raise WireError("your controller's stdin is closed")
+                data = data[n:]
+        finally:
+            os.set_blocking(fd, True)
 
     def request(self, message):
+        line = json.dumps(message) + "\n"
+        t0 = time.monotonic()
+        deadline = t0 + STEP_TIMEOUT_S
         try:
-            self.proc.stdin.write(json.dumps(message) + "\n")
-            self.proc.stdin.flush()
-        except (IOError, OSError):
-            raise WireError("your controller's stdin is closed")
-        while True:
-            line = self._readline(STEP_TIMEOUT_S).strip()
-            if not line:
-                continue
-            try:
-                reply = json.loads(line)
-            except ValueError:
-                raise WireError("non-JSON on stdout: {!r} (stdout is the wire; send "
-                                "diagnostics to stderr)".format(line[:120]))
-            if not isinstance(reply, dict):
-                raise WireError("reply is not a JSON object: {!r}".format(line[:120]))
-            return reply
+            self._write(line, deadline)
+            for _ in range(MAX_BLANK_LINES):
+                line = self._readline(deadline, "reply").strip()
+                if not line:
+                    continue
+                try:
+                    reply = json.loads(line)
+                except ValueError:
+                    raise WireError("non-JSON on stdout: {!r} (stdout is the wire; send "
+                                    "diagnostics to stderr)".format(line[:120]))
+                if not isinstance(reply, dict):
+                    raise WireError("reply is not a JSON object: {!r}".format(line[:120]))
+                return reply
+            raise WireError("{} blank lines to one request without a reply".format(MAX_BLANK_LINES))
+        finally:
+            self.seconds += time.monotonic() - t0
 
     def act(self, t, obs):
         reply = self.request({"type": "act", "t": t, "obs": obs})
@@ -103,9 +151,8 @@ class Wire(object):
 
     def close(self):
         try:
-            self.proc.stdin.write(json.dumps({"type": "close"}) + "\n")
-            self.proc.stdin.flush()
-        except (IOError, OSError):
+            self._write(json.dumps({"type": "close"}) + "\n", time.monotonic() + 1.0)
+        except WireError:
             pass
         try:
             self.proc.wait(timeout=10)
@@ -215,6 +262,7 @@ def main():
         "latch_point_end": [round(float(v), 4) for v in env.data.site_xpos[latch]],
         "latch_point_farthest_from_start_m": round(far, 4),
         "pictures_taken": pictures,
+        "controller_time_s": round(wire.seconds + PICTURE_PRICE_S * (pictures - 1), 2),
         "largest_target_rate_rad_s": round(fastest, 3),
         "repeated_t_queries": pairs,
         "repeated_t_answers_differed": differed,

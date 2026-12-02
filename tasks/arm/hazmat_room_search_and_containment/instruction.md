@@ -82,8 +82,10 @@ every colliding surface has (`SOLREF`, `SOLIMP`, `condim` 4).
     12 mm radius whose axis runs from (0.53, -0.20, 0.85) to (0.53, 0.20, 0.85), on two
     uprights; the handle and the uprights collide with nothing.
   - it rolls on four swivel casters: in the range it is a body that slides and turns on the
-    floor against a resistance. Its mass and how freely it rolls are not reported. Things on
-    its tray rest on the tray's floor (the friction below).
+    floor against a resistance. It weighs 15 to 25 kg; sliding, it meets a viscous resistance
+    of 10 to 30 N s/m and about 1 N of dry friction along each of its two floor axes, and
+    turning, 2 to 8 N m s/rad and about 0.3 N m (the values differ from episode to episode and
+    are not reported). Things on its tray rest on the tray's floor (the friction below).
 - **The furniture** is different in every episode and is not reported: you see it through
   the camera. It is made of the models in `/opt/lab_assets/` (42 models from Poly Haven;
   `manifest.json` gives every model's kind and size, its parts, each part's mesh, texture and
@@ -146,8 +148,17 @@ every colliding surface has (`SOLREF`, `SOLIMP`, `condim` 4).
     anything: the tool passes through them.
   - Its **class label** is a patch on the case's top, under the handle, in its class's
     colour: 10 cm along x and 7 cm along y, centred on the top.
-  - What is inside the case is not described: how heavy a package is, how its weight is
-    spread and how its contents move differ from package to package and are not reported.
+  - What is inside the case is not described, and how heavy a package is, how its weight is
+    spread and how its contents move differ from package to package and are not reported;
+    only their ranges are given here. A package weighs 1.1 to 3.1 kg (the empty case with its
+    handle, posts and label 0.53 kg). Its centre of mass is **never under the middle of the
+    handle**: it lies off it along the handle (the package's x axis, toward one end or the
+    other; how far differs from package to package and is not given), within 2 mm of the
+    case's middle across it (y), and between 24 mm below and 11 mm above the case's centre.
+    Of what the package weighs beyond the empty case, 55 to 80 % is liquid that moves like a
+    lightly damped pendulum hung in the case: it swings at 2.0 to 3.5 Hz, with a damping ratio
+    of 0.01 to 0.03, and at rest it hangs straight down; the rest of the contents is fixed to
+    the case.
   - **Where it is**, one of three (about two packages in three the first, more than one in
     four the second, the rest the third):
     - in one of the drawers: on the drawer's floor, at any heading, its centre 0.12 to 0.20 m
@@ -176,8 +187,9 @@ every colliding surface has (`SOLREF`, `SOLIMP`, `condim` 4).
   when it closed stays at the latch point (a MuJoCo `connect` constraint with `solref`
   0.006 1): a drawer follows the latch along its slide, a lid about its hinge, the trolley
   wherever it is pulled, and **a case is free to turn about that point in every direction**,
-  as on a hook; the latch transmits force and no torque, apart from a small friction torque on
-  a package that is not reported. With `latch` 0 it opens at once.
+  as on a hook; the latch transmits force and no torque, apart from a small viscous friction
+  torque on a package it holds, 0.0005 to 0.004 N m s/rad about each axis (not reported). With
+  `latch` 0 it opens at once.
 - **Friction.** The floor, the furniture's boxes, the drawers' floors, the stools and chairs,
   the trolley's tray and the vessels share one friction coefficient, different in every episode, between 0.6 and 1.0, and not reported.
 
@@ -265,7 +277,8 @@ then on it cannot spill. In a vessel of another class it is not secured.
 The episode is **won** at the first control step, when the last package is secured or later,
 at whose end every package still rests in its shut vessel, the lab is as it was and the latch
 holds nothing: every drawer is within 1.5 cm of shut, and every stool and chair stands upright
-within 0.10 m and 0.30 rad of where it stood at the start. Where the trolley ends up does not
+(its own vertical axis within 25.8 degrees of the vertical: the cosine between them at least
+0.9), within 0.10 m and 0.30 rad of where it stood at the start. Where the trolley ends up does not
 matter. The episode ends there; a lab not put right when `countdown_s` passes loses it like a
 package spilled.
 
@@ -278,9 +291,9 @@ package spilled.
 | How many packages there are, where each is (a drawer, the floor, a top) and its class; which drawers hold harmless cases | as described above |
 | Which vessel is of which class | as described above |
 | The trolley's place and heading | as described above |
-| The trolley's mass and how freely it rolls | not described |
-| What is in each package: its weight, how the weight is spread, how its contents move | not described |
-| Friction of the surfaces, the latch's friction torque on a package, the force/torque sensor's bias | as given above, or not described |
+| The trolley's mass and how freely it rolls | ranges as given above |
+| What is in each package: its weight, how the weight is spread, how its contents move | ranges as given above |
+| Friction of the surfaces, the latch's friction torque on a package, the force/torque sensor's bias | ranges as given above |
 
 None of these is in any observation. The scored episodes are drawn from 64-bit seeds you do
 not have.
@@ -295,16 +308,25 @@ not have.
 | `/home/user/helpers/hold_still.py` | A controller that only speaks the wire, holds the cart still and decodes a picture: boilerplate to copy, no control logic. |
 | `/opt/lab_assets/` | The furniture kit: `manifest.json`, one folder per model with its parts (an OBJ mesh and a PNG texture each), the surface textures, `README.md`. |
 
-Python is `python3` (MuJoCo 3.16, numpy, scipy; robosuite 1.5.2's model files, without that
-package's own dependencies). There is no network. Whatever you want to try on a lab, a
-drawer or a package you have to build yourself from this description.
+Python is `python3` (MuJoCo 3.16, numpy 2.2.6, scipy 1.15.3; robosuite 1.5.2's model files,
+without that package's own dependencies). Its numerics are pinned, here and in grading alike,
+so that a controller computes the same on every machine: a `.pth` in `/opt/venv` sets
+`OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` and
+`NPY_DISABLE_CPU_FEATURES` (NumPy's AVX-512 loops off) for every Python started from it, unless
+a variable is already set; grading uses this image and refuses to run on a machine that does
+not reproduce the range's recorded numerics. There is no network. Whatever you want to try on
+a lab, a drawer or a package you have to build yourself from this description.
 
 ## What you submit
 
 `/home/user/submission/run.sh`, started as `bash run.sh` with `/home/user/submission/` as its
-working directory, and whatever it needs beside it: when it is graded, nothing else of your
-home directory exists, so a controller that uses `arm_model.py` or `cart_model.py` carries
-its own copies in the submission folder (`/opt/lab_assets/` is there). It must print
+working directory, as your user, and whatever it needs beside it: when it is graded, nothing
+else of your home directory exists, so a controller that uses `arm_model.py` or `cart_model.py`
+carries its own copies in the submission folder (`/opt/lab_assets/` is there). In grading the
+folder is your user's, as it is now, so a controller may write there (and in `/tmp`). It is
+started with `PATH`, `HOME` and `LANG` only, at the lowest scheduling priority (nice 19), and
+with **no network**: through a filter under which its processes can create only `AF_UNIX`
+sockets (any other socket fails with `EPERM`). It must print
 `READY` on a line of its own and then answer one JSON object per line on stdout (stdout is
 the wire: send anything else to stderr):
 
@@ -334,10 +356,19 @@ lab and set of packages drawn as described above. The score is the
 **containment rate**: the fraction of the 24 episodes that are won (every package secured in
 the shut vessel of its class and the lab left as it was). It is compared with the rate of a
 careful reference controller, which wins nearly all of them, in about 1100 s of an episode
-each (at most 1400 s).
+each (at most 1430 s).
 
-An episode lasts up to 75,000 control steps (60,000 with two packages), and the grader has a
-time budget of its own: it starts no new episode once 12000 s of wall-clock time have passed
-since its first, and an episode it did not start counts as not won. Its own share is about two
-minutes an episode plus 75 ms for every picture asked for. A controller that averages under
-4 ms a step is safe.
+An episode lasts up to 75,000 control steps (60,000 with two packages). Your controller has a
+**time budget of 10,800 s** for the whole grading run, and it counts the controller's own time
+only: what the grader waits for `READY` and for every reply (from the moment it starts to write
+the request until the reply has been read), plus a fixed price of **0.1 s for every picture**
+the camera takes (the one in an episode's first observation is free), whatever the grading
+machine takes to draw it. The simulation, the drawing of the pictures and the grader's other
+work are not counted, so how fast the grading machine simulates does not change your score;
+your controller's own computing does (the sandbox has 2 CPUs, which the grader shares). The
+episode under way when the budget is spent, and every episode after it, count as not won.
+The reference spends 4,700 to 5,800 s of it in 24 episodes: 1,100 to 3,200 pictures an
+episode (110 to 320 s) and 30 to 80 s of replies. A picture at every chance (every 10 steps) through a
+whole 75,000-step episode would cost 750 s. The grading stage has a time
+limit of its own, set far above what the budget lets a run take; if it were ever reached, the
+episodes not finished would count as not won.
