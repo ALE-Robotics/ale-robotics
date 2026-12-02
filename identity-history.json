@@ -912,6 +912,12 @@
     "spec_hash": "sha256:0928f90983bce23de90735bb5a0bee39785232980f4933dfdf1cc8f7318ef5e2"
   },
   {
+    "content_digest": "sha256:199f2c0becf6ba1f2163d5d2d8b4f076d916f3b1502f07d68d21f5e388588190",
+    "since": "2026-12-02T21:17:37Z",
+    "slug": "keyed_nut_peg_assembly",
+    "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
+  },
+  {
     "content_digest": "sha256:146c7dce4963ce91e38d1722d84755eb1074b2a78c5b230581dde83f7f3b27c2",
     "since": "2026-12-02T11:20:37Z",
     "slug": "keyed_nut_peg_assembly",

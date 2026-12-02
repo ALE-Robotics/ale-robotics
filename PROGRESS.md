@@ -7,7 +7,8 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-02 (§20: `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
+> Last updated: 2026-12-02 (§21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
+> `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
 > `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
 > Antigravity CLI adapter lists Gemini 4 Neon, Carbon and Hydrogen); 2026-11-23 (the platform key `subsystems`
 > is removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
@@ -936,6 +937,36 @@ left under the old dataset would have passed every check and kept working only t
 No task changed, so no identity changed. An open pull request whose task pins a verifier-side archive under the
 old dataset now fails `check` on its next run, with the same remedy as for its asset list: merge `main`, then
 `python3 scripts/task_assets.py sync`.
+
+## 21. 2026-12-02 — after the rename: what was run, and `keyed_nut_peg_assembly`'s amendment 12
+
+Section 19 says that no image was rebuilt and no task was run for the rename. After its merge the real path was
+run, from clean checkouts of `main` (d852becf):
+
+- **Every pinned file.** Each of the 10,235 files of the 72 asset lists is present at its pinned commit under
+  `ale-robo/ale-robotics-assets` with the listed sha256: 8,594 by the Hub's own sha256 of the file, the other 1,641
+  (files the Hub keeps in git, 748 MB) downloaded and hashed.
+- **`ground/racecar_full_assembly_tenth_scale_ur10e`** (a verifier-side archive): `ale validate` ok, untouched 0.0
+  and reference 1.0 (`validate-f68207e3`, 21 minutes). The image build fetched the 195 files through the new name,
+  and both verify passes downloaded the hidden kit from the new address (14,620 files, the pinned sha256).
+- **`humanoid/humanoid_robot_description_from_calibration_records`** (a Dockerfile with its own local-or-Hub
+  logic): `ale validate` ok (`validate-175fed83`); the Hub branch ran and fetched the 648 files through the new name.
+- **The other ways a list reaches the fetcher**, run outside docker as their Dockerfiles run them: the grep-filtered
+  lists of `aerial_search_geolocation` (both images) and `driving_safety_supervisor`, `stage_assets.py` of
+  `quadruped_hazardous_plant_inspection` and `freeflyer_cad_design_from_photos`, the logic of
+  `freeflyer_uncrewed_station_caretaking`, and three plain lists. All fetched through the new name and verified.
+- **`arm/keyed_nut_peg_assembly`, amendment 12.** The task's rule runs the selection again whenever a frozen file
+  changes; amendment 11 (section 19) had recorded the asset list's new sha256 and carried amendment 10's records
+  without a run. Amendment 12 is that run: pre-registered first (no frozen file differs from amendment 11's), then
+  the image built without cache from `environment/` (the render bundle fetched through the new name), each of the
+  16 hidden and 24 development candidates once through the grader, and the reference's full verify of the set.
+  The hidden pool reproduces amendment 10 on every candidate, to the step; the development pool keeps the same 22
+  and drops the same 2, and the 16 kits are the same; the anchor's verify measures 1.0 and repeats every selection
+  run. Four kept development candidates take one step more or less than amendment 10 records (U08 755, U16 714,
+  U19 700, U24 685). Amendment 10 was the only one run on another machine; these are the counts amendments 3 to 9
+  record, and an image built from `environment/` before the rename gives them as well, so the rename is not their
+  cause. `tests/ref/episodes.json` and `environment/commission_service/kits.json` are unchanged. The record in
+  force is amendment 12; amendment 11 stays as written.
 
 ## Open items
 
