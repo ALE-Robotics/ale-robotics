@@ -30,11 +30,11 @@ memory_mb = 16384
 timeout_sec = 10800
 network_mode = "no-network"
 
-# 10 episodes, each at most 6000 control steps. The controller's own time is budgeted at 9000 s (grader_config.json:
-# its replies plus 0.05 s per frame asked for); the simulation and drawing come on top: 60000 steps at 30 ms
-# (measured, 8 CPUs, lightly loaded) are 1800 s, at 90 ms (a loaded host) 5400 s; frames are drawn by OSMesa on the
-# CPU, 0.03-0.08 s each: a controller that spends its whole budget on frames asks for 180000, at most 14400 s beyond
-# their price. Self-tests (numerics, render) 120 s. (5400 + 9000 + 14400 + 120 + 360) x 1.35 = 39650 s.
+# 10 episodes, at most 6000 control steps each. The original controller budget remains 9000 s,
+# including a 0.05 s charge per requested image. CPU Filament RGB + OSMesa depth measured
+# about 0.03-0.11 s per warm frame. With a 0.12 s allowance, C + 0.05*N <= 9000 implies
+# C + 0.12*N <= 21600 s. Allow 5400 s for physics, 120 s self-tests and 360 s overhead;
+# (21600 + 5400 + 120 + 360) * 1.35 = 37098 s, inside the unchanged timeout below.
 [verifier]
 timeout_sec = 39700
 environment_mode = "separate"

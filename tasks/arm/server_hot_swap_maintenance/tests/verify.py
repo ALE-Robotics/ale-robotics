@@ -28,7 +28,7 @@ tests/numerics.json before grading (metric `numerics_ok`); a machine that does n
 Oracle token: a submission whose .oracle_token hashes to tests/hidden/oracle_token.sha256 is the reference; only
 then does every observation also carry `truth`. An untokened submission never sees it.
 
-Images: srv_sim.render draws the cameras with MuJoCo's own renderer on OSMesa (CPU). A render self-test before the
+Images: srv_sim.render uses CPU Filament RGB and original MuJoCo OSMesa depth. A render self-test before the
 first episode checks every camera of one non-graded episode (metric `render_selftest`); a renderer failure is the
 grader's own error (robotics_grader.stage.fail), never a 0 for the submission.
 """

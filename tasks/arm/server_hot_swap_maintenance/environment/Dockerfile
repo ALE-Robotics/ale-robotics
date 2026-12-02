@@ -7,10 +7,10 @@ FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 
-# OSMesa (MuJoCo's classic renderer on llvmpipe: the cell's RGB-D cameras render on the CPU) and the GL client
-# libraries MuJoCo links; git for the robot model's pinned fetch.
+# CPU cameras: Filament RGB on Vulkan/lavapipe and original OSMesa metric depth.
+# No GPU is needed at runtime; git fetches the pinned robot model.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libosmesa6 libgl1 libglu1-mesa libglew2.2 libxrender1 libxext6 libsm6 libxi6 libgomp1 git ca-certificates \
+        mesa-vulkan-drivers libvulkan1 libosmesa6 libgl1 libglu1-mesa libglew2.2 libxrender1 libxext6 libsm6 libxi6 libgomp1 git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # World-readable venv at /opt/venv (setup as root, the agent `user`, the commissioning service `srvcell`, verify as
@@ -101,6 +101,7 @@ RUN find /opt/srvcell-commission -name '__pycache__' -type d -prune -exec rm -rf
     && chown -R srvcell:srvcell /opt/srvcell-commission \
     && chmod -R u+rwX,go-rwx /opt/srvcell-commission
 
+ENV VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json LP_NUM_THREADS=4
 ENV MPLBACKEND=Agg MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SRV_PANDA_DIR=/opt/task-assets/panda
 WORKDIR /
 

@@ -1030,9 +1030,10 @@ def render(world, cam, rng, cache):
             r = mujoco.Renderer(world.m, h, w)
             cache[key] = r
         world.set_leds()
-        r.disable_depth_rendering()
-        r.update_scene(world.d, camera=mj_camera(cam))
-        rgb = r.render().copy()
+        import srv_render
+        if "filament" not in cache:
+            cache["filament"] = srv_render.open_view(world.m)
+        rgb = cache["filament"].render(world.d, mj_camera(cam), w, h)
         r.enable_depth_rendering()
         r.update_scene(world.d, camera=mj_camera(cam))
         dep = r.render().copy()
