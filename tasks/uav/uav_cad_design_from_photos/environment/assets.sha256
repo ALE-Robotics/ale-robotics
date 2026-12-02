@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 51e25d9f4f8c2cc01c7f29442a117603f5dee3c0
 # prefix: tasks/uav/uav_cad_design_from_photos/payload
 ebc87a2a577a83bb9a7d89093efeca85febe26a8f44d8a91e98c12dfad4ef5f8  photos/photo_001.jpg

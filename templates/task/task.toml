@@ -16,7 +16,7 @@ schema_version = "1.4+ale.1"
 artifacts = ["/home/user/submission"]
 
 # The task's stable identity, "<org>/<slug>". The org is grounded-intelligence-initiative,
-# the GitHub and Hugging Face organization that owns the benchmark, for every task here.
+# the GitHub organization that owns the benchmark, in lower case, for every task here.
 # The slug, the part after the "/", is yours: collection-unique, ^[a-z0-9][a-z0-9_-]*$,
 # preferably snake_case. Pick it before anything else: it is the Task Name registered in
 # the project's sheet, and once the task lands at tasks/<platform>/<slug>/ the folder must

@@ -31,7 +31,7 @@
       "rig_04",
       "rig_05"
     ],
-    "url": "https://huggingface.co/datasets/grounded-intelligence-initiative/ale-robotics-assets/resolve/ba330eff7e9c9134ae546012cfda89cc4a35ca6f/tasks/ground/multisensor_rig_calibration_from_logs/verifier/hidden_rigs.tar",
+    "url": "https://huggingface.co/datasets/ale-robo/ale-robotics-assets/resolve/ba330eff7e9c9134ae546012cfda89cc4a35ca6f/tasks/ground/multisensor_rig_calibration_from_logs/verifier/hidden_rigs.tar",
     "sha256": "3675fa5950231863f274c6cf0e1007358a206eee77a8961703a6cdd17ede7893",
     "bytes": 620441600
   }

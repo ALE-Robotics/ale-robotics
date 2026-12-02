@@ -16,7 +16,7 @@ The tasks run on the upstream **ALE engine**
 and
 [task-quality-standard.md](https://github.com/AgentsLastExam/ale/blob/main/docs/specs/task-quality-standard.md)
 are the authority on the task format and the quality bar; this repository documents only what
-the robotics domain adds. The website, <https://agentic-robotics-benchmark.org>, displays
+the robotics domain adds. The website, <https://ale-robotics.org>, displays
 the tasks; it takes no uploads and no submissions.
 
 This repository is public and complete: every task folder is here whole, `solution/` and

@@ -1,4 +1,4 @@
-# CLAUDE.md · working conventions for agentic-robotics-benchmark
+# CLAUDE.md · working conventions for ale-robotics
 
 > **The Agentic Robotics Benchmark is an agentic-robotics benchmark: autonomous agents solve
 > robotics problems inside a sealed sandbox.** Each task drops an agent into a robotics
@@ -72,7 +72,7 @@ tasks/<platform>/<slug>/
 ```
 
 - Identity = `task.toml`'s `[task].name`, `grounded-intelligence-initiative/<slug>` (the
-  GitHub / Hugging Face organization that owns the benchmark, then the slug). The slug is the
+  GitHub organization that owns the benchmark, in lower case, then the slug). The slug is the
   folder name, the registry `slug` and the sheet's Task Name. `[metadata].platform` is the only
   metadata field anything here reads: one of the fixed keys in `tasks/platforms.json` (this
   repository owns the vocabulary; the registry export hands it to the website, which only
@@ -225,7 +225,7 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   in one commit. The protocol name (`ale-robotics-task-registry/v2`) and the `ALE_*`
   environment variables are runtime identifiers, not brand text: they did not change with the
   rename and must not be edited casually.
-- The website (<https://agentic-robotics-benchmark.org>) is a display-only front end (owner
+- The website (<https://ale-robotics.org>) is a display-only front end (owner
   decision 2026-10-15): it installs the registry export and shows the tasks, and its
   submission page links the two guideline documents. It takes no uploads, no run or score
   submissions, and has no leaderboard. Nothing in this repository depends on the website or

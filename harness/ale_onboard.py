@@ -53,8 +53,8 @@ ENGINE_DIR = REPO_ROOT / "vendor" / "ale"
 COLLECTION_DIRS = ("tasks", "templates")
 #: Every task folder's definition file (Harbor's task.toml, schema "1.4+ale.1").
 MANIFEST = "task.toml"
-#: The org part of every task id, `[task].name = "<org>/<slug>"`: the GitHub and Hugging Face
-#: organization that owns the benchmark. The slug is the spec's `task` and the folder name.
+#: The org part of every task id, `[task].name = "<org>/<slug>"`: the GitHub organization that
+#: owns the benchmark, in lower case. The slug is the spec's `task` and the folder name.
 TASK_ORG = "grounded-intelligence-initiative"
 #: The stage entry scripts, relative to the task folder.
 STAGE_ENTRIES = ("environment/setup/setup.sh", "tests/test.sh", "solution/solve.sh")
