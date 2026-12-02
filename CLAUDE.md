@@ -147,8 +147,9 @@ tasks/<platform>/<slug>/
   `[task].name`, a `[metadata].platform` from `tasks/platforms.json` and placement at
   `tasks/<platform>/<slug>/`.
 - `scripts/task_assets.py check`: every task's `environment/assets.sha256` names the dataset
-  in `task-assets.toml`, and its `environment/fetch_assets.py` is byte-identical to
-  `shared/task_assets/fetch_assets.py`.
+  in `task-assets.toml`, its `environment/fetch_assets.py` is byte-identical to
+  `shared/task_assets/fetch_assets.py`, and a verifier-side archive's URL in its
+  `tests/grader_config.json` names the same dataset.
 - The worked example (`tasks/space/fault_adaptive_spacecraft_docking`) validates in well
   under a minute once its image is built (`validate-44ad164a` on 1cdbc02); the template has
   the same machinery and stops at `needs_anchor` until its anchor is recorded.

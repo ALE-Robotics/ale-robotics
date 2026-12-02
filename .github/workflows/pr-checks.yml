@@ -22,9 +22,10 @@
 #   - the shared verify-stage kit: robotics_grader selftest + canonical-vs-vendored byte
 #     equality of every tests/robotics_grader/ (a task that ships a modified kit fails here;
 #     nothing re-vendors it later);
-#   - every task's asset list (environment/assets.sha256) against task-assets.toml and its
-#     vendored fetcher (environment/fetch_assets.py) against
-#     shared/task_assets/fetch_assets.py (scripts/task_assets.py check);
+#   - every task's asset list (environment/assets.sha256) and verifier-side archive URLs
+#     (tests/grader_config.json) against task-assets.toml, and its vendored fetcher
+#     (environment/fetch_assets.py) against shared/task_assets/fetch_assets.py
+#     (scripts/task_assets.py check);
 #   - the pytest suite (onboarding gate, registry export and its schema, skills, template,
 #     domain lint, task assets).
 name: pr-checks
@@ -170,7 +171,9 @@ jobs:
       # (docs/task-assets.md). Each task copies that name into its environment/assets.sha256
       # (the image is built from environment/ alone, so it cannot read the repository root) and
       # vendors shared/task_assets/fetch_assets.py as environment/fetch_assets.py; a task that
-      # disagrees with either is a failure: run 'python3 scripts/task_assets.py sync'.
+      # disagrees with either is a failure: run 'python3 scripts/task_assets.py sync'. A grader
+      # that downloads a verifier-side archive pins it by a full URL in tests/grader_config.json:
+      # the dataset in that URL is checked (and synced) the same way.
       - name: Task assets match task-assets.toml and the canonical fetcher
         run: /usr/bin/python3 scripts/task_assets.py check
 

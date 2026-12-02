@@ -7,8 +7,8 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-02 (§19: the repository is `ale-robotics`, the asset dataset
-> `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
+> Last updated: 2026-12-02 (§20: `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
+> `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
 > Antigravity CLI adapter lists Gemini 4 Neon, Carbon and Hydrogen); 2026-11-23 (the platform key `subsystems`
 > is removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
 > 2026-11-17 (§14: one stage per task card; `driving` and `ground` become one
@@ -917,6 +917,25 @@ Two renames by the owner on 2026-12-02, and what followed here.
   dataset, and `sync` changes nothing). A task that pins a verifier-side archive must also name
   `ale-robo/ale-robotics-assets` in that URL, which no check reads; a task whose selection record a repository
   test holds to `environment/assets.sha256` needs a dated entry in that record.
+
+## 20. 2026-12-02 — `scripts/task_assets.py` reads the verifier-side URLs too
+
+The rename of section 19 moved ten verifier-side archive URLs by hand, because `sync` did not read them, and a URL
+left under the old dataset would have passed every check and kept working only through the Hub's redirect. Now:
+
+- `check` fails a task whose `tests/grader_config.json` holds a URL under the task's own folder of a Hub dataset
+  (`<endpoint>/datasets/<owner>/<name>/resolve/<revision>/tasks/<platform>/<name>/...`) that names another endpoint
+  or dataset than `task-assets.toml`. On `main` it reads ten such URLs in nine tasks; all agree.
+- `sync` rewrites the endpoint and the dataset of those URLs and nothing else: the revision, the path and the rest
+  of the file stay as written (the URL is replaced as text, the file is not re-serialized). A URL that is not
+  written the way `json.dumps` writes it is refused with the address to put in by hand.
+- A URL into any other place (another dataset, another task's folder) is not read.
+- `docs/task-assets.md` sections 1, 4 and 5, `CLAUDE.md`, `CONTRIBUTING.md` and the comments of `pr-checks.yml` say
+  so; two tests in `tests/test_task_assets.py`.
+
+No task changed, so no identity changed. An open pull request whose task pins a verifier-side archive under the
+old dataset now fails `check` on its next run, with the same remedy as for its asset list: merge `main`, then
+`python3 scripts/task_assets.py sync`.
 
 ## Open items
 
