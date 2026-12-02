@@ -34,8 +34,8 @@ run `git submodule update --init vendor/ale` in an existing clone) and run every
 from `vendor/ale`:
 
 ```bash
-git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/agentic-robotics-benchmark.git
-cd agentic-robotics-benchmark/vendor/ale
+git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git
+cd ale-robotics/vendor/ale
 just bootstrap
 uv run ale --help
 images/build.sh container-ubuntu22-base ale-qemu-runner   # once; the base takes a while

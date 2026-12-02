@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/Grounded-Intelligence-Initiative/agentic-robotics-benchmark/blob/main/schemas/task-registry.schema.json",
+  "$id": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics/blob/main/schemas/task-registry.schema.json",
   "title": "Agentic Robotics Benchmark task registry (ale-robotics-task-registry/v2)",
   "description": "The document scripts/export_registry.py writes. This repository owns the contract and tests its own export against it; a consumer such as the website validates what it installs against this file and only displays it. Change the export and this schema in the same commit.",
   "type": "object",

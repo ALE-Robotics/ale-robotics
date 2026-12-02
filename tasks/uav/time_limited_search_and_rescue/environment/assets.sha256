@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 238f0d99ee0039e0183791d1302609e8698ae05c
 # prefix: tasks/uav/time_limited_search_and_rescue/payload
 9b171286c9a7d0da573c4745935137ceeb277b44f84fc5401b828af2a443ac57  render/ceiling_lower.png

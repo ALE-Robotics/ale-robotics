@@ -478,8 +478,8 @@ def test_the_schema_requires_the_engine_task_id(tmp_path):
 
 
 @pytest.mark.parametrize("url, slug", [
-    ("https://github.com/Grounded-Intelligence-Initiative/agentic-robotics-benchmark.git",
-     "Grounded-Intelligence-Initiative/agentic-robotics-benchmark"),
+    ("https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git",
+     "Grounded-Intelligence-Initiative/ale-robotics"),
     ("https://github.com/Owner/repo", "Owner/repo"),
     ("git@github.com:Owner/repo.git", "Owner/repo"),
 ])
