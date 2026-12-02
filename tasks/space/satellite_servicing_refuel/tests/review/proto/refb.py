@@ -239,8 +239,22 @@ class Ref:
             self.on_tick()
             t_star = self.W["t_star"]
             if s.t > t_star + 8.0:
-                self.log.append("window missed")
-                return
+                self.log.append(("window missed", round(s.t, 1)))
+                self.misses = getattr(self, "misses", 0) + 1
+                if self.misses >= self.cfg.get("windows", 1):
+                    return
+                for _ in range(30):                          # open, back to the ready pose, then the next window
+                    cmd = self.hold_arm(); cmd["q_des"] = Q_REST.copy(); self.q_ref = None
+                    if closed:
+                        cmd["grip"] = "open"; closed = False
+                    st, vcom = station()
+                    f, tq = self.thrust_hold(st, self.W["R_s"], vcom)
+                    yield dict(thrust_f=f, thrust_t=tq, **cmd)
+                    self.on_tick()
+                if not self.plan_window(t_min=s.t + 30.0):
+                    self.log.append("no window"); return
+                sign = None
+                continue
             st, vcom = station()
             f, tq = self.thrust_hold(st, self.W["R_s"], vcom)
             cp, cR = self.est_pose_fine() if s.t >= t_star - 6.0 else self.est_pose()
@@ -275,7 +289,7 @@ class Ref:
             lead = float(np.clip((t_star - s.t) / T_F, 0, 1))
             p_t = g + 0.30 * lead * u
             cmd, ep, er = self.arm_cmd(p_t, R_t, vg, wc, kp=3.0, qd_max=0.8, gains="stiff", vmax=0.15, wmax=0.2)
-            if s.t >= t_star - 1.0 and ep < 0.012 and er < math.radians(5) and not closed:
+            if s.t >= t_star - 1.0 and ep < self.cfg.get("close_ep", 0.012) and er < math.radians(self.cfg.get("close_er", 5)) and not closed:
                 cmd["grip"] = "close"
                 closed = True
             elif closed and not s.d.eq_active[s.eid["grip"]]:

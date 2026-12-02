@@ -75,6 +75,11 @@ class CamRef(R.Ref):
         if s.t >= t_star - 6.0 and s.t - self.t_wr >= 0.2 - 1e-9:
             self.t_wr = s.t
             self.wrist_frame()
+        if self.cfg.get("reseed") and not getattr(self, "reseeded", False) and self.phase == "approach" \
+                and np.linalg.norm(com - s.pose("serv")[0]) < 3.2:
+            self.reseeded = True                                   # look-alike guard at close range
+            self.trk.reseed(s.t)
+            self.log.append(("reseed", round(s.t, 1)))
         if self.phase == "approach" and s.t < t_star - 30.0 and s.t - self.t_plan >= 10.0:
             self.t_plan = s.t
             old = dict(self.W)
@@ -152,16 +157,19 @@ class CamRef(R.Ref):
                          math.degrees(np.linalg.norm(w - wt))))
 
 
+CFG = {}
+
+
 def one(seed):
     p = S.draw_client(np.random.default_rng(1000 + seed))
     s = S.Sim(p, seed)
-    r = CamRef(s, seed)
+    r = CamRef(s, seed, cfg=dict(CFG))
     t0 = time.time()
     ok, why = r.run(t_max=3000.0)
     tries = [e for e in s.events if e[0] == "grapple_try"]
     e = np.array([x[1:] for x in r.err]) if r.err else np.zeros((1, 3))
     return dict(seed=seed, ok=ok, why=why, phase=r.phase, w=round(p["omega_deg"], 1), t_sim=round(s.t),
-                wall=round(time.time() - t0, 1), frames=r.cams.frames, log=[str(x) for x in r.log[:4]],
+                wall=round(time.time() - t0, 1), frames=r.cams.frames, log=[str(x) for x in r.log[:8]], reseeds=getattr(r.trk, 'reseeds', 0),
                 grapple_try=[str(x) for x in tries[-2:]], t_grapple=[e[1] for e in s.events if e[0] == "grappled"], t_star=round(r.W["t_star"], 1) if hasattr(r, "W") else None, restarts=getattr(r.trk, "restarts", 0),
                 nav_pos_med_cm=round(float(np.median(e[:, 0])) * 100, 1), nav_att_med=round(float(np.median(e[:, 1])), 2),
                 nav_rate_med=round(float(np.median(e[:, 2])), 2),
@@ -170,7 +178,9 @@ def one(seed):
 
 if __name__ == "__main__":
     n = int(sys.argv[1]); first = int(sys.argv[2]) if len(sys.argv) > 2 else 0
-    with Pool(min(4, n)) as pool:
+    if len(sys.argv) > 3:
+        CFG.update(json.loads(sys.argv[3]))
+    with Pool(min(int(CFG.get("workers", 4)), n)) as pool:
         res = pool.map(one, range(first, first + n))
     for r in res: print(json.dumps(r))
     print(f"SUMMARY camref: {sum(r['ok'] for r in res)}/{len(res)} done; frames/episode {np.mean([r['frames'] for r in res]):.0f}; wall {np.mean([r['wall'] for r in res]):.0f}s")

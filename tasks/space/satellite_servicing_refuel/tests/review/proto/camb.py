@@ -332,6 +332,24 @@ class Tracker:
         self.bad = getattr(self, "bad", 0) + 1 if best.scores[-1] > 0.75 else 0
         self.tracks = [tr for tr in self.tracks if len(tr.scores) < self.MIN_FR or tr.score <= best.score + self.MARGIN]
 
+    def reseed(self, t):
+        """the look-alike guard: replace the tracks by the 8 look-alike poses of the best one (same centre of mass),
+        with fresh scores, so that close-range clouds decide between them again."""
+        b = self.best()
+        Rb, ob = b.pose_at(t)
+        com = ob + Rb @ b.com_l
+        new = []
+        for g in SYM:
+            Rg = Rb @ g
+            tr = Track(t, Rg, com - Rg @ b.com_l)
+            tr.w, tr.v, tr.com_l, tr.c, tr.R_fit, tr.t_fit = b.w.copy(), b.v.copy(), b.com_l.copy(), com.copy(), Rg, t
+            tr.h = [(t - dt, _rodrigues(-b.w * dt) @ Rg, com - b.v * dt - _rodrigues(-b.w * dt) @ Rg @ b.com_l)
+                    for dt in (2.0, 1.0, 0.5)] + [(t, Rg, com - Rg @ b.com_l)]
+            tr.scores = []
+            new.append(tr)
+        self.tracks = new
+        self.reseeds = getattr(self, "reseeds", 0) + 1
+
     @property
     def ready(self):
         return bool(self.tracks) and len(self.best().h) >= 6 and self.best().score is not None

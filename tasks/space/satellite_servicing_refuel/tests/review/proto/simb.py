@@ -35,6 +35,7 @@ SIDE_MAX = 40.0
 TRANSFER_S = 30.0
 STRIKE_N = 300.0
 STEREO_B, NAV_FOVY = 0.4, 80.0
+STICK_K, STICK_D, MS_STEP = 1.0e4, 50.0, 0.002     # stuck thread: lock spring (N m/rad, N m s/rad), micro-slip (rad)
 WRIST_B, WRIST_FOVY = 0.08, 70.0
 FLOOD = 3.0                                 # servicer floodlight beside the stereo pair (inverse-square)
 import os as _os
@@ -223,10 +224,10 @@ def build_xml(p):
   </worldbody>
   <equality>
     <weld name="grip" body1="hand" body2="client" active="false"/>
-    <weld name="berth" body1="serv" body2="client" active="false" solref="{HOLD_SOLREF[0]} {HOLD_SOLREF[1]}"/>
+    <weld name="berth" body1="serv" body2="client" active="false" solref="{HOLD_SOLREF[0]} {HOLD_SOLREF[1]}" solimp="0.95 0.95 0.001"/>
     <weld name="tab" body1="hand" body2="flap" active="false"/>
-    <weld name="co" body1="hand" body2="co_h" active="false"/>
-    <weld name="ci" body1="hand" body2="ci_h" active="false"/>
+    <weld name="co" body1="hand" body2="co_h" active="false" solref="0.005 1" solimp="0.99 0.99 0.001"/>
+    <weld name="ci" body1="hand" body2="ci_h" active="false" solref="0.005 1" solimp="0.99 0.99 0.001"/>
     <weld name="port" body1="hand" body2="client" active="false"/>
   </equality>
   <actuator>
@@ -653,7 +654,13 @@ class Sim:
                 if st["stick"]:
                     if cp["form"] == "seized":
                         st["tau_b"] = st["tau_b0"] * (1.0 - cp["heat_drop"] * st["h"])
-                    m.dof_frictionloss[jt] = st["tau_b"]
+                    # static friction as a true lock: a stiff spring at the stuck angle (MuJoCo's frictionloss is a
+                    # soft constraint that creeps under load, which bent every cap's torque-twist line)
+                    m.dof_frictionloss[jt] = 0.0
+                    if "q_lock" not in st:
+                        st["q_lock"] = float(d.qpos[qt])
+                    hold = -STICK_K * (d.qpos[qt] - st["q_lock"]) - STICK_D * vel
+                    d.qfrc_applied[jt] += float(np.clip(hold, -st["tau_b"] * 1.2, st["tau_b"] * 1.2))
                     if tau > 0:
                         st["peak_loosen"] = max(st["peak_loosen"], tau)
                     if tau < -0.3 * st["tau_b"] and st["peak_loosen"] > 0.45 * st["tau_b"]:
@@ -665,10 +672,11 @@ class Sim:
                         if self.rng.random() < rate * DT:
                             st["ms_timer"] = 3
                     if st["ms_timer"] > 0:
-                        m.dof_frictionloss[jt] = 0.6 * tau
+                        st["q_lock"] += MS_STEP / 3.0              # a micro-slip: the thread jumps ~2 mrad
                         st["ms_timer"] -= 1
-                    if tau > st["tau_b"] and vel > 0.02:
+                    if tau > st["tau_b"]:
                         st["stick"] = False
+                        st.pop("q_lock", None)
                         st["th_ref"] = st["th_pk"] = d.qpos[qt]
                         m.dof_frictionloss[jt] = 0.55 * st["tau_b"] + cp["tau_run"]
                         self.events.append(("breakaway", c, round(self.t, 1), round(tau, 2)))
