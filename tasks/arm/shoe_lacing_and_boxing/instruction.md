@@ -96,8 +96,8 @@ than 50 % slack between consecutive rows, plus 3 cm for the dip under the flap a
 0 if an aglet is left inside the shoe (passed in and never brought back out). "Packed" needs both shoes inside the
 erected box, sole down (within 15 degrees), heel-to-toe (headings within 30 degrees of opposite), not resting on a
 wall. "Closed" needs the lid on the box as above with both shoes inside, sole down, not resting on a wall (heel-to-toe
-is the packing's alone). "Shipped" needs such a closed box with its floor centre across the outfeed line. The reward you are judged on is `work_score` relative to a hidden
-reference value. Stats (not scored): per-milestone means, frames used per camera, sim / wall / program time, illegal calls,
+is the packing's alone). "Shipped" needs such a closed box with its floor centre across the outfeed line. The reward you are judged on is `work_score` itself.
+Stats (not scored): per-milestone means, frames used per camera, sim / wall / program time, illegal calls,
 safety events.
 
 ## Rules of the cell (details in `cell_manual.md` / `cell_api.md`)

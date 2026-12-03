@@ -86,7 +86,7 @@ Always the same key set, finite floats only: `gate_g0_structure`, the five crite
 `sketch_score:<id>`, `facets_counted`, `facets_submitted`, `facet_counted:<id>`, `derived_score:<id>`,
 `derived_relative_error:<id>`, `acceptance:<pass item>`, `bom_cost_usd`, `effective_cost_usd`,
 `optimum_cost_usd`, `eco_lines`, `bom_lines_differing_from_optimum`, `passing_cars`, `cars_enumerated`;
-`verify.py` adds the lockdown metrics and the kit adds `ratio`, `anchor_recorded` and `replica_score`. The metrics
+`verify.py` adds the lockdown metrics and the kit adds `anchor_recorded` and `replica_score`. The metrics
 hold the optimum's price and the per-item results; they reach the public task log with the trajectory.
 
 ## Running it by hand

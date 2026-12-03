@@ -3,25 +3,32 @@
 `ale lint` checks what the engine owns: `task.toml` parses against the strict schema, the
 stage entries exist, every base image a FROM names directly carries an exact version (a FROM
 through a build argument is not checked). It has no opinion about whether
-a metric can be compared across contributors' hardware, whether an anchor's provenance is
-recorded, or whether a practice grader quietly imports the anchor. Those are the robotics
-domain's rules, and without this file they erode task by task.
+a metric can be compared across contributors' hardware, whether a metric is a score, whether
+an anchor's provenance is recorded, or whether a practice grader quietly imports the anchor.
+Those are the robotics domain's rules, and without this file they erode task by task.
 
 Seven batteries:
 
-1. **Hardware-invariant metrics.** `tests/anchor.json` names the metric (`metric`) and its
-   `direction` (higher | lower). A metric naming a wall-clock quantity measures the machine,
-   not the method — two contributors doing identical work would score differently.
-2. **Positive metric scale.** A non-positive anchor inverts the ratio, so a better result would
-   score lower, silently and permanently.
+1. **Hardware-invariant metrics.** `tests/anchor.json` names the metric (`metric`). A metric
+   naming a wall-clock quantity measures the machine, not the method — two contributors doing
+   identical work would score differently.
+2. **A metric that is a score.** A task's reward is its metric, as measured: a quantity in
+   [0, 1] where 1 is a perfect result. So `value`, what the task's reference solution measured
+   on that metric when the task was reviewed, lies in (0, 1]; `full_at`, the fraction of
+   `value` a later re-validation must still reach, is present and lies in (0, 1]; and a
+   `direction` other than `higher` is refused (the key may be left out; a null is not
+   `higher`). A metric on another scale (a cost, a count, a gain in points) has to be
+   redefined in the task; the kit refuses to grade it. Its name is the task's own: not one
+   of the keys the kit writes into every verdict itself.
 3. **Visible-surface isolation.** Nothing in `environment/setup/payload/` (the agent-visible
    channel) may read the anchor or the grader, and the practice grader reports the raw metric
-   only — never a ratio or a score.
+   it measured on its practice seeds only — nothing relative to the reference solution, and
+   nothing it labels a score or a reward.
 4. **Image hygiene.** No privileged flags, and no per-task image (`environment/Dockerfile`, or
    a separate verifier's `tests/Dockerfile`) may bake in the hidden surface (`tests/`, the
    anchor, `solution/`) or a task's answers.
 5. **Anchor provenance.** Every anchor records where its number came from, and the number is
-   never a paper's printed figure — the reference implementation's own measured value only.
+   never a paper's printed figure — the reference solution's own measured value only.
 6. **Completeness.** `task.toml` carries `schema_version = "1.4+ale.1"` and a `[task].name`
    of the form `org/slug`, and the folder holds `instruction.md`, an image to run in
    (`environment/Dockerfile`, or a prebuilt `[environment].docker_image`), `tests/test.sh`,
@@ -69,13 +76,12 @@ SCHEMA_VERSION = "1.4+ale.1"
 #: The manifest of the retired core/v1 form (before the Harbor layout).
 RETIRED_MANIFEST = "task.yaml"
 #: The org part of every task id in this benchmark: `[task].name` is
-#: "grounded-intelligence-initiative/<slug>", the GitHub and Hugging Face organization that
-#: owns the benchmark.
+#: "grounded-intelligence-initiative/<slug>", the GitHub organization that owns the benchmark,
+#: in lower case.
 TASK_ORG = "grounded-intelligence-initiative"
 
 #: What the batteries read, relative to the task folder (Harbor layout).
 ANCHOR = "tests/anchor.json"
-GRADER_CONFIG = "tests/grader_config.json"
 PAYLOAD = "environment/setup/payload"
 #: The images a task builds: the solver's, and a separate verifier's (build context tests/).
 DOCKERFILES = ("environment/Dockerfile", "tests/Dockerfile")
@@ -117,24 +123,12 @@ def split_name(name: object) -> tuple[str, str] | None:
     match = _TASK_ID.fullmatch(name) if isinstance(name, str) else None
     return (match.group(1), match.group(2)) if match else None
 
-# The kit's default ratio cap (shared/robotics_grader/scoring.py) when a task's
-# tests/grader_config.json declares no positive `scoring_cap`.
-DEFAULT_SCORING_CAP = 1.5
 
-
-def _scoring_cap(grader_config: Path) -> float:
-    """`full_at` is bounded by the task's own cap, read exactly as the kit reads it
-    (`tests/verify.py`: `config.get("scoring_cap", 1.5)`), so a task its own grader accepts
-    is never refused here over the cap. A malformed config is the engine lint's business;
-    here it just falls back."""
-    try:
-        data = json.loads(grader_config.read_text())
-    except (OSError, ValueError):
-        return DEFAULT_SCORING_CAP
-    cap = data.get("scoring_cap") if isinstance(data, dict) else None
-    if isinstance(cap, bool) or not isinstance(cap, (int, float)) or cap <= 0:
-        return DEFAULT_SCORING_CAP
-    return float(cap)
+def _number(value: object) -> float | None:
+    """`value` as a float when it is a JSON number (a bool, a string or a list is not one)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
 
 # A metric whose name carries one of these TOKENS measures the hardware. Matching is on
 # whole tokens — the underscore-, dash- or camelCase-separated alphabetic segments of the
@@ -158,6 +152,15 @@ def hw_metric_token(name: str) -> str | None:
         if token.lower() in _HW_TOKENS:
             return token
     return None
+
+#: Names the grading kit uses itself in a verdict's `metrics`: `anchor_recorded` and the
+#: match lock's three entries, which it writes; `reward_exact`, which it writes and refuses
+#: as a task's metric; and `ratio`, which it refuses (the mark of a verdict of the earlier
+#: kit, relative to the reference solution). A task's metric of one of these names is a task
+#: error at grading time, or replaces the kit's entry in the record, or is replaced by it.
+_KIT_METRIC_KEYS = frozenset((
+    "ratio", "anchor_recorded", "reward_exact", "match_lock_ok", "probes_total", "probes_passed",
+))
 
 # An anchor `source` that cites a paper's number is refused — unless the sentence is the
 # disclaimer we ask for ("not the paper's figure", "never a published figure", ...).
@@ -203,8 +206,10 @@ _VISIBLE_FORBIDDEN = (
     (re.compile(r"robotics_grader", re.IGNORECASE), "the grading kit"),
 )
 
-# A practice grader may print the raw metric. A ratio or a score would leak the anchor by
-# division: one run and one arithmetic step recovers the hidden number.
+# A practice grader prints the raw metric it measured on its practice seeds. A ratio to the
+# reference solution would give the reference's value away by one division, and a number
+# labelled as a score or a reward would pass a practice-seed measurement off as the graded
+# result.
 _VISIBLE_LEAKY_OUTPUT = (
     (re.compile(r'"ratio"'), "a ratio"),
     (re.compile(r'"score"'), "a score"),
@@ -274,8 +279,8 @@ def lint_task(task_dir: Path) -> list[str]:
     if "validate" in manifest:
         problems.append(f"{rel}: {MANIFEST} carries a `validate` table — the engine has none "
                         f"(validate is the untouched-zero / oracle-one double pass), and "
-                        f"task.toml is strict: unknown keys fail. The seed-variance tolerance "
-                        f"is `full_at` in {ANCHOR}")
+                        f"task.toml is strict: unknown keys fail. The tolerance for a "
+                        f"re-validation of the reference solution is `full_at` in {ANCHOR}")
 
     problems += _lint_anchor(task_dir, rel)
     problems += _lint_visible(task_dir, rel)
@@ -283,9 +288,17 @@ def lint_task(task_dir: Path) -> list[str]:
 
 
 def _lint_anchor(task_dir: Path, rel: str) -> list[str]:
+    """tests/anchor.json: the task's metric, and its record of its reference solution.
+
+    The record is review material, not a part of any score: `value` is what the reference
+    solution measured on the task's metric when the task was reviewed, and `full_at` the
+    fraction of it a later re-validation must still reach. Both lie in (0, 1], because the
+    metric is the task's score."""
     path = task_dir / ANCHOR
     if not path.is_file():
-        return [f"{rel}: no {ANCHOR} — the ratio has no denominator"]
+        missing = (f"{rel}: no {ANCHOR} — the task names no metric and holds no record of "
+                   f"its reference solution")
+        return [missing]
     try:
         anchor = json.loads(path.read_text())
     except (OSError, ValueError) as exc:
@@ -301,49 +314,60 @@ def _lint_anchor(task_dir: Path, rel: str) -> list[str]:
             f"{rel}: metric {metric!r} is hardware-dependent (token {hw_metric_token(metric)!r}). "
             f"It measures the machine, not the method. Use an outcome metric, or recast a "
             f"timing headline as a pass/fail real-time threshold")
-    if anchor.get("direction") not in ("higher", "lower"):
-        problems.append(f"{rel}: {ANCHOR} `direction` must be 'higher' or 'lower'")
+    elif metric in _KIT_METRIC_KEYS:
+        problems.append(
+            f"{rel}: metric {metric!r} is a name the grading kit uses itself in every "
+            f"verdict's `metrics` (its own entries, and `ratio`, which it refuses). Give the "
+            f"task's score a name of its own")
+    # An explicit null is not `higher`: graders read the key with 'higher' as the default
+    # of a missing one, and a null is neither.
+    direction = anchor.get("direction")
+    if "direction" in anchor and direction != "higher":
+        problems.append(
+            f"{rel}: {ANCHOR} `direction` is {direction!r} — a task's metric is its score, a "
+            f"quantity in [0, 1] where 1 is a perfect result, so the only direction is "
+            f"'higher' (the key may be left out). Redefine a lower-is-better quantity in the "
+            f"task as such a score; the kit refuses to grade it as it is")
 
     value = anchor.get("value")
     if value is None:
         problems.append(
-            f"{rel}: anchor value is null — run the gate once and record the measured value. "
-            f"(Expected while authoring; never in a landed task.)")
-    else:
-        try:
-            if float(value) <= 0:
-                problems.append(
-                    f"{rel}: anchor value {value} is not positive. The ratio inverts, so a "
-                    f"better result would score lower. Report the positive cost and set the "
-                    f"anchor's `direction` to lower, or shift the metric so 0 is the floor")
-        except (TypeError, ValueError):
-            problems.append(f"{rel}: anchor value {value!r} is not a number")
+            f"{rel}: anchor value is null — run the gate once and record what the reference "
+            f"solution measured. (Expected while authoring; never in a landed task.)")
+    elif _number(value) is None:
+        problems.append(f"{rel}: anchor value {value!r} is not a number")
+    elif not 0 < _number(value) <= 1:
+        problems.append(
+            f"{rel}: anchor value {value} is not in (0, 1]. `value` records what the "
+            f"reference solution measured on the task's metric, and that metric is the "
+            f"task's score: a quantity in [0, 1] where 1 is a perfect result. A metric on "
+            f"another scale (a cost, a count, a gain in points) has to be redefined in the "
+            f"task as such a score, and a reference solution that measures nothing shows "
+            f"nothing")
 
     full_at = anchor.get("full_at")
     if full_at is None:
         problems.append(
-            f"{rel}: anchor has no `full_at` — the reward saturates at this ratio, and "
-            f"without it an honest oracle cannot land on the exact 1.0 that `ale validate` "
-            f"requires (`oracle_not_full`). Size it from the metric's measured "
-            f"seed-to-seed spread")
-    else:
-        cap = _scoring_cap(task_dir / GRADER_CONFIG)
-        try:
-            if not 0 < float(full_at) <= cap:
-                problems.append(f"{rel}: anchor full_at {full_at} must lie in (0, {cap:g}] "
-                                f"(scoring_cap from {GRADER_CONFIG}, "
-                                f"{DEFAULT_SCORING_CAP:g} by default)")
-        except (TypeError, ValueError):
-            problems.append(f"{rel}: anchor full_at {full_at!r} is not a number")
+            f"{rel}: anchor has no `full_at` — the fraction of `value` that a later "
+            f"re-validation of the reference solution must still reach: the benchmark's gate "
+            f"accepts the task at `value` x `full_at`. Size it from the metric's measured "
+            f"seed-to-seed spread (1.0 when the reference solution measures the same value "
+            f"every time)")
+    elif _number(full_at) is None:
+        problems.append(f"{rel}: anchor full_at {full_at!r} is not a number")
+    elif not 0 < _number(full_at) <= 1:
+        problems.append(
+            f"{rel}: anchor full_at {full_at} must lie in (0, 1] — it is the fraction of "
+            f"`value` that a re-validation of the reference solution must still reach")
 
     source = anchor.get("source")
     source = source.strip() if isinstance(source, str) else ""
     if not source or source.startswith("TODO"):
-        problems.append(f"{rel}: anchor has no `source` — an unattributed denominator cannot "
-                        f"be audited")
+        problems.append(f"{rel}: anchor has no `source` — an unattributed record of the "
+                        f"reference solution cannot be audited")
     elif _PAPER_MENTION.search(source) and not _PAPER_DISCLAIMER.search(source):
         problems.append(f"{rel}: anchor source mentions the paper's number; the anchor must be "
-                        f"the reference implementation's own measured value")
+                        f"the reference solution's own measured value")
 
     return problems
 
@@ -369,8 +393,9 @@ def _lint_visible(task_dir: Path, rel: str) -> list[str]:
             for pattern, what in _VISIBLE_LEAKY_OUTPUT:
                 if pattern.search(text):
                     problems.append(
-                        f"{rel}: practice grader {where} reports {what} — raw metric only, or "
-                        f"one division recovers the hidden anchor")
+                        f"{rel}: practice grader {where} reports {what} — raw metric only: "
+                        f"nothing relative to the reference solution (one division would "
+                        f"give its value away), and nothing labelled as the graded result")
     problems += lint_setup_payload_mirror(task_dir)
     return problems
 

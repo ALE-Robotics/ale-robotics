@@ -1,4 +1,4 @@
-# PROGRESS.md · progress log for agentic-robotics-benchmark
+# PROGRESS.md · progress log for ale-robotics
 
 > **What this is:** the progress source of truth for this repository, maintained by people
 > and agents alike. It records milestone state, the last stopping point, known gotchas and the
@@ -7,8 +7,18 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-11-23 (the platform key `subsystems` is removed from
-> `tasks/platforms.json`: no task was filed under it; eleven platforms remain). Before that:
+> Last updated: 2026-12-03 (§23: the graders score as measured: the kit's reward is the
+> task's metric itself, the benchmark's gate accepts a reference solution at its review
+> line, and `tests/anchor.json` is review material; every task carries the new kit, the
+> grasp task's metric is a fraction, `keyed_nut_peg_assembly` is at amendment 13, and four
+> tasks went through the gate for real).
+> Before that: 2026-12-02 (§22: scores
+> are as measured, first step `scripts/trajectories.py`;
+> §21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
+> `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
+> `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
+> Antigravity CLI adapter lists Gemini 4 Neon, Carbon and Hydrogen); 2026-11-23 (the platform key `subsystems`
+> is removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
 > 2026-11-17 (§14: one stage per task card; `driving` and `ground` become one
 > platform, `ground` "Ground vehicle"); 2026-11-16 (§13: task cards in
 > `tasks/cards.toml`, the `ground` platform, the merge gate and the GPU-model check); 2026-11-14 (§12: the grasp task pins OpenBLAS
@@ -815,6 +825,663 @@ order of §13 (§5's platform list predates both).
   `pantry_jar_refilling`'s probe copy keeps its first-order form. No task's `verify.py` arms
   `VerifierDeadline` yet, and no task sets `max_processes`.
 
+## 18. 2026-11-30 — the engine pin runs Gemini 4 Neon, Carbon and Hydrogen
+
+`vendor/ale` moves from `bfb7505` to `01de168`: one commit on top of `bfb7505`, in the
+Antigravity CLI adapter only (engine version still 0.1.1). At `bfb7505` the adapter pinned
+`agy` 1.4.7, whose model catalog ends at Gemini 4 Argon, so
+`ale run --agent antigravity-cli --model gemini-4-neon` (or `gemini-4-carbon`) was refused
+before launch.
+
+- **What the commit changes.** The adapter pins `agy` 1.5.20 for its five platforms (each
+  release file, and the executable inside each archive, by SHA-256 from Google's updater
+  manifests) and lists `gemini-4-neon` and `gemini-4-hydrogen` (efforts `low` to `xhigh`) and
+  `gemini-4-carbon` (`low` to `high`). The harness setting `effort` accepts `xhigh`; a model
+  that does not offer it is refused as before. Five files differ from `bfb7505`: the
+  adapter, its settings, its preset, its README and its unit test.
+- **Where the commit is.** Not on the engine's `main`: it is the tip of the branch
+  `feat/antigravity-gemini-4` of a fork in the engine's repository network. The submodule's
+  URL serves it by commit ID, so `.gitmodules` is unchanged, and both a fresh
+  `git clone --recurse-submodules` and `git submodule update --init` in an existing clone
+  check it out (tested without credentials). Keep that branch: if it is deleted, the pin can
+  stop resolving.
+- **Checked.** The adapter's unit tests. `agy` 1.5.20 started with the adapter's command line
+  in API-key mode against a stand-in Gemini endpoint. One whole episode of a merged task
+  (`ale run`, Docker) with that stand-in as the Gateway's upstream: the sandbox installed
+  the CLI and verified its checksums, the Gateway forwarded
+  `models/gemini-4-neon:streamGenerateContent` with `thinkingLevel` `HIGH`, the trajectory
+  and the result were recorded and the verify stage ran. One real turn each of
+  `gemini-4-neon` and `gemini-4-carbon` through `agy` 1.5.20 with the adapter's command line
+  (a Google-account login, outside the engine), one of them with a shell call, read by the
+  adapter's result and trajectory readers. **Not checked:** an episode against Google's API
+  with an API key.
+- **Nothing else changes.** `ale lint` of `tasks/` and `templates/` and the GPU-model check
+  pass as at `bfb7505`. The registry export gives every one of the 72 tasks the same
+  `spec_hash` and `content_digest` under both pins, so `identity-history.json` needs no
+  re-export. What this file, `CLAUDE.md` and `docs/contributing-a-task.md` §7 say about
+  `bfb7505` holds at `01de168`.
+
+## 19. 2026-12-02 — the repository is `ale-robotics`; the asset dataset is `ale-robo/ale-robotics-assets`
+
+Two renames by the owner on 2026-12-02, and what followed here.
+
+- **The repository** is `Grounded-Intelligence-Initiative/ale-robotics` (it was `agentic-robotics-benchmark`).
+  GitHub redirects the old name. The organisation's name did not change, so task ids stay
+  `grounded-intelligence-initiative/<slug>`. The clone commands (`CONTRIBUTING.md`, `docs/contributing-a-task.md`),
+  the two schemas' `$id`, the remote-URL example in `tests/test_export_registry.py` and the titles of this file and
+  `CLAUDE.md` name it. The package name in `pyproject.toml` and the registry's release name are not links and did
+  not change. An existing clone keeps working;
+  `git remote set-url origin https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git` makes a registry
+  export record the new name in `provenance.tasks_repo`.
+- **The website's address** in `README.md`, `README.zh-CN.md` and `CLAUDE.md` is <https://ale-robotics.org>, its
+  main domain since 2026-11-07 (the old domain redirects).
+- **The Hugging Face organisation** is `ale-robo` (it was `grounded-intelligence-initiative`), so the asset dataset
+  is `ale-robo/ale-robotics-assets`. The Hub redirects the old names, but the old organisation name is free for
+  anyone to take, so nothing here relies on the redirect. Following section 4 of `docs/task-assets.md`:
+  `task-assets.toml` names the dataset, and `scripts/task_assets.py sync` rewrote the `repo` line of the 72 asset
+  lists (68 `environment/`, 4 `tests/`) and re-vendored the fetcher (its docstring names the dataset; the code is
+  unchanged). File lists, hashes and pinned dataset commits are unchanged: a Hub rename keeps the repository's
+  history. The task ids' organisation is the GitHub one only: four comments that called it "the GitHub and Hugging
+  Face organization" say so now (`CLAUDE.md`, `scripts/lint_domain.py`, `harness/ale_onboard.py`,
+  `templates/task/task.toml`); the same comment in `object_finding_and_organizing_on_messy_desk/task.toml` stays,
+  because that task is not touched.
+- **What `sync` does not read.** Nine tasks pin a verifier-side archive by a full URL in `tests/grader_config.json`
+  (ten URLs); the dataset in each was edited by hand. Eleven sentences that say where a task's files live
+  (`tests/NOTICE.md`, `tests/README.md`, `tests/render_filament/README.md`, one list's comment) name the dataset
+  too; two of them still had the name of before 2026-11-07. Section 4 of `docs/task-assets.md` now has both steps.
+- **Checked.** Through the new name, the first file of each of the 72 lists is served at the pinned commit with
+  the listed sha256 (52 from the Hub's own record of the file, 20 downloaded and hashed), and so is each of the ten
+  verifier-side files against its pin. No image was rebuilt and no task was run for this change.
+- **Identity.** The 68 tasks with an asset list have a new content digest (spec hashes unchanged); the other four
+  are untouched. `identity-history.json` carries the 68 records in the same pull request, so the registry
+  cross-check describes the tree. For 67 of them the new record stands above an earlier one.
+  `pipe_spool_push_fit_assembly` had none yet: the record of the task as merged (#196) was waiting in pull request
+  #211, and that commit is carried here, so that the history holds both identities.
+- **Records.** Ten tasks record the sha256 of their own `environment/assets.sha256`,
+  `environment/fetch_assets.py` or `tests/grader_config.json` in a selection or review record
+  (`tests/hidden/selection.json`, `tests/hidden/episode_selection.json`, `tests/review/evidence_index.json`, a table
+  in `tests/README.md`). In each such file only the dataset's owner changed: one line of an asset list, one
+  docstring line of the fetcher, or the owner in a URL. A repository test holds two of those records to the files,
+  and each got a dated entry:
+  - `keyed_nut_peg_assembly`: amendment 11 of `tests/hidden/selection.json`. No candidate was run for it: the
+    amendment says so and carries amendment 10's records (`carried_from`), so the hidden set and the development
+    kits in force are amendment 10's. The task's rule runs the selection again whenever a frozen file changes; a
+    later amendment can still do that for this one.
+  - `pipe_spool_push_fit_assembly`: `tests/hidden/episode_selection.json` holds the list's sha256 as it is now, with
+    a `frozen_notes` entry that keeps the sha256 of draw 4 and says why draw 4 stays in force (rule step 5 was not
+    applied to a change of a name; no candidate was run again).
+
+  The other eight records were not edited: they describe the files as they were when the record was made. No
+  grader, image build or repository test reads them. A task's own selection or review tool does, where it compares
+  its record with the files (`tests/review/select_set.py` of `cabinet_door_hanging`, `grocery_shelf_restocking`,
+  `quadruped_hazardous_plant_inspection` and `rov_final_assembly_and_trim_single_arm`; `tests/review/check_index.py`
+  of `rov_requirements_engineering_from_tender`), and it reports the changed file until that task's maintainer
+  records the change by the task's own procedure. The pull request lists the old and the new hashes. Three entries
+  that name the dataset as it was then (two in the racecar assembly task's `tests/hidden/selection.json`, one in
+  `rov_requirements_engineering_from_tender`'s review index) stay as well.
+- **Open pull requests.** CI checks a pull request merged with `main`, so every open pull request whose task has
+  an asset list fails `scripts/task_assets.py check` on its next run. The fix is on its branch: merge `main`, then
+  `python3 scripts/task_assets.py sync` (before the merge the branch's own `task-assets.toml` still names the old
+  dataset, and `sync` changes nothing). A task that pins a verifier-side archive must also name
+  `ale-robo/ale-robotics-assets` in that URL, which no check reads; a task whose selection record a repository
+  test holds to `environment/assets.sha256` needs a dated entry in that record.
+
+## 20. 2026-12-02 — `scripts/task_assets.py` reads the verifier-side URLs too
+
+The rename of section 19 moved ten verifier-side archive URLs by hand, because `sync` did not read them, and a URL
+left under the old dataset would have passed every check and kept working only through the Hub's redirect. Now:
+
+- `check` fails a task whose `tests/grader_config.json` holds a URL under the task's own folder of a Hub dataset
+  (`<endpoint>/datasets/<owner>/<name>/resolve/<revision>/tasks/<platform>/<name>/...`) that names another endpoint
+  or dataset than `task-assets.toml`. On `main` it reads ten such URLs in nine tasks; all agree.
+- `sync` rewrites the endpoint and the dataset of those URLs and nothing else: the revision, the path and the rest
+  of the file stay as written (the URL is replaced as text, the file is not re-serialized). A URL that is not
+  written the way `json.dumps` writes it is refused with the address to put in by hand.
+- A URL into any other place (another dataset, another task's folder) is not read.
+- `docs/task-assets.md` sections 1, 4 and 5, `CLAUDE.md`, `CONTRIBUTING.md` and the comments of `pr-checks.yml` say
+  so; two tests in `tests/test_task_assets.py`.
+
+No task changed, so no identity changed. An open pull request whose task pins a verifier-side archive under the
+old dataset now fails `check` on its next run, with the same remedy as for its asset list: merge `main`, then
+`python3 scripts/task_assets.py sync`.
+
+## 21. 2026-12-02 — after the rename: what was run, and `keyed_nut_peg_assembly`'s amendment 12
+
+Section 19 says that no image was rebuilt and no task was run for the rename. After its merge the real path was
+run, from clean checkouts of `main` (d852becf):
+
+- **Every pinned file.** Each of the 10,235 files of the 72 asset lists is present at its pinned commit under
+  `ale-robo/ale-robotics-assets` with the listed sha256: 8,594 by the Hub's own sha256 of the file, the other 1,641
+  (files the Hub keeps in git, 748 MB) downloaded and hashed.
+- **`ground/racecar_full_assembly_tenth_scale_ur10e`** (a verifier-side archive): `ale validate` ok, untouched 0.0
+  and reference 1.0 (`validate-f68207e3`, 21 minutes). The image build fetched the 195 files through the new name,
+  and both verify passes downloaded the hidden kit from the new address (14,620 files, the pinned sha256).
+- **`humanoid/humanoid_robot_description_from_calibration_records`** (a Dockerfile with its own local-or-Hub
+  logic): `ale validate` ok (`validate-175fed83`); the Hub branch ran and fetched the 648 files through the new name.
+- **`arm/cable_routing_through_clips`** (the task with its own verifier image): `ale validate` ok from the merged
+  `main` (`validate-3bcbff05`).
+- **The other ways a list reaches the fetcher**, run outside docker as their Dockerfiles run them: the grep-filtered
+  lists of `aerial_search_geolocation` (both images) and `driving_safety_supervisor`, `stage_assets.py` of
+  `quadruped_hazardous_plant_inspection` and `freeflyer_cad_design_from_photos`, the logic of
+  `freeflyer_uncrewed_station_caretaking`, and three plain lists. All fetched through the new name and verified.
+- **`arm/keyed_nut_peg_assembly`, amendment 12.** The task's rule runs the selection again whenever a frozen file
+  changes; amendment 11 (section 19) had recorded the asset list's new sha256 and carried amendment 10's records
+  without a run. Amendment 12 is that run: pre-registered first (no frozen file differs from amendment 11's), then
+  the image built without cache from `environment/` (the render bundle fetched through the new name), each of the
+  16 hidden and 24 development candidates once through the grader, and the reference's full verify of the set.
+  The hidden pool reproduces amendment 10 on every candidate, to the step; the development pool keeps the same 22
+  and drops the same 2, and the 16 kits are the same; the anchor's verify measures 1.0 and repeats every selection
+  run. Four kept development candidates take one step more or less than amendment 10 records (U08 755, U16 714,
+  U19 700, U24 685). Amendment 10 was the only one run on another machine; these are the counts amendments 3 to 9
+  record, and an image built from `environment/` before the rename gives them as well, so the rename is not their
+  cause. `tests/ref/episodes.json` and `environment/commission_service/kits.json` are unchanged. The record in
+  force is amendment 12; amendment 11 stays as written.
+
+## 22. 2026-12-02 — scores are as measured; first step: `scripts/trajectories.py`
+
+Decision (owner, 2026-12-02): an agent's score on a task is the task's own measurement of the submission, a number
+in [0, 1], as is. The reference solution's score is review material (it shows that the task has a feasible
+solution) and is no longer part of a score: no `full_at`, no division by the anchor, no cap in it. Until now the
+score was `reward = clamp(ratio / full_at, 0, 1)` with `ratio = clamp(measured / anchor, 0, 1.5)`, so a run that
+reached `full_at` of the reference read as 1.0 whatever the task had measured, and a run below that read as its
+share of the reference.
+
+The change comes in two steps.
+
+- **This step: the tool that writes task logs, and nothing else.** `scripts/trajectories.py` (a task log is a kept
+  model episode: its `run.json` and its rows in the index) scores as measured. No task, no grader, no file of
+  `shared/robotics_grader`, no `tests/anchor.json` and no instruction changes, so no identity changes and
+  `identity-history.json` is as it was. The graders' verdicts are still relative to the reference, so the tool
+  converts a verdict where it reads it, from what the verdict records and without running anything:
+  - a verdict of 0 stays 0, also when a metric value was recorded (a failed gate);
+  - otherwise the score is the measured value of the task's metric, provided the reward on record is that value or
+    the reference-relative value of it (within 1e-6). The value has to lie in [0, 1] (within 1e-6): a metric that
+    is not a fraction is not a score as it is, and it is not clamped into one;
+  - `novel_object_6dof_grasp_detection` measures a gain in average-precision points, not a fraction: its score is
+    `ap_gain / (100 - baseline_mean_ap)`, the gain over the largest possible gain. It is the one task of the 72
+    whose reference measured more than 1, and the one with a case of its own;
+  - a verdict without a metric value keeps its reward when the task's reference record is 1.0 / 1.0.
+
+  A verdict that is already the measured value comes out unchanged, so the same rule serves the graders of the
+  next step. A record that does not say what the task measured is not converted: `export` fails for that episode
+  with the reason and writes nothing for it. `curate` gives it no score, still writes `index.csv`, and ends with
+  exit status 1, because the selection was made without comparing that episode (`--exclude-run` or
+  `--accept-unconverted` say that this is wanted).
+- **What the tool writes.** `run.json` (still format 3): `reward`, `reward_exact`, `success` and `state` as
+  measured; `success` is 1 when the reward is 1.0 (it was `ratio >= full_at`). In the score block `scoring` is
+  `as-measured`, `how` names the case of the rule that gave the reward (`zero`, `measured`, `recorded`, or the
+  grasp task's formula) and `rule` is the new rule's text, for the grasp task with a sentence about its formula.
+  `ratio`, `anchor`, `full_at`, `cap`, `anchor_source` and `anchor_record` stay as the reference's record.
+  `score.reference_relative` holds what the verdict read under the earlier rule (reward, exact reward, success,
+  ratio, that rule's text) when the verdict was relative to the reference: its metrics carry `ratio`, or its reward
+  is not the score. Nothing in the score block says when or by what a verdict was converted, so the same episode
+  gives the same score block whenever it is exported. An index row and `index.csv` get `scoring` as their last
+  field; `index.json` stays `v` 3, because the field is appended and the rule of a row is told by the row. `curate`
+  compares scores as measured (an inventory row now carries the grader's metrics, and `curate` takes `--repo` like
+  `export`). A regrade's reward is read from its record by `curate` and `export` alike; the overrides' `score`
+  stands in only for a record that holds none, and a regrade whose reward cannot be read fails in `export`.
+  The field guide is section 7.1 of `skills/agent-trajectory-archiving/SKILL.md`.
+- **Next step: the graders** (separate pull requests): their verdict becomes the measured value itself. The texts
+  about graders, `tests/anchor.json`, the kit, validation and review (in `README.md`, `CLAUDE.md`,
+  `CONTRIBUTING.md`, `templates/README.md`, `docs/architecture.md`, `docs/contributing-a-task.md` and the
+  onboarding skills) are unchanged here and still describe the reference-relative verdict; they change with the
+  graders. Until then a verdict's `reward` and the reward of the task log made from it can differ.
+- **Checked.** The rule in the script against the reference implementation of the conversion of the published
+  task logs: its fixed cases all pass with the script's function in place of its own, and there is no difference on
+  400,000 generated records. On the recorded numbers of 386 existing task logs (reward on record, metric value,
+  anchor record) the script gives every log the reward, exact reward, success, `how`, rule text and
+  `reference_relative` numbers of its converted log (295 by the measured value, 87 zeros, 3 by the grasp formula,
+  1 by the recorded reward). An episode exported by the script as it was on `main` and then converted has the same
+  score block, to the byte, as the same episode exported now (14 kinds of verdict and a regrade), and every such
+  log passes the conversion's own check of a converted log. One kind differs on purpose: a verdict that is already
+  the measured value and reports no `ratio` gets no `reference_relative` here, while the conversion of an earlier
+  log keeps that log's `success` where the earlier formula (`ratio >= full_at`, the ratio computed from the
+  measured value) had given another one. `tests/test_trajectories.py`: the rule's fixed cases,
+  its tolerance from both sides and six real verdicts (a run above the reference 1.0 → 0.68, the grasp task
+  0.46 → 0.32, a zero with a measured value, a reward without a metric value, a reward that is already the
+  measured value, 0.99995 → reward 1.0 and now a success); exported logs for each of them, each checked to give
+  its own score again from what its score block records; the same score block on another day; half-up rounding
+  (0.125 → 0.13); verdicts that cannot be converted, a metric in points among them (no `run.json`, exit status 1,
+  the folder the archive had left as it was); regrades (the record's reward before the overrides' `score`, a
+  regrade without a readable reward); `curate` choosing by the measured value and its exit status; an index that
+  holds an earlier log beside a new one. Each of 39 deliberate faults put into the script fails at least one
+  test. The root test suite passes; `ruff check harness scripts` reports what it reported before (nothing in this
+  script).
+- **Left as it is, and open.** An archive made before this change holds `run.json` files without `score.scoring`:
+  `export` lists them when it rebuilds the index and their rows carry no `scoring`; export those episodes again.
+  A selection (`index.csv`) made before it has no `scoring` column and holds the verdicts' rewards: `export` reads
+  it and says so; run `curate` again. An inventory made before it is refused by `curate` (run `inventory` again).
+  The open pull request #60 changes the same script and has to take the rule over when it merges `main`.
+  An episode the grader never scored is exported as before, with `reward`, `reward_exact` and `how` null, and
+  carries no mark: `score.scoring` is null and its index row has no `scoring`, because the mark says how a reward
+  was scored and there is none. `export` does not list such a log among those of the earlier rule. (The conversion
+  of the published task logs reports a log without a reward: the dataset holds scored episodes only.)
+
+## 23. 2026-12-03 — the graders score as measured: the kit, the gate, the lint, the registry, the template, the tasks
+
+The second step of section 22's decision (owner, 2026-12-02): a grader's verdict is now the
+measured value itself. This section covers the shared kit, the tooling around it, and the
+tasks, which vendor the kit in the same pull request.
+
+- **The decision, for a grader.** `reward = clamp(measured, 0, 1)`: the task's own metric, a
+  number in [0, 1] where 1 is a perfect result, as measured. Nothing divides it. The
+  reference solution's value, `full_at` and the cap of 1.5 are gone from every score, and
+  `success` is a two-decimal reward of 1.0. The reference solution is review material: it
+  shows that a task can be solved, and `tests/anchor.json` is the task's record of it
+  (`value` = what it measured when the task was reviewed, `full_at` = the fraction of that
+  a later re-validation must still reach). The record keeps its file, its fields and its
+  place in `tests/`, and never appears on an agent-readable path.
+- **The kit (`shared/robotics_grader/scoring.py`).**
+  - `measured_rewards(measured, metric_name="measured", locks_ok=True, extra=None,
+    anchor_recorded=True)` is the entry point. The reward is the measured value, clamped
+    only within 1e-6 of 0 and 1; `locks_ok=False` gives 0 and keeps the measured value in
+    the record. A value that is not a finite number in [0, 1] is a **task error**, not a
+    clamp: a task's metric has to be its score, and a metric on another scale (a cost, a
+    count, a gain in points) is redefined by the task.
+  - `ratio_rewards(measured, anchor, cap=..., higher_is_better=True, metric_name=...,
+    locks_ok=True, extra=None, full_at=1.0)` keeps its name and signature, because the
+    graders call it, and is `measured_rewards` now: `anchor`, `cap` and `full_at` are
+    accepted and no score depends on them (only whether `anchor` is None is looked at, for
+    `anchor_recorded`). `higher_is_better=False` is a task error. With `anchor=None` the run
+    is scored like any other (it was 0), `anchor_recorded` is 0.0, and a note on stderr asks
+    for the value to be recorded.
+  - A verdict's `metrics` hold the measured value under the metric's name, `anchor_recorded`
+    and the extras. There is **no `ratio`**: `scripts/trajectories.py` and the other tools
+    that write task logs take a metric of that name as the mark of a verdict of the earlier
+    kit. The kit refuses `ratio` as a task's metric name or extra for the same reason.
+    `zero_verdict` reports `anchor_recorded` and its extras only.
+  - `read_anchor`, `stage_config`, `write_verdict` and `ratio()` behave as before (`ratio()`
+    is a comparison a task may still want for itself; no reward comes from it). The
+    selftest follows: 182 checks on the system Python.
+- **The benchmark's gate (`harness/ale_onboard.py`, `ale-onboard --gate-only <task>`).** The
+  engine is not changed: `ale validate` still asks for a reward of exactly 0.00 untouched
+  and 1.00 for the reference solution, and reports `oracle_not_full` otherwise. With the
+  reward being the metric itself, a reference solution that measures below 0.995 gets
+  `oracle_not_full` every time. The gate, which already classified from the run records and
+  not from the exit status, is therefore the validation step of a contributor and of a
+  maintainer, with this rule:
+  - `built`: the untouched pass completed with reward 0.0, the oracle pass completed, and
+    either the oracle's two-decimal reward is 1.0, or `tests/anchor.json` holds numbers
+    `value` and `full_at` and the oracle's unrounded reward (`metrics.reward_exact`, else
+    the reward) is above 0 and at least `value` x `full_at` (the task's review line; 1e-9
+    of float noise is allowed, which alone would put a reward of 0 at a line of 1e-9 or
+    less, and a record gives a line only when both numbers lie in (0, 1], as the lint
+    asks). The detail names the line, the record and the measured score, and says when the
+    engine reported `oracle_not_full` for a task the gate accepts.
+  - A grader reports its measurement under the name `tests/anchor.json` declares as
+    `metric`. A grader that uses the kit must report the declared metric: a verdict of the
+    kit without it is `needs_input` at any reward, as on `main` (a mistyped `metric_name=`;
+    the registry export publishes the declared name, and `scripts/trajectories.py` reads a
+    run's measurement under it: where the record is not 1.0 x 1.0, a run above zero
+    without it is not exported as a task log). A grader that writes its own verdict,
+    reporting metrics but not the declared name, is accepted only at a reward of 1.00:
+    with the untouched pass at 0.0 and the reference's value recorded it is `built`, and
+    the detail says that the grader reports no metric of the declared name; below 1.00 it
+    is `needs_input`. The gate tells the two apart by `anchor_recorded`, which the kit
+    puts into every verdict it builds and a grader's own verdict does not carry. The one
+    such grader is `space/freeflyer_estimator_and_controller_from_docs`: its
+    `tests/anchor.json` names `acceptance_score` and records 1.0 x 1.0, and the grader
+    reports the score as the reward, under no metric of that name. On `main` the gate
+    could not answer `built` for it. Where the declared metric is missing, the
+    `needs_input` detail also says what else the run shows: for a verdict of the kit an
+    untouched pass that did not complete with a reward of 0.0, an oracle pass that did not
+    complete, a failed match lock, or a reference solution short of its review line; for a
+    grader's own verdict, which part of the one case it is accepted in the run does not
+    show (a completed oracle pass with a reward of 1.00, the untouched pass at 0.0, the
+    recorded value).
+  - `needs_anchor`, from `anchor_recorded` as before, and also from a null `value` in the
+    file when a grader reports no flag: the run measured X; record it in
+    `tests/anchor.json` as the review record of the reference solution. A run that
+    measured nothing (a zero verdict) has no number to record and is `needs_input`. It
+    comes before every other check, as before; when the same run shows an untouched pass
+    above zero, an oracle pass that did not complete or a failed match lock, the detail
+    now says so instead of calling the engine's failure of such a run expected.
+  - `needs_input`: below the line (the reference solution no longer solves the task as it
+    did, the record came from another setup, or `full_at` leaves no room for the metric's
+    spread), no usable record, an oracle pass that did not complete, a failed match lock, an
+    untouched pass above zero, an env error, the validate deadline, a declared metric that
+    the grader does not report (above).
+  - The gate runs `ale lint` over the repository's `tasks/` and `templates/` and
+    `ale validate` on the task folder. A task folder kept outside those two collections is
+    not linted by the gate; the documents say so and keep the step
+    `uv run ale lint <task_dir>` for such a folder.
+  - `OnboardResult.ratio` is gone; `review_line` and `oracle_reward_exact` are new. A spec
+    whose metric says `direction: lower` is refused (`gave_up`): a cost is not a score.
+  - An example of a reference solution below 1, the template: its reference controller
+    measures a `mean_goal_progress` of about 0.896. With `value` null the gate answers
+    `needs_anchor` and reports the number. With `"value": 0.8961, "full_at": 0.98` recorded
+    the review line is 0.8782; the next run measures 0.8934, `ale validate` prints `FAIL
+    ... oracle={'reward': 0.89}` (`oracle_not_full`, exit 2), and the gate answers `built`.
+    A run at 0.86, or a slower controller in `solution/` (it measures 0.79), is
+    `needs_input`.
+  - For every task that was valid before, the line is where it was: the earlier reward
+    reached 1.0 at `measured >= value x full_at`. One difference: the engine's rounding
+    used to give half a percent below that (a reward of 0.995 counted as 1.0); the gate
+    compares the unrounded reward with the line itself.
+- **The domain lint (`scripts/lint_domain.py`).** `value` must lie in (0, 1] (the metric is
+  a score); `full_at` is required and must lie in (0, 1] (the review's tolerance: nothing
+  saturates and nothing is capped); `direction`, when present, must be `higher` (a null
+  is refused: graders that read the key take `higher` for a missing one only). A metric
+  named like one of the kit's own entries in a verdict (`ratio`, `anchor_recorded`,
+  `reward_exact`, `match_lock_ok`, `probes_total`, `probes_passed`) is refused.
+  `scoring_cap` in `tests/grader_config.json` is no longer read.
+- **The registry (`scripts/export_registry.py`, `schemas/task-registry.schema.json`).** The
+  field names stay, so readers of the export keep working. `anchor`, `anchor_full_at` and
+  `anchor_source` are the review record, both numbers in (0, 1] (`full_at` is required
+  here too: the export no longer reads a missing one as 1.0); `score_cap` is 1.0 for
+  every task and in the aggregation policy; `metric_direction` is always
+  `higher_is_better`. The schema says so (descriptions, `const` and `maximum`). Neither the
+  schema's nor the export's version changed: no field was added, renamed or removed, and an
+  export made now validates against the schema as it was. The other way round does not
+  hold: an export made before (`score_cap` 1.5, and one `anchor` above 1) is refused by the
+  schema as it is now, so a consumer validates an export against the schema of the commit
+  the export was made from, or installs a fresh one.
+- **The template.** Its metric was a mean distance to the goal (a cost, `direction:
+  lower`); it is `mean_goal_progress` now, the fraction of the starting distance that is
+  closed, averaged over the steps: a score in [0, 1]. `tests/verify.py` calls
+  `measured_rewards`; the instruction tells the agent that this number is its reward; the
+  practice grader prints the same metric; `tests/anchor.json` ships `direction: higher`,
+  `full_at: 0.98` and a note that says what the file is. Measured with the template's own
+  grader on the host (the solver started without the account switch; no container): the
+  reference controller between 0.8932 and 0.8983 in 100 runs of 60 episodes, standing
+  still 0, a constant policy 0 by the match lock, a slower proportional controller 0.7923.
+  Both graders take the starting distance by the environment's own formula, so standing
+  still measures exactly 0 (with `math.hypot` it measured up to 2e-16).
+- **The tasks.** The 71 tasks with a vendored kit carry the new copy, byte for byte
+  (`space/freeflyer_estimator_and_controller_from_docs` writes its own reward and has no
+  copy). Most graders are as they were: they call `ratio_rewards`, and their metric was a
+  number in [0, 1] already. Each of the 72 tasks was read for its call into the kit, its
+  reads of the verdict, the bound of its metric and what it tells the agent. What changed:
+  - `arm/novel_object_6dof_grasp_detection` is the one task whose metric and
+    `tests/anchor.json` change. Its metric was a gain in average-precision points
+    (`ap_gain`; the reference solution 64.47), which is not a score. It is
+    `ap_gain_fraction` = `ap_gain` / (100 - the starting detector's mean AP): the gain as a
+    fraction of the largest gain there can be, 0 for the starting detector unchanged and 1
+    for a mean AP of 100. The record's `value` is 0.6997739797944136, the measurement of
+    2026-11-07 on the new metric (64.4729 / 92.1338916016018); nothing was measured again.
+    The verdict keeps `mean_ap` and `ap_gain` beside the metric.
+  - `ground/racecar_time_trial_on_unseen_track` and
+    `ground/racecar_head_to_head_race_on_unseen_track` computed `clip(score / anchor /
+    full_at)` themselves and held the kit's reward to it; their graders now hold it to
+    `clip(score, 0, 1)`. Their frozen scoring modules, `grader_manifest.json`, selection
+    records and `tests/anchor.json` are byte-identical: the modules still write the earlier
+    figure into the score record's `reward` field, which the grader no longer reads.
+  - Thirteen graders read `verdict["metrics"]["ratio"]` in the last statement of `main()`,
+    a log line after the verdict is written. With the new kit that is a `KeyError` and a
+    non-zero exit, which the engine turns into a task error, in every verify that reaches
+    the end of `main()`, that is every one that scores episodes and writes their verdict.
+    A verify that returns earlier with a zero verdict (no submission to grade, as in the
+    untouched pass) never reaches the statement. One more grader wrote `ratio` into a zero
+    verdict it builds itself. Those statements changed, and nothing else in the fourteen
+    files.
+  - What an agent is told. Sixteen sentences in fifteen `instruction.md` said that the
+    reward is relative to a hidden reference value, that a result slightly below the
+    reference's level counts as full, or that a gain is capped. Each now says that the
+    named score is the reward. Nothing else of an instruction changed. Two sentences in
+    practice graders that an agent can read changed as well: `shoe_lacing_and_boxing`'s
+    said that the hidden grader "relates the score to a hidden reference value" and says
+    that "its work_score is the reward itself" (a frozen file: below); and
+    `longtail_manipulation_recovery`'s said that it never prints "the grader's ratio or
+    reward", where the grader has no ratio any more, and says "the grader's reward". The
+    other practice and self-check tools under `environment/` were read once more: six
+    practice graders say that they do "not know the reference value" and print no score,
+    and a seventh that it "knows no reference value", which is still true of each.
+  - Maintainers' texts that gave the earlier rule as the task's scoring (`tests/README.md`
+    of twelve tasks, a `NOTICE.md`, a review note, two `task.toml` comments, grader
+    docstrings) say the new rule. Dated numbers stay, in the past tense with the date.
+  - Two repository tests held the earlier formula:
+    `test_shoe_lacing_and_boxing_hidden_set.py` and
+    `test_verify_survivor_freeflyer_environment_twin_from_flight_images.py`.
+  - No task's difficulty, numbers, hidden set or seeds changed, and no `tests/anchor.json`
+    but the grasp task's: the other 71 are byte-identical.
+- **What the reference solutions read now.** 39 tasks record 1.0 with `full_at` 1.0 and 22
+  record 1.0 with a `full_at` of 0.85 to 0.98: their reference solutions read 1.00
+  whenever they repeat the recorded value. A re-validation that lands between the review
+  line and 1 read 1.00 before and now reads what it measured, with `oracle_not_full` from
+  the engine and `built` from the gate (`visual_low_level_flight_control` draws eight
+  fresh scenes per verify, `full_at` 0.85: seven of eight was 1.00 and is 0.88). Eleven
+  record less than 1. One of them reads 1.00 after rounding
+  (`quadruped_hazardous_plant_inspection`, 0.9996). For the other ten the engine's
+  `ale validate` reports `oracle_not_full` from now on and the gate decides:
+  `dexhand_shape_sorter_all_pieces` 0.59, `novel_object_6dof_grasp_detection` 0.70,
+  `driving_safety_supervisor` 0.90, `object_finding_and_organizing_on_messy_desk` 0.91,
+  `aerial_search_geolocation` and `house_cleaning_with_tools` 0.93, `hazard_bay_build`
+  0.96, `pump_skid_startup_and_operation`, `hot3d_sharpa_retarget` and
+  `fault_adaptive_spacecraft_docking` 0.98.
+- **Records that hold the sha256 of grader files.**
+  - `arm/keyed_nut_peg_assembly`, amendment 13 of `tests/hidden/selection.json`. Five of
+    its frozen files changed (`tests/verify.py` and four files of the kit), so the task's
+    rule ran again, with the task's own tool: pre-registered first, then each of the 16
+    hidden and 24 development candidates once through the grader, then the reference's
+    full verify of the set. The task image is the one amendment 12 built from
+    `environment/`, which this change does not touch. Every candidate repeats amendment 12
+    (kept or dropped, kit complete, nuts, steps): 12 of 16 hidden candidates kept and the
+    same set of ten; the same 22 of 24 development candidates and the same 16 kits; the
+    anchor's verify measures 1.0, ten of ten kits, every episode repeating its selection
+    run to the step. `tests/ref/episodes.json`, `environment/commission_service/kits.json`
+    and `tests/anchor.json` are unchanged. These 41 runs are also the first runs of the
+    new kit inside a task image: the verdicts carry no `ratio`, and the reward is
+    `kit_success_rate` itself.
+  - `ground/driving_safety_supervisor`: `tests/hidden/selection.json` freezes
+    `tests/verify.py`, and a repository test holds the record to the file. The task's own
+    rule for a changed frozen file is a new selection (the simulator on a GPU, a new hidden
+    set). It was not applied: the file's syntax tree differs in the one log statement, and
+    the selection's runs call the grader's functions through `tests/review/run_episode.py`
+    and never reach `main()`. `frozen` holds the file's sha256 as it is now, and a
+    `frozen_notes` entry keeps the sha256 of the selection and says why the selection
+    stays in force (the form `pipe_spool_push_fit_assembly`'s record got in section 19).
+    No candidate was run again. The task's maintainer can still have the set selected
+    again.
+  - `arm/pipe_spool_push_fit_assembly`: nothing to record. Its `frozen` names 29 files,
+    neither `tests/verify.py` nor a kit file among them, and equals the files.
+  - `arm/grocery_shelf_restocking`, `arm/kitchen_appliance_tending` and
+    `arm/lab_sample_handling`: `tests/hidden/episode_selection.json` freezes
+    `tests/verify.py`, whose closing log statement changed. As for
+    `driving_safety_supervisor`, `frozen` holds the file's sha256 as it is now and a dated
+    `frozen_notes` entry keeps the earlier sha256 and says what changed and why the draw
+    stays in force; each task's `tests/NOTICE.md` has one sentence. In all three the
+    file's syntax tree differs in the last statement of `main()` only, and the rule's runs
+    call `verify.run_episodes` (kitchen: also the reference in process) and never `main()`.
+    A full verify does run `main()` to its end, as the validate runs in the evidence of
+    the kitchen's and the laboratory's amendments did; the statement is the last thing it
+    does, after the verdict is written, and the notes say that. Neither a new draw nor an
+    `amend` (kitchen: the reference in process on every episode; laboratory: a full verify
+    of the reference) was made. With the notes, `select_set.py` of the kitchen and the
+    laboratory task finds its frozen files equal to the record again (`make` answers that
+    the latest draw is made; `amend` would find nothing to amend). The grocery task's still
+    refuses, for `environment/assets.sha256`: that entry has disagreed with the file since
+    the asset dataset was renamed (section 19) and is left as it was.
+  - `arm/shoe_lacing_and_boxing`, amendment 5 of `tests/hidden/selection.json`, of a new
+    kind, `docstring`. The sentence of the practice grader that changed (above) is in
+    `practice/grade.py` of the givens: two byte-identical copies and a pin in
+    `tests/given_hashes.json`, which the selection freezes. The task's earlier amendments
+    were each checked by a full verify of the reference on the amended image. This one ran
+    nothing, and says so: the grader never imports or runs the file (it compares its
+    root-owned copy with `given_hashes.json`), no statement of the file changed, and an
+    image holds no copy of it. In place of a run,
+    `tests/test_shoe_lacing_and_boxing_hidden_set.py` rebuilds the earlier file from the
+    present one and the recorded sentence and the earlier `given_hashes.json` from the
+    recorded pin, holds both to their earlier sha256, and compares the two syntax trees,
+    which are the same but for the docstring. Each of twelve deliberate faults (a
+    statement changed too, another sentence changed too, a wrong pin or sentence in the
+    record, a run or another image claimed, a second file or pin changed, the agent's copy
+    left as it was) fails that test file.
+  - Not edited, as in section 19: records that describe the files as they were when the
+    record was made and that no grader, image build or repository test reads. For
+    `tests/verify.py`: the `verifier` table in the two selection records of
+    `racecar_head_to_head_race_on_unseen_track`; `tests/review/evidence_index.json` of
+    `rov_requirements_engineering_from_tender` (also for `tests/NOTICE.md`). For the kit's
+    files: `tests/task_record.json` of `bimanual_tray_carry_controller_from_docs`, the
+    head-to-head records again, and one row of the table in
+    `tensegrity_requirements_replica_from_photos`'s `tests/README.md`. The pull request
+    lists the old and the new sha256.
+- **Identity.** The 71 tasks with a vendored kit have a new content digest; 15 of them
+  (the changed instructions) a new spec hash as well.
+  `freeflyer_estimator_and_controller_from_docs` is untouched. `identity-history.json`
+  carries the 71 new records in the same pull request, each above the task's earlier
+  ones, so the registry cross-check describes the tree. Five tasks changed once more
+  after that export (`shoe_lacing_and_boxing`, `grocery_shelf_restocking`,
+  `kitchen_appliance_tending`, `lab_sample_handling`, `longtail_manipulation_recovery`:
+  the records and the two sentences above) and have one more record each, above the
+  first. Four then changed again, in the one sentence of their records' notes that says
+  which verifies the earlier log statement would have ended (`driving_safety_supervisor`,
+  `grocery_shelf_restocking`, `kitchen_appliance_tending`, `lab_sample_handling`), and
+  have one more record each, above the others. No earlier record was pruned:
+  whether results recorded against the earlier identities should stop matching a
+  registered identity (`docs/dev/registry-export.md`) is left to the owner; the published
+  task logs already read as measured (section 22).
+- **What a contributor does differently.**
+  1. The metric is the task's score, a number in [0, 1] where 1 is a perfect result;
+     anything else is redefined in the grader (`docs/contributing-a-task.md` section 5 has
+     the usual cases).
+  2. The grader hands it to `measured_rewards`.
+  3. The task is validated with the gate, `uv run ale-onboard --gate-only <task_dir>
+     --json`, until it answers `built`; `ale validate` alone is not the verdict. The pull
+     request template asks for the gate's answer, not for an `ok` line.
+  4. `tests/anchor.json` is the record of the reference solution: `value` in (0, 1] from a
+     real run, `full_at` in (0, 1] from the spread of a few runs. The reference solution
+     need not score 1.0.
+  5. The instruction tells the agent what is measured and that this number is the reward,
+     and says nothing about a reference solution's result.
+- **What an open pull request has to do after this merges.** CI checks a pull request
+  merged with `main`, so the byte comparison of the kit fails on its next run. On the
+  branch: merge `main`; copy the kit again (`cp -r shared/robotics_grader/.
+  tasks/<platform>/<slug>/tests/robotics_grader/`); check the grader against the new kit (a
+  metric outside [0, 1] or a lower-is-better call is a task error now; a line that reads
+  `verdict["metrics"]["ratio"]`, as the template's log line did, raises `KeyError` after the
+  verdict is written and costs the episode its score; `scoring_cap` and
+  `anchor["direction"] == "lower"` have no effect any more); make `tests/anchor.json` pass
+  the lint (`value` and `full_at` in (0, 1], no `direction` but `higher`); correct an
+  instruction that promises full credit at the reference's level; then run the gate again
+  until it answers `built`. Frontier-model results measured before need no new run: the
+  score as measured is the value of the task's metric in the run's `verification.json`,
+  which `scripts/trajectories.py` reads.
+- **Documents.** `README.md`, `README.zh-CN.md`, `CLAUDE.md`, `CONTRIBUTING.md`,
+  `templates/README.md` ("Scoring", "The record of the reference solution", "How a task is
+  validated: the gate"), `docs/architecture.md`, `docs/contributing-a-task.md` (sections 5
+  and 6), `docs/security-model.md`, `docs/dev/registry-export.md`, the four onboarding
+  skills, section 7.1 of the trajectory skill, the pull request template and the comments
+  of `pr-checks.yml` say the above. The dated records (`docs/dev/20260902-*.md`,
+  `docs/evidence/README.md`) carry a note of 2026-12-03 and are otherwise as they were.
+- **Checked.** The kit's selftest on the system Python; each of 23 deliberate faults put
+  into `scoring.py` fails it, except one that changes only which message refuses a NaN.
+  `tests/test_ale_onboard.py`, `test_lint_domain.py`, `test_export_registry.py` (the real
+  loader on a copy of the template included), `test_template_task.py`, `test_skills.py`
+  follow; each of 46 deliberate faults put into the gate, the lint, the export, the schema
+  and the template fails one of them, and so does each of 16 more put into the gate's
+  later branches (a reference solution taken for full from a reward of 0.99 among them).
+  With the rule for a missing declared metric as it is now, each of 54 faults put into
+  the gate fails `tests/test_ale_onboard.py`: the exception for a grader's own verdict
+  given to a verdict of the kit, or a threshold of 0.99 of its own, a reward of 0 taken
+  for one at a line, and the faults of the earlier rounds again, fitted to the code as it
+  is. A 55th cannot change an answer (it widens a statement that only a reward of 1.00
+  reaches).
+  `scripts/trajectories.py` is unchanged:
+  `tests/test_trajectories.py` now makes verdicts with the kit as it is (`measured_rewards`,
+  `ratio_rewards`, `zero_verdict`, through `write_verdict`) and holds the script to leaving
+  each as it is, by the case `measured` or `zero`, without `reference_relative`. No image
+  was built and no task was run for the kit and the tooling. On the tree with the tasks
+  and the vendored kit: the kit's selftest on Python 3.10 to 3.13; the byte comparison of
+  the 72 copies; the repository tests; `ale lint` over `tasks/` and `templates/`; the
+  GPU-model check; the domain lint, the asset check and the card check; an export of the
+  72 tasks against the schema, and the identity cross-check. The task runs of
+  `keyed_nut_peg_assembly`'s amendment 13 were the first with the new kit in a task image.
+- **Real validations.** Four tasks then went through the gate for real (the pinned engine,
+  `ale-onboard --gate-only`, one task at a time), on the tree with the tasks and the
+  vendored kit as it was before the last corrections of this section. All four came out
+  as expected:
+
+  | task | `ale validate` | the gate |
+  |---|---|---|
+  | `humanoid_robot_description_from_calibration_records` (`validate-79f8a36e`) | exit 0, `ok`: untouched 0.0, oracle 1.0 | `built`, review line 1.0 |
+  | `dexhand_shape_sorter_all_pieces` (`validate-e17190c8`) | exit 2, `FAIL`, `oracle_not_full`: untouched 0.0, oracle 0.59 (unrounded 0.5909090909090908) | `built`, review line 0.5022727272727272 (0.5909090909090908 x 0.85) |
+  | `racecar_time_trial_on_unseen_track` (`validate-c6979ff7`) | exit 0, `ok`: untouched 0.0, oracle 1.0 | `built`, review line 0.98 |
+  | `novel_object_6dof_grasp_detection` (`validate-66fcb712`) | exit 2, `FAIL`, `oracle_not_full`: untouched 0.0, oracle 0.7 (unrounded 0.7010684584212784) | `built`, review line 0.6857785001985253 (0.6997739797944136 x 0.98) |
+
+  None of the eight verdicts carries a `ratio`, and every episode's lock holds the
+  identity the history records for its task. The shape sorter's four state hashes equal
+  those of the run its record came from, and the grasp task's 448 per-frame values equal
+  those of its last run under the earlier kit (which read 1.00 by the ratio). The time
+  trial's two passes reach 0.0 and 1.0 only, where the earlier check of the kit's reward
+  and the new one agree; its grader's own `write_verdict()` on the host, with scores
+  between 0.25 and 0.99, writes the score as the reward, where the earlier check would
+  have ended each as a task error. None of the four tasks changed after these runs. The
+  gate's corrections made after them (above: a declared metric that the grader does not
+  report, a record outside (0, 1], a reward of 0 at a line, the `needs_anchor` text, a
+  whole line printed as 1.0) leave the four answers as they were: the runs' records read
+  again by the gate as it is now give the same status, reward, review line and failure
+  codes.
+- **Left as it is, and open.**
+  - Validations. Four tasks were gated (above). Not gated: the template as instantiated,
+    which the worked example in `docs/contributing-a-task.md` section 6 rests on (its
+    numbers come from host-side runs of the template's grader);
+    `racecar_head_to_head_race_on_unseen_track`; and the other eight tasks whose reference
+    solution measures below 0.995. The owner decided on 2026-12-03 that no further real
+    validations are made for this change.
+  - Texts in frozen files that still word the earlier rule, because changing each needs
+    its task's own amendment with a recorded run. One is readable by an agent: the band
+    rule that `bimanual_tray_carry_controller_from_docs` prints ("score = min(1, ... /
+    anchor), anchor = 1.0000"), which is still what its grader computes and is the score
+    itself because that anchor is exactly 1.0. The others are the graders' own: the
+    docstring of `rov_final_assembly_and_trim_single_arm`'s `tests/verify.py`; the
+    docstring, the `aggregate` row and `aggregate()` of
+    `rov_subsea_manifold_leak_isolation`'s `tests/subseacell/scoring.py`, which its
+    `verify.py` never calls; the docstring of `write_verdict` in `shoe_lacing_and_boxing`'s
+    `tests/verify.py`; and the frozen scoring modules of the head-to-head task (above).
+  - One more sentence that an agent can read names a hidden reference value, and does not
+    word the earlier rule: the docstring of the cell library that `shoe_lacing_and_boxing`
+    hands the agent (`shoecell/__init__.py`, three byte-identical copies, pinned by
+    `tests/given_hashes.json`) says that between the agent's copy and the grader's "only
+    the seeds, the hidden reference value and the reference program differ". It does not
+    say that the score relates to that value, and the grader's side does keep a record of
+    the reference solution that the agent cannot see, so it is still true and stays.
+  - `keyed_nut_peg_assembly`'s amendment 13 says of the earlier log statement that it
+    "would have ended every verify with an error". As in the four records above, that
+    holds for every verify that reaches the end of `main()`, not for one that returns
+    earlier with a zero verdict. The sentence is part of what was pre-registered before
+    the amendment's runs and stays as it was recorded.
+  - `rov_final_assembly_and_trim_single_arm`'s review tool accepts a selection when two
+    verifies of the reference read a reward of exactly 1.0 (`tests/review/select_set.py`,
+    a file its record pins). Under the earlier rule that meant an `assembly_score` of at
+    least 0.97, the task's `full_at`; it now means 1.0. The task's next selection should
+    compare with `value` x `full_at`.
+  - `space/freeflyer_estimator_and_controller_from_docs` is accepted by the gate at a
+    reward of 1.00 with the note that its grader reports no metric named
+    `acceptance_score`. Reporting the score under that name is a change of the task, by
+    its own procedure.
+  - A verdict of `novel_object_6dof_grasp_detection` made with the earlier kit (metric
+    `ap_gain`) is converted by `scripts/trajectories.py` with the `tests/anchor.json` of
+    the task version that ran. Read against the file as it is now it is not converted
+    (nothing wrong is written); section 7.1 of the trajectory skill says how to export
+    such a run.
+  - `note` and `source` of 57 `tests/anchor.json` word the earlier rule. The files stay
+    byte-identical in this change; rewording them moves the repository tests and freeze
+    records that pin them.
+  - The review line is `value` x `full_at` exactly. Under the earlier rule the engine's
+    rounding accepted a reference solution from 0.995 of that line. A task that sized
+    `full_at` with that half percent in mind may want it resized:
+    `driving_safety_supervisor` chose 0.955 so that its reference losing its best episode
+    still read 1.00, and that case is now just below the line.
+  - `grocery_shelf_restocking`'s selection record still names the sha256 its asset list
+    had before the dataset was renamed (section 19), and the task's `select_set.py` refuses
+    `run` and `make` for it.
+  - Five decisions of this section were taken without the run a task's own rule asks
+    for, and can still be replaced by that run: `driving_safety_supervisor` (a new
+    selection), `grocery_shelf_restocking` (a new draw), `kitchen_appliance_tending` and
+    `lab_sample_handling` (an `amend`), `shoe_lacing_and_boxing` (a full verify of the
+    reference, as its earlier amendments had). For the first four, whose frozen grader
+    file changed in its closing log line alone, the owner decided on 2026-12-03 that they
+    keep their hidden sets, with the record's hash updated and a dated note, without a new
+    run or a new selection.
+  - Not touched, the owner's open items: the per-venue constants that the two racecar
+    tasks take from their reference program inside their own metric; the energy term of
+    `freeflyer_uncrewed_station_caretaking`; the tasks whose largest reachable value is
+    below 1 (`fault_adaptive_spacecraft_docking`, `aerial_search_geolocation`).
+  - The kit refuses `ratio` as a task's metric name or extra, which costs an episode its
+    score if a grader ever passes one; no task does, and the lint now refuses such a metric
+    name before a run. The schema of the registry export is tighter without a version bump
+    (above). Both stay as they are.
+
 ## Open items
 
 - Website, display-only pull request: remove the backend (API, database service, sign-in,
@@ -959,6 +1626,10 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   regular file, ignored `__pycache__/` included. Export from a clean commit; `--allow-dirty`
   is for throwaway exports and never writes the canonical `identity-history.json`.
 - The template and the worked example each validate in well under a minute.
+- The benchmark's verdict on a task is the gate's (`ale-onboard --gate-only`), not `ale
+  validate`'s: the engine reports `oracle_not_full` for every reference solution that
+  measures below 0.995, and the gate accepts the task at its review line, `value` x
+  `full_at` of `tests/anchor.json` (section 23).
 - Engine commands run from `vendor/ale` with `VIRTUAL_ENV=` cleared and
   `DOCKER_HOST=unix:///var/run/docker.sock` pinned (two docker contexts on the dev machine).
   `uvx ruff`, not `uv run ruff` (ruff is not a project dependency).
@@ -971,8 +1642,8 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   (sections 8 and 11).
 - `ale validate` does not keep a stage's stderr; it is in the episode's
   `trace.execution.jsonl`.
-- A null anchor is not an error: the engine fails the run with `oracle_not_full` and
-  `harness/ale_onboard.py` reads that as `needs_anchor` with the measured value.
+- A null `value` in `tests/anchor.json` is not an error: the run is scored like any other
+  and `harness/ale_onboard.py` answers `needs_anchor` with the measured value.
 - A task that hands the agent a copy of its simulator must seed episodes with 64 bits and
   draw hidden values through a keyed hash; an LCG or a 31-bit seed gives the episode away.
 - A Python wheel can bundle its own OpenBLAS (numpy, scipy, opencv-python and cvxopt each do),

@@ -18,6 +18,18 @@
     "spec_hash": "sha256:0666582595f4edfb056b6d64162a915349d51d0fb88d04405fe736614fe59c39"
   },
   {
+    "content_digest": "sha256:83cfbaaae5e7392d6a7c9796b4b466fe06a422ab24c263d2cedbf291e43ef44e",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "aerial_search_geolocation",
+    "spec_hash": "sha256:31059e9dd177cdd71dc7c7f88ba040c3a479ec6f921cc8e54d10735ec94e09f9"
+  },
+  {
+    "content_digest": "sha256:e83b608711a29d3877a4065b6b73c1f13cea480b890987cb7a05cbc0a1b9aa1b",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "aerial_search_geolocation",
+    "spec_hash": "sha256:924db70bc162482ae10d2710fc78184aa6ea92897643eedabdcb045b4553880f"
+  },
+  {
     "content_digest": "sha256:9ccc80805f11c79317b21c83de072a4004b102ed765066bdc8ab63f805a489a2",
     "since": "2026-11-24T14:22:28Z",
     "slug": "aerial_search_geolocation",
@@ -58,6 +70,18 @@
     "since": "2026-11-07T16:17:55Z",
     "slug": "aerial_search_geolocation",
     "spec_hash": "sha256:b2e373ac30ce09736a30a916acb250dc84f4c2678f8c012e2dcc6e31aeda7706"
+  },
+  {
+    "content_digest": "sha256:04f1534a459bbbd1742501da906d66bf8162c6b4b72a7d8e223cad7cabe92cd4",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "arm_hidden_mechanism_box",
+    "spec_hash": "sha256:9cd6b3dc6c90214f339ee9a9201cfd658fc3aa6e107f5be308f58284471a1f05"
+  },
+  {
+    "content_digest": "sha256:16c024f4304bc227569e1e3d2c07e056543ef433b4c30d93615665ad545fdfba",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "arm_hidden_mechanism_box",
+    "spec_hash": "sha256:9cd6b3dc6c90214f339ee9a9201cfd658fc3aa6e107f5be308f58284471a1f05"
   },
   {
     "content_digest": "sha256:5890d04254628b82eefd8a546b5597c8688be5835a8ed3cbef5dfe4e4c004206",
@@ -120,6 +144,18 @@
     "spec_hash": "sha256:472d0e693dc5010a5d406716d9f5158cd1bcacc1493d3bad88e468e72ac6a5d5"
   },
   {
+    "content_digest": "sha256:3b81f9da5d52e8089eb133184d2fa0fb3719d5e8a73bb43e9d83d07ffe4e9f3f",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "bimanual_cad_design_from_photos",
+    "spec_hash": "sha256:fef89b7604b5b2b49db9d96a226ee8fbccb339a20060dd5eac230015c4cc65fb"
+  },
+  {
+    "content_digest": "sha256:f0d4b4045dc3ddcfe7aaa38170c17bedee6282fc4672c0d23e5145cdffe982f7",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "bimanual_cad_design_from_photos",
+    "spec_hash": "sha256:fef89b7604b5b2b49db9d96a226ee8fbccb339a20060dd5eac230015c4cc65fb"
+  },
+  {
     "content_digest": "sha256:78d551acea4986ae9c2a5bcbedf1b49af7d028f0d45a7d54be9ab8fc2c3b5dce",
     "since": "2026-11-24T14:22:28Z",
     "slug": "bimanual_cad_design_from_photos",
@@ -174,6 +210,18 @@
     "spec_hash": "sha256:ee4abc6bffe5e48ea067f47fb4dd99e5b496198df89fa7b9ed577f7ffa4b5d7e"
   },
   {
+    "content_digest": "sha256:95da5fc707c1c0ec7578ba5cdc87e689655d455e80a8717442448451da4435b7",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "bimanual_requirements_replica_from_photos",
+    "spec_hash": "sha256:ef8279f08c3bc44d07e0e36845eb794438da14a0f213a2f03fe5fe88475801a9"
+  },
+  {
+    "content_digest": "sha256:ef548774a5aac640640c09005ff68b8934df25d1512f14b451e6771e401558b9",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "bimanual_requirements_replica_from_photos",
+    "spec_hash": "sha256:ef8279f08c3bc44d07e0e36845eb794438da14a0f213a2f03fe5fe88475801a9"
+  },
+  {
     "content_digest": "sha256:1ebb01ead8f53ecbce644340d41e83676507bbe30527111badd22d6f16a00ce1",
     "since": "2026-11-24T14:22:28Z",
     "slug": "bimanual_requirements_replica_from_photos",
@@ -222,10 +270,28 @@
     "spec_hash": "sha256:6f50e78650ad63dcb90181ebb568da7f2cfcf336edbd672226d5cf9c648b77e8"
   },
   {
+    "content_digest": "sha256:f1b8820c0a4b89f949a53b320357e12b4de1876563f75a46011eaf711bb14c9a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "bimanual_tray_carry_controller_from_docs",
+    "spec_hash": "sha256:b29c04dc3db989c9889942a40ef020163b3fbb5268d90cdbf5cfb2f0bf26d42e"
+  },
+  {
     "content_digest": "sha256:6c72628a3170b294875c79b107b6867c7942b5044c54f823b3d79f7c274db73b",
     "since": "2026-11-26T08:51:42Z",
     "slug": "bimanual_tray_carry_controller_from_docs",
     "spec_hash": "sha256:b29c04dc3db989c9889942a40ef020163b3fbb5268d90cdbf5cfb2f0bf26d42e"
+  },
+  {
+    "content_digest": "sha256:21e88d211b888fd65493253ca8572a9c7fbdbc3d0c1cc79b602d7932329fc664",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "cabinet_door_hanging",
+    "spec_hash": "sha256:f290d12ed50e892861eb48711a1aa599f6d5fac266355a3c4871d0952de6f36e"
+  },
+  {
+    "content_digest": "sha256:d35dffff83be339eddd4c34dbc1d0ad4ac725c4c0a9a1e431781735407f560ff",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "cabinet_door_hanging",
+    "spec_hash": "sha256:f290d12ed50e892861eb48711a1aa599f6d5fac266355a3c4871d0952de6f36e"
   },
   {
     "content_digest": "sha256:3fb5f6c18938924adecf4a9e9cc3bf461f806235ce262b5780c84230eba47dfa",
@@ -238,6 +304,18 @@
     "since": "2026-11-25T00:42:22Z",
     "slug": "cabinet_door_hanging",
     "spec_hash": "sha256:a5209933f0fdb657c20d5a095e7110e569df4350fd43a1942bbfc1f29a25ccf5"
+  },
+  {
+    "content_digest": "sha256:cbcaeb0d34099c6d23a3ae556d7bed2f32f3a09df01a363e70c7541e723cd6d5",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "cable_routing_through_clips",
+    "spec_hash": "sha256:5e7a60f9b0303c8c949adfb66c5c81a147912c4b9b48a94b0716cf10913384f6"
+  },
+  {
+    "content_digest": "sha256:1638d7e81e45861599921643422520abe7181983c8f00df2ee5e5d9ddea5e6bf",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "cable_routing_through_clips",
+    "spec_hash": "sha256:5e7a60f9b0303c8c949adfb66c5c81a147912c4b9b48a94b0716cf10913384f6"
   },
   {
     "content_digest": "sha256:a7ffc4c85113e4fc14ffb30e8ffd61471b382a1119c4db367801ac96f79951c5",
@@ -258,10 +336,34 @@
     "spec_hash": "sha256:6150e869f30239af8af4779cf3cd6038fab179baa8b36e4bc0fbcca90c17b80a"
   },
   {
+    "content_digest": "sha256:5d0c146b52c796eef0a0cd2e008e3d3670bea5991ec6af39df50c72cb62754b6",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "cloth_material_id_from_video",
+    "spec_hash": "sha256:2f11dc6dcdbe8d809d44b478676a4de587c4d454d986918b87d746eafbfb06ae"
+  },
+  {
+    "content_digest": "sha256:f7e55d7b78a459df5d9a35d4e3aafeee881506e6304fd050d52d466b55262748",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "cloth_material_id_from_video",
+    "spec_hash": "sha256:2f11dc6dcdbe8d809d44b478676a4de587c4d454d986918b87d746eafbfb06ae"
+  },
+  {
     "content_digest": "sha256:b8e3a59b9bac5c82bc36e753bb1997276162f0fcf2257e9a0fca5248325555f2",
     "since": "2026-11-26T08:19:06Z",
     "slug": "cloth_material_id_from_video",
     "spec_hash": "sha256:2f11dc6dcdbe8d809d44b478676a4de587c4d454d986918b87d746eafbfb06ae"
+  },
+  {
+    "content_digest": "sha256:5de43e8a48eaf2582789b6208cf750eba1060535e7a6ab08f6271864eef62a8a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "cross_embodiment_adaptation",
+    "spec_hash": "sha256:107381c705b31220114c38682bf3bf34269c88ddd22c0e498763ff57d4b6da62"
+  },
+  {
+    "content_digest": "sha256:7202adfcc7db8a4932b8ff6727d786bee54e2577fc14269136e8c6336fad99be",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "cross_embodiment_adaptation",
+    "spec_hash": "sha256:107381c705b31220114c38682bf3bf34269c88ddd22c0e498763ff57d4b6da62"
   },
   {
     "content_digest": "sha256:1e2a5bab3d5f3547fa9c2060d3b290c7c086074c39d122b9a445c649816c65d3",
@@ -274,6 +376,18 @@
     "since": "2026-11-23T02:15:39Z",
     "slug": "cross_embodiment_adaptation",
     "spec_hash": "sha256:107381c705b31220114c38682bf3bf34269c88ddd22c0e498763ff57d4b6da62"
+  },
+  {
+    "content_digest": "sha256:5ffacaca6c2a98e9acad9d86548a8451d9da83c92105beca71a3df2ed74e75e8",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dexhand_shape_sorter_all_pieces",
+    "spec_hash": "sha256:c7e56db4da59c81d3c0bb8ad938b7c10cab52ae89e4566185ed25dc0d1ebcf43"
+  },
+  {
+    "content_digest": "sha256:97217400caedd7fd413702cc8f06839c6a8401dba4286bbad5a028a8a31b4969",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dexhand_shape_sorter_all_pieces",
+    "spec_hash": "sha256:96db766ace59ad810ab9a0919f22fdaf26cf0dbafbc184fb5a53122b01fd19ab"
   },
   {
     "content_digest": "sha256:eeac20a544fce96b19462b062ad5de9a22aa26215169d56f4dab93873c2ad867",
@@ -330,6 +444,18 @@
     "spec_hash": "sha256:6e5220c8e1f23619af7b813d0c474767decdddfcf79f2133b4d1c442f9b581a8"
   },
   {
+    "content_digest": "sha256:5dd854d97df5baea6a6be599ec912cccaa83a40f52f998f7199800e7a1e8cf83",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dexterous_hand_cad_design_from_photos",
+    "spec_hash": "sha256:369b1df4a8579c160478ae7fb110b56eeb4d3e99d587f2d6e08900bd33e5de78"
+  },
+  {
+    "content_digest": "sha256:4ebc9ea6e64f33c19c746f47a00c89ae248cd8a5f65826bb4a570e85222d3871",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dexterous_hand_cad_design_from_photos",
+    "spec_hash": "sha256:369b1df4a8579c160478ae7fb110b56eeb4d3e99d587f2d6e08900bd33e5de78"
+  },
+  {
     "content_digest": "sha256:5c98357e8bef1334439092541f98ff395e32a81e24243ecc11bd7e89f1a6393d",
     "since": "2026-11-24T14:22:28Z",
     "slug": "dexterous_hand_cad_design_from_photos",
@@ -342,10 +468,34 @@
     "spec_hash": "sha256:369b1df4a8579c160478ae7fb110b56eeb4d3e99d587f2d6e08900bd33e5de78"
   },
   {
+    "content_digest": "sha256:4a98b2b782915b53a0a8334788bad2551a2368b229f6dd7971de82a07a003436",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dexterous_hand_environment_twin_from_real_photo",
+    "spec_hash": "sha256:130bfee2ead2103d9b7895df63228637bfd50ac5663eb84a1458608a439e86e4"
+  },
+  {
+    "content_digest": "sha256:19a76c170144661e660c1da7b12d219facfd42fdd4a37837d2e2da5c7558a7af",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dexterous_hand_environment_twin_from_real_photo",
+    "spec_hash": "sha256:130bfee2ead2103d9b7895df63228637bfd50ac5663eb84a1458608a439e86e4"
+  },
+  {
     "content_digest": "sha256:4881d27f4925ba2af91a70b69a22fb9fa91d439257943e1b07b735a74cb1a093",
     "since": "2026-11-27T02:52:17Z",
     "slug": "dexterous_hand_environment_twin_from_real_photo",
     "spec_hash": "sha256:130bfee2ead2103d9b7895df63228637bfd50ac5663eb84a1458608a439e86e4"
+  },
+  {
+    "content_digest": "sha256:b609d7daa079a01557e55c947877a24ffa67252cb39e937ee62fde86e90b7f3a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dexterous_hand_full_assembly_16dof_panda",
+    "spec_hash": "sha256:fedb403f8cc264040ce0e936390e2ce988f81611126d199cb1f97ddd3ec1b1b7"
+  },
+  {
+    "content_digest": "sha256:c017fdf5e39ddbe2fddcd62b428df526fc547f1d73e42fb6fa25e3525e22997c",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dexterous_hand_full_assembly_16dof_panda",
+    "spec_hash": "sha256:fedb403f8cc264040ce0e936390e2ce988f81611126d199cb1f97ddd3ec1b1b7"
   },
   {
     "content_digest": "sha256:95fd2cad38a44f77da9286a2abd8b4cd9995bf1ee3984650f36eedfd4fb51a95",
@@ -360,10 +510,40 @@
     "spec_hash": "sha256:fedb403f8cc264040ce0e936390e2ce988f81611126d199cb1f97ddd3ec1b1b7"
   },
   {
+    "content_digest": "sha256:f00bdc25f5c9ac17ff27747804f4b603dfedf3268b4b8fe8bc6c782d5d54773b",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dexterous_hand_robot_description_from_photos",
+    "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
+  },
+  {
+    "content_digest": "sha256:f4e9e5a9869481b8ed94527aaed74c893e83cf84fdf350aac0bcda30b8f4eb28",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dexterous_hand_robot_description_from_photos",
+    "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
+  },
+  {
     "content_digest": "sha256:6faf9f7ca2f1cf082b7becc8d15946717157edf24ca717afabb59ed43b88ee4e",
     "since": "2026-11-28T06:07:34Z",
     "slug": "dexterous_hand_robot_description_from_photos",
     "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
+  },
+  {
+    "content_digest": "sha256:87d8411d055733487db7e2becbed4f11bb77ddac61570566a6b77dfdefc2ff4d",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "driving_safety_supervisor",
+    "spec_hash": "sha256:54d497972a1de37beba11ea9c9a7a314cd5e4029f584219e23c2899a145de58c"
+  },
+  {
+    "content_digest": "sha256:5f97d774bac431093e7783d00b70eb8ef2eac1aff0964b5f8b3022ebd7a874cb",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "driving_safety_supervisor",
+    "spec_hash": "sha256:54d497972a1de37beba11ea9c9a7a314cd5e4029f584219e23c2899a145de58c"
+  },
+  {
+    "content_digest": "sha256:5e3f96e4d6c3a26e0b1765135718d59c8d1a41b5f474cc3856443b20a57dca47",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "driving_safety_supervisor",
+    "spec_hash": "sha256:54d497972a1de37beba11ea9c9a7a314cd5e4029f584219e23c2899a145de58c"
   },
   {
     "content_digest": "sha256:e244e7627ca27ad01a7f12458421a2957103a347e4aa1a60f3e74b2446d8462b",
@@ -408,6 +588,18 @@
     "spec_hash": "sha256:ed4c38d7cd7e937c8d1e7b66cdcc2915e2c1845d14004dc61afc01f341a8f4b2"
   },
   {
+    "content_digest": "sha256:085d37bcd3b821e72dbbbf0cb478157f2364471113260ed2bd597f6d61cc2171",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "dual_arm_parcel_sorting_on_conveyor",
+    "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
+  },
+  {
+    "content_digest": "sha256:f8fa0c8f4e315e81c8178b92fa4072cba44831814dfe0f784d50c649b808225e",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "dual_arm_parcel_sorting_on_conveyor",
+    "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
+  },
+  {
     "content_digest": "sha256:e09668c37947f99b02ee5dc62ee4a717253da1998590d644aade8b8d8d56d383",
     "since": "2026-11-24T14:22:28Z",
     "slug": "dual_arm_parcel_sorting_on_conveyor",
@@ -420,6 +612,18 @@
     "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
   },
   {
+    "content_digest": "sha256:684c2878a77b85fdb135ce1ebc04e0609137d449b71c445a57981e11abb4fad6",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "earthquake_search_and_rescue",
+    "spec_hash": "sha256:8b74ebbf7fb96c18b24d1759142a19fe0277356e40688caf3c0c4d669481e674"
+  },
+  {
+    "content_digest": "sha256:ee01acea36c87b23362858ec0b6f6f497096d658fba109a473dc506aba15b431",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "earthquake_search_and_rescue",
+    "spec_hash": "sha256:053a357a5cb668b03c57e1ed1250151a7f8869300f2f3e8420895c05ec33f86e"
+  },
+  {
     "content_digest": "sha256:0579bdf9684b4b910e8c4d04426f2512cf8d4eaba41de50da8f9a25de35fa18b",
     "since": "2026-11-24T14:22:28Z",
     "slug": "earthquake_search_and_rescue",
@@ -430,6 +634,18 @@
     "since": "2026-11-22T22:36:09Z",
     "slug": "earthquake_search_and_rescue",
     "spec_hash": "sha256:053a357a5cb668b03c57e1ed1250151a7f8869300f2f3e8420895c05ec33f86e"
+  },
+  {
+    "content_digest": "sha256:9391097c8e4c10bc2120282210eb44ad973b400d39049463a7dc531ca162b857",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "fault_adaptive_spacecraft_docking",
+    "spec_hash": "sha256:eafec912f728d0e3bc32715e414f89696af0ebc2f7e7467c3681814a5ded9f62"
+  },
+  {
+    "content_digest": "sha256:b12ae226f5372eedf786e236df248ddda77b8dac9409e4623b9e6194627ad5fd",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "fault_adaptive_spacecraft_docking",
+    "spec_hash": "sha256:586666e59102756f15b9af0097855ef273656e05fe858844f538660038223cf6"
   },
   {
     "content_digest": "sha256:bc8e43378eb6133abfce642f9bf79a22461c6b2b5b6ae57c8f4771c56fcced37",
@@ -492,6 +708,18 @@
     "spec_hash": "sha256:95b824570ebf68cda4aa08382f7d95b3e4ee0110eefc03191a9cccd1eda8dc7e"
   },
   {
+    "content_digest": "sha256:d47d3917970d363602e3c503e9e8bd3323d5937e63506f5a48902339fbde178e",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "freeflyer_cad_design_from_photos",
+    "spec_hash": "sha256:d06b4135d5f521e18725939d155f75e62aceb49e0ae15d030fea03c55747a6cf"
+  },
+  {
+    "content_digest": "sha256:29db2deaef8282650654a165097cee77b96897789f61c6d38a217d97fc1c00f0",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "freeflyer_cad_design_from_photos",
+    "spec_hash": "sha256:d06b4135d5f521e18725939d155f75e62aceb49e0ae15d030fea03c55747a6cf"
+  },
+  {
     "content_digest": "sha256:eb450abbc8dcf4a942058ba94a7d67074539a4ca05796eb2abe60c64351f0a6f",
     "since": "2026-11-24T14:22:28Z",
     "slug": "freeflyer_cad_design_from_photos",
@@ -510,16 +738,46 @@
     "spec_hash": "sha256:d06b4135d5f521e18725939d155f75e62aceb49e0ae15d030fea03c55747a6cf"
   },
   {
+    "content_digest": "sha256:28c43688e3409a60e7e853be490833f09996c66567625dd8e003b04cba29a605",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "freeflyer_environment_twin_from_flight_images",
+    "spec_hash": "sha256:e118c0ec2f62f1b54e1651ef4285d16de454e651b671b6742e5e45205a6f54b1"
+  },
+  {
+    "content_digest": "sha256:a1d6f2bc263e16fc5f3f5a3aaac5c5c8d66a9f2b9933a24b449040391222e2d6",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "freeflyer_environment_twin_from_flight_images",
+    "spec_hash": "sha256:e118c0ec2f62f1b54e1651ef4285d16de454e651b671b6742e5e45205a6f54b1"
+  },
+  {
     "content_digest": "sha256:1c97e9eeb8083b8f5ae53fac9ae8cefea118745a137e86805884704f57d31207",
     "since": "2026-11-26T05:21:28Z",
     "slug": "freeflyer_environment_twin_from_flight_images",
     "spec_hash": "sha256:e118c0ec2f62f1b54e1651ef4285d16de454e651b671b6742e5e45205a6f54b1"
   },
   {
+    "content_digest": "sha256:e9875e7e3f0de734b3115d7284213122dc99b47c76e5dbc27b39351ab619070f",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "freeflyer_estimator_and_controller_from_docs",
+    "spec_hash": "sha256:1af43619a0e667ff2942262b4664c6695d82abb2dda5271471b7f8a89dbce7cb"
+  },
+  {
     "content_digest": "sha256:57c12b1d197551eb87762a4059b4bf1a60dea8fe1cd63e1cc48e82c17d9da576",
     "since": "2026-11-26T07:42:32Z",
     "slug": "freeflyer_estimator_and_controller_from_docs",
     "spec_hash": "sha256:1af43619a0e667ff2942262b4664c6695d82abb2dda5271471b7f8a89dbce7cb"
+  },
+  {
+    "content_digest": "sha256:69d8f069d767d998f54e5a4c91ccc2e825bd8610d5b1910c97ba668ab6d25b76",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "freeflyer_uncrewed_station_caretaking",
+    "spec_hash": "sha256:19362d5d2a15e50a555d98e31102f3f70694e8bef86175e78dcb5593e3f01aa9"
+  },
+  {
+    "content_digest": "sha256:37449a600ec6590eb2839f89bc32f99dae2c18da8f54fc735f01f1d7ccdd1d07",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "freeflyer_uncrewed_station_caretaking",
+    "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
     "content_digest": "sha256:403ad8900911a3f156fcad4f4d364af3b3785ad016197258e9911620a53e43ef",
@@ -540,10 +798,16 @@
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
-    "content_digest": "sha256:aa83969edeb9d8081de0e860969c89ec5a071b3e37e98ea60ffcc3ef699d2baf",
-    "since": "2026-11-29T02:52:14Z",
+    "content_digest": "sha256:9d88914716bd583d4d7544dca12762006346e73073e1043a054ad667caf39897",
+    "since": "2026-12-03T05:07:18Z",
     "slug": "furniture_assembly_from_drawings",
-    "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
+    "spec_hash": "sha256:2fe358b3eafcb17c2f6000e9186c22a8038df794d0baff418d755fb17bb5c67f"
+  },
+  {
+    "content_digest": "sha256:dc4fc4a4f986a5d797d16d95a4d98af8e832dcbdc162ff26d73b5da7aaa0b0f8",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "furniture_assembly_from_drawings",
+    "spec_hash": "sha256:2fe358b3eafcb17c2f6000e9186c22a8038df794d0baff418d755fb17bb5c67f"
   },
   {
     "content_digest": "sha256:ad9096d7c22e97fb300945aaf65e110a41fccf2fcaa40248858fdc17961ceea3",
@@ -594,6 +858,30 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:5b1875ef71397e1b63b50e1c57bea85c54e61591eedb8721416e3cd2c83b4ddd",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
+    "content_digest": "sha256:dc36dd2507e058a15c51dde977ed9ec50f0c54ecd2db3ffce55e058f6a7ecaf5",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
+    "content_digest": "sha256:3c5d836a476a1ff59de258a094eee5cfdafb39818a5b0539e33325d1119d2d50",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
+    "content_digest": "sha256:5425b1d4d15a5effe102ee23b651369e4ba89d2d10389e17de389f162bfe40ce",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
     "content_digest": "sha256:e78070ff9dcd6e5d5890fc689f348b72c7fd21397475205e0f8829f4435e8493",
     "since": "2026-11-24T20:03:30Z",
     "slug": "grocery_shelf_restocking",
@@ -604,6 +892,18 @@
     "since": "2026-11-24T20:01:10Z",
     "slug": "grocery_shelf_restocking",
     "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
+    "content_digest": "sha256:e884cbe22192f2edf0fe9f768422e3b70407c102da9809d6c7687480d4811228",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "hazard_bay_build",
+    "spec_hash": "sha256:d77cc5f722ba032567ebf87a2c0a494d5df5c62ae0c890231f9460ef2b1a5ff8"
+  },
+  {
+    "content_digest": "sha256:1140c0c6dbf35cefd90f06df2ae350d3da160c30cea023cbbd09950a93b6d282",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "hazard_bay_build",
+    "spec_hash": "sha256:d77cc5f722ba032567ebf87a2c0a494d5df5c62ae0c890231f9460ef2b1a5ff8"
   },
   {
     "content_digest": "sha256:cb6b6373ca8005da155f9eef454ccca20dedc3f1dc4d99695dda85f21b247f40",
@@ -640,6 +940,18 @@
     "since": "2026-11-08T07:02:19Z",
     "slug": "hazard_bay_build",
     "spec_hash": "sha256:f46e4001618a22393af73d1a23ac01adb6b6e992fa0c6982c47e3cfafad259de"
+  },
+  {
+    "content_digest": "sha256:1649ddd426408a96cf00033f7bd949a2572401451fe5e531e023af1548ecb101",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "hot3d_sharpa_retarget",
+    "spec_hash": "sha256:3d4e3fe843e5e015e94b80cfca7913b7f885f547a33bd27a37d3f8edeed8779e"
+  },
+  {
+    "content_digest": "sha256:e97f39a7c660b36da179adf14392676e0349d3cb13344cd5f5e99ac37dede6fd",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "hot3d_sharpa_retarget",
+    "spec_hash": "sha256:3d4e3fe843e5e015e94b80cfca7913b7f885f547a33bd27a37d3f8edeed8779e"
   },
   {
     "content_digest": "sha256:1061d0e579f247336a98a73211cea1dce8aa6082a9afbfde19ea7615a9c18fea",
@@ -696,6 +1008,18 @@
     "spec_hash": "sha256:4e6ee4fd9027232b7798674798dd1711adfe51b9b8cb3fdeabd297eaf248b09d"
   },
   {
+    "content_digest": "sha256:f998bbee8a6ca2e9c51419312f28919a5734db1970ba6438df8ed38055f23df6",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
+  },
+  {
+    "content_digest": "sha256:b737a1062b8b399132f21b5819cf496a80f3f5314ed1661ed3fd542f0d834029",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
+  },
+  {
     "content_digest": "sha256:215bf819e65993250ca601ef34841301fc3a955a73b340150b4576ddf55cdc80",
     "since": "2026-11-24T14:22:28Z",
     "slug": "house_cleaning_with_tools",
@@ -720,10 +1044,34 @@
     "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
   },
   {
+    "content_digest": "sha256:1457fa5fb55acfac5032a727525dbd01ae9b9461d8e3273938f859f6f9e29a56",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "humanoid_final_assembly_25dof_ur10e",
+    "spec_hash": "sha256:b7dcd0524207a70cad3879df3cbe5aba01bdfbc724a2694703bd8d3101d9baaa"
+  },
+  {
+    "content_digest": "sha256:d345daf4e705a3bbb05814e43160869a2e44db9bc72e7e9bc1d8b9c48a44c9ec",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "humanoid_final_assembly_25dof_ur10e",
+    "spec_hash": "sha256:b7dcd0524207a70cad3879df3cbe5aba01bdfbc724a2694703bd8d3101d9baaa"
+  },
+  {
     "content_digest": "sha256:7d8cc1a6c774d589805f1679219263fee61c119c6f2ca1ce0beaf9a0d39ec85a",
     "since": "2026-11-25T03:36:58Z",
     "slug": "humanoid_final_assembly_25dof_ur10e",
     "spec_hash": "sha256:b7dcd0524207a70cad3879df3cbe5aba01bdfbc724a2694703bd8d3101d9baaa"
+  },
+  {
+    "content_digest": "sha256:3fcbda74529d44c03d90cc914320f24a1b3e8308aa5b3a0aed91ff51eacf73d8",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "humanoid_leg_cad_design_from_photos",
+    "spec_hash": "sha256:f0d4f456229c98f0bf8bfe0e44cba0c971eeaecf0bbfb6416a2fc7e4c90f7faa"
+  },
+  {
+    "content_digest": "sha256:74a9d9a10cfc9ea588f21d1d0d43ab3114581216febae3e67434944169274953",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "humanoid_leg_cad_design_from_photos",
+    "spec_hash": "sha256:f0d4f456229c98f0bf8bfe0e44cba0c971eeaecf0bbfb6416a2fc7e4c90f7faa"
   },
   {
     "content_digest": "sha256:9d6db35c217f6477b82268b34f97cfcf359abd11983dd47f054e2dc15a21756e",
@@ -738,10 +1086,40 @@
     "spec_hash": "sha256:f0d4f456229c98f0bf8bfe0e44cba0c971eeaecf0bbfb6416a2fc7e4c90f7faa"
   },
   {
+    "content_digest": "sha256:9f8d1a0c5246f433040841c52e55c7f35044bf7530b394ceffc65549243872a0",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "humanoid_robot_description_from_calibration_records",
+    "spec_hash": "sha256:0928f90983bce23de90735bb5a0bee39785232980f4933dfdf1cc8f7318ef5e2"
+  },
+  {
+    "content_digest": "sha256:0f15456c26d6d04a0bff47f17452d0f7a4c303185eea8cc93bb0356da14fa495",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "humanoid_robot_description_from_calibration_records",
+    "spec_hash": "sha256:0928f90983bce23de90735bb5a0bee39785232980f4933dfdf1cc8f7318ef5e2"
+  },
+  {
     "content_digest": "sha256:794dd793a4cda1554cdb2c9324e7f58056a2a1f6ecb8d4f0828657a5c017397a",
     "since": "2026-11-27T11:06:35Z",
     "slug": "humanoid_robot_description_from_calibration_records",
     "spec_hash": "sha256:0928f90983bce23de90735bb5a0bee39785232980f4933dfdf1cc8f7318ef5e2"
+  },
+  {
+    "content_digest": "sha256:fb5755414850dffdeb121c69f09e0e2c30361cae11d0f08bb9a831627b1bc843",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "keyed_nut_peg_assembly",
+    "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
+  },
+  {
+    "content_digest": "sha256:199f2c0becf6ba1f2163d5d2d8b4f076d916f3b1502f07d68d21f5e388588190",
+    "since": "2026-12-02T21:17:37Z",
+    "slug": "keyed_nut_peg_assembly",
+    "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
+  },
+  {
+    "content_digest": "sha256:146c7dce4963ce91e38d1722d84755eb1074b2a78c5b230581dde83f7f3b27c2",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "keyed_nut_peg_assembly",
+    "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
   },
   {
     "content_digest": "sha256:f28a4b6efd74e631c56afda3ddaa5508f40e8e1cdfb50b4bfd5ee2ccecc90187",
@@ -772,6 +1150,30 @@
     "since": "2026-11-19T06:14:12Z",
     "slug": "keyed_nut_peg_assembly",
     "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
+  },
+  {
+    "content_digest": "sha256:2c94fde18b0aea654c3e275e920a958f0cbff3e8c0d3a7c37afc16e564a0fdf7",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
+  },
+  {
+    "content_digest": "sha256:e083742ff288f6c6e9b2475e5b51dcbb5ece75e810c4dcbc42cf482f8cf3f373",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
+  },
+  {
+    "content_digest": "sha256:3e9fab39162cc3e889cb3abfbe04cc39a4f562cb1e1f99c6ebbc59bf9991be24",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
+  },
+  {
+    "content_digest": "sha256:1d2341b01913afa2cb001be4743335c41df280572c266c51d5ada4b93f86c814",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
   },
   {
     "content_digest": "sha256:469fb5d4ca82c752b971d387751268dbf67ac71b5a507dd2cea15af78009ae4a",
@@ -810,6 +1212,30 @@
     "spec_hash": "sha256:a7b468a63ef51fb16a67f51e6f44777636bf8a4e5e0dfdf3940c1393dffecef9"
   },
   {
+    "content_digest": "sha256:4937c0c2c5cdcb1a26f6a054cc9ad6837f882f91653655d2d21636ebee11009b",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
+    "content_digest": "sha256:e55817c97df040921a1e2f1d67e4d38ebd61ee588dcdb282f1c31ab8bfeb5efe",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
+    "content_digest": "sha256:4115840328e4249ae1b07fcb47ec753486a29345edb2d045a877a4ac9b027732",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
+    "content_digest": "sha256:a3675836b9f39c7cd6dc42405c836786e47955ab036e6981dd5ca4090d67223b",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
     "content_digest": "sha256:8c0de11363f127614984e692575c776319a9d4eb50070177f7bcca5badcffc45",
     "since": "2026-11-25T09:19:48Z",
     "slug": "lab_sample_handling",
@@ -832,6 +1258,24 @@
     "since": "2026-11-21T06:45:40Z",
     "slug": "lab_sample_handling",
     "spec_hash": "sha256:0d2a96af8a34aea16bcab25acd50759aae60b555106839eaa5c2f88b5d7d0159"
+  },
+  {
+    "content_digest": "sha256:3697c1ec0d0fb6a3ab0a8246d1fda083c88888711ce3704588934c8ab70c3349",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:92dd2080eca1a6c5efe9f74c96fe277dad637860a01bbc895f29368fe883d66f"
+  },
+  {
+    "content_digest": "sha256:00d93315489a98c55ba9f727db0068bab2c388397c2222b809dc5210933dad64",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:92dd2080eca1a6c5efe9f74c96fe277dad637860a01bbc895f29368fe883d66f"
+  },
+  {
+    "content_digest": "sha256:54dd5258294c9efa5c8af6eb87585f59ba49ec2080eb1f0ef70982ae4d35a581",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:92dd2080eca1a6c5efe9f74c96fe277dad637860a01bbc895f29368fe883d66f"
   },
   {
     "content_digest": "sha256:691e0b6d12860de6383322ad3ec5fd3ddf2b82bbb2ed940ee3324f6e84f5eb71",
@@ -864,6 +1308,18 @@
     "spec_hash": "sha256:38b19175b3b7233a66d299ab48e844f08b76fad5e43ac42e54577a3ef7b6fd16"
   },
   {
+    "content_digest": "sha256:53da547bf703b775c5844f5e05011a276da2d9c8bd954a17950b0d518c94a285",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "multisensor_rig_calibration_from_logs",
+    "spec_hash": "sha256:5870874cbe4ed036f3c97ac6bdb8e43466feaa1096d1e72c5cc273b5293b18dd"
+  },
+  {
+    "content_digest": "sha256:b606494836d6481c07854e4d2c9240610646ed7b39a837aafad0946c735610ed",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "multisensor_rig_calibration_from_logs",
+    "spec_hash": "sha256:5870874cbe4ed036f3c97ac6bdb8e43466feaa1096d1e72c5cc273b5293b18dd"
+  },
+  {
     "content_digest": "sha256:46b3c1805c8b650ccc15fbf3902fffc321bf6f8d862f7352e9158b70b4e19b1e",
     "since": "2026-11-24T20:03:30Z",
     "slug": "multisensor_rig_calibration_from_logs",
@@ -874,6 +1330,18 @@
     "since": "2026-11-24T20:01:10Z",
     "slug": "multisensor_rig_calibration_from_logs",
     "spec_hash": "sha256:5870874cbe4ed036f3c97ac6bdb8e43466feaa1096d1e72c5cc273b5293b18dd"
+  },
+  {
+    "content_digest": "sha256:1b71c49f09b8b8d063fdf4907923e37934a2094668c09d3ea40598d134885246",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "novel_object_6dof_grasp_detection",
+    "spec_hash": "sha256:9b907675b0ef1f39730bfa84d370be97d83355ac31c19bf245039a510a2bec55"
+  },
+  {
+    "content_digest": "sha256:640ba8e5407a3a7be3e0b994d7fdc487fc1f97fbd7cca477c1fb565d7a3273e3",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "novel_object_6dof_grasp_detection",
+    "spec_hash": "sha256:d311974e49958744c5e49674ed0e2a4e050be209a840aff788bcdef20cf55980"
   },
   {
     "content_digest": "sha256:a8fe4694c06331b59a800789ebe8b43e85f01e4d6a57b6b939d68391d01132b9",
@@ -912,6 +1380,12 @@
     "spec_hash": "sha256:dd933fdfbba05bd8d264fe3543728c694260fe6158069b6e2a21d6890e8c12e2"
   },
   {
+    "content_digest": "sha256:8cebde4677ce31ae223902b259b9978120662ccdcaa4b7a886af6df0019aefce",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "object_finding_and_organizing_on_messy_desk",
+    "spec_hash": "sha256:8553adcd4dbe00ec235b2c644a5c36fa2d97cb140667ec3179bd6c2de31ff67c"
+  },
+  {
     "content_digest": "sha256:e60d9dbbbf00dbe4f819fcce46bc88a569a89a1f8fffdc63a1e528f762863a47",
     "since": "2026-11-24T14:22:28Z",
     "slug": "object_finding_and_organizing_on_messy_desk",
@@ -942,6 +1416,18 @@
     "spec_hash": "sha256:7a19fd2daf742a92fb74ec918545fefe6ce4ccdd6191ca5cc16e79bc6f3a7dda"
   },
   {
+    "content_digest": "sha256:d42cb7544a184b6a055de1bc1456df62398e876392c1747e0cbffd8d8068ca9a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "pantry_jar_refilling",
+    "spec_hash": "sha256:19059907e008b01532d94f0fa43fe4077c7358812cceff9d5d3758a279054beb"
+  },
+  {
+    "content_digest": "sha256:3efcdfce228cce12c309fe6c82992196ffa4d674740691434f60f95df720a790",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "pantry_jar_refilling",
+    "spec_hash": "sha256:19059907e008b01532d94f0fa43fe4077c7358812cceff9d5d3758a279054beb"
+  },
+  {
     "content_digest": "sha256:c7810fdecd5428363000cc00bc0a07126ebcf3ead8a9a8e293339aab2f89a13a",
     "since": "2026-11-24T14:22:28Z",
     "slug": "pantry_jar_refilling",
@@ -966,6 +1452,36 @@
     "spec_hash": "sha256:a1dd144b8134ab5a5fd83bda87b795b07af29489ff0cfbd03cb74a1f1d864d6c"
   },
   {
+    "content_digest": "sha256:c63449807086659af1043fcc7685596ec85a6737d5bfa3daf4622c3ae635dc83",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:d32ee80dc155cc3ba63e71f9766f0e08f65daafd9848a219963b120fd985a4ff",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:636e906df159c483d6934c578167b9da2dadc7d7e48ef43294609a7bfa0b48e2",
+    "since": "2026-11-27T00:43:46Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:fd12f87373baa9a2d480fcf85bbf88e8b36bfbc08db8d7dc0e770c4c11c84602",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:f93dc3c6ac40794ba92c461006519f6ad22e8feff220f6b7f62693f4d20c79fb"
+  },
+  {
+    "content_digest": "sha256:71a221bda2913a0dc26131df7ba4568e40e9c7f453bb613d34e2d3a6cb6d564b",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:114468a1264e92078fd1cec94e2e8ea4b2615625ff6fa9122d8e6b0b00c229ba"
+  },
+  {
     "content_digest": "sha256:283e8f6dea22674d206c8c61d480957617e610de9bd7e54332154d02ffb3b159",
     "since": "2026-11-24T14:22:28Z",
     "slug": "pump_skid_startup_and_operation",
@@ -988,6 +1504,18 @@
     "since": "2026-11-10T18:00:20Z",
     "slug": "pump_skid_startup_and_operation",
     "spec_hash": "sha256:114468a1264e92078fd1cec94e2e8ea4b2615625ff6fa9122d8e6b0b00c229ba"
+  },
+  {
+    "content_digest": "sha256:1cb34328b5c03eb136334bb0ee9cdbac012a47a9dd539024342be5a2f2afe4cc",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "quadruped_cad_design_from_photos",
+    "spec_hash": "sha256:aa97c970e3cbbe9c6f8c3c1d25d7881f1fa315cc126669b894a5d6d0d5b009d1"
+  },
+  {
+    "content_digest": "sha256:78f4cda089b4b933bbf73a139c5c0d69bcb8896958896d3a1f4e515bea0ac668",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "quadruped_cad_design_from_photos",
+    "spec_hash": "sha256:aa97c970e3cbbe9c6f8c3c1d25d7881f1fa315cc126669b894a5d6d0d5b009d1"
   },
   {
     "content_digest": "sha256:5363a012856278ca0207d3f2920cd03ba6e33a02a0ea83070cf7d58822186ceb",
@@ -1020,6 +1548,18 @@
     "spec_hash": "sha256:aa97c970e3cbbe9c6f8c3c1d25d7881f1fa315cc126669b894a5d6d0d5b009d1"
   },
   {
+    "content_digest": "sha256:6cb8a1d93cc8d61428e3eff2047aeebe7709b2adc2a1535e9588e53841c00a8d",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "quadruped_environment_twin_from_real_photos",
+    "spec_hash": "sha256:383367afeeb29cf92ef74414cf1d140e01ae25f4de5520eefff508fbfa185515"
+  },
+  {
+    "content_digest": "sha256:9df9e956804c96dd5aba9f267fad61aff485a9456c8be63fb7adc31aa5000318",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "quadruped_environment_twin_from_real_photos",
+    "spec_hash": "sha256:383367afeeb29cf92ef74414cf1d140e01ae25f4de5520eefff508fbfa185515"
+  },
+  {
     "content_digest": "sha256:cf3b7b555f70efc396cc9d3692bb314a26eceb54d00e83b24c99f2105ca6ecdf",
     "since": "2026-11-24T14:22:28Z",
     "slug": "quadruped_environment_twin_from_real_photos",
@@ -1048,6 +1588,18 @@
     "since": "2026-11-18T19:42:44Z",
     "slug": "quadruped_environment_twin_from_real_photos",
     "spec_hash": "sha256:383367afeeb29cf92ef74414cf1d140e01ae25f4de5520eefff508fbfa185515"
+  },
+  {
+    "content_digest": "sha256:9557d86da33b37e878cf82fa2ae121af3bb409b73f6e0110dae7bf28a5a9a6fc",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "quadruped_full_assembly_12dof_ur10e",
+    "spec_hash": "sha256:c3ebb43435f619b0c6f2b78bc45b9b4b3231eea45ae1dee1467dd81525b88683"
+  },
+  {
+    "content_digest": "sha256:eb7094560365821272170f33cc06ce730c82081f6d912d657edd38d967dfe2e8",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "quadruped_full_assembly_12dof_ur10e",
+    "spec_hash": "sha256:c3ebb43435f619b0c6f2b78bc45b9b4b3231eea45ae1dee1467dd81525b88683"
   },
   {
     "content_digest": "sha256:ef657a4170ef8a33bf6c3873b7233e7a1ea29703af16b798bc1f120206c06dab",
@@ -1110,6 +1662,18 @@
     "spec_hash": "sha256:5cb77cb4f3b29c214b2cfcdb7f1fa96d95bc993ae485bc7083251c003b22281b"
   },
   {
+    "content_digest": "sha256:8c800b054aa63a2549b5bfe8be4a0b7572e9f6876117b8c342a8dd0901cb37ec",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "quadruped_hazardous_plant_inspection",
+    "spec_hash": "sha256:24f2ce1545ff7189acce5ffd59678421632045c9ba4b8155818f9d9b673a0fae"
+  },
+  {
+    "content_digest": "sha256:cc64ed4f1c7727e3921537b4086a6ea803ff553ab9ade947521239a73e63607a",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "quadruped_hazardous_plant_inspection",
+    "spec_hash": "sha256:eb4760a3a5232e9d56a45752e4472d0cab5887213597c7d333359a4b53814df2"
+  },
+  {
     "content_digest": "sha256:37ba14978d9b3d3878ab094d8fc31b26c72e361f01f9e715c0c8767de213c36c",
     "since": "2026-11-24T14:22:28Z",
     "slug": "quadruped_hazardous_plant_inspection",
@@ -1138,6 +1702,18 @@
     "since": "2026-11-18T19:33:30Z",
     "slug": "quadruped_hazardous_plant_inspection",
     "spec_hash": "sha256:eb4760a3a5232e9d56a45752e4472d0cab5887213597c7d333359a4b53814df2"
+  },
+  {
+    "content_digest": "sha256:35450e217e241e3344ff4cb1b7550d352b4139b699ceb389ebb8698025546c15",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "quadruped_requirements_replica_from_photos",
+    "spec_hash": "sha256:e40405b916f3585c82c7bb98eeb97af2427772707be57a9007ec0cc9eb40f078"
+  },
+  {
+    "content_digest": "sha256:64f517cab94d154379c336f498b18d3f3a74d37f77a7457dcf663436d2efd979",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "quadruped_requirements_replica_from_photos",
+    "spec_hash": "sha256:e40405b916f3585c82c7bb98eeb97af2427772707be57a9007ec0cc9eb40f078"
   },
   {
     "content_digest": "sha256:6943cab99e738e4b4a682f87f454a2d8ba2388ef582b1882ea9696bd984641d7",
@@ -1170,6 +1746,18 @@
     "spec_hash": "sha256:e40405b916f3585c82c7bb98eeb97af2427772707be57a9007ec0cc9eb40f078"
   },
   {
+    "content_digest": "sha256:554bc68b653e7bca751fc9c36972ee2f7495a84d2645f86d2876663ff2327ce7",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "racecar_cad_design_from_photos",
+    "spec_hash": "sha256:2d470eee75e6ecc1b0449659019bcf66c3ec00076b943f7593624c240838e851"
+  },
+  {
+    "content_digest": "sha256:e5b0c3981fd950850830295e6b1a7c2c2400764730723ca596e107dd9ebe607e",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "racecar_cad_design_from_photos",
+    "spec_hash": "sha256:2d470eee75e6ecc1b0449659019bcf66c3ec00076b943f7593624c240838e851"
+  },
+  {
     "content_digest": "sha256:8f5ad0096ace6cc91d895e50d0ef688a64d4e4b7b6185bbce5e1f34ef75b7ce8",
     "since": "2026-11-24T14:22:28Z",
     "slug": "racecar_cad_design_from_photos",
@@ -1186,6 +1774,18 @@
     "since": "2026-11-19T17:46:38Z",
     "slug": "racecar_cad_design_from_photos",
     "spec_hash": "sha256:2d470eee75e6ecc1b0449659019bcf66c3ec00076b943f7593624c240838e851"
+  },
+  {
+    "content_digest": "sha256:9a6da3e16bd7bb409c08d7cd51f861bb091ddefb93abf7febb854740a01aae09",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "racecar_full_assembly_tenth_scale_ur10e",
+    "spec_hash": "sha256:4be8ff4edb5dd14ae191a482b3ed9dfdea066ba358138eb9498662c33126af06"
+  },
+  {
+    "content_digest": "sha256:0fe3eb88345fd7441d9f96be5c46f427dd0517571bc31a40098cfbfbec1f6556",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "racecar_full_assembly_tenth_scale_ur10e",
+    "spec_hash": "sha256:4be8ff4edb5dd14ae191a482b3ed9dfdea066ba358138eb9498662c33126af06"
   },
   {
     "content_digest": "sha256:6ea2cba02590df08646330f93a3cec7795c5cacad8393cea6d71aa3d9ef08d17",
@@ -1236,6 +1836,18 @@
     "spec_hash": "sha256:4b24178a05c0cd9a72680b2f79c8d8b8f42a5765108b16d368453a7a9a1ca1fc"
   },
   {
+    "content_digest": "sha256:88d2ec19518167089c25c974a5d1af37825efbd8a3c0aa84ac77bbe38e2cd303",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "racecar_head_to_head_race_on_unseen_track",
+    "spec_hash": "sha256:01b77151aca34bf8b609fca067cc833213711ff4a0510bb4ac1718b2b3fc387e"
+  },
+  {
+    "content_digest": "sha256:4b6390250a017cc433d156f9ab49ef2dd557c111b2ab927a9bc449e3ba214407",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "racecar_head_to_head_race_on_unseen_track",
+    "spec_hash": "sha256:9a881c596218ac609952452aabd773de4e32b2fb1cb469bab54859e71da98377"
+  },
+  {
     "content_digest": "sha256:afcda6f7ce864baa41683c38f5378222123f22607a3eb83a562d67232611b299",
     "since": "2026-11-24T14:22:28Z",
     "slug": "racecar_head_to_head_race_on_unseen_track",
@@ -1254,6 +1866,18 @@
     "spec_hash": "sha256:9a881c596218ac609952452aabd773de4e32b2fb1cb469bab54859e71da98377"
   },
   {
+    "content_digest": "sha256:fc0419cfae1ef475cc3be9dd091869bd9005c3c0929c11f21b135fd775fdb62f",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "racecar_requirements_replica_from_photos",
+    "spec_hash": "sha256:a4ccd191661d56258bb31c9da26ac15104dc09231fccf1aecf760b7807ba2b05"
+  },
+  {
+    "content_digest": "sha256:4d629b96c55c2d401b06035bc80da26f3ccab3111c71807fb309517c272adb39",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "racecar_requirements_replica_from_photos",
+    "spec_hash": "sha256:a4ccd191661d56258bb31c9da26ac15104dc09231fccf1aecf760b7807ba2b05"
+  },
+  {
     "content_digest": "sha256:d5798381c1b42c7f136b182077bb9d91df7f4be3e3dc4674c5e6465eb49743e8",
     "since": "2026-11-24T14:22:28Z",
     "slug": "racecar_requirements_replica_from_photos",
@@ -1270,6 +1894,18 @@
     "since": "2026-11-19T17:19:38Z",
     "slug": "racecar_requirements_replica_from_photos",
     "spec_hash": "sha256:a4ccd191661d56258bb31c9da26ac15104dc09231fccf1aecf760b7807ba2b05"
+  },
+  {
+    "content_digest": "sha256:15fd226b8311a05962dd97c4b741229d1263f7d0f4c0f5228349c6d3e4c2a27a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "racecar_time_trial_on_unseen_track",
+    "spec_hash": "sha256:e02094161516e5626e8693092249aa2529f2f2d99c1f1da34d3132de84f4731e"
+  },
+  {
+    "content_digest": "sha256:22c174a3337a34ed3da7523d6fa913310ccb7c7cb0312763872cb05a0d64cca7",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "racecar_time_trial_on_unseen_track",
+    "spec_hash": "sha256:afcc680c0eeca640a9fcaa5afbca8cbf1523686c0feabc9c4be50a0b77036d86"
   },
   {
     "content_digest": "sha256:9db0da5bb2bf8e7534220e8a6fba7f6eee719b58be0135b8c915c0bd6f42b551",
@@ -1300,6 +1936,18 @@
     "since": "2026-11-18T03:18:59Z",
     "slug": "racecar_time_trial_on_unseen_track",
     "spec_hash": "sha256:afcc680c0eeca640a9fcaa5afbca8cbf1523686c0feabc9c4be50a0b77036d86"
+  },
+  {
+    "content_digest": "sha256:dd7ab65d9324047f455a3ac7eae0368243833ac171785cb326fb50039891946a",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robocasa_object_dynamics_from_video",
+    "spec_hash": "sha256:da4c2fea14710c1eee9524faa267fee20c5f5c46e7b4e284a8a682e93c48bba6"
+  },
+  {
+    "content_digest": "sha256:187a1d1a391c700b63221777178ee7a0e0b13ee39b5a7e760eaf88f9ceffd9d3",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robocasa_object_dynamics_from_video",
+    "spec_hash": "sha256:da4c2fea14710c1eee9524faa267fee20c5f5c46e7b4e284a8a682e93c48bba6"
   },
   {
     "content_digest": "sha256:ee6a4a35830d338e99abb13af53a3deb95303059822d5d57619a08b3a78d35f2",
@@ -1354,6 +2002,18 @@
     "since": "2026-10-30T11:55:32Z",
     "slug": "robocasa_object_dynamics_from_video",
     "spec_hash": "sha256:731d35a62337ae85950a7f5d4af15848626bd52cb6692d1a878b6f502f51dbbe"
+  },
+  {
+    "content_digest": "sha256:48ae88525af0f17191e77b4b83a81ea8201d74aa5bd44c3dd426c8051389afca",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_cad_design_from_photos",
+    "spec_hash": "sha256:b375abda24acb6a4e5fb8b04de57cb4c3a89cf81eabb21b52281e090b20af5d3"
+  },
+  {
+    "content_digest": "sha256:7169b21c25c4b903527ee34d914f23ba754a47174d0f369612c60b676ba0a826",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_cad_design_from_photos",
+    "spec_hash": "sha256:b375abda24acb6a4e5fb8b04de57cb4c3a89cf81eabb21b52281e090b20af5d3"
   },
   {
     "content_digest": "sha256:6ded8f84b496263cbf9dd13a021673133a0cc274a0d9a10a7a5605ffff2b48fe",
@@ -1428,6 +2088,18 @@
     "spec_hash": "sha256:10b7f2f5c18dabb35baf33d00b0a851c5d55253e35db11f705d28bd4fa1585d7"
   },
   {
+    "content_digest": "sha256:19f2b7686849ef39d58dac547597212fd2a57bcd76a43f433e5c404de6da43bc",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_environment_twin_from_real_photo",
+    "spec_hash": "sha256:4b5ecfc6ed08306e647577be7be18440bbb33220bda10aac27a1fbba135fae4a"
+  },
+  {
+    "content_digest": "sha256:0da236511232a2886267d8dac93fb433408ee36723a77862767232c605ee9766",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_environment_twin_from_real_photo",
+    "spec_hash": "sha256:4b5ecfc6ed08306e647577be7be18440bbb33220bda10aac27a1fbba135fae4a"
+  },
+  {
     "content_digest": "sha256:e06e939b6c555092d1556ad29814918d8856a6a768e2b2f2d1a771c72cc8181e",
     "since": "2026-11-24T14:22:28Z",
     "slug": "robotic_arm_environment_twin_from_real_photo",
@@ -1462,6 +2134,18 @@
     "since": "2026-11-09T08:27:34Z",
     "slug": "robotic_arm_environment_twin_from_real_photo",
     "spec_hash": "sha256:2cdb12dced10ea1abc0cb022ef25a8ee6284edad3a3090b54a383461c29ef9af"
+  },
+  {
+    "content_digest": "sha256:407053bfe78381e0e7ad11086404347178f118e80bb3f374a7a0de133cfa498f",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_full_assembly_openarm_panda",
+    "spec_hash": "sha256:5c62cf5fb5b1141d48691e4dee77ba4fbff12f0e83b9b7d72da5976b4a5b2e59"
+  },
+  {
+    "content_digest": "sha256:31eca50120b519afc101f71f9ca95da2d19cf0481158d600fcbe8104cc6117a8",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_full_assembly_openarm_panda",
+    "spec_hash": "sha256:5c62cf5fb5b1141d48691e4dee77ba4fbff12f0e83b9b7d72da5976b4a5b2e59"
   },
   {
     "content_digest": "sha256:2e7d35b2a37990fbf8db61f83398b03a119ac57657db85e34ee2b396422d3a4e",
@@ -1534,6 +2218,18 @@
     "since": "2026-11-04T19:28:23Z",
     "slug": "robotic_arm_full_assembly_openarm_panda",
     "spec_hash": "sha256:809b28ae4780240219598f47f9ec850600052bee3a4aeae0d4d78a5317561fa8"
+  },
+  {
+    "content_digest": "sha256:df611b463dab7153f32b3b2726b6bb9a2c8446fc097b50879bdafcd04db92334",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_full_assembly_so101_panda",
+    "spec_hash": "sha256:c936a7d439ed5383fd1e71ac173110b24b85cc0f3917231c06cae298a1116abd"
+  },
+  {
+    "content_digest": "sha256:3277ce0a1f6e978998d4d23298c46a7e411b56b5e755645857adb479c8d8a85f",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_full_assembly_so101_panda",
+    "spec_hash": "sha256:c936a7d439ed5383fd1e71ac173110b24b85cc0f3917231c06cae298a1116abd"
   },
   {
     "content_digest": "sha256:046299bcf02ae580331b8e6020d8c74d9479feb1970f33b2d675da76ee952b1e",
@@ -1626,6 +2322,12 @@
     "spec_hash": "sha256:d86b078a68c6455a35bb80ff3f80a622ab08e85391aadf161eb44517f7bc9e41"
   },
   {
+    "content_digest": "sha256:2cd849604137e6707edac2425259c919a2cc325367cf44dfac0eda12832e6c5f",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_motion_controller_from_docs",
+    "spec_hash": "sha256:ef90f39ec4f3124781710a6000b7531fa40fe34640a3eeee2a8ffb8076135324"
+  },
+  {
     "content_digest": "sha256:1224909f8fea78ff4ca6b7c11d3fa57c46adcd4edf990499d5f691f125022fd2",
     "since": "2026-11-24T14:22:28Z",
     "slug": "robotic_arm_motion_controller_from_docs",
@@ -1654,6 +2356,18 @@
     "since": "2026-11-17T05:26:05Z",
     "slug": "robotic_arm_motion_controller_from_docs",
     "spec_hash": "sha256:ef90f39ec4f3124781710a6000b7531fa40fe34640a3eeee2a8ffb8076135324"
+  },
+  {
+    "content_digest": "sha256:20b189da2728762ff181afee8027774e092e5033042fefb2cf9e2d5dbca05e06",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_requirements_replica_from_photos",
+    "spec_hash": "sha256:4c960316724e60330f163bc07d6cb85b108d2e8208f73540e1c4447b0636a3fb"
+  },
+  {
+    "content_digest": "sha256:3dd2648ab74f331649f33dcc5d1e0da021e9fb99feb9deac0f706770dfae5add",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_requirements_replica_from_photos",
+    "spec_hash": "sha256:4c960316724e60330f163bc07d6cb85b108d2e8208f73540e1c4447b0636a3fb"
   },
   {
     "content_digest": "sha256:f0b8abc1a10fbcb6044e2e2c5de470c0b195decdd09d4f63c6128ad0c8f5d368",
@@ -1728,6 +2442,18 @@
     "spec_hash": "sha256:58d88f2534d367fe47af9c59fae8dc46e1fa52d56a5bed83dedc828b5e33ae89"
   },
   {
+    "content_digest": "sha256:58f47956c5c5778875a1591f30ac33245cd3eaef8865725dfb612bc298e86d05",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "robotic_arm_robot_description_from_photos",
+    "spec_hash": "sha256:f182662473459046382635e319a3ffcac3319036f3f8cc6ef1a81baff86764aa"
+  },
+  {
+    "content_digest": "sha256:d6e309dd9ccc366ad02ea263483db64807d03153fe14a3162adbba205415eb84",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "robotic_arm_robot_description_from_photos",
+    "spec_hash": "sha256:f182662473459046382635e319a3ffcac3319036f3f8cc6ef1a81baff86764aa"
+  },
+  {
     "content_digest": "sha256:1b19158d52ab5dad8d18b500f1b7894991101cf516796423351413d2a3b9441a",
     "since": "2026-11-24T14:22:28Z",
     "slug": "robotic_arm_robot_description_from_photos",
@@ -1752,6 +2478,18 @@
     "spec_hash": "sha256:f182662473459046382635e319a3ffcac3319036f3f8cc6ef1a81baff86764aa"
   },
   {
+    "content_digest": "sha256:cbc0323e6958bf72747ba03e6b0b37401291f85f7fa24a56b3c74ac53220be72",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "rov_cad_design_from_photos",
+    "spec_hash": "sha256:b3c6df02c6687dea5949ed462e45c6709ec6e489230bd3682d38ae8b5595d1e5"
+  },
+  {
+    "content_digest": "sha256:f4437a297f83b68b1bd043a85e8505761c63896b7672589eace774c9e5187bb7",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "rov_cad_design_from_photos",
+    "spec_hash": "sha256:b3c6df02c6687dea5949ed462e45c6709ec6e489230bd3682d38ae8b5595d1e5"
+  },
+  {
     "content_digest": "sha256:768c2bb80a12c15cc6e0bcc07772c06fef1eefa51c13defe27daf94dc7483b4d",
     "since": "2026-11-24T14:22:28Z",
     "slug": "rov_cad_design_from_photos",
@@ -1762,6 +2500,18 @@
     "since": "2026-11-21T03:24:10Z",
     "slug": "rov_cad_design_from_photos",
     "spec_hash": "sha256:b3c6df02c6687dea5949ed462e45c6709ec6e489230bd3682d38ae8b5595d1e5"
+  },
+  {
+    "content_digest": "sha256:37fb7111a58b2657a4d96ffd4ab7db0707ef8b15b6898067f00a98b25d99f465",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "rov_final_assembly_and_trim_single_arm",
+    "spec_hash": "sha256:2fd37a6b25f07e34bb190b334dd0e2eac2eb8dadcee130a0697ff1dd3d26fef4"
+  },
+  {
+    "content_digest": "sha256:7166680f68a2b203cb856a7ce8c18d084c13a5340d3567eb6bc04dfeaf885914",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "rov_final_assembly_and_trim_single_arm",
+    "spec_hash": "sha256:2fd37a6b25f07e34bb190b334dd0e2eac2eb8dadcee130a0697ff1dd3d26fef4"
   },
   {
     "content_digest": "sha256:67d4d0cf1f0fb42fd7e69988db21378f6e1cd5e3bc9cc1f5d96426d3dd9dcd01",
@@ -1794,6 +2544,18 @@
     "spec_hash": "sha256:c05d6bbad80d43eaef69198a398c47304b6530c7753dc261a0475eea19d9b020"
   },
   {
+    "content_digest": "sha256:a6335e02e6d0273676657999cda08f8f5213318cbc9235959f64e8ed7d0d433b",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "rov_requirements_engineering_from_tender",
+    "spec_hash": "sha256:ab70c9f83b7eb414895278359db087b249c699b015a4179f07a2b5d7018569a3"
+  },
+  {
+    "content_digest": "sha256:0f0d931041b611a44844c1294a639d977192aa71a0c6cb0976884d3b6cc09118",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "rov_requirements_engineering_from_tender",
+    "spec_hash": "sha256:ab70c9f83b7eb414895278359db087b249c699b015a4179f07a2b5d7018569a3"
+  },
+  {
     "content_digest": "sha256:37b0f6fcd22e833fdbda78dd19264ed60edfe04811482114e766933f92a61cdb",
     "since": "2026-11-26T06:22:51Z",
     "slug": "rov_requirements_engineering_from_tender",
@@ -1824,6 +2586,12 @@
     "spec_hash": "sha256:2ad8fdbec0941d6d375498a3e29d2ea37503a4058d70f908b166579c8bb3f477"
   },
   {
+    "content_digest": "sha256:ddf872963fb80c9f01c834a66d60a6567f5f0bb91ae0db57834fc4d2111970ae",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "rov_subsea_manifold_leak_isolation",
+    "spec_hash": "sha256:fedcd1b1de85e1521e15059d21e2ce8c2f13c00a17586875755a6ef388f84db1"
+  },
+  {
     "content_digest": "sha256:b1a709c39f58ecfd6cc7578f2bed0b30e71f9a32e9ea99142addc2ab7d3a67b7",
     "since": "2026-11-24T14:22:28Z",
     "slug": "rov_subsea_manifold_leak_isolation",
@@ -1852,6 +2620,24 @@
     "since": "2026-11-18T01:08:13Z",
     "slug": "rov_subsea_manifold_leak_isolation",
     "spec_hash": "sha256:6004fd8830f33fcc8acc35253cf9d02354d00688b61375c1c139e69c05cfcd52"
+  },
+  {
+    "content_digest": "sha256:a15fe58139137540722002b4c0a6599e8cae8ff0fd3d2ca99bfd2a16f28dda51",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "shoe_lacing_and_boxing",
+    "spec_hash": "sha256:8e8e2e64744940059e90b0e831bb466e98505ed9babac38bc6e349cb57c5cd61"
+  },
+  {
+    "content_digest": "sha256:2ae98669ec699dbb08421575c03a1623472830683368ab661d23e42c4fdc4a0e",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "shoe_lacing_and_boxing",
+    "spec_hash": "sha256:8e8e2e64744940059e90b0e831bb466e98505ed9babac38bc6e349cb57c5cd61"
+  },
+  {
+    "content_digest": "sha256:c4046e5d2a79da6a5402ff5762563e510d4fed4fd19b8f21cf4bc9d645112ef4",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "shoe_lacing_and_boxing",
+    "spec_hash": "sha256:561ccfc2873dfed0bc9619e93cbdbd23627bb29b1571bee207907c9ec160258b"
   },
   {
     "content_digest": "sha256:ad73856c7c78168ffff43ee63193a7e7ea59048accbe1c24f6216bfca4a9d9ee",
@@ -1896,6 +2682,18 @@
     "spec_hash": "sha256:2549de9866fdfb51d56a5e77afa47385088b0c889e0fd6261103639fe9956449"
   },
   {
+    "content_digest": "sha256:3679c570babb1c95a49adf62d764022e2abf37dba1bb6a7263e4035292b3aa9e",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "tensegrity_cad_design_from_photos",
+    "spec_hash": "sha256:25a3ee24e0bb27390ab20bfecffa42fbeb0df6082f7f62f39f6ac460c68cde40"
+  },
+  {
+    "content_digest": "sha256:ed855bb3420949047db606adac5fc1c7e020c76cd02a9ed4fdd17a11fdfa6920",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "tensegrity_cad_design_from_photos",
+    "spec_hash": "sha256:25a3ee24e0bb27390ab20bfecffa42fbeb0df6082f7f62f39f6ac460c68cde40"
+  },
+  {
     "content_digest": "sha256:ded3a55693882d5699f7c00bda860c5756c1a78f230f4a6250a513d837f401a4",
     "since": "2026-11-24T14:22:28Z",
     "slug": "tensegrity_cad_design_from_photos",
@@ -1926,10 +2724,34 @@
     "spec_hash": "sha256:25a3ee24e0bb27390ab20bfecffa42fbeb0df6082f7f62f39f6ac460c68cde40"
   },
   {
+    "content_digest": "sha256:3d6598552e721af33d77f2490a91016387dcbd6b6f08fc3c14b0851ac222b954",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "tensegrity_collapsed_warehouse_void_search",
+    "spec_hash": "sha256:e404c7681ace9b599a672267838b442c36eb9d1b284e3f2a15a0eed8339b078b"
+  },
+  {
+    "content_digest": "sha256:4fc51debfe49d8cda66d3ebc8083f8539a5279edefd49e9d646c6ce1fee76d2c",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "tensegrity_collapsed_warehouse_void_search",
+    "spec_hash": "sha256:4a5b88d595c351699c08de2408570f779da7184d42427daa6d838996057f8339"
+  },
+  {
     "content_digest": "sha256:a4f8c14672119457938110852b5b0fccc00ea31c37df4fb73f3ebf00181c84f0",
     "since": "2026-11-25T11:46:06Z",
     "slug": "tensegrity_collapsed_warehouse_void_search",
     "spec_hash": "sha256:4a5b88d595c351699c08de2408570f779da7184d42427daa6d838996057f8339"
+  },
+  {
+    "content_digest": "sha256:fb2381cd740be64221a94405c895bb0d61db925b2bb6d78aba582d7fc894f805",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "tensegrity_requirements_replica_from_photos",
+    "spec_hash": "sha256:eeeb9216cbe2ba9ce3606c71403d64d261e9bb4d5005bbc2a27d8368891013e2"
+  },
+  {
+    "content_digest": "sha256:f872d66c50eb58485579200d2e192fbb4ce2485e99f0f4b0201e15ab36f76c29",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "tensegrity_requirements_replica_from_photos",
+    "spec_hash": "sha256:eeeb9216cbe2ba9ce3606c71403d64d261e9bb4d5005bbc2a27d8368891013e2"
   },
   {
     "content_digest": "sha256:a45577ad49a0e2ba9574bfe2303a7cfd384e72e4f9e8117d8537974e85ac5bec",
@@ -1956,6 +2778,18 @@
     "spec_hash": "sha256:eeeb9216cbe2ba9ce3606c71403d64d261e9bb4d5005bbc2a27d8368891013e2"
   },
   {
+    "content_digest": "sha256:4b8b5352fc9470b33969ee95110182354d0ac8b87a78ab58b3813319e48f2f52",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "tensegrity_strut_assembly_3bar_panda",
+    "spec_hash": "sha256:67cab2d26a82bab11c2be953e8230c5631b9f277a5f92ad5ffd575478a0c83b5"
+  },
+  {
+    "content_digest": "sha256:8c58f738229358ff780be0cd5ae6a5b5afd7952a3ea9f16674ea887722c13666",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "tensegrity_strut_assembly_3bar_panda",
+    "spec_hash": "sha256:67cab2d26a82bab11c2be953e8230c5631b9f277a5f92ad5ffd575478a0c83b5"
+  },
+  {
     "content_digest": "sha256:a590fa025349913cf5918e670aa1b05ba2d9391cd23f7d641ee7212945fcc265",
     "since": "2026-11-24T14:22:28Z",
     "slug": "tensegrity_strut_assembly_3bar_panda",
@@ -1980,6 +2814,18 @@
     "spec_hash": "sha256:67cab2d26a82bab11c2be953e8230c5631b9f277a5f92ad5ffd575478a0c83b5"
   },
   {
+    "content_digest": "sha256:d8c3cc49b8a973dc34d01797ccbe35df72b218114438f1055a670d028bbc67fb",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "time_limited_search_and_rescue",
+    "spec_hash": "sha256:8d5bec2a2d570f4607a896c1b932b178d18f6a5d4d22175a6a953d672abfdfcf"
+  },
+  {
+    "content_digest": "sha256:3e36b9f993064acda5ecead60851792f3012ef6697fffd48e6be394455f579e1",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "time_limited_search_and_rescue",
+    "spec_hash": "sha256:9d494a347ded2e22d05def2c28c4eceb27d7e983547e908ee96a786da8eb6eed"
+  },
+  {
     "content_digest": "sha256:7761700ba91da800044e5fe02207cd65b69ecad7b29025047a5dd1217371ac9c",
     "since": "2026-11-24T14:22:28Z",
     "slug": "time_limited_search_and_rescue",
@@ -1990,6 +2836,18 @@
     "since": "2026-11-23T08:23:16Z",
     "slug": "time_limited_search_and_rescue",
     "spec_hash": "sha256:9d494a347ded2e22d05def2c28c4eceb27d7e983547e908ee96a786da8eb6eed"
+  },
+  {
+    "content_digest": "sha256:d8dd377a30604231e762f591d8176822bf4b64f7e532550d017ab26a90b52fdf",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "uav_assembly_agipix_xarm7",
+    "spec_hash": "sha256:ed6e6b123e52517eae8f42490b3c6ce30f1a4c0188d896ca99c17ef55c62b0ba"
+  },
+  {
+    "content_digest": "sha256:2d601b1f676d8fce4463c95a20c5d67cddcd35b93b819fd4d11b18a3db9c8b6a",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "uav_assembly_agipix_xarm7",
+    "spec_hash": "sha256:ed6e6b123e52517eae8f42490b3c6ce30f1a4c0188d896ca99c17ef55c62b0ba"
   },
   {
     "content_digest": "sha256:7eb928512f1babe9e8139aa2a714b39d4c086bd4491d48c01194e990ec258d06",
@@ -2020,6 +2878,18 @@
     "since": "2026-11-17T19:53:44Z",
     "slug": "uav_assembly_agipix_xarm7",
     "spec_hash": "sha256:804480abcb36f9169139e2d0d7455bd860c0055308a08137c892decfd45c2e1e"
+  },
+  {
+    "content_digest": "sha256:602125e3d33f0bb47f6d762d7cc4c41ea863377fe44f3fcc334be10d8ea8f4b1",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "uav_cad_design_from_photos",
+    "spec_hash": "sha256:cacc511b2daca1898d81a554f99c31f0cc62887725ce628456c6a5e1b48c7d4e"
+  },
+  {
+    "content_digest": "sha256:693186074a9f081da34c4af462a08a676b694783b3b9d1c80f6d1a1feeb6f603",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "uav_cad_design_from_photos",
+    "spec_hash": "sha256:cacc511b2daca1898d81a554f99c31f0cc62887725ce628456c6a5e1b48c7d4e"
   },
   {
     "content_digest": "sha256:e052a94785e47860253c5312a435d50fbf44cb2745769043097712ec29f853fa",
@@ -2064,6 +2934,18 @@
     "spec_hash": "sha256:4a796f09d62e101fdb731f0d758b1a09e2c71fd1f4f7af34f80fdf97b5ee2836"
   },
   {
+    "content_digest": "sha256:8567d961f09d640eed5123ddaff98ee099978a1b03b79feff15d0421edac90da",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "uav_requirements_replica_from_photos",
+    "spec_hash": "sha256:59c9379ce72334dd0ebf983aaf84f2f542fa04a2276b012e41b6001cbb464767"
+  },
+  {
+    "content_digest": "sha256:e82bfa3b0d8395f49903ccef6d4e93c650d083aac46b227065b6f73f18016b6c",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "uav_requirements_replica_from_photos",
+    "spec_hash": "sha256:59c9379ce72334dd0ebf983aaf84f2f542fa04a2276b012e41b6001cbb464767"
+  },
+  {
     "content_digest": "sha256:f0c2acb8e0c5c13e4011a4e93c2e54cf9664b28897f308daabc80379299430c8",
     "since": "2026-11-24T14:22:28Z",
     "slug": "uav_requirements_replica_from_photos",
@@ -2092,6 +2974,18 @@
     "since": "2026-11-09T07:58:21Z",
     "slug": "uav_requirements_replica_from_photos",
     "spec_hash": "sha256:2a879dfd731c0b92440e9ac33d835dc40d7181d82746c871d9d088698343a047"
+  },
+  {
+    "content_digest": "sha256:0bb772bfb152bac485fb2bf3620bc067a3aaa1aca3c0a475041f3615241532ab",
+    "since": "2026-12-03T05:07:18Z",
+    "slug": "visual_low_level_flight_control",
+    "spec_hash": "sha256:8fe08647958f6348e4e0a05c688025eb0b56ae35262b53b7cfac733cc16025ad"
+  },
+  {
+    "content_digest": "sha256:062add5871a6f983c0b3280c8dfbc4bdc112553747f3389bcb605e2e5d17fca8",
+    "since": "2026-12-02T11:20:37Z",
+    "slug": "visual_low_level_flight_control",
+    "spec_hash": "sha256:8fe08647958f6348e4e0a05c688025eb0b56ae35262b53b7cfac733cc16025ad"
   },
   {
     "content_digest": "sha256:918a33740e348d9168f5757cb9aea0ae59b29ce4ca831c44a08608fad50429e7",

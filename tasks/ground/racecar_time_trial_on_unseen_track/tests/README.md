@@ -14,7 +14,7 @@ which is not part of the repository; do not edit the frozen files (below) by han
    their reference numbers were taken in the task image the way `verify.py` runs a program;
 2. the agent-visible documents are in `environment/setup/payload/given/`;
 3. the large givens (14 lab logs, 12 photographs, the car's meshes: 44 files, 77.3 MB) are in the benchmark's asset
-   dataset `grounded-intelligence-initiative/ale-robotics-assets` under
+   dataset `ale-robo/ale-robotics-assets` under
    `tasks/ground/racecar_time_trial_on_unseen_track/payload/` at commit `d37fd7ed3b11365ed9e73b5ff7faa009be311659` (the
    files first published on 2026-11-17 under `tasks/driving/racecar_time_trial_on_unseen_track/payload/`, copied
    unchanged to this folder in dataset commit `6e0561c9981213310dd05c014a38509d8a1fcc06`; then two of them were

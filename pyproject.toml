@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-ale-onboard = "harness.ale_onboard:main"  # build an ALE-shaped task + gate it on `ale validate`
+ale-onboard = "harness.ale_onboard:main"  # the benchmark's gate: `ale lint`, `ale validate`, the run against the task's review line
 
 # Dev-only tooling (test harness). Synced by default with `uv sync`; task env
 # images build their own interior stacks and never install this.

@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: d34fb25c493217239576d4af61da10ce72b0a03a
 # prefix: tasks/ground/racecar_head_to_head_race_on_unseen_track/payload
 6f47236034860b31e0998e4bc10a2ddeee79c880000abf00ef1e1005cf517a45  given/car/meshes/README.md

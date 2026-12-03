@@ -232,7 +232,7 @@ The grader rebuilds each scene from its exact start state, settles 0.5 s, execut
   in the cube.
 
 Scene score = passed pieces / 11. The reported raw metric is the mean of the four scene scores; the task reward is
-that value relative to a reference solution. If the simulation of a scene ever produces a non-finite state, the run
+that value itself. If the simulation of a scene ever produces a non-finite state, the run
 stops and that scene scores 0.
 
 ## Simulator facts that matter for planning
