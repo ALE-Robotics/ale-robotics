@@ -12,13 +12,17 @@ the anchor only, and `metadata.platform` must be one of tasks/platforms.json. On
 the tasks moved to the Harbor layout of the engine at 1cdbc02 (task.toml, environment/,
 tests/, solution/): `[task].name` is `grounded-intelligence-initiative/<slug>`, the anchor is
 tests/anchor.json, the payload environment/setup/payload/, and a folder still in the core/v1
-form is reported rather than skipped.
+form is reported rather than skipped. On 2026-12-03 the reward became the task's metric as
+measured: the anchor is the task's review record of its reference solution, `value` and
+`full_at` lie in (0, 1], a `direction` other than `higher` is refused, and
+tests/grader_config.json's `scoring_cap` is no longer read.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -52,14 +56,16 @@ network_mode = "no-network"
 timeout_sec = 900
 """
 
-_ANCHOR = {"metric": "mean_episode_reward", "direction": "higher", "value": 472.07, "full_at": 0.825,
+#: A review record: the reference solution measured a success rate of 0.82 at review, and a
+#: re-validation must still reach 0.95 of that.
+_ANCHOR = {"metric": "success_rate", "direction": "higher", "value": 0.82, "full_at": 0.95,
            "source": "solution/solve.sh real graded run — NOT the paper's printed figure"}
 
 _DOCKERFILE = "FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1\n"
 _GRADE_PY = "environment/setup/payload/practice_grader/grade.py"
 
 
-def _task(tmp_path: Path, *, name: str = "probe", metric: str = "mean_episode_reward",
+def _task(tmp_path: Path, *, name: str = "probe", metric: str = "success_rate",
           extra_metadata: str = "", anchor: dict | None = None,
           platform: str = "uav", task_id: str | None = None,
           collection: str = "tasks") -> Path:
@@ -81,7 +87,7 @@ def _task(tmp_path: Path, *, name: str = "probe", metric: str = "mean_episode_re
     (task / "tests" / "anchor.json").write_text(
         json.dumps(dict(_ANCHOR, metric=metric) if anchor is None else anchor))
     (task / "solution" / "solve.sh").write_text("#!/usr/bin/env bash\n")
-    (task / _GRADE_PY).write_text("print({'mean_episode_reward': 1.0})\n")
+    (task / _GRADE_PY).write_text("print({'success_rate': 1.0})\n")
     return task
 
 
@@ -114,6 +120,26 @@ def test_the_shipped_domain_lints_clean():
     assert lint_domain.lint_domain(REPO_ROOT) == []
     assert lint_domain.lint_paths([REPO_ROOT]) == []
     assert lint_domain.DEFAULT_DOMAIN == REPO_ROOT
+
+
+def test_the_template_lints_clean_once_its_reference_is_recorded(tmp_path):
+    """The walk runs no task battery on templates/ (a null `value`, a `TODO` platform). With
+    what a contributor fills in, the template as shipped passes every one of them: its
+    metric is a score, its `full_at` a fraction, its practice grader prints the metric only."""
+    task = tmp_path / "tasks" / "arm" / "template_reach"
+    shutil.copytree(REPO_ROOT / "templates" / "task", task,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    _edit_manifest(task, 'platform = "TODO"', 'platform = "arm"')
+    path = task / "tests" / "anchor.json"
+    shipped = json.loads(path.read_text())
+    assert (shipped["direction"], shipped["value"]) == ("higher", None)
+    assert 0 < shipped["full_at"] <= 1
+    unfinished = lint_domain.lint_paths([task])
+    assert len(unfinished) == 3, unfinished             # no metric, no value, no source
+    path.write_text(json.dumps(dict(
+        shipped, metric="mean_goal_progress", value=0.896,
+        source="solution/solve.sh, a real run of the gate; never a published figure")))
+    assert lint_domain.lint_paths([task]) == []
 
 
 def test_the_template_carries_the_benchmark_org():
@@ -324,17 +350,38 @@ def test_hw_metric_token_names_the_offending_segment():
     assert lint_domain.hw_metric_token("") is None
 
 
-def test_a_non_positive_anchor_is_still_refused(tmp_path):
-    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, value=-3.0)))
-    assert any("not positive" in p for p in problems), problems
+@pytest.mark.parametrize("value", [-3.0, 0, 0.0, 1.0000001, 1.2, 64.4729, 472.07])
+def test_an_anchor_value_outside_zero_one_is_refused(tmp_path, value):
+    """`value` is what the reference solution measured on the task's metric, and the metric is
+    the task's score: a gain of 64 points, a reward sum of 472 or a cost is not one, and a
+    reference solution that measures 0 shows nothing."""
+    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, value=value)))
+    assert len(problems) == 1, problems
+    assert f"anchor value {value} is not in (0, 1]" in problems[0]
+    assert "redefined in the task" in problems[0] and "ratio" not in problems[0]
 
 
-def test_a_missing_full_at_names_the_engine_gate(tmp_path):
+@pytest.mark.parametrize("value", [1.0, 1, 0.5909090909090908, 0.9996, 1e-6])
+def test_an_anchor_value_that_is_a_score_is_accepted(tmp_path, value):
+    """A reference solution below 1 is a reference solution: the record says what it measured."""
+    assert lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, value=value))) == []
+
+
+@pytest.mark.parametrize("key", ["value", "full_at"])
+@pytest.mark.parametrize("number", ["0.9", True, [0.9], {"mean": 0.9}])
+def test_an_anchor_number_that_is_not_a_number_is_refused(tmp_path, key, number):
+    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, **{key: number})))
+    assert len(problems) == 1 and f"anchor {key} {number!r} is not a number" in problems[0], problems
+
+
+def test_a_missing_full_at_is_asked_for_as_the_review_tolerance(tmp_path):
     anchor = {k: v for k, v in _ANCHOR.items() if k != "full_at"}
     problems = lint_domain.lint_task(_task(tmp_path, anchor=anchor))
-    assert len(problems) == 1 and "full_at" in problems[0], problems
-    # The exact-1.0 oracle is the engine's own gate (`oracle_not_full`); say so.
-    assert "oracle_not_full" in problems[0] and "domain policy" not in problems[0]
+    assert len(problems) == 1 and "no `full_at`" in problems[0], problems
+    assert "re-validation" in problems[0] and "`value` x `full_at`" in problems[0]
+    # It is the tolerance of a review, no part of a score: nothing saturates and nothing is capped.
+    for gone in ("saturat", "scoring_cap", "ratio", "oracle_not_full", "domain policy"):
+        assert gone not in problems[0], gone
 
 
 @pytest.mark.parametrize("source", [None, 474, ["oracle run"], "", "   "])
@@ -363,13 +410,19 @@ def test_an_anchor_disclaiming_the_paper_is_accepted(tmp_path, source):
     assert problems == [], problems
 
 
-def test_anchor_direction_must_be_higher_or_lower(tmp_path):
-    """The anchor is the one place a task declares its direction (the grader reads it there)."""
-    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, direction="up")))
-    assert len(problems) == 1 and "`direction`" in problems[0], problems
+@pytest.mark.parametrize("direction", ["lower", "up", "", 1])
+def test_anchor_direction_when_present_must_be_higher(tmp_path, direction):
+    """A metric is the task's score, so it has one direction; a lower-is-better quantity has to
+    be redefined in the task (the kit refuses to grade it)."""
+    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, direction=direction)))
+    assert len(problems) == 1 and f"`direction` is {direction!r}" in problems[0], problems
+    assert "score" in problems[0] and "'higher'" in problems[0]
+
+
+def test_anchor_direction_may_be_left_out(tmp_path):
     missing = {key: value for key, value in _ANCHOR.items() if key != "direction"}
-    assert len(lint_domain.lint_task(_task(tmp_path / "missing", anchor=missing))) == 1
-    assert lint_domain.lint_task(_task(tmp_path / "ok", anchor=dict(_ANCHOR, direction="lower"))) == []
+    assert lint_domain.lint_task(_task(tmp_path / "missing", anchor=missing)) == []
+    assert lint_domain.lint_task(_task(tmp_path / "ok", anchor=dict(_ANCHOR, direction="higher"))) == []
 
 
 @pytest.mark.parametrize("metric", [None, "", "TODO"])
@@ -386,29 +439,33 @@ def test_retired_direction_and_metric_metadata_is_not_flagged(tmp_path):
     assert lint_domain.lint_task(task) == []
 
 
-def test_full_at_is_bounded_by_the_task_own_scoring_cap(tmp_path):
-    """The cap comes from tests/grader_config.json (1.5 by default), read exactly as the
-    kit reads it — a task its own grader accepts must never go red in PR CI over a
-    hardcoded 1.5."""
-    over_default = _task(tmp_path / "a", anchor=dict(_ANCHOR, full_at=1.8))
-    problems = lint_domain.lint_task(over_default)
-    assert len(problems) == 1 and "full_at" in problems[0] and "(0, 1.5]" in problems[0], problems
+@pytest.mark.parametrize("full_at", [0, -0.1, 1.0000001, 1.2, 1.5, 1.8])
+def test_full_at_outside_zero_one_is_refused(tmp_path, full_at):
+    """`full_at` is the fraction of `value` a re-validation must still reach."""
+    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, full_at=full_at)))
+    assert len(problems) == 1, problems
+    assert f"anchor full_at {full_at} must lie in (0, 1]" in problems[0]
+    assert "scoring_cap" not in problems[0]
 
-    raised = _task(tmp_path / "b", anchor=dict(_ANCHOR, full_at=1.8))
-    (raised / "tests" / "grader_config.json").write_text(json.dumps({"scoring_cap": 2.0}))
-    assert lint_domain.lint_task(raised) == []
 
-    lowered = _task(tmp_path / "c", anchor=dict(_ANCHOR, full_at=1.2))
-    (lowered / "tests" / "grader_config.json").write_text(json.dumps({"scoring_cap": 1.0}))
-    problems = lint_domain.lint_task(lowered)
-    assert len(problems) == 1 and "(0, 1]" in problems[0], problems
+@pytest.mark.parametrize("full_at", [1.0, 1, 0.98, 0.85, 0.5])
+def test_full_at_inside_zero_one_is_accepted(tmp_path, full_at):
+    assert lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, full_at=full_at))) == []
 
-    # a malformed or non-positive cap falls back to the default rather than exploding
-    for i, bogus_cfg in enumerate(('{"scoring_cap": "big"}', '{"scoring_cap": true}',
-                                   '{"scoring_cap": -1}', "not json")):
-        bogus = _task(tmp_path / f"d{i}", anchor=dict(_ANCHOR, full_at=1.5))
-        (bogus / "tests" / "grader_config.json").write_text(bogus_cfg)
-        assert lint_domain.lint_task(bogus) == [], bogus_cfg
+
+@pytest.mark.parametrize("config", ['{"scoring_cap": 2.0}', '{"scoring_cap": 1.0}',
+                                    '{"scoring_cap": "big"}', '{"scoring_cap": -1}', "not json"])
+def test_scoring_cap_is_no_longer_read(tmp_path, config):
+    """No score is capped any more: whatever tests/grader_config.json says about a cap, a
+    `full_at` above 1 is refused and one inside (0, 1] is accepted."""
+    over = _task(tmp_path / "over", anchor=dict(_ANCHOR, full_at=1.2))
+    (over / "tests" / "grader_config.json").write_text(config)
+    problems = lint_domain.lint_task(over)
+    assert len(problems) == 1 and "must lie in (0, 1]" in problems[0], problems
+    inside = _task(tmp_path / "inside", anchor=dict(_ANCHOR, full_at=0.98))
+    (inside / "tests" / "grader_config.json").write_text(config)
+    assert lint_domain.lint_task(inside) == []
+    assert not hasattr(lint_domain, "DEFAULT_SCORING_CAP")
 
 
 # --------------------------------------------------------------------------- #
