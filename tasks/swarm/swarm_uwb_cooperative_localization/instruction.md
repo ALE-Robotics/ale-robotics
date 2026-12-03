@@ -12,7 +12,9 @@ nothing has ever measured where the drones actually were: all there is to go on 
 Write the swarm's **localization program**: given the logs of one flight of all eight drones, it
 reconstructs every drone's trajectory.
 
-You have 3 hours.
+You have 3 hours (`10800 s`) in a sandbox with 2 CPU cores and 4096 MB of RAM (system tools such
+as `nproc` or `/proc/meminfo` may report the host machine's larger figures; size worker pools for
+2 cores and 4096 MB). There is no network.
 
 ## What you have (in `/home/user`)
 
@@ -21,23 +23,25 @@ You have 3 hours.
 - `flights/flight_01/`, `flights/flight_02/`, `flights/flight_03/`: three flights of the whole
   swarm, in exactly the format of the flights your program is graded on. There is no ground
   truth for any of them.
-- `tools/check_output.py`: is your output complete and well-formed (it knows nothing about
-  accuracy).
+- `tools/check_output.py`: checks whether `<out_dir>/trajectories.csv` is complete, well-formed
+  and within the size limit (it knows nothing about accuracy).
 
-Python 3.12 with numpy, scipy, pandas and matplotlib is installed (`python3`). There is no
-network.
+Python 3.12 with numpy, scipy, pandas and matplotlib is installed (`python3`), with single-threaded
+BLAS and deterministic SIMD settings enabled by default.
 
 ## What you submit
 
-A program in `/home/user/submission/` that runs as
+A program in `/home/user/submission/` (regular files and directories; `run.sh` must be a regular
+file, not a symlink) that runs as
 
 ```
 bash /home/user/submission/run.sh <flight_dir> <out_dir>
 ```
 
-with `/home/user/submission/` as its working directory. `<flight_dir>` is a flight folder in the
-format of `flights/flight_01/`; `<out_dir>` exists and is empty. The program
-writes `<out_dir>/trajectories.csv`:
+with `/home/user/submission/` as its working directory. `<flight_dir>` is a read-only flight
+folder in the format of `flights/flight_01/`; `<out_dir>` exists and is empty. The program writes
+a regular file `<out_dir>/trajectories.csv` (not a symlink, at most `64 MiB` / `67,108,864` bytes,
+with CSV fields at most `4096` characters):
 
 ```
 t_s,drone,x_m,y_m,z_m
@@ -46,22 +50,30 @@ t_s,drone,x_m,y_m,z_m
 ...
 ```
 
-one row per drone (0 to 7) and per output instant `t_s = 0.0, 0.1, ..., duration_s - 0.1`
-(`flight.json`), with the drone's position in the warehouse frame in metres. Put everything the
-program needs (code, any calibration you derived) in `/home/user/submission/`: when it is graded
-it cannot read `~/flights` or anything else outside the submission folder. There is no submit
-step: what is in the folder when your session ends is graded.
+one row per integer drone id (`0` to `7`) and per output instant `t_s = 0.0, 0.1, ..., duration_s - 0.1`
+(`flight.json`, matched within `0.005 s`), with the drone's position in the warehouse frame in
+metres. Put everything the program needs (code, any calibration you derived) in
+`/home/user/submission/`: when it is graded it cannot read `~/flights` or anything else outside
+the submission folder. When your session ends (including at the 3-hour limit), what is at
+`/home/user/submission/` is graded.
 
 ## How it is graded
 
-After your session, three hidden 150-second flights of the same eight drones and six beacons in
-the same warehouse are logged, with new flight plans of the same kind as the three you have.
-Like those, each has its own gyro biases, starting headings, board temperatures at take-off and
-stock on the racks. Your program is run once per flight, at your account's privileges, and must
-finish each within 10 minutes on 2 CPU cores.
+After your session, your submission is graded in a fresh verifier sandbox (`2` CPU cores,
+`4096 MB` of RAM, no network access for submitted code; only `AF_UNIX` local sockets are allowed)
+on three fixed hidden 150-second flights of the same eight drones and six beacons in the same
+warehouse, with new flight plans of the same kind as the three you have. Like those, each has its
+own gyro biases, starting headings, board temperatures at take-off and stock on the racks. Your
+program is run once per flight at your account's privileges and must finish within 10 minutes
+(`600 s`) per flight; any background processes or `/tmp` files left behind are terminated and
+removed before the next flight.
 
-The score is the **root-mean-square 3-D position error in metres** over all drones, all output
-instants and all three flights: lower is better, and it is compared with what a careful
-reference localizer achieves. A position more than 10 m off counts as 10 m, and a missing,
-malformed or non-finite row counts as 10 m off. If the program produces no usable trajectory in
-any flight, the score is zero.
+The raw metric `R` (`position_rmse_m`) is the **root-mean-square 3-D position error in metres**
+over all 8 drones, all 1500 output instants (`10 Hz`) per flight, and all three flights (`36,000`
+rows in total). Each row's 3-D error is capped at `10.0 m`, and a missing, malformed or non-finite
+row—or every row of a flight whose `trajectories.csv` is absent, a symlink, unreadable or larger
+than `64 MiB`—counts as `10.0 m` off. If `/home/user/submission/run.sh` is absent, if zero finite
+rows on the output grid are produced across all three flights combined, or if `R` reaches the
+`10.0 m` cap, the score is `0.0`. Otherwise `R` is compared with `R_ref`, the reference
+localizer's measured value on the same three flights (not given to the agent):
+`ratio = min(1.5, R_ref / R)` and `reward = min(1.0, ratio / 0.98)`.

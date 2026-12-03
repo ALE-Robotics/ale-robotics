@@ -10,8 +10,7 @@ name = "grounded-intelligence-initiative/swarm_uwb_cooperative_localization"
 platform = "swarm"
 
 # Self-calibration from three truth-free flights, then batch estimation per flight: numpy/scipy
-# work on the CPU. The reference calibrates in a few minutes and localizes a 150 s flight of
-# eight drones in well under a minute.
+# work on the CPU.
 [environment]
 cpus = 2
 memory_mb = 4096
@@ -21,11 +20,12 @@ timeout_sec = 10800
 network_mode = "no-network"
 
 # Separate verification: a fresh verifier sandbox with only /home/user/submission restored
-# (setup.sh does not run there, so the agent's flights are absent). The grader simulates
-# three hidden flights and runs the submission once per flight (program_timeout_s = 600 in
-# tests/grader_config.json): at most 3 x 600 s plus about 10 s of simulation per flight.
+# (setup.sh does not run there, so the agent's flights are absent).
+# Timeout budget: numerics and no-network self-tests <= 30 s, plus 3 hidden flights x
+# (<= 10 s generation/scoring + 600 s program_timeout_s) = 1860 s worst case; 2520 s gives
+# +35.5 % (+660 s) margin.
 [verifier]
-timeout_sec = 2400
+timeout_sec = 2520
 environment_mode = "separate"
 
 [verifier.environment]
