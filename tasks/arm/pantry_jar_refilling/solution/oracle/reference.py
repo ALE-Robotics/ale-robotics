@@ -9,6 +9,7 @@ the order of the row:
 4. the right arm fetches the lid, sets it on the neck, turns it clockwise until it catches, then in small steps until
    the closing torque reaches TORQUE_TARGET;
 5. both hands let go and back off.
+When both listed jars are done it raises the right hand and says done (`"done": true` in its action: episode.py).
 
 In process (a check of the reference alone): `MUJOCO_GL=osmesa python3 -I reference.py --unit 1 --seed 7`. Over the
 grading wire it runs in `wire_world.py`, on a shadow of the world set from the grader's token `truth`.
@@ -75,7 +76,7 @@ class Reference:
         self.phase_log = []
 
     # --- one control step ---------------------------------------------------------------------
-    def tick(self, r_target, r_R, r_grip, speed=0.02, rot_speed=0.15):
+    def tick(self, r_target, r_R, r_grip, speed=0.02, rot_speed=0.15, done=False):
         a = self.R
         dp = np.asarray(r_target, float) - a.pos()
         n = np.linalg.norm(dp)
@@ -97,6 +98,8 @@ class Reference:
             act["l"] = list(dpl) + list(np.clip(rotvec(Rh @ self.L.R().T), -0.15, 0.15)) + [g]
         else:
             act["l"] = [0.0] * 6 + [-1.0]
+        if done:
+            act["done"] = True
         if not self.phase_log or self.phase_log[-1][0] != self.phase:
             self.phase_log.append((self.phase, self.w.t))
         n_ev = len(self.w.events)
@@ -384,11 +387,13 @@ class Reference:
         self.let_go_jar()
 
     def finish(self):
-        """Hands up and open until the episode ends."""
+        """The right hand up and open, the left one free; then one step that says done (episode.py ends the episode
+        after it with both hands open and still)."""
         self.servo_r(self.R.pos() + [0, 0, 0.15], self.R.R(), -1, max_steps=30)
         self.hold = None
+        self.phase = "done"
         while True:
-            self.tick(self.R.pos(), self.R.R(), -1)
+            self.tick(self.R.pos(), self.R.R(), -1, done=True)
 
     def run(self):
         w, ep = self.w, self.env.episode

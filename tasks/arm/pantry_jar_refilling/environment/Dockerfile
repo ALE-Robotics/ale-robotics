@@ -1,8 +1,12 @@
 # Task image. Nothing here depends on tests/, solution/, the anchor or the hidden units: an image layer is readable by
-# anyone who can run the image. The hidden units (the jars' hidden properties) are NOT in the image (tests/ only);
-# the simulator and the practice units reach the agent through environment/setup/payload.
-# The cameras' render bundle (the kitchen the counter stands in; a public asset) is fetched into /opt/task-assets and
-# is readable by every account: the agent's own copy of the simulator draws its images with it (jar_render.py).
+# anyone who can run the image. The hidden units (the jars' hidden properties, where their cameras stand) and the
+# hidden episodes are NOT in the image (tests/ and solution/oracle only). The simulator is in the image only inside the
+# commissioning service's folder, which the agent's account cannot read (below); the agent gets the equipment sheets,
+# the benches' measured jar values and the service's client through environment/setup/payload. The cameras' render
+# bundle (the kitchen the counter stands in; a public asset) is fetched into /opt/task-assets, which root and the
+# service's account read and the agent's account does not. The grading sandbox is built from this image too (the task
+# has no separate verifier image): the verify stage runs as root and draws the images itself; the service's folder is
+# there and stays closed, and the service is not started (setup.sh does not run there).
 FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1
 
 ENV VIRTUAL_ENV=/opt/venv
@@ -62,23 +66,37 @@ RUN printf '%s\n' \
     && chmod 0644 /opt/venv/lib/python3.12/site-packages/jar_numerics_pin.py /opt/venv/lib/python3.12/site-packages/jar_numerics_pin.pth \
     && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp /opt/venv/bin/python3 -I -W error::ImportWarning -c "import os; e = os.environ; assert (e.get('OPENBLAS_CORETYPE'), e.get('OPENBLAS_L2_SIZE'), e.get('OPENBLAS_NUM_THREADS'), e.get('OMP_NUM_THREADS'), e.get('OPENCV_IPP')) == ('Haswell', '256', '1', '1', 'avx2'), dict(e); import numpy; from numpy._core._multiarray_umath import __cpu_dispatch__ as D, __cpu_features__ as F; assert set(e['NPY_DISABLE_CPU_FEATURES'].split()) == set(D) - {'X86_V3'}, D; assert [k for k in D if F[k]] in ([], ['X86_V3']), [k for k in D if F[k]]; print('[image] numerics pin OK', D)"
 
-# Software rendering. The cameras' renderer (jar_render.py beside jar_sim.py) is MuJoCo 3.16's Filament on Vulkan,
-# and Vulkan here is Mesa's lavapipe on the CPU (mesa-vulkan-drivers, libvulkan1); no display or device is needed.
-# Mesa's OSMesa (llvmpipe) stays for MuJoCo's own renderer (mujoco.Renderer), which the cameras no longer use. Both
-# are checked below as the agent user.
+# Software rendering. The cameras' renderer (jar_render.py beside jar_sim.py in the commissioning service's folder and
+# in the grader's) is MuJoCo 3.16's Filament on Vulkan, and Vulkan here is Mesa's lavapipe on the CPU
+# (mesa-vulkan-drivers, libvulkan1); no display or device is needed. Mesa's OSMesa (llvmpipe) stays for MuJoCo's own
+# renderer (mujoco.Renderer), which the agent may use for drawings of its own; it is checked below as the agent user,
+# Filament as root and as the service's account.
 RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6 libgl1 mesa-vulkan-drivers libvulkan1 \
     && rm -rf /var/lib/apt/lists/*
 ENV MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa MPLBACKEND=Agg OMP_NUM_THREADS=1 LP_NUM_THREADS=2
 
 # ---- task assets: fetched at the dataset commit pinned in assets.sha256, checked file by file (docs/task-assets.md):
-# render/ (the cameras' render bundle: room.npz, room.json, ibl.ktx; jar_render.py reads it in place, it is not
-# staged into the agent home).
+# render/ (the cameras' render bundle: room.npz, room.json, ibl.ktx; jar_render.py reads it in place). It is part of
+# the counter's simulator, not of the agent's files: nothing copies it into the agent's home, and further down it is
+# made readable by root and by the commissioning service's account only (the kitchen's geometry would otherwise be an
+# exact calibration target for every camera).
 COPY fetch_assets.py assets.sha256 render_check.py /opt/task-assets/
-RUN python3 /opt/task-assets/fetch_assets.py /opt/task-assets/assets.sha256 /opt/task-assets/payload \
-    && chown -R root:root /opt/task-assets && chmod -R u=rwX,go=rX /opt/task-assets
+RUN python3 /opt/task-assets/fetch_assets.py /opt/task-assets/assets.sha256 /opt/task-assets/payload
 ENV JAR_RENDER_DIR=/opt/task-assets/payload/render
 
 RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
+
+# The commissioning service: development benches the agent may work on, behind a socket. It runs as its own account
+# from a folder that account alone can read: its code and launcher, the simulator (byte copies of tests/jar_sim.py,
+# jar_env.py, jar_render.py and jar_look.json), the development units with their cameras (bench.json) and the ledger.
+# The credit rule (tests/episode.py) is not in it. setup.sh starts it.
+RUN useradd --system --no-create-home --home-dir /opt/jarbench-commission --shell /usr/sbin/nologin jarbench
+COPY commission_service /opt/jarbench-commission
+RUN rm -rf /opt/jarbench-commission/state /opt/jarbench-commission/__pycache__ \
+    && mkdir -p /opt/jarbench-commission/state \
+    && chown -R jarbench:jarbench /opt/jarbench-commission \
+    && chmod -R u+rwX,go-rwx /opt/jarbench-commission \
+    && chown -R root:jarbench /opt/task-assets && chmod -R u=rwX,g=rX,o= /opt/task-assets
 
 # No job schedulers: nothing the agent leaves may run later as anyone.
 RUN (apt-get purge -y cron anacron at >/dev/null 2>&1 || true) \
@@ -91,15 +109,27 @@ RUN python3 -c "import numpy, scipy, cv2, mujoco; print('[image] mujoco', mujoco
     && runuser -u user -- /opt/venv/bin/python3 -c "import numpy, scipy, cv2, mujoco; print('[image] agent-UID import OK')" \
     && runuser -u user -- env HOME=/tmp /opt/venv/bin/python3 -c "import mujoco; m = mujoco.MjModel.from_xml_string('<mujoco><worldbody><light pos=\"0 0 1\"/><geom type=\"sphere\" size=\".1\"/></worldbody></mujoco>'); d = mujoco.MjData(m); mujoco.mj_forward(m, d); r = mujoco.Renderer(m, 48, 64); r.update_scene(d); im = r.render(); assert im.max() > 0; print('[image] agent-UID MuJoCo OSMesa render OK', im.shape)"
 
-# The cameras' renderer starts and draws on this image's Vulkan driver, as root and as the agent's account (with the
-# environment the grader gives a controller: PATH, HOME, LANG), and the render bundle is readable but not writable
-# for the agent.
+# The cameras' renderer starts and draws on this image's Vulkan driver as root (the grader) and as the service's
+# account; the service's account can run a bench (a reset, a step, the five cameras drawn by jar_render.py from the
+# render bundle); the agent's account can neither list nor read the service's folder nor the render bundle, and
+# nothing in the service's folder is open to a group or to others.
 RUN env MESA_SHADER_CACHE_DISABLE=true python3 -I /opt/task-assets/render_check.py \
-    && runuser -u user -- env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp LANG=C.UTF-8 MESA_SHADER_CACHE_DISABLE=true \
-         /opt/venv/bin/python3 -I /opt/task-assets/render_check.py /opt/task-assets/payload/render \
-    && ! runuser -u user -- sh -c ': >> /opt/task-assets/payload/render/room.json' 2>/dev/null \
-    && ! runuser -u user -- sh -c ': > /opt/task-assets/payload/render/x' 2>/dev/null \
-    && rm -rf /tmp/.cache /tmp/.config
+    && install -d -o jarbench -g jarbench -m 700 /tmp/jarbench-check \
+    && runuser -u jarbench -- env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp/jarbench-check LANG=C.UTF-8 \
+         MESA_SHADER_CACHE_DISABLE=true /opt/venv/bin/python3 -I /opt/task-assets/render_check.py /opt/task-assets/payload/render \
+    && runuser -u jarbench -- env -i HOME=/tmp/jarbench-check TMPDIR=/tmp/jarbench-check \
+      PATH=/opt/venv/bin:/usr/bin:/bin MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa OMP_NUM_THREADS=1 LP_NUM_THREADS=2 \
+      MESA_SHADER_CACHE_DISABLE=true PYTHONDONTWRITEBYTECODE=1 JAR_RENDER_DIR=/opt/task-assets/payload/render \
+      /opt/venv/bin/python3 -B -s -c "import sys; sys.path.insert(0, '/opt/jarbench-commission'); import json, jar_env as E; u = json.load(open('/opt/jarbench-commission/bench.json'))['units']; env = E.JarEnv(u['d0'], 'd0', render=True); o = env.reset(1); o = env.step({'l': [0.0] * 6 + [-1.0], 'r': [0.0] * 6 + [-1.0], 'cams': 31}); assert o['overhead'].shape == (480, 640, 3) and o['wrist_l'].shape == (240, 320, 3); assert all(o[c].ndim == 3 and o[c].std() > 8 and 20 < o[c].mean() < 235 for c in E.CAMS); env.close(); print('[image] the service account runs a bench and draws its five cameras')" \
+    && rm -rf /tmp/jarbench-check /tmp/.cache /tmp/.config \
+    && ! runuser -u user -- ls /opt/jarbench-commission \
+    && ! runuser -u user -- cat /opt/jarbench-commission/bench.json \
+    && ! runuser -u user -- cat /opt/jarbench-commission/jar_sim.py \
+    && ! runuser -u user -- ls /opt/task-assets \
+    && ! runuser -u user -- cat /opt/task-assets/payload/render/room.json \
+    && [ -z "$(find /opt/task-assets -perm /007)" ] \
+    && [ -z "$(find /opt/jarbench-commission ! -user jarbench)" ] \
+    && [ -z "$(find /opt/jarbench-commission -perm /077)" ]
 
 # The image's working directory is not the agent's home: the engine starts the agent in its home whatever this says,
 # and a root process the engine starts in the working directory must not find agent-written files there.
