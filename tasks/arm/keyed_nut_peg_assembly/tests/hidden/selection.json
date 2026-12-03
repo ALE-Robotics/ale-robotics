@@ -22034,6 +22034,195 @@
     }
    },
    "pre_registered_commit": "b1fa6e15"
+  },
+  {
+   "amended_utc": "2026-12-03T04:51:54Z",
+   "what": "The shared verify-stage kit scores as measured, and the grader's closing log line (2026-12-03). (1) tests/robotics_grader/ is replaced by the benchmark's current copies of shared/robotics_grader/ (__init__.py, scoring.py, selftest.py and stage.py differ; stage.py in its docstrings only): the reward is the task's own metric as measured, clamp(kit_success_rate, 0, 1), and is no longer divided by the reference solution's value and by full_at. ratio_rewards, which verify.py calls as before, accepts anchor, cap and full_at, and no score depends on them; a verdict's metrics no longer carry `ratio`. A submission that completes 9 of the 10 kits read 0.92 (0.9 / 1.0 / 0.98) and reads 0.90; ten of ten read 1.0 and still do. (2) tests/verify.py: the last statement of main(), a log line printed after the verdict is written, no longer reads the metric `ratio`, which would have ended every verify with an error; nothing else of the file differs. tests/anchor.json is unchanged (value 1.0, full_at 0.98): it is the record of the reference solution for the task's review and no part of a score. Nothing of the cell, the kits, the credit rule, the plan, the kit's solver, deadline, probe, seed and account modules, or the reference changes. The kits themselves are unchanged, so the rule runs on the same candidates, hidden and development (kit seed 9001 + i, id U01 ...), on the task image of amendment 12, which is built from environment/ and which this amendment does not change.",
+   "rule": "Pre-registered before any candidate ran on the amended files: this amendment (what changed, the frozen files' sha256, the candidates, the development candidates) was committed first. The selection's own rule runs again, unchanged, on the same 16 candidates in the same order (those in force before this amendment: the kits themselves are unchanged): the frozen reference runs each ONCE through the grader itself (tests/review/regrade.sh, a fresh container of the amended task image, a one-episode plan); a candidate is kept when the reference completes its kit (kit_complete 1, no abort, no fault, no controller-budget cut), now within the amended episode length; the hidden set is the first 10 kept in drawn order; should fewer than 10 be kept, 8 more candidates are drawn from os.urandom, appended and run. The anchor is the reference's full verify of that set, which must repeat every kept run (kit_complete, nuts assembled, steps).",
+   "frozen": {
+    "solution/solve.sh": "3314b1a8f01970ba663e10a8162e5c73fb1fdf8095d1d27cfed2bffc66153db5",
+    "solution/solver/oracle_ctrl.py": "f7e75e7f60b895a3057b34c43606cc2a76e446dfcecf499ed96af988a7c77428",
+    "solution/solver/oracle_main.py": "a8c574a80dbb4e7f7d8db8f5ffa806e20419985949870bf3a56e159d514b33b0",
+    "tests/keyed_env.py": "98becb99243f810b9fa3b6a08bbbbcd4491bec7e2bdee325d3682b36a3a9cadb",
+    "tests/keyed_credit.py": "2ab4fc524109ccc8296da4c8d27ec573be8b976806c30ab32ea9342dd1d4d638",
+    "tests/verify.py": "3da4f2dd2a15890ea15139fc1b01cb8de2086cbd0bcefe547b53dde03c5c1737",
+    "tests/grader_config.json": "93be308d9cf781cc2fc1f59ba4a1315883181d2c8207ef4572486ed477417bb9",
+    "tests/nonet_exec.py": "f959b15c69a01e60a79c6f3c2cf83e8b84e40e061dc038d78b1e1e30746c96fc",
+    "tests/test.sh": "da73eea923aef8fc51f2baee4409bc3b89d3f4416adf7d60d432a125d9ad5437",
+    "tests/oracle_token.sha256": "0ddff0649335e27124af8c298fa54afb13b91aa2154f9e7950a343186166bbaa",
+    "tests/keyed_render.py": "18c1efc58d81cba4dbeed502fc4e7d3e731299a4d6e298d8cd894d19fd1e2a75",
+    "tests/keyed_look.json": "73c42d55dbc33d602d1b408a470358320f896e75191ac952de3d18cb4f49ef45",
+    "environment/Dockerfile": "d0a6dd3122e05b01466c812a6430a7cbc2b001adbc38fa250c15a1694418b141",
+    "environment/requirements.txt": "f8044709e08e9c3deb83d17f5e92c891916f210af48a4d8c4a03fd1d5e03c92d",
+    "environment/assets.sha256": "f1352347258fae563c22d3306c8f720f395a4a670ade687ffc47f78c6447a7d7",
+    "tests/robotics_grader/__init__.py": "045b1692d8e9df2c11fc2d1dd9136d389b9dff03ce1c357195302b79dfca5e85",
+    "tests/robotics_grader/account.py": "7951366893446c36a01e2dfc4549eaf3c6eb59dbb3e4c4f6c9cf93ff386f4d8c",
+    "tests/robotics_grader/deadline.py": "144155712c967799eb9f5be53074498efc88ac99bb140327c9961735c56989cc",
+    "tests/robotics_grader/probe.py": "3b02abe3184b1f36acd3b9135057221d19e79f90e2ea038ceee4ac9aa82df653",
+    "tests/robotics_grader/scoring.py": "a5b6687ec98cdd63f01c0d5f8e3bb5f65ff9652996f4365d374394ec58b68d79",
+    "tests/robotics_grader/seeds.py": "b795f63404d14f0c90ca0098582e80afabd251396b1f4d6ababf4e7f6037b5e1",
+    "tests/robotics_grader/selftest.py": "3da2a8b8d758ac524978658cf34f0d70ce68ee0365726def05818dc36415f06b",
+    "tests/robotics_grader/solver.py": "b3bc05b464d6e10fdce3e4eadb523c4b5c613f2323e1d42e8e7f7177473acff1",
+    "tests/robotics_grader/stage.py": "67c9baa638fd34fbdb668cd43047718dfaaa7e9fd3c442c308f3347790922336"
+   },
+   "changed": [
+    "tests/robotics_grader/__init__.py",
+    "tests/robotics_grader/scoring.py",
+    "tests/robotics_grader/selftest.py",
+    "tests/robotics_grader/stage.py",
+    "tests/verify.py"
+   ],
+   "development_kits": {
+    "rule": "The commissioning service's development kits (environment/commission_service/kits.json) are chosen like the hidden set, from their own candidates: candidate i (id U01 ...) is keyed_env.sample_kit(numpy.random.default_rng(9001 + i), id) with layout and noise seed 13001 + i, in order; the frozen reference runs each ONCE through the grader; the development kits are the first 16 it completes, in order (should fewer be kept, the next seeds follow). No development seed is a hidden candidate's, and no development kit has a hidden candidate's grooves.",
+    "seed0": 9001,
+    "layout_seed0": 13001,
+    "candidates": [
+     {
+      "i": 0,
+      "id": "U01",
+      "kit_seed": 9001,
+      "layout_seed": 13001
+     },
+     {
+      "i": 1,
+      "id": "U02",
+      "kit_seed": 9002,
+      "layout_seed": 13002
+     },
+     {
+      "i": 2,
+      "id": "U03",
+      "kit_seed": 9003,
+      "layout_seed": 13003
+     },
+     {
+      "i": 3,
+      "id": "U04",
+      "kit_seed": 9004,
+      "layout_seed": 13004
+     },
+     {
+      "i": 4,
+      "id": "U05",
+      "kit_seed": 9005,
+      "layout_seed": 13005
+     },
+     {
+      "i": 5,
+      "id": "U06",
+      "kit_seed": 9006,
+      "layout_seed": 13006
+     },
+     {
+      "i": 6,
+      "id": "U07",
+      "kit_seed": 9007,
+      "layout_seed": 13007
+     },
+     {
+      "i": 7,
+      "id": "U08",
+      "kit_seed": 9008,
+      "layout_seed": 13008
+     },
+     {
+      "i": 8,
+      "id": "U09",
+      "kit_seed": 9009,
+      "layout_seed": 13009
+     },
+     {
+      "i": 9,
+      "id": "U10",
+      "kit_seed": 9010,
+      "layout_seed": 13010
+     },
+     {
+      "i": 10,
+      "id": "U11",
+      "kit_seed": 9011,
+      "layout_seed": 13011
+     },
+     {
+      "i": 11,
+      "id": "U12",
+      "kit_seed": 9012,
+      "layout_seed": 13012
+     },
+     {
+      "i": 12,
+      "id": "U13",
+      "kit_seed": 9013,
+      "layout_seed": 13013
+     },
+     {
+      "i": 13,
+      "id": "U14",
+      "kit_seed": 9014,
+      "layout_seed": 13014
+     },
+     {
+      "i": 14,
+      "id": "U15",
+      "kit_seed": 9015,
+      "layout_seed": 13015
+     },
+     {
+      "i": 15,
+      "id": "U16",
+      "kit_seed": 9016,
+      "layout_seed": 13016
+     },
+     {
+      "i": 16,
+      "id": "U17",
+      "kit_seed": 9017,
+      "layout_seed": 13017
+     },
+     {
+      "i": 17,
+      "id": "U18",
+      "kit_seed": 9018,
+      "layout_seed": 13018
+     },
+     {
+      "i": 18,
+      "id": "U19",
+      "kit_seed": 9019,
+      "layout_seed": 13019
+     },
+     {
+      "i": 19,
+      "id": "U20",
+      "kit_seed": 9020,
+      "layout_seed": 13020
+     },
+     {
+      "i": 20,
+      "id": "U21",
+      "kit_seed": 9021,
+      "layout_seed": 13021
+     },
+     {
+      "i": 21,
+      "id": "U22",
+      "kit_seed": 9022,
+      "layout_seed": 13022
+     },
+     {
+      "i": 22,
+      "id": "U23",
+      "kit_seed": 9023,
+      "layout_seed": 13023
+     },
+     {
+      "i": 23,
+      "id": "U24",
+      "kit_seed": 9024,
+      "layout_seed": 13024
+     }
+    ]
+   }
   }
  ]
 }
