@@ -43,6 +43,11 @@ registered lines held:
 | (c) the camera-pace twin (the reference with D = 500 steps of waits: 25 steps of looking after each of up to 8 events, 50 of measuring in the hand before each fit, 50 of proving home after each fit) on the reference's 16 completions within the bound | 13 complete, the slowest 1,535 | at least four fifths and 10, each within 0.85 L = 2,040 |
 | (d) one part taken again at the reference's pace (T_redo, the largest mean from a part's pick to its joint home) | 185 | at most L - 0.85 L = 360 |
 
+Line (a) is read on the reward of the rule in force until 2026-12-03, `mean_episode_credit` over the anchor (1.0) and
+over `full_at` (0.98): its 0.8163 is a mean credit of 0.800, and the band's 0.935 was the published episode's reward
+then (a mean credit of 0.917). Since 2026-12-03 the reward is `mean_episode_credit` itself; the line stands as it
+was registered and read.
+
 The admission bound is absolute: `select_set.py` keeps a candidate only when each of its three wire runs ends by the
 reference's own done within 1,540 steps (the hold included).
 
