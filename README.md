@@ -94,8 +94,9 @@ and with `solution/solve.sh` in place of the agent. The gate answers:
 - `needs_input`: something has to be fixed, and the answer says what (lint, no verdict, a
   run past its deadline, a failure on the sandbox side (`env_error`), an untouched sandbox
   above zero, a reference solution that did not finish or is below its review line, a
-  grader that reports no metric of the name `tests/anchor.json` declares, unless the
-  reward is 1.00).
+  grader that uses the kit and does not report the metric `tests/anchor.json` declares;
+  a grader that writes its own verdict, reporting metrics but not that name, is accepted
+  only at a reward of 1.00).
 
 The engine's own gate is stricter on one point: `ale validate` asks every reference
 solution for a `reward` of 1.00 after rounding, so for one that measures below 0.995 it

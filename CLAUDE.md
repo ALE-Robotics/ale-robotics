@@ -134,14 +134,16 @@ tasks/<platform>/<slug>/
   `built`: the untouched pass completed with `reward` 0.0, the oracle pass completed, and the
   reference solution scored at or above the task's review line, `tests/anchor.json` `value` x
   `full_at` (compared with the unrounded `metrics.reward_exact`), or its reward is 1.00 after
-  rounding. A grader that reports metrics, and none under the anchor's `metric`, is accepted
-  at a reward of 1.00 only, and the detail says that the name is missing. Other outcomes:
+  rounding. A grader that uses the kit must report the anchor's `metric`. A grader that
+  writes its own verdict (one without the kit's `anchor_recorded`), reporting metrics but
+  not that name, is accepted only at a reward of 1.00, and the detail says that the name is
+  missing. Other outcomes:
   `needs_anchor` (`value` is still null; the measured value is
   reported) | `needs_input` (the detail says what: lint, the validate deadline, no verdict,
   an env error, a nonzero untouched pass, an oracle pass that did not complete, a reference
-  solution below its line, a grader that does not report the anchor's metric below a reward
-  of 1.00) | `gave_up` (cannot be scored fairly) |
-  `error`. This is the validation step of a contributor and of a maintainer.
+  solution below its line, a verdict of the kit without the anchor's metric, a grader's own
+  verdict with metrics but not that one below a reward of 1.00) | `gave_up` (cannot be
+  scored fairly) | `error`. This is the validation step of a contributor and of a maintainer.
 - **Engine gates** (from `vendor/ale`, clear `VIRTUAL_ENV`, pin the docker socket):
   `ale lint ../../tasks` and `ale lint ../../templates` (never the repository root: the
   engine would walk into `vendor/ale` and refuse the top-level `skills/` as a removed

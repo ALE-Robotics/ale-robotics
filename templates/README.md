@@ -270,7 +270,7 @@ task twice, each time in a fresh sandbox:
 |---|---|---|
 | `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the task's review line, `value` x `full_at` (compared with the unrounded reward, `metrics.reward_exact`), or its reward is 1.00 after rounding | the task is accepted as valid; measure its difficulty next |
 | `needs_anchor` | `value` is still null; the answer carries the measured value | write it into `tests/anchor.json` with its `source`, set `full_at`, run the gate again |
-| `needs_input` | lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution is below its review line, or the grader reports no metric of the name `tests/anchor.json` declares (which is accepted only at a reward of 1.00); `detail` says which | fix what `detail` names |
+| `needs_input` | lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution is below its review line, or a grader that uses the kit does not report the metric `tests/anchor.json` declares (a grader that writes its own verdict, reporting metrics but not that name, is accepted only at a reward of 1.00); `detail` says which | fix what `detail` names |
 | `gave_up`, `error` | the spec cannot become a fair task (a hardware-dependent metric, a metric that is not a score); the tool itself failed | |
 
 **The engine's own gate asks for more, and is not the verdict.** `ale validate` compares

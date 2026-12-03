@@ -75,7 +75,8 @@ grader 把 verdict 交给 kit 的 `write_verdict`，后者经由引擎的 `ale_v
   （或取整后为 1.00）；
 - `needs_anchor`：参考解的值还没有记录；结论里带着实测值，把它写进 `tests/anchor.json`；
 - `needs_input`：有东西需要修，结论里会说是什么（lint、没有 verdict、运行超时、沙箱一侧出错（`env_error`）、
-  未触碰的沙箱得分大于零、参考解没有跑完或低于评审线、评分器没有报告 `tests/anchor.json` 里声明的指标名（`reward` 为 1.00 时除外））。
+  未触碰的沙箱得分大于零、参考解没有跑完或低于评审线、使用 kit 的评分器没有报告 `tests/anchor.json` 里声明的指标；
+  自己写 verdict 的评分器如果报告了指标、但其中没有这个名字，只有 `reward` 为 1.00 时才被接受）。
 
 引擎自己的闸门在一点上更严：`ale validate` 要求每个参考解取整后的 `reward` 为 1.00，所以实测值
 低于 0.995 的参考解会让它打印 `FAIL`、报告 `oracle_not_full` 并以退出码 2 结束。这是预期之内的；

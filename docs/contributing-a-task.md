@@ -260,9 +260,9 @@ uv run ale-onboard --gate-only <task_dir> --runs-dir <runs> --json
 
 | the gate answers | which means |
 |---|---|
-| `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the review line (the unrounded reward, `metrics.reward_exact`, is what is compared), or its reward is 1.00 after rounding. The task is valid. (A grader that reports metrics, and none under the name `tests/anchor.json` declares as `metric`, is accepted at a reward of 1.00 only, and `detail` says that the name is missing) |
+| `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the review line (the unrounded reward, `metrics.reward_exact`, is what is compared), or its reward is 1.00 after rounding. The task is valid. (A grader that uses the kit must report the metric `tests/anchor.json` declares. A grader that writes its own verdict, reporting metrics but not that name, is accepted only at a reward of 1.00, and `detail` says that the name is missing) |
 | `needs_anchor` | `value` is still null. The answer's `measured` is what the reference solution measured in this run |
-| `needs_input` | not valid yet, and `detail` says why: lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution scored below the review line, or the grader reports no metric of the name `tests/anchor.json` declares and the reward is below 1.00 |
+| `needs_input` | not valid yet, and `detail` says why: lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution scored below the review line, a grader that uses the kit does not report the metric `tests/anchor.json` declares, or a grader that writes its own verdict reports metrics but not that name and the reward is below 1.00 |
 | `gave_up`, `error` | the task cannot be scored fairly as specified (a hardware-dependent metric, a metric that is not a score); the tool failed |
 
 You cannot know `value` until you run, so:

@@ -164,8 +164,10 @@ agent — and the gate (`harness/ale_onboard.py`) reads the run records and retu
   the sandbox side failed (`env_error`), the untouched pass did not
   score an honest zero (a grader that crashes on a missing submission instead of writing
   `zero_verdict(...)`), the oracle pass did not complete, the reference solution scored
-  below its review line, or the grader reports no metric of the name `tests/anchor.json`
-  declares (`metric_name=`; accepted only at a reward of 1.00). The detail says which.
+  below its review line, or a grader that uses the kit does not report the metric
+  `tests/anchor.json` declares (`metric_name=`; a grader that writes its own verdict,
+  reporting metrics but not that name, is accepted only at a reward of 1.00). The detail
+  says which.
 * **`gave_up`** — the task cannot be scored fairly (a hardware-dependent metric, a metric
   that is not a score). Say why, and what would unblock it.
 

@@ -106,7 +106,9 @@ and the reference solution scored at or above the task's review line (section 5)
 the engine reported `oracle_not_full` because the reference solution measures below 0.995;
 `needs_anchor`, with the measured value, while the reference solution is not recorded yet;
 `needs_input` for a reference solution below its line, a broken oracle, or a grader
-that does not report the metric `tests/anchor.json` declares (below a reward of 1.00).
+that uses the kit and does not report the metric `tests/anchor.json` declares (a grader
+that writes its own verdict, reporting metrics but not that name, is accepted only at a
+reward of 1.00).
 
 ## 4. The verdict and the episode record
 
