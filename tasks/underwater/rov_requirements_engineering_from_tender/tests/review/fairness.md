@@ -2,8 +2,9 @@
 
 This file describes the task as this folder holds it. Evidence entries are named by their id in `evidence_index.json`
 (LADDER, QC, WALK, SCAN, DESK, WORLD). Every score below is the formal grader's, on the hidden world of this folder;
-the weights are verdicts 0.35, award 0.25, site predictions 0.10, labels 0.05, schedules 0.25, and the reward is
-`min(1, score / 0.98)` (`tests/anchor.json`). Each row of section 1 was written from the reference with the stated
+the weights are verdicts 0.35, award 0.25, site predictions 0.10, labels 0.05, schedules 0.25, and the reward in this
+file is `min(1, score / 0.98)` (`tests/anchor.json`), the rule in force until 2026-12-03; since then the reward is the
+score itself. Each row of section 1 was written from the reference with the stated
 consideration handled wrong in the way a careless reader would (the wrong reading written into a copy of the world,
 the submission written from that copy), and the rows recomputed on the assembled folder equal the rows on the world,
 number for number. Apart from section 8 and the last item of section 6, which report the one frontier-model episode,

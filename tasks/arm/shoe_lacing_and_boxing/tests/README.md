@@ -204,10 +204,11 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   out as the separate verifier (`tests/review/regrade.sh`: tests/ root-only at /opt/ale/tests, only the submission
   restored, `bash test.sh` as root, no network, 8 CPUs; from the committed tests/ of `8f876cc`): all six episodes 1.0,
   work_score 1.0, reward 1.0, no violation, no internal error, no network event. `value` 1.0 and `full_at` 0.98 (every
-  episode equal to its selection run; the margin for a last-bit difference on another host). A
-  submission needs work_score 0.9751 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
-  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.57; one shoe lost by the reference in one episode
-  (mean 0.927) would read 0.95. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
+  episode equal to its selection run; the margin for a last-bit difference on another host). The reward is work_score
+  itself since 2026-12-03 (until then work_score over the anchor and over `full_at`, full from 0.9751): a
+  submission needs work_score 0.995 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
+  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.56; one shoe lost by the reference in one episode
+  (mean 0.927) would read 0.93. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
   the selection, the start state of every candidate, the frozen files to their sha256, the cell's three copies to each
   other and to `given_hashes.json`, the lid spot's worst case, and the anchor to the lowest recorded verify.
 * The renderer amendment (2026-11-07, `amendments` in `tests/hidden/selection.json`): after the set was selected the

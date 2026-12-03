@@ -29,7 +29,11 @@ the selection the heat cell changed in three respects only, the stop of a pick-u
 the car's fault judged during it, the count of standing still beginning again from zero once nothing holds it, and a
 pick-up taking no warning away (until the staff set the car down, the car's crashes and its car crashes are judged and
 warned as at any other time), so the selection records name the cell's files as they were at the selection, and the
-reference program's records on the six venues are unchanged item by item.
+reference program's records on the six venues are unchanged item by item. `verify.py` changed on 2026-12-03 with
+the benchmark's scoring rule: the reward is `head_to_head_score` itself, where it had been that score divided by
+the anchor and by `full_at` (the scoring module's record keeps that figure in its `reward` field, which the
+grader no longer reads); nothing that runs a venue or scores a heat changed. The selection record's `verifier`
+table names `verify.py`, like the benchmark kit's files, as it was at the selection.
 
 **Givens of this build (published 2026-11-19).** The large givens (14 lab logs, 16 photographs and the car's 18 mesh
 files: 48 files, 87.9 MB) are in the benchmark's asset dataset `ale-robo/ale-robotics-assets`

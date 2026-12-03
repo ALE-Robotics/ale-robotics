@@ -13,7 +13,7 @@ that touched the cameras' renderer alone, or the grader's verify-start lockdown 
 binding alone (with the given-file pins it changed recorded), and after which the reference's full verify on the amended image repeated every selection run (score,
 simulated time, ticks and per-pair detail).
 The anchor is the lowest work_score of the recorded full verifies of the privileged submission on the set, with a
-full_at under which those verifies still read reward 1.0. Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
+full_at under which those verifies still reach the review line (value x full_at). Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
 privileged calls (the PR author's public cell code, byte-identical to the grader's) are pinned as they are.
 
 Standard library only (the host-side suite has no numpy): verify.py is read as a syntax tree, not imported.
@@ -335,9 +335,8 @@ class AnchorTests(unittest.TestCase):
             self.assertEqual(ANCHOR["full_at"], 0.98)
         else:
             self.assertLess(ANCHOR["full_at"], 0.98)
-        for v in ANCHOR["verifies"]:  # the oracle's own verifies read reward 1.0 (half-up, two decimals)
-            reward = min(1.0, max(0.0, v["work_score"] / ANCHOR["value"] / ANCHOR["full_at"]))
-            self.assertGreaterEqual(reward, 0.995)
+        for v in ANCHOR["verifies"]:  # the oracle's own verifies reach the review line: value x full_at
+            self.assertGreaterEqual(v["work_score"], ANCHOR["value"] * ANCHOR["full_at"] - 1e-9)
 
 
 class AgentVisibleTests(unittest.TestCase):
