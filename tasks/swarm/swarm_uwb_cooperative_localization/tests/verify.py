@@ -176,7 +176,7 @@ def kill_flight_procs(uid, frozen_pids):
 
 def sweep_agent_tmp(uid):
     """Remove agent-owned entries in world-writable temporary directories between flights."""
-    for base in ("/tmp", "/var/tmp", "/dev/shm"):
+    for base in ("/tmp", "/var/tmp", "/dev/shm", "/run/lock"):
         if not os.path.isdir(base):
             continue
         for name in os.listdir(base):
@@ -224,7 +224,7 @@ def oracle_token_ok(submission_dir):
     cand_path = os.path.join(submission_dir, ".oracle_token")
     if os.path.islink(submission_dir) or not os.path.isdir(submission_dir):
         return False
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(cand_path, flags)
     except OSError:
@@ -333,7 +333,7 @@ def read_estimates(out_dir, n_steps, n_drones):
     if os.path.islink(out_dir) or not os.path.isdir(out_dir):
         return est, "no usable trajectories.csv"
     path = os.path.join(out_dir, "trajectories.csv")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(path, flags)
     except OSError as exc:
