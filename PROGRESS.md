@@ -7,7 +7,10 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-02 (§22: scores are as measured, first step `scripts/trajectories.py`;
+> Last updated: 2026-12-03 (§23: the graders score as measured: the kit's reward is the
+> task's metric itself, the benchmark's gate accepts a reference solution at its review
+> line, and `tests/anchor.json` is review material). Before that: 2026-12-02 (§22: scores
+> are as measured, first step `scripts/trajectories.py`;
 > §21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
 > `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
 > `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
@@ -1051,6 +1054,143 @@ The change comes in two steps.
   was scored and there is none. `export` does not list such a log among those of the earlier rule. (The conversion
   of the published task logs reports a log without a reward: the dataset holds scored episodes only.)
 
+## 23. 2026-12-03 — the graders score as measured: the kit, the gate, the lint, the registry, the template
+
+The second step of section 22's decision (owner, 2026-12-02): a grader's verdict is now the
+measured value itself. This section covers the shared kit and the tooling around it; the
+tasks vendor the kit in the same pull request.
+
+- **The decision, for a grader.** `reward = clamp(measured, 0, 1)`: the task's own metric, a
+  number in [0, 1] where 1 is a perfect result, as measured. Nothing divides it. The
+  reference solution's value, `full_at` and the cap of 1.5 are gone from every score, and
+  `success` is a two-decimal reward of 1.0. The reference solution is review material: it
+  shows that a task can be solved, and `tests/anchor.json` is the task's record of it
+  (`value` = what it measured when the task was reviewed, `full_at` = the fraction of that
+  a later re-validation must still reach). The record keeps its file, its fields and its
+  place in `tests/`, and never appears on an agent-readable path.
+- **The kit (`shared/robotics_grader/scoring.py`).**
+  - `measured_rewards(measured, metric_name="measured", locks_ok=True, extra=None,
+    anchor_recorded=True)` is the entry point. The reward is the measured value, clamped
+    only within 1e-6 of 0 and 1; `locks_ok=False` gives 0 and keeps the measured value in
+    the record. A value that is not a finite number in [0, 1] is a **task error**, not a
+    clamp: a task's metric has to be its score, and a metric on another scale (a cost, a
+    count, a gain in points) is redefined by the task.
+  - `ratio_rewards(measured, anchor, cap=..., higher_is_better=True, metric_name=...,
+    locks_ok=True, extra=None, full_at=1.0)` keeps its name and signature, because the
+    graders call it, and is `measured_rewards` now: `anchor`, `cap` and `full_at` are
+    accepted and no score depends on them (only whether `anchor` is None is looked at, for
+    `anchor_recorded`). `higher_is_better=False` is a task error. With `anchor=None` the run
+    is scored like any other (it was 0), `anchor_recorded` is 0.0, and a note on stderr asks
+    for the value to be recorded.
+  - A verdict's `metrics` hold the measured value under the metric's name, `anchor_recorded`
+    and the extras. There is **no `ratio`**: `scripts/trajectories.py` and the other tools
+    that write task logs take a metric of that name as the mark of a verdict of the earlier
+    kit. The kit refuses `ratio` as a task's metric name or extra for the same reason.
+    `zero_verdict` reports `anchor_recorded` and its extras only.
+  - `read_anchor`, `stage_config`, `write_verdict` and `ratio()` behave as before (`ratio()`
+    is a comparison a task may still want for itself; no reward comes from it). The
+    selftest follows: 182 checks on the system Python.
+- **The benchmark's gate (`harness/ale_onboard.py`, `ale-onboard --gate-only <task>`).** The
+  engine is not changed: `ale validate` still asks for a reward of exactly 0.00 untouched
+  and 1.00 for the reference solution, and reports `oracle_not_full` otherwise. With the
+  reward being the metric itself, a reference solution that measures below 0.995 gets
+  `oracle_not_full` every time. The gate, which already classified from the run records and
+  not from the exit status, is therefore the validation step of a contributor and of a
+  maintainer, with this rule:
+  - `built`: the untouched pass completed with reward 0.0, the oracle pass completed, and
+    either the oracle's two-decimal reward is 1.0, or `tests/anchor.json` holds numbers
+    `value` and `full_at` and the oracle's unrounded reward (`metrics.reward_exact`, else
+    the reward) is at least `value` x `full_at` (the task's review line; 1e-9 of float
+    noise is allowed, and a record at or below zero is no line). The detail names the line,
+    the record and the measured score, and says when the engine reported `oracle_not_full`
+    for a task the gate accepts.
+  - `needs_anchor`, from `anchor_recorded` as before, and also from a null `value` in the
+    file when a grader reports no flag: the run measured X; record it in
+    `tests/anchor.json` as the review record of the reference solution. A run that
+    measured nothing (a zero verdict) has no number to record and is `needs_input`.
+  - `needs_input`: below the line (the reference solution no longer solves the task as it
+    did, the record came from another setup, or `full_at` leaves no room for the metric's
+    spread), no usable record, an oracle pass that did not complete, a failed match lock, an
+    untouched pass above zero, an env error.
+  - `OnboardResult.ratio` is gone; `review_line` and `oracle_reward_exact` are new. A spec
+    whose metric says `direction: lower` is refused (`gave_up`): a cost is not a score.
+  - An example of a reference solution below 1, the template: its reference controller
+    measures a `mean_goal_progress` of about 0.896. With `value` null the gate answers
+    `needs_anchor` and reports the number. With `"value": 0.8961, "full_at": 0.98` recorded
+    the review line is 0.8782; the next run measures 0.8934, `ale validate` prints `FAIL
+    ... oracle={'reward': 0.89}` (`oracle_not_full`, exit 2), and the gate answers `built`.
+    A run at 0.86, or a slower controller in `solution/` (it measures 0.79), is
+    `needs_input`.
+  - For every task that was valid before, the line is where it was: the earlier reward
+    reached 1.0 at `measured >= value x full_at`. One difference: the engine's rounding
+    used to give half a percent below that (a reward of 0.995 counted as 1.0); the gate
+    compares the unrounded reward with the line itself.
+- **The domain lint (`scripts/lint_domain.py`).** `value` must lie in (0, 1] (the metric is
+  a score); `full_at` is required and must lie in (0, 1] (the review's tolerance: nothing
+  saturates and nothing is capped); `direction`, when present, must be `higher`.
+  `scoring_cap` in `tests/grader_config.json` is no longer read.
+- **The registry (`scripts/export_registry.py`, `schemas/task-registry.schema.json`).** The
+  field names stay, so readers of the export keep working. `anchor`, `anchor_full_at` and
+  `anchor_source` are the review record, both numbers in (0, 1]; `score_cap` is 1.0 for
+  every task and in the aggregation policy; `metric_direction` is always
+  `higher_is_better`. The schema says so (descriptions, `const` and `maximum`). Neither the
+  schema's nor the export's version changed: no field was added, renamed or removed, and an
+  export made now validates against the schema as it was. The other way round does not
+  hold: an export made before (`score_cap` 1.5, and one `anchor` above 1) is refused by the
+  schema as it is now, so a consumer validates an export against the schema of the commit
+  the export was made from, or installs a fresh one.
+- **The template.** Its metric was a mean distance to the goal (a cost, `direction:
+  lower`); it is `mean_goal_progress` now, the fraction of the starting distance that is
+  closed, averaged over the steps: a score in [0, 1]. `tests/verify.py` calls
+  `measured_rewards`; the instruction tells the agent that this number is its reward; the
+  practice grader prints the same metric; `tests/anchor.json` ships `direction: higher`,
+  `full_at: 0.98` and a note that says what the file is. Measured with the template's own
+  grader on the host (the solver started without the account switch; no container): the
+  reference controller between 0.8932 and 0.8983 in 100 runs of 60 episodes, standing
+  still 0, a constant policy 0 by the match lock, a slower proportional controller 0.7923.
+- **What a contributor does differently.**
+  1. The metric is the task's score, a number in [0, 1] where 1 is a perfect result;
+     anything else is redefined in the grader (`docs/contributing-a-task.md` section 5 has
+     the usual cases).
+  2. The grader hands it to `measured_rewards`.
+  3. The task is validated with the gate, `uv run ale-onboard --gate-only <task_dir>
+     --json`, until it answers `built`; `ale validate` alone is not the verdict. The pull
+     request template asks for the gate's answer, not for an `ok` line.
+  4. `tests/anchor.json` is the record of the reference solution: `value` in (0, 1] from a
+     real run, `full_at` in (0, 1] from the spread of a few runs. The reference solution
+     need not score 1.0.
+  5. The instruction tells the agent what is measured and that this number is the reward,
+     and says nothing about a reference solution's result.
+- **What an open pull request has to do after this merges.** CI checks a pull request
+  merged with `main`, so the byte comparison of the kit fails on its next run. On the
+  branch: merge `main`; copy the kit again (`cp -r shared/robotics_grader/.
+  tasks/<platform>/<slug>/tests/robotics_grader/`); check the grader against the new kit (a
+  metric outside [0, 1] or a lower-is-better call is a task error now; a line that reads
+  `verdict["metrics"]["ratio"]`, as the template's log line did, raises `KeyError` after the
+  verdict is written and costs the episode its score; `scoring_cap` and
+  `anchor["direction"] == "lower"` have no effect any more); make `tests/anchor.json` pass
+  the lint (`value` and `full_at` in (0, 1], no `direction` but `higher`); correct an
+  instruction that promises full credit at the reference's level; then run the gate again
+  until it answers `built`. Frontier-model results measured before need no new run: the
+  score as measured is the value of the task's metric in the run's `verification.json`,
+  which `scripts/trajectories.py` reads.
+- **Documents.** `README.md`, `README.zh-CN.md`, `CLAUDE.md`, `CONTRIBUTING.md`,
+  `templates/README.md` ("Scoring", "The record of the reference solution", "How a task is
+  validated: the gate"), `docs/architecture.md`, `docs/contributing-a-task.md` (sections 5
+  and 6), `docs/security-model.md`, `docs/dev/registry-export.md`, the four onboarding
+  skills, section 7.1 of the trajectory skill, the pull request template and the comments
+  of `pr-checks.yml` say the above. The dated records (`docs/dev/20260902-*.md`,
+  `docs/evidence/README.md`) carry a note of 2026-12-03 and are otherwise as they were.
+- **Checked.** The kit's selftest on the system Python; each of 23 deliberate faults put
+  into `scoring.py` fails it, except one that changes only which message refuses a NaN.
+  `tests/test_ale_onboard.py`, `test_lint_domain.py`, `test_export_registry.py` (the real
+  loader on a copy of the template included), `test_template_task.py`, `test_skills.py`
+  follow. `scripts/trajectories.py` is unchanged: `tests/test_trajectories.py` now makes
+  verdicts with the kit as it is (`measured_rewards`, `ratio_rewards`, `zero_verdict`,
+  through `write_verdict`) and holds the script to leaving each as it is, by the case
+  `measured` or `zero`, without `reference_relative`. No image was built and no task was
+  run for the kit and the tooling.
+
 ## Open items
 
 - Website, display-only pull request: remove the backend (API, database service, sign-in,
@@ -1195,6 +1335,10 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   regular file, ignored `__pycache__/` included. Export from a clean commit; `--allow-dirty`
   is for throwaway exports and never writes the canonical `identity-history.json`.
 - The template and the worked example each validate in well under a minute.
+- The benchmark's verdict on a task is the gate's (`ale-onboard --gate-only`), not `ale
+  validate`'s: the engine reports `oracle_not_full` for every reference solution that
+  measures below 0.995, and the gate accepts the task at its review line, `value` x
+  `full_at` of `tests/anchor.json` (section 23).
 - Engine commands run from `vendor/ale` with `VIRTUAL_ENV=` cleared and
   `DOCKER_HOST=unix:///var/run/docker.sock` pinned (two docker contexts on the dev machine).
   `uvx ruff`, not `uv run ruff` (ruff is not a project dependency).
@@ -1207,8 +1351,8 @@ commit 2278f3f until that run is scored; the changes below live in `setup/payloa
   (sections 8 and 11).
 - `ale validate` does not keep a stage's stderr; it is in the episode's
   `trace.execution.jsonl`.
-- A null anchor is not an error: the engine fails the run with `oracle_not_full` and
-  `harness/ale_onboard.py` reads that as `needs_anchor` with the measured value.
+- A null `value` in `tests/anchor.json` is not an error: the run is scored like any other
+  and `harness/ale_onboard.py` answers `needs_anchor` with the measured value.
 - A task that hands the agent a copy of its simulator must seed episodes with 64 bits and
   draw hidden values through a keyed hash; an LCG or a 31-bit seed gives the episode away.
 - A Python wheel can bundle its own OpenBLAS (numpy, scipy, opencv-python and cvxopt each do),
