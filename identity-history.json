@@ -1416,6 +1416,12 @@
     "spec_hash": "sha256:7a19fd2daf742a92fb74ec918545fefe6ce4ccdd6191ca5cc16e79bc6f3a7dda"
   },
   {
+    "content_digest": "sha256:930751b25d0d11db98cc450686d4661e2ee5729c38f8fc59993c2e85577f39d9",
+    "since": "2026-12-03T11:35:41Z",
+    "slug": "pantry_jar_refilling",
+    "spec_hash": "sha256:ec07333d2ed9e5168d17d213c731803baec14c5c1df5fcc6e7e97738d599ba8e"
+  },
+  {
     "content_digest": "sha256:d42cb7544a184b6a055de1bc1456df62398e876392c1747e0cbffd8d8068ca9a",
     "since": "2026-12-03T05:07:18Z",
     "slug": "pantry_jar_refilling",
