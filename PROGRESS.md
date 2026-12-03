@@ -7,7 +7,8 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-02 (§21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
+> Last updated: 2026-12-02 (§22: scores are as measured, first step `scripts/trajectories.py`;
+> §21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
 > `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
 > `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
 > Antigravity CLI adapter lists Gemini 4 Neon, Carbon and Hydrogen); 2026-11-23 (the platform key `subsystems`
@@ -951,6 +952,8 @@ run, from clean checkouts of `main` (d852becf):
   and both verify passes downloaded the hidden kit from the new address (14,620 files, the pinned sha256).
 - **`humanoid/humanoid_robot_description_from_calibration_records`** (a Dockerfile with its own local-or-Hub
   logic): `ale validate` ok (`validate-175fed83`); the Hub branch ran and fetched the 648 files through the new name.
+- **`arm/cable_routing_through_clips`** (the task with its own verifier image): `ale validate` ok from the merged
+  `main` (`validate-3bcbff05`).
 - **The other ways a list reaches the fetcher**, run outside docker as their Dockerfiles run them: the grep-filtered
   lists of `aerial_search_geolocation` (both images) and `driving_safety_supervisor`, `stage_assets.py` of
   `quadruped_hazardous_plant_inspection` and `freeflyer_cad_design_from_photos`, the logic of
@@ -967,6 +970,61 @@ run, from clean checkouts of `main` (d852becf):
   record, and an image built from `environment/` before the rename gives them as well, so the rename is not their
   cause. `tests/ref/episodes.json` and `environment/commission_service/kits.json` are unchanged. The record in
   force is amendment 12; amendment 11 stays as written.
+
+## 22. 2026-12-02 — scores are as measured; first step: `scripts/trajectories.py`
+
+Decision (owner, 2026-12-02): an agent's score on a task is the task's own measurement of the submission, a number
+in [0, 1], as is. The reference solution's score is review material (it shows that the task has a feasible
+solution) and is no longer part of a score: no `full_at`, no division by the anchor, no cap in it. Until now the
+score was `reward = clamp(ratio / full_at, 0, 1)` with `ratio = clamp(measured / anchor, 0, 1.5)`, so a run that
+reached `full_at` of the reference read as 1.0 whatever the task had measured, and a run below that read as its
+share of the reference.
+
+The change comes in two steps.
+
+- **This step: the tool that writes task logs, and nothing else.** `scripts/trajectories.py` (a task log is a kept
+  model episode: its `run.json` and its rows in the index) scores as measured. No task, no grader, no file of
+  `shared/robotics_grader`, no `tests/anchor.json` and no instruction changes, so no identity changes and
+  `identity-history.json` is as it was. The graders' verdicts are still relative to the reference, so the tool
+  converts a verdict where it reads it, from what the verdict records and without running anything:
+  - a verdict of 0 stays 0, also when a metric value was recorded (a failed gate);
+  - otherwise the score is the measured value of the task's metric, clamped to [0, 1], provided the reward on
+    record is that value or the reference-relative value of it (within 1e-6);
+  - `novel_object_6dof_grasp_detection` measures a gain in average-precision points, not a fraction: its score is
+    `ap_gain / (100 - baseline_mean_ap)`, the gain over the largest possible gain;
+  - a verdict without a metric value keeps its reward when the task's reference record is 1.0 / 1.0.
+
+  A verdict that is already the measured value comes out unchanged, so the same rule serves the graders of the
+  next step. A record that does not say what the task measured is not converted: `export` fails for that episode
+  with the reason and writes nothing for it, and `curate` gives it no score.
+- **What the tool writes.** `run.json` (still format 3): `reward`, `reward_exact`, `success` and `state` as
+  measured; `success` is 1 when the reward is 1.0 (it was `ratio >= full_at`). `score.scoring` is `as-measured`
+  and `score.rule` the new rule. `ratio`, `anchor`, `full_at`, `cap`, `anchor_source` and `anchor_record` stay in
+  the score block as the reference's record. `score.reference_relative` keeps the verdict as the grader gave it
+  (reward, exact reward, success, ratio, the earlier rule's text, which branch gave the score, the date) when the
+  verdict was relative to the reference. An index row and `index.csv` get `scoring` as their last field;
+  `index.json` stays `v` 3, because the field is appended and the rule of a row is told by the row. `curate` compares
+  scores as measured (an inventory row now carries the grader's metrics, and `curate` takes `--repo` like `export`).
+  The field guide is section 7.1 of `skills/agent-trajectory-archiving/SKILL.md`.
+- **Next step: the graders** (separate pull requests): their verdict becomes the measured value itself. The texts
+  about graders, `tests/anchor.json`, the kit, validation and review (in `README.md`, `CLAUDE.md`,
+  `CONTRIBUTING.md`, `templates/README.md`, `docs/architecture.md`, `docs/contributing-a-task.md` and the
+  onboarding skills) are unchanged here and still describe the reference-relative verdict; they change with the
+  graders. Until then a verdict's `reward` and the reward of the task log made from it can differ.
+- **Checked.** The rule in the script against the reference implementation of the conversion: no difference on
+  400,000 generated records, and on the recorded numbers of 386 existing task logs (reward on record, metric value,
+  anchor record) the same reward, exact reward and success for every one (295 by the measured value, 87 zeros, 3 by
+  the grasp formula, 1 by the recorded reward). `tests/test_trajectories.py`: the rule's fixed cases and six real
+  verdicts (a run above the reference 1.0 → 0.68, the grasp task 0.46 → 0.32, a zero with a measured value, a
+  reward without a metric value, a reward that is already the measured value, 0.99995 → reward 1.0 and now a
+  success); exported logs for each of them; a verdict that cannot be converted (no `run.json`, exit status 1, the
+  folder the archive had left as it was); `curate` choosing by the measured value; an index that holds an earlier
+  log beside a new one. Each of 15 deliberate faults put into the script fails at least one test. The root test
+  suite passes; `ruff check harness scripts` reports what it reported before (nothing in this script).
+- **Left as it is.** An archive made before this change holds `run.json` files without `score.scoring`: `export`
+  lists them when it rebuilds the index and their rows carry no `scoring`; export those episodes again. An
+  inventory made before it is refused by `curate` (run `inventory` again). The open pull request #60 changes the
+  same script and has to take the rule over when it merges `main`.
 
 ## Open items
 

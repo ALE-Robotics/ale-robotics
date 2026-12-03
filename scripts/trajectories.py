@@ -9,7 +9,7 @@
     python3 scripts/trajectories.py sample --run-dir RUNS/RUN_ID --parent PID        # beside `ale run`
 
 inventory  every model episode under a runs directory, one JSON line each (validation runs and the engine's own
-           oracle and nop harnesses are left out).
+           oracle and nop harnesses are left out). Its reward and metrics are the grader's verdict as recorded.
 curate     one trajectory per task and agent: the task's latest version (content digest) and, of that version, the
            lowest-scoring episode; an episode lost to infrastructure only when no clean one has a score. Writes
            index.csv.
@@ -21,6 +21,13 @@ upload     rclone copy of the archive to any rclone destination, scanned first a
            unless --prune.
 sample     resource samples of one run's own episode containers (docker stats, nvidia-smi) into
            <run dir>/resources.jsonl; export turns them into the peak_* fields.
+
+Scores are as measured: the score curate compares and the reward export writes are the task's own measurement of
+the submission, a number in [0, 1]; the reference solution's score is not part of it. A grader's verdict that is
+relative to its reference (reward = clamp(clamp(measured / anchor, 0, cap) / full_at, 0, 1)) is converted from the
+measured value the same verdict records, and a log written from such a verdict keeps it in score.reference_relative.
+A verdict that does not say what the task measured is not converted: curate gives the episode no score and export
+fails for it, with the reason.
 
 Every machine path, remote and run directory is a parameter; the environment variables ARB_RUNS_DIR,
 ARB_TRAJECTORIES, ARB_TRAJECTORIES_DEST and ARB_SECRET_FILES give defaults. Stdlib only; Pillow, ffmpeg and rclone
@@ -38,6 +45,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import shlex
@@ -61,7 +69,9 @@ except ModuleNotFoundError:  # Python 3.10: task.toml is read with a regular exp
 REPO = Path(__file__).resolve().parent.parent
 TOOL = "scripts/trajectories.py"
 FORMAT = 3  # the version of run.json's layout
-INDEX_VERSION = 3  # the version of index.json's layout
+#: The version of index.json's layout. Fields appended to a row (`scoring`) do not change it: nothing reads rows by
+#: position, and the rule a row was scored under is the row's own `scoring`, not this number.
+INDEX_VERSION = 3
 ENV_RUNS, ENV_ARCHIVE, ENV_DEST, ENV_SECRETS = (
     "ARB_RUNS_DIR",
     "ARB_TRAJECTORIES",
@@ -84,6 +94,7 @@ INDEX_FIELDS = [
     "regrade",
     "notes",
     "folder",
+    "scoring",
 ]
 
 #: List prices, USD per million tokens: Anthropic's first-party prices of October 2026 (input, output, cache read;
@@ -254,10 +265,33 @@ RESOURCE_REASON = (
     "not recorded for this run: the engine records no resource peaks, and no sampler ran beside it "
     "(`trajectories.py sample` writes <run dir>/resources.jsonl)"
 )
+#: What `score.scoring` in run.json, `scoring` in an index row and the `scoring` column of index.csv say: the reward
+#: is the task's own measurement. A log or a row without it was written under the reference-relative rule.
+MARK = "as-measured"
 SCORE_RULE = (
+    "reward = the task's own measurement of the submission, a number in [0, 1], rounded half-up to two decimals; "
+    "the reference solution's score is not part of it; success = 1 when the reward is 1.0"
+)
+#: The rule a grader's verdict follows while it is relative to the task's reference solution (and the rule this
+#: script wrote into score.rule until 2026-12-02). A log made from such a verdict names it in
+#: score.reference_relative.
+REFERENCE_RELATIVE_RULE = (
     "ratio = clamp(measured / anchor, 0, cap) (inverted for direction lower); reward = clamp(ratio / full_at, "
     "0, 1), rounded half-up to two decimals; success = 1 when ratio >= full_at (reward 1.0)"
 )
+CONVERTED_BY = "trajectories.py"  # score.reference_relative.tool: who converted the verdict
+SCORE_TOL = 1e-6  # two rewards closer than this are the same reward
+#: Tasks whose metric is not a [0, 1] quantity. `novel_object_6dof_grasp_detection` measures
+#: ap_gain = max(0, mean AP in percent - the starter detector's mean AP in percent). As measured, its reward is the
+#: gain as a fraction of the largest possible gain.
+SPECIAL = {
+    "novel_object_6dof_grasp_detection": {
+        "metric": "ap_gain",
+        "baseline": "baseline_mean_ap",
+        "top": 100.0,
+        "how": "ap_gain / (100 - baseline_mean_ap)",
+    },
+}
 KIND_RULES = (
     "robot: the task's own simulator, robot, CAD or practice tools (its MCP servers; shell commands that run "
     "an interpreter on them, or on a script the agent wrote that uses them); look: a picture read or a viewer "
@@ -421,10 +455,146 @@ def need(value, flag, env):
     return value
 
 
+# ------------------------------------------------------------------------------------------------ the score
+class CannotConvert(ValueError):
+    """The record does not say what the task measured; the message says why."""
+
+
+def finite(x):
+    return is_number(x) and math.isfinite(x)
+
+
+def clamp(x, lo=0.0, hi=1.0):
+    return min(max(float(x), lo), hi)
+
+
+def reference_relative(measured, anchor):
+    """The reference-relative rule's reward of a measured value, or None when the record has no usable reference."""
+    value, full_at = anchor.get("value"), anchor.get("full_at")
+    if not (finite(measured) and finite(value) and value > 0 and finite(full_at) and full_at > 0):
+        return None
+    top = anchor.get("cap", 1.5)
+    return clamp(clamp(measured / value, 0.0, top if finite(top) else 1.5) / full_at)
+
+
+def as_measured(reward_exact, measured, anchor, task=None, tol=SCORE_TOL):
+    """The reward of one run as its task measured it: `(score, how)`.
+
+    `reward_exact` is the reward on record (under either rule), `measured` the recorded value of the task's metric,
+    `anchor` the task's record of its reference solution (tests/anchor.json; {} when the task has none). The record
+    must agree with itself: the reward on record has to be the measured value or the reference-relative rule's
+    function of it, otherwise the grader did something this script does not know and CannotConvert is raised."""
+    anchor = anchor or {}
+    if not finite(reward_exact):
+        raise CannotConvert("the record holds no reward")
+    if reward_exact == 0:
+        return 0.0, "zero"  # a zero is the grader's verdict (nothing measured, or a failed gate): it stays
+    if anchor.get("direction", "higher") not in (None, "higher"):
+        raise CannotConvert(
+            f"the metric's direction is {anchor.get('direction')!r}: a lower-is-better value is no score"
+        )
+    special = SPECIAL.get(task or "")
+    if special and anchor.get("metric") == special["metric"]:
+        baseline = anchor.get(special["baseline"])
+        if not (finite(measured) and finite(baseline) and baseline < special["top"]):
+            raise CannotConvert(f"{task}: no measured {special['metric']} or no {special['baseline']} on record")
+        own = clamp(measured / (special["top"] - baseline))
+        before = reference_relative(measured, anchor)
+        if abs(reward_exact - own) <= tol or (before is not None and abs(reward_exact - before) <= tol):
+            return own, special["how"]
+        raise CannotConvert(
+            f"{task}: the reward on record ({reward_exact}) is neither rule's value of {special['metric']} = {measured}"
+        )
+    if finite(measured):
+        own, before = clamp(measured), reference_relative(measured, anchor)
+        if abs(reward_exact - own) <= tol or (before is not None and abs(reward_exact - before) <= tol):
+            return own, "measured"
+        raise CannotConvert(
+            f"the reward on record ({reward_exact}) is neither the measured value ({measured}) nor the "
+            f"reference-relative value of it ({before})"
+        )
+    if anchor.get("value") in (None, 1, 1.0) and anchor.get("full_at") in (None, 1, 1.0):
+        return clamp(reward_exact), "recorded"  # nothing to divide by: the grader's reward is the measurement
+    raise CannotConvert(
+        f"no measured value on record and the reference record is {anchor.get('value')} / "
+        f"{anchor.get('full_at')}: the reward cannot be un-normalised"
+    )
+
+
+def reference_ratio(metrics, anchor):
+    """measured / anchor, capped (inverted for direction lower): the grader's own figure when its metrics carry one.
+    A record of how the run compares with the reference solution; no part of the score."""
+    ratio = metrics.get("ratio")
+    if ratio is None and anchor.get("value") and is_number(metrics.get(anchor.get("metric"))):
+        v = metrics[anchor["metric"]]
+        ratio = (
+            v / anchor["value"] if anchor.get("direction", "higher") == "higher" else anchor["value"] / max(v, 1e-12)
+        )
+        ratio = max(0.0, min(ratio, float(anchor.get("cap", 1.5))))
+    return ratio
+
+
+def recorded_verdict(res, ver):
+    """An episode's verdict as the engine recorded it: the reward (unrounded when the record has it) and the
+    grader's metrics."""
+    res, ver = res or {}, ver or {}
+    metrics = dict(ver.get("metrics") or res.get("metrics") or {})
+    reward = metrics.get("reward_exact")
+    if reward is None and is_number(ver.get("reward")):
+        reward = ver["reward"]
+    if reward is None:
+        reward = primary_reward(res.get("rewards"))
+    return reward, metrics
+
+
+def score_as_measured(recorded, metrics, anchor, anchor_src, task):
+    """One verdict scored as measured: the numbers the selection compares and a log's score block carries.
+
+    `recorded` is the reward on record (the grader's verdict), `metrics` the metrics of that verdict, `anchor` the
+    task's tests/anchor.json and `anchor_src` where it was read ({} and None when it was not found). Returns
+    reward (two decimals), reward_exact, success, the measured value, the ratio to the reference, and `before`: the
+    verdict as recorded when it was relative to the reference (the grader's metrics carry `ratio`, or the reward
+    on record is not the score), else None. An episode without a verdict has no score under any rule. Raises
+    CannotConvert when the record does not say what the task measured: nothing is written for that episode."""
+    metric = anchor.get("metric")
+    measured = metrics.get(metric) if metric else None
+    ratio = reference_ratio(metrics, anchor)
+    out = {"reward": None, "reward_exact": None, "success": 0, "measured": measured, "ratio": ratio, "before": None}
+    if recorded is None:
+        return out
+    if not anchor_src and finite(recorded) and recorded != 0:
+        raise CannotConvert(
+            f"tests/anchor.json of {task} was not found or cannot be read (not at the task version the run "
+            "records, not in the checkout, not on a branch): without the task's metric, the reward on record "
+            f"({recorded}) cannot be told from a reference-relative one; give --repo a checkout that has the task"
+        )
+    exact, how = as_measured(recorded, measured, anchor, task)
+    reward = half_up(exact)
+    out.update(reward=reward, reward_exact=exact, success=int(reward >= 1.0))
+    if metrics.get("ratio") is not None or abs(exact - recorded) > SCORE_TOL:
+        full_at = anchor.get("full_at")
+        if finite(ratio) and finite(full_at):
+            was_success = int(ratio >= full_at - 1e-12)  # the reference-relative reward saturated
+        else:
+            was_success = int(half_up(recorded) >= 1.0)
+        out["before"] = {
+            "reward": half_up(recorded),
+            "reward_exact": recorded,
+            "success": was_success,
+            "ratio": ratio,
+            "rule": REFERENCE_RELATIVE_RULE,
+            "how": how,
+            "converted": now_utc()[:10],
+            "tool": CONVERTED_BY,
+        }
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ inventory
 def inventory_rows(runs_dir, include_all=False):
     """Every episode folder under runs_dir/<run>/: the engine writes one per episode (and archives replaced
-    attempts inside it, under attempts/)."""
+    attempts inside it, under attempts/). `reward`, `reward_exact` and `metrics` are the grader's verdict as the
+    engine recorded it; curate and export turn it into the score as measured."""
     runs_dir = Path(runs_dir)
     for run_dir in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
         validation = (run_dir / "validation.json").exists()
@@ -447,11 +617,13 @@ def inventory_rows(runs_dir, include_all=False):
             reward = primary_reward(res.get("rewards"))
             if reward is None:
                 reward = ver.get("reward")
+            reward_exact, metrics = recorded_verdict(res, ver)
             row = {
                 "run": run_dir.name,
                 "episode": ep.name,
                 "dir": str(ep.resolve()),
                 "task": task.get("name"),
+                "source_kind": src.get("kind"),
                 "commit": src.get("commit"),
                 "path": src.get("path"),
                 "digest": task.get("content_digest"),
@@ -461,6 +633,8 @@ def inventory_rows(runs_dir, include_all=False):
                 "family": ag.get("family"),
                 "status": res.get("status"),
                 "reward": reward,
+                "reward_exact": reward_exact,
+                "metrics": {k: v for k, v in sorted(metrics.items()) if finite(v)},
                 "started": res.get("started_at"),
                 "finished": res.get("finished_at"),
                 "engine": (lock.get("framework") or {}).get("commit"),
@@ -504,42 +678,81 @@ def official_tasks(tasks_dir):
     return {p.parent.name for p in Path(tasks_dir).glob("*/*/task.toml")}
 
 
-def regrade_score(entry, episode_dir):
-    """A regrade (the same submission scored again): its score, and the path of its record."""
+def regrade_verdict(entry, episode_dir):
+    """A regrade (the same submission scored again): the reward its grader gave, the metrics of its record, and the
+    record's path."""
     path = entry.get("verification")
     if path and not Path(path).is_absolute() and episode_dir:
         path = str(Path(episode_dir) / path)
+    rec = (load_json(path, {}) if path else {}) or {}
+    metrics = rec.get("metrics") or {}
     if is_number(entry.get("score")):
-        return float(entry["score"]), path
-    rec = load_json(path, {}) if path else {}
-    rec = rec or {}
-    for v in (
-        (rec.get("metrics") or {}).get("reward_exact"),
-        rec.get("reward"),
-        (rec.get("rewards") or {}).get("reward"),
-    ):
+        return float(entry["score"]), metrics, path
+    for v in (metrics.get("reward_exact"), rec.get("reward"), (rec.get("rewards") or {}).get("reward")):
         if is_number(v):
-            return float(v), path
+            return float(v), metrics, path
     raise SystemExit(f"regrade {entry!r}: no score given and none readable from {path}")
 
 
-def curate(rows, official=None, rename=None, exclude=(), regrades=None, notes=None, pick="lowest"):
-    """index.csv rows: one per task x agent (see the module docstring)."""
+def row_lock(r):
+    """The part of lock.json that says which task version an inventory row ran."""
+    return {"task": {"source": {"kind": r.get("source_kind"), "commit": r.get("commit"), "path": r.get("path")}}}
+
+
+def curate(
+    rows,
+    official=None,
+    rename=None,
+    exclude=(),
+    regrades=None,
+    notes=None,
+    pick="lowest",
+    tasks=None,
+    problems=None,
+):
+    """index.csv rows: one per task x agent (see the module docstring).
+
+    Scores are as measured: `tasks` (a Tasks; default: this checkout) resolves each task's tests/anchor.json, as
+    export does. An episode whose verdict cannot be scored as measured has no score, and the reason is appended to
+    `problems` (a list) when one is given."""
     rename, regrades, notes, exclude = rename or {}, regrades or {}, notes or {}, set(exclude)
+    tasks = tasks if tasks is not None else Tasks(REPO)
     eps = [r for r in rows if not r.get("skip") and r.get("model") and r.get("status") and r["run"] not in exclude]
-    regraded = {}  # (run, episode) -> (score, record path, the overrides entry)
+    if any("metrics" not in r for r in eps):
+        raise SystemExit(
+            "the inventory was written by an earlier version of this script: its rows carry no grader metrics, "
+            "so their rewards cannot be scored as measured. Run inventory again"
+        )
+    regraded = {}  # (run, episode) -> (the regrade's reward, its metrics, record path, the overrides entry)
     for r in eps:
         entry = regrades.get("{}/{}".format(r["run"], r["episode"])) or regrades.get(r["run"])
         if entry:
-            regraded[(r["run"], r["episode"])] = regrade_score(entry, r.get("dir")) + (entry,)
+            regraded[(r["run"], r["episode"])] = regrade_verdict(entry, r.get("dir")) + (entry,)
 
     def cur(r):
         return rename.get(short_name(r["task"]), short_name(r["task"]))
 
+    anchors, scores = {}, {}
+
+    def anchor(r):
+        key = (cur(r), r.get("source_kind"), r.get("commit"), r.get("path"))
+        if key not in anchors:
+            lock = row_lock(r)
+            anchors[key] = tasks.anchor(lock, cur(r), tasks.platform(cur(r), lock))
+        return anchors[key]
+
     def score(r):
-        if (r["run"], r["episode"]) in regraded:
-            return regraded[(r["run"], r["episode"])][0]
-        return float(r["reward"]) if is_number(r.get("reward")) else None
+        """The episode's score as measured (its regrade's when it has one), or None."""
+        key = (r["run"], r["episode"])
+        if key not in scores:
+            recorded, metrics = regraded[key][:2] if key in regraded else (r.get("reward_exact"), r.get("metrics"))
+            try:
+                scores[key] = score_as_measured(recorded, metrics or {}, *anchor(r), cur(r))["reward_exact"]
+            except CannotConvert as e:
+                scores[key] = None
+                if problems is not None:
+                    problems.append("{}/{} ({}): {}".format(r["run"], r["episode"], cur(r), e))
+        return scores[key]
 
     def started(r):
         return epoch(r.get("started")) or 0.0
@@ -570,7 +783,7 @@ def curate(rows, official=None, rename=None, exclude=(), regrades=None, notes=No
         name, new = short_name(r["task"]), cur(r)
         n, regrade_path = [], ""
         if (r["run"], r["episode"]) in regraded:
-            entry = regraded[(r["run"], r["episode"])][2]
+            entry = regraded[(r["run"], r["episode"])][3]
             regrade_path = entry.get("verification") or ""
             n.append(entry.get("note") or "regraded: the same submission scored again")
         if name != new:
@@ -593,12 +806,15 @@ def curate(rows, official=None, rename=None, exclude=(), regrades=None, notes=No
                 "regrade": regrade_path,
                 "notes": " | ".join(n),
                 "folder": "{}/{}/{}__{}".format(new, agent_dir(r), r["run"], episode),
+                "scoring": MARK,
             }
         )
     return out
 
 
 def read_index(path):
+    """index.csv as rows. A column the file does not have reads as "": a selection written before `scoring`
+    existed has it empty (its scores are the graders' verdicts, under the reference-relative rule)."""
     with open(path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     for r in rows:
@@ -635,11 +851,24 @@ def cmd_curate(a):
     official = None if a.any_task else official_tasks(a.tasks_dir) | set(ov.get("tasks") or []) | set(a.task)
     if official is not None and not official:
         raise SystemExit(f"no task folders under {a.tasks_dir}: give --tasks-dir, --task or --any-task")
-    out = curate(rows, official, rename, exclude, ov.get("regrades") or {}, ov.get("notes") or {}, a.pick)
+    problems = []
+    out = curate(
+        rows,
+        official,
+        rename,
+        exclude,
+        ov.get("regrades") or {},
+        ov.get("notes") or {},
+        a.pick,
+        Tasks(a.repo),
+        problems,
+    )
     write_index(a.out, out)
-    print(f"{len(out)} trajectory(ies) kept (one per task x agent) -> {a.out}")
+    print(f"{len(out)} trajectory(ies) kept (one per task x agent; scores as measured) -> {a.out}")
     for r in out:
         print(f"  {r['task']:<48} {r['agent']:<44} {r['score']!s:<8} {r['status']!s:<10} {r['run']}")
+    for p in problems:
+        print(f"no score, the verdict cannot be scored as measured: {p}")
     return 0
 
 
@@ -2040,15 +2269,28 @@ def load_extras(path):
     return {"replays": replays, "stills": stills, "robot": dict(doc.get("robot") or {})}
 
 
-def score_block(metrics, anchor):
-    ratio = metrics.get("ratio")
-    if ratio is None and anchor.get("value") and is_number(metrics.get(anchor.get("metric"))):
-        v = metrics[anchor["metric"]]
-        ratio = (
-            v / anchor["value"] if anchor.get("direction", "higher") == "higher" else anchor["value"] / max(v, 1e-12)
-        )
-        ratio = max(0.0, min(ratio, float(anchor.get("cap", 1.5))))
-    return ratio
+def regrade_record(row, ep):
+    """The regrade an index row names: (the record's path, the reward on it, its metrics), or None."""
+    if not row.get("regrade"):
+        return None
+    rp = Path(row["regrade"])
+    rp = rp if rp.is_absolute() else ep / rp
+    rv = load_json(rp, {}) or {}
+    rmetrics = rv.get("metrics") or {}
+    rreward = next(
+        (
+            v
+            for v in (rmetrics.get("reward_exact"), rv.get("reward"), (rv.get("rewards") or {}).get("reward"))
+            if is_number(v)
+        ),
+        None,
+    )
+    if rreward is None:  # no record readable: the score curate wrote
+        try:
+            rreward = float(row.get("score"))
+        except (TypeError, ValueError):
+            rreward = None
+    return rp, rreward, rmetrics
 
 
 def export_episode(row, runs_dir, archive, ctx):
@@ -2057,6 +2299,22 @@ def export_episode(row, runs_dir, archive, ctx):
     if not ep.is_dir():
         raise FileNotFoundError(f"episode folder {ep}")
     folder = Path(archive) / folder_rel
+
+    # The score, before anything is written: a verdict that cannot be scored as measured fails here, and the
+    # archive keeps what it had for this episode.
+    lock = load_json(ep / "lock.json", {}) or {}
+    res = load_json(ep / "result.json", {}) or {}
+    ver = load_json(ep / "verification.json")
+    platform = ctx.tasks.platform(task, lock)
+    anchor, anchor_src = ctx.tasks.anchor(lock, task, platform)
+    regraded = regrade_record(row, ep)
+    if regraded:  # the same submission scored again: its reward and its metrics replace the engine's
+        recorded, metrics = regraded[1], dict(regraded[2])
+    else:
+        recorded, metrics = recorded_verdict(res, ver)
+    scored = score_as_measured(recorded, metrics, anchor, anchor_src, task)
+    reward, reward_exact, success = scored["reward"], scored["reward_exact"], scored["success"]
+
     if ctx.derived_only:
         folder.mkdir(parents=True, exist_ok=True)
         for name in DERIVED + tuple(r["file"] for r in ctx.extras["replays"].get(task, [])):
@@ -2071,17 +2329,12 @@ def export_episode(row, runs_dir, archive, ctx):
         folder.parent.mkdir(parents=True, exist_ok=True)
         copy_episode(ep, folder, ctx.link)
 
-    lock = load_json(ep / "lock.json", {}) or {}
-    res = load_json(ep / "result.json", {}) or {}
-    ver = load_json(ep / "verification.json")
     traj = load_json(ep / "trajectory.json", {}) or {}
     execu = read_jsonl(ep / "trace.execution.jsonl")
     ag = lock.get("agent") or {}
     harness, model = ag.get("harness") or "agent", ag.get("model")
     effort = (ag.get("settings") or {}).get("effort") or "default"
     src = (lock.get("task") or {}).get("source") or {}
-    platform = ctx.tasks.platform(task, lock)
-    anchor, anchor_src = ctx.tasks.anchor(lock, task, platform)
     phases = res.get("phases") or []
     agent_phase = next((p for p in phases if p.get("phase") == "agent"), {})
     t0 = epoch(agent_phase.get("started_at"))
@@ -2210,26 +2463,10 @@ def export_episode(row, runs_dir, archive, ctx):
     if other:
         tokens["usd_other"] = other
 
-    # score
+    # score: the regrade's record goes into the folder; the numbers were computed above
     regrade = None
-    if row.get("regrade"):
-        rp = Path(row["regrade"])
-        rp = rp if rp.is_absolute() else ep / rp
-        rv = load_json(rp, {}) or {}
-        rmetrics = rv.get("metrics") or {}
-        rreward = next(
-            (
-                v
-                for v in (rmetrics.get("reward_exact"), rv.get("reward"), (rv.get("rewards") or {}).get("reward"))
-                if is_number(v)
-            ),
-            None,
-        )
-        if rreward is None:  # no record readable: the score curate wrote
-            try:
-                rreward = float(row.get("score"))
-            except (TypeError, ValueError):
-                rreward = None
+    if regraded:
+        rp, rreward, rmetrics = regraded
         try:
             rel = rp.parent.resolve().relative_to(ep.resolve())
             rfolder = rel.as_posix() + "/"
@@ -2249,22 +2486,6 @@ def export_episode(row, runs_dir, archive, ctx):
             "metrics": rmetrics,
             "note": row.get("notes") or "",
         }
-    metrics = dict((regrade or {}).get("metrics") or (ver or {}).get("metrics") or res.get("metrics") or {})
-    if regrade:
-        reward_exact = regrade["reward"]
-    else:
-        reward_exact = metrics.get("reward_exact")
-        if reward_exact is None and is_number((ver or {}).get("reward")):
-            reward_exact = ver["reward"]
-        if reward_exact is None:
-            reward_exact = primary_reward(res.get("rewards"))
-    reward = half_up(reward_exact) if is_number(reward_exact) else None  # what the engine reads (two decimals)
-    ratio = score_block(metrics, anchor)
-    full_at = anchor.get("full_at")
-    if ratio is not None and full_at is not None:
-        success = int(ratio >= full_at - 1e-12)  # the score saturates: reward 1.0
-    else:
-        success = int(reward is not None and reward >= 1.0)
     status = res.get("status")
     infra = int(status == "env_error" or (status == "agent_error" and "Connection" in json.dumps(res.get("failure"))))
     reward_block = {k: v for k, v in sorted(metrics.items()) if is_number(v)}
@@ -2388,7 +2609,8 @@ def export_episode(row, runs_dir, archive, ctx):
         "steps": steps,
         "format_note": (
             f"run.json format {FORMAT}, written by {TOOL}; field guide: "
-            "skills/agent-trajectory-archiving/SKILL.md. mode: lock.json agent.family. sim_total and a "
+            "skills/agent-trajectory-archiving/SKILL.md. mode: lock.json agent.family. reward, success and "
+            "state: as measured (score.scoring, score.rule). sim_total and a "
             "step's sim: null where the agent's simulator commands run inside its own programs and are not "
             "logged apart"
         ),
@@ -2417,18 +2639,22 @@ def export_episode(row, runs_dir, archive, ctx):
             ],
         },
         "score": {
-            "reward": reward,
+            "reward": reward,  # as measured
             "reward_exact": reward_exact,
-            "ratio": ratio,
+            "scoring": MARK,
+            # the reference's record (how the run compares with it, what it measured at review): not in the score
+            "ratio": scored["ratio"],
             "metric": anchor.get("metric"),
             "direction": anchor.get("direction"),
-            "measured": metrics.get(anchor.get("metric")) if anchor.get("metric") else None,
+            "measured": scored["measured"],
             "anchor": anchor.get("value"),
-            "full_at": full_at,
+            "full_at": anchor.get("full_at"),
             "cap": anchor.get("cap", 1.5),
             "anchor_source": anchor_src,
             "anchor_record": anchor or None,
             "rule": SCORE_RULE,
+            # the verdict as the grader gave it, kept only when it was relative to the reference
+            **({"reference_relative": scored["before"]} if scored["before"] else {}),
             "diagnostic": (ver or {}).get("diagnostic"),
             "criteria": (ver or {}).get("criteria") or None,
             "grader_log_tail": cap(grader_log, 4000, 3000) if grader_log else None,
@@ -2477,6 +2703,9 @@ def export_episode(row, runs_dir, archive, ctx):
 
 
 def index_row(doc):
+    """One row of index/<platform>.json from a run.json. `scoring` (the last field) is the log's own mark: a row
+    without it comes from a run.json written under the reference-relative rule, and its reward and success are that
+    rule's."""
     sc, ti, ale = doc.get("score") or {}, doc.get("task_info") or {}, doc.get("ale") or {}
     row = {
         "slug": doc["slug"],
@@ -2516,18 +2745,25 @@ def index_row(doc):
         tokens_in=(doc.get("tokens") or {}).get("in"),
         tokens_out=(doc.get("tokens") or {}).get("out"),
     )
+    if sc.get("scoring"):
+        row["scoring"] = sc["scoring"]
     return row
 
 
 def write_root_index(archive, rows):
-    """index.json and index/<platform>.json from the run.json of every folder index.csv lists."""
+    """index.json and index/<platform>.json from the run.json of every folder index.csv lists. Returns the index.json
+    document and the folders whose run.json is not scored as measured (written before; their rows carry no
+    `scoring`)."""
     archive = Path(archive)
     by = collections.defaultdict(list)
+    earlier = []
     for r in rows:
         doc = load_json(archive / safe_rel(r["folder"]) / "run.json")
         if doc:
             x = index_row(doc)
             by[x["bench"] or "unknown"].append(x)
+            if x.get("scoring") != MARK:
+                earlier.append(safe_rel(r["folder"]).as_posix())
     idx = archive / "index"
     idx.mkdir(exist_ok=True)
     for old in idx.glob("*.json"):
@@ -2561,7 +2797,7 @@ def write_root_index(archive, rows):
     }
     with open(archive / "index.json", "w", encoding="utf-8") as f:
         json.dump(top, f, ensure_ascii=False, indent=1)
-    return top
+    return top, earlier
 
 
 def archive_folders(archive):
@@ -2594,6 +2830,10 @@ def cmd_export(a):
     for r in selected:
         try:
             doc = export_episode(r, runs, archive, ctx)
+        except CannotConvert as e:  # no number is written for it; the archive keeps what it had
+            print(f"{r['task']}: not exported, {r['run']}/{r['episode']} cannot be scored as measured: {e}", flush=True)
+            failed.append((r["task"], f"{type(e).__name__}: {e}"))
+            continue
         except Exception as e:  # noqa: BLE001 (report it and go on with the next trajectory)
             traceback.print_exc()
             failed.append((r["task"], f"{type(e).__name__}: {e}"))
@@ -2607,13 +2847,17 @@ def cmd_export(a):
         )
     if Path(a.index).resolve() != (archive / "index.csv").resolve():
         shutil.copyfile(a.index, archive / "index.csv")
-    top = write_root_index(archive, rows)
+    top, earlier = write_root_index(archive, rows)
     listed = {safe_rel(r["folder"]).as_posix() for r in rows}
     stale = [f for f in archive_folders(archive) if f not in listed]
     for f in stale:
         if a.prune:
             shutil.rmtree(archive / f)
         print("{} {} (not in index.csv)".format("removed" if a.prune else "stale", f))
+    for f in earlier:
+        print(
+            f"not scored as measured: {f} (its run.json was written under the reference-relative rule; export it again)"
+        )
     print(
         f"index: {top['total']} trajectory(ies) in {archive}; {len(selected) - len(failed)} exported, "
         f"{len(failed)} failed {failed or ''}"
@@ -2803,7 +3047,13 @@ def build_parser():
         "--pick",
         choices=("lowest", "highest", "latest"),
         default="lowest",
-        help="which episode of the latest version (default: the lowest-scoring)",
+        help="which episode of the latest version (default: the lowest-scoring, by the score as measured)",
+    )
+    s.add_argument(
+        "--repo",
+        default=str(REPO),
+        help="the benchmark checkout that resolves each task's tests/anchor.json, which names the task's metric "
+        "(default: this one; give export the same)",
     )
     s.set_defaults(func=cmd_curate)
 

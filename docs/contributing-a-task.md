@@ -239,7 +239,11 @@ conditions. Before reading a failed run as a model limitation, fix what is not t
 environment failures, missing dependencies, unclear instructions. Keep the run instructions
 and the results for the pull request, and record each run's trajectories as
 `skills/agent-trajectory-archiving/SKILL.md` describes (`scripts/trajectories.py`: one trajectory
-per task and agent, with the agent's whole session, its score and its cost).
+per task and agent, with the agent's whole session, its score and its cost). The score in those
+records is as measured: the task's own measurement of the submission, a number in [0, 1], which
+the script takes from the measured value of the task's metric in the verdict. Where a verdict's
+`reward` is relative to the reference solution, the record's reward is therefore not that number;
+it keeps the verdict beside it (section 7.1 of the skill).
 
 Three limits of the `claude-code` harness and the engine lowered scores without any error
 at an earlier pin (`90a7c1c`). Re-checked in the code of `1cdbc02` (2026-11-03) and again of
