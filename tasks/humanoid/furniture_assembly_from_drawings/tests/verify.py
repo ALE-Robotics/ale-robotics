@@ -580,8 +580,9 @@ def episode_detail(s):
 
 
 def write_verdict(rewards, metrics):
-    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards against the recorded reference
-    value); the gate, the criterion and every statistic go to `metrics`. In the engine (`ALE_VERIFY_PYTHON` set) the kit
+    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards: the reward is assembly_score
+    itself, tests/anchor.json being the reference's review record); the gate, the criterion and every statistic go to
+    `metrics`. In the engine (`ALE_VERIFY_PYTHON` set) the kit
     writes reward.json and verification.json, the criteria text as the `diagnostic`; the metrics keep the names and the
     filter of this grader's records on the earlier engine API (finite numbers only, '.' and '/' in a name replaced by
     '_'). Elsewhere the envelope goes to verdict.local.json in the stage folder."""
