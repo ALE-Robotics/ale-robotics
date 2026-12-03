@@ -1185,11 +1185,12 @@ tasks vendor the kit in the same pull request.
   into `scoring.py` fails it, except one that changes only which message refuses a NaN.
   `tests/test_ale_onboard.py`, `test_lint_domain.py`, `test_export_registry.py` (the real
   loader on a copy of the template included), `test_template_task.py`, `test_skills.py`
-  follow. `scripts/trajectories.py` is unchanged: `tests/test_trajectories.py` now makes
-  verdicts with the kit as it is (`measured_rewards`, `ratio_rewards`, `zero_verdict`,
-  through `write_verdict`) and holds the script to leaving each as it is, by the case
-  `measured` or `zero`, without `reference_relative`. No image was built and no task was
-  run for the kit and the tooling.
+  follow; each of 46 deliberate faults put into the gate, the lint, the export, the schema
+  and the template fails one of them. `scripts/trajectories.py` is unchanged:
+  `tests/test_trajectories.py` now makes verdicts with the kit as it is (`measured_rewards`,
+  `ratio_rewards`, `zero_verdict`, through `write_verdict`) and holds the script to leaving
+  each as it is, by the case `measured` or `zero`, without `reference_relative`. No image
+  was built and no task was run for the kit and the tooling.
 
 ## Open items
 

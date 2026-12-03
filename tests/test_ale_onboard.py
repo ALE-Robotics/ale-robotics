@@ -527,6 +527,16 @@ def test_a_null_anchor_is_needs_anchor_also_when_the_reference_scores_one(monkey
     assert "oracle_not_full" not in result.detail
 
 
+def test_the_graders_flag_alone_is_needs_anchor(monkeypatch, tmp_path):
+    """As before, the verdict's `anchor_recorded` decides: a grader that saw no recorded value
+    says 0, and that is `needs_anchor` whatever the file holds when the gate reads it."""
+    oracle, metrics = _measured(0.8961, anchor_recorded=0.0)
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "needs_anchor" and result.anchor_recorded is False
+    assert result.measured == 0.8961 and result.review_line == pytest.approx(LINE, abs=1e-12)
+
+
 def test_a_null_value_is_needs_anchor_also_when_the_grader_reports_no_flag(monkeypatch, tmp_path):
     """A grader that does not say `anchor_recorded` (it never read the record): the file's
     null `value` decides, and the answer still carries the number to write into it."""
