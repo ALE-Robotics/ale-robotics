@@ -4,15 +4,8 @@
 # before the agent phase, within a fixed 1800 s. This folder is not part of the image's
 # build context.
 #
-# One job here: put the agent-visible material (the practice grader, the agent's own
-# editable copy of the environment) into the agent home, owned by the agent. Keep this
-# stage dynamic-only: package installation and fixed downloads belong in
-# environment/Dockerfile, and lint rejects them here.
-#
-# Everything under payload/ is staged, whatever it is called — add, rename or remove
-# payload files without touching this script. Uploads ignore the modes in git (files
-# arrive as 0644, folders as 0755), so a staged file that must be executable gets its
-# mode here.
+# One job here: put the agent-visible material into the agent home, owned by the agent, and
+# verify that every expected file arrived non-empty before the session starts.
 set -euo pipefail
 
 HOME_DIR="${ALE_HOME:-/home/user}"
@@ -22,9 +15,15 @@ AGENT_USER="$(basename "$HOME_DIR")"
 # root ownership onto the agent home, locking the agent out of its own workspace.
 cp -r payload/. "$HOME_DIR/"
 
-# chown every top-level entry that came from payload/ (recursively) and nothing else: the
-# home itself keeps the ownership the image gave it.
 for entry in payload/* payload/.[!.]*; do
   [ -e "$entry" ] || continue
   chown -R "$AGENT_USER:$AGENT_USER" "$HOME_DIR/$(basename "$entry")"
+done
+
+test -s "$HOME_DIR/README.md"
+test -s "$HOME_DIR/tools/check_output.py"
+for fl in flight_01 flight_02 flight_03; do
+  for req in site.json flight.json uwb.csv drone_0.csv drone_1.csv drone_2.csv drone_3.csv drone_4.csv drone_5.csv drone_6.csv drone_7.csv; do
+    test -s "$HOME_DIR/flights/$fl/$req"
+  done
 done
