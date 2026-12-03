@@ -395,6 +395,7 @@ without advancing); every other call answers `mission_over`. Your program should
 | `PYTHONPATH` | a read-only copy of the given library (`~/given/lib`) |
 | `ARB_GIVEN_DIR` | a read-only copy of `~/given` |
 | `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `LP_NUM_THREADS` | 2: the numerical libraries are held to 2 threads |
+| `OPENBLAS_CORETYPE`, `OPENBLAS_L2_SIZE`, `NPY_DISABLE_CPU_FEATURES`, `OPENCV_IPP` | `Haswell`, `256`, `X86_V4 AVX512_ICL AVX512_SPR`, `avx2`: OpenBLAS's kernels, NumPy's vector paths and OpenCV's IPP code are held to what a processor with AVX2 runs, whatever the grading machine's processor (on a processor with AVX-512, `OPENCV_CPU_DISABLE` is `AVX512-SKX` as well) |
 | a few more | settings of the image's plotting and rendering libraries; your program does not need them |
 
 **In a practice run** (`~/training/run_mission.py`) the program is started the same way: the same flags, environment and CPU limit, from read-only copies of your submission folder, of the library and of `~/given`. One thing differs: it runs under your own account, so it can read what your account can read. A program that reads a file of your home directory by its path therefore works in a practice run and fails in a scored mission.
