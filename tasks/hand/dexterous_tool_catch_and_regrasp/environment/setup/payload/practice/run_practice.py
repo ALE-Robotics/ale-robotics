@@ -89,7 +89,7 @@ def main():
     obs, done, frames, times, late, missed = r["obs"], False, [], [], 0, 0
     logf = open(a.log, "w") if a.log else None
     ask({"type": "reset"})
-    prev = None
+    prev = r["hold"]  # the action in force before your first reply: the home pose, open fingers (as the grader)
     k = 0
     while not done:
         if a.video:
@@ -99,8 +99,6 @@ def main():
         el = time.monotonic() - s
         times.append(el)
         action = rep["action"]
-        if prev is None:
-            prev = action  # the first step: nothing earlier to hold
         n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)
         if n_late >= LATE_LIMIT:
             missed += 1

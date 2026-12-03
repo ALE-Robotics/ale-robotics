@@ -625,6 +625,9 @@ class ActionError(ValueError):
     pass
 
 
+ACTION_ABS_MAX = 1e6      # a finite value larger than this ends the run as a malformed action
+
+
 def parse_action(a, nu=16):
     """action = {"wrist_pos": [3], "wrist_rotvec": [3], "fingers": [16]} (world frame; radians)."""
     try:
@@ -635,6 +638,8 @@ def parse_action(a, nu=16):
         raise ActionError(f"malformed action: {e}") from None
     if not (np.all(np.isfinite(pos)) and np.all(np.isfinite(rv)) and np.all(np.isfinite(f))):
         raise ActionError("non-finite action")
+    if max(np.abs(pos).max(), np.abs(rv).max(), np.abs(f).max()) > ACTION_ABS_MAX:
+        raise ActionError("action value above {:g} in magnitude".format(ACTION_ABS_MAX))
     return pos, rotvec_to_mat(rv), f
 
 
@@ -696,6 +701,13 @@ class Episode:
         along = float((p + R @ GRASP_POINT_H - tp) @ tR[:, 0]) / c.throw["scale"]
         far = max(ZONES, key=lambda z: abs(along - 0.5 * sum(zone_range(c.throw["tool"], z))))
         c.throw["zone"] = far
+
+    def hold_action(self):
+        """The action the pipe holds at the start of a throw (home pose, open fingers), in wire form: the action in
+        force before the controller's first reply of a run."""
+        c = self.cell
+        return {"wrist_pos": [float(x) for x in c.tgt_pos], "wrist_rotvec": [float(x) for x in mat_to_rotvec(c.tgt_R)],
+                "fingers": [0.0] * int(c.m.nu)}
 
     def reset(self):
         self.k = 0

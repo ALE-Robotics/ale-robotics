@@ -59,7 +59,9 @@ fist: `CLOSE` = (0, 1.61, 1.709, 1.618) for each of ff, mf, rf and (1.396, 1.0, 
   on time. A slower reply acts as if it had arrived at the step it arrived at: ceil(time / 20 ms) - 1 further steps
   run with your previous action, and the next observation you receive is the one after them (the observations in
   between are never shown to you; the observation's `step` and `t` tell you where the cell is). A reply later than
-  5 periods (100 ms) is discarded: 5 steps run with your previous action. The 4-step latency comes on top.
+  5 periods (100 ms) is discarded: 5 steps run with your previous action. The 4-step latency comes on top. Before
+  your first reply of a run, "your previous action" is the home pose with open fingers, so a late first reply is
+  treated like any other.
 
 ## A run of throws
 
@@ -130,8 +132,9 @@ the empty cell (no tool, no arm, no pedestal, no hand), taken with the same rend
 
 A throw earns nothing if the tool drops, or if over the last 2 s of the throw it is not held (touching at least
 three links of the hand for at least 90 % of that time). A held tool earns a catch credit of 0.1 plus up to 0.9 for a
-**functional grasp at the end of the throw**, the product of four factors measured over the last 2 s (the hold
-window, t from 7.0 s to 9.0 s):
+**functional grasp at the end of the throw**, the product of four factors. The hold window is the last 2 s of the
+throw (t from 7.0 s to 9.0 s): the grip zone and the two orientation factors are measured on its final frame, the
+steadiness over the whole window:
 
 1. **Grip zone**: the power-grasp point of the hand, H = (0.03, 0, -0.01), lies on the tool's axis within the
    requested zone of the handle (`tools.md`); the credit falls linearly to 0 over 2 cm outside it.

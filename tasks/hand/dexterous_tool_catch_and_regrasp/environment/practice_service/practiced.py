@@ -8,7 +8,7 @@ It listens on /run/dexcell/practice.sock (mode 666). A connection is one practic
 cell's practice seeds (never a graded run: graded runs draw 63-bit seeds from the grader's entropy). Requests are
 JSON lines {"method": ..., "params": {...}}; replies {"result": ...} or {"error": ...}:
 
-    reset            -> {"obs": <wire observation>, "runs_left": n}      (counts one run of the budget)
+    reset            -> {"obs": <wire observation>, "runs_left": n, "hold": <the action in force before the first reply>}  (counts one run of the budget)
     step {action}    -> {"obs": <wire observation or null>, "done": bool, "throw": <per-throw outcome or null>}
     close            -> {"throws": [<per-throw outcome>, ...]}
 
@@ -117,7 +117,7 @@ def serve_one(conn):
                 env = C.Episode(PRACTICE_SEEDS[n], n_throws=THROWS, render=True)
                 obs = env.reset()
                 log("run %d started" % n)
-                reply({"result": {"obs": W.to_wire(obs), "runs_left": RUNS - n - 1}})
+                reply({"result": {"obs": W.to_wire(obs), "runs_left": RUNS - n - 1, "hold": env.hold_action()}})
             elif method == "step":
                 if env is None or done:
                     reply({"error": "no run going" if env is None else "the run is over; close it"})

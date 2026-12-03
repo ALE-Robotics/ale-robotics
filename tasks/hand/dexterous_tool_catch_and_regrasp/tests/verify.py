@@ -140,7 +140,7 @@ def checked(action):
     """The controller's action, or a protocol error (the run aborts)."""
     try:
         C.parse_action(action)
-    except (C.ActionError, TypeError, KeyError) as exc:
+    except (C.ActionError, TypeError, KeyError, ValueError, OverflowError) as exc:
         raise SolverAborted("malformed action: {}".format(exc)[:200])
     return action
 
@@ -207,7 +207,7 @@ def run_all(config, rng, deadline):
                 if deadline.expired():
                     raise SolverAborted("verifier deadline reached")
                 solver.reset()
-                prev = None       # the action in force; before the first reply, the first reply itself
+                prev = env.hold_action()   # the action in force; before the first reply, the home pose, open fingers
                 k = 0
                 done = False
                 while not done:
@@ -227,8 +227,6 @@ def run_all(config, rng, deadline):
                         action, el = timed_act(solver, k, wire_obs)
                     action = checked(action)
                     reply_times.append(el)
-                    if prev is None:
-                        prev = action
                     late = max(0, int(math.ceil(el / period - 1e-9)) - 1)
                     if late >= late_limit:
                         stats["missed"] += 1
