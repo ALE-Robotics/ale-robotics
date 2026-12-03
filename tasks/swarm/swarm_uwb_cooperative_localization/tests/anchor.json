@@ -1,8 +1,9 @@
 {
-  "metric": "position_rmse_m",
-  "direction": "lower",
-  "value": 0.0208868310407296,
+  "metric": "localization_score",
+  "direction": "higher",
+  "value": 0.895565844796352,
   "full_at": 0.98,
-  "source": "token-privileged reference in tests/verify.py on the frozen 3-flight hidden set (commit 223a22366334, validate-c4f40a49, 2026-12-03)",
-  "note": "Pooled 3-D RMS position error across 3 fixed 150 s hidden flights (8 drones at 10 Hz, 36,000 rows). Deterministic under the task numerics pin; full_at = 0.98 provides the standard 2 % last-bit cross-host margin."
+  "source": "token-privileged reference in tests/verify.py on the frozen 3-flight hidden set (commit 1a90134766d8, validate-764f2e00, 2026-12-03): position_rmse_m = 0.0208868310407296 m across 36,000 rows (100 % answered), mapped to localization_score = max(0.0, 1.0 - position_rmse_m / 0.20)",
+  "note": "localization_score = max(0.0, 1.0 - position_rmse_m / 0.20) in [0, 1], where position_rmse_m is the pooled 3-D RMS position error in metres across 3 fixed 150 s hidden flights (8 drones at 10 Hz, 36,000 rows, each row capped at 10.0 m). Deterministic under the task numerics pin; full_at = 0.98 is the review tolerance for re-validation."
 }
+

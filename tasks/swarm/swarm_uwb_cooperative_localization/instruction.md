@@ -68,12 +68,12 @@ program is run once per flight at your account's privileges and must finish with
 (`600 s`) per flight; any background processes or `/tmp` files left behind are terminated and
 removed before the next flight.
 
-The raw metric `R` (`position_rmse_m`) is the **root-mean-square 3-D position error in metres**
+The pooled error `R` (`position_rmse_m`) is the **root-mean-square 3-D position error in metres**
 over all 8 drones, all 1500 output instants (`10 Hz`) per flight, and all three flights (`36,000`
 rows in total). Each row's 3-D error is capped at `10.0 m`, and a missing, malformed or non-finite
 row—or every row of a flight whose `trajectories.csv` is absent, a symlink, unreadable or larger
-than `64 MiB`—counts as `10.0 m` off. If `/home/user/submission/run.sh` is absent, if zero finite
-rows on the output grid are produced across all three flights combined, or if `R` reaches the
-`10.0 m` cap, the score is `0.0`. Otherwise `R` is compared with `R_ref`, the reference
-localizer's measured value on the same three flights (not given to the agent):
-`ratio = min(1.5, R_ref / R)` and `reward = min(1.0, ratio / 0.98)`.
+than `64 MiB`—counts as `10.0 m` off. If `/home/user/submission/run.sh` is absent or if zero finite
+rows on the output grid are produced across all three flights combined, the reward is `0.0`.
+Otherwise the graded score (`localization_score`, in `[0, 1]`, which is the reward itself) is
+`max(0.0, 1.0 - R / 0.20)`: `1.0` for zero position error, falling linearly with `R` to `0.0` at or
+above `0.20 m` RMS error.

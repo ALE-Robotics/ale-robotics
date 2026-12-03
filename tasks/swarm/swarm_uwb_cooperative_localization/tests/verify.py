@@ -48,7 +48,7 @@ import world as W  # noqa: E402
 from robotics_grader import (  # noqa: E402
     deprivileged,
     fail,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     require,
     stage_config,
@@ -61,6 +61,7 @@ from robotics_grader.stage import agent_home, agent_user  # noqa: E402
 
 VENV_PY = "/opt/venv/bin/python3"
 CAP_M = 10.0
+ZERO_RMSE_M = 0.20
 MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 MAX_FIELD_CHARS = 4096
 SET_FORMAT = "swarm_uwb_hidden_flights/1"
@@ -442,7 +443,7 @@ def run_flight(idx, truth, sensors, expected_sha, duration, config, privileged, 
 
 def main():
     config = stage_config()
-    anchor, anchor_meta = read_anchor()
+    anchor, _ = read_anchor()
     home = agent_home()
     user = agent_user()
     pw = pwd.getpwnam(user)
@@ -492,30 +493,23 @@ def main():
                                    extra={"answered_fraction": 0.0}),
                       diagnostic=diagnostic)
         return
-    measured = float(np.sqrt(np.mean(np.concatenate(errors) ** 2)))
+    rmse = float(np.sqrt(np.mean(np.concatenate(errors) ** 2)))
     worst = float(max(per_flight))
-    require(math.isfinite(measured) and math.isfinite(worst) and math.isfinite(ans_frac),
+    require(math.isfinite(rmse) and math.isfinite(worst) and math.isfinite(ans_frac),
             "non-finite aggregate metric")
-    if anchor is not None and measured >= CAP_M - 1e-12:
-        write_verdict(zero_verdict(reason="pooled capped RMSE reached 10.0 m cap",
-                                   anchored=True,
-                                   extra={"answered_fraction": ans_frac,
-                                          "position_rmse_m": measured,
-                                          "worst_flight_rmse_m": worst}),
-                      diagnostic=diagnostic)
-        return
-    verdict = ratio_rewards(
-        measured, anchor,
-        cap=config.get("scoring_cap", 1.5),
-        higher_is_better=anchor_meta.get("direction", "lower") == "higher",
-        metric_name="position_rmse_m",
+    score = max(0.0, 1.0 - rmse / ZERO_RMSE_M)
+    verdict = measured_rewards(
+        score,
+        metric_name="localization_score",
+        locks_ok=True,
         extra=dict(answered_fraction=ans_frac,
+                   position_rmse_m=rmse,
                    worst_flight_rmse_m=worst),
-        full_at=anchor_meta.get("full_at", 1.0),
+        anchor_recorded=anchor is not None,
     )
     write_verdict(verdict, diagnostic=diagnostic)
-    print("[grader] measured={:.4f} ratio={:.4f} reward={:.4f}".format(
-        measured, verdict["metrics"]["ratio"], verdict["rewards"]["reward"]),
+    print("[grader] localization_score={:.4f} position_rmse_m={:.4f} reward={:.4f}".format(
+        score, rmse, verdict["rewards"]["reward"]),
         file=sys.stderr, flush=True)
 
 

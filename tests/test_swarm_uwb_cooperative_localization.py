@@ -62,7 +62,7 @@ def _load_verify_parts(stage_override=None, live_pids=None, kill_fn=None):
     src = (TESTS / "verify.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     wanted_assigns = {
-        "NUMERICS_PIN", "CAP_M", "MAX_OUTPUT_BYTES", "MAX_FIELD_CHARS",
+        "NUMERICS_PIN", "CAP_M", "ZERO_RMSE_M", "MAX_OUTPUT_BYTES", "MAX_FIELD_CHARS",
         "SET_FORMAT", "PAYLOAD_SEEDS", "REHEARSAL_SEED_RANGE",
     }
     wanted_funcs = {
@@ -288,6 +288,23 @@ class SurvivorAndReaderTests(unittest.TestCase):
             est2, status2 = ns["read_estimates"](str(odir), 1500, 8)
             self.assertNotEqual(status2, "ok")
             self.assertEqual(est2.data, {})
+
+    def test_as_measured_score_and_vendored_kit(self):
+        ns = _load_verify_parts()
+        self.assertEqual(ns["ZERO_RMSE_M"], 0.20)
+        anc = json.loads((TESTS / "anchor.json").read_text(encoding="utf-8"))
+        self.assertEqual(anc["metric"], "localization_score")
+        self.assertEqual(anc["direction"], "higher")
+        self.assertTrue(0.0 < float(anc["value"]) <= 1.0)
+        self.assertTrue(0.0 < float(anc["full_at"]) <= 1.0)
+        verify_src = (TESTS / "verify.py").read_text(encoding="utf-8")
+        self.assertIn("measured_rewards", verify_src)
+        self.assertNotIn("ratio_rewards", verify_src)
+        self.assertNotIn('["ratio"]', verify_src)
+        shared_kit = ROOT / "shared" / "robotics_grader"
+        vendored_kit = TESTS / "robotics_grader"
+        for src_p in sorted(shared_kit.glob("*.py")):
+            self.assertEqual(src_p.read_bytes(), (vendored_kit / src_p.name).read_bytes(), src_p.name)
 
 
 if __name__ == "__main__":
