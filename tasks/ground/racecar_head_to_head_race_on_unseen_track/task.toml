@@ -19,7 +19,7 @@
 # share of the three other cars the car beat (a clean overtake balance of at least one and behind it at the end); pass
 # = the car's clean overtake balance C against the privileged reference program's own balance C_ref in that heat,
 # clip(C / (C_ref - 1)); a venue is the mean of its two heats; head_to_head_score = the gate x the mean over the
-# venues; reward = clip(score / anchor / 0.98). The oracle submits the privileged reference program with its 256-bit
+# venues; reward = clip(score, 0, 1), the score itself. The oracle submits the privileged reference program with its 256-bit
 # token (the cell holds only the token's sha256). Grader knobs: tests/grader_config.json (the heat cell's,
 # byte-identical to it) and tests/verify_config.json (the run regime).
 #
