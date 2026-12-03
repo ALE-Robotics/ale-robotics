@@ -4,9 +4,11 @@ The episodes here are written by hand in the engine's record shapes (vendor/ale/
 result.json, verification.json, an ATIF trajectory.json with a picture in blobs/, the transport and execution traces,
 and a run-level resources.jsonl from the sampler. No engine, docker or network is needed; rclone is replaced by a fake.
 
-Scores are as measured. The episodes' verdicts are what a grader gives while it scores against the task's reference
-solution (`kit_verdict`: ratio = clamp(measured / anchor, 0, 1.5), reward = clamp(ratio / full_at, 0, 1)), and the
-script converts them when it selects and when it writes a log.
+Scores are as measured. Most episodes here carry the verdict a grader gave while the graders' kit scored against the
+task's reference solution (`kit_verdict`: ratio = clamp(measured / anchor, 0, 1.5), reward = clamp(ratio / full_at,
+0, 1)): runs made then are still exported, and the script converts them when it selects and when it writes a log.
+The kit's verdict is now the measured value itself; the tests at the end of the score section make their verdicts
+with the kit as it is (shared/robotics_grader) and hold the script to leaving them as they are.
 """
 
 from __future__ import annotations
@@ -653,6 +655,110 @@ def test_export_of_a_verdict_that_is_already_the_measured_value(tmp_path):
     assert "reference_relative" not in sc and "ratio" not in doc["reward"]
     assert (sc["measured"], sc["ratio"], sc["anchor"], sc["full_at"]) == (0.24, 0.3, 0.8, 0.9)   # the reference's record
     assert (doc["state"], doc["success"]) == ("failed", 0)
+
+
+def _kit():
+    """The graders' kit as it is (shared/robotics_grader), under a module name of its own so that no other test's
+    `robotics_grader` (a task's vendored copy) is touched."""
+    name = "trajectories_test_kit"
+    if name not in sys.modules:
+        folder = ROOT / "shared" / "robotics_grader"
+        spec = importlib.util.spec_from_file_location(name, folder / "__init__.py",
+                                                      submodule_search_locations=[str(folder)])
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return sys.modules[name]
+
+
+def recorded_by_the_engine(verdict: dict, monkeypatch) -> tuple[float, dict]:
+    """(reward, metrics) of a kit verdict as the engine records it: what the kit's `write_verdict` hands to the
+    engine's `ale_verify.write` inside the verify stage (the exact reward as `reward_exact` among the metrics)."""
+    written = []
+    fake = type(sys)("ale_verify")
+    fake.write = written.append
+    monkeypatch.setitem(sys.modules, "ale_verify", fake)
+    monkeypatch.delenv("ROBOTICS_GRADER_VERDICT_PATH", raising=False)
+    monkeypatch.setenv("ALE_VERIFY_PYTHON", "python3")
+    _kit().write_verdict(verdict)
+    (result,) = written
+    return result["reward"], {k: v for k, v in result["metrics"].items() if k != "reward_exact"}
+
+
+#: The grasp task once its metric is the gain over the largest possible gain: what its reference measured then.
+GRASP_FRACTION = {"metric": "ap_gain_fraction", "direction": "higher", "value": 64.4729 / (100 - 7.866108398398201),
+                  "full_at": 0.98, "baseline_mean_ap": 7.866108398398201}
+#: Verdicts the kit gives: (what is checked, the task's anchor, the kit call, its arguments) and, from the script,
+#: (reward_exact, how, reward, success). In every one the reward on record is already what the task measured.
+KIT_VERDICTS = [
+    # a run above a reference below 1: the earlier kit gave 1.0 (REAL[0]); the kit's reward is what was measured
+    (("above the reference", REAL[0][0][3], "ratio_rewards",
+      {"measured": 0.6818181818181819, "anchor": 0.5909090909090908, "cap": 1.5, "full_at": 0.85,
+       "metric_name": "fraction_pieces_passed", "extra": {"match_lock_ok": 1.0}}),
+     (0.6818181818181819, "measured", 0.68, 0)),
+    (("measured_rewards", ANCHOR, "measured_rewards", {"measured": 0.24, "metric_name": "demo_metric"}),
+     (0.24, "measured", 0.24, 0)),
+    (("a perfect run", ANCHOR, "measured_rewards", {"measured": 1.0, "metric_name": "demo_metric"}),
+     (1.0, "measured", 1.0, 1)),
+    # rounding at the end of [0, 1]: the kit clamps the reward and records the value as measured
+    (("clamped at 1", ANCHOR, "measured_rewards", {"measured": 1.0 + 5e-7, "metric_name": "demo_metric"}),
+     (1.0, "measured", 1.0, 1)),
+    # a failed lock: the reward is 0 and the measured value stays on record
+    (("a failed lock", ANCHOR, "measured_rewards",
+      {"measured": 0.9, "metric_name": "demo_metric", "locks_ok": False, "extra": {"match_lock_ok": 0.0}}),
+     (0.0, "zero", 0.0, 0)),
+    (("no submission", ANCHOR, "zero_verdict", {"reason": "no submission", "anchored": True}),
+     (0.0, "zero", 0.0, 0)),
+    # a task whose reference is not recorded yet is scored like any other
+    (("no recorded reference", dict(ANCHOR, value=None), "ratio_rewards",
+      {"measured": 0.83, "anchor": None, "metric_name": "demo_metric", "full_at": 0.9}),
+     (0.83, "measured", 0.83, 0)),
+    # the grasp task's metric as a fraction: scored by the general case, without the case of its own
+    (("the grasp task's fraction", GRASP_FRACTION, "measured_rewards",
+      {"measured": 29.064506407974722 / (100 - 7.866108398398201), "metric_name": "ap_gain_fraction",
+       "extra": {"mean_ap": 36.93061480637292, "ap_gain": 29.064506407974722}}),
+     (0.31545944605979737, "measured", 0.32, 0)),
+]
+
+
+@pytest.mark.parametrize("case", KIT_VERDICTS, ids=[c[0][0] for c in KIT_VERDICTS])
+def test_a_verdict_of_the_kit_is_scored_as_it_is(case, monkeypatch):
+    """The graders' kit reports the measured value as the reward, and no `ratio`. Such a verdict goes through the
+    rule unchanged: the same exact reward, by the case `measured` (or `zero`), and nothing kept from before."""
+    (_, anchor, call, kwargs), (score, how, reward, success) = case
+    verdict = getattr(_kit().scoring, call)(**kwargs)
+    recorded, metrics = recorded_by_the_engine(verdict, monkeypatch)
+    assert "ratio" not in metrics and metrics["anchor_recorded"] == (0.0 if anchor["value"] is None else 1.0)
+    measured = metrics.get(anchor["metric"])
+    task = "novel_object_6dof_grasp_detection" if anchor is GRASP_FRACTION else "demo_task"
+    assert TR.as_measured(recorded, measured, anchor, task) == (recorded, how) == (score, how)
+    got = TR.score_as_measured(recorded, metrics, anchor, "tests/anchor.json", task)
+    assert (got["reward_exact"], got["how"], got["reward"], got["success"]) == (score, how, reward, success)
+    assert got["before"] is None and got["rule"] == TR.SCORE_RULE     # also for the grasp task: no case of its own
+    assert got["measured"] == measured
+
+
+def test_export_of_a_verdict_of_the_kit(tmp_path, monkeypatch):
+    """An episode graded by the kit as it is: the log's reward is the verdict's, it carries the mark and the rule,
+    and no `reference_relative`; the kit's own metrics (`anchor_recorded`) are kept as written."""
+    (_, anchor, call, kwargs), (score, how, reward, success) = KIT_VERDICTS[0]
+    verdict = recorded_by_the_engine(getattr(_kit().scoring, call)(**kwargs), monkeypatch)
+    archive, _, doc = export(tmp_path, task="dexhand_shape_sorter_all_pieces", anchor=anchor, verdict=verdict)
+    sc = doc["score"]
+    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["how"], sc["rule"]) == (
+        reward, score, "as-measured", how, TR.SCORE_RULE)
+    assert "reference_relative" not in sc and "ratio" not in doc["reward"]
+    assert (doc["reward"]["reward_exact"], doc["reward"]["anchor_recorded"], doc["reward"]["match_lock_ok"]) == (
+        score, 1.0, 1.0)
+    assert (doc["state"], doc["success"]) == ("failed", success)
+    # the reference's record stays beside the score: what it measured, the review's tolerance, how the run compares
+    assert (sc["measured"], sc["anchor"], sc["full_at"]) == (score, 0.5909090909090908, 0.85)
+    assert sc["ratio"] == pytest.approx(0.6818181818181819 / 0.5909090909090908)
+    row = json.loads((archive / "index" / "arm.json").read_text())["runs"][0]
+    assert (row["reward"], row["success"], row["scoring"]) == (reward, success, "as-measured")
+    # the same episode under the earlier kit read 1.0 and is converted to the same score
+    earlier = TR.score_as_measured(*kit_verdict(0.6818181818181819, anchor), anchor, "tests/anchor.json", "t")
+    assert (earlier["reward_exact"], earlier["before"]["reward"]) == (score, 1.0)
 
 
 def test_export_rounds_the_reward_half_up(tmp_path):

@@ -45,7 +45,8 @@ agent started; the task has no practice cell). This grader:
      Each episode caps the program's own time (`program_time_cap_s`): the wall clock minus the cell's simulation and
      rendering (cellkit.wire), so the budget does not depend on how fast the grading machine simulates and renders.
 Untouched sandbox: no clean.py -> contract_ok 0 -> 0.
-Oracle: the token + reference_clean (the privileged reference cleaner inside the cell, on the hidden scenes) -> 1.
+Oracle: the token + reference_clean (the privileged reference cleaner inside the cell, on the hidden scenes) -> the
+recorded reference value (tests/anchor.json).
 Records: out/episodes.json (every episode's record) and logs/<tag>.log (the program's stderr) under the root-only
 /opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox).
 """

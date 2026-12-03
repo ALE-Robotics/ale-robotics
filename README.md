@@ -6,8 +6,9 @@ design a part or a mechanism, write code-as-policy, tune a planner, …) and sco
 artifact it leaves** in `/home/user/submission/` — a controller process, a plan or planner, a
 URDF / mesh / parameter design, generated code, a report — with a **hidden grader on hidden
 seeds**. `tests/` scores the artifact however the task author decides; `solution/` is the
-reference artifact that scores full. There is one kind of task; `[metadata].platform`
-(one of the fixed keys in [`tasks/platforms.json`](tasks/platforms.json)) is the taxonomy axis.
+reference artifact, which shows that the task can be solved. There is one kind of task;
+`[metadata].platform` (one of the fixed keys in [`tasks/platforms.json`](tasks/platforms.json))
+is the taxonomy axis.
 
 The tasks run on the upstream **ALE engine**
 ([AgentsLastExam/ale](https://github.com/AgentsLastExam/ale)), pinned as the submodule at
@@ -31,7 +32,7 @@ A task is a self-contained folder in the engine's Harbor-based format that the e
 three stages (`setup` → `agent` → `verify`); `solution/` stands in for the agent under
 `ale validate`. Its `task.toml` (schema `1.4+ale.1`) names it
 `grounded-intelligence-initiative/<slug>`, the slug being the folder name. What the robotics
-domain adds (the three verify patterns, scoring, the vendored kit, the probe wire) is in
+domain adds (the three verify patterns, scoring, the gate, the vendored kit, the probe wire) is in
 [`templates/README.md`](templates/README.md), next to the file-by-file tour of the template.
 
 ```
@@ -55,26 +56,55 @@ scoring input; the grader computes the metric from its own simulator state.
 ## Scoring
 
 ```
-ratio  = clamp(measured / anchor, 0, cap)     # inverted for lower-is-better metrics; cap = 1.5
-reward = clamp(ratio / full_at, 0, 1)         # the task's score, the one value the engine reads
+reward = clamp(measured, 0, 1)     # the task's own metric, as measured
 ```
 
-The **anchor** is the reference implementation's own measured value from a real run —
-never a printed figure from elsewhere — and `full_at` is the ratio at which the reward
-saturates, sized from the metric's measured seed-to-seed spread. `reward` (0 to 1) is the
-task's score. The grader hands its verdict to the kit's `write_verdict`, which writes it
-through the engine's `ale_verify.write`: `/logs/verifier/reward.json` holds `reward`, rounded
-half-up to two decimals, and `verification.json` beside it the complete result (the raw
-metric, the capped `ratio`, the unrounded `reward_exact`, the grader's diagnostic). Metrics
-are always outcome metrics on a positive scale, never wall-clock time or throughput.
+A task's score is what the task itself measures: one number in [0, 1], where 1 is a perfect
+result. That number is the `reward`, as it is. It is not divided by what the task's
+reference solution measures, so there is no reference value, no tolerance and no cap in a
+score: a submission that does half of what the task asks scores 0.5 whether the reference
+solution reaches 0.6 or 1.0. A task whose natural quantity is not such a number (a cost, a
+count, a gain in points, anything where lower is better) redefines it as one in its own
+grader; the kit refuses a metric on another scale instead of clamping it. Metrics are always
+outcomes, never wall-clock time or throughput.
 
-`ale validate` runs every task twice, in fresh sandboxes. An untouched sandbox must score
-`reward` 0.0, and the oracle must then score 1.0, both after the two-decimal rounding; no
-other value is gated. Either miss fails validation (`untouched_nonzero`, `oracle_not_full`;
-an episode that does not complete fails as `untouched_not_completed` or
-`oracle_not_completed`; exit 2). A null anchor fails the same way by design;
-`harness/ale_onboard.py` reads the run records and reports it as `needs_anchor` with the
-measured value.
+The grader hands its verdict to the kit's `write_verdict`, which writes it through the
+engine's `ale_verify.write`: `/logs/verifier/reward.json` holds `reward`, rounded half-up to
+two decimals, and `verification.json` beside it the complete result (the measured value
+under the metric's name, the unrounded `reward_exact`, the grader's diagnostic).
+
+**The reference solution is review material.** `tests/anchor.json` records what it measured
+in a real run when the task was reviewed (`value`, never a printed figure from elsewhere)
+and the fraction of that value a later re-validation must still reach (`full_at`, the
+tolerance for another machine or fresh seeds). The record shows that the task can be
+solved; no score is computed from it, and it never appears on a path the agent can read.
+
+## Validation
+
+A task is validated with the benchmark's gate, `uv run ale-onboard --gate-only
+tasks/<platform>/<slug> --json`. It runs the engine's `ale lint` over `tasks/` and
+`templates/` and `ale validate` on the task's folder, and reads
+the records of the run. `ale validate` runs the task twice, in fresh sandboxes: untouched,
+and with `solution/solve.sh` in place of the agent. The gate answers:
+
+- `built`: the untouched sandbox scored `reward` 0.0 and the reference solution scored at or
+  above the task's review line, `value` x `full_at` (or 1.00 after rounding);
+- `needs_anchor`: the reference solution's value is not recorded yet; the answer carries
+  the measured value to write into `tests/anchor.json`;
+- `needs_input`: something has to be fixed, and the answer says what (lint, no verdict, a
+  run past its deadline, a failure on the sandbox side (`env_error`), an untouched sandbox
+  above zero, a reference solution that did not finish or is below its review line, a
+  grader that uses the kit and does not report the metric `tests/anchor.json` declares;
+  a grader that writes its own verdict, reporting metrics but not that name, is accepted
+  only at a reward of 1.00).
+
+The engine's own gate is stricter on one point: `ale validate` asks every reference
+solution for a `reward` of 1.00 after rounding, so for one that measures below 0.995 it
+prints `FAIL`, reports `oracle_not_full` and exits with status 2. That is expected, and it
+is not a failure of the task when the benchmark's gate answers `built`. (An untouched
+sandbox above zero, `untouched_nonzero`, and an episode that does not complete,
+`untouched_not_completed` or `oracle_not_completed`, are failures for both.) The details
+and a worked example are in [`templates/README.md`](templates/README.md).
 
 ## Contributing a task
 
@@ -85,11 +115,12 @@ A contribution is a pull request into this repository that adds one task folder 
 sign-up, roles, the task stages and credit:
 [English](https://docs.google.com/document/d/1s1E3ymIBLujWf2l7rhu4g9Nl4orBfooK0aDWOdum7-Y/view) and [中文](https://docs.google.com/document/d/1gX8v-w-idIPLjzoWgRskT0llE7cKXqg9sVLB0cWfZk0/view).
 
-Build the task from `templates/task/`, gate it with `ale lint` and `ale validate`, measure its
+Build the task from `templates/task/`, validate it with the gate (`ale-onboard --gate-only`,
+until it answers `built`), measure its
 difficulty with frontier models (`ale run`; the target is a score roughly below 0.5), then
 open the pull request. CI runs `ale lint`, the domain lint, the kit's selftest and byte
 comparison, the asset check, the registry identity cross-check and the test suite on it
-(the list is in [`CONTRIBUTING.md`](CONTRIBUTING.md)); a maintainer re-runs `ale validate`,
+(the list is in [`CONTRIBUTING.md`](CONTRIBUTING.md)); a maintainer re-runs the gate,
 merges, and exports the registry. The short
 version is [`CONTRIBUTING.md`](CONTRIBUTING.md); the whole path, from the template to a merged
 task, is [`docs/contributing-a-task.md`](docs/contributing-a-task.md).
@@ -102,7 +133,8 @@ tasks/<platform>/<slug>/        the tasks, one folder each
 tasks/platforms.json            the platform vocabulary: the `[metadata].platform` keys, with labels
 tasks/cards.toml                each task's card: title, summary, platforms, stages (docs/task-cards.md)
 tasks/README.md                 a note: which task is the worked example
-templates/task/                 ONE template, gates green as shipped (null anchor by design)
+templates/task/                 ONE template, runs as shipped (its reference solution is not
+                                recorded yet, by design)
 templates/README.md             the task contract, file by file (source of truth for the task form)
 identity-history.json           past (spec_hash, content_digest) pairs per task (registry v2)
 shared/robotics_grader/         canonical verify-stage kit; each task vendors a byte-identical copy
@@ -111,7 +143,8 @@ shared/task_assets/             canonical asset fetcher; a task with large files
                                 environment/fetch_assets.py
 task-assets.toml                the Hugging Face dataset that holds the tasks' large files
 harness/
-  ale_onboard.py                `ale-onboard`: instantiate the template + run the real gates
+  ale_onboard.py                `ale-onboard`: the benchmark's gate (lint, validate, the review
+                                line); also instantiates the template
 scripts/
   export_registry.py            registry v2 from the engine's own loader (task identity)
   lint_domain.py                domain lint (what `ale lint` cannot know), placement included
@@ -142,10 +175,12 @@ cd vendor/ale && VIRTUAL_ENV= uv run ale lint ../../tasks && VIRTUAL_ENV= uv run
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale validate ../../tasks/<platform>/<slug> --runs-dir /tmp/ale-runs
 
-# authoring gate: lint -> validate (untouched 0.0 / oracle 1.0) -> honest outcome
+# the benchmark's gate: lint -> validate -> the run records against the task's review line
+# (untouched 0.0; the reference solution at or above tests/anchor.json value x full_at)
 uv run ale-onboard <spec>.yaml --json                                      # instantiate + gate
 uv run ale-onboard --gate-only tasks/<platform>/<slug> --json
 #   built | needs_anchor (measured value reported) | needs_input | gave_up | error
+#   (`ale validate` alone reports oracle_not_full for a reference solution below 0.995)
 
 # domain lint (platform and placement, metric discipline, anchor provenance, visible surface, image hygiene)
 # + the task asset lists + the shared kit's self-test (no docker)
@@ -158,7 +193,7 @@ cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale run ../../tasks/<platform>/<slug> --agent claude-code --model <model> --runs-dir <runs>
 # then keep one trajectory per task and agent: skills/agent-trajectory-archiving/SKILL.md
 # (the kept record's reward is as measured: the task's own measurement of the submission in [0, 1],
-# not divided by the reference solution's score; a verdict relative to the reference is converted)
+# not divided by the reference solution's score; a verdict of the earlier kit, which was, is converted)
 python3 scripts/trajectories.py inventory --runs-dir <runs> --out inventory.jsonl
 
 # the task registry (task identity from the engine loader; refuses a dirty tree; contract in
@@ -183,8 +218,9 @@ upstream's `just bootstrap` runs; needs `uv`), then `uv run ale --help`. Task im
 login. The engine's docker provider also runs `ghcr.io/agentslastexam/ale-qemu-runner:0.1.1`,
 which upstream has not published yet: `images/build.sh ale-qemu-runner` in the engine checkout
 builds it once per machine (the script pulls a published version and builds one that is not).
-A contributor runs `ale lint` and `ale validate` themselves before opening a pull request; a
-maintainer re-runs them before merging.
+A contributor runs the gate (`ale-onboard --gate-only`, which runs `ale lint` over `tasks/`
+and `templates/` and `ale validate` on the task's folder) before opening a pull request; a
+maintainer re-runs it before merging.
 
 ## Docs
 

@@ -37,6 +37,7 @@ cd ale-robotics/vendor/ale              # the pinned engine; run every `ale` com
 uv sync --frozen --all-groups           # the engine's venv (upstream's `just bootstrap`; needs uv)
 uv run ale --help
 images/build.sh ale-qemu-runner         # once per machine (upstream has not published 0.1.1 yet)
+cd ../.. && uv sync                     # the repository's own tooling: the gate, the lints, the tests
 ```
 
 Task images build `FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1`, which is
@@ -52,8 +53,19 @@ Copy `templates/task/` from a checkout of this repository, rename the folder to 
 name and set `name` in `task.toml`'s `[task]` table to `grounded-intelligence-initiative/`
 followed by the same string. What each file is for, and what the robotics domain requires
 beyond the engine's own specs, is in [`templates/README.md`](templates/README.md). The long
-form of the whole path, including the anchor bootstrap, is
+form of the whole path, including how the reference solution is recorded, is
 [`docs/contributing-a-task.md`](docs/contributing-a-task.md).
+
+**The score is the task's own metric.** The reward of a run is what your grader measures, a
+number in [0, 1] where 1 is a perfect result, as it is: it is not divided by what your
+reference solution measures. So the metric has to be such a number. A cost, a count, a gain
+in points or anything where lower is better has to be redefined in your grader (a success
+rate, the fraction of the work done, one minus an error over the error of doing nothing);
+the kit refuses a metric on another scale. Your reference solution (`solution/`) shows that
+the task can be solved, and it need not score 1.0: `tests/anchor.json` records what it
+measured when the task was reviewed (`value`) and the fraction of that a later
+re-validation must still reach (`full_at`). No score is computed from that record, and the
+agent never sees it.
 
 Keep the template's `[verifier] environment_mode = "separate"`: the grader then scores in a
 fresh sandbox the agent never touched, with only your declared `artifacts` restored, instead
@@ -61,17 +73,43 @@ of as root beside the agent's files (where a program planted on root's PATH woul
 before the grader). Stage anything verify needs in `tests/` or an artifact — `setup.sh` does
 not run in a separate verifier.
 
-Gate it from `vendor/ale` until both lines are green:
+Validate it with the benchmark's gate, from the repository root, until it answers `built`:
 
 ```bash
-uv run ale lint <task_dir>
-uv run ale validate <task_dir> --runs-dir <runs>     # reward: untouched 0.0, oracle 1.0, rounded
+uv run ale-onboard --gate-only <task_dir> --json     # `ale lint`, then `ale validate` on your folder; reads the run
 ```
 
+The gate runs the engine's `ale lint` over this repository's `tasks/` and `templates/`, and
+`ale validate` on `<task_dir>`. So keep your folder at `tasks/<platform>/<name>/`, where the
+pull request needs it anyway: there the lint covers it. A folder kept anywhere else is not
+linted by the gate. Lint it yourself first, from `vendor/ale`:
+`uv run ale lint <task_dir>` (an absolute path, or one relative to `vendor/ale`).
+
+- `built`: an untouched sandbox scored `reward` 0.0, and your reference solution scored at
+  or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or 1.00 after
+  rounding). The task is valid.
+- `needs_anchor`: `value` is still null. The answer carries what the reference solution
+  measured: write it into `tests/anchor.json` with its `source`, set `full_at`, and run the
+  gate again.
+- `needs_input`: something has to be fixed; `detail` says what (lint, no verdict, a run
+  past its deadline, a failure on the sandbox side (`env_error`), an untouched sandbox
+  above zero, a reference solution that did not finish or is below its review line, a
+  grader that uses the kit and does not report the metric `tests/anchor.json` declares;
+  a grader that writes its own verdict, reporting metrics but not that name, is accepted
+  only at a reward of 1.00).
+
+`ale validate` alone is not the verdict. The engine asks every reference solution for a
+`reward` of 1.00 after rounding, so for one that measures below 0.995 it prints `FAIL` and
+reports `oracle_not_full`, with exit status 2. That is expected, and it is not a failure
+when the gate answers `built`: the gate reads the same run and holds your reference
+solution to what it measured at review. [`templates/README.md`](templates/README.md) has a
+worked example.
+
 Validation shows that the task runs; it says nothing about difficulty. Measure that with a
-frontier model (`uv run ale run <task_dir> --agent <harness> --model <model>`) and iterate:
-the task's score is the episode's `reward` (0 to 1; the episode's `verification.json` keeps
-it with the run's `ratio` and the raw metric), and current frontier models should stay
+frontier model (from `vendor/ale`: `uv run ale run <task_dir> --agent <harness> --model
+<model>`) and iterate: the task's score is the episode's `reward` (0 to 1; the episode's
+`verification.json` keeps it unrounded, with the measured value under the metric's name),
+and current frontier models should stay
 roughly below 0.5 under the agreed configuration and budget. Raise the engineering or
 perception challenge rather than adding arbitrary penalties, and fix environment failures,
 missing dependencies and unclear instructions before reading a failed run as a model
@@ -87,8 +125,8 @@ instructions and the results of both.
    `tasks/<platform>/<name>/`, where `<platform>` is `[metadata].platform` in your
    `task.toml` and `<name>` the part of `[task].name` after the organization. Nothing else
    goes in the pull request.
-2. Open the pull request. Its template asks for the `ok` line of your `ale validate` run,
-   your frontier-model results and a few confirmations.
+2. Open the pull request. Its template asks for the gate's answer (`built`, with its
+   `detail`), your frontier-model results and a few confirmations.
 3. Once CI passes, hand the task version (the branch and its commit) to the task's validator,
    as the guidelines describe.
 
@@ -97,15 +135,17 @@ instructions and the results of both.
 `.github/workflows/pr-checks.yml`, no secrets needed, so it runs on forks too:
 
 - the pinned engine's `ale lint` over `tasks/` and `templates/`;
-- the domain lint (`scripts/lint_domain.py`): a hardware-invariant metric on a positive scale
-  (`metric` and `direction` in `tests/anchor.json`), an anchor with a positive `value`, a
-  `full_at` inside the scoring cap and a real `source`, nothing under
+- the domain lint (`scripts/lint_domain.py`): a hardware-invariant metric that is a score
+  (`metric` in `tests/anchor.json`; a `direction` other than `higher` is refused), a record
+  of the reference solution with a `value` in (0, 1], a `full_at` in (0, 1] and a real
+  `source`, nothing under
   `environment/setup/payload/` that reaches the grader, image hygiene, the organization
   `grounded-intelligence-initiative` in `[task].name`, a `[metadata].platform` from
   `tasks/platforms.json`, and the placement of the folder at `tasks/<platform>/<name>/`;
 - the kit's selftest (`cd shared && python3 -m robotics_grader.selftest`, on the system
   python: the kit is stdlib-only), and `tests/robotics_grader/` byte-identical to
-  `shared/robotics_grader/` (copy the canonical kit over yours and re-validate if this fails);
+  `shared/robotics_grader/` (copy the canonical kit over yours and run the gate again if
+  this fails);
 - for a task with large files in the Hugging Face dataset, its `environment/assets.sha256`
   naming the dataset in [`task-assets.toml`](task-assets.toml), its
   `environment/fetch_assets.py` identical to `shared/task_assets/fetch_assets.py`, and a
@@ -115,24 +155,27 @@ instructions and the results of both.
   notice, not a failure);
 - the pytest suite.
 
-CI does not build images or run `ale validate`; that stays with you before the pull request
+CI does not build images or run the gate; that stays with you before the pull request
 and with a maintainer before the merge.
 
 ## What the maintainers do
 
 1. Read `tests/` and `solution/`. This is contributor code, and `tests/` computes every
    future score.
-2. Check out the branch and re-run the gate from `vendor/ale`:
+2. Check out the branch and re-run the gate and the domain lint from the repository root:
 
    ```bash
-   VIRTUAL_ENV= uv run ale lint ../../tasks/<platform>/<name>
-   VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
-       uv run ale validate ../../tasks/<platform>/<name> --runs-dir <runs>
-   cd ../.. && uv run python scripts/lint_domain.py tasks/<platform>/<name>
+   uv run ale-onboard --gate-only tasks/<platform>/<name> --runs-dir <runs> --json
+   uv run python scripts/lint_domain.py tasks/<platform>/<name>
    ```
 
-   If the measured anchor differs from `tests/anchor.json`, push a correction to the branch
-   rather than asking the contributor to redo it.
+   The gate must answer `built`: the reference solution reaches the review line the
+   contributor recorded (`value` x `full_at`), on this machine and on fresh seeds. If it
+   does not, and the reference solution does solve the task, the record is what is off (a
+   `value` from another setup, a `full_at` that leaves no room for the metric's spread):
+   push a correction of `tests/anchor.json` to the branch rather than asking the
+   contributor to redo it. `ale validate` reporting `oracle_not_full` for a reference
+   solution below 0.995 is expected and is not a finding.
 3. Merge. The task is live at its path; nothing relocates or rewrites it.
 4. Export the registry from a clean checkout of `main` (`scripts/export_registry.py`) and
    commit the updated `identity-history.json`. The website installs that export and only

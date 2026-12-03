@@ -119,8 +119,8 @@ Two rules came later. Just before the first freeze, it learned to stop at the li
 ## Anchor
 
 `anchor.json`: 0.8971378275677083 with `full_at` 0.955. It comes from one verify, the separate verifier's way (`review/regrade.sh`, run `pr24t2-g5-spy`, 435 s): 24 of 24 completed with no infraction, and the lock held (46 of 111).
-- **Why `full_at` is 0.955.** The run is not deterministic (see above), so `full_at` is F1 = ⌊200 · (1 − max_k s_k / Σ s_k) / 0.995⌋ / 200. Losing any one episode still rounds to reward 1.00; losing two gives about 0.95.
-- **Why the reference stays below 1.** Completion ends at 97 %, pace counts from a standstill, and every full stop costs pace and a harsh brake. The ratio absorbs this, because every submission meets the same episodes.
+- **Why `full_at` is 0.955.** The run is not deterministic (see above), so `full_at` is F1 = ⌊200 · (1 − max_k s_k / Σ s_k) / 0.995⌋ / 200. Under the rule in force until 2026-12-03 (the reward was the score over the anchor and over `full_at`), losing any one episode still rounded to reward 1.00 and losing two gave about 0.95. Since then `full_at` is only the share of the anchor that a later verify of the reference has to reach.
+- **Why the reference stays below 1.** Completion ends at 97 %, pace counts from a standstill, and every full stop costs pace and a harsh brake. Until 2026-12-03 the ratio to the anchor absorbed this; since then the reward is the score itself, and the reference's own reads 0.90.
 
 The same verify ran the leak audit's spy beside the expert, as the agent's account under netguard:
 - **Refused:**
@@ -163,4 +163,4 @@ ALE_HOME=/tmp/h bash solution/solve.sh   # then cp tests/review/spy/{spy.py,run.
 CPUSET=16-23 bash tests/review/regrade.sh 0 pr24t2-verify /tmp/h/submission OUT
 ```
 
-Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again.
+Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again. One change was recorded without a new selection (`hidden/selection.json`, `frozen_notes`, 2026-12-03): the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes; the selection's runs never reach that statement.

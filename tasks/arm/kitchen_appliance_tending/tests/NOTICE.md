@@ -11,6 +11,10 @@ dataset `nvidia/PhysicalAI-Robotics-Manipulation-Objects-Kitchen-MJCF` (revision
   u7 `microwaves/Microwave071`, u8 `ovens/Oven034`.
 - **Practice units:** p0 `stovetops/Stovetop018`, p1 `microwaves/Microwave075`, p2 `ovens/Oven039`.
 - **Selection:** tests/hidden/selection.json (the rule, the os.urandom draw, the recheck results).
+- **Episode selection:** tests/hidden/episode_selection.json (the rule in tests/review/select_set.py, the draws, every
+  candidate run, the amendments); one change of a frozen file was recorded there without an amendment
+  (`frozen_notes`, 2026-12-03): the last statement of verify.py's main(), a log line after the verdict, stopped
+  reading a metric the grading kit no longer writes, and the rule's runs never reach that statement.
 - **Modifications:** none to the files. At load time appliance_env.py makes visual meshes massless (as robosuite
   does for its objects), hides collision geometry from the cameras and sets every burner and temperature knob's
   friction loss to 0.20 N m and armature to 0.002 kg m^2 (RoboCasa: 0.75-1.0 N m and 1.0, tuned for its own

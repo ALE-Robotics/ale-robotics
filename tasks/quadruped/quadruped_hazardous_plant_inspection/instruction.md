@@ -131,8 +131,7 @@ What a cited frame must show (one qualifying frame is enough; frames of the navi
 <!-- END GENERATED evidence -->
 
 Reports on tags the work order does not list are accepted, use up the budget and are ignored. Your result is the mean
-of S over the 12 missions (0 if the contract is broken), compared with the measured value of a reference program on the
-same sites. That value is not disclosed; full credit is reached slightly below it. The reference program was written
+of S over the 12 missions (0 if the contract is broken). The task's reference program was written
 with the sites' true layout and the robot's true position, but it reads every value from its own frames and its own
 dosimeter, as yours must. On every scored site it delivered an accepted report for all ten items and came back to the
 pad, using at most 1200 s of simulated time (about 89 % of the limit), half of the dose rating and 60 % of each
