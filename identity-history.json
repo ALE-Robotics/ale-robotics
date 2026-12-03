@@ -378,6 +378,12 @@
     "spec_hash": "sha256:107381c705b31220114c38682bf3bf34269c88ddd22c0e498763ff57d4b6da62"
   },
   {
+    "content_digest": "sha256:1b1a3768a8323add3859dbe166a83372b8a1b3a5eda2d7273952519e8d24b3a7",
+    "since": "2026-12-03T21:46:09Z",
+    "slug": "dexhand_shape_sorter_all_pieces",
+    "spec_hash": "sha256:0a94c7be14ea3fec8e6ed3168a8aac173b6379a893178ca2130e689623e4e916"
+  },
+  {
     "content_digest": "sha256:2663270ef508385ee660de030b06a52829b6a820d93b0eb8d4f229ce014d2554",
     "since": "2026-12-03T11:44:25Z",
     "slug": "dexhand_shape_sorter_all_pieces",
