@@ -90,6 +90,13 @@ class Copies(unittest.TestCase):
                          "the service's folder holds the daemon, the simulator and the bays; never the credit")
 
 
+class SelectionRecord(unittest.TestCase):
+    def test_the_frozen_hashes_are_the_files(self):
+        rec = json.loads((TASK / "tests/hidden/episode_selection.json").read_text())
+        for rel, digest in rec["frozen"].items():
+            self.assertEqual(sha256(TASK / rel), digest, rel)
+
+
 class CommissioningService(unittest.TestCase):
     def test_development_bays_are_drawn_by_the_rule_and_are_not_scored_bays(self):
         rec = dev_record()

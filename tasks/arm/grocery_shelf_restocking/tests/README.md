@@ -4,7 +4,8 @@ Version 2 (`NOTICE.md`, v10) takes the grader's simulator, its renderer, the cre
 practice units and the practice grader out of the agent's home. The agent gets the equipment sheets
 (`environment/setup/payload/task_card.md`), the three commissioning bays' measured values (`bench_bays.json`) and a
 commissioning service with three development bays (`environment/commission_service/`). The grader, the hidden set
-and the anchor are those of v9: no frozen file of `review/select_set.py` changed.
+and the anchor are those of v9: no frozen file of `review/select_set.py` changed when version 2 was built. (What
+changed in frozen files since, without a new draw, is in `hidden/episode_selection.json`, `frozen_notes`.)
 
 ## 1. The development bays and episodes (`review/dev_units.py`, record `hidden/dev_units.json`)
 
@@ -163,6 +164,7 @@ The instruction's changed parts (line numbers after the fixes):
 |---|---|---|---|
 | 5-9 | closed loop on the cell; the simulator is not in the sandbox; sheets and a window on three other bays; 4 hours; the submission folder is graded | `environment/Dockerfile` (the service's closed folder), `setup/setup.sh`; `task.toml` | true |
 | 14-15 | the sheets give the nominal place and the ranges | `task_card.md:41-61` | true |
+| 19-21 | SKUs may share a body colour and even a band colour; no two SKUs of a bay share all of body colour, band colour, logo colour and logo shape | `shelf_world.py:106, 116, 127-134` (`seen` holds a unit's (body, band, logo, shape) tuples; the body is the shelf's colour for its first SKU and half the time for its second; band, logo and shape are drawn for each SKU on its own) | **changed 2026-12-03** (it said "SKUs may share a body colour; their bands and logos tell them apart", which a reader could take to mean that the bands always differ; the sheets' sentence, `task_card.md` 65-67 above, was exact). The sentence is one line longer: below this row the instruction's lines are one higher than the numbers given |
 | 67-69 | no simulator in the sandbox; no model of it but the sheets | the payload (`tests/test_grocery_shelf_restocking_commissioning.py`, the home listing); B4 | true |
 | 71-75 | three benches d0-d2 of the same kind, SKUs of their own, no scored bay; development episodes of their own, drawn and admitted like the graded | `commission_service/bench.json`; `review/dev_units.py` rules 2-6; the repository test (seeds against every hidden and recheck seed) | true |
 | 74-75 | `bench_bays.json`: board heights, headroom, depth, spacing, each SKU's class, size and mass; no stock, no date | `setup/payload/bench_bays.json`; the repository test (equal to `bench.json`'s bays) | true |

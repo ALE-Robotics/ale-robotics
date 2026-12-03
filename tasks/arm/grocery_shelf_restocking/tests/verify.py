@@ -16,9 +16,9 @@ tests/hidden/episode_selection.json). The probe lock draws which steps are probe
 perturbation from one stream per episode (probe_stream): the kit's `seed_rng` keyed by a BLAKE2b hash of a domain
 tag, the episode's index in the set and its hidden seed, so an episode's probe schedule is a function of the episode
 alone, and the grader adds no run-to-run randomness of its own. episode.py owns the credit and shelf_env.py,
-shelf_world.py, shelf_ctl.py, shelf_sim.py and box_transport_env.py are the environment, all byte-identical to the
-agent's copies. The metric `mean_episode_credit` is the mean over episodes of the episode credit (episode.py: 0.7
-placement, 0.2 facing, 0.1 lanes kept).
+shelf_world.py, shelf_ctl.py, shelf_sim.py and box_transport_env.py are the environment, byte-identical to the
+commissioning service's copies (the agent has none). The metric `mean_episode_credit` is the mean over episodes of
+the episode credit (episode.py: 0.7 placement, 0.2 facing, 0.1 lanes kept).
 
 Numerics: the operational-space controller inside the simulation calls LAPACK every physics step, and OpenBLAS picks
 its kernels by CPU; a controller's own NumPy, SciPy and OpenCV arithmetic differs by CPU as well. The image pins both
@@ -35,8 +35,8 @@ Oracle token: a submission whose .oracle_token hashes to tests/hidden/oracle_tok
 then does every observation also carry `truth` (the unit, the seed, the full simulation state). An untokened
 submission never sees it. Every path agent behaviour can reach is charged as a score, never a crash.
 
-Images: shelf_env draws the cameras and the catalog through shelf_render.py (a render process per episode), exactly as the agent's copy
-does. Before the first episode a render self-test draws the four cameras and the catalog of one episode (the set's
+Images: shelf_env draws the cameras and the catalog through shelf_render.py (a render process per episode), exactly as the commissioning
+service's copy does. Before the first episode a render self-test draws the four cameras and the catalog of one episode (the set's
 first unit at a fixed seed, not a graded episode) and checks their shapes, that none is flat and that their
 brightness is sane; the metric `render_selftest` records that it passed. A renderer failure, in the self-test or at
 any later image (shelf_env.RenderError), is the grader's own error: the run ends as a task error
@@ -311,7 +311,7 @@ def agent_inet_sockets(uid):
 def stage_submission(uid, gid):
     """Make the restored submission the agent account's own folder, in place at ~user/submission: the
     folder the instruction names, where run.sh is started and where the controller may write, as it can in
-    the practice grader. Ownership changes never follow a symlink (lchown, a walk that does not
+    the bench runner's copy. Ownership changes never follow a symlink (lchown, a walk that does not
     follow links); size and file count are capped. Returns the path, or None if there is no usable
     submission."""
     src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
