@@ -3,8 +3,8 @@
 Runs as root in a SEPARATE verifier sandbox: no agent process exists there, the setup stage has not run there, and the
 engine restores only the declared artifact /home/user/submission. It stops any agent-UID process first, hands the
 restored submission (at most MAX_SUBMISSION_FILES files and MAX_SUBMISSION_BYTES bytes) to the agent account in place,
-starts `bash run.sh` in it through nonet_exec.py (a seccomp filter: only AF_UNIX sockets; nice 19; RLIMIT_NPROC
-grader_config.json `solver_nproc_limit`) at the agent's UID, and speaks the kit wire through
+starts `bash run.sh` in it through nonet_exec.py (a seccomp filter: only AF_UNIX sockets; nice 19; RLIMIT_NPROC from
+grader_config.json `solver_nproc_limit`, 0 here: left as it is) at the agent's UID, and speaks the kit wire through
 `spool_grade.run_episodes` (the kit Solver: READY within 120 s, each reply within 30 s, a reply line at most 4 MiB, at
 most 3 restarts; the probe lock, IdleAwareProbeLock). Before anything else it reclaims root's PATH directories
 (robotics_grader.stage.secure_exec_path).
@@ -13,12 +13,19 @@ Episodes: the fixed hidden set tests/hidden/episodes.json, the same for every su
 on each hidden unit (tests/units.json: insertion force, stop depth, turning torque, bore clearance, elbow mass, pipe
 mass per metre), each a 64-bit seed (the pipes' lengths and places, A's banded end, the elbows' places and turns, the
 order's twist, the sensor and image noise), run in the file's order (selected and shuffled by
-tests/review/select_set.py; the record is tests/hidden/episode_selection.json). The probe schedule of an episode is a
-function of its index in the set and its seed alone (spool_grade.probe_stream), so the grader adds no run-to-run
-randomness of its own: a deterministic controller that stays inside the time limits gets one result. episode.py owns
-the credit; spool_env.py and spool_sim.py are the environment (all three byte-identical to the agent's copies). The
-metric `mean_episode_credit` is the mean over the set of each episode's credit (episode.py); an episode that is
-aborted or not run counts 0.
+tests/review/select_set.py; the record is tests/hidden/episode_selection.json). The observation names an episode's
+unit by an opaque label (the file's `label`), not by its id here. The probe schedule of an episode is a function of its
+index in the set and its seed alone (spool_grade.probe_stream), so the grader adds no run-to-run randomness of its
+own: a deterministic controller that stays inside the time limits gets one result. episode.py owns the credit and the
+end (the step limit, the controller's `"done": true`, an unstable simulation); spool_env.py and spool_sim.py are the
+environment (byte-identical to the commissioning service's copies, which the agent's account cannot read; the agent
+gets the equipment sheets). The metric `mean_episode_credit` is the mean over the set of each episode's credit
+(episode.py); an episode that is aborted or not run counts 0. The metrics `part_*` (spool_grade.parts) say where the
+episodes stopped along the job; no score depends on them beyond `mean_episode_credit`.
+
+The grading sandbox is built from the task image (there is no separate verifier image): it holds the commissioning
+service's folder and the render bundle, both closed to the agent's account; this stage runs as root and draws the
+images itself. The service is not started here (setup.sh does not run in the verifier sandbox).
 
 The budget (grader_config.json `grader_budget_s`) is charged to the controller's own time: what the grader waits for
 READY, for each reset and for each reply (`spool_grade.Clock`), plus `image_cost_s` for every image an applied action
@@ -41,7 +48,7 @@ then does every observation also carry `truth` (the unit, the seed, the world's 
 sees it.
 
 Images: spool_sim.render draws the cameras through spool_render.py (MuJoCo 3.16's Filament on the CPU, a process per
-episode, the render bundle in SPOOL_RENDER_DIR), exactly as the agent's copy does. Before
+episode, the render bundle in SPOOL_RENDER_DIR), exactly as the commissioning service's copy does. Before
 the first episode a render self-test draws every camera of one episode (the set's first unit at a fixed seed, not a
 graded episode) and checks their shapes, that none is flat and that their brightness is sane (metric
 `render_selftest`). A renderer failure, in the self-test or at any later image (spool_env.RenderError), is the
@@ -262,8 +269,8 @@ def agent_inet_sockets(uid):
 
 def stage_submission(uid, gid):
     """Make the restored submission the agent account's own folder, in place at ~user/submission: the
-    folder the instruction names, where run.sh is started and where the controller may write, as it can in
-    the practice grader. Ownership changes never follow a symlink (lchown, a walk that does not
+    folder the instruction names, where run.sh is started and where the controller may write, as it can on
+    a commissioning bench (run_bench.py). Ownership changes never follow a symlink (lchown, a walk that does not
     follow links); size and file count are capped. Returns the path, or None if there is no usable
     submission."""
     src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
@@ -346,6 +353,16 @@ def load_episode_set(config, units, path=EPISODES):
     return [(n, u, s) for n, (u, s) in enumerate(eps)]
 
 
+def load_labels(path=EPISODES):
+    """What the observation calls each unit: the episode file's opaque `label` (the unit's id where none is given)."""
+    with open(path) as fh:
+        data = json.load(fh)
+    labels = {str(e["unit"]): str(e.get("label", e["unit"])) for e in data["episodes"]}
+    if len(set(labels.values())) != len(labels):
+        raise RuntimeError("tests/hidden/episodes.json: two units share a label")
+    return labels
+
+
 def grader_config(config):
     out = dict(G.CONFIG)
     for k in out:
@@ -371,6 +388,7 @@ def main():
     with open(UNITS) as fh:
         units = dict(sorted(json.load(fh)["units"].items()))
     episodes = load_episode_set(config, units)
+    labels = load_labels()
     t_self = time.monotonic()
     try:
         G.render_selftest(units[episodes[0][1]], episodes[0][1])
@@ -407,7 +425,7 @@ def main():
         solver = clock.timed(GuardedSolver, step_timeout=gconfig["step_timeout_s"], submission=workdir)
         try:
             records, lock = G.run_episodes(solver, episodes, units, truth, log=log, config=gconfig,
-                                           clock=clock, on_step=watch)
+                                           clock=clock, on_step=watch, labels=labels)
         finally:
             try:
                 solver.close()

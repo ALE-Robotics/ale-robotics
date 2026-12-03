@@ -28,12 +28,15 @@ radians, seconds; quaternions (w, x, y, z). The robots stand on the bench (top a
   * come apart: a joined pipe pulled back until its end is less than OUT_DEPTH inside disengages (the weld off, the
     O-ring back);
   * home: the slider within HOME_TOL of the stop. A home joint locks (World._lock: the push-fit's grip ring): its
-    pipe can no longer be drawn back (the slide's lower limit is raised to where it is, at most LOCK_BACK short of
-    the stop), and it still turns against the turning torque;
-  * made in the air: whenever a joint engages, and every substep in which a joined pipe advances in its socket
-    (faster than ADVANCE_V), the joint is marked as made on a support if any part of its connected spool touches
-    anything other than the two grippers and the other spool parts (the bench, a robot's arm links). The
-    mark goes when the joint comes apart.
+    pipe can no longer come out (the slide's lower limit is raised to where it is, at most LOCK_BACK short of the
+    stop; the limit is compliant, so a pipe pulled on or loaded comes to rest somewhat behind it), it can still
+    advance up to the stop, and it still turns against the turning torque. A locked joint stays home (World.home);
+  * made in the air: whenever a joint engages, and every substep in which a joined pipe that is not yet locked
+    advances in its socket (faster than ADVANCE_V; the substep in which it comes home included), the joint is marked
+    as made on a support if any part of its connected spool touches anything other than the two grippers and the
+    other spool parts (the bench, a robot's arm links). A locked joint is made: nothing marks it afterwards (its
+    pipe can still advance toward the stop, for instance when the spool is set down). The mark goes when the joint
+    comes apart.
 - The cameras' pictures are drawn by spool_render.py from spool_scene.py's parts (render, below); the drawn camera
   rig has contact boxes in the model (spool_parts.contact_shapes; group 3, not drawn).
 - A unit is one batch of fittings and pipe (`draw_unit`): insertion force, stop depth, turning torque, bore
@@ -84,7 +87,7 @@ CORNER_HALF = (0.019, 0.019, 0.015)
 OR_DEPTH = 0.004                    # the O-ring's face, inside the mouth
 OR_HALF = 0.0015                    # half the O-ring plate's thickness
 OUT_DEPTH = 0.0035                  # a joined pipe whose end comes out to less than this inside disengages
-LOCK_BACK = 0.0005                  # a home joint's pipe is held this close to the stop (it cannot be drawn back)
+LOCK_BACK = 0.0005                  # a home joint's lock is set at most this far short of the stop
 HOME_TOL = 0.001
 TILT_TOL_DEG = 1.0
 LAT_TOL = 0.0005
@@ -637,7 +640,12 @@ class World:
         return float(self.d.qpos[self.slide_q[k]])
 
     def home(self, k):
-        return self.engaged[k] is not None and self.depth(k) >= self.unit["stop"] - HOME_TOL
+        """Socket k's joint is home: its pipe's end within HOME_TOL of the stop, or locked (it was home, and its grip
+        ring holds it: World._lock; the slide's limit is a soft constraint, so a locked pipe under a load or at rest
+        can come to rest short of where it locked: up to about 1.4 mm after pulls of 20-26 N, as measured)."""
+        if self.engaged[k] is None:
+            return False
+        return self.locked[k] is not False or self.depth(k) >= self.unit["stop"] - HOME_TOL
 
     def joints(self):
         """The joints now: [(socket k, pipe, end sign, home, made on a support)]."""
@@ -716,8 +724,9 @@ class World:
         self.dirty[k] = bool(self._touching() & self.group_of(p))      # the joined group, this joint included
 
     def _lock(self, k):
-        """Socket k's joint is home: its grip ring holds the pipe, which cannot be drawn back any more (it still
-        turns). The slide joint's lower limit is raised to where the pipe is (at most LOCK_BACK short of the stop)."""
+        """Socket k's joint is home: its grip ring holds the pipe, which cannot come out any more (it still turns, and
+        it can still advance up to the stop). The slide joint's lower limit is raised to where the pipe is (at most
+        LOCK_BACK short of the stop); the limit is a soft constraint."""
         lo = min(self.depth(k), self.unit["stop"] - LOCK_BACK)
         self.m.jnt_range[self.slide_j[k], 0] = lo
         self.locked[k] = float(lo)
@@ -732,6 +741,7 @@ class World:
 
     def _joints(self):
         m, d = self.m, self.d
+        made = [self.locked[k] is not False for k in range(4)]     # home and locked before this substep: finished
         for k in range(4):
             if self.engaged[k] is not None and self.depth(k) < OUT_DEPTH:
                 self._disengage(k)
@@ -771,7 +781,8 @@ class World:
                     best = (sign, s)
             if best is not None:
                 self._engage(k, p, best[0], best[1])
-        moving = [k for k in range(4) if self.engaged[k] is not None and d.qvel[self.slide_v[k]] > ADVANCE_V]
+        moving = [k for k in range(4) if self.engaged[k] is not None and not made[k]
+                  and d.qvel[self.slide_v[k]] > ADVANCE_V]
         if moving:
             touch = self._touching()
             if touch:
