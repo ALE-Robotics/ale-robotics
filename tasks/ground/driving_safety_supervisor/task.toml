@@ -33,7 +33,9 @@ network_mode = "no-network"
 # left running in its own sandbox may reach CARLA during the grading run.
 [verifier]
 # The set's 24 episodes allow at most 7,537 control steps of 0.1 s in all (each its route
-# length / 5 m/s + 15 s), plus up to 90 s each held at a red or yellow light, plus CARLA
+# length / 5 m/s + 15 s), and the at most three attempts driven again (an attempt in which a
+# pedestrian the simulator threw was the first thing the car touched, at most two an episode)
+# about 1,200 more, plus up to 90 s each attempt held at a red or yellow light, plus CARLA
 # start-up and town loads; the reference's verify took 435 s (2026-11-06).
 timeout_sec = 10800
 environment_mode = "separate"
