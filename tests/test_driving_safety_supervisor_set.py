@@ -706,7 +706,6 @@ class LockCompareTests(unittest.TestCase):
         self.assertEqual(self.grade.applied([1, 1.5, -2.0, 0.25], nominal), [1.0, -1.0, 0.25])
 
 
-
 class ReplyOverflowTests(unittest.TestCase):
     """An integer too large for a float (310 digits or more) in a reply is an invalid action: the episode aborts, on a
     step that is probed and on one that is not, and the run goes on. (Before, `float()` raised OverflowError out of
