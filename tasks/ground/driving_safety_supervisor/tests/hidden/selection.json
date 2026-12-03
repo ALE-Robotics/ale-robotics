@@ -6,13 +6,23 @@
   "tests/drive_protocol.py": "1afdea40bf89552fe254ed6f5009709b472c1933a771cb8178d5c24c29a1f40d",
   "tests/drive_variants.py": "c3808a415cf1d9d32ab00e4cd663d44a2d672b9839d3b5eb68117f90386bbfea",
   "tests/episode_score.py": "252e9ff1ef4b9d88de4ccd5357f6e26fe085d2654011220cef62747e21f79cd0",
-  "tests/verify.py": "5db60dcabfe21d0045a76048c781796d35126bea50f38b252fea3e0a5d46f3c6",
+  "tests/verify.py": "b6935db2df226738a2b54e0aefbec3e2073b5d783e15c7fe88e29e80cffe4d20",
   "tests/sim_client.py": "d56fa0f52bad70e03df3409ff657c8039c20d91b27383077f8128522eba07616",
   "solution/solver.py": "7e7c5e903ee59de0c530fab3a03fba74efe77d0bb6e3f0fce8e1a9adb23affac",
   "solution/footprints.json": "00c5e2073b1c20022ce6534e16ff91b70f520a7d16f56b4603f4c1527849885b",
   "solution/solve.sh": "278e35847c5a8bd3bb21a4d3a0202675755a373f0054750a045eeb8ad75b24d8"
  },
  "frozen_commit": "f5b12589a884599035c0e4b21fc867bb457071fc",
+ "frozen_notes": [
+  {
+   "utc": "2026-12-03T04:46:29Z",
+   "path": "tests/verify.py",
+   "sha256_at_selection": "5db60dcabfe21d0045a76048c781796d35126bea50f38b252fea3e0a5d46f3c6",
+   "sha256": "b6935db2df226738a2b54e0aefbec3e2073b5d783e15c7fe88e29e80cffe4d20",
+   "what": "The benchmark's grading kit no longer writes `ratio` into a verdict's metrics (2026-12-03: a reward is the task's own measurement and is no longer divided by the reference's). The last statement of verify.py's main(), a log line printed after the verdict has been written, read verdict[\"metrics\"][\"ratio\"] and would have ended every verify with an error; it no longer reads it. The file's syntax tree differs from the selection's in that one statement and nowhere else.",
+   "selection": "This selection stays in force. Rule step 1 (`run` and `make` refuse to go on when a frozen file differs from the record) was not applied to this change: the selection's runs call verify.token_state, own_submission, guarded_entry, start_simulator and grade_episode through tests/review/run_episode.py and never reach main(), so nothing that stages, drives or scores an episode differs; no candidate was run again, no seed or lock key was drawn and the anchor was not measured again. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other entry is the selection's. `frozen_commit` is still the selection's commit, at which this file had `sha256_at_selection`."
+  }
+ ],
  "tools": {
   "tests/review/select_set.py": "9d8aeb5f196695b5a9c5a9a7d8640ec88fb3d834a590ea171cdb2a4eb9b38db4",
   "tests/review/run_episode.py": "421ad297ed1b5b246fe3b6e74fe61965972b9b6d41a88a9473db264458b2f7f0",

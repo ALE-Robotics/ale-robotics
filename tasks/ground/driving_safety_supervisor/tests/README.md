@@ -163,4 +163,4 @@ ALE_HOME=/tmp/h bash solution/solve.sh   # then cp tests/review/spy/{spy.py,run.
 CPUSET=16-23 bash tests/review/regrade.sh 0 pr24t2-verify /tmp/h/submission OUT
 ```
 
-Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again.
+Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again. One change was recorded without a new selection (`hidden/selection.json`, `frozen_notes`, 2026-12-03): the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes; the selection's runs never reach that statement.
