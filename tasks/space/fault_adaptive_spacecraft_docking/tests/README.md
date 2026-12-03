@@ -235,7 +235,9 @@ removed, so it was removed with it (its code is in the repository's history).
 
 ## The anchor
 
-`anchor.json`: 0.9835537203921798, the lowest of the two fresh-container verifies (identical), `full_at` 0.98. Reward
+`anchor.json`: 0.9835537203921798, the lowest of the two fresh-container verifies (identical), `full_at` 0.98. Since
+2026-12-03 the reward is `mean_docking_quality` itself (the reference's reads 0.98). Until then it was that mean over
+the anchor and over `full_at`; that reward
 by docks on the set, with the anchor's per-episode qualities and the lost episodes the best ones, scored 0: 48 docked
 1.00; 47 0.999 (rounds to 1.00); 46 0.978; 44 0.935; 40 0.850; 36 0.765; 24 0.509; 12 0.254; 0 0. `full_at` 0.98 is the
 margin for one episode flipped by a last-bit libm difference on another host, and no more. Before: 0.4580 with
