@@ -218,7 +218,8 @@ def flight_digest(flight_dir, truth):
 def oracle_token_ok(submission_dir):
     tok_hash_path = os.path.join(stage_dir(), "hidden", "oracle_token.sha256")
     require(os.path.isfile(tok_hash_path), "missing hidden/oracle_token.sha256")
-    expected = open(tok_hash_path, encoding="utf-8").read().strip()
+    with open(tok_hash_path, encoding="utf-8") as fh:
+        expected = fh.read().strip()
     require(len(expected) == 64, "malformed hidden/oracle_token.sha256")
     cand_path = os.path.join(submission_dir, ".oracle_token")
     if os.path.islink(submission_dir) or not os.path.isdir(submission_dir):
@@ -269,7 +270,8 @@ def run_preflight_checks(home, user):
                     pass
                 proc.wait()
                 raise
-        data = open(out_path, "rb").read(65536).decode("utf-8", errors="replace")
+        with open(out_path, "rb") as ofh:
+            data = ofh.read(65536).decode("utf-8", errors="replace")
         return proc.returncode, data
 
     try:
@@ -277,8 +279,12 @@ def run_preflight_checks(home, user):
         require(ok, detail)
         num_json = os.path.join(stage_dir(), "numerics.json")
         require(os.path.isfile(num_json), "missing tests/numerics.json")
-        expected = json.loads(open(num_json, encoding="utf-8").read())["math"]
-        chk = os.path.join(stage_dir(), "numerics_check.py")
+        with open(num_json, encoding="utf-8") as nfh:
+            expected = json.load(nfh)["math"]
+        chk_src = os.path.join(stage_dir(), "numerics_check.py")
+        chk = os.path.join(tmp, "numerics_check.py")
+        shutil.copyfile(chk_src, chk)
+        os.chmod(chk, 0o644)
         rc, out_text = _run_depriv(nonet.nonet_argv([py, "-I", "-B", chk], py), timeout=30.0)
         require(rc == 0, "numerics_check failed (exit {}): {}".format(rc, out_text[-200:]))
         lines = [ln.strip() for ln in out_text.splitlines() if ln.strip().startswith("{")]
@@ -294,12 +300,14 @@ def load_hidden_set(config):
     set_path = os.path.join(stage_dir(), "hidden", "flights.json")
     require(os.path.isfile(set_path), "missing tests/hidden/flights.json")
     try:
-        data = json.loads(open(set_path, encoding="utf-8").read())
+        with open(set_path, encoding="utf-8") as sfh:
+            data = json.load(sfh)
     except (OSError, ValueError) as exc:
         fail("unreadable tests/hidden/flights.json ({})".format(type(exc).__name__))
     require(data.get("format") == SET_FORMAT, "unexpected hidden set format")
     world_path = os.path.join(stage_dir(), "world.py")
-    world_sha = hashlib.sha256(open(world_path, "rb").read()).hexdigest()
+    with open(world_path, "rb") as wfh:
+        world_sha = hashlib.sha256(wfh.read()).hexdigest()
     require(data.get("world_sha256") == world_sha, "world.py differs from frozen hidden set")
     flights = data.get("flights")
     expected_n = int(config.get("flights", 3))

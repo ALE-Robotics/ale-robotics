@@ -381,7 +381,7 @@ stages = ["behavior"]
 title = "Localize eight warehouse drones from UWB ranges"
 summary = "Localize eight inventory drones in a warehouse from UWB ranges, optical flow, rangefinders and gyros, calibrating the radios' hidden errors from three flights without ground truth."
 platforms = ["swarm"]
-stages = ["control"]
+stages = ["behavior"]
 
 [aerial_search_geolocation]
 title = "Find and geolocate targets from a drone"
