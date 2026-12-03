@@ -1,8 +1,8 @@
 {
   "metric": "position_rmse_m",
   "direction": "lower",
-  "value": null,
+  "value": 0.0208868310407296,
   "full_at": 0.98,
-  "source": "bootstrap measurement pending on the frozen 3-flight hidden set",
-  "note": "full_at = 0.98 for a deterministic privileged reference on a fixed 3-flight hidden set."
+  "source": "token-privileged reference in tests/verify.py on the frozen 3-flight hidden set (commit 223a22366334, validate-c4f40a49, 2026-12-03)",
+  "note": "Pooled 3-D RMS position error across 3 fixed 150 s hidden flights (8 drones at 10 Hz, 36,000 rows). Deterministic under the task numerics pin; full_at = 0.98 provides the standard 2 % last-bit cross-host margin."
 }
