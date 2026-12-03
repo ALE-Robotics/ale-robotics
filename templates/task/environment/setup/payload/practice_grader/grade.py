@@ -129,7 +129,8 @@ def _episode(wire, seed, rng, stats):
     the start or farther away, 1 on the goal), averaged over the episode's steps."""
     env = TemplateReach()
     obs = env.reset(seed)
-    start = max(math.hypot(obs[0] - obs[4], obs[1] - obs[5]), 1e-9)
+    # (the environment's own formula for its distance, so that never moving measures 0)
+    start = max(math.sqrt((obs[0] - obs[4]) ** 2 + (obs[1] - obs[5]) ** 2), 1e-9)
     wire.request({"type": "reset"})
     total, steps = 0.0, 0
     for t in range(env.max_steps):

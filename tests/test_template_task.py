@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import re
 import sys
 import tomllib
@@ -121,7 +122,7 @@ def _goal_progress(policy, seed: int) -> float:
     the fraction of the starting distance to the goal that is closed, averaged."""
     env = _load("tests/env.py", "template_env_under_test").TemplateReach()
     obs = env.reset(seed)
-    start = ((obs[0] - obs[4]) ** 2 + (obs[1] - obs[5]) ** 2) ** 0.5
+    start = math.sqrt((obs[0] - obs[4]) ** 2 + (obs[1] - obs[5]) ** 2)     # as the graders take it
     total = 0.0
     for _ in range(env.max_steps):
         obs, reward, _ = env.step(policy(obs))
@@ -145,6 +146,18 @@ def test_the_template_metric_is_a_score():
                 max(-1.0, min(1.0, 0.6 * (gy - y) - 0.8 * vy))]
 
     assert all(0.0 < _goal_progress(slow, seed) < score for seed, score in zip(seeds, scores))
+
+
+def test_the_graders_take_the_starting_distance_as_the_environment_computes_it():
+    """`math.hypot` can differ from the environment's `math.sqrt(dx ** 2 + dy ** 2)` in the
+    last bit, and a policy that never moves would then measure about 1e-17 instead of the 0
+    the texts promise. Both graders use the environment's formula, as `_goal_progress` here."""
+    assert ("distance = math.sqrt((self.x - self.gx) ** 2 + (self.y - self.gy) ** 2)"
+            in _text("tests/env.py"))
+    for rel in ("tests/verify.py", "environment/setup/payload/practice_grader/grade.py"):
+        src = _text(rel)
+        assert "math.sqrt((obs[0] - obs[4]) ** 2 + (obs[1] - obs[5]) ** 2)" in src, rel
+        assert "hypot" not in src, rel
 
 
 def test_verify_scores_the_metric_as_measured():

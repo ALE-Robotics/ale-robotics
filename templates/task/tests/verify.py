@@ -97,7 +97,9 @@ def run_episodes(config, rng):
             seed = rng.seed(bits=64)
             total, steps = 0.0, 0
             obs = env.reset(seed)
-            start = math.hypot(obs[0] - obs[4], obs[1] - obs[5])
+            # The starting distance, by the environment's own formula: a policy that never
+            # moves then measures exactly 0 (another formula can differ in the last bit).
+            start = math.sqrt((obs[0] - obs[4]) ** 2 + (obs[1] - obs[5]) ** 2)
             try:
                 solver.reset()
                 for t in range(env.max_steps):
