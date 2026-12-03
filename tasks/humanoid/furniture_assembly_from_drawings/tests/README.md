@@ -175,12 +175,11 @@ m/s before the landing (at 46 cm a free fall ends at 3.004 m/s and nothing is re
 **What stays, and what is left.** The rule and its 3 m/s, the cell and the lab's copy, the scoring, `describe()` and
 `describe.json` (`part_speed_m_s` 3.0), the reference and the instruction. A board dropped from less than about 47 cm,
 from the cabinet's level for example, is not a violation: the episode goes on and the board scores as it lies, as
-before. A rule under which such a drop is a violation was designed twice and not built: at 2.0 m/s at a part's centre
-it also caught a side panel let go upright on the floor that then topples (measured), and the later form (every corner
-of the part moving down faster than 2 m/s, watched for one second after the episode's end) is a new grading rule
-rather than a repair of this sentence, and its fairness would rest on a program being able to tell from its own
-sensors that something holds a board before its hands let go, which was not measured. It is left for a later revision
-with its own measurements.
+before. A rule under which such a drop is a violation was designed and checked twice, and left. At 2.0 m/s at a
+part's centre it also caught a side panel let go upright on the floor that then topples (measured); the later form
+(every corner of the part moving down faster than 2 m/s, watched for one second after the episode's end) would be a
+new grading rule rather than a repair of this sentence, and its fairness would rest on a program being able to tell
+from its own sensors that something holds a board before its hands let go, which was not measured.
 
 **The manual read against the code again.** A third review of the corrected text of 2026-11-27 found nothing untrue
 that matters for safety or for planning a move, and recorded nine points; six were in the notes of the pull request
