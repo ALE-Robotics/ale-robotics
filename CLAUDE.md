@@ -1,4 +1,4 @@
-# CLAUDE.md · working conventions for agentic-robotics-benchmark
+# CLAUDE.md · working conventions for ale-robotics
 
 > **The Agentic Robotics Benchmark is an agentic-robotics benchmark: autonomous agents solve
 > robotics problems inside a sealed sandbox.** Each task drops an agent into a robotics
@@ -72,7 +72,7 @@ tasks/<platform>/<slug>/
 ```
 
 - Identity = `task.toml`'s `[task].name`, `grounded-intelligence-initiative/<slug>` (the
-  GitHub / Hugging Face organization that owns the benchmark, then the slug). The slug is the
+  GitHub organization that owns the benchmark, in lower case, then the slug). The slug is the
   folder name, the registry `slug` and the sheet's Task Name. `[metadata].platform` is the only
   metadata field anything here reads: one of the fixed keys in `tasks/platforms.json` (this
   repository owns the vocabulary; the registry export hands it to the website, which only
@@ -147,8 +147,9 @@ tasks/<platform>/<slug>/
   `[task].name`, a `[metadata].platform` from `tasks/platforms.json` and placement at
   `tasks/<platform>/<slug>/`.
 - `scripts/task_assets.py check`: every task's `environment/assets.sha256` names the dataset
-  in `task-assets.toml`, and its `environment/fetch_assets.py` is byte-identical to
-  `shared/task_assets/fetch_assets.py`.
+  in `task-assets.toml`, its `environment/fetch_assets.py` is byte-identical to
+  `shared/task_assets/fetch_assets.py`, and a verifier-side archive's URL in its
+  `tests/grader_config.json` names the same dataset.
 - The worked example (`tasks/space/fault_adaptive_spacecraft_docking`) validates in well
   under a minute once its image is built (`validate-44ad164a` on 1cdbc02); the template has
   the same machinery and stops at `needs_anchor` until its anchor is recorded.
@@ -207,7 +208,8 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   penalties. Check runs for the pinned stack's own limits first (`docs/contributing-a-task.md`
   §7: a stream silent for 600 s is cut off; the CLI caps a response at 64k tokens and the
   gateway a request at 30 minutes, which leave long-thinking models with empty turns). The
-  pinned engine (`bfb7505`) keeps the image's `/opt/venv/bin` on the agent's `PATH`;
+  pinned engine (`bfb7505` and the current pin `01de168`) keeps the image's `/opt/venv/bin` on
+  the agent's `PATH`;
   `PROGRESS.md` §8.
 - Maintainer flow: read `tests/` and `solution/`, check out the branch, re-run `ale lint` +
   `ale validate` from `vendor/ale`, fix the anchor on the branch if the measurement
@@ -224,7 +226,7 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   in one commit. The protocol name (`ale-robotics-task-registry/v2`) and the `ALE_*`
   environment variables are runtime identifiers, not brand text: they did not change with the
   rename and must not be edited casually.
-- The website (<https://agentic-robotics-benchmark.org>) is a display-only front end (owner
+- The website (<https://ale-robotics.org>) is a display-only front end (owner
   decision 2026-10-15): it installs the registry export and shows the tasks, and its
   submission page links the two guideline documents. It takes no uploads, no run or score
   submissions, and has no leaderboard. Nothing in this repository depends on the website or
@@ -289,7 +291,7 @@ uv run pytest -q
   else the framework's own Python, which lacks the task's packages, and names the one it used
   in `ALE_VERIFY_PYTHON`, set for the verify stage only:
   `tests/test.sh` runs `exec "${ALE_VERIFY_PYTHON:-python3}" verify.py`, never a bare `python3`.
-- The desktop's size is a run setting at `bfb7505` (`desktop_resolution`, default 1024x768):
+- The desktop's size is a run setting since `bfb7505` (`desktop_resolution`, default 1024x768):
   the docker provider overrides an image's `VNC_RESOLUTION`, and a task cannot declare it. The
   three CAD tasks are 1440x900: run them with `--set desktop_resolution=1440x900`.
 - `reward` is rounded half-up to two decimals before any gate reads it: an oracle at 0.995

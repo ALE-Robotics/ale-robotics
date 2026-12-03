@@ -32,8 +32,8 @@ submodule (upstream `main` moves on; a task is gated on the pinned commit). Clon
 submodule (or run `git submodule update --init vendor/ale` in an existing clone):
 
 ```bash
-git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/agentic-robotics-benchmark.git
-cd agentic-robotics-benchmark/vendor/ale  # the pinned engine; run every `ale` command from here
+git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git
+cd ale-robotics/vendor/ale              # the pinned engine; run every `ale` command from here
 uv sync --frozen --all-groups           # the engine's venv (upstream's `just bootstrap`; needs uv)
 uv run ale --help
 images/build.sh ale-qemu-runner         # once per machine (upstream has not published 0.1.1 yet)
@@ -107,8 +107,9 @@ instructions and the results of both.
   python: the kit is stdlib-only), and `tests/robotics_grader/` byte-identical to
   `shared/robotics_grader/` (copy the canonical kit over yours and re-validate if this fails);
 - for a task with large files in the Hugging Face dataset, its `environment/assets.sha256`
-  naming the dataset in [`task-assets.toml`](task-assets.toml) and its
-  `environment/fetch_assets.py` identical to `shared/task_assets/fetch_assets.py`
+  naming the dataset in [`task-assets.toml`](task-assets.toml), its
+  `environment/fetch_assets.py` identical to `shared/task_assets/fetch_assets.py`, and a
+  verifier-side archive's URL in `tests/grader_config.json` naming the same dataset
   (`python3 scripts/task_assets.py check`; [`docs/task-assets.md`](docs/task-assets.md));
 - the registry identity cross-check for tasks the registry already knows (a new slug is a
   notice, not a failure);

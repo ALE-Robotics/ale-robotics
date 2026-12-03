@@ -69,8 +69,8 @@ SCHEMA_VERSION = "1.4+ale.1"
 #: The manifest of the retired core/v1 form (before the Harbor layout).
 RETIRED_MANIFEST = "task.yaml"
 #: The org part of every task id in this benchmark: `[task].name` is
-#: "grounded-intelligence-initiative/<slug>", the GitHub and Hugging Face organization that
-#: owns the benchmark.
+#: "grounded-intelligence-initiative/<slug>", the GitHub organization that owns the benchmark,
+#: in lower case.
 TASK_ORG = "grounded-intelligence-initiative"
 
 #: What the batteries read, relative to the task folder (Harbor layout).

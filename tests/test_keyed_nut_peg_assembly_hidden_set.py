@@ -4,7 +4,9 @@ The hidden kits (tests/ref/episodes.json) are the first 10, in drawn order, of t
 candidates (tests/hidden/selection.json) that the frozen reference solution completed when each ran once through the
 grader (tests/review/select_set.py, tests/review/regrade.sh). When a file the reference or the grader runs changes,
 the rule runs again on the same candidates as an amendment of the record (its frozen sha256 committed before any run
-on the changed files); the set in force is the latest amendment's. The files the reference and the grader run are
+on the changed files); the set in force is the latest amendment's. An amendment that names `carried_from` ran
+nothing (amendment 11: the asset list names the dataset's new owner and pins the same files): it repeats that
+amendment's records, and the checks below run on them. The files the reference and the grader run are
 unchanged since (their sha256 in that record). The anchor is the reference's recorded full verify of the set, which
 repeated every kept selection run. The grader's simulator carries no ground-truth accessor and no score; the credit
 rule is the grader's own module. The commissioning service's side is in test_keyed_nut_peg_assembly_commissioning.py.

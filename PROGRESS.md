@@ -1,4 +1,4 @@
-# PROGRESS.md · progress log for agentic-robotics-benchmark
+# PROGRESS.md · progress log for ale-robotics
 
 > **What this is:** the progress source of truth for this repository, maintained by people
 > and agents alike. It records milestone state, the last stopping point, known gotchas and the
@@ -7,8 +7,11 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-11-23 (the platform key `subsystems` is removed from
-> `tasks/platforms.json`: no task was filed under it; eleven platforms remain). Before that:
+> Last updated: 2026-12-02 (§21: what was run after the rename, and `keyed_nut_peg_assembly`'s amendment 12; §20:
+> `scripts/task_assets.py` reads the verifier-side URLs too; §19: the repository is
+> `ale-robotics`, the asset dataset `ale-robo/ale-robotics-assets`). Before that: 2026-11-30 (§18: `vendor/ale` @ `01de168`, the
+> Antigravity CLI adapter lists Gemini 4 Neon, Carbon and Hydrogen); 2026-11-23 (the platform key `subsystems`
+> is removed from `tasks/platforms.json`: no task was filed under it; eleven platforms remain);
 > 2026-11-17 (§14: one stage per task card; `driving` and `ground` become one
 > platform, `ground` "Ground vehicle"); 2026-11-16 (§13: task cards in
 > `tasks/cards.toml`, the `ground` platform, the merge gate and the GPU-model check); 2026-11-14 (§12: the grasp task pins OpenBLAS
@@ -814,6 +817,156 @@ order of §13 (§5's platform list predates both).
   change their own practice graders and probe copies in their own pull requests.
   `pantry_jar_refilling`'s probe copy keeps its first-order form. No task's `verify.py` arms
   `VerifierDeadline` yet, and no task sets `max_processes`.
+
+## 18. 2026-11-30 — the engine pin runs Gemini 4 Neon, Carbon and Hydrogen
+
+`vendor/ale` moves from `bfb7505` to `01de168`: one commit on top of `bfb7505`, in the
+Antigravity CLI adapter only (engine version still 0.1.1). At `bfb7505` the adapter pinned
+`agy` 1.4.7, whose model catalog ends at Gemini 4 Argon, so
+`ale run --agent antigravity-cli --model gemini-4-neon` (or `gemini-4-carbon`) was refused
+before launch.
+
+- **What the commit changes.** The adapter pins `agy` 1.5.20 for its five platforms (each
+  release file, and the executable inside each archive, by SHA-256 from Google's updater
+  manifests) and lists `gemini-4-neon` and `gemini-4-hydrogen` (efforts `low` to `xhigh`) and
+  `gemini-4-carbon` (`low` to `high`). The harness setting `effort` accepts `xhigh`; a model
+  that does not offer it is refused as before. Five files differ from `bfb7505`: the
+  adapter, its settings, its preset, its README and its unit test.
+- **Where the commit is.** Not on the engine's `main`: it is the tip of the branch
+  `feat/antigravity-gemini-4` of a fork in the engine's repository network. The submodule's
+  URL serves it by commit ID, so `.gitmodules` is unchanged, and both a fresh
+  `git clone --recurse-submodules` and `git submodule update --init` in an existing clone
+  check it out (tested without credentials). Keep that branch: if it is deleted, the pin can
+  stop resolving.
+- **Checked.** The adapter's unit tests. `agy` 1.5.20 started with the adapter's command line
+  in API-key mode against a stand-in Gemini endpoint. One whole episode of a merged task
+  (`ale run`, Docker) with that stand-in as the Gateway's upstream: the sandbox installed
+  the CLI and verified its checksums, the Gateway forwarded
+  `models/gemini-4-neon:streamGenerateContent` with `thinkingLevel` `HIGH`, the trajectory
+  and the result were recorded and the verify stage ran. One real turn each of
+  `gemini-4-neon` and `gemini-4-carbon` through `agy` 1.5.20 with the adapter's command line
+  (a Google-account login, outside the engine), one of them with a shell call, read by the
+  adapter's result and trajectory readers. **Not checked:** an episode against Google's API
+  with an API key.
+- **Nothing else changes.** `ale lint` of `tasks/` and `templates/` and the GPU-model check
+  pass as at `bfb7505`. The registry export gives every one of the 72 tasks the same
+  `spec_hash` and `content_digest` under both pins, so `identity-history.json` needs no
+  re-export. What this file, `CLAUDE.md` and `docs/contributing-a-task.md` §7 say about
+  `bfb7505` holds at `01de168`.
+
+## 19. 2026-12-02 — the repository is `ale-robotics`; the asset dataset is `ale-robo/ale-robotics-assets`
+
+Two renames by the owner on 2026-12-02, and what followed here.
+
+- **The repository** is `Grounded-Intelligence-Initiative/ale-robotics` (it was `agentic-robotics-benchmark`).
+  GitHub redirects the old name. The organisation's name did not change, so task ids stay
+  `grounded-intelligence-initiative/<slug>`. The clone commands (`CONTRIBUTING.md`, `docs/contributing-a-task.md`),
+  the two schemas' `$id`, the remote-URL example in `tests/test_export_registry.py` and the titles of this file and
+  `CLAUDE.md` name it. The package name in `pyproject.toml` and the registry's release name are not links and did
+  not change. An existing clone keeps working;
+  `git remote set-url origin https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git` makes a registry
+  export record the new name in `provenance.tasks_repo`.
+- **The website's address** in `README.md`, `README.zh-CN.md` and `CLAUDE.md` is <https://ale-robotics.org>, its
+  main domain since 2026-11-07 (the old domain redirects).
+- **The Hugging Face organisation** is `ale-robo` (it was `grounded-intelligence-initiative`), so the asset dataset
+  is `ale-robo/ale-robotics-assets`. The Hub redirects the old names, but the old organisation name is free for
+  anyone to take, so nothing here relies on the redirect. Following section 4 of `docs/task-assets.md`:
+  `task-assets.toml` names the dataset, and `scripts/task_assets.py sync` rewrote the `repo` line of the 72 asset
+  lists (68 `environment/`, 4 `tests/`) and re-vendored the fetcher (its docstring names the dataset; the code is
+  unchanged). File lists, hashes and pinned dataset commits are unchanged: a Hub rename keeps the repository's
+  history. The task ids' organisation is the GitHub one only: four comments that called it "the GitHub and Hugging
+  Face organization" say so now (`CLAUDE.md`, `scripts/lint_domain.py`, `harness/ale_onboard.py`,
+  `templates/task/task.toml`); the same comment in `object_finding_and_organizing_on_messy_desk/task.toml` stays,
+  because that task is not touched.
+- **What `sync` does not read.** Nine tasks pin a verifier-side archive by a full URL in `tests/grader_config.json`
+  (ten URLs); the dataset in each was edited by hand. Eleven sentences that say where a task's files live
+  (`tests/NOTICE.md`, `tests/README.md`, `tests/render_filament/README.md`, one list's comment) name the dataset
+  too; two of them still had the name of before 2026-11-07. Section 4 of `docs/task-assets.md` now has both steps.
+- **Checked.** Through the new name, the first file of each of the 72 lists is served at the pinned commit with
+  the listed sha256 (52 from the Hub's own record of the file, 20 downloaded and hashed), and so is each of the ten
+  verifier-side files against its pin. No image was rebuilt and no task was run for this change.
+- **Identity.** The 68 tasks with an asset list have a new content digest (spec hashes unchanged); the other four
+  are untouched. `identity-history.json` carries the 68 records in the same pull request, so the registry
+  cross-check describes the tree. For 67 of them the new record stands above an earlier one.
+  `pipe_spool_push_fit_assembly` had none yet: the record of the task as merged (#196) was waiting in pull request
+  #211, and that commit is carried here, so that the history holds both identities.
+- **Records.** Ten tasks record the sha256 of their own `environment/assets.sha256`,
+  `environment/fetch_assets.py` or `tests/grader_config.json` in a selection or review record
+  (`tests/hidden/selection.json`, `tests/hidden/episode_selection.json`, `tests/review/evidence_index.json`, a table
+  in `tests/README.md`). In each such file only the dataset's owner changed: one line of an asset list, one
+  docstring line of the fetcher, or the owner in a URL. A repository test holds two of those records to the files,
+  and each got a dated entry:
+  - `keyed_nut_peg_assembly`: amendment 11 of `tests/hidden/selection.json`. No candidate was run for it: the
+    amendment says so and carries amendment 10's records (`carried_from`), so the hidden set and the development
+    kits in force are amendment 10's. The task's rule runs the selection again whenever a frozen file changes; a
+    later amendment can still do that for this one.
+  - `pipe_spool_push_fit_assembly`: `tests/hidden/episode_selection.json` holds the list's sha256 as it is now, with
+    a `frozen_notes` entry that keeps the sha256 of draw 4 and says why draw 4 stays in force (rule step 5 was not
+    applied to a change of a name; no candidate was run again).
+
+  The other eight records were not edited: they describe the files as they were when the record was made. No
+  grader, image build or repository test reads them. A task's own selection or review tool does, where it compares
+  its record with the files (`tests/review/select_set.py` of `cabinet_door_hanging`, `grocery_shelf_restocking`,
+  `quadruped_hazardous_plant_inspection` and `rov_final_assembly_and_trim_single_arm`; `tests/review/check_index.py`
+  of `rov_requirements_engineering_from_tender`), and it reports the changed file until that task's maintainer
+  records the change by the task's own procedure. The pull request lists the old and the new hashes. Three entries
+  that name the dataset as it was then (two in the racecar assembly task's `tests/hidden/selection.json`, one in
+  `rov_requirements_engineering_from_tender`'s review index) stay as well.
+- **Open pull requests.** CI checks a pull request merged with `main`, so every open pull request whose task has
+  an asset list fails `scripts/task_assets.py check` on its next run. The fix is on its branch: merge `main`, then
+  `python3 scripts/task_assets.py sync` (before the merge the branch's own `task-assets.toml` still names the old
+  dataset, and `sync` changes nothing). A task that pins a verifier-side archive must also name
+  `ale-robo/ale-robotics-assets` in that URL, which no check reads; a task whose selection record a repository
+  test holds to `environment/assets.sha256` needs a dated entry in that record.
+
+## 20. 2026-12-02 — `scripts/task_assets.py` reads the verifier-side URLs too
+
+The rename of section 19 moved ten verifier-side archive URLs by hand, because `sync` did not read them, and a URL
+left under the old dataset would have passed every check and kept working only through the Hub's redirect. Now:
+
+- `check` fails a task whose `tests/grader_config.json` holds a URL under the task's own folder of a Hub dataset
+  (`<endpoint>/datasets/<owner>/<name>/resolve/<revision>/tasks/<platform>/<name>/...`) that names another endpoint
+  or dataset than `task-assets.toml`. On `main` it reads ten such URLs in nine tasks; all agree.
+- `sync` rewrites the endpoint and the dataset of those URLs and nothing else: the revision, the path and the rest
+  of the file stay as written (the URL is replaced as text, the file is not re-serialized). A URL that is not
+  written the way `json.dumps` writes it is refused with the address to put in by hand.
+- A URL into any other place (another dataset, another task's folder) is not read.
+- `docs/task-assets.md` sections 1, 4 and 5, `CLAUDE.md`, `CONTRIBUTING.md` and the comments of `pr-checks.yml` say
+  so; two tests in `tests/test_task_assets.py`.
+
+No task changed, so no identity changed. An open pull request whose task pins a verifier-side archive under the
+old dataset now fails `check` on its next run, with the same remedy as for its asset list: merge `main`, then
+`python3 scripts/task_assets.py sync`.
+
+## 21. 2026-12-02 — after the rename: what was run, and `keyed_nut_peg_assembly`'s amendment 12
+
+Section 19 says that no image was rebuilt and no task was run for the rename. After its merge the real path was
+run, from clean checkouts of `main` (d852becf):
+
+- **Every pinned file.** Each of the 10,235 files of the 72 asset lists is present at its pinned commit under
+  `ale-robo/ale-robotics-assets` with the listed sha256: 8,594 by the Hub's own sha256 of the file, the other 1,641
+  (files the Hub keeps in git, 748 MB) downloaded and hashed.
+- **`ground/racecar_full_assembly_tenth_scale_ur10e`** (a verifier-side archive): `ale validate` ok, untouched 0.0
+  and reference 1.0 (`validate-f68207e3`, 21 minutes). The image build fetched the 195 files through the new name,
+  and both verify passes downloaded the hidden kit from the new address (14,620 files, the pinned sha256).
+- **`humanoid/humanoid_robot_description_from_calibration_records`** (a Dockerfile with its own local-or-Hub
+  logic): `ale validate` ok (`validate-175fed83`); the Hub branch ran and fetched the 648 files through the new name.
+- **The other ways a list reaches the fetcher**, run outside docker as their Dockerfiles run them: the grep-filtered
+  lists of `aerial_search_geolocation` (both images) and `driving_safety_supervisor`, `stage_assets.py` of
+  `quadruped_hazardous_plant_inspection` and `freeflyer_cad_design_from_photos`, the logic of
+  `freeflyer_uncrewed_station_caretaking`, and three plain lists. All fetched through the new name and verified.
+- **`arm/keyed_nut_peg_assembly`, amendment 12.** The task's rule runs the selection again whenever a frozen file
+  changes; amendment 11 (section 19) had recorded the asset list's new sha256 and carried amendment 10's records
+  without a run. Amendment 12 is that run: pre-registered first (no frozen file differs from amendment 11's), then
+  the image built without cache from `environment/` (the render bundle fetched through the new name), each of the
+  16 hidden and 24 development candidates once through the grader, and the reference's full verify of the set.
+  The hidden pool reproduces amendment 10 on every candidate, to the step; the development pool keeps the same 22
+  and drops the same 2, and the 16 kits are the same; the anchor's verify measures 1.0 and repeats every selection
+  run. Four kept development candidates take one step more or less than amendment 10 records (U08 755, U16 714,
+  U19 700, U24 685). Amendment 10 was the only one run on another machine; these are the counts amendments 3 to 9
+  record, and an image built from `environment/` before the rename gives them as well, so the rename is not their
+  cause. `tests/ref/episodes.json` and `environment/commission_service/kits.json` are unchanged. The record in
+  force is amendment 12; amendment 11 stays as written.
 
 ## Open items
 

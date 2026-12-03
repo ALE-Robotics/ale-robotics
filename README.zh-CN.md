@@ -15,7 +15,7 @@ robotics 问题里（开发控制器、规划操作序列、设计零件或机�
 与
 [task-quality-standard.md](https://github.com/AgentsLastExam/ale/blob/main/docs/specs/task-quality-standard.md)
 是任务格式与质量门槛的权威；本仓库只写 robotics 领域在其上增加的部分。网站
-<https://agentic-robotics-benchmark.org> 只展示任务，不接收上传，也不接收提交。
+<https://ale-robotics.org> 只展示任务，不接收上传，也不接收提交。
 
 本仓库公开且完整：每个任务文件夹整体在此，含 `solution/` 与 `tests/`。anchor 对*被测 agent* 的隐藏靠
 引擎的阶段隔离（agent 工作期间 `tests/` 不在沙箱里），不是对人保密。

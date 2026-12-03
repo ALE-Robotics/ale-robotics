@@ -32,7 +32,7 @@ warned as at any other time), so the selection records name the cell's files as 
 reference program's records on the six venues are unchanged item by item.
 
 **Givens of this build (published 2026-11-19).** The large givens (14 lab logs, 16 photographs and the car's 18 mesh
-files: 48 files, 87.9 MB) are in the benchmark's asset dataset `grounded-intelligence-initiative/ale-robotics-assets`
+files: 48 files, 87.9 MB) are in the benchmark's asset dataset `ale-robo/ale-robotics-assets`
 under this task's prefix `tasks/ground/racecar_head_to_head_race_on_unseen_track/payload/`, put there by one dataset
 commit, `d34fb25c493217239576d4af61da10ce72b0a03a`: 43 of them by a server-side copy from the sibling's prefix at
 the commit the sibling's asset list pins, `d37fd7ed3b11365ed9e73b5ff7faa009be311659` (the sibling's files byte for
