@@ -157,6 +157,8 @@ cd shared && python3 -m robotics_grader.selftest
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale run ../../tasks/<platform>/<slug> --agent claude-code --model <model> --runs-dir <runs>
 # then keep one trajectory per task and agent: skills/agent-trajectory-archiving/SKILL.md
+# (the kept record's reward is as measured: the task's own measurement of the submission in [0, 1],
+# not divided by the reference solution's score; a verdict relative to the reference is converted)
 python3 scripts/trajectories.py inventory --runs-dir <runs> --out inventory.jsonl
 
 # the task registry (task identity from the engine loader; refuses a dirty tree; contract in
