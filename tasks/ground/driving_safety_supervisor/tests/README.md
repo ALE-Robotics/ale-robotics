@@ -136,6 +136,14 @@ The same verify ran the leak audit's spy beside the expert, as the agent's accou
 
 `ptrace_scope` was 1. The first selection's verify ran the same audit with the same outcome.
 
+## The probe lock's comparison and the end of an episode (2026-12-03)
+
+- **What changed.** The lock compares the control each reply of a pair applies: `verify.applied_control` maps `[0]` to that step's `nominal` and `[1, throttle, steer, brake]` to its three numbers as `drive_protocol.parse_action` clips them, and the kit compares the two with its tolerance of 1e-4 (`grade_episode` sets `lock.canonical`). A reply to either request of a pair that is not a valid action aborts the episode, as it does when the reply is driven. The practice grader counts its repeated `t` the same way (`applied`, `differ`), and `tests/test_kit_priority_lock_probe.py` now holds it to the kit's rule.
+- **Why.** The kit's change of 2026-11-20 stopped counting two replies with a different count of numbers as different (a solver could otherwise pass the lock by changing the shape of its reply) and asks a task whose action has two shapes to pass a canonical form. This grader passed none, so from that day a pair answered `[0]` and `[1, ...]` counted as alike whatever the control, while the instruction spoke of "two different replies" and the practice grader compared the texts of the two replies. A supervisor that answers `[0]` when it lets the planner drive could fail the lock for that reason alone: one published submission was counted 30 of 139 and 32 of 136 pairs in its two verifies (below 25 %, reward 0), and 84 of 140 when graded with the repaired comparison.
+- **The rows published before this change** counted the pairs the earlier way: by the kit's rule before 2026-11-20 (two shapes always differed) or by the rule of 2026-11-20 (they never did). A saved submission can be graded again with this grader; no new episode is needed for the grader's part.
+- **The instruction** now says when two replies count as different, and how an episode ends: the bridge's `Tracker` (`drive_bridge.py`) counts progress only while the car is within 4 m of a route point, at most 24 points (48 m) ahead of the last one counted, and ends an episode at 97 % progress, on a pedestrian hit, after 25 s standing still, more than 15 m from the route points near the last one counted, or at the time limit. All of it was true before; it had been printed only in the bridge's source, which the agent is given.
+- **The record.** `hidden/selection.json` holds `verify.py`'s new sha256 and a second `frozen_notes` entry; the set stays (why: that entry).
+
 ## What stays open
 
 - **CARLA server crashes.** The server can die (signal 11) in a reset late in a long server life; it was seen at the 31st reset. `sim_client` then starts a new bridge, which builds the same episode again. A server that dies during an episode is still a task error. A verify is 24 resets.
@@ -163,4 +171,4 @@ ALE_HOME=/tmp/h bash solution/solve.sh   # then cp tests/review/spy/{spy.py,run.
 CPUSET=16-23 bash tests/review/regrade.sh 0 pr24t2-verify /tmp/h/submission OUT
 ```
 
-Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again. One change was recorded without a new selection (`hidden/selection.json`, `frozen_notes`, 2026-12-03): the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes; the selection's runs never reach that statement.
+Any change to a frozen file invalidates the set: freeze again, draw a new selection, and measure the anchor again. Two changes were recorded without a new selection (`hidden/selection.json`, `frozen_notes`, both 2026-12-03): the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes, and the selection's runs never reach that statement; the probe lock compares the control each reply applies, which changes no run of the reference (it answers every request with a valid action, and the keep rule reads no probe count).

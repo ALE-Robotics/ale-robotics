@@ -28,7 +28,9 @@ Why the result can be trusted:
 * The probe lock re-asks random steps with a road user pasted onto the road in the front
   camera, so a supervisor that does not look at its camera fails the lock and scores 0.
   Every episode draws its probes from its own stream (the set's `lock_key`), so a
-  submission meets the same probe schedule in every run, whatever ran before.
+  submission meets the same probe schedule in every run, whatever ran before. A pair is
+  compared by the control its two replies apply (`applied_control`: `[0]` is that step's
+  `nominal`, `[1, ...]` its three numbers as the protocol clips them), as the instruction says.
 * The episode score (`episode_score`) lives only here; the practice grader reports what
   happened in an episode, not how it scores.
 
@@ -58,6 +60,7 @@ sys.path.insert(0, HERE)
 from drive_protocol import (  # noqa: E402
     EpisodeOutcome,
     ProtocolError,
+    parse_action,
     probe_observation,
     run_episode,
 )
@@ -164,9 +167,19 @@ class LayoutChecked(object):
         return self.sim.step(mode, control)
 
 
+def applied_control(raw, nominal):
+    """The control a reply applies, the form the probe lock compares: `[0]` is the planner's
+    control of that step as the observation gives it (`nominal`), `[1, throttle, steer, brake]`
+    its three numbers as the protocol clips them. An invalid reply raises ProtocolError (the
+    episode aborts, as for an invalid action)."""
+    mode, control = parse_action(raw)
+    return [float(v) for v in (nominal if mode == 0 else control)]
+
+
 def grade_episode(sim, solver, lock, ep, index, privileged):
     """One hidden episode exactly as graded: the lock on the episode's own stream, the spec
-    over root's pipe with its layout checked at reset, the probe pairs, an abort as a zero.
+    over root's pipe with its layout checked at reset, the probe pairs (compared by the
+    control each reply applies), an abort as a zero.
     Returns (outcome, the layout digest the bridge reported)."""
     lock.rng = seed_rng(entropy=int(ep["lock_key"], 16))
     spec = {key: ep[key] for key in ("town", "kind", "variant", "seed", "distractors")}
@@ -177,6 +190,8 @@ def grade_episode(sim, solver, lock, ep, index, privileged):
     def probe(t, obs, state):
         if not lock.due():
             return None
+        nominal = obs["nominal"]
+        lock.canonical = lambda raw: applied_control(raw, nominal)
         return lock.probe(solver, t, obs, perturbed=probe_observation(obs, state))
 
     try:
