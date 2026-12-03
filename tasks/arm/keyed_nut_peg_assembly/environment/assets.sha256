@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 5bdbb559e980699be111edbca3ca9ff368cdbf01
 # prefix: tasks/arm/keyed_nut_peg_assembly/payload
 550b3268eb91bc3dbb6ab64d741d67d3a213f2d45f2f07ea892c53c6d8d254b8  render/ibl.ktx

@@ -89,7 +89,7 @@ robot's own dosimeter showed a 3 s mean of at least 2.0 Gy/h while its body cent
 point; full within 1.0 m, 0 at 3.0 m). R = 1.0 when the robot ends upright (roll and pitch below 30 degrees, at any body
 height: a robot sitting on the pad has returned) within 1.0 m of the pad centre, else 0.85 (always 0.85 after a fall or
 the dose limit). No negative marks. inspection_score = contract_ok x the mean of S over the twelve sites (version 2.0:
-six); reward = clamp(score / anchor / 0.95, 0, 1).
+six); the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
 ## 4. The verify stage (verify.py)
 
@@ -168,8 +168,8 @@ sites and 0.995 on one, contract_ok 1, no mission run twice, 5290 s of verify wa
 cgroup memory peak of 4.2 GB. The reference's simulated time 879-1146 s (0.65-0.85 of the 1350 s; it does not read the
 limit), dose share 0.124-0.401 of the rating, at most 0.280 of any frame budget (the lidar's). The twelve missions
 ended in admission A4's final states bit for bit (A4 ran on another machine with another CPU generation; its final
-states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward is 1.0
-(0.999586 / 0.999586 / 0.95, capped at 1).
+states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward was 1.0
+(0.999586 / 0.999586 / 0.95, capped at 1) until 2026-12-03; since then it is the score itself, 0.999586, which reads 1.00.
 
 v2 (the reference as it is in `reference/`). The tag plates carry text only: before each instrument report the reference
 reads the plate with its own text reader (`bricks.readers.tagtext`, reference only) from its own inspection frames and

@@ -2,8 +2,10 @@
 
 The engine loader is the source of task identity and is exercised only in the integration
 test (real ``load_tasks`` on a copy of the template). Everything else is pure functions over
-a ``LoadedTask`` and a temporary task folder, which is where a wrong anchor, a wrong cap or a
-lost identity would come from.
+a ``LoadedTask`` and a temporary task folder, which is where a wrong anchor or a lost
+identity would come from. A task's score is its metric as measured, a number in [0, 1]: the
+anchor fields are the task's review record of its reference solution (both in (0, 1]),
+``score_cap`` is 1.0 for every task, and ``metric_direction`` is always ``higher_is_better``.
 """
 
 from __future__ import annotations
@@ -38,8 +40,10 @@ HASH_B = "sha256:" + "b" * 64
 HASH_C = "sha256:" + "c" * 64
 #: The org part of every task id ([task].name = "<org>/<slug>").
 ORG = "grounded-intelligence-initiative"
-#: What every anchor now declares: the metric and its direction live in tests/anchor.json.
-_METRIC = {"metric": "mean_episode_reward", "direction": "higher"}
+#: What every anchor declares: the metric lives in tests/anchor.json (a score, so `higher`).
+_METRIC = {"metric": "success_rate", "direction": "higher"}
+#: A complete record of a reference solution: `value` and `full_at` are both required.
+_RECORD = dict(_METRIC, value=1.0, full_at=1.0)
 
 
 def _task_dir(tmp_path: Path, *, anchor: dict | None = None, grader_config: dict | None = None,
@@ -103,20 +107,28 @@ def test_title_needs_horizontal_space_after_the_hash(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# anchor + cap
+# the anchor (the task's review record of its reference solution) + the cap
 # --------------------------------------------------------------------------- #
-def test_anchor_fields_and_full_at_default(tmp_path):
-    root = _task_dir(tmp_path, anchor={"value": 472.07, "source": "oracle real run"})
-    fields = xr.read_anchor(root, 1.5)
+def test_anchor_fields(tmp_path):
+    root = _task_dir(tmp_path, anchor={"value": 0.82, "full_at": 1.0, "source": "oracle real run"})
+    fields = xr.read_anchor(root)
     assert fields == {
-        "anchor": 472.07, "anchor_full_at": 1.0, "anchor_source": "oracle real run",
+        "anchor": 0.82, "anchor_full_at": 1.0, "anchor_source": "oracle real run",
         "anchor_image_identity": None,
     }
 
 
+def test_a_record_without_full_at_is_refused(tmp_path):
+    """As the domain lint refuses it, and as the gate has no review line without it: a missing
+    `full_at` is not read as 1.0."""
+    root = _task_dir(tmp_path, anchor={"value": 0.82, "source": "oracle real run"})
+    with pytest.raises(xr.RegistryError, match=r"full_at must lie in \(0, 1\], got None"):
+        xr.read_anchor(root)
+
+
 def test_anchor_reads_full_at_and_image_identity(tmp_path):
     root = _task_dir(tmp_path, anchor={"value": 1, "full_at": 0.825, "image_identity": "sha256:x"})
-    fields = xr.read_anchor(root, 1.5)
+    fields = xr.read_anchor(root)
     assert fields["anchor_full_at"] == 0.825
     assert fields["anchor_image_identity"] == "sha256:x"
     assert fields["anchor"] == 1.0
@@ -124,35 +136,45 @@ def test_anchor_reads_full_at_and_image_identity(tmp_path):
 
 def test_null_anchor_is_the_authoring_state_not_an_error(tmp_path):
     root = _task_dir(tmp_path, anchor={"value": None, "full_at": 0.8})
-    assert xr.read_anchor(root, 1.5)["anchor"] is None
+    assert xr.read_anchor(root)["anchor"] is None
 
 
-@pytest.mark.parametrize("full_at", [0, -0.1, 1.6, "0.8", True])
-def test_full_at_outside_zero_cap_is_rejected(tmp_path, full_at):
+@pytest.mark.parametrize("full_at", [0, -0.1, 1.0000001, 1.5, 1.6, "0.8", True, None])
+def test_full_at_outside_zero_one_is_rejected(tmp_path, full_at):
+    """`full_at` is the fraction of `value` a re-validation of the reference must still reach."""
     root = _task_dir(tmp_path, anchor={"value": 1.0, "full_at": full_at})
-    with pytest.raises(xr.RegistryError, match="full_at"):
-        xr.read_anchor(root, 1.5)
+    with pytest.raises(xr.RegistryError, match=r"full_at must lie in \(0, 1\]"):
+        xr.read_anchor(root)
 
 
-def test_full_at_equal_to_cap_is_allowed(tmp_path):
-    root = _task_dir(tmp_path, anchor={"value": 1.0, "full_at": 1.5})
-    assert xr.read_anchor(root, 1.5)["anchor_full_at"] == 1.5
+def test_full_at_of_one_is_allowed(tmp_path):
+    root = _task_dir(tmp_path, anchor={"value": 1.0, "full_at": 1})
+    assert xr.read_anchor(root)["anchor_full_at"] == 1.0
 
 
 def test_missing_anchor_file_is_refused(tmp_path):
     with pytest.raises(xr.RegistryError, match="anchor.json"):
-        xr.read_anchor(_task_dir(tmp_path), 1.5)
+        xr.read_anchor(_task_dir(tmp_path))
 
 
-@pytest.mark.parametrize("value", [0, -3.0, -0.001])
-def test_non_positive_anchor_is_refused_like_the_kit_does(tmp_path, value):
+@pytest.mark.parametrize("value", [0, -3.0, -0.001, 1.0000001, 64.4729, 472.07])
+def test_an_anchor_value_outside_zero_one_is_refused(tmp_path, value):
+    """`value` is what the reference solution measured on the task's metric, which is the
+    task's score: a gain in points or a reward sum is not one."""
     root = _task_dir(tmp_path, anchor={"value": value, "full_at": 0.8})
-    with pytest.raises(xr.RegistryError, match="must be > 0"):
-        xr.read_anchor(root, 1.5)
+    with pytest.raises(xr.RegistryError, match=r"value must lie in \(0, 1\]"):
+        xr.read_anchor(root)
+
+
+@pytest.mark.parametrize("value", ["0.9", True, [0.9]])
+def test_an_anchor_value_that_is_not_a_number_is_refused(tmp_path, value):
+    root = _task_dir(tmp_path, anchor={"value": value, "full_at": 0.8})
+    with pytest.raises(xr.RegistryError, match="value must be a number or null"):
+        xr.read_anchor(root)
 
 
 def test_task_entry_refuses_an_unregistered_or_missing_platform(tmp_path):
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD))
     with pytest.raises(xr.RegistryError, match="tasks/platforms.json"):
         xr.task_entry(_loaded(root, metadata={"platform": "spacecraft"}), [])
     with pytest.raises(xr.RegistryError, match="not one of"):
@@ -167,31 +189,41 @@ def test_task_entry_refuses_an_unregistered_or_missing_platform(tmp_path):
 ])
 def test_task_entry_refuses_a_task_id_that_is_not_org_name(tmp_path, task_id):
     """The engine's TaskId shape; the schema's `task_id` pattern is the same expression."""
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD))
     with pytest.raises(xr.RegistryError, match="org/name"):
         xr.task_entry(_loaded(root, task_id=task_id), [])
 
 
-def test_score_cap_default_and_override(tmp_path):
-    assert xr.read_score_cap(_task_dir(tmp_path)) == 1.5
-    assert xr.read_score_cap(_task_dir(tmp_path / "b", grader_config={"episodes": 3})) == 1.5
-    assert xr.read_score_cap(_task_dir(tmp_path / "c", grader_config={"scoring_cap": 2})) == 2.0
-    with pytest.raises(xr.RegistryError, match="scoring_cap"):
-        xr.read_score_cap(_task_dir(tmp_path / "d", grader_config={"scoring_cap": 0}))
+@pytest.mark.parametrize("grader_config", [None, {"episodes": 3}, {"scoring_cap": 1.5},
+                                           {"scoring_cap": 2}, {"scoring_cap": 0},
+                                           {"scoring_cap": "big"}])
+def test_score_cap_is_one_and_scoring_cap_is_not_read(tmp_path, grader_config):
+    """A score is the task's metric as measured, a number in [0, 1]: nothing is capped at 1.5
+    any more, and whatever tests/grader_config.json says about a cap is not read."""
+    root = _task_dir(tmp_path, anchor=dict(_RECORD, value=0.82), grader_config=grader_config)
+    assert xr.task_entry(_loaded(root), [])["score_cap"] == 1.0
+    assert xr.SCORE_CAP == 1.0 and not hasattr(xr, "read_score_cap")
 
 
 # --------------------------------------------------------------------------- #
 # metric + whole entry
 # --------------------------------------------------------------------------- #
 def test_metric_fields_come_from_the_anchor(tmp_path):
-    root = _task_dir(tmp_path, anchor={"metric": "mean_goal_distance", "direction": "lower",
+    root = _task_dir(tmp_path, anchor={"metric": "mean_goal_progress", "direction": "higher",
                                        "value": None})
-    assert xr.metric_fields(root, "t") == {
-        "metric_name": "mean_goal_distance", "metric_label": "Mean goal distance",
-        "metric_direction": "lower_is_better",
+    expected = {
+        "metric_name": "mean_goal_progress", "metric_label": "Mean goal progress",
+        "metric_direction": "higher_is_better",
     }
-    cases = [({"direction": "lower"}, "`metric`"), ({"metric": "TODO", "direction": "lower"}, "`metric`"),
-             ({"metric": "x", "direction": "sideways"}, "`direction`"), ({"metric": "x"}, "`direction`")]
+    assert xr.metric_fields(root, "t") == expected
+    # a metric is the task's score: `direction` may be left out, and says nothing but `higher`
+    unsaid = _task_dir(tmp_path / "unsaid", anchor={"metric": "mean_goal_progress"})
+    assert xr.metric_fields(unsaid, "t") == expected
+    cases = [({"direction": "higher"}, "`metric`"), ({"metric": "TODO", "direction": "higher"}, "`metric`"),
+             ({"metric": "x", "direction": "sideways"}, "`direction`"),
+             ({"metric": "x", "direction": "lower"}, "`direction` must be 'higher'"),
+             # an explicit null is not `higher` (the key may be left out, not emptied)
+             ({"metric": "x", "direction": None}, "`direction` must be 'higher'")]
     for index, (anchor, match) in enumerate(cases):
         with pytest.raises(xr.RegistryError, match=match):
             xr.metric_fields(_task_dir(tmp_path / f"case{index}", anchor=anchor), "t")
@@ -200,18 +232,18 @@ def test_metric_fields_come_from_the_anchor(tmp_path):
 
 
 def test_task_entry_assembles_every_v2_field(tmp_path):
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=472.07, full_at=0.825, source="oracle"),
+    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=0.82, full_at=0.825, source="oracle"),
                      grader_config={"scoring_cap": 1.5})
     identities = [{"spec_hash": HASH_A, "content_digest": HASH_B, "since": NOW}]
     entry = xr.task_entry(_loaded(root), identities)
     assert entry == {
         "task_id": f"{ORG}/some_task", "slug": "some_task", "title": "Some Task",
         "platform": "uav",
-        "metric_name": "mean_episode_reward", "metric_label": "Mean episode reward",
+        "metric_name": "success_rate", "metric_label": "Success rate",
         "metric_direction": "higher_is_better",
         "identities": identities,
-        "anchor": 472.07, "anchor_full_at": 0.825, "anchor_source": "oracle",
-        "anchor_image_identity": None, "score_cap": 1.5,
+        "anchor": 0.82, "anchor_full_at": 0.825, "anchor_source": "oracle",
+        "anchor_image_identity": None, "score_cap": 1.0,
         "resources": {"cpus": 4, "memory_mb": 8192, "gpus": 0},
         "timeouts": {"setup": 1800, "agent": 10800, "verify": 1800},
         "status": "active",
@@ -325,9 +357,9 @@ def test_platforms_come_from_this_repository(tmp_path):
 @pytest.mark.parametrize("field, value", [("source", 474), ("source", ["a"]),
                                           ("image_identity", {"ref": "x"})])
 def test_anchor_text_fields_must_be_strings_or_null(tmp_path, field, value):
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0, **{field: value}))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD, **{field: value}))
     with pytest.raises(xr.RegistryError, match=field):
-        xr.read_anchor(root, 1.5)
+        xr.read_anchor(root)
 
 
 @pytest.mark.parametrize("key, value", [
@@ -355,7 +387,7 @@ def test_release_block_policy():
     assert block == {
         "name": "Agentic Robotics Benchmark", "version": "v0.5", "status": "active",
         "aggregation_policy": {"type": "macro_mean", "task_set": ["drone_hover"],
-                               "score_cap": 1.5, "missing_task_policy": "zero"},
+                               "score_cap": 1.0, "missing_task_policy": "zero"},
     }
 
 
@@ -365,7 +397,7 @@ def _git_repo_with_task(tmp_path: Path) -> Path:
     env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x"}
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True, env=env)
-    root = _task_dir(repo, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(repo, anchor=dict(_RECORD))
     (repo / "platforms.json").write_text(xr.PLATFORMS_FILE.read_text(encoding="utf-8"), encoding="utf-8")
     (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True, env=env)
@@ -459,6 +491,41 @@ def test_the_schema_refuses_what_the_export_retired(tmp_path):
         jsonschema.validate(stale, SCHEMA)
 
 
+@pytest.mark.parametrize("field, value", [
+    ("score_cap", 1.5),                             # no score is capped above 1 any more
+    ("anchor", 64.4729),                            # a gain in points is not a score
+    ("anchor", 0),
+    ("anchor_full_at", 1.2),
+    ("anchor_full_at", 0),
+    ("metric_direction", "lower_is_better"),        # a lower-is-better quantity is not a score
+])
+def test_the_schema_holds_the_score_fields_to_what_the_export_writes(tmp_path, field, value):
+    root = _git_repo_with_task(tmp_path)
+    registry = _full_build(root)
+    task = registry["tasks"][0]
+    assert (task["score_cap"], task["metric_direction"], task["anchor"], task["anchor_full_at"]) == (
+        1.0, "higher_is_better", 1.0, 1.0)
+    assert registry["release"]["aggregation_policy"]["score_cap"] == 1.0
+    stale = json.loads(json.dumps(registry))
+    stale["tasks"][0][field] = value
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(stale, SCHEMA)
+    if field == "score_cap":
+        stale = json.loads(json.dumps(registry))
+        stale["release"]["aggregation_policy"]["score_cap"] = value
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate(stale, SCHEMA)
+
+
+def test_the_schema_accepts_a_reference_below_one_and_one_not_recorded_yet(tmp_path):
+    root = _git_repo_with_task(tmp_path)
+    registry = _full_build(root)
+    for anchor, full_at in ((0.5909090909090908, 0.85), (None, 0.98), (1, 1)):
+        document = json.loads(json.dumps(registry))
+        document["tasks"][0].update(anchor=anchor, anchor_full_at=full_at)
+        jsonschema.validate(document, SCHEMA)
+
+
 def test_the_schema_requires_the_engine_task_id(tmp_path):
     """`task_id` is required and holds the engine's org/name, not the bare slug."""
     root = _git_repo_with_task(tmp_path)
@@ -478,8 +545,8 @@ def test_the_schema_requires_the_engine_task_id(tmp_path):
 
 
 @pytest.mark.parametrize("url, slug", [
-    ("https://github.com/Grounded-Intelligence-Initiative/agentic-robotics-benchmark.git",
-     "Grounded-Intelligence-Initiative/agentic-robotics-benchmark"),
+    ("https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git",
+     "Grounded-Intelligence-Initiative/ale-robotics"),
     ("https://github.com/Owner/repo", "Owner/repo"),
     ("git@github.com:Owner/repo.git", "Owner/repo"),
 ])
@@ -514,9 +581,9 @@ def test_parse_args_history_defaults_to_none_so_explicitness_is_known():
 
 def test_build_registry_registers_every_task_in_slug_order(tmp_path):
     """The engine has no variants any more: every loaded task is registered, by slug."""
-    zeta = _loaded(_task_dir(tmp_path / "z", anchor=dict(_METRIC, value=1.0)), slug="zeta",
+    zeta = _loaded(_task_dir(tmp_path / "z", anchor=dict(_RECORD)), slug="zeta",
                    spec_hash=HASH_C)
-    alpha = _loaded(_task_dir(tmp_path / "a", anchor=dict(_METRIC, value=1.0)), slug="alpha")
+    alpha = _loaded(_task_dir(tmp_path / "a", anchor=dict(_RECORD)), slug="alpha")
     registry, history = xr.build_registry(
         [zeta, alpha], history=[], now=NOW, source_commit_sha="abc", engine={},
         allow_dirty=True,
@@ -536,8 +603,8 @@ def test_build_registry_registers_every_task_in_slug_order(tmp_path):
 
 def test_build_registry_refuses_one_slug_under_two_task_ids(tmp_path):
     """`a/x` and `b/x` are two ids to the engine but one key to the registry and its history."""
-    ours = _loaded(_task_dir(tmp_path / "a", anchor=dict(_METRIC, value=1.0)))
-    theirs = _loaded(_task_dir(tmp_path / "b", anchor=dict(_METRIC, value=1.0)),
+    ours = _loaded(_task_dir(tmp_path / "a", anchor=dict(_RECORD)))
+    theirs = _loaded(_task_dir(tmp_path / "b", anchor=dict(_RECORD)),
                      task_id="someone-else/some_task")
     with pytest.raises(xr.RegistryError, match="'some_task' is claimed by both"):
         xr.build_registry([ours, theirs], history=[], now=NOW, source_commit_sha="abc",
@@ -562,7 +629,7 @@ def _register_platform(task_copy: Path) -> None:
     manifest.write_text(text, encoding="utf-8")
     anchor_path = task_copy / "tests" / "anchor.json"
     anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
-    anchor["metric"] = "mean_goal_distance"          # what the template's grader reports
+    anchor["metric"] = "mean_goal_progress"          # what the template's grader reports
     anchor_path.write_text(json.dumps(anchor, indent=2) + "\n", encoding="utf-8")
 
 
@@ -603,12 +670,15 @@ def test_real_loader_on_template_copy(tmp_path):
     # the engine's id is [task].name; the slug is its part after the slash
     assert task["task_id"] == f"{ORG}/template_reach"
     assert task["slug"] == "template_reach"
-    # the metric is the one tests/anchor.json declares (the template grades a cost)
-    assert task["metric_name"] == "mean_goal_distance"
-    assert task["metric_direction"] == "lower_is_better"
+    # the metric is the one tests/anchor.json declares: the template's score
+    assert task["metric_name"] == "mean_goal_progress"
+    assert task["metric_direction"] == "higher_is_better"
     assert task["platform"] == "arm" and "direction" not in task
     assert [entry["key"] for entry in registry["platforms"]][:2] == ["arm", "hand"]
-    assert task["anchor"] is None and task["anchor_full_at"] == 0.8
+    # the template's reference is not recorded yet; its review tolerance is shipped
+    assert task["anchor"] is None and task["anchor_full_at"] == 0.98
+    assert task["score_cap"] == 1.0
+    assert registry["release"]["aggregation_policy"]["score_cap"] == 1.0
     assert registry["provenance"]["dirty"] is True
     assert registry["provenance"]["source_commit"].endswith("-dirty")
     assert task["resources"] == {"cpus": 2, "memory_mb": 4096, "gpus": 0}

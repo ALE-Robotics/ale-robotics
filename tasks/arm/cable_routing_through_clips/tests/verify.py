@@ -663,9 +663,9 @@ def main():
     write_verdict(verdict)
     for line in lock.outside[:5]:
         log("outside the launcher: {}".format(line))
-    log("measured={:.5f} anchor={} ratio={:.3f} reward={:.3f} lock={} reruns={} egress={} controller_time={:.0f}s of "
+    log("measured={:.5f} anchor={} reward={:.3f} lock={} reruns={} egress={} controller_time={:.0f}s of "
         "{:.0f}s images={} wall={:.0f}s".format(
-            measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, state["reruns"],
+            measured, anchor, verdict["rewards"]["reward"], lock.ok, state["reruns"],
             egress_mode, lock.clock.s, float(config.get("grader_budget_s", 3000)), state["images"],
             time.monotonic() - t_start))
 

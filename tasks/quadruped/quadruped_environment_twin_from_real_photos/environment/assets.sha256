@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 958cf4b76b2a8a9e0cf7d73e5c72e4c5ef8402b6
 # prefix: tasks/quadruped/quadruped_environment_twin_from_real_photos/payload
 593a3c7ae5de60cc3e76776744d0b169351f8ebe9494e21fb1ee287f4e23fb66  photos/site_001.jpg
