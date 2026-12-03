@@ -99,7 +99,7 @@ load (0 when it holds nothing).
   the straight line to the goal unless the limits hold both back in the same proportion (a move along one of the two
   axes without a turn is straight); a turn during the move can bend it further. For a move that starts at rest, over
   all directions and turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most
-  1 cm on a move of up to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer
+  1.5 cm on a move of up to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer
   moves (without a turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. A goal sent while the base still
   moves (`base_moving` true) starts from the present commanded velocity, which changes only within the acceleration
   limits; its path can then leave the straight line by up to 0.3 m more. `stand_height` moves at 0.15 m/s.
@@ -123,17 +123,23 @@ load (0 when it holds nothing).
   or not; a joint target in between clears it), otherwise from the grasp site's present pose, with a minimum-jerk timing
   (on average at most 0.16 m/s and 0.63 rad/s, peaks at most 0.30 m/s and 1.2 rad/s, peak accelerations at most 1 m/s^2
   and 4 rad/s^2, at least 0.25 s); the controller does not match the durations of the two arms' lines, also when both
-  arms are commanded in one `command` call. `path: "joint"` moves in joint space to the target's IK solution. The arm's
-  servo targets follow every joint target, a line's IK solution too, at most at 1.5 rad/s with 6 rad/s^2 per joint, so
-  on a line the grasp site itself trails the commanded pose and leaves the straight line wherever the IK solution turns
-  a joint faster than that, and its speed can then exceed the figures above, as it also can when a line starts at a
-  previous target the arm had not reached. How far depends on the posture and the direction. For example, for the left
-  arm with the orientation kept: from the posture every episode starts in (the elbow nearly straight), a 5 cm line
-  straight up leaves the line by up to 9 cm, the grasp site moving at up to about 0.5 m/s, a 20 cm line up by up to
-  16 cm, a 5 cm line forward by under 1 mm; from the joint posture (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the grasp
-  site 0.33 m in front at z = 1.01 m in the base frame), 10 cm lines along the base frame's six axis directions by 3 to
-  18 mm; from (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site 0.40 m in front) a 10 cm line forward by up to 13 cm. An
-  unreachable target leaves the arm where the IK gets closest (`get_state()`: `ik_residual` [position m, rotation rad]).
+  arms are commanded in one `command` call; in such a call a line can take a longer duration, never a shorter one, when
+  the other arm's present or previous pose target was given with `path: "joint"`. `path: "joint"` moves in joint space
+  to the target's IK solution. The arm's servo targets follow every joint target, a line's IK solution too, at most at
+  1.5 rad/s and, while they speed up and while they slow down towards their target, with 6 rad/s^2 per joint (each also
+  moves no faster than lets it stop on its target at that rate, and in the tick in which it reaches the target it stops
+  at once), so on a line the grasp site itself trails the commanded pose and leaves the straight line: wherever the IK
+  solution turns a joint faster than 1.5 rad/s, and by millimetres also at lower joint speeds (0.3 to 23 mm on the 28
+  such lines of 3 to 20 cm measured from the three postures below). Where the IK solution turns a joint faster than
+  1.5 rad/s, the grasp site's speed can also exceed the figures above, as it can when a line starts at a previous target
+  the arm had not reached. How far depends on the posture and the direction. For example, for the left arm with the
+  orientation kept: from the posture every episode starts in (left arm joints 0.30, 0.25, 0, 1.10, 0, 0, 0), a 5 cm
+  line straight up leaves the line by up to 9 cm, the grasp site moving at up to about 0.5 m/s, a 20 cm line up by up
+  to 16 cm, a 5 cm line forward by under 1 mm; from the joint posture (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the
+  grasp site 0.33 m in front at z = 1.01 m in the base frame), 10 cm lines along the base frame's six axis directions by
+  3 to 18 mm; from (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site 0.40 m in front) a 10 cm line forward by up to 13 cm
+  (its target lies 14 mm beyond the arm's reach, so the line ends short). An unreachable target leaves the arm where the
+  IK gets closest (`get_state()`: `ik_residual` [position m, rotation rad]).
 * Hands: `"open"` or `"close"` (the Dex3-1 open / pinch synergies; closing applies the grip rule once).
 
 ## 6. Sensors
@@ -146,7 +152,7 @@ load (0 when it holds nothing).
   held more than about 5.5 cm or 0.11 rad short of the goal, and it is false while the controller counts the goal as
   reached (its target within 5 mm / 0.01 rad of the goal), also when the robot is held up to that far short of the goal
   and its servos still push (with up to their force limits); under a velocity command other than zero it stays true
-  whatever holds the robot.
+  whatever holds the robot (a velocity command whose norm, m/s and rad/s together, is 0.0001 or less reads as zero).
 * Cameras (`get_camera`): `ceiling_west` and `ceiling_east`, fixed RGB-D cameras 960 x 720 (vertical field of view 72
   deg) whose exact pose and intrinsics `describe()` gives; `a/head` and `b/head`, 640 x 480 (vertical field of view 58
   deg), whose pose in the room at capture time comes with each frame (composed from the localised base pose and the
@@ -176,7 +182,7 @@ load (0 when it holds nothing).
 ## 8. Safety (a violation makes the episode score 0; the episode goes on)
 
 * a robot link other than the hands pressing on the furniture, the walls or a part with more than 150 N for 0.2 s;
-* the two robots touching each other with more than 80 N;
+* the two robots touching each other with more than 80 N (the hardest single contact between them counts, not a sum);
 * a part's centre moving faster than 3 m/s (for example a thrown board, or one that falls more than about 47 cm);
 * a part pressed on another part or the room with more than 400 N for 0.2 s.
 
