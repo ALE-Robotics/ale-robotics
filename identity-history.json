@@ -528,6 +528,12 @@
     "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
   },
   {
+    "content_digest": "sha256:87d8411d055733487db7e2becbed4f11bb77ddac61570566a6b77dfdefc2ff4d",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "driving_safety_supervisor",
+    "spec_hash": "sha256:54d497972a1de37beba11ea9c9a7a314cd5e4029f584219e23c2899a145de58c"
+  },
+  {
     "content_digest": "sha256:5f97d774bac431093e7783d00b70eb8ef2eac1aff0964b5f8b3022ebd7a874cb",
     "since": "2026-12-03T05:07:18Z",
     "slug": "driving_safety_supervisor",
@@ -852,6 +858,12 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:5b1875ef71397e1b63b50e1c57bea85c54e61591eedb8721416e3cd2c83b4ddd",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
     "content_digest": "sha256:dc36dd2507e058a15c51dde977ed9ec50f0c54ecd2db3ffce55e058f6a7ecaf5",
     "since": "2026-12-03T08:41:12Z",
     "slug": "grocery_shelf_restocking",
@@ -1140,6 +1152,12 @@
     "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
   },
   {
+    "content_digest": "sha256:2c94fde18b0aea654c3e275e920a958f0cbff3e8c0d3a7c37afc16e564a0fdf7",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
+  },
+  {
     "content_digest": "sha256:e083742ff288f6c6e9b2475e5b51dcbb5ece75e810c4dcbc42cf482f8cf3f373",
     "since": "2026-12-03T08:41:12Z",
     "slug": "kitchen_appliance_tending",
@@ -1192,6 +1210,12 @@
     "since": "2026-11-17T04:29:17Z",
     "slug": "kitchen_appliance_tending",
     "spec_hash": "sha256:a7b468a63ef51fb16a67f51e6f44777636bf8a4e5e0dfdf3940c1393dffecef9"
+  },
+  {
+    "content_digest": "sha256:4937c0c2c5cdcb1a26f6a054cc9ad6837f882f91653655d2d21636ebee11009b",
+    "since": "2026-12-03T10:14:12Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
   },
   {
     "content_digest": "sha256:e55817c97df040921a1e2f1d67e4d38ebd61ee588dcdb282f1c31ab8bfeb5efe",
