@@ -43,7 +43,7 @@ No agent code runs: the document is data that FreeCAD reads, and the assembly is
     R            = sum_d w_d q_d / sum_d w_d                  design recovery; w_d of 2.3 (total 181)
     design_score = 0.60 R + phi x (0.10 G + 0.15 P + 0.10 C + 0.05 M)
     phi          = rising(R; 0.30, 0.80)                      (the recovery floor; metric shape_floor)
-    reward       = design_score x public_model_reuse          (anchor.json: value 1.0, full_at 1.0)
+    reward       = design_score x public_model_reuse          (anchor.json: the reference's record, no part of it)
 
 s_b, h_b and k_b are the per-Body scores of the shape, holes and flat-face items (`per_part`). h_b = 1 for a design
 with no graded hole step (the cover, F-CO); every design has a graded flat face. Whether a design has graded features
@@ -394,7 +394,7 @@ agent account that is still running after the verify-start freeze.
 | `strutgrade/items_*.py` | the seven criteria (2.2) | code |
 | `grader_config.json` | every number of the grader (section 5) | configuration |
 | `reference/` | the hidden reference (section 4) | reference list |
-| `anchor.json` | the reward scale: metric `design_score`, value 1.0 (the oracle's own score), `full_at` 1.0 | no |
+| `anchor.json` | the reference's review record: metric `design_score`, value 1.0 (the oracle's own score), `full_at` 1.0 (until 2026-12-03 the reward's scale, which with these two numbers left the reward equal to `design_score`; since then the reward is `design_score` itself) | no |
 | `public_blocklist.json` | sha256 of 29 public files of this robot (23 distinct): the published whole-strut mesh, six print files of a public dataset, the 22 STL files of the authors' CAD package | no |
 | `env.py` | says that this is an artifact task: no simulator or controller is scored | no |
 | `arm/` | vendored lockdown helpers (`verify_freeze.py`, `assembly_six/lockdown.py`, `assembly_cell/runner.py`), byte-identical to the ones in `uav_cad_design_from_photos` | no |
