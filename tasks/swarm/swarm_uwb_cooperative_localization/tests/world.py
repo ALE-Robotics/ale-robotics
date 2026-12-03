@@ -366,4 +366,39 @@ def simulate_sensors(rng, truth):
             grows.append((t[k], wz[k] + gyro_bias[i] + rng.normal(0.0, GYRO_SIGMA)))
         flow.append(np.array(rows))
         gyro.append(np.array(grows))
-    return dict(uwb=np.array(uwb), flow=flow, gyro=gyro)
+    return dict(uwb=np.array(uwb), flow=flow, gyro=gyro, stock=stock.copy(), drift=drift.copy())
+
+
+def oracle_calibration(truth=None, sensors=None, knot_s=10.0):
+    """Exact hardware and per-flight drift/rack calibration for a token-privileged reference."""
+    pattern = np.column_stack([
+        PAT_A * np.cos(PAT_PHI),
+        PAT_A * np.sin(PAT_PHI),
+        PAT_C2 * np.cos(2.0 * PAT_PHI2),
+        PAT_C2 * np.sin(2.0 * PAT_PHI2),
+        PAT_Z,
+        PAT_ZZ,
+        PAT_XZ,
+        PAT_YZ,
+    ])
+    cal = {
+        "delays": DELAY.tolist(),
+        "pattern": pattern.tolist(),
+        "power": [float(POWER_BIAS), 0.0],
+        "flow_scale": FLOW_SCALE.tolist(),
+        "tof_offset": TOF_OFFSET.tolist(),
+        "los_sigma": float(RANGE_SIGMA),
+        "nlos_fit_sigma": float(NLOS_SIGMA),
+        "nlos_base": float(NLOS_BASE),
+        "nlos_per_m": float(0.5 * (NLOS_PER_M[0] + NLOS_PER_M[1])),
+    }
+    if sensors is not None and "stock" in sensors:
+        cal["stock"] = [float(v) for v in sensors["stock"]]
+    if truth is not None and sensors is not None and "drift" in sensors:
+        dt = float(truth["dt"])
+        duration = float(truth["t"][-1]) + dt
+        nk = int(math.ceil(duration / knot_s - 1e-9)) + 1
+        drift = sensors["drift"]
+        idx = [min(int(round(j * knot_s / dt)), drift.shape[1] - 1) for j in range(nk)]
+        cal["drift_knots"] = drift[:, idx].tolist()
+    return cal

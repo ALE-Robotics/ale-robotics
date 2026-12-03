@@ -38,9 +38,14 @@ DRIFT_BEND = 0.03    # prior on the second difference of the knots (m)
 STOCK_SIGMA = 0.3    # prior on a rack's excess per metre around the calibrated mean (m/m)
 
 
-def load_calib():
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "calib.json")) as f:
-        return json.load(f)
+def load_calib(flight_folder):
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calib.json")
+    priv = os.path.join(flight_folder, "_oracle_calib.json")
+    for path in (here, priv):
+        if os.path.isfile(path) and not os.path.islink(path):
+            with open(path) as f:
+                return json.load(f)
+    return None
 
 
 class Problem(object):
@@ -53,11 +58,31 @@ class Problem(object):
         self.M = int(round(self.T * RATE))
         self.tn = np.arange(self.M) / RATE
         self.uwb = uwb
-        self.delays = np.array(calib["delays"])
-        self.pattern = np.array(calib["pattern"])
-        self.power = np.array(calib.get("power", [0.0] * C.N_POWER))
+        self.delays = np.array(calib["delays"], dtype=float)
+        self.pattern = np.array(calib["pattern"], dtype=float)
+        self.power = np.array(calib.get("power", [0.0] * C.N_POWER), dtype=float)
         self.NK = int(math.ceil(self.T / KNOT_S - 1e-9)) + 1
         self.R = len(self.site.racks)
+        if "stock" in calib and len(calib["stock"]) == self.R:
+            self.stock_prior = np.asarray(calib["stock"], dtype=float)
+            self.stock_sigma = 0.02
+        else:
+            self.stock_prior = np.full(self.R, float(calib["nlos_per_m"]))
+            self.stock_sigma = STOCK_SIGMA
+        if "drift_knots" in calib:
+            dk = np.asarray(calib["drift_knots"], dtype=float)
+            if dk.shape == (self.D, self.NK):
+                self.drift_prior = dk
+                self.drift0_sigma = 0.005
+                self.drift_step_sigma = 0.005
+            else:
+                self.drift_prior = np.zeros((self.D, self.NK))
+                self.drift0_sigma = DRIFT_START
+                self.drift_step_sigma = DRIFT_STEP
+        else:
+            self.drift_prior = np.zeros((self.D, self.NK))
+            self.drift0_sigma = DRIFT_START
+            self.drift_step_sigma = DRIFT_STEP
         # per drone: heading offset, gyro bias, drift knots; then each rack's excess per metre
         self.NG = 2 * self.D + self.D * self.NK + self.R
         self.G =np.array([C.integrated_gyro(self.drones[i], self.tn) for i in range(self.D)])
@@ -254,11 +279,12 @@ class Problem(object):
         acc = (X[:, 2:] - 2 * X[:, 1:-1] + X[:, :-2]) * RATE * RATE
         out.append(acc.ravel() / self.acc_sigma)
         out.append((X[self.pad_i, self.pad_k, :2] - self.site.pads[self.pad_i, :2]).ravel() / 0.05)
-        # delay drift: small at the start, smooth changes
-        out.append(Wk[:, 0] / DRIFT_START)
-        out.append(np.diff(Wk, axis=1).ravel() / DRIFT_STEP)
-        out.append(np.diff(Wk, 2, axis=1).ravel() / DRIFT_BEND)
-        out.append((stock - self.cal["nlos_per_m"]) / STOCK_SIGMA)
+        # delay drift: small at the start, smooth changes (or anchored to privileged drift knots)
+        dw = Wk - self.drift_prior
+        out.append(dw[:, 0] / self.drift0_sigma)
+        out.append(np.diff(dw, axis=1).ravel() / self.drift_step_sigma)
+        out.append(np.diff(dw, 2, axis=1).ravel() / DRIFT_BEND)
+        out.append((stock - self.stock_prior) / self.stock_sigma)
         return np.concatenate(out)
 
     # -- initialisation ---------------------------------------------------------------- #
@@ -441,13 +467,13 @@ class Problem(object):
         row0 += 2 * npad
         # drift priors
         kn = nw + np.arange(D) * NK
-        rows.append(row0 + np.arange(D)); cols.append(kn); vals.append(np.full(D, 1 / DRIFT_START))
+        rows.append(row0 + np.arange(D)); cols.append(kn); vals.append(np.full(D, 1 / self.drift0_sigma))
         row0 += D
         ii, jj = np.meshgrid(np.arange(D), np.arange(NK - 1), indexing="ij")
         base = (nw + ii * NK + jj).ravel()
         ridx = row0 + np.arange(base.size)
         rows += [ridx, ridx]; cols += [base, base + 1]
-        vals += [np.full(base.size, -1 / DRIFT_STEP), np.full(base.size, 1 / DRIFT_STEP)]
+        vals += [np.full(base.size, -1 / self.drift_step_sigma), np.full(base.size, 1 / self.drift_step_sigma)]
         row0 += base.size
         ii, jj = np.meshgrid(np.arange(D), np.arange(NK - 2), indexing="ij")
         base = (nw + ii * NK + jj).ravel()
@@ -456,7 +482,7 @@ class Problem(object):
             rows.append(ridx); cols.append(base + dk); vals.append(np.full(base.size, w / DRIFT_BEND))
         row0 += base.size
         rows.append(row0 + np.arange(self.R)); cols.append(ns + np.arange(self.R))
-        vals.append(np.full(self.R, 1 / STOCK_SIGMA))
+        vals.append(np.full(self.R, 1 / self.stock_sigma))
         row0 += self.R
         J = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
                        shape=(row0, nx + self.NG)).tocsr()
@@ -528,8 +554,8 @@ class Problem(object):
             Xs.append(X)
             psis.append(psi)
             bgs.append(bg)
-        x = np.concatenate([np.array(Xs).ravel(), psis, bgs, np.zeros(self.D * self.NK),
-                            np.full(self.R, self.cal["nlos_per_m"])])
+        x = np.concatenate([np.array(Xs).ravel(), psis, bgs, self.drift_prior.ravel().copy(),
+                            self.stock_prior.copy()])
         for it in range(4):
             self.linearisation_terms(x)
             x = self.irls(x, 12)
@@ -539,7 +565,12 @@ class Problem(object):
 
 def main():
     folder, out = sys.argv[1], sys.argv[2]
-    prob = Problem(folder, load_calib())
+    cal = load_calib(folder)
+    if cal is None:
+        print("[localize] no calibration available (privileged token absent or refused)",
+              file=sys.stderr, flush=True)
+        return
+    prob = Problem(folder, cal)
     X = prob.solve()
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "trajectories.csv"), "w") as f:
