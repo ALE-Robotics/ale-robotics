@@ -1,4 +1,4 @@
-"""lab_sample_handling: the maintainers' in-process tools end an episode where the grader does.
+"""lab_sample_handling: the maintainers' in-process tools cut an episode at the grader's step limit.
 
 tests/review/unit_fit.py (the units' recheck) and tests/review/mutants.py (the reference's mutants) run the
 privileged reference in process: it steps the simulated world itself and never passes `Episode.step`, the one place
