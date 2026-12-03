@@ -56,8 +56,10 @@ your simulator may not work on every unit of the graded scene.
   frame by (+3 mm, 0, 0.125025 m) (`config.LID_OFFSET`), so the lid and its holes sit 3 mm towards +x;
   `geometry.json` already includes this. The −x wall has no holes.
 - **Pieces**: 40 mm long prisms (wood, nominal density 390 kg/m³), named by shape. The public star does not fit its hole,
-  so it is not used. Hole of each piece (`~/sorter/geometry.json` gives every hole's plane and outline, the cavity box,
-  and each piece's centroid and hull points; box-frame coordinates):
+  so it is not used. Its hole is still there: a twelfth opening in the cube's +x wall, below the octagon's and the
+  parallelogram's holes. It is in the cube's own geometry (`/opt/superdex_assets/prefabs/shape_box/`) and not in
+  `geometry.json`. Hole of each piece (`~/sorter/geometry.json` gives the plane and outline of each of the eleven
+  holes listed here, the cavity box, and each piece's centroid and hull points; box-frame coordinates):
 
   | face | pieces |
   |---|---|
@@ -233,8 +235,8 @@ parameters, settles 0.5 s, executes your plan, holds 2 s and applies `sorter/sco
 each piece's centroid at every physics step:
 
 - a piece **enters** through a hole when its centroid crosses the face's mid-wall plane inward inside that hole's
-  outline (3 mm tolerance); a crossing anywhere else is an entry "through the wall" (the simulator does not allow it,
-  but it would not count); moving back out clears the record;
+  outline (3 mm tolerance); a crossing anywhere else, the star's opening included, is an entry "through the wall"
+  and does not count (through the wall itself the simulator does not allow it); moving back out clears the record;
 - at the end, a piece counts as **passed** if its last entry was through **its own hole** and all of its hull points
   are inside the cube's cavity (1 mm tolerance). A piece pushed in through a different hole does not count and stays
   in the cube.
