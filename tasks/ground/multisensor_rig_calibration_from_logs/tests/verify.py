@@ -34,8 +34,8 @@ run there, and the engine restores only the declared artifact /home/user/submiss
    each needs several parameters right together; their geometric mean is zero when one is. A
    calibration.yaml that is missing or does not parse earns 0 on that part; a missing or malformed
    fault_report.json earns 0 on the fault term.
-6. The metric `mean_rig_credit` (higher is better) is the mean over the rigs; the kit turns it into
-   the reward against the anchor.
+6. The metric `mean_rig_credit` (higher is better) is the mean over the rigs; the kit takes it as
+   the reward.
 
 Nothing the submission prints is read. The log names rigs by index only. The grader's own failures
 (the archive cannot be fetched or does not match, an account that cannot be cleared, a fingerprint

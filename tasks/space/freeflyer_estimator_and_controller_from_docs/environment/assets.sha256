@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: bcdb0e1627d0c58b0435fe16acb16b8f3d7e07bf
 # prefix: tasks/space/freeflyer_estimator_and_controller_from_docs/payload
 09460a1f324b6e2674febe361022e9d7ce129d4438909e619fa8442ceae918e4  payload/unit/records/2019-07-24_0855/commands.csv.gz

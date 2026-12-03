@@ -6,7 +6,8 @@ description: >-
   its own dynamics, rejecting any answer that does not start where it claims, teleports between
   states, or breaks the declared constraints. Loaded by onboard-task with its spec payload.
   Drives environment/Dockerfile → solution → tests/verify.py on the vendored robotics_grader
-  package → practice grader → the anchor from a REAL run → a green `ale validate`.
+  package → practice grader → the record of the reference solution from a REAL run → a
+  `built` answer of the benchmark's gate.
 ---
 
 # onboard-open-loop — build an open_loop task
@@ -75,7 +76,8 @@ your grader rejects an answer that:
   exceeds an actuation or velocity bound.
 
 Reject per answer, inside the metric: that instance is a failure. Reserve
-`ratio_rewards(..., locks_ok=False)` — which zeroes the whole run — for a run-level finding, the
+`measured_rewards(..., locks_ok=False)` — which zeroes the whole run — for a run-level
+finding, the
 case where the number was not produced by solving the task at all (every answer identical, every
 answer a start-echo). Pass the outcome along in `extra=` including a `match_lock_ok` key, since
 the gate reads that key back and reports it.
@@ -93,41 +95,52 @@ rules.
    *same* layer that clones it.
 2. **`solution/solve.sh`** — the reference implementation, as it is, run in place of the agent
    by `ale validate` as the same unprivileged account and inside `[agent].timeout_sec`. It
-   leaves its answers exactly where `instruction.md` tells the agent to leave them; its real
-   measured score becomes the anchor.
+   leaves its answers exactly where `instruction.md` tells the agent to leave them; what it
+   scores in a real run is recorded in `tests/anchor.json`, and it need not be 1.0.
 3. **`tests/verify.py`** — a plain script, no base class, no hooks. Import from
    `robotics_grader`: `seed_rng()` for anything sampled at verify time (OS entropy, in memory
-   only), `stage_config()` for knobs, `read_anchor()`, `ratio_rewards(...)`, `write_verdict(...)`,
-   and `require(...)` **only** for your own preconditions — the anchor file, the simulator
-   import. Read each answer, re-simulate it, apply the lock, aggregate. Leave the vendored
-   `tests/robotics_grader/` untouched.
-4. **`tests/grader_config.json`** — instance count, tolerances, step bounds, `scoring_cap`
+   only), `stage_config()` for knobs, `read_anchor()`, `measured_rewards(...)`,
+   `write_verdict(...)`, and `require(...)` **only** for your own preconditions — the anchor
+   file, the simulator import. Read each answer, re-simulate it, apply the lock, aggregate
+   into the task's score: a number in [0, 1] where 1 is a perfect result (the share of
+   instances solved, not a path cost in metres). That number, as measured, is the reward.
+   Leave the vendored `tests/robotics_grader/` untouched.
+4. **`tests/grader_config.json`** — instance count, tolerances, step bounds
    (`config.json` is overwritten by the engine at verify time). Not `task.toml`: it has no
    parameters, its `[metadata]` has no runtime behavior, and an unknown key fails lint.
 5. **`environment/setup/payload/practice_grader/grade.py`** — `environment/setup/payload/` is
    the visible-material channel; `environment/setup/setup.sh` stages it into the agent's home.
-   The practice grader re-simulates on *visible* instances and prints the raw metric only: no
-   anchor, no ratio, no score, no import from `tests/`. It should apply the same structural
+   The practice grader re-simulates on *visible* instances and prints the raw metric only:
+   nothing from the anchor, nothing relative to the reference solution, nothing labelled a
+   score, no import from `tests/`. It should apply the same structural
    checks, so the agent learns the rules while working instead of at scoring time.
-6. **`tests/anchor.json`** — leave `value` null, and make sure the metric is on a positive scale
-   (the package fails the run on a non-positive anchor, because the ratio would order every
-   future score backwards). Gate once, take the measured value off the verdict, record it, gate
-   again. Never a published figure: other hardware, other seeds, usually a kinder evaluation —
-   the anchor is the reference implementation's own measured value.
+6. **`tests/anchor.json`** — the task's review record of its reference solution; no score is
+   computed from it. Leave `value` null, and make sure the metric is the task's score, a
+   number in [0, 1] where 1 is a perfect result (the package fails the run on a measured
+   value outside [0, 1] and on a lower-is-better quantity). Gate once, take the measured
+   value off the answer, record it as `value` with its `source`, set `full_at` (the fraction
+   of `value` a later re-validation must still reach), gate again. Never a published figure:
+   other hardware, other seeds, usually a kinder evaluation — `value` is the reference
+   solution's own measured value.
    Name the metric something that is not one of the framework's bookkeeping keys (`reward`,
    `ratio`, `anchor_recorded`, `match_lock_ok`, `probes_total`, `probes_passed`,
-   `episodes_aborted`), or the gate cannot tell it apart from its own.
+   `episodes_aborted`), or the gate cannot tell it apart from its own (and the package
+   refuses `ratio`).
 7. **The gate.**
    ```bash
    uv run python -m harness.ale_onboard --gate-only tasks/<platform>/<task> --json
    uv run python scripts/lint_domain.py
    ```
-   `needs_anchor` on the first pass is expected and carries the measurement (the engine
-   reports that run as `oracle_not_full`; `harness/ale_onboard.py` reads the records). `built`
-   means the double pass held: untouched `reward` 0.0 and oracle `reward` 1.0 after two-decimal
-   rounding, both the engine's own gates (`untouched_nonzero`, `oracle_not_full`). Catch the
-   missing-answers case with `zero_verdict(...)` and size the anchor's `full_at` from measured
-   spread.
+   The gate (`harness/ale_onboard.py`) runs `ale lint` over `tasks/` and `templates/` and
+   `ale validate` on the task folder, and reads the run
+   records. `needs_anchor` on the first pass is expected and carries the measurement: record
+   it. `built` means the untouched sandbox scored `reward` 0.0 and the reference solution
+   scored at or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or
+   1.00 after rounding). `ale validate` by itself is not the verdict: the engine asks every
+   reference solution for a `reward` of 1.00, so for one that measures below 0.995 it
+   reports `oracle_not_full` (exit 2) although the task is sound, and the gate's detail says
+   so. Catch the missing-answers case with `zero_verdict(...)`, and size `full_at` from
+   measured spread.
 8. **Prove the lock bites.** Replace the oracle's answers with the cheapest fake your format
    admits — the start state echoed back, or a straight line from start to goal through the
    obstacles — re-gate, and confirm it scores 0. A lock nobody has watched fail is a lock nobody
@@ -141,4 +154,4 @@ when the reference measurement is only defined by the code that produced it, or 
 dynamics are non-deterministic enough that re-simulating an answer diverges from the run that
 produced it — then a step-feasibility check has no threshold to use. Move the task to
 closed_loop or artifact_rollout, where the grader owns the rollout, or say honestly that it
-cannot be scored fairly. Never fabricate an anchor or a green run.
+cannot be scored fairly. Never fabricate a reference value or a green run.
