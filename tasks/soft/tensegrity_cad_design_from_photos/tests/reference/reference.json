@@ -1,8 +1,8 @@
 {
  "schema": "tensegrity_cad_design_from_photos/reference/reference v1",
  "what": "the reference list of the frozen grader: every file of tests/reference/ the grader reads, and the reference sample sets it draws; the grader does not read this file",
- "frozen_at_utc": "2026-11-18T11:32:22Z",
- "grader_config_sha256": "531746a4c7c61ade4ee3c579a63ec950876ef7a871a95450c66a2021f7164a4e",
+ "frozen_at_utc": "2026-11-25T20:53:23Z",
+ "grader_config_sha256": "1d9e79f9f3dc5dc465d5250c8ec26613014b9ad5e71870a1c869abe32fcbf63a",
  "files": {
   "families.json": {
    "sha256": "624ab5653272f855ac85416c82c67c8c2d5041b6bb0a60e059acd290dee08b5d",
