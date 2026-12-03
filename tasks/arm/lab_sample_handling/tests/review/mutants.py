@@ -28,6 +28,9 @@ a controller that ignores it, and that a controller that copes keeps its score:
 `--units` runs the set's seeds on other units' values (another draw of the fit properties and calibration errors:
 a JSON {"units": {...}}); `--repeat` runs each episode that many times with different residual draws (robust).
 Needs the task image's Python (see select_set.py).
+
+An episode is cut at the graded episode's step limit, tests/episode.py's EPISODE_STEPS control steps (`limit_steps`,
+as in unit_fit.py; added 2026-12-03): the in-process reference steps the world itself, past `Episode.step`.
 """
 
 import argparse
@@ -54,6 +57,21 @@ LET_GO_RAD = 0.25
 VIEW_M = 0.20
 
 
+class StepLimit(BaseException):
+    """The episode's step limit is reached: ends the in-process reference where it stands (unit_fit.py's)."""
+
+
+def limit_steps(p, n):
+    """Make the world `p` refuse a control step once `n` have been taken (unit_fit.py's, word for word)."""
+    def guard(fn):
+        def stepped(*args, **kwargs):
+            if p.t >= n:
+                raise StepLimit()
+            return fn(*args, **kwargs)
+        return stepped
+    p.step, p.joint_step = guard(p.step), guard(p.joint_step)
+
+
 def _episode(args):
     mutant, unit, props, seed, rep = args
     os.environ.update(ENV)
@@ -70,6 +88,7 @@ def _episode(args):
     env = E.LabEnv(props, unit, render=False)
     ep = EP.Episode(env, seed)
     ep.reset()
+    limit_steps(env.p, EP.EPISODE_STEPS)
     a = W.reference_args(env.a)
     p, src, cold = env.p, env.src, env.cold
     rng = np.random.default_rng([seed % 2 ** 32, seed >> 32, 97, rep])
@@ -141,14 +160,17 @@ def _episode(args):
             return follow(pp, max(phi_to, LET_GO_RAD) if phi_to < 0.5 else phi_to, aa, steps)
         C.follow_lid = follow_lid
     try:
-        out = W.run_worklist(p, a, env.episode, src, env.names, cold, env.masses)
-        status = out.get("status")
-    except Exception as exc:  # noqa: BLE001 - a mutant may drive the reference somewhere it cannot plan from
-        status = "error: %s" % type(exc).__name__
-    for _ in range(40):                                   # a lid let go gets the time to fall
-        if ep.done:
-            break
-        ep.step(EP.hold_action())
+        try:
+            out = W.run_worklist(p, a, env.episode, src, env.names, cold, env.masses)
+            status = out.get("status")
+        except Exception as exc:  # noqa: BLE001 - a mutant may drive the reference somewhere it cannot plan from
+            status = "error: %s" % type(exc).__name__
+        for _ in range(40):                               # a lid let go gets the time to fall
+            if ep.done:
+                break
+            ep.step(EP.hold_action())
+    except StepLimit:                                     # the episode is over, as a graded one would be
+        status = "step limit"
     sc = ep.score()
     return {"mutant": mutant, "unit": unit, "seed": seed, "rep": rep, "credit": sc["credit"], "status": status,
             "steps": int(env.t), "run": sc["run"], "lid": bool(sc["lid"]), "startable": bool(sc["startable"]),

@@ -1242,6 +1242,12 @@
     "spec_hash": "sha256:a7b468a63ef51fb16a67f51e6f44777636bf8a4e5e0dfdf3940c1393dffecef9"
   },
   {
+    "content_digest": "sha256:b22f0ef635eee84dcfdcfb1f81baae69a5f2fc596847d8863df43002a62899b2",
+    "since": "2026-12-03T21:52:03Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
     "content_digest": "sha256:4937c0c2c5cdcb1a26f6a054cc9ad6837f882f91653655d2d21636ebee11009b",
     "since": "2026-12-03T10:14:12Z",
     "slug": "lab_sample_handling",
