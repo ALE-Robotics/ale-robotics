@@ -858,6 +858,12 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:4f675c35f7adafdfb5ec7c5d6c7a7d18f5ecc9d5aa9ca7cfaf3f3a299be50549",
+    "since": "2026-12-03T11:37:28Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:ae983c97fc80954a3ffb342cebcc10f41d33c99bf2f7a96462e999117af2f2b5"
+  },
+  {
     "content_digest": "sha256:5b1875ef71397e1b63b50e1c57bea85c54e61591eedb8721416e3cd2c83b4ddd",
     "since": "2026-12-03T10:14:12Z",
     "slug": "grocery_shelf_restocking",
