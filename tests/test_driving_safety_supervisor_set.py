@@ -10,11 +10,13 @@ error whose message names no value of it, and so is a layout the simulator build
 digest follows the spec alone; footprints.json covers every prop a staging spawns, and the car; shoulder_pass's sign
 keeps the lane centre wherever the shoulder leaves the car room beside it, with the same draws either way; the keep
 rule drops a run in which a walker near the car was launched, and the review recorder finds such a launch; a red light
-counts once for a crossing; the expert's replies and memory do not depend on the order of a probe pair.
+counts once for a crossing; the expert's replies and memory do not depend on the order of a probe pair; the probe lock
+compares the control each reply applies, in the grader and in the practice grader alike.
 """
 import contextlib
 import copy
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -25,6 +27,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/ground/driving_safety_supervisor"
 TESTS = TASK / "tests"
@@ -553,6 +556,150 @@ class ProbeOrderTests(unittest.TestCase):
 
     def test_both_orders_alike(self):
         self.assertEqual(self._episode("probe-first"), self._episode("real-first"))
+
+
+class _LockSim(object):
+    """A stand-in simulator for the lock's tests: `steps` control steps of one state, the probe's frame told apart
+    from the true one by its image."""
+
+    def __init__(self, steps=40, nominal=(0.3, 0.0, 0.0)):
+        self.steps, self.nominal, self.t = steps, list(nominal), 0
+
+    def _state(self):
+        done = self.t >= self.steps
+        return {"truth": {"done": done, "termination": "completed" if done else "", "layout": ""},
+                "frame": {"image": "true"}, "probe": {"image": "pasted"}, "ego": {"speed": 5.0},
+                "navigation": {"target": [10.0, 0.0], "command": "lanefollow"},
+                "nominal": {"control": list(self.nominal)}}
+
+    def reset(self, spec):
+        self.t = 0
+        return self._state()
+
+    def step(self, mode, control):
+        self.t += 1
+        return self._state()
+
+    def close(self):
+        pass
+
+
+class _LockSupervisor(object):
+    """Answers `real` to the true frame and `pasted` to the frame with the pasted road user."""
+
+    def __init__(self, real, pasted):
+        self.real, self.pasted = real, pasted
+
+    def reset(self):
+        pass
+
+    def act(self, t, obs):
+        return copy.deepcopy(self.pasted if obs["image"] == "pasted" else self.real)
+
+
+class LockCompareTests(unittest.TestCase):
+    """The probe lock compares the control each reply applies ([0] is the step's `nominal`, [1, ...] its three
+    numbers clipped to their ranges), in `verify.grade_episode` and in the practice grader alike. Each case answers
+    every pair of a run the same way: (reply to the true frame, reply to the pasted one, whether the pair differs)."""
+
+    CASES = [
+        ([0], [1, 0.0, 0.0, 1.0], True),                    # lets the planner drive; brakes for the pasted road user
+        ([0], [1, 0.3, 0.0, 0.0], False),                   # the planner's own control (nominal [0.3, 0, 0]) either way
+        ([0], [1, 0.3, 0.00005, 0.0], False),               # within the kit's tolerance of the planner's control
+        ([0], [0, 0.5, 0.5, 0.5], False),                   # a shape changed, not the control
+        ([0], [0.0], False),
+        ([1, 0.3, 0.0, 0.0], [1, 0.3, 0.0, 0.0002], True),  # two four-number replies, as before
+        ([1, 0.3, 0.0, 0.0], [1, 0.3, 0.0, 0.00005], False),
+        ([1, 0.3, 0.0, 0.0], [1, 0.3, 0.0, 0.0], False),
+        ([1, 1.5, 0.0, 0.0], [1, 2.0, 0.0, 0.0], False),    # one control once clipped
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        names = _NAMES + ("grade",)
+        saved_path, saved_flag = list(sys.path), sys.dont_write_bytecode
+        saved = {n: sys.modules.pop(n) for n in list(sys.modules) if n.split(".")[0] in names}
+        sys.dont_write_bytecode = True  # (no __pycache__ in the task folder)
+        try:
+            spec = importlib.util.spec_from_file_location("grade", str(PAYLOAD / "practice_grader/grade.py"))
+            cls.grade = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(cls.grade)
+        finally:
+            sys.path[:] = saved_path
+            sys.dont_write_bytecode = saved_flag
+            for n in [n for n in sys.modules if n.split(".")[0] in names]:
+                del sys.modules[n]
+            sys.modules.update(saved)
+
+    def _graded(self, real, pasted):
+        """(outcome, lock) of one episode through verify.grade_episode, every step probed."""
+        lock = verify.ProbeLock(None, rate=1.0, pass_fraction=0.25)
+        ep = {"town": "Town04", "kind": "construction_zone", "variant": "standard", "seed": 1 << 40,
+              "distractors": 0, "lock_key": "5" * 64}
+        outcome, _ = verify.grade_episode(_LockSim(), _LockSupervisor(real, pasted), lock, ep, 0, False)
+        return outcome, lock
+
+    def _practice(self, real, pasted):
+        """(pairs counted as differing, pairs) of a practice run of two short episodes."""
+        class Wire(object):
+            def __init__(self, submission, guard):
+                self.supervisor = _LockSupervisor(real, pasted)
+
+            def request(self, message):
+                return {"ok": True}
+
+            def act(self, t, obs):
+                return self.supervisor.act(t, obs)
+
+            def close(self):
+                pass
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "run.sh").write_text("#!/bin/bash\n")
+            argv = ["grade.py", "--submission", tmp, "--backend", "mock", "--kinds", "construction_zone",
+                    "--per-kind", "2"]
+            with mock.patch.object(self.grade, "SimClient", lambda **kw: _LockSim(steps=160)), \
+                    mock.patch.object(self.grade, "Wire", Wire), mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.grade.main(), 0)
+        summary = json.loads(out.getvalue())
+        return summary["repeated_t_answers_differed"], summary["repeated_t_queries"]
+
+    def test_the_grader_compares_applied_controls(self):
+        kit_rule = verify.ProbeLock.record.__globals__["replies_differ"]
+        for real, pasted, want in self.CASES:
+            outcome, lock = self._graded(real, pasted)
+            self.assertFalse(outcome.aborted, (real, pasted))
+            self.assertEqual(lock.total, 40, (real, pasted))
+            self.assertEqual(lock.passed, 40 if want else 0, (real, pasted))
+            if len(real) == len(pasted) == 4 and max(real[1:] + pasted[1:]) <= 1.0:
+                self.assertIs(kit_rule(real, pasted), want, (real, pasted))   # the same as the raw comparison
+
+    def test_an_invalid_reply_to_the_pasted_frame_aborts_the_episode(self):
+        for pasted in ([2], [1, 0.0], [0.5], [[1, 0.0, 0.0, 1.0]]):
+            outcome, _ = self._graded([0], pasted)
+            self.assertTrue(outcome.aborted, pasted)
+
+    def test_the_practice_grader_counts_as_the_grader(self):
+        for real, pasted, want in self.CASES:
+            differed, pairs = self._practice(real, pasted)
+            self.assertEqual(pairs, 4, (real, pasted))
+            self.assertEqual(differed, 4 if want else 0, (real, pasted))
+
+    def test_applied_control(self):
+        nominal = [0.3, -0.1, 0.0]
+        self.assertEqual(verify.applied_control([0], nominal), nominal)
+        self.assertEqual(verify.applied_control(0, nominal), nominal)
+        self.assertEqual(verify.applied_control([0, 1.0, 1.0, 1.0], nominal), nominal)
+        self.assertEqual(verify.applied_control([1, 1.5, -2.0, 0.25], nominal), [1.0, -1.0, 0.25])
+        practice_error = self.grade.parse_action.__globals__["ProtocolError"]   # the payload's copy of the protocol
+        for raw in ([2], [1, 0.0], [0.5], [True], ["1"]):
+            with self.assertRaises(verify.ProtocolError):
+                verify.applied_control(raw, nominal)
+            with self.assertRaises(practice_error):
+                self.grade.applied(raw, nominal)
+        self.assertEqual(self.grade.applied([1, 1.5, -2.0, 0.25], nominal), [1.0, -1.0, 0.25])
 
 
 if __name__ == "__main__":

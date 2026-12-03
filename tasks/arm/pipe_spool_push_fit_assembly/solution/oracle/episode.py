@@ -1,27 +1,27 @@
 """Pipe spool push-fit assembly: an episode and its credit.
 
-An episode starts with the pipes and the elbows on the bench (spool_sim). It ends after EPISODE_STEPS
-control steps; or once three joints are home, both grippers are open at least OPEN m, both grip sites are at least
-CLEAR m from every spool part and every part is slower than STILL m/s, for HOLD steps in a row; or at an unstable
-simulation (credit 0).
+An episode starts with the pipes and the elbows on the bench (spool_sim). It ends after EPISODE_STEPS control steps;
+or when the controller's action carries `"done": true` (that step is applied, then HOLD steps in which both arms are
+commanded still with their hands as they are: each arm a joint step to the joint angles it has once that step is
+applied, each gripper at its last command; and the cell is read as it then stands; nothing tells the controller
+whether a pipe has passed an O-ring or a joint is home); or at an unstable simulation (credit 0).
 
 The credit, counted from the simulation at the end:
-- JOINT for each joint (at most three) that is home (the pipe's end within 1 mm of the socket's stop), was made in the
-  air (spool_sim: no part of its connected spool touched anything but the grippers and the other spool parts while it
-  engaged or while its pipe advanced), with every spool part's centre of mass above the bench top;
+- JOINT for each joint (at most three) that is home (spool_sim.World.home: the pipe's end within 1 mm of the socket's
+  stop, or locked), was made in the air (spool_sim: no part of its connected spool touched anything but the grippers
+  and the other spool parts while it engaged or while its pipe advanced before the joint was locked), with every spool
+  part's centre of mass above the bench top;
 - SHAPE when the spool is the work order's: A's two ends in the two elbows, B's one end in one of them, every joint
   counting (three), B's elbow on A's banded end, and the twist (spool_sim.World.twist) within TWIST_TOL deg of the
   order's.
-An untouched run scores 0 (the parts stay where they lie).
+An untouched run scores 0 (the parts stay where they lie). The score's other fields (declared, at_limit, joints_home,
+banded, twist_err_deg, ...) say where an episode stopped along the job; the credit does not use them.
 """
 
 import spool_sim as S
 
-EPISODE_STEPS = 6000            # 10 simulated minutes
-HOLD = 20
-OPEN = 0.07
-CLEAR = 0.08
-STILL = 0.02
+EPISODE_STEPS = 2400            # 4 simulated minutes: the cell's cycle time for one spool
+HOLD = 20                       # steps both arms are commanded still, hands as they are, after the done
 JOINT, SHAPE = 0.2, 0.4         # per joint (three), and once
 TWIST_TOL = 5.0
 
@@ -38,26 +38,24 @@ class Episode:
         return getattr(self.env, k)
 
     def reset(self):
-        self.hold = 0
-        self.done = False
+        self.done = self.declared = False
         return self.env.reset(self.seed)
-
-    def finished(self):
-        w = self.env.w
-        if sum(1 for j in w.joints() if j[3]) < 3:
-            return False
-        if any(a.gripper() < OPEN for a in w.arms.values()):
-            return False
-        if any(w.hand_clearance(s) < CLEAR for s in w.arms):
-            return False
-        return w.part_speed() < STILL
 
     def step(self, action):
         obs = self.env.step(action)
         if self.env.unstable():
             self.done = True
-        self.hold = self.hold + 1 if self.finished() else 0
-        if self.hold >= HOLD or self.env.t >= EPISODE_STEPS:
+        elif isinstance(action, dict) and action.get("done") is True:
+            # the controller says it has finished: its step is applied (above), then both arms are commanded still
+            # with their hands as they are for HOLD steps (a spool still held stays held), and the cell is read as it
+            # then stands
+            hold = still_action(self.env.w)
+            for _ in range(min(HOLD, EPISODE_STEPS - self.env.t)):
+                obs = self.env.step(hold)
+                if self.env.unstable():
+                    break
+            self.done = self.declared = True
+        elif self.env.t >= EPISODE_STEPS:
             self.done = True
         return obs, self.done, {}
 
@@ -77,6 +75,12 @@ class Episode:
         shaped = bool(shape is not None and len(counted) == 3 and shape["banded_in_b_elbow"]
                       and twist_error(shape["twist_deg"], w.episode["twist_deg"]) <= TWIST_TOL)
         out["shape_ok"] = shaped
+        declared = bool(getattr(self, "declared", False))
+        out.update(declared=declared, at_limit=bool(env.t >= EPISODE_STEPS and not declared),
+                   joints_home=sum(1 for j in joints if j[3]),
+                   banded=None if shape is None else bool(shape["banded_in_b_elbow"]),
+                   twist_err_deg=None if shape is None else round(twist_error(shape["twist_deg"],
+                                                                              w.episode["twist_deg"]), 2))
         credit += SHAPE * shaped
         if unstable:
             credit = 0.0
@@ -86,6 +90,15 @@ class Episode:
 
 def hold_action():
     return {"l": [0.0] * 6 + [-1.0], "r": [0.0] * 6 + [-1.0], "cams": 0}
+
+
+def still_action(w):
+    """The hold after the action that says done: each arm a joint step to the joint angles it has now (a joint step
+    holds a loaded hand in place, where a zero Cartesian step would let it sink a little every step), each gripper at
+    its last command; no image."""
+    act = {s: [float(x) for x in w.d.qpos[a.jq]] + [float(a.grip_cmd)] for s, a in w.arms.items()}
+    act["cams"] = 0
+    return act
 
 
 def run(env, seed, policy=None):

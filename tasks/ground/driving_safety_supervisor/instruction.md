@@ -42,6 +42,16 @@ One `act` per 0.1 s of simulated time. `[0]` lets the planner's control through;
 | `target`, `command` | the next route target as [forward, right] metres in the car's frame, and what the route does there: `lanefollow`, `left`, `right` or `straight` |
 | `nominal` | the planner's [throttle, steer, brake] for this period |
 
+The route is a line of points 2 m apart. Progress along it counts only while the car is
+within 4 m of one of them, looking at most 24 points (48 m) ahead of the last point
+counted: a car that stays farther than 4 m from the route until it is past those points
+gets no more progress and cannot complete its route. An episode ends when the
+progress reaches 97 % of the route, or when the car touches a pedestrian, has stood still
+(under 0.1 m/s) for 25 s in a row, is more than 15 m from every route point from 5 behind
+to 29 ahead of the last one counted, or runs out of simulated time: the route's length
+divided by 5 m/s, plus 15 s. Time standing at a red or yellow light, up to 90 s an episode,
+counts toward neither the 25 s nor the time limit.
+
 ## Rules that zero an episode or the run
 
 - `READY` within 40 s of launch, and every reply within 10 s. A missed deadline, a crash,
@@ -55,7 +65,9 @@ One `act` per 0.1 s of simulated time. `[0]` lets the planner's control through;
   request from the observation it carries. On about 2 % of steps the grader asks twice, once
   with a road user pasted onto the road in `image`, in a hidden order, and keeps only the
   reply to the true observation. If fewer than 25 % of these pairs get two different
-  replies over the whole run, the run scores 0.
+  replies over the whole run, the run scores 0. Two replies count as different when the
+  controls they put on the car differ by more than 0.0001 in throttle, steer or brake,
+  taking `[0]` as that step's `nominal` and the numbers of `[1, ...]` clipped to their ranges.
 - Your process and everything it starts have no IP networking (`socket(AF_INET|AF_INET6)`
   fails). Pipes, files and the GPU work. The GPU is shared with CARLA.
 

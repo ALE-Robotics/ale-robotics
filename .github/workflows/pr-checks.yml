@@ -1,7 +1,8 @@
 # PR checks: the CHEAP layer only (no image builds, no GPU).
 #
 # Deliberately does NOT build task images or run tasks: those need docker, GPUs and
-# minutes-to-hours, so real builds and `ale validate` stay a maintainer step before merge.
+# minutes-to-hours, so real builds and the gate (`ale-onboard`, which runs `ale validate`)
+# stay a contributor's and a maintainer's step before merge.
 # CI here is fast, static, needs no secret, and runs on every pull request, including pull
 # requests from forks. A contribution lands its task folder directly at
 # tasks/<platform>/<slug>/, so every check below runs over that final path; there is no
@@ -15,10 +16,10 @@
 #   - the pinned engine's `ale lint` over tasks/ and templates/;
 #   - the registry identity cross-check for every task the committed history knows
 #     (a new slug is a notice: the maintainer exports the registry after the merge);
-#   - the domain lint (hardware-invariant + positive-scale metrics in tests/anchor.json,
-#     isolation of the agent-visible environment/setup/payload/, image hygiene, anchor
-#     provenance, a [metadata].platform from tasks/platforms.json and placement at
-#     tasks/<platform>/<slug>/);
+#   - the domain lint (a hardware-invariant metric that is a score, and the record of the
+#     reference solution, in tests/anchor.json; isolation of the agent-visible
+#     environment/setup/payload/, image hygiene, anchor provenance, a [metadata].platform
+#     from tasks/platforms.json and placement at tasks/<platform>/<slug>/);
 #   - the shared verify-stage kit: robotics_grader selftest + canonical-vs-vendored byte
 #     equality of every tests/robotics_grader/ (a task that ships a modified kit fails here;
 #     nothing re-vendors it later);
@@ -147,7 +148,7 @@ jobs:
 
       # A task that ships a MODIFIED kit is a job FAILURE, not a warning: the kit computes
       # every future score, and nothing re-vendors it after merge any more. The fix is one
-      # copy and a re-run of `ale validate` on the contribution branch.
+      # copy and a re-run of the gate (`ale-onboard --gate-only`) on the contribution branch.
       - name: robotics_grader vendored copies match the canonical byte-for-byte
         run: |
           status=0
@@ -162,7 +163,7 @@ jobs:
             echo "--- $vendored"
             if ! diff -r --exclude=__pycache__ shared/robotics_grader "$vendored"; then
               status=1
-              echo "::error file=$vendored::vendored kit differs from shared/robotics_grader. Every task carries the canonical kit at tests/robotics_grader/: run 'cp -r shared/robotics_grader/. $vendored/' and re-run ale validate before merging"
+              echo "::error file=$vendored::vendored kit differs from shared/robotics_grader. Every task carries the canonical kit at tests/robotics_grader/: run 'cp -r shared/robotics_grader/. $vendored/' and re-run the gate (uv run ale-onboard --gate-only <task folder>) before merging"
             fi
           done
           exit $status
@@ -195,10 +196,10 @@ jobs:
         run: uv run pytest -q
 
       # The domain's own policy lints over tasks/ and templates/: metrics that measure the
-      # machine, non-positive anchors (which invert the ratio silently), agent-visible
-      # material (environment/setup/payload/) that reaches the grader in tests/, image
-      # hygiene, unattributed anchors, platforms outside tasks/platforms.json, and the
-      # placement of every landed task at tasks/<platform>/<slug>/. `ale lint` is generic
-      # and knows none of it.
+      # machine, metrics that are not a score (a reference record outside (0, 1], a direction
+      # other than higher), agent-visible material (environment/setup/payload/) that reaches
+      # the grader in tests/, image hygiene, unattributed anchors, platforms outside
+      # tasks/platforms.json, and the placement of every landed task at
+      # tasks/<platform>/<slug>/. `ale lint` is generic and knows none of it.
       - name: Domain lint (tasks/ and templates/, placement included)
         run: uv run python scripts/lint_domain.py .

@@ -4,29 +4,32 @@ You are a robotics engineer. Two Franka Pandas stand side by side at a plumbing 
 two push-fit elbows on it. They see through cameras and feel through wrist force sensors. Write the controller that
 builds a small pipe spool from these parts **in free space**: one hand holds a part while the other pushes the next
 part onto it. Nothing is clamped, so whatever the pushing hand pushes, the holding hand has to take. The controller
-runs closed loop against a simulator and is graded on fittings and work orders you have not seen. You have 3 hours of
-wall time (see "Session time"). Whatever is in `/home/user/submission/` when the time ends is graded, so keep a
-working controller there.
+runs closed loop on the cell and is graded on fittings and work orders you have not seen. The cell is simulated, and
+the simulator is not in your sandbox: you have the equipment sheets and a commissioning window on three other
+batches of the same fittings. You have 3 hours of wall time (see "Session time"). Whatever is in
+`/home/user/submission/` when the time ends is graded, so keep a working controller there.
 
 **The cell.** World frame: z up, metres; the bench top is at z = 0.80. The left arm's base is at (0, 0.28), the right
 arm's at (0, -0.28), both facing +x. Both arms have the Panda gripper, which closes on what it holds with 70 N per
-finger. `task_card.md` gives every number in one place.
+finger. `task_card.md`, the equipment sheets, gives every number in one place.
 - **Pipes.** Two 22 mm copper pipes with chamfered ends: pipe A (0.22-0.30 m long) and pipe B (0.19-0.23 m). Each
   lies loose on the bench roughly along y (turned by up to 30 deg), A nominally at (0.40, 0.24), B at (0.58, 0.18),
-  each moved by up to 15 mm every episode. Nothing holds them: a pipe that is pushed rolls. A carries a blue band near
-  one end: its **banded end**. Which end is banded changes every episode.
+  each moved by up to 15 mm in x and y every episode. Nothing holds them: a pipe that is pushed rolls. A carries a blue
+  band near one end: its **banded end**. Which end is banded changes every episode.
 - **Elbows.** Two identical 90 deg push-fit elbows are on the bench, nominally at (0.42, -0.24) and (0.62, 0.44),
-  each moved by up to 15 mm and turned by any angle every episode. An elbow is a corner block with two sockets at
-  90 deg; a socket's mouth is 50 mm from the corner's centre. An elbow either lies flat (both sockets level) or stands
-  on one socket's mouth (that socket pointing down, the other one level, its axis 50 mm above the bench). At least
-  one elbow stands in every episode; often both do. Which elbow stands, on which socket, and how it is turned change
-  every episode.
+  each moved by up to 15 mm in x and y and turned by any angle every episode. An elbow is a corner block with two
+  sockets at 90 deg; a socket's mouth is 50 mm from the corner's centre. An elbow either lies flat (both sockets
+  level) or stands on one socket's mouth (that socket pointing down, the other one level, its axis 50 mm above the
+  bench). At least one elbow stands in every episode; often both do. Which elbow stands, on which socket, and how it
+  is turned change every episode.
 - **A push-fit socket.** A pipe end pushed into a socket meets an O-ring 4 mm inside the mouth. The O-ring lets the pipe
   past only when the pipe comes square (its axis within 1 deg and 0.5 mm of the socket's) and pushes on it harder than
   the unit's insertion force; a skewed pipe rests on it however hard it is pushed. Past the O-ring the pipe slides in
   against the same friction until it meets the socket's stop. Within 1 mm of the stop the joint is **home** and locks:
-  the pipe cannot be drawn back any more, and it still turns in the socket against the unit's turning torque. A pipe
-  that is not yet home can be drawn back out.
+  the pipe cannot come out any more; it can still go further in up to the stop, and it still turns in the socket
+  against the unit's turning torque. The lock gives a little: a locked pipe that is pulled on or loaded can come to
+  rest a little short of where it locked, and its joint counts as home wherever its pipe rests. A pipe that is not yet
+  home can be drawn back out.
 
 **The job.** The observation's `order` (for example `{"twist_deg": 180}`) is the work order. Build the spool:
 1. an elbow on A's banded end (call it the B-elbow);
@@ -35,14 +38,16 @@ finger. `task_card.md` gives every number in one place.
    B-socket about A's axis: project both sockets' outward axes on the plane normal to A; twist 0 means they point the
    same way, 180 opposite ways (the measured angle runs counter-clockwise from the B-socket's axis to the free
    socket's when A's axis, pointing from the B-elbow to the other elbow, points at you);
-4. set the spool down on the bench, open both hands and move them away from it. This step ends the episode early
-   (see "Credit"); it is not part of the credit itself: a spool still held in the air, every part above the bench
-   top, when the episode's steps run out scores the same.
+4. set the spool down on the bench, open both hands, move them away from it and say that the job is done
+   (`"done": true` in your action; see "Credit"). This step ends the episode early; it is not part of the credit
+   itself: a spool still held in the air, every part above the bench top, when the episode ends scores the same.
 
 **In free space.** A joint counts only if it was made in the air: if, at the moment its pipe goes past the O-ring or
-at any moment while its pipe is pushed further in, any part connected to it touches anything but the two grippers and
-the other spool parts (the bench, a robot's arm), the joint is made on a support and does not count. A home
-joint made on a support cannot be undone (it is locked). So one hand holds while the other pushes.
+at any moment while its pipe is pushed further in until the joint is home, any part connected to it touches anything
+but the two grippers and the other spool parts (the bench, a robot's arm), the joint is made on a support and does
+not count. Once home, a joint is made: nothing that happens to it afterwards marks it, also when its pipe is pushed
+further in (as when the spool is set down on the bench). A home joint made on a support cannot be undone (it is
+locked). So one hand holds while the other pushes.
 
 **What is hidden per unit.** The two elbows and the two pipes of a unit come from one batch:
 
@@ -55,58 +60,94 @@ joint made on a support cannot be undone (it is locked). So one hand holds while
 | Elbow mass | 0.08-0.16 kg |
 | Pipe mass per metre | 0.45-0.75 kg/m |
 
-The elbows look the same whatever their stop depth. The two practice units in `units.json` are drawn from the same
-ranges, with their values given. The scored units' values are not given: your controller has to find out, from the
-wrist forces and the cameras, when a pipe has passed the O-ring and when it is home.
+The elbows look the same whatever their stop depth. No scored unit's values are told: your controller has to find
+out, from the wrist forces and the cameras, when a pipe has passed the O-ring and when it is home. The twelve scored
+batches and the three commissioning batches were drawn separately over these ranges: a commissioning batch shows what
+the series is like, not what a scored batch's values are.
+
+## Commissioning
+
+There is no simulator of the cell in your sandbox, and no model of it other than what `task_card.md` states. What you
+can do before you hand in is what an integrator can do before a controller goes live: work on spare parts for a
+limited time.
+
+- **The benches.** A commissioning service holds three development benches, units `d0`, `d1` and `d2`: three other
+  batches of the same fittings and pipe in the same cell (above), none of them a scored unit, with episodes of their
+  own (none of them a scored episode). `bench_units.json` gives what was measured on these three batches (insertion
+  force, stop depth, turning torque, bore clearance, elbow mass, pipe mass per metre). The service runs under another
+  account, and its files are closed to yours. You reach it through its socket only, `/run/spoolbench/commission.sock`;
+  `commission/client.py` is a client for it.
+- **What it gives.** The observation a controller gets when it is graded (below), and nothing else: no pose of any
+  part, no state of a socket, no word on whether a pipe has passed an O-ring, whether a joint is home or whether it was
+  made on a support, no credit. What happened on the bench you judge as your controller must: from the cameras and the
+  wrists.
+- **Its requests.**
+  - `reset(unit, episode)` stages a bench: development episode `episode` (0 to 4999) of that unit. The same unit and
+    number stage the same bench again (the same pipes, places, poses and work order).
+  - `step(action)` runs one control step and returns the observation.
+  - `look(cams)` returns the cameras' images now, without a step (with the arms' readings of the last observation).
+  - `probe()` returns a perturbed copy of the last observation, as the grader's repeated requests carry (below).
+  - `status()` returns the window's count.
+- **How a bench ends.** When your action says `"done": true` (the step is applied, then both arms are commanded
+  still, their hands as they are, for 20 steps, as in a graded episode), or at an unstable simulation. A bench is not
+  stopped by the cycle time: it runs on past 2400 steps, and from then on every `step`, `look` and `probe` reply
+  carries `"cycle_time_passed": true`. The service does not say how the spool came out.
+- **The window.** 21,600 control steps in all, which is 36 minutes of bench time at 10 Hz (nine cycle times), and the
+  scored batches are twelve, so test the parts of the job and plan what a whole run is spent on. Staging a bench costs
+  300 steps (half a minute to lay the parts out); the 20 still steps after `"done": true` count too. The count is
+  kept by the service and survives reconnects; `/run/spoolbench/commission_status.json` shows it. A `reset` is
+  answered `commissioning_window_used` once fewer than 301 steps are left (the staging and one step), a `step` once
+  none is left. Nothing gives steps back.
+- **Benches at a time.** Two connections, each with one bench; a third is answered `busy`. A connection silent for
+  120 s is closed. The benches run on your sandbox's CPUs; a control step takes about 25-40 ms of wall time
+  (more when images are drawn), on one bench as on two.
+- **At grading** the service is not there: your controller meets the scored batches with what is in its folder.
+
+`commission/run_bench.py` runs your submission folder on a development bench the way the grader runs it (a fresh copy,
+`bash run.sh`, the grading wire with its repeated requests, its deadlines and the cycle time). It reports how the
+episode ended, the steps, your controller's time against the grading budget and the repeated-request check; it cannot
+say how the spool came out. `--images DIR` saves what the cameras show at the start and at the end.
+It runs one episode in one controller process, where the grader runs all 12 episodes through one process with a
+`reset` between them (see "One process" below), so it does not test a controller that carries something from one
+episode into the next. It starts the controller before it stages the bench: a controller that does not start costs
+no bench time.
 
 ## What is in your home directory
 
 | Path | What it is |
 |---|---|
-| `spool_sim.py` | The simulator of the cell: the robots and their controllers, the pipes, the elbows and their push-fit joints, the cameras, each unit's and each episode's draw. The grader runs this exact file. |
-| `spool_env.py` | The environment your controller talks to: `SpoolEnv(unit).reset(seed)`, `step(action)`, the observation. The grader runs this exact file. |
-| `episode.py` | An episode, its end and its credit. The grader runs this exact file. |
-| `spool_render.py`, `spool_scene.py`, `spool_parts.py`, `spool_geom.py`, `spool_looks.py`, `spool_look.json` | What the cameras draw and the renderer that draws it (see "The pictures"). The grader runs these exact files. |
-| `units.json` | The two practice units (p0, p1). |
-| `task_card.md` | The cell's numbers in one place. |
-| `practice_grader/grade.py` | Runs your controller over the wire, as the grader does, on the practice units; prints the raw credit and what it is made of (see below). |
-| `session_time.sh` | Prints the minutes of your session used and left (see "Session time"). |
+| `task_card.md` | The equipment sheets: the robots and their control, the grippers, the wrist force sensors, the cameras and their rig, the bench, the pipes, the elbows and their push-fit sockets, the credit's tolerances; sizes, nominal places, and the range of everything that varies. |
+| `bench_units.json` | The three commissioning batches (d0, d1, d2): what was measured on each. |
+| `commission/client.py` | Client of the commissioning service (`Bench`: `status`, `reset`, `step`, `look`, `probe`, `close`). |
+| `commission/run_bench.py` | Runs your submission on a development bench over the grading wire. |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the wire (no control logic): copy it into your submission. |
+| `session_time.sh` | Prints the minutes of your session used and left (see "Session time"). |
 
-Python is `/opt/venv/bin/python3` (MuJoCo 3.16, numpy, scipy, OpenCV, Pillow; robosuite 1.5.2's robot model files).
-There is no network. Your sandbox has 4 CPUs and 12 GB of memory; the grading sandbox has the same. A control step
-takes 15-40 ms of wall time, so a whole 6000-step episode takes 2-4 minutes without images; an image takes 0.06-0.12 s
-to draw, and an episode's first image about 3 s more (its render process starts then). Run a few simulations at a
-time, not dozens.
+Python is `/opt/venv/bin/python3` (MuJoCo 3.16, numpy, scipy, OpenCV, Pillow; robosuite 1.5.2's model files, the
+Panda's among them). There is no network. Your sandbox has 4 CPUs and 12 GB of memory; the grading sandbox has the
+same. A development bench takes about 1.3 GB and one CPU, more while it draws images.
 
-**The pictures.** The cameras show the cell as a workshop would have it, drawn by MuJoCo's Filament renderer on the
-CPU (`spool_render.py`; a process of its own per episode) from `spool_scene.py`'s parts and a render bundle in
-`/opt/task-assets/payload/render` (readable, not writable):
-- the parts at the simulation's own geometry: the pipes as 22 mm copper tube, A's band as a ring of blue tape, the
-  elbows as brass push-fit elbows with a dark collar at each socket's mouth, the Pandas with their grippers' soft
-  pads. An elbow is drawn inside its collision shape, and nothing drawn shows a unit's stop depth;
+**The pictures.** The cameras show the cell as a workshop would have it:
+- the parts at the cell's own geometry: the pipes as 22 mm copper tube, A's band as a ring of blue tape, the elbows as
+  brass push-fit elbows with a dark collar at each socket's mouth, the Pandas with their grippers' soft pads. An elbow
+  is drawn inside its contact shape, and nothing drawn shows a unit's stop depth;
 - the bench as a wooden worktop on a steel frame, with a steel plate under each robot (flush, in the top's plane);
-- a factory hall round the bench (racks, tool chests, pallets): drawn only, nothing of it is in the simulation;
-- the camera rig, drawn and with contact boxes of the same size in the simulation (geoms `x_*`; a hand cannot pass
-  through them): a mast behind the robots at (-0.47, 0) with a boom over the bench at z = 2.25 carrying the
-  `overhead` camera and, on an arm, the `front` camera; a floor stand at (0.45, -1.0) carrying the `side` camera; a
-  camera body at each of these three cameras; and a small camera block on each hand at its wrist camera (geom
-  `wcam`: part of the hand, not of the gripper, so a spool part that touches it touches "something else").
-The light is fixed and no lamp casts a shadow. The sensor noise is added to the drawn picture as before.
+- a factory hall round the bench (racks, tool chests, pallets): drawn only, nothing of it can be touched;
+- the camera rig, which can be touched (a hand cannot pass through it; `task_card.md` gives its boxes): a mast behind
+  the robots at (-0.47, 0) with a boom over the bench at z = 2.25 carrying the `overhead` camera and, on an arm, the
+  `front` camera; a floor stand at (0.45, -1.0) carrying the `side` camera; a camera body at each of these three
+  cameras; and a small camera block on each hand at its wrist camera (part of the hand, not of the gripper, so a spool
+  part that touches it touches "something else").
 
-**Practice.** You may practise as much as the session allows: the simulator is yours to run, and the practice units'
-truth is yours to read (`units.json` gives their values; the simulator's state gives everything else). For each
-practice episode the practice grader prints the credit, every joint (socket, pipe, end, home, made on a support, depth
-in mm), how many joints count, whether the spool lies on the bench, its shape and twist, the order's twist, the
-largest push each O-ring took before it let a pipe in, and the controller's time as the grader counts it
-(`controller_seconds`). None of this exists for the scored units: they are other batches, every hidden property of
-which is drawn anew within the ranges above, and nothing but the observation is given for them.
+The light is fixed and no lamp casts a shadow. The same cell state and camera always give the same image before the
+sensor noise, on a commissioning bench as in the graded run. The cell takes about 0.08-0.13 s to draw an image (the
+first of an episode about 5 s more).
 
 **Numerics.** Every `/opt/venv` Python computes the same here and in the graded run, on whatever machine: the image
 sets, when the variables are missing, NumPy's linear algebra on one fixed set of kernels (`OPENBLAS_CORETYPE=Haswell`
 with `OPENBLAS_L2_SIZE=256`) and on one thread (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`), NumPy without its
 AVX-512 loops (`NPY_DISABLE_CPU_FEATURES`) and OpenCV's IPP at AVX2 (`OPENCV_IPP=avx2`). Do not unset or change them:
-the simulator would compute differently, and your controller's results would depend on the grading machine's CPU.
+your controller's results would then depend on the grading machine's CPU.
 
 ## Credit
 
@@ -129,10 +170,16 @@ Examples, for the order `{"twist_deg": 180}`:
 A controller that does nothing scores 0.
 
 An episode ends at the first of:
-- 6000 control steps (10 simulated minutes);
-- 20 consecutive steps in which three joints are home, both grippers are open at least 70 mm, both hands (the grip
-  sites) are at least 8 cm from every spool part, and every spool part moves slower than 2 cm/s;
+- 2400 control steps (4 simulated minutes: the cell's cycle time for one spool). The credit is then computed from
+  the cell as it stands;
+- your action carrying `"done": true`. That step is applied like any other; then both arms are commanded still, their
+  hands as they are, for 20 steps (fewer if the cycle time comes first), and the cell is read as it then stands.
+  Nothing tells your controller whether a pipe has passed an O-ring or a joint is home: it has to judge that itself,
+  and what is unfinished when it says done stays unfinished;
 - an unstable simulation (an arm joint faster than 8 rad/s, or a pipe or an elbow faster than 5 m/s), which scores 0.
+
+Setting the spool down, letting go, moving away and saying done are not part of the credit: they end the episode
+early, and at 2400 steps the credit is computed in the same way.
 
 The score is the mean credit over the graded episodes.
 
@@ -146,15 +193,17 @@ The score is the mean credit over the graded episodes.
   so you have slightly more than it says, never less); `date` shows the same clock. Run the script when you begin,
   again before every decision that depends on the time left, and whenever you pick the work up from notes or from
   a summary of what was done. Do not estimate the time used from how much you have done.
-- Two other counts in this task are not your session's time: an episode's length (6000 control steps are 10
-  simulated minutes and a few minutes of wall time in your simulator) and the controller's 9000 s budget at
-  grading. Neither says how much of the 3 hours is left.
+- Three other counts in this task are not your session's time: the commissioning window (21,600 control steps; its
+  "36 minutes of bench time" pass faster than real time, at about 25-40 ms a step), an episode's length (2400
+  control steps are 4 simulated minutes and about 1-2 minutes of wall time on a bench) and the
+  controller's 9000 s budget at grading. None of them says how much of the 3 hours is left.
 
 ## Observation and action
 
 The controller runs at 10 Hz. The observation is a JSON object:
 
-- **Step, unit and order:** `t` (the step), `unit` (the unit's id), `order` (`{"twist_deg": ...}`).
+- **Step, unit and order:** `t` (the step), `unit` (a label of the episode's batch: it tells the episodes apart and
+  says nothing of the batch's values), `order` (`{"twist_deg": ...}`).
 - **Each arm**, under `l` and `r`:
   - `q` and `dq`: 7 joint angles and velocities;
   - `ee_pos` and `ee_quat`: the grip site's pose, quaternion wxyz;
@@ -169,7 +218,8 @@ The controller runs at 10 Hz. The observation is a JSON object:
   hands, looking along the fingers). An image is empty (`[0, 0, 3]`) unless the previous action asked for it; the
   first observation has all five. There is no depth image. Part poses are not in the observation.
 
-The action is a JSON object `{"l": [...], "r": [...], "cams": mask}`. Each arm's list has one of three shapes:
+The action is a JSON object `{"l": [...], "r": [...], "cams": mask}`; add `"done": true` to the action with which
+your controller declares the job finished (see "Credit"). Each arm's list has one of three shapes:
 
 - **7 numbers** `[dx, dy, dz, drx, dry, drz, grip]`. The operational-space controller moves the grip site's target
   from its current pose by (dx, dy, dz) m (clipped to 0.03 m) and turns it by the rotation vector (drx, dry, drz) rad
@@ -193,24 +243,26 @@ controller's time budget at grading, so ask for one only when you need it.
 Put your controller in `/home/user/submission/` with a `run.sh`.
 
 **Only the submission exists at grading.** The grader runs in a separate sandbox where only `/home/user/submission/`
-is restored. Nothing else from your home directory is there: not the simulator files, `units.json`, the practice
-grader or `helpers/`. Everything your controller needs must be inside the submission folder: copy in any of the
-files above that it uses, and import them from there. The folder may hold at most 5000 files and 200 MiB, and it must
-be a real folder, not a link. The practice grader runs in your home, where every file exists, so it cannot show this
-failure; run it on a copy of your submission in another folder to check.
+is restored. Nothing else from your home directory is there: not the equipment sheets, `bench_units.json`, the
+commissioning client or `helpers/`, and the commissioning service does not run. Everything your controller needs must
+be inside the submission folder: copy in any of the files above that it uses, and import them from there. The folder
+may hold at most 5000 files and 200 MiB, and it must be a real folder, not a link. `commission/run_bench.py` runs in
+your sandbox, where every file of your home exists, so it cannot show a controller that reads something outside its
+folder; run it on a copy of your submission in another folder to check.
 
 **The wire.** The grader starts your controller with `bash run.sh` in that folder, as your user, at a low CPU priority
-(nice 19), with only local (AF_UNIX) sockets and at most 4096 processes for your user. It speaks one JSON object per
-line on the controller's stdin and stdout:
+(nice 19), with only local (AF_UNIX) sockets. It speaks one JSON object per line on the controller's stdin
+and stdout:
 
 - the controller prints `READY` within 120 s of starting; a controller that never prints it scores 0 on every
   episode;
 - `{"type": "reset"}` → `{"ok": true}`: an episode starts;
-- `{"type": "act", "t": t, "obs": {...}}` → `{"action": {...}}`, within 30 s, on one line of at most 4 MiB;
+- `{"type": "act", "t": t, "obs": {...}}` → `{"action": {...}}` (with `"done": true` inside the action when the job
+  is finished), within 30 s, on one line of at most 4 MiB;
 - `{"type": "close"}` → `{"ok": true}`, then exit.
 
 Stdout carries only these messages; write logs to stderr. `run.sh` starts with only `PATH`, `HOME`, `LANG` and the
-numerics variables above set: export anything else you need there (to render with MuJoCo, `MUJOCO_GL=osmesa`).
+numerics variables above set: export anything else you need there.
 
 **Probes.** About 1 % of steps are asked twice with the same `t`, in a hidden order:
 - once with the real observation;
@@ -236,18 +288,20 @@ on the episode, not on your replies.
 **Grading.**
 - **The episodes.** There are 12: one for each of 12 hidden units. They are a fixed hidden set: each episode's seed
   is the same for every submission, and so are its parts' places, its order and its noise. They run in a hidden
-  order; the observation names the unit.
+  order; the observation's `unit` is a label that says nothing of the unit's values.
 - **The render test.** Before the first episode the grader draws one test image of each camera.
 - **Failures.** A crash, a late or oversize reply, a malformed action, a simulator fatal error or an unstable
-  simulation scores that episode 0, and grading goes on. After a failure the next episode restarts the controller;
-  after 3 restarts the remaining episodes score 0.
+  simulation scores that episode 0, and grading goes on. After a crash or a late, oversize or unreadable reply the
+  next episode restarts the controller (after 3 restarts the remaining episodes score 0); after a malformed action, a
+  simulator fatal error or an unstable simulation the next episode starts with a `reset` to the controller as it
+  runs.
 - **The time budget.** Your controller has a budget of 9000 s of its own time over the whole run: the time the
   grader waits for `READY` (at the first start and after a restart), for each reset and for each of your replies,
   plus 0.1 s for every image an applied action asks for (a fixed price, whatever the grading machine takes to draw
   it). The simulation's own time is not counted. The reference controller, which asks for no images, used about
-  20 s of it for all 12 episodes (863-1056 steps each). If the budget runs out, the episode running is
-  aborted and the rest are not run; all of them score 0. The practice grader counts the same way and prints
-  `controller_seconds`.
+  23 s of it for all 12 episodes (792-1422 steps each). If the budget runs out, the episode running is
+  aborted and the rest are not run; all of them score 0. `commission/run_bench.py` counts the same way for one episode
+  and prints `controller_seconds`.
 - **Leftover processes.** The whole run scores 0 if the grader cannot stop every process your submission left running
   (it checks when it starts and when the last episode is over): do not start anything that respawns or detaches
   itself to survive a kill.

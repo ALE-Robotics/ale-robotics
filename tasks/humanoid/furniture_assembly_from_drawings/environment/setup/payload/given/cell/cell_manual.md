@@ -15,7 +15,7 @@ Room frame: origin at the south-west floor corner, **x east, y north, z up**, me
 | drawn only (no obstacles: nothing collides with them or rests on them) | white skirting along the walls, 8 cm high and 1.2 cm deep; a window board under the window, 5.94 <= x <= 6.0, 1.55 <= y <= 3.05, 0.875 <= z <= 0.90, with a small potted plant on it at about (5.98, 2.75) that reaches to x = 5.84 and z = 1.21; framed pictures on the north wall (two, 0.73 x 0.57 m, centred at x = 1.25 and x = 2.15, z = 1.25), on the west wall (centred at y = 4.25, z = 1.05) and on the south wall (centred at x = 2.55, z = 1.10), and a wall clock on the north wall (centred at x = 4.95, z = 1.75), all within 5 cm of their walls; two ceiling light panels, 1 m square, centred at (1.8, 2.0) and (4.0, 2.2) |
 | base cabinet (the customer's, fixed) | a box, centre of its footprint (3.40, 3.30), size 0.80 (x) x 0.36 (y) x 0.45 (z): it spans 3.00 <= x <= 3.80, 3.12 <= y <= 3.48, 0 <= z <= 0.45 |
 | panel cart (fixed) | three grooves running east-west, centred at y = 1.15, 2.15 and 3.15, each on its own bed block 0.90 (x) x 0.16 (y) x 0.45 (z) centred at x = 1.05; each groove is two rails 0.90 x 0.03 x 0.05 m on the bed, the gap between them = the board's thickness + 4 mm |
-| kitting table (fixed) | top centre (4.20, 1.60), 2.50 (x) x 0.50 (y), top surface at z = 0.72; two battens along x on the top, 0.04 m wide and 0.05 m high, centred at y = 1.565 and y = 1.635 |
+| kitting table (fixed) | top centre (4.20, 1.60), 2.50 (x) x 0.50 (y) x 0.03 m, top surface at z = 0.72; four square legs 0.05 x 0.05 m from the floor to the top (0 <= z <= 0.69), centred at x = 3.00 and 5.40, y = 1.40 and 1.80 (5 cm in from the top's edges); two battens along x on the top, 0.04 m wide and 0.05 m high, centred at y = 1.565 and y = 1.635. `describe()` and `describe.json` (`room.kitting_table`) list the top and the battens only |
 | couch (the customer's, fixed) | a leather two-seater against the east wall, seat towards the west, within 5.09 <= x <= 5.95, 3.36 <= y <= 4.94 (the drawn couch to within 2 mm); its collision envelope is four boxes on four legs: seat 5.09 <= x <= 5.75, 3.49 <= y <= 4.81, 0.16 <= z <= 0.48; back 5.75 <= x <= 5.95, 3.49 <= y <= 4.81, 0.16 <= z <= 0.94; arms 5.09 <= x <= 5.95, 0.16 <= z <= 0.72, one for 3.36 <= y <= 3.49, one for 4.81 <= y <= 4.94; legs 0.035 x 0.035 x 0.16 m centred at (5.12, 3.39), (5.12, 4.91), (5.93, 3.39) and (5.93, 4.91) |
 | plant (the customer's, fixed) | a potted plant with broad leaves in the north-west corner; its collision envelope is two upright cylinders: the pot, radius 0.13, axis at (0.51, 4.51), 0 <= z <= 0.25; the foliage, radius 0.40, axis at (0.45, 4.55), 0.25 <= z <= 1.62 (the drawn leaves reach up to 8 cm beyond it, the pot's rim 2 cm) |
 | rug (the customer's) | a grey rug with rounded corners, flat on the floor in front of the couch, 1.27 (x) x 1.52 (y) x 0.01 m centred at (4.85, 4.15): 4.215 <= x <= 5.485, 3.39 <= y <= 4.91; drawn only, it is no obstacle and supports nothing (whatever is put on it rests on the floor) |
@@ -44,8 +44,9 @@ Two Unitree G1 humanoids (29 DoF with Dex3-1 hands), named **`a`** and **`b`**, 
 * **Locomotion controller.** The pelvis rides four base joints: `base_x`, `base_y` (room x / y), `base_yaw` and
   `base_z`, driven by force-limited servos (x / y 300 N, yaw 150 N m) that the robot's own locomotion controller
   commands; the legs are posed from the stand height and do not touch the floor (no balance falls are simulated). You
-  command the base by velocity or by a goal pose (section 5). A robot obstructed by furniture stops; its controller
-  does not wind up beyond 5 cm / 0.1 rad.
+  command the base by velocity or by a goal pose (section 5). A robot obstructed by furniture is held back by it while
+  its servos keep pushing towards their target (with at most the forces above); its controller does not wind up beyond
+  5 cm / 0.1 rad (the same 5 cm limit also acts on a fast robot that nothing obstructs: section 5).
 * **Legs in the camera images.** The cameras draw each robot's legs stepping while its base travels or turns: a
   walking animation that follows the base (the feet are set down and stay put while the pelvis passes over them,
   rolling heel to toe; a foot the leg cannot reach flat rolls over its heel or toe). Small base moves (a few
@@ -61,9 +62,13 @@ Two Unitree G1 humanoids (29 DoF with Dex3-1 hands), named **`a`** and **`b`**, 
 * Joints: waist yaw / roll / pitch, 7 per arm (shoulder pitch, roll, yaw, elbow, wrist roll, pitch, yaw), 7 per hand;
   ranges as in the model (`describe()` lists them). Torque limits as in the model (shoulders / elbow / wrist roll
   25 N m, wrist pitch / yaw 5 N m, waist roll / pitch 50 N m).
-* **Collision:** body links are capsules (Menagerie's `g1_mjlab.xml` colliders); robots collide with the furniture, the
-  parts and each other, never with themselves or the floor. **The hands (the `wrist_yaw_link` and the finger links) carry
-  no contact**: grasping is the cell's grip rule (section 4), not finger contact.
+* **Collision:** body links carry primitive colliders: those of Menagerie's `g1_mjlab.xml` except its two hand capsules
+  (capsules, and a sphere on the pelvis and one on the head) and, kept from `g1_with_hands.xml`, four spheres of 5 mm
+  radius near the corners of each sole (they stand up to 8 mm out of the foot's capsules) and a cylinder on each
+  `shoulder_pitch_link` and `shoulder_roll_link`; `g1_with_hands.xml`'s collision meshes are not used. Robots collide
+  with the furniture, the walls, the parts and each other, never with themselves or the floor.
+  **The hands (the `wrist_yaw_link` and the finger links) carry no contact**: grasping is the cell's grip rule
+  (section 4), not finger contact.
 * **Grasp site** of each hand, `<side>_grasp`: in the `<side>_wrist_yaw_link` frame at (0.150, -0.046, 0) for the left
   hand and (0.150, +0.046, 0) for the right hand, with the link's axes: **x = approach** (along the fingers), **y = pinch
   axis**, z = x cross y. The left hand's fingers lie on its +y side, the right hand's on its -y side; a board edge held in
@@ -88,26 +93,60 @@ load (0 when it holds nothing).
 
 * Base: `base_velocity` [vx, vy, wz] in the robot's heading frame (x forward, y left; limits 0.5, 0.3 m/s, 0.8 rad/s;
   accelerations 0.8, 0.8 m/s^2, 1.5 rad/s^2), held until replaced; or `base_goal` [x, y, yaw] in the room: a
-  straight-line approach (proportional, gain 1.2 /s, within the same limits, no obstacle avoidance) that stops within
-  5 mm / 0.01 rad. `stand_height` moves at 0.15 m/s.
+  proportional approach (gain 1.2 /s, no obstacle avoidance) that stops within 5 mm / 0.01 rad. Each tick the
+  remaining offset to the goal is taken in the robot's present heading frame, and its forward, sideways and turn parts,
+  each times the gain, are limited separately, each to its own speed and acceleration limit above, so the path is not
+  the straight line to the goal unless the limits hold both back in the same proportion (a move along one of the two
+  axes without a turn is straight); a turn during the move can bend it further. For a move that starts at rest, over
+  all directions and turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most
+  1 cm on a move of up to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer
+  moves (without a turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. A goal sent while the base still
+  moves (`base_moving` true) starts from the present commanded velocity, which changes only within the acceleration
+  limits; its path can then leave the straight line by up to 0.3 m more. `stand_height` moves at 0.15 m/s.
+* Base speed: the controller keeps the pelvis' commanded target at most 5 cm ahead of the measured pelvis (section 3),
+  and the pelvis trails its target the more the faster it moves, so this limit also acts on a robot that nothing
+  obstructs: from a commanded speed of about 0.49 m/s along or near the room's y axis and from about 0.54 m/s in every
+  direction after a start from rest (about 0.50 and 0.56 m/s when the speed is reached gradually), under a velocity
+  command and a goal alike. Each time the limit acts, the controller halves the forward and sideways parts of the
+  commanded velocity together, and they build up again within their acceleration limits. The base then moves slower than
+  its limits, and a goal's path differs from the one the rule above gives, by centimetres on a 1 m move and by up to
+  about 0.2 m on 2 m and 0.3 m on 3 m (the bounds above hold for it). Under a held velocity command without a turn that
+  the limit acts on, the base keeps 0.40 to 0.46 m/s on average: for example about 0.43 to 0.46 m/s, a few degrees
+  further sideways, under (0.5, 0.3, 0) or (0.5, -0.3, 0) instead of 0.58 m/s, and 0.40 m/s under 0.5 m/s forward along
+  the room's y axis.
 * Waist: joint targets [yaw, roll, pitch], at most 0.8 rad/s.
 * Arms: either joint targets (`q`, 7 values) or a grasp-site pose target (`pose` [x, y, z, qw, qx, qy, qz]) in the
   robot's **base frame** (origin on the floor under the pelvis, x along the heading, z up; the default) or in the
   **room frame**. A pose target is solved by the cell's damped-least-squares IK over the arm's 7 joints (base, waist and
-  legs as they are), with a seeded global solve when the target is new. `path: "line"` (default) moves the grasp site
-  on a straight line with a minimum-jerk timing (about 0.25 m/s and 1 rad/s on average, peak accelerations at most
-  1 m/s^2 and 4 rad/s^2; the two arms of one `command` call share one timing, so a board held by both is carried
-  consistently); `path: "joint"` moves in joint space to the target's
-  IK solution. Joint targets move at most 1.5 rad/s with 6 rad/s^2. An unreachable target leaves the arm where the IK
-  gets closest (`get_state()`: `ik_residual` [position m, rotation rad]).
+  legs as they are), with a seeded global solve when the target is new. `path: "line"` (default) moves the commanded
+  grasp-site pose on a straight line, from the arm's previous pose target if that was given in the same frame (reached
+  or not; a joint target in between clears it), otherwise from the grasp site's present pose, with a minimum-jerk timing
+  (on average at most 0.16 m/s and 0.63 rad/s, peaks at most 0.30 m/s and 1.2 rad/s, peak accelerations at most 1 m/s^2
+  and 4 rad/s^2, at least 0.25 s); the controller does not match the durations of the two arms' lines, also when both
+  arms are commanded in one `command` call. `path: "joint"` moves in joint space to the target's IK solution. The arm's
+  servo targets follow every joint target, a line's IK solution too, at most at 1.5 rad/s with 6 rad/s^2 per joint, so
+  on a line the grasp site itself trails the commanded pose and leaves the straight line wherever the IK solution turns
+  a joint faster than that, and its speed can then exceed the figures above, as it also can when a line starts at a
+  previous target the arm had not reached. How far depends on the posture and the direction. For example, for the left
+  arm with the orientation kept: from the posture every episode starts in (the elbow nearly straight), a 5 cm line
+  straight up leaves the line by up to 9 cm, the grasp site moving at up to about 0.5 m/s, a 20 cm line up by up to
+  16 cm, a 5 cm line forward by under 1 mm; from the joint posture (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the grasp
+  site 0.33 m in front at z = 1.01 m in the base frame), 10 cm lines along the base frame's six axis directions by 3 to
+  18 mm; from (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site 0.40 m in front) a 10 cm line forward by up to 13 cm. An
+  unreachable target leaves the arm where the IK gets closest (`get_state()`: `ik_residual` [position m, rotation rad]).
 * Hands: `"open"` or `"close"` (the Dex3-1 open / pinch synergies; closing applies the grip rule once).
 
 ## 6. Sensors
 
 * `get_state()`: per robot the localised base pose [x, y, yaw] (LiDAR localisation against the surveyed room:
-  independent noise of about 3 mm and 0.2 deg per reading), the stand height, whether the base is moving, all waist,
-  arm and hand joint angles (exact encoders), per hand `closed`, `tactile_N`, the grasp site's pose in the robot's base
-  frame (exact kinematics) and the IK residual of a pose target.
+  independent noise of about 3 mm and 0.2 deg per reading), the stand height, whether the controller is moving the base
+  (`base_moving`: its commanded base velocity is not zero), all waist, arm and hand joint angles (exact encoders), per
+  hand `closed`, `tactile_N`, the grasp site's pose in the robot's base frame (exact kinematics) and the IK residual of
+  a pose target. `base_moving` is no arrival or contact signal: under a goal it stays true while an obstructed robot is
+  held more than about 5.5 cm or 0.11 rad short of the goal, and it is false while the controller counts the goal as
+  reached (its target within 5 mm / 0.01 rad of the goal), also when the robot is held up to that far short of the goal
+  and its servos still push (with up to their force limits); under a velocity command other than zero it stays true
+  whatever holds the robot.
 * Cameras (`get_camera`): `ceiling_west` and `ceiling_east`, fixed RGB-D cameras 960 x 720 (vertical field of view 72
   deg) whose exact pose and intrinsics `describe()` gives; `a/head` and `b/head`, 640 x 480 (vertical field of view 58
   deg), whose pose in the room at capture time comes with each frame (composed from the localised base pose and the
@@ -140,6 +179,9 @@ load (0 when it holds nothing).
 * the two robots touching each other with more than 80 N;
 * a part moving faster than 3 m/s (a dropped or thrown board);
 * a part pressed on another part or the room with more than 400 N for 0.2 s.
+
+Each 0.2 s is counted over whichever robot link (or pair of a part and what it is pressed on) presses hardest at each
+tick, so it need not be one link's (or one pair's).
 
 ## 9. Budgets per episode
 

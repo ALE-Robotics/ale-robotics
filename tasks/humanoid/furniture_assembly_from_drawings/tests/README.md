@@ -1,0 +1,150 @@
+# The grader of furniture_assembly_from_drawings (grader-side; never staged to the agent)
+
+`test.sh` builds the root-owned copy of the givens and runs `verify.py`, whose docstring describes every step: the
+givens and `describe.json` checks, the gates, the six graded episodes on fresh 63-bit seeds (or the list of
+`hidden/seeds.json` when a re-verification pins it), the score and the records. `furniture_cell/` is the cell (the
+practice lab runs an identical copy, without `reference.py` and `drawings.py`), `grader_config.json` its budgets and
+the placement switch, `anchor.json` the reference's score and the validate run it comes from, `review/` the evidence
+records of this version.
+
+## Episode order and the colour renderer
+
+The cell's colour renderer (MuJoCo's Filament module, `furniture_cell/render.py`) is one instance per process, and the
+grader runs all six graded episodes in one process. A renderer that lives on carries state from one episode's frames
+into the next (measured on a saved camera-only program with the seeds pinned: the same seed scored 9.0 of 9 as the
+second episode of one verify and 7.5 of 9 as the fourth). So the camera rig ends the process's renderer when its
+episode closes (`reset_renderer`), and every episode's frames start from a fresh one, as a practice episode's do. With
+it, the same seed as the second and the fourth episode of one verify gave identical frames and an identical score,
+equal to the same seed run first in a fresh process.
+
+Known limitation: independently of the order, a single camera frame can differ between two runs of the same episode
+(seen in one of two seeds: one or two of 31 frames in three runs, with every other reply, the program's actions and the
+score equal).
+
+## 2026-11-27: the cell manual's `base_goal` sentence was wrong; corrected, the cell's behaviour unchanged
+
+**The defect.** The cell manual (section 5) called `base_goal` "a straight-line approach (proportional, gain 1.2 /s,
+within the same limits, no obstacle avoidance)". The controller (`furniture_cell/control.py`, `RobotController.tick`,
+the same in the lab's copy) takes the remaining offset in the robot's heading frame, multiplies it by the gain and clips
+the forward, sideways and turn parts each on its own (0.5 and 0.3 m/s, 0.8 rad/s; 0.8 and 0.8 m/s^2, 1.5 rad/s^2). A
+move that needs forward and sideways motion therefore bows off the straight line: by the controller's rule alone, over
+all directions and turns, up to about 1 cm on a 0.25 m move, 3 cm on 0.5 m, 16 cm on 1 m, 52 cm on 2 m and 0.28 of the
+length on longer moves (without a turn 13 cm on 1 m, 42 cm on 2 m). The sentence and the controller were those of the
+task's first published version.
+
+**The evidence.** A measured episode of the previous revision lost three of its six graded episodes to one safety
+violation, `robot_contact:a/left_ankle_roll_link/world` at 188 to 206 N, on one move of the program's survey of the
+panel cart: from a stance 0.41 m south of a groove's centre line to a point 0.59 m north of it and 0.14 m further east,
+facing the next board on the cart. On that move the commanded path leaves the straight line by 12.5 to 13.2 cm towards
+the cart, and robot a's left foot collider meets the south-east corner of the groove's bed block, which the straight
+path clears by about 9 cm. Re-graded with the seeds pinned to six layouts that contain the move, in a scratch copy of
+this cell that also printed the contacting geometries of every safety event: the violation came on 4 of the 7 such moves
+that ran (the six layouts contain eight; the program stops at its first safety event, so one never ran), the other
+geometry each time a bed block of the panel cart (`cart_bed0`, `cart_bed1`). In a second scratch copy whose goal
+approach scaled the translation's speed and velocity change as one vector (a straight line within the same limits),
+every episode ran to its end and none of the eight gave a safety event, nor did any other move of the six episodes. That
+the program relied on the sentence cannot be shown from its record; that the sentence was wrong where the safety rule
+counts is shown.
+
+**What changed.** The manual's section 5 states the goal approach as the controller runs it, with bounds on the
+departure (below); section 3's sentence on an obstructed robot says that its servos keep pushing (with at most their
+force limits), where it said the robot stops, and section 6 says that `get_state()`'s `base_moving` tells whether the
+controller is moving the base (its commanded velocity is not zero) and that it is no arrival or contact signal, where
+it said whether the base is moving. The step reply's `safety:<what>` text no longer names a part by the cell's internal key (`part` in
+place of `part_<key>` in a contact, `part_speed` without the key), as the manual and the instruction say the cell never
+reports part identities (`cell.py` `public_event`, the same in both copies); the safety record that the scoring and the
+grader's log read keeps the full names. The docstring of `control.py` says what the code does. The physics, the
+controller, the scoring and every threshold are unchanged: the only code that changed is the reply's text and two
+docstrings (`control.py`'s and the client's `command`).
+
+**The correction reviewed, and corrected again (documents only).** An independent review of the corrected text found
+sentences that were still not true in every case, and a second review of that correction found three more (the robots'
+colliders, the figure for a goal sent while the base moves, an arm's line move) and two loose phrases (the limit's
+thresholds, how far a goal's path differs from the rule's). Each was measured or read from the code and corrected in
+this same revision; nothing of the cell, the lab's copy, the reference, the scoring or `describe()` changed:
+
+- *The figures as bounds.* By the rule alone the departure is at most 0.80 cm on 0.25 m, 3.06 cm on 0.5 m, 15.88 cm on
+  1 m, 52.24 cm on 2 m and 0.2815 of the length (7.8 m, the room's diagonal); without a turn 13.38 cm on 1 m and
+  41.56 cm on 2 m. The pelvis, measured in free motion (below) at the worst cells of a full search of directions, turns
+  (to 180 deg) and start headings, refined around them, reaches 0.91 cm, 3.29 cm, 16.14 cm, 48.89 cm and 0.260 of the
+  length at 5 m; without a turn 13.57 cm on 1 m and 39.89 cm on 2 m. The manual now states bounds over both, rounded up,
+  for moves up to each length: 1 / 3.5 / 17 / 53 cm and 0.29 of the length; without a turn 14 / 42 cm.
+- *A goal sent while the base moves* starts from the present commanded velocity, which changes only at the acceleration
+  limits. By the rule alone this adds at most 0.224 m (at 0.5 m; 0.166 m on a 5 cm move, 0.194 m on 7.8 m) over v0 on
+  the corners and edges of the limits' box. The cell adds more where the 5 cm limit just does not act, not at the box's
+  corners (where the limit slows the base): with the base at 0.53 to 0.55 m/s along x (forward 0.5 m/s and sideways
+  0.185 to 0.23 m/s, held from rest or raised gradually) and its pelvis 4.3 to 4.4 cm behind its target, a goal 0.5 m
+  from the pelvis at 140 deg from the heading with a turn of 25 to 40 deg takes the pelvis up to 0.291 m off the
+  straight line, 0.256 m more than the bound from rest (the second review's search, and 4 320 moves of 0.25 to 0.5 m
+  around that case measured again; 0.234 m on 0.25 m). The manual says: up to 0.3 m more.
+- *The 5 cm wind-up limit acts on an unobstructed robot at speed.* `RobotController.tick` keeps the pelvis target at
+  most 5 cm ahead of the measured pelvis and halves the commanded forward and sideways velocity whenever it has to pull
+  the target back. The base servos are `set_to_position(kp, dampratio=1.0)` (`robot.py`); MuJoCo resolves `dampratio`
+  when the model is compiled, and under the pinned MuJoCo 3.16.0 the damping is 516.38 N s/m (`base_x`), 575.16 N s/m
+  (`base_y`) and 23.03 N m s/rad (`base_yaw`), that is 2 sqrt(kp m) with m the axis' reflected inertia (11.11 kg,
+  13.78 kg, 0.088 kg m^2), not the robot's 34.39 kg. In steady motion the pelvis trails its target by damping / kp x
+  speed (0.086 s x v along x, 0.096 s x v along y), and the controller compares the target, advanced one tick, with the
+  pelvis before the step. Measured on one cell robot alone in empty space (this cell's `robot.py`, `control.py` and
+  solver options, 5 x 2 ms per tick): under a held velocity command without a turn the limit acts from 0.49 m/s along y
+  (not at 0.48 m/s) and at 0.54 m/s in all of 12 headings after a start from rest; with the command raised by 0.01 m/s
+  every 0.5 s it first acts at 0.50 m/s along y and 0.555 m/s along x; (0.5, 0.3, 0) gives 24 to 27 actions in 8 s and a
+  mean of 0.43 to 0.46 m/s instead of 0.583 m/s, 0.5 m/s forward along y gives 0.40 m/s, and every held command it acted
+  on kept 0.40 to 0.46 m/s; on goal moves from rest it did not act on the 0.5 m moves measured and acted 1 to 19 times
+  on moves of 1 to 3 m, and the measured paths stay within the bounds above. Where it acts, a goal's pelvis path lies up
+  to 6.4 cm from the rule's path on 1 m, 17.5 cm on 2 m, 24.8 cm on 3 m and 41.9 cm on 5 m (36 directions, five turns,
+  two headings per length; two replays of the controller found up to 7, 18 and 31 cm on 1, 2 and 3 m). The manual's
+  section 5 says so (section 3 points to it).
+- *`base_moving`* is false while the controller counts the goal as reached (its target within 5 mm / 0.01 rad). With
+  the pelvis held short of a goal, the controller puts the target on the goal and then pulls it back to 5 cm / 0.1 rad
+  ahead of the pelvis each tick, so the flag is false up to 5.5 cm / 0.11 rad short (measured: false at 5.45 cm and
+  0.109 rad, true at 5.55 cm and 0.111 rad) while the servos push with up to 300 N / 150 N m. Section 6 says so.
+- *An arm's line move* (`control.py`, the line duration): the mean speed is at most 0.25 / 1.6 = 0.156 m/s and 1 / 1.6 =
+  0.625 rad/s (the manual had about 0.25 m/s and 1 rad/s), the peaks 1.875 times that; a line starts at the arm's
+  previous pose target when that was given in the same frame, reached or not. The two arms' line durations are not
+  matched, also when both arms are commanded in one call: the match is attempted when the second arm's segment is set
+  up, but the first arm's segment has by then advanced one tick, so its condition (elapsed time 0) fails (measured: a
+  5 cm and a 20 cm move commanded together kept 0.537 s and 1.280 s). The manual said that the two arms of one call
+  share one timing; it now says that they do not. The code is the published version's. The line and its speeds are the
+  commanded pose's: each tick's IK solution passes the arm's joint limiter (1.5 rad/s, 6 rad/s^2 per joint,
+  `approach(..., per_axis=True)` at the end of `RobotController.tick`), so the real grasp site trails the commanded pose
+  and leaves the line where the IK turns a joint faster. Measured (left arm, orientation kept): from the start posture,
+  its elbow nearly straight (164 deg), 86 mm off on a 5 cm line up with the site at 0.49 m/s, 136 mm on 10 cm up, 154 mm
+  on 20 cm up, 0.3 mm on 5 cm forward; from five bent postures (elbow 55 to 101 deg, the hand 0.27 to 0.40 m in front),
+  10 cm lines 2.7 to 17.4 mm off in 31 of 35 and 38 to 126 mm in four (forward near the reach's edge from two postures,
+  a diagonal, back towards the body from the most bent one); a 25 cm line up from the start posture cut after 0.4 s by a
+  line target 5 cm lower: the site at up to 1.10 m/s. The manual now says that the line is the commanded pose's, why the
+  site leaves it, that how far depends on the posture and the direction, and gives three examples.
+- *Smaller corrections:* the kitting table's four legs (0.05 m square, 0.69 m high, centred 5 cm in from the top's
+  corners) and the top's 3 cm in the manual's survey, with a sentence that `describe()` lists the top and the battens
+  only; the safety rule's 0.2 s counted over whichever link (or part pair) presses hardest at each tick; the robots'
+  colliders: 31 of the 43 per robot are `g1_mjlab.xml`'s (29 capsules, the pelvis and head spheres; that file has no
+  cylinder), and 12 are primitives of `g1_with_hands.xml` that `robot.py` keeps (it deletes only collision meshes): four
+  spheres of 5 mm radius near each sole's corners, up to 8.0 mm outside the foot capsules, and a cylinder on each
+  `shoulder_pitch_link` (no `g1_mjlab.xml` collider there) and `shoulder_roll_link`; the manual also names the walls
+  among what a robot collides with; `get_camera` can also answer `camera_unavailable`; the client's `command` docstring
+  says which values a note names.
+
+**Maintainers' note.** The base's speed and lag in this cell, and with them the wind-up limit's action in free motion,
+the manual's departure bounds and its speeds, depend on how the pinned MuJoCo resolves `dampratio`. MuJoCo 3.15 changed
+that rule (before it, the same code gives about 908 N s/m on `base_x` and `base_y`, from the whole robot's mass, and a
+base that the limit holds to about 0.3 m/s). The pin `mujoco==3.16.0` (`environment/requirements.txt`) must not move
+without re-measuring them: one robot alone in free motion under held velocity commands and goal moves.
+
+**Known limits of the documents, left for a later revision (2026-11-27).** The second review also found three places
+where the manual and the cell differ in a way that matters neither for safety nor for planning a move. They are known,
+harmless and not changed in this revision:
+
+- *The robot-robot rule.* Section 8 says "the two robots touching each other with more than 80 N", which can be read as
+  a sum over their contact points. The code (`physics.py`, `Safety.tick`) takes the largest single contact between the
+  two robots, so with several contact points it is more lenient than that reading.
+- *`base_moving` under a tiny command.* Section 6 says the flag stays true under any velocity command other than zero.
+  The flag is true when the commanded base velocity's norm (m/s and rad/s together) is above 1e-4 (`cell.py`), so it
+  reads false under a velocity command below that. No practical program sends one.
+- *Two cases in which a line takes longer than its own timing.* When one call gives one arm a pose target by
+  `path: "joint"` and the other a line, the line can take the longer of the two targets' durations (measured 1.28 s
+  where its own is 0.537 s). When one call gives both arms a line and one of them last had a pose target by
+  `path: "joint"`, the other arm's line can take that old target's duration (measured 1.92 s where its own is
+  0.537 s). Both only lengthen a line, so every "at most" and "at least" of the manual's line timing holds.
+
+The measurements behind this revision's figures ran under numpy 2.5.4, where the image pins 2.5.3 (MuJoCo 3.16.0 in
+both); the manual states its figures with margins over what was measured.

@@ -6,7 +6,7 @@
 robotics 问题里（开发控制器、规划操作序列、设计零件或机构、写 code-as-policy、调参规划器……），然后用
 **隐藏 grader 在隐藏 seed 上**给它留在 `/home/user/submission/` 里的**任何产物**打分——一个控制器进程、
 一份规划或规划器、一个 URDF / mesh / 参数设计、生成的代码、一份报告。`tests/` 按任务作者的定义给产物
-打分；`solution/` 就是能拿满分的参考产物。任务只有一种；`[metadata].platform`（[`tasks/platforms.json`](tasks/platforms.json)
+打分；`solution/` 是参考产物，它说明这个任务可以被解出来。任务只有一种；`[metadata].platform`（[`tasks/platforms.json`](tasks/platforms.json)
 里固定的 key 之一）是分类轴。
 
 任务运行在上游 **ALE 引擎**（[AgentsLastExam/ale](https://github.com/AgentsLastExam/ale)）上，
@@ -25,7 +25,7 @@ robotics 问题里（开发控制器、规划操作序列、设计零件或机�
 一个任务是一个采用引擎 Harbor 格式的自包含文件夹，引擎分三个阶段运行它
 （`setup` → `agent` → `verify`）；`ale validate` 时 `solution/` 代替 agent。它的 `task.toml`
 （schema `1.4+ale.1`）把任务命名为 `grounded-intelligence-initiative/<slug>`，slug 就是文件夹名。
-robotics 领域在其上增加的部分（三种 verify 模式、评分、vendored kit、probe wire）和模板的逐文件
+robotics 领域在其上增加的部分（三种 verify 模式、评分、闸门、vendored kit、probe wire）和模板的逐文件
 说明都在 [`templates/README.md`](templates/README.md)。
 
 ```
@@ -47,22 +47,42 @@ agent 打印的任何东西都不是评分输入；grader 用自己的仿真器�
 ## 评分
 
 ```
-ratio  = clamp(measured / anchor, 0, cap)     # lower-is-better 指标取倒数；cap = 1.5
-reward = clamp(ratio / full_at, 0, 1)         # 任务的得分，也是引擎唯一读取的值
+reward = clamp(measured, 0, 1)     # 任务自己的 metric，按实测值
 ```
 
-**anchor** 是参考实现在真实运行中自己测出来的值——绝不是别处印出来的数字；`full_at`
-是 reward 饱和到 1.0 的 ratio，按该指标实测的 seed 间波动来定。`reward`（0 到 1）是任务的
-得分。grader 把 verdict 交给 kit 的 `write_verdict`，后者经由引擎的 `ale_verify.write` 写出：
-`/logs/verifier/reward.json` 存 `reward`（按四舍五入保留两位小数），旁边的 `verification.json`
-存完整结果（原始 metric、带 cap 的 `ratio`、未取整的 `reward_exact`、grader 的诊断信息）。指标永远是
-正尺度的结果指标，绝不是墙钟时间或吞吐。
+一个任务的得分就是任务自己测出来的值：一个 [0, 1] 之间的数，1 表示完美的结果。这个数原样就是
+`reward`，不除以参考解测出来的值，所以得分里没有参考值、没有容差、也没有上限：一份完成了任务
+一半要求的提交得 0.5，不管参考解自己是 0.6 还是 1.0。如果任务天然的量不是这样的数（代价、计数、
+以百分点计的增益，或任何越低越好的量），任务要在自己的 grader 里把它重新定义成这样的数；kit 遇到
+其他尺度的 metric 会直接拒绝，而不是把它截断到 [0, 1]。指标永远是结果指标，绝不是墙钟时间或吞吐。
 
-`ale validate` 在全新的沙箱里把每个任务跑两遍。未触碰的沙箱必须得 `reward` 0.0，随后 oracle
-必须得 1.0，两者都按两位小数取整后判断；其他值不进闸门。任一不满足即 validation 失败
-（`untouched_nonzero`、`oracle_not_full`；episode 没有跑完则记为 `untouched_not_completed` 或
-`oracle_not_completed`；退出码 2）。anchor 为 null 时按设计同样失败；`harness/ale_onboard.py`
-读取运行记录，把它报告为 `needs_anchor` 并附上实测值。
+grader 把 verdict 交给 kit 的 `write_verdict`，后者经由引擎的 `ale_verify.write` 写出：
+`/logs/verifier/reward.json` 存 `reward`（按四舍五入保留两位小数），旁边的 `verification.json`
+存完整结果（metric 名下的实测值、未取整的 `reward_exact`、grader 的诊断信息）。
+
+**参考解是评审材料。** `tests/anchor.json` 记录参考解在任务评审时的一次真实运行里测出来的值
+（`value`，绝不是别处印出来的数字），以及之后重新验证时仍须达到这个值的比例（`full_at`，给换一台
+机器或换一批 seed 留的容差）。这份记录说明任务可以被解出来；没有任何得分由它算出，它也从不出现
+在 agent 能读到的路径上。
+
+## 验证
+
+任务用 benchmark 自己的闸门来验证：`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`。
+它对仓库的 `tasks/` 与 `templates/` 运行引擎的 `ale lint`，对任务文件夹运行 `ale validate`，然后读取这次运行的记录。`ale validate` 在全新的沙箱里把
+任务跑两遍：一遍没有任何人触碰沙箱，一遍由 `solution/solve.sh` 代替 agent。闸门的结论是：
+
+- `built`：未触碰的沙箱得 `reward` 0.0，并且参考解的得分不低于任务的评审线 `value` x `full_at`
+  （或取整后为 1.00）；
+- `needs_anchor`：参考解的值还没有记录；结论里带着实测值，把它写进 `tests/anchor.json`；
+- `needs_input`：有东西需要修，结论里会说是什么（lint、没有 verdict、运行超时、沙箱一侧出错（`env_error`）、
+  未触碰的沙箱得分大于零、参考解没有跑完或低于评审线、使用 kit 的评分器没有报告 `tests/anchor.json` 里声明的指标；
+  自己写 verdict 的评分器如果报告了指标、但其中没有这个名字，只有 `reward` 为 1.00 时才被接受）。
+
+引擎自己的闸门在一点上更严：`ale validate` 要求每个参考解取整后的 `reward` 为 1.00，所以实测值
+低于 0.995 的参考解会让它打印 `FAIL`、报告 `oracle_not_full` 并以退出码 2 结束。这是预期之内的；
+只要 benchmark 的闸门给出 `built`，这就不算任务失败。（未触碰的沙箱得分大于零，即
+`untouched_nonzero`，以及 episode 没有跑完，即 `untouched_not_completed` 或 `oracle_not_completed`，
+对两个闸门来说都是失败。）细节和一个完整的例子见 [`templates/README.md`](templates/README.md)。
 
 ## 贡献一个任务
 
@@ -71,10 +91,10 @@ reward = clamp(ratio / full_at, 0, 1)         # 任务的得分，也是引擎�
 `<platform>` 是它的 `[metadata].platform`。
 报名、职责分工、任务各阶段与贡献计分见项目的贡献指南：[中文](https://docs.google.com/document/d/1gX8v-w-idIPLjzoWgRskT0llE7cKXqg9sVLB0cWfZk0/view)、[English](https://docs.google.com/document/d/1s1E3ymIBLujWf2l7rhu4g9Nl4orBfooK0aDWOdum7-Y/view)。
 
-从 `templates/task/` 开始做任务，用 `ale lint` 与 `ale validate` 过闸门，再用 frontier model
-测难度（`ale run`；目标是得分大致低于 0.5），然后开 PR。CI 会在 PR 上跑 `ale lint`、领域 lint、
+从 `templates/task/` 开始做任务，用闸门验证（`ale-onboard --gate-only`，直到它给出 `built`），再用
+frontier model 测难度（`ale run`；目标是得分大致低于 0.5），然后开 PR。CI 会在 PR 上跑 `ale lint`、领域 lint、
 kit 自检与字节比对、asset 检查、注册表 identity 交叉检查和测试套件（清单见
-[`CONTRIBUTING.md`](CONTRIBUTING.md)）；维护者重跑 `ale validate`、merge、导出注册表。短版见
+[`CONTRIBUTING.md`](CONTRIBUTING.md)）；维护者重跑闸门、merge、导出注册表。短版见
 [`CONTRIBUTING.md`](CONTRIBUTING.md)；从模板到 merge 的完整路径见
 [`docs/contributing-a-task.md`](docs/contributing-a-task.md)。
 
@@ -85,7 +105,7 @@ vendor/ale/                     上游引擎（submodule，钉 commit）——�
 tasks/<platform>/<slug>/        任务本身，每个任务一个文件夹
 tasks/platforms.json            平台词表：`[metadata].platform` 的 key 及其显示名
 tasks/README.md                 说明：哪个任务是完整示例
-templates/task/                 唯一模板，出厂即闸门全绿（anchor 为 null 是设计）
+templates/task/                 唯一模板，出厂即可运行（参考解的值尚未记录，这是设计）
 templates/README.md             任务契约，逐文件说明（任务形态的事实源）
 identity-history.json           每个任务历史上的 (spec_hash, content_digest) 对（registry v2）
 shared/robotics_grader/         verify 阶段共享 kit 的 canonical 副本；每个任务在 tests/robotics_grader/
@@ -94,7 +114,7 @@ shared/task_assets/             canonical 的 asset 下载脚本；有大文件�
                                 environment/fetch_assets.py
 task-assets.toml                存放任务大文件的 Hugging Face 数据集
 harness/
-  ale_onboard.py                `ale-onboard`：实例化模板 + 跑真实闸门
+  ale_onboard.py                `ale-onboard`：benchmark 的闸门（lint、validate、评审线）；也负责实例化模板
 scripts/
   export_registry.py            用引擎自己的 loader 导出 registry v2（任务身份）
   lint_domain.py                领域 lint（`ale lint` 不知道的规则），含落地路径检查
@@ -125,10 +145,12 @@ cd vendor/ale && VIRTUAL_ENV= uv run ale lint ../../tasks && VIRTUAL_ENV= uv run
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale validate ../../tasks/<platform>/<slug> --runs-dir /tmp/ale-runs
 
-# 作者闸门：lint -> validate（untouched 0.0 / oracle 1.0）-> 诚实的结论
+# benchmark 的闸门：lint -> validate -> 用运行记录对照任务的评审线
+# （untouched 为 0.0；参考解不低于 tests/anchor.json 的 value x full_at）
 uv run ale-onboard <spec>.yaml --json                                      # 实例化 + 闸门
 uv run ale-onboard --gate-only tasks/<platform>/<slug> --json
 #   built | needs_anchor（报出实测值）| needs_input | gave_up | error
+#   （对实测值低于 0.995 的参考解，单独运行 `ale validate` 会报 oracle_not_full）
 
 # 领域 lint（platform 与落地路径、指标纪律、anchor 出处、可见面、镜像卫生）+ 任务 asset 清单
 # + 共享 kit 自测（不需要 docker）
@@ -140,6 +162,8 @@ cd shared && python3 -m robotics_grader.selftest
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale run ../../tasks/<platform>/<slug> --agent claude-code --model <model> --runs-dir <runs>
 # 然后每个任务、每个 agent 保留一条 trajectory：skills/agent-trajectory-archiving/SKILL.md
+# （保留下来的记录里，reward 是实测值：任务自己对提交物的测量，取值 0 到 1，不除以参考解的得分；
+# 旧版 kit 给出的、相对参考解的 verdict 会被换算）
 python3 scripts/trajectories.py inventory --runs-dir <runs> --out inventory.jsonl
 
 # 任务 registry（任务身份来自引擎 loader；工作树不干净则拒绝；契约见
@@ -163,7 +187,8 @@ uv run pytest -q
 构建，这个版本已发布，不需要登录。引擎的 docker provider 还要运行
 `ghcr.io/agentslastexam/ale-qemu-runner:0.1.1`，上游尚未发布：在引擎 checkout 里运行
 `images/build.sh ale-qemu-runner`，每台机器构建一次（该脚本会拉取已发布的版本，未发布的则在本地构建）。
-贡献者在开 PR 前自己运行 `ale lint` 与 `ale validate`；维护者在合并前再跑一遍。
+贡献者在开 PR 前自己运行闸门（`ale-onboard --gate-only`，它对 `tasks/` 与 `templates/` 运行 `ale lint`，对任务文件夹运行 `ale validate`）；
+维护者在合并前再跑一遍。
 
 ## 文档
 
