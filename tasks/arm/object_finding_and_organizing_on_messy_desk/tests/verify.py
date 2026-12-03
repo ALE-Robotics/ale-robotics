@@ -306,8 +306,8 @@ def main():
                             metric_name="mean_episode_score", locks_ok=lock.ok, extra=extra,
                             full_at=anchor_meta.get("full_at", 1.0))
     write_verdict(verdict)
-    print("[grader] measured={:.4f} anchor={} ratio={:.3f} reward={:.3f} lock={} aborted={} cut={} privileged={}".format(
-        measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, aborted, cut,
+    print("[grader] measured={:.4f} anchor={} reward={:.3f} lock={} aborted={} cut={} privileged={}".format(
+        measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, cut,
         privileged), file=sys.stderr, flush=True)
 
 

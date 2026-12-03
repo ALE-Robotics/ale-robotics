@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 7f08599ace7ad659819bfa94f3ef01cdb2094379
 # prefix: tasks/ground/racecar_requirements_replica_from_photos/payload
 060da27db0765f0b81b0c397800a10c84ff56302f84b0546acfaf5efa10c244f  catalogue/datasheets/DS-01.png

@@ -13,7 +13,7 @@ It starts run.sh with the grader's environment: PATH, HOME and LANG only, nothin
 request's 10 s deadline and its controller time start before the request is written, as in grading.
 The kitchens and states are practice ones (RoboCasa pretrain split). It prints the raw outcome only: per state whether
 it was recovered, per job the recovered fraction and their mean over the jobs on these practice states. It never prints
-the grader's ratio or reward.
+the grader's reward.
 
   /opt/venv/bin/python3 practice_grader/grade.py [--submission ~/submission] [--states p00,p03] [--max-steps N]
                                                  [--sensor-seed N]

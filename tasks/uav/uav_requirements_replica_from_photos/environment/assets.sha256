@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 2b2979ed2c4aeb4a9cd46715e7de0744ce289099
 # prefix: tasks/uav/uav_requirements_replica_from_photos/payload
 50cfdbaced62dbe9b5b92e46e5fd6a1e1b66387023497e9a4266db07d1993caf  datasheets/DS-01.png
