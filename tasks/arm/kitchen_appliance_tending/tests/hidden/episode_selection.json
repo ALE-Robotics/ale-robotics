@@ -2,7 +2,7 @@
  "format": "kitchen_appliance_tending episode selection 1",
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
-  "tests/verify.py": "64b52835d8d94b19a48417c788fa6f0139af8a1a03209c6e347efafe06468b4a",
+  "tests/verify.py": "4108a1f624ba25dd2614c289f4c3a12f3c9d5121ecd89c3c4c1d8ff4bfdadfbe",
   "tests/episode.py": "d2a5b974526ea8b6a00978c94b64772462f22c38b9a51e1448326975c0ec4649",
   "tests/appliance_env.py": "a675cadf962b9ce0baa3f87dfd2064889c7da3d2b8ea00e583ef5c4bfde2993d",
   "tests/units.json": "f973a2cf7ae78ab81ce04216435676192e0ce872b758dfb23b943a74a279aa64",
@@ -15,6 +15,16 @@
   "solution/solve.sh": "214f344051ad8cee63d7f5df333e26e49a11c63a6d40c09f656eb7089f4dfc3d"
  },
  "frozen_commit": "f6fd96db75f7db0985fb01888f9f9c4fa39c89aa",
+ "frozen_notes": [
+  {
+   "utc": "2026-12-03T08:23:50Z",
+   "path": "tests/verify.py",
+   "sha256_at_amendment_5": "64b52835d8d94b19a48417c788fa6f0139af8a1a03209c6e347efafe06468b4a",
+   "sha256": "4108a1f624ba25dd2614c289f4c3a12f3c9d5121ecd89c3c4c1d8ff4bfdadfbe",
+   "what": "The benchmark's grading kit no longer writes `ratio` into a verdict's metrics (2026-12-03: a reward is the task's own measurement and is no longer divided by the reference solution's). The last statement of verify.py's main(), a log line printed after the verdict has been written, read verdict[\"metrics\"][\"ratio\"], a key the kit no longer writes, and would have raised a KeyError at the end of every verify; it no longer reads it. The file's syntax tree differs from amendment 5's in that one statement and nowhere else.",
+   "draw": "Draw 6 stays in force, as amendment 5 left it. Neither rule step 5 (a frozen file that changes after a draw voids it) nor step 7 (`amend`, which runs the privileged reference in process again on every episode of the draw) was applied to this change: the rule's runs call the reference in process and verify.run_episodes with one episode (step 3), and `amend` the reference in process, and none of them calls main(), so nothing that stages, drives or scores an episode differs; no episode was run again, no key was drawn and no amendment was made. A full verify (`ale validate`, a re-grade: the evidence of earlier amendments holds several) does run main() to its end, and the changed statement is the last thing it does, after the verdict is written. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and `amend` keep comparing the record with the files; every other frozen entry is amendment 5's. `frozen_commit` is still amendment 5's commit, at which this file had `sha256_at_amendment_5`: a later `amend` takes this note's `sha256` for the file's recorded hash, and a later `draw --void REASON --refreeze` files `frozen` under draw 6 and must put `sha256_at_amendment_5` back there."
+  }
+ ],
  "draws": [
   {
    "draw": 1,

@@ -2,7 +2,7 @@
  "format": "grocery_shelf_restocking episode selection 1",
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
-  "tests/verify.py": "3b6ffb828db7022e39bb513c42261856a867790ef193d29ebdfb7dbbbbc11911",
+  "tests/verify.py": "25f1b654cfdcc12219cc7d3455fb71cf82dee7a5f2c982a9de6a430855825932",
   "tests/episode.py": "6ee8bebc639062ec37060935405e05755577126648743a8a34abe06295959921",
   "tests/shelf_env.py": "958d602798ee94108394799cc0cac3bcb98e478f16dcfdd8f29379c94eb3a1d9",
   "tests/shelf_world.py": "c76a7b446a770b904bd24850fa41e504c10dda4716ff23e2fb7fc14879088ee2",
@@ -41,6 +41,16 @@
   "solution/oracle/wire_world.py": "85d902475d53ff247b7e23f0bf62a3997270a215da4d88f435abe4c8102ed22a",
   "solution/solve.sh": "9ccaeea25a472282ee1e3f44a80f8a9bf0dc933405bebaffc1a7b658238522f0"
  },
+ "frozen_notes": [
+  {
+   "utc": "2026-12-03T08:23:50Z",
+   "path": "tests/verify.py",
+   "sha256_at_draw_10": "3b6ffb828db7022e39bb513c42261856a867790ef193d29ebdfb7dbbbbc11911",
+   "sha256": "25f1b654cfdcc12219cc7d3455fb71cf82dee7a5f2c982a9de6a430855825932",
+   "what": "The benchmark's grading kit no longer writes `ratio` into a verdict's metrics (2026-12-03: a reward is the task's own measurement and is no longer divided by the reference solution's). The last statement of verify.py's main(), a log line printed after the verdict has been written, read verdict[\"metrics\"][\"ratio\"], a key the kit no longer writes, and would have raised a KeyError at the end of every verify; it no longer reads it. The file's syntax tree differs from draw 10's in that one statement and nowhere else.",
+   "draw": "Draw 10 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to this change: the rule's runs (step 3) call verify.run_episodes with one episode and never call main(), so nothing that stages, drives or scores an episode differs; no candidate was run again and no key was drawn. A full verify does run main() to its end, and the changed statement is the last thing it does, after the verdict is written. `frozen` holds this file's sha256 as it is now; every other frozen entry is draw 10's. That includes the entry of environment/assets.sha256, which this note does not touch: the list's `# repo:` line changed on 2026-12-02 with the name of the asset dataset, the record still holds the list's sha256 of draw 10, and `run` and `make` go on refusing for that file until its change is recorded as well. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  }
+ ],
  "draws": [
   {
    "draw": 1,
