@@ -10,12 +10,14 @@ Two profiles (tests/README.md):
     units (layouts.json "units": the scene's start state and calibration error with each unit's physics), sixteen
     runs in unit-major order, each in a fresh worker process (single-threaded SuperDex, bit-reproducible), four at a
     time. A piece counts when it passed on all four units of its scene and no run of the scene went non-finite or
-    failed; scene score = counted / 11; reward = the mean of the four scene scores (the fraction of the 44 pieces that
-    count), on the absolute scale of anchor.json's block "graded" (value 1.0, full_at 1.0). grader_config.json
-    "unit_rule" = "mean" is the registered alternative (scene score = the mean over the four units of passed / 11).
+    failed; scene score = counted / 11; the reward is the mean of the four scene scores itself (the fraction of the 44
+    pieces that count; anchor.json's block "graded", value 1.0 and full_at 1.0, records that absolute scale).
+    grader_config.json "unit_rule" = "mean" is the registered alternative (scene score = the mean over the four units
+    of passed / 11).
   * rated (submission/.oracle_token whose sha256 equals tests/ref/oracle_token.sha256): the privileged reference's
     stored plans on unit 0 (the scene's original hidden physics), four runs; fraction = its rated items
-    (tests/ref/rated_items.json) passed / their number, against anchor.json's value and full_at.
+    (tests/ref/rated_items.json) passed / their number, and the reward is that fraction itself (anchor.json records
+    what the reference measured on its rated items, its value and the full_at of its re-validation).
 A run that has not returned when the grading budget (grader_config.json) ends is a task error, never a zero.
 """
 

@@ -17,7 +17,7 @@ example plan) and the images fetched at the image's build (`environment/assets.s
 | `ref/rated_items.json` | the privileged reference's rated items: the pieces its stored plans pass on unit 0, with the four end-state digests |
 | `ref/oracle_token.sha256` | the sha256 of the reference's token (`solution/ref/oracle_token`) |
 | `anchor.json` | the rated profile's value and `full_at`; block `graded`: the absolute scale of every other submission |
-| `grader_config.json` | the grading budget, the score cap, the unit rule (section 6) |
+| `grader_config.json` | the grading budget, the score cap (not read since 2026-12-03, when the reward became the score itself), the unit rule (section 6) |
 | `robotics_grader/` | a byte copy of the benchmark's shared grader kit |
 | `review/` | maintainers' tools and records; nothing runs them at verify: `units_rule.txt` (the units' rule, committed before the draw), `draw_units.py` (`selftest`, `draw`, `check`), `settle_check.py`, `write_anchor.py` |
 
@@ -33,9 +33,11 @@ in all four. Scene score = counted / 11; `fraction_pieces_counted` = the mean of
 
 **Rated** (`submission/.oracle_token`, a regular file of at most 256 bytes, not a symlink, whose stripped bytes hash
 to `ref/oracle_token.sha256`). The privileged reference's stored plans run on unit 0 only (four runs);
-`fraction_pieces_counted` here is its rated items passed / 26 (`ref/rated_items.json`), reward = clamp(that / value /
-full_at, 0, 1) with value 1.0 and full_at 0.98, so one lost item (25/26/0.98 = 0.981) reads 0.98 and fails
-`ale validate`'s gate. A token that does not match is ignored (`oracle_token_mismatch` 1) and the submission is graded like any other.
+`fraction_pieces_counted` here is its rated items passed / 26 (`ref/rated_items.json`), and the reward is that
+fraction itself. `anchor.json` records value 1.0 and full_at 0.98, so the review line is 0.98 and one lost item
+(25/26 = 0.962) is below it: the benchmark's gate answers `needs_input`, and `ale validate` reports `oracle_not_full`
+(until 2026-12-03 the reward was clamp(that / value / full_at, 0, 1), and one lost item read 25/26/0.98 = 0.981, 0.98
+after rounding, which failed `ale validate`'s gate). A token that does not match is ignored (`oracle_token_mismatch` 1) and the submission is graded like any other.
 
 This is the arrangement of `arm/dual_arm_parcel_sorting_on_conveyor` (#167): the reference proves on its own rated
 items that the scenes can be posted and that the grade is deterministic; it does not bound the scale. The stored plans
@@ -96,8 +98,9 @@ for a new episode. "Counted" = passed on all four units of the scene.
 
 **The privileged reference.** `ale validate` (validate-4a37c001): untouched 0.0; oracle 1.0 (rated profile, 26 of
 26 rated items on unit 0, the four end-state digests equal to `ref/rated_items.json`'s). A mutant of the reference
-(token kept, `inst_d`'s plan replaced by the example plan) reads 20 / 26 / 0.98 = 0.785: one lost scene is not hidden
-by the gate. The same stored plans graded like every other submission (a token of 64 zeros: `oracle_token_mismatch`
+(token kept, `inst_d`'s plan replaced by the example plan) passes 20 of the 26 rated items: its reward is 20 / 26 =
+0.769 (until 2026-12-03: 20 / 26 / 0.98 = 0.785), below the review line 0.98, so one lost scene is not hidden by the
+gate. The same stored plans graded like every other submission (a token of 64 zeros: `oracle_token_mismatch`
 1, graded profile) count **2 of 44** (the standing cross of `inst_c` and of `inst_d`): unit 0 26, units 1-3 9 / 10 / 8
 passed. They were tuned to unit 0 and are no witness for the graded profile.
 
