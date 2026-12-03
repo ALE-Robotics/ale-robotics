@@ -273,6 +273,18 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   amendment's, with its pinned numerics: the reference's full verify on the same image (run `netgate-shoe-verify-1`)
   repeated every kept selection run, the same score, simulated time, ticks and per-pair detail in all six (each 1.00;
   verify wall 4467 s). The anchor keeps all six verifies; value and full_at are unchanged.
+* The docstring amendment (2026-12-03, the fifth in `amendments`, kind `docstring`): one sentence of the practice
+  grader's module docstring alone. The reward is work_score itself since that day, and the docstring of
+  `practice/grade.py`, which the agent can read, still said that the hidden grader "relates the score to a hidden
+  reference value"; it now says that "its work_score is the reward itself". The file's two copies
+  (`environment/setup/payload/`, `tests/setup_payload/`) and its pin in `tests/given_hashes.json` changed, the pin
+  file being the only frozen file among them (the repository test allows only that file for this kind). Nothing was
+  built, run or measured for it: the grader never imports or runs the file (it compares its root-owned copy with
+  `given_hashes.json`), no statement of the file changed, and an image holds no copy of it (`environment/setup/` is
+  outside the build context). In place of a verify the repository test rebuilds the earlier file from the present one
+  and the recorded sentence, and the earlier `given_hashes.json` from the recorded pin, holds both to their earlier
+  sha256, and compares the two syntax trees, which are the same but for the docstring. The anchor keeps its six
+  verifies; value and full_at are unchanged.
 * What the agent sees: `instruction.md` says the hidden episodes use other seeds and that the cell builds their scenes
   with the same code (it said "fresh seeds of the same distribution" before; a selected set is neither). Nothing
   agent-visible names the set, its selection or the token (the repository test); the cell library's own mentions of

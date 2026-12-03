@@ -11,7 +11,9 @@ lid tray's delivery spot keeps even the biggest lid inside the rim. The files th
 image's inputs) are unchanged since (their sha256 in the selection record), or changed only by a recorded amendment
 that touched the cameras' renderer alone, or the grader's verify-start lockdown alone, or the program launcher's wire
 binding alone (with the given-file pins it changed recorded), and after which the reference's full verify on the amended image repeated every selection run (score,
-simulated time, ticks and per-pair detail).
+simulated time, ticks and per-pair detail); or by a recorded amendment that changed one sentence of the practice
+grader's module docstring alone, a file the grader hashes and never runs: nothing was run for it, and the earlier file
+and the earlier pins are rebuilt here from the present ones and held to their earlier sha256.
 The anchor is the lowest work_score of the recorded full verifies of the privileged submission on the set, with a
 full_at under which those verifies still reach the review line (value x full_at). Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
 privileged calls (the PR author's public cell code, byte-identical to the grader's) are pinned as they are.
@@ -60,10 +62,19 @@ RENDER_ONLY = ("tests/shoecell/cameras.py", "tests/shoecell/physics.py", "tests/
 # ... or the program launcher's wire binding alone (kind "wire": the given client's connect_stdio also points file
 # descriptor 1 at stderr, so native output cannot corrupt the wire; tests/shoecell/client.py and its given-file pins in
 # tests/given_hashes.json; nothing an episode runs or scores for a program that does not write to fd 1 itself)
+# ... or one sentence of the practice grader's module docstring alone (kind "docstring": practice/grade.py of the
+# givens, which the agent reads and the grader only hashes; its two copies and its pin in tests/given_hashes.json, the
+# one frozen file among them; nothing an episode runs or scores, so no verify is run for it)
 AMENDABLE = {"renderer": RENDER_ONLY, "lockdown": ("tests/verify.py",),
-             "wire": ("tests/shoecell/client.py", "tests/given_hashes.json")}
+             "wire": ("tests/shoecell/client.py", "tests/given_hashes.json"),
+             "docstring": ("tests/given_hashes.json",)}
+# the kinds whose check is a recorded full verify of the reference on the amended image
+VERIFIED = ("renderer", "lockdown", "wire")
 # the given-file pins a "wire" amendment may change in tests/given_hashes.json (it records them: given_pins)
 WIRE_GIVEN = ("given/lib/shoecell/client.py", "given/cell/cell_api.md")
+# ... and a "docstring" amendment
+DOCSTRING_GIVEN = ("practice/grade.py",)
+GIVEN_PINS = {"wire": WIRE_GIVEN, "docstring": DOCSTRING_GIVEN}
 
 
 def current_frozen():
@@ -76,6 +87,21 @@ def recorded_images():
 
 def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def pin_recording_amendments():
+    """The amendments that changed tests/given_hashes.json and recorded the pins they changed (given_pins), from the
+    last one back to the first that changed the file without recording its pins: [(amendment, the frozen files
+    before it)]. Going back through them, each earlier version of a file can be rebuilt from the later one."""
+    frozen_before = [SELECTION["frozen"]] + [am["frozen"] for am in AMENDMENTS[:-1]]
+    out = []
+    for am, before in reversed(list(zip(AMENDMENTS, frozen_before))):
+        if "tests/given_hashes.json" not in am["changed"]:
+            continue
+        if am.get("kind") not in GIVEN_PINS:
+            break
+        out.append((am, before))
+    return out
 
 
 def task_files():
@@ -211,50 +237,96 @@ class FrozenTests(unittest.TestCase):
         self.assertEqual(sorted(frozen), select_set.frozen_paths(str(TASK)))
 
     def test_every_amendment_changed_only_what_its_kind_allows_and_the_reference_repeated_every_run(self):
-        prev = SELECTION["frozen"]
+        """... where a run is the kind's check (VERIFIED). A "docstring" amendment changes nothing an episode runs: its
+        check names no run, it builds no image (it records the image of the amendment before it), and
+        test_a_docstring_amendment_changed_one_sentence_of_the_practice_grader_s_docstring proves what it changed."""
+        prev, image = SELECTION["frozen"], SELECTION["image"]["id"]
         for am in AMENDMENTS:
+            kind = am.get("kind", "renderer")
             changed = sorted(p for p in set(prev) | set(am["frozen"]) if prev.get(p) != am["frozen"].get(p))
             self.assertEqual(changed, am["changed"])
-            allowed = AMENDABLE[am.get("kind", "renderer")]
+            allowed = AMENDABLE[kind]
             self.assertTrue(set(changed) <= set(allowed), set(changed) - set(allowed))
             self.assertTrue(am.get("what"))
-            runs = [v for v in ANCHOR["verifies"] if v["run"] == am["check"]["run"]]
-            self.assertEqual(len(runs), 1, "the amendment's check names one recorded verify")
-            v = runs[0]
-            self.assertEqual(v["image_id"], am["image"]["id"])
-            self.assertEqual([e["seed"] for e in v["episodes"]], SEEDS["seeds"])
-            for e in v["episodes"]:
-                self.assertTrue(e["equals_selection_run"] and e["same_trajectory"], e["seed"])
-            prev = am["frozen"]
+            if kind in VERIFIED:
+                runs = [v for v in ANCHOR["verifies"] if v["run"] == am["check"]["run"]]
+                self.assertEqual(len(runs), 1, "the amendment's check names one recorded verify")
+                v = runs[0]
+                self.assertEqual(v["image_id"], am["image"]["id"])
+                self.assertEqual([e["seed"] for e in v["episodes"]], SEEDS["seeds"])
+                for e in v["episodes"]:
+                    self.assertTrue(e["equals_selection_run"] and e["same_trajectory"], e["seed"])
+            else:
+                self.assertIsNone(am["check"]["run"], "an amendment of this kind runs nothing")
+                self.assertTrue(am["check"].get("rule"))
+                self.assertEqual(am["image"]["id"], image, "an amendment without a run builds no image")
+            prev, image = am["frozen"], am["image"]["id"]
 
     def test_a_wire_amendment_changed_only_the_given_pins_it_records(self):
-        """Kind "wire": tests/given_hashes.json differs from its version before the amendment only in the pins the
-        amendment records (given_pins, before and after; the launcher and cell_api.md at most). The earlier version is
-        rebuilt from the later one and those pins, and must hash to the earlier frozen digest. The walk goes back from
-        the last amendment and ends at the first one that changed given_hashes.json without recording its pins."""
+        """Kinds "wire" and "docstring": tests/given_hashes.json differs from its version before the amendment only in
+        the pins the amendment records (given_pins, before and after; for "wire" the launcher and cell_api.md at most,
+        for "docstring" the practice grader alone). The earlier version is rebuilt from the later one and those pins,
+        and must hash to the earlier frozen digest. The walk goes back from the last amendment and ends at the first
+        one that changed given_hashes.json without recording its pins."""
         given = json.loads((TASK / "tests/given_hashes.json").read_text())
-        frozen_before = [SELECTION["frozen"]] + [am["frozen"] for am in AMENDMENTS[:-1]]
         checked = 0
-        for am, before in reversed(list(zip(AMENDMENTS, frozen_before))):
-            if "tests/given_hashes.json" not in am["changed"]:
-                continue
-            if am.get("kind") != "wire":
-                break
+        for am, before in pin_recording_amendments():
             pins = am["given_pins"]
             self.assertTrue(pins)
-            self.assertTrue(set(pins) <= set(WIRE_GIVEN), set(pins) - set(WIRE_GIVEN))
+            allowed = GIVEN_PINS[am["kind"]]
+            self.assertTrue(set(pins) <= set(allowed), set(pins) - set(allowed))
             for key, pin in sorted(pins.items()):
                 self.assertEqual(given[key], pin["after"], key)
                 self.assertNotEqual(pin["before"], pin["after"], key)
                 given[key] = pin["before"]
             text = json.dumps(given, indent=1, sort_keys=True) + "\n"
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), before["tests/given_hashes.json"],
-                             "given_hashes.json before the wire amendment differs in more than its given_pins")
+                             "given_hashes.json before the {} amendment differs in more than its given_pins".format(
+                                 am["kind"]))
             checked += 1
-        # the last amendment that changed given_hashes.json is the one checked, whatever came after it
-        touched = [am for am in AMENDMENTS if "tests/given_hashes.json" in am["changed"]]
-        if touched and touched[-1].get("kind") == "wire":
-            self.assertGreaterEqual(checked, 1)
+        # every amendment that changed given_hashes.json after the last one that recorded no pins is checked
+        recording = 0
+        for am in reversed([am for am in AMENDMENTS if "tests/given_hashes.json" in am["changed"]]):
+            if am.get("kind") not in GIVEN_PINS:
+                break
+            recording += 1
+        self.assertEqual(checked, recording)
+
+    def test_a_docstring_amendment_changed_one_sentence_of_the_practice_grader_s_docstring(self):
+        """Kind "docstring": no verify was run, so what changed is proved here. The practice grader (practice/grade.py
+        of the givens: the agent's copy and the grader's copy, byte-identical; the grader compares its root-owned copy
+        with given_hashes.json and never imports or runs it) differs from its version before the amendment in one
+        sentence of its module docstring. The earlier file is rebuilt from the later one by putting the recorded
+        earlier sentence back, and must hash to the earlier pin; both sentences lie in the module docstring, the file
+        does not read its docstring, and the rest of the syntax tree is the same."""
+        rel = "practice/grade.py"
+        text = (TASK / "tests/setup_payload" / rel).read_text()
+        checked = 0
+        for am, _ in pin_recording_amendments():
+            if am["kind"] != "docstring":
+                continue
+            self.assertEqual(sorted(am["given_pins"]), [rel])
+            self.assertEqual(am["also_changed"], ["environment/setup/payload/" + rel, "tests/setup_payload/" + rel])
+            pin, sentence = am["given_pins"][rel], am["sentence"]
+            self.assertTrue(sentence["before"] and sentence["after"])
+            self.assertNotEqual(sentence["before"], sentence["after"])
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), pin["after"])
+            self.assertEqual(text.count(sentence["after"]), 1)
+            earlier = text.replace(sentence["after"], sentence["before"])
+            self.assertEqual(hashlib.sha256(earlier.encode()).hexdigest(), pin["before"],
+                             "the practice grader before the amendment differs in more than the recorded sentence")
+            later_tree, earlier_tree = ast.parse(text), ast.parse(earlier)
+            self.assertIn(sentence["after"], ast.get_docstring(later_tree, clean=False))
+            self.assertIn(sentence["before"], ast.get_docstring(earlier_tree, clean=False))
+            for tree in (later_tree, earlier_tree):
+                del tree.body[0]                              # the docstring: the one statement that differs
+            self.assertEqual(ast.dump(later_tree), ast.dump(earlier_tree))
+            self.assertNotIn("__doc__", ast.dump(later_tree))
+            text = earlier
+            checked += 1
+        # this proof is the kind's only check, so every such amendment must stay within the walk's reach: a later
+        # amendment that changes given_hashes.json has to record its pins too
+        self.assertEqual(checked, sum(1 for am in AMENDMENTS if am.get("kind") == "docstring"))
 
     def test_every_reference_and_cell_file_is_frozen(self):
         frozen = set(current_frozen())
