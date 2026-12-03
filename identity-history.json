@@ -852,6 +852,12 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:dc36dd2507e058a15c51dde977ed9ec50f0c54ecd2db3ffce55e058f6a7ecaf5",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
+  },
+  {
     "content_digest": "sha256:3c5d836a476a1ff59de258a094eee5cfdafb39818a5b0539e33325d1119d2d50",
     "since": "2026-12-03T05:07:18Z",
     "slug": "grocery_shelf_restocking",
@@ -1134,6 +1140,12 @@
     "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
   },
   {
+    "content_digest": "sha256:e083742ff288f6c6e9b2475e5b51dcbb5ece75e810c4dcbc42cf482f8cf3f373",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:95f7e9b8c06935c438c4aa1a8686d53ad2f26f1034d8dfcd92bae32b689a9237"
+  },
+  {
     "content_digest": "sha256:3e9fab39162cc3e889cb3abfbe04cc39a4f562cb1e1f99c6ebbc59bf9991be24",
     "since": "2026-12-03T05:07:18Z",
     "slug": "kitchen_appliance_tending",
@@ -1182,6 +1194,12 @@
     "spec_hash": "sha256:a7b468a63ef51fb16a67f51e6f44777636bf8a4e5e0dfdf3940c1393dffecef9"
   },
   {
+    "content_digest": "sha256:e55817c97df040921a1e2f1d67e4d38ebd61ee588dcdb282f1c31ab8bfeb5efe",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:aff2ac3acdecde3b6e08b69faa129689f53ed6a93e8df339b3dcb8a6a59418f9"
+  },
+  {
     "content_digest": "sha256:4115840328e4249ae1b07fcb47ec753486a29345edb2d045a877a4ac9b027732",
     "since": "2026-12-03T05:07:18Z",
     "slug": "lab_sample_handling",
@@ -1216,6 +1234,12 @@
     "since": "2026-11-21T06:45:40Z",
     "slug": "lab_sample_handling",
     "spec_hash": "sha256:0d2a96af8a34aea16bcab25acd50759aae60b555106839eaa5c2f88b5d7d0159"
+  },
+  {
+    "content_digest": "sha256:3697c1ec0d0fb6a3ab0a8246d1fda083c88888711ce3704588934c8ab70c3349",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:92dd2080eca1a6c5efe9f74c96fe277dad637860a01bbc895f29368fe883d66f"
   },
   {
     "content_digest": "sha256:00d93315489a98c55ba9f727db0068bab2c388397c2222b809dc5210933dad64",
@@ -2572,6 +2596,12 @@
     "since": "2026-11-18T01:08:13Z",
     "slug": "rov_subsea_manifold_leak_isolation",
     "spec_hash": "sha256:6004fd8830f33fcc8acc35253cf9d02354d00688b61375c1c139e69c05cfcd52"
+  },
+  {
+    "content_digest": "sha256:a15fe58139137540722002b4c0a6599e8cae8ff0fd3d2ca99bfd2a16f28dda51",
+    "since": "2026-12-03T08:41:12Z",
+    "slug": "shoe_lacing_and_boxing",
+    "spec_hash": "sha256:8e8e2e64744940059e90b0e831bb466e98505ed9babac38bc6e349cb57c5cd61"
   },
   {
     "content_digest": "sha256:2ae98669ec699dbb08421575c03a1623472830683368ab661d23e42c4fdc4a0e",
