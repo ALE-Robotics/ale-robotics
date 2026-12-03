@@ -220,11 +220,17 @@ def test_curate_gives_no_score_to_a_verdict_it_cannot_convert(tmp_path):
     assert [(r["episode"], r["score"]) for r in alone] == [("demo_task-00000001", "")]   # kept, without a score
     assert len(problems) == 1 and problems[0].startswith("r1/demo_task-00000001 (demo_task): ")
     assert "neither the measured value (0.5)" in problems[0]
-    # an episode with a score comes first, whichever is asked for
+    # an episode with a score comes first, whichever is asked for; the one that was passed over is named
     make_episode(runs, "r1", "demo_task-00000002", repo, measured=0.4, start=100)
     for pick in ("lowest", "highest"):
-        kept = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), pick=pick)
+        problems = []
+        kept = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), pick=pick, problems=problems)
         assert [(r["episode"], r["score"]) for r in kept] == [("demo_task-00000002", 0.4)]
+        assert len(problems) == 1 and problems[0].startswith("r1/demo_task-00000001 (demo_task): ")
+    # the latest episode is chosen without comparing scores: only the kept one is scored
+    problems = []
+    kept = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), pick="latest", problems=problems)
+    assert ([(r["episode"], r["score"]) for r in kept], problems) == ([("demo_task-00000002", 0.4)], [])
     # a checkout without the task: its metric is unknown, so a reward on record cannot be read as a measurement
     (tmp_path / "empty").mkdir()
     problems = []
@@ -255,17 +261,39 @@ def test_curate_renames_excludes_and_regrades(tmp_path):
     assert row["folder"] == "new_name/claude-code_claude-opus-5-5_effort-high/r1__gii.new_name-00000001"
     assert row["episode"] == "gii.old_name-00000001"                      # the records stay as the engine wrote them
     assert row["notes"] == "grader fixed | measured under its earlier name old_name"
-    # a `score` in the overrides is the reward the regrade's grader reported: converted from its record's metrics
+    # a `score` in the overrides beside a record that holds the reward changes nothing: the record is what counts
     problems = []
     given = TR.curate(inventory(runs), official={"new_name"}, rename={"old_name": "new_name"}, exclude={"r2"},
                       regrades={"r1": {"verification": "regrade_1/verification.json", "score": 1.0}},
                       tasks=TR.Tasks(repo), problems=problems)
     assert (given[0]["score"], problems) == (0.81, [])
-    # ... and without a record that says what was measured, a reward relative to the reference is no score
+    # without a record the `score` is the reward the regrade's grader reported, and a reward relative to the
+    # reference is no score when nothing says what was measured
     given = TR.curate(inventory(runs), official={"new_name"}, rename={"old_name": "new_name"}, exclude={"r2"},
                       regrades={"r1": {"score": 0.5, "note": "no record kept"}}, tasks=TR.Tasks(repo),
                       problems=problems)
     assert given[0]["score"] == "" and "no measured value on record" in problems[0]
+
+
+def test_curate_reads_a_regrades_reward_from_its_record(tmp_path):
+    """A `score` in the overrides written to two decimals (0.33 for 1/3) is neither rule's value of the 0.24 the
+    regrade measured. The record holds the unrounded reward, and that is the one curate converts, as export does."""
+    repo, runs = make_repo(tmp_path), tmp_path / "runs"
+    ep = make_episode(runs, "opus-r1", "gii.demo_task-00000001", repo, measured=0.08, start=0)   # the engine's: 0.11
+    make_episode(runs, "opus-r2", "gii.demo_task-00000002", repo, measured=0.5, start=100)
+    reward, metrics = kit_verdict(0.24)                                   # the regrade: ratio 0.3, reward 1/3
+    record = {"reward": 0.33, "metrics": dict(metrics, reward_exact=reward)}
+    (ep / "regrade_1").mkdir()
+    (ep / "regrade_1" / "verification.json").write_text(json.dumps(record))
+    assert TR.record_reward(record) == reward == 1 / 3
+    assert TR.record_reward({"reward": 0.33}) == 0.33 and TR.record_reward({"rewards": {"reward": 0.5}}) == 0.5
+    assert TR.record_reward({"note": "scored by hand"}) is None
+    for entry in ({"verification": "regrade_1/verification.json", "score": 0.33},
+                  {"verification": "regrade_1/verification.json"}):
+        problems = []
+        kept = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), problems=problems,
+                         regrades={"opus-r1": entry})
+        assert ([(r["run"], r["score"]) for r in kept], problems) == ([("opus-r1", 0.24)], [])
 
 
 def test_inventory_and_curate_from_the_command_line(tmp_path, capsys):
@@ -275,16 +303,44 @@ def test_inventory_and_curate_from_the_command_line(tmp_path, capsys):
                  verdict=(0.9, {"ratio": 0.81, "demo_metric": 0.5}))      # a record that does not agree with itself
     inv, index = tmp_path / "inventory.jsonl", tmp_path / "index.csv"
     assert TR.main(["inventory", "--runs-dir", str(runs), "--out", str(inv)]) == 0
-    assert TR.main(["curate", str(inv), "--out", str(index), "--tasks-dir", str(repo / "tasks"),
-                    "--repo", str(repo)]) == 0
+    curate = ["curate", str(inv), "--out", str(index), "--tasks-dir", str(repo / "tasks"), "--repo", str(repo)]
+    assert TR.main(curate) == 1                                           # index.csv is written, and it is said
     out = capsys.readouterr().out
     assert "scores as measured" in out
     assert "no score, the verdict cannot be scored as measured: r2/demo_task-00000002 (demo_task)" in out
+    assert "1 episode(s) could not be scored as measured" in out and "--accept-unconverted" in out
     with open(index, newline="") as f:
         rows = list(csv.DictReader(f))
     assert list(rows[0]) == TR.INDEX_FIELDS
     assert [(r["run"], r["score"], r["scoring"]) for r in rows] == [("r2", "", "as-measured"),
                                                                     ("r1", "0.74", "as-measured")]
+    assert TR.main(curate + ["--accept-unconverted"]) == 0
+    assert "no score, the verdict cannot be scored as measured" in capsys.readouterr().out
+    assert TR.main(curate + ["--exclude-run", "r2"]) == 0
+    assert "cannot be scored as measured" not in capsys.readouterr().out
+
+
+def test_curate_does_not_pass_over_a_verdict_it_cannot_convert_in_silence(tmp_path, capsys):
+    """The episode that cannot be scored would have been the lowest (it measured 0.5). The selection moves to the
+    other one, so the exit status says that it was made without comparing every episode."""
+    repo, runs = make_repo(tmp_path), tmp_path / "runs"
+    make_episode(runs, "r1", "demo_task-00000001", repo, verdict=(0.9, {"ratio": 0.81, "demo_metric": 0.5}), start=0)
+    make_episode(runs, "r2", "demo_task-00000002", repo, measured=0.72, start=100)
+    inv, index = tmp_path / "inventory.jsonl", tmp_path / "index.csv"
+    assert TR.main(["inventory", "--runs-dir", str(runs), "--out", str(inv)]) == 0
+    curate = ["curate", str(inv), "--out", str(index), "--tasks-dir", str(repo / "tasks"), "--repo", str(repo)]
+
+    def kept():
+        with open(index, newline="") as f:
+            return [(r["run"], r["score"]) for r in csv.DictReader(f)]
+
+    assert TR.main(curate) == 1 and kept() == [("r2", "0.72")]
+    out = capsys.readouterr().out
+    assert "no score, the verdict cannot be scored as measured: r1/demo_task-00000001 (demo_task)" in out
+    assert "the selection was made without comparing them" in out
+    for extra in (["--accept-unconverted"], ["--exclude-run", "r1"], ["--pick", "latest"]):
+        index.unlink()
+        assert TR.main(curate + extra) == 0 and kept() == [("r2", "0.72")]
 
 
 def setup_run(tmp_path: Path, task: str = "demo_task", **episode) -> tuple[Path, Path, Path]:
@@ -303,13 +359,36 @@ def export_args(tmp_path: Path, *extra: str) -> list[str]:
             "--archive", str(tmp_path / "archive"), "--repo", str(tmp_path / "repo"), *extra]
 
 
+def adds_up(doc: dict) -> None:
+    """A log scored as measured can be checked on its own: its three places agree, and the rule gives its score
+    again from what the score block records (the verdict it kept, else its own reward; the measured value; the
+    task's reference record)."""
+    sc, block = doc["score"], doc["reward"]
+    assert list(sc)[:4] == ["reward", "reward_exact", "scoring", "how"] and sc["scoring"] == "as-measured"
+    assert 0.0 <= sc["reward_exact"] <= 1.0 and sc["reward"] == TR.half_up(sc["reward_exact"])
+    assert (block["reward"], block["reward_exact"]) == (sc["reward"], sc["reward_exact"])
+    success = int(sc["reward"] >= 1.0)
+    assert doc["success"] == block["success"] == success and doc["state"] == ("success" if success else "failed")
+    assert sc["rule"].startswith(TR.SCORE_RULE)
+    before = sc.get("reference_relative")
+    if before is not None:                                                # nothing of when or by what it was made
+        assert list(before) == ["reward", "reward_exact", "success", "ratio", "rule"]
+        assert list(sc)[list(sc).index("rule") + 1] == "reference_relative"
+    recorded = before["reward_exact"] if before else sc["reward_exact"]
+    assert TR.as_measured(recorded, sc["measured"], sc["anchor_record"], doc["task"]) == (sc["reward_exact"], sc["how"])
+
+
 def export(tmp_path: Path, *extra: str, task: str = "demo_task", **episode) -> tuple[Path, Path, dict]:
+    """Export the one selected episode; every log that has a reward is checked to add up."""
     if not (tmp_path / "index.csv").exists():
         setup_run(tmp_path, task, **episode)
     archive = tmp_path / "archive"
     assert TR.main(export_args(tmp_path, *extra)) == 0
     folder = archive / task / "claude-code_claude-opus-5-5_effort-high" / f"opus-r1__gii.{task}-abcd1234"
-    return archive, folder, json.loads((folder / "run.json").read_text())
+    doc = json.loads((folder / "run.json").read_text())
+    if doc["score"]["reward"] is not None:
+        adds_up(doc)
+    return archive, folder, doc
 
 
 def test_export_writes_the_record_and_the_index(tmp_path):
@@ -337,7 +416,8 @@ def test_export_writes_the_record_and_the_index(tmp_path):
     assert doc["digest"]["robot_rule"] == r"\b(?:sim_client)\b"          # from the task's payload
     # score: as measured (0.24); the reference's record and the verdict as the grader gave it (0.33) beside it
     sc = doc["score"]
-    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["rule"]) == (0.24, 0.24, "as-measured", TR.SCORE_RULE)
+    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["how"], sc["rule"]) == (
+        0.24, 0.24, "as-measured", "measured", TR.SCORE_RULE)
     assert (sc["metric"], sc["measured"], sc["anchor"], sc["full_at"], sc["ratio"]) == ("demo_metric", 0.24, 0.8, 0.9, 0.3)
     assert sc["reference_relative"]["reward"] == 0.33 and sc["anchor_record"] == ANCHOR
     assert (doc["reward"]["reward"], doc["reward"]["reward_exact"], doc["reward"]["success"]) == (0.24, 0.24, 0)
@@ -406,18 +486,25 @@ def test_the_rule_on_fixed_cases():
     one = {"metric": "m", "direction": "higher", "value": 1.0, "full_at": 1.0}
     grasp = {"metric": "ap_gain", "direction": "higher", "value": 64.47, "full_at": 0.98,
              "baseline_mean_ap": 7.866108398398201}
+    before = 0.5 / 0.5909090909090908 / 0.85                             # what 0.5 read against that reference: 0.9955
     cases = [
         ((1.0, 0.6818181818181819, ref, "t"), (0.6818181818181819, "measured")),      # above the reference: was 1.0
-        ((0.5 / 0.5909090909090908 / 0.85, 0.5, ref, "t"), (0.5, "measured")),
+        ((before, 0.5, ref, "t"), (0.5, "measured")),
         ((0.0, 0.2654, ref, "t"), (0.0, "zero")),                                      # a failed gate: stays 0
         ((0.0, None, ref, "t"), (0.0, "zero")),
         ((0.4391, None, one, "t"), (0.4391, "recorded")),                              # no metric, nothing to divide by
         ((0.4391, None, {}, "t"), (0.4391, "recorded")),
         ((0.1271, 0.1271, {**one, "full_at": 0.98}, "t"), (0.1271, "measured")),      # already absolute
         ((0.37, 0.37, one, "t"), (0.37, "measured")),
-        ((1.0, 1.2, one, "t"), (1.0, "measured")),                                     # clamped
+        ((0.6818181818181819, 0.6818181818181819, ref, "t"), (0.6818181818181819, "measured")),   # applied twice
         ((min(29.0645 / 64.47 / 0.98, 1.0), 29.0645, grasp, "novel_object_6dof_grasp_detection"),
          (29.0645 / (100 - 7.866108398398201), HOW_GRASP)),
+        ((29.0645 / (100 - 7.866108398398201), 29.0645, grasp, "novel_object_6dof_grasp_detection"),
+         (29.0645 / (100 - 7.866108398398201), HOW_GRASP)),
+        # two rewards closer than 1e-6 are the same reward; so are a metric value and the end of [0, 1]
+        ((0.5 + 5e-7, 0.5, ref, "t"), (0.5, "measured")),
+        ((before - 5e-7, 0.5, ref, "t"), (0.5, "measured")),
+        ((1.0, 1.0 + 5e-7, one, "t"), (1.0, "measured")),
     ]
     for args, want in cases:
         got = TR.as_measured(*args)
@@ -426,14 +513,27 @@ def test_the_rule_on_fixed_cases():
                  (0.5, None, ref, "t"),                                  # no measured value, a reference to divide by
                  (None, 0.5, ref, "t"),                                  # no reward
                  (0.5, 0.5, {**one, "direction": "lower"}, "t"),         # a lower-is-better value is no score
+                 (0.7, 7.0, {**one, "value": 10.0}, "t"),                # a metric that is not a fraction: no clamp
+                 (min(29.0645 / 64.47 / 0.98, 1.0), 29.0645, grasp, "another_task"),   # the grasp numbers elsewhere
+                 (1.0, 1.2, one, "t"),                                   # above 1 by more than the tolerance
+                 (1.0, 1.0 + 5e-6, one, "t"),
+                 (0.5 + 1e-4, 0.5, ref, "t"),                            # 1e-4 away from the measured value ...
+                 (before - 1e-4, 0.5, ref, "t"),                         # ... and from its reference-relative value
+                 (0.5 + 5e-6, 0.5, ref, "t"),                            # the tolerance is 1e-6, not 1e-5
+                 (before - 5e-6, 0.5, ref, "t"),
                  (0.3, 29.0645, {**grasp, "baseline_mean_ap": None}, "novel_object_6dof_grasp_detection")]:
         with pytest.raises(TR.CannotConvert):
             TR.as_measured(*args)
+    with pytest.raises(TR.CannotConvert, match=r"the metric value on record \(7\.0\) is not in \[0, 1\]"):
+        TR.as_measured(0.7, 7.0, {**one, "value": 10.0}, "t")
     # the earlier rule, which the conversion checks a record against
     assert TR.reference_relative(0.6818181818181819, ref) == 1.0 and TR.reference_relative(0.5, {}) is None
     assert TR.reference_relative(0.24, ANCHOR) == kit_verdict(0.24)[0]
     assert TR.half_up(0.125) == 0.13 and TR.half_up(0.995) == 1.0 and TR.half_up(0.9949) == 0.99
-    assert TR.MARK == "as-measured" and "reference solution's score is not part of it" in TR.SCORE_RULE
+    assert TR.MARK == "as-measured" and TR.SCORE_TOL == 1e-6
+    assert TR.SCORE_RULE == (
+        "reward = the task's own measurement of the submission, a number in [0, 1], rounded half-up to two decimals; "
+        "it is not divided by the reference solution's score; success = 1 when the reward is 1.0")
 
 
 @pytest.mark.parametrize("case", REAL, ids=[c[0][0] for c in REAL])
@@ -453,17 +553,33 @@ def test_score_as_measured_keeps_the_verdict_only_when_it_was_relative_to_the_re
     reward, metrics = kit_verdict(0.24)
     got = TR.score_as_measured(reward, metrics, ANCHOR, where, "demo_task")
     assert (got["reward"], got["reward_exact"], got["success"], got["measured"], got["ratio"]) == (0.24, 0.24, 0, 0.24, 0.3)
+    assert (got["how"], got["rule"]) == ("measured", TR.SCORE_RULE)
+    # what the verdict read under the earlier rule, and nothing about when or by what it was converted
     assert got["before"] == {"reward": 0.33, "reward_exact": reward, "success": 0, "ratio": 0.3,
-                             "rule": TR.REFERENCE_RELATIVE_RULE, "how": "measured",
-                             "converted": got["before"]["converted"], "tool": "trajectories.py"}
-    assert re.fullmatch(r"20\d\d-\d\d-\d\d", got["before"]["converted"])
+                             "rule": TR.REFERENCE_RELATIVE_RULE}
+    assert list(got["before"]) == ["reward", "reward_exact", "success", "ratio", "rule"]
     assert "full_at" in TR.REFERENCE_RELATIVE_RULE and "full_at" not in TR.SCORE_RULE
     # a verdict that is the measured value itself, from a grader that reports no ratio: nothing to keep
     got = TR.score_as_measured(0.24, {"demo_metric": 0.24}, ANCHOR, where, "demo_task")
-    assert (got["reward"], got["before"], got["ratio"]) == (0.24, None, 0.3)
+    assert (got["reward"], got["how"], got["before"], got["ratio"]) == (0.24, "measured", None, 0.3)
     # the same verdict from a grader that still reports its ratio: kept, with the same reward
     got = TR.score_as_measured(0.24, {"demo_metric": 0.24, "ratio": 0.3}, ANCHOR, where, "demo_task")
-    assert (got["reward"], got["before"]["reward"], got["before"]["how"]) == (0.24, 0.24, "measured")
+    assert (got["reward"], got["how"], got["before"]["reward"]) == (0.24, "measured", 0.24)
+    # a reward on record that is the measured value within the tolerance, but not the same number: it is kept
+    got = TR.score_as_measured(0.24 + 1e-7, {"demo_metric": 0.24}, ANCHOR, where, "demo_task")
+    assert (got["reward_exact"], got["before"]["reward_exact"], got["before"]["reward"]) == (0.24, 0.24 + 1e-7, 0.24)
+    # the reward is rounded half-up, not to the nearest even digit: 0.125 is 0.13
+    got = TR.score_as_measured(0.125, {"demo_metric": 0.125}, ANCHOR, where, "demo_task")
+    assert (got["reward"], got["reward_exact"], round(0.125, 2)) == (0.13, 0.125, 0.12)
+    # the grasp task's own case puts its sentence after the rule; its zero is a zero like any other
+    (task, recorded, measured, anchor), _ = REAL[1]
+    got = TR.score_as_measured(recorded, {"ap_gain": measured}, anchor, where, task)
+    assert (got["how"], got["rule"]) == (HOW_GRASP, TR.SCORE_RULE + TR.SPECIAL[task]["rule"])
+    assert got["rule"].endswith("; for this task the measurement is ap_gain / (100 - baseline_mean_ap), the gain in "
+                                "mean average precision over the starter detector as a fraction of the largest "
+                                "possible gain")
+    got = TR.score_as_measured(0.0, {"ap_gain": 0.0, "ratio": 0.0}, anchor, where, task)
+    assert (got["how"], got["rule"], got["before"]["reward"]) == ("zero", TR.SCORE_RULE, 0.0)
     # no verdict at all: no score under any rule, and nothing to convert
     got = TR.score_as_measured(None, {}, ANCHOR, where, "demo_task")
     assert (got["reward"], got["reward_exact"], got["success"], got["before"]) == (None, None, 0, None)
@@ -482,8 +598,8 @@ def test_export_converts_a_reference_relative_verdict(tmp_path, monkeypatch):
     archive, _, doc = export(tmp_path, task="dexhand_shape_sorter_all_pieces", anchor=anchor,
                              measured=0.6818181818181819)
     sc = doc["score"]
-    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["rule"]) == (
-        0.68, 0.6818181818181819, "as-measured", TR.SCORE_RULE)
+    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["how"], sc["rule"]) == (
+        0.68, 0.6818181818181819, "as-measured", "measured", TR.SCORE_RULE)
     assert (doc["state"], doc["success"]) == ("failed", 0)               # success follows the reward
     assert (doc["reward"]["reward"], doc["reward"]["reward_exact"], doc["reward"]["success"]) == (
         0.68, 0.6818181818181819, 0)
@@ -496,11 +612,10 @@ def test_export_converts_a_reference_relative_verdict(tmp_path, monkeypatch):
     assert sc["anchor_record"] == anchor and "tests/anchor.json" in sc["anchor_source"]
     assert sc["reference_relative"] == {
         "reward": 1.0, "reward_exact": 1.0, "success": 1, "ratio": 1.1538461538461542,
-        "rule": TR.REFERENCE_RELATIVE_RULE, "how": "measured", "converted": "2026-12-02",
-        "tool": "trajectories.py"}
-    keys = list(sc)
-    assert keys[:4] == ["reward", "reward_exact", "scoring", "ratio"]
-    assert keys[keys.index("rule") + 1] == "reference_relative"
+        "rule": TR.REFERENCE_RELATIVE_RULE}
+    assert list(sc) == ["reward", "reward_exact", "scoring", "how", "ratio", "metric", "direction", "measured",
+                        "anchor", "full_at", "cap", "anchor_source", "anchor_record", "rule", "reference_relative",
+                        "diagnostic", "criteria", "grader_log_tail", "regrade", "engine"]
     # the index row: the reward as measured, the reference's record, and the mark as its last field
     row = json.loads((archive / "index" / "arm.json").read_text())["runs"][0]
     assert (row["reward"], row["success"], row["state"], row["scoring"]) == (0.68, 0, "failed", "as-measured")
@@ -510,6 +625,11 @@ def test_export_converts_a_reference_relative_verdict(tmp_path, monkeypatch):
     assert (top["v"], top["solved"]) == (3, {"arm": 0})
     with open(archive / "index.csv", newline="") as f:
         assert [(r["score"], r["scoring"]) for r in csv.DictReader(f)] == [("0.6818", "as-measured")]
+    # the same episode exported on another day: the same score block, to the byte
+    monkeypatch.setattr(TR, "now_utc", lambda: "2026-12-09T10:00:00Z")
+    _, _, later = export(tmp_path, task="dexhand_shape_sorter_all_pieces")
+    assert (doc["exported"]["at"], later["exported"]["at"]) == ("2026-12-02T10:00:00Z", "2026-12-09T10:00:00Z")
+    assert json.dumps(later["score"]) == json.dumps(sc) and later["reward"] == doc["reward"]
 
 
 def test_export_takes_success_from_the_reward(tmp_path):
@@ -528,22 +648,31 @@ def test_export_of_a_verdict_that_is_already_the_measured_value(tmp_path):
     and nothing to keep from before."""
     _, _, doc = export(tmp_path, verdict=(0.24, {"demo_metric": 0.24}))
     sc = doc["score"]
-    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["rule"]) == (0.24, 0.24, "as-measured", TR.SCORE_RULE)
+    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["how"], sc["rule"]) == (
+        0.24, 0.24, "as-measured", "measured", TR.SCORE_RULE)
     assert "reference_relative" not in sc and "ratio" not in doc["reward"]
     assert (sc["measured"], sc["ratio"], sc["anchor"], sc["full_at"]) == (0.24, 0.3, 0.8, 0.9)   # the reference's record
     assert (doc["state"], doc["success"]) == ("failed", 0)
 
 
+def test_export_rounds_the_reward_half_up(tmp_path):
+    """0.125 is the reward 0.13 (the engine's rounding), where round() gives 0.12."""
+    archive, _, doc = export(tmp_path, verdict=(0.125, {"demo_metric": 0.125}))
+    assert (doc["score"]["reward"], doc["score"]["reward_exact"], doc["reward"]["reward"]) == (0.13, 0.125, 0.13)
+    assert json.loads((archive / "index" / "arm.json").read_text())["runs"][0]["reward"] == 0.13
+
+
 def test_export_of_an_episode_without_a_verdict(tmp_path):
-    """The grader never scored it: no reward under any rule, nothing to convert, and the log still carries the
-    mark, so nobody takes it for a log of the earlier rule."""
+    """The grader never scored it: no reward under any rule, no case of the rule that gave one, nothing to convert.
+    (Whether such a log carries the mark is not asserted here: that is not settled.)"""
     archive, _, doc = export(tmp_path, measured=None)
     sc = doc["score"]
-    assert (sc["reward"], sc["reward_exact"], sc["scoring"], sc["measured"], sc["ratio"]) == (
-        None, None, "as-measured", None, None)
+    assert (sc["reward"], sc["reward_exact"], sc.get("how"), sc["measured"], sc["ratio"]) == (
+        None, None, None, None, None)
     assert "reference_relative" not in sc and (doc["state"], doc["success"]) == ("failed", 0)
+    assert (doc["reward"]["reward"], doc["reward"]["reward_exact"], doc["reward"]["success"]) == (None, None, 0)
     row = json.loads((archive / "index" / "arm.json").read_text())["runs"][0]
-    assert (row["reward"], row["success"], row["scoring"]) == (None, 0, "as-measured")
+    assert (row["reward"], row["success"]) == (None, 0)
 
 
 def test_export_of_a_reward_without_a_measured_value(tmp_path):
@@ -552,7 +681,7 @@ def test_export_of_a_reward_without_a_measured_value(tmp_path):
     _, _, doc = export(tmp_path, task=task, anchor=anchor, verdict=(recorded, {}))
     sc = doc["score"]
     assert (sc["reward"], sc["reward_exact"], sc["measured"], sc["ratio"]) == (0.44, 0.43908627538301365, None, None)
-    assert sc["scoring"] == "as-measured" and "reference_relative" not in sc
+    assert (sc["scoring"], sc["how"]) == ("as-measured", "recorded") and "reference_relative" not in sc
 
 
 def test_export_of_an_absolute_verdict_that_still_reports_a_ratio(tmp_path):
@@ -562,9 +691,9 @@ def test_export_of_an_absolute_verdict_that_still_reports_a_ratio(tmp_path):
     _, _, doc = export(tmp_path, task=task, anchor=anchor,
                        verdict=(recorded, {"ratio": recorded, "anchor_recorded": 1.0, "facing_score": measured}))
     sc = doc["score"]
-    assert (sc["reward"], sc["reward_exact"]) == (0.13, 0.12708981930993316)
-    assert (sc["reference_relative"]["reward"], sc["reference_relative"]["reward_exact"],
-            sc["reference_relative"]["how"]) == (0.13, 0.12708981930993316, "measured")
+    assert (sc["reward"], sc["reward_exact"], sc["how"]) == (0.13, 0.12708981930993316, "measured")
+    assert sc["reference_relative"] == {"reward": 0.13, "reward_exact": 0.12708981930993316, "success": 0,
+                                        "ratio": 0.12708981930993316, "rule": TR.REFERENCE_RELATIVE_RULE}
 
 
 def test_export_keeps_a_zero_with_a_recorded_metric_value(tmp_path):
@@ -574,23 +703,24 @@ def test_export_keeps_a_zero_with_a_recorded_metric_value(tmp_path):
     sc = doc["score"]
     assert (sc["reward"], sc["reward_exact"], sc["measured"], sc["ratio"]) == (0.0, 0.0, 0.26537509675, 0.0)
     assert (doc["state"], doc["success"], doc["reward"]["reward"]) == ("failed", 0, 0.0)
-    assert (sc["reference_relative"]["reward"], sc["reference_relative"]["how"]) == (0.0, "zero")
+    assert (sc["how"], sc["rule"]) == ("zero", TR.SCORE_RULE)
+    assert sc["reference_relative"] == {"reward": 0.0, "reward_exact": 0.0, "success": 0, "ratio": 0.0,
+                                        "rule": TR.REFERENCE_RELATIVE_RULE}
 
 
-def test_export_of_the_grasp_task(tmp_path, monkeypatch):
+def test_export_of_the_grasp_task(tmp_path):
     """Its metric is a gain in average-precision points over the starter detector: as measured, the reward is the
-    gain over the largest possible gain, not the gain over the reference's."""
-    monkeypatch.setattr(TR, "now_utc", lambda: "2026-12-02T10:00:00Z")
+    gain over the largest possible gain, not the gain over the reference's. The log's rule says so."""
     (task, recorded, measured, anchor), _ = REAL[1]
     assert kit_verdict(measured, anchor)[0] == recorded                  # the verdict the grader gave: 0.46
     archive, _, doc = export(tmp_path, task=task, anchor=anchor, measured=measured)
     sc = doc["score"]
     assert (sc["reward"], sc["reward_exact"], sc["measured"]) == (0.32, 0.31545944605979737, 29.064506407974722)
     assert sc["reward_exact"] == measured / (100 - anchor["baseline_mean_ap"])
+    assert (sc["how"], sc["rule"]) == (HOW_GRASP, TR.SCORE_RULE + TR.SPECIAL[task]["rule"])
     assert sc["reference_relative"] == {
         "reward": 0.46, "reward_exact": 0.46000194810492795, "success": 0, "ratio": 0.45080190914282936,
-        "rule": TR.REFERENCE_RELATIVE_RULE, "how": HOW_GRASP, "converted": "2026-12-02",
-        "tool": "trajectories.py"}
+        "rule": TR.REFERENCE_RELATIVE_RULE}
     assert json.loads((archive / "index" / "arm.json").read_text())["runs"][0]["reward"] == 0.32
 
 
@@ -612,11 +742,69 @@ def test_export_of_a_regrade_scores_the_regrade_and_keeps_both_verdicts(tmp_path
     assert doc["reward"]["demo_metric"] == 0.81 and doc["notes"] == ["grader fixed"]
 
 
+def test_export_fails_for_a_regrade_whose_reward_cannot_be_read(tmp_path, capsys):
+    """A regrade is the verdict that counts. When no reward can be read for it, the export of the episode fails:
+    the episode is not written as one the grader never scored, and not with the engine's verdict."""
+    repo, runs = make_repo(tmp_path), tmp_path / "runs"
+    ep = make_episode(runs, "opus-r1", "gii.demo_task-abcd1234", repo, measured=0.08)   # the engine's verdict: 0.11
+    (ep / "regrade_1").mkdir()
+    (ep / "regrade_1" / "verification.json").write_text(json.dumps({"note": "scored by hand"}))
+    regrades = {"opus-r1": {"verification": "regrade_1/verification.json", "score": 0.5, "note": "grader fixed"}}
+    problems = []
+    rows = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), regrades=regrades,
+                     problems=problems)
+    assert (rows[0]["score"], rows[0]["regrade"]) == ("", "regrade_1/verification.json")
+    assert "no measured value on record and the reference record is 0.8 / 0.9" in problems[0]
+    TR.write_index(tmp_path / "index.csv", rows)
+    assert TR.main(export_args(tmp_path)) == 1
+    assert ("cannot be scored as measured: the regrade regrade_1/verification.json holds no reward"
+            in capsys.readouterr().out)
+    assert not list((tmp_path / "archive").glob("*/*/*/run.json"))
+    # the record says what was measured, but not the reward its grader gave. curate has that reward from the
+    # overrides; export has only the selection's score, which is as measured and is not that reward
+    reward, metrics = kit_verdict(0.24)
+    (ep / "regrade_1" / "verification.json").write_text(json.dumps({"metrics": metrics}))
+    regrades["opus-r1"]["score"] = reward
+    rows = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo), regrades=regrades)
+    assert rows[0]["score"] == 0.24
+    TR.write_index(tmp_path / "index.csv", rows)
+    assert TR.main(export_args(tmp_path)) == 1
+    assert "records demo_metric = 0.24 but not the reward its grader gave" in capsys.readouterr().out
+    assert not list((tmp_path / "archive").glob("*/*/*/run.json"))
+    # with the reward in the record the log is written: the regrade's score, and both verdicts as recorded
+    (ep / "regrade_1" / "verification.json").write_text(json.dumps({"metrics": dict(metrics, reward_exact=reward)}))
+    _, _, doc = export(tmp_path)
+    sc = doc["score"]
+    assert (sc["reward"], sc["reference_relative"]["reward"], sc["regrade"]["reward"], sc["engine"]["reward"]) == (
+        0.24, 0.33, reward, 0.11)
+
+
+def test_export_of_a_regrade_given_by_its_score_alone(tmp_path):
+    """The regrade's record holds neither a reward nor a metric value, and the task scores without a reference to
+    divide by: the `score` given in the overrides is the measurement, and the selection carries it to the log."""
+    one = {"metric": "demo_metric", "direction": "higher", "value": 1.0, "full_at": 1.0}
+    repo, runs = make_repo(tmp_path, anchor=one), tmp_path / "runs"
+    ep = make_episode(runs, "opus-r1", "gii.demo_task-abcd1234", repo, measured=0.2, anchor=one)
+    (ep / "regrade_1").mkdir()
+    (ep / "regrade_1" / "verification.json").write_text(json.dumps({"note": "scored by hand"}))
+    rows = TR.curate(inventory(runs), official={"demo_task"}, tasks=TR.Tasks(repo),
+                     regrades={"opus-r1": {"verification": "regrade_1/verification.json", "score": 0.5}})
+    assert rows[0]["score"] == 0.5
+    TR.write_index(tmp_path / "index.csv", rows)
+    _, _, doc = export(tmp_path)
+    sc = doc["score"]
+    assert (sc["reward"], sc["reward_exact"], sc["how"], sc["measured"]) == (0.5, 0.5, "recorded", None)
+    assert "reference_relative" not in sc and (sc["regrade"]["reward"], sc["engine"]["reward"]) == (0.5, 0.2)
+
+
 @pytest.mark.parametrize("verdict, anchor, reason", [
     ((0.9, {"ratio": 0.81, "demo_metric": 0.5}), None, "neither the measured value (0.5)"),
     ((0.5, {"ratio": 0.45}), None, "no measured value on record and the reference record is 0.8 / 0.9"),
     ((0.5, {"demo_metric": 0.5}), dict(ANCHOR, direction="lower"), "a lower-is-better value is no score"),
-], ids=["inconsistent", "no-measured-value", "lower-is-better"])
+    # a metric in points, not a fraction: the verdict 0.7 was 7.0 against the reference's 10.0, and 7.0 is no score
+    ((0.7, {"ratio": 0.7, "demo_metric": 7.0}), dict(ANCHOR, value=10.0, full_at=1.0),
+     "the metric value on record (7.0) is not in [0, 1]"),
+], ids=["inconsistent", "no-measured-value", "lower-is-better", "not-a-fraction"])
 def test_export_fails_for_a_record_that_cannot_be_converted(tmp_path, capsys, verdict, anchor, reason):
     """No number is written for it: no run.json, no index row, exit status 1 and the reason."""
     setup_run(tmp_path, verdict=verdict, anchor=anchor)
@@ -659,11 +847,12 @@ def test_export_fails_without_the_tasks_anchor(tmp_path, capsys):
 
 def test_the_index_marks_logs_scored_as_measured_and_tolerates_earlier_ones(tmp_path, capsys):
     archive, _, doc = export(tmp_path)
+    assert "carry no `scoring`" not in capsys.readouterr().out            # a selection of this curate: nothing to say
     # a second folder holds a run.json written under the reference-relative rule: no score.scoring
     rel = "demo_task/claude-code_claude-fable-5-1_effort-high/fable-r1__gii.demo_task-00000009"
     earlier = json.loads(json.dumps(doc))
     earlier.update(slug="demo_task--00000009", model="claude-fable-5-1", run="claude_code-fable_5_1-high", folder=rel)
-    del earlier["score"]["scoring"], earlier["score"]["reference_relative"]
+    del earlier["score"]["scoring"], earlier["score"]["how"], earlier["score"]["reference_relative"]
     earlier["score"].update(reward=0.33, reward_exact=1 / 3, rule=TR.REFERENCE_RELATIVE_RULE)
     (archive / rel).mkdir(parents=True)
     (archive / rel / "run.json").write_text(json.dumps(earlier))
@@ -680,7 +869,12 @@ def test_the_index_marks_logs_scored_as_measured_and_tolerates_earlier_ones(tmp_
     assert [r["scoring"] for r in TR.read_index(tmp_path / "index.csv")] == ["", ""]
     capsys.readouterr()
     assert TR.main(export_args(tmp_path, "--only", "another_task")) == 0  # nothing exported again; the index rebuilt
-    assert f"not scored as measured: {rel}" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert f"not scored as measured: {rel}" in out
+    # the selection itself is named too: the archive's index.csv is a copy of it, verdict rewards and all
+    assert "index.csv: 2 of 2 row(s) carry no `scoring`" in out and "Run curate again" in out
+    with open(archive / "index.csv", newline="") as f:
+        assert "scoring" not in (csv.DictReader(f).fieldnames or [])
     runs = {r["run"]: r for r in json.loads((archive / "index" / "arm.json").read_text())["runs"]}
     assert (runs["claude_code-opus_5_5-high"]["reward"], runs["claude_code-opus_5_5-high"]["scoring"]) == (
         0.24, "as-measured")

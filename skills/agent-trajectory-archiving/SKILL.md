@@ -82,11 +82,11 @@ version); `--dry-run` shows what it would copy and remove. Tell whoever ran the 
 the reward, the agent's time and the cost.
 
 Every score here is **as measured** (section 7.1): the task's own measurement of the submission, a
-number in [0, 1], not relative to the task's reference solution. `inventory` lists each episode's
-verdict as the engine recorded it (`reward`, `reward_exact`, `metrics`); `curate` and `export` turn
-it into the score, and for that they read the task's `tests/anchor.json` (it names the task's
-metric) from the checkout given with `--repo`, at the task commit the run recorded. Give both the
-same checkout.
+number in [0, 1], not divided by the score of the task's reference solution. `inventory` lists
+each episode's verdict as the engine recorded it (`reward`, `reward_exact`, `metrics`); `curate`
+and `export` turn it into the score, and for that they read the task's `tests/anchor.json` (it
+names the task's metric) from the checkout given with `--repo`, at the task commit the run
+recorded. Give both the same checkout.
 
 The export reads files and writes only inside the archive; it starts no container and uses no GPU.
 On a shared machine run it on the cores you were given (`taskset -c <cores>`).
@@ -107,9 +107,15 @@ On a shared machine run it on the cores you were given (`taskset -c <cores>`).
   only when no other has a score, and one without a score only when none has one.
 - **Scores are compared as measured** (section 7.1), not as the verdicts' rewards: two runs above
   the reference solution both had the reward 1.0 while it was relative to the reference, and they
-  differ in what the task measured. An episode whose verdict cannot be scored as measured has no
-  score; `curate` prints the reason. An inventory written by an earlier version of the script
+  differ in what the task measured. An inventory written by an earlier version of the script
   (rows without `metrics`) is refused: run `inventory` again.
+- **A verdict that cannot be scored as measured** gives its episode no score: the episode counts
+  like one the grader never scored. `curate` prints the reason, still writes `index.csv`, and ends
+  with **exit status 1**: the selection was made without comparing that episode, which may have
+  been the lowest-scoring one. Regrade the episode, leave its run out (`--exclude-run`), or pass
+  `--accept-unconverted` to take the selection as it is. When such an episode is the one kept,
+  `export` fails for it. With `--pick latest` no score decides, and only the kept episode is
+  scored.
 - **Overrides** (`--overrides FILE`, JSON; the flags `--task`, `--rename`, `--exclude-run` do the
   same for single values):
 
@@ -118,7 +124,7 @@ On a shared machine run it on the cores you were given (`taskset -c <cores>`).
     "tasks": ["<task in an open pull request>"],
     "rename": {"<earlier name>": "<current name>"},
     "exclude_runs": ["<run id another run superseded>"],
-    "regrades": {"<run id> or <run id>/<episode id>": {"verification": "<path>", "score": 0.5, "note": "why"}},
+    "regrades": {"<run id> or <run id>/<episode id>": {"verification": "<path>", "note": "why"}},
     "notes": {"<run id>": "a note for the index"}
   }
   ```
@@ -126,17 +132,26 @@ On a shared machine run it on the cores you were given (`taskset -c <cores>`).
   `rename`: a task measured under an earlier name goes under its current name (the folder is
   renamed, the records stay as the engine wrote them, the note names the earlier name).
   `regrades`: the same submission scored again (for example after a grader fix): its verdict
-  replaces the engine's and is scored as measured like it, from the metrics of its own record;
-  `verification` (relative to the episode folder, or absolute) is the regrade's result file and
-  goes into the archive, and the note says why. `score`, when given, is the reward the regrade's
-  grader reported, not a score as measured. A key without `/<episode id>` applies to every episode
-  of the run.
+  replaces the engine's and is scored as measured like it, from the reward and the metrics of its
+  own record; `verification` (relative to the episode folder, or absolute) is the regrade's result
+  file and goes into the archive, and the note says why. `curate` and `export` read the reward
+  from that record: `metrics.reward_exact`, else `reward`, else `rewards.reward`. A key without
+  `/<episode id>` applies to every episode of the run.
+
+  `"score": <number>` in a regrade's entry is only for a record that holds no reward. It is the
+  reward the regrade's grader reported, not a score as measured: give it unrounded, because the
+  rule checks it against the measured value to 1e-6. Beside a record that holds a reward it is not
+  used. `export` reads the selection, not the overrides, and the selection's score is as measured:
+  a record that holds the task's metric value but no reward therefore fails there with the reason.
+  Write the reward into the record (`metrics.reward_exact`).
 - A round is **one episode per task**: run each model once, not three times.
 
 `index.csv` columns: `task, agent, score, status, run_date, task_commit, run, episode, regrade,
 notes, folder, scoring`. `score` is the score as measured, to four decimals, and `scoring` says so
-(`as-measured`). A file without the `scoring` column was written before 2026-12-02: its scores
-are the verdicts' rewards, and `export` still reads it.
+(`as-measured`). A file without the `scoring` column was written by an earlier version of the
+script: its scores are the verdicts' rewards. `export` still reads it and says so; the archive's
+`index.csv` is a copy of the selection as it was given, so run `curate` again for one whose scores
+are as measured.
 
 ## 5. The archive
 
@@ -205,7 +220,7 @@ One document per kept episode, next to the engine's records.
 | `sim`, `sim_total` | simulator submit and reset counts, only for a task's MCP robot tools; null where the agent's simulator commands run inside its own programs | |
 | `step_times` | `recorded` | |
 | `ale` | run and episode id, status, failure, start and end, engine commit and version, harness version, native session, every phase with its duration | `result.json`, `lock.json` |
-| `score` | `reward` and `reward_exact` as measured, `scoring` (`as-measured`), the `rule`; the reference's record (`ratio`, `metric`, `direction`, `measured`, `anchor`, `full_at`, `cap`, `anchor_source`, `anchor_record`); `reference_relative` when the verdict was relative to the reference; the grader's `diagnostic` and `criteria`, the tail of the grader's log, the `regrade` and the engine's own verdict when one replaced it (section 7.1) | `verification.json`, `tests/anchor.json` at the task commit |
+| `score` | `reward` and `reward_exact` as measured, `scoring` (`as-measured`), `how` (the case of the rule that gave the reward); the reference's record (`ratio`, `metric`, `direction`, `measured`, `anchor`, `full_at`, `cap`, `anchor_source`, `anchor_record`); the `rule`; `reference_relative` when the verdict was relative to the reference; the grader's `diagnostic` and `criteria`, the tail of the grader's log, the `regrade` and the engine's own verdict when one replaced it (section 7.1) | `verification.json`, `tests/anchor.json` at the task commit |
 | `task_info` | task commit, path, the name it was measured under, content digest, `site` (`<platform>/<task>`) | `lock.json` |
 | `notes`, `folder`, `files` | the index notes, the folder's path in the archive, what each file in the folder is | |
 | `replays`, `poster_info` | what each replay shows and where it came from; where the poster came from | `--extras` |
@@ -223,10 +238,12 @@ When the conversion failed it is the native session log, verbatim.
 ### 7.1 The score is as measured
 
 `reward` is the task's own measurement of the submission, a number in [0, 1]: rounded half-up to
-two decimals in `reward`, exact in `reward_exact`. The reference solution's score is not part of
-it. `success` is 1 when the reward is 1.0, and `state` follows it. `score.scoring` is
-`as-measured` and `score.rule` holds the rule's text. An episode the grader never scored has a
-null reward under any rule; its log carries the mark as well.
+two decimals in `reward`, exact in `reward_exact`. It is not divided by the reference solution's
+score. `success` is 1 when the reward is 1.0, and `state` follows it. `score.scoring` is
+`as-measured`, `score.how` names the case of the rule that gave the reward (`zero`, `measured`,
+`recorded`, or the formula of a task with its own case), and `score.rule` holds the rule's text.
+An episode the grader never scored has no reward under any rule: `reward`, `reward_exact` and
+`how` are null.
 
 A grader's verdict can still be relative to its task's reference solution:
 `ratio = clamp(measured / anchor, 0, cap)`, `reward = clamp(ratio / full_at, 0, 1)`, with `anchor`
@@ -234,22 +251,27 @@ A grader's verdict can still be relative to its task's reference solution:
 convert such a verdict from what the verdict itself records; nothing is run again:
 
 - a verdict of 0 stays 0 (nothing was measured, or a gate failed), also when a metric value was
-  recorded;
-- otherwise the score is the measured value of the task's metric (the key `tests/anchor.json`
-  names as `metric`), clamped to [0, 1]. The record has to agree with itself: the reward on record
-  must be that value, or the reference-relative rule's value of it, within 1e-6;
+  recorded (`how`: `zero`);
+- otherwise the score is the measured value of the task's metric, the key `tests/anchor.json`
+  names as `metric` (`how`: `measured`). The value has to lie in [0, 1], within 1e-6: a metric
+  that is not a fraction is not a score as it is, and it is not clamped into one. The record has
+  to agree with itself: the reward on record must be that value, or the reference-relative rule's
+  value of it, within 1e-6;
 - `novel_object_6dof_grasp_detection` measures a gain in average-precision points over its starter
   detector, not a fraction: its score is that gain over the largest possible gain,
-  `ap_gain / (100 - baseline_mean_ap)`;
+  `ap_gain / (100 - baseline_mean_ap)`. That formula is its `how`, and its `score.rule` ends with
+  a sentence that says so;
 - a verdict that records no metric value keeps its reward when the task's reference record is
-  1.0 / 1.0: the grader wrote the measurement as the reward.
+  1.0 / 1.0 (`how`: `recorded`): the grader wrote the measurement as the reward.
 
 A verdict that is already the measured value comes out unchanged, so the same rule serves both
-kinds of grader. Everything else is not converted: a lower-is-better metric, a reward that is
-neither rule's value of the measured value, no measured value where there is a reference to
-divide by, a task whose `tests/anchor.json` the checkout does not have. `curate` then gives the
-episode no score and prints the reason; `export` fails for that episode with the reason (exit
-status 1), writes nothing for it and leaves the folder the archive had.
+kinds of grader. Everything else is not converted: a lower-is-better metric, a metric value
+outside [0, 1], a reward that is neither rule's value of the measured value, no measured value
+where there is a reference to divide by, a task whose `tests/anchor.json` the checkout does not
+have. `curate` then gives the episode no score, prints the reason and ends with exit status 1
+(section 4); `export` fails for that episode with the reason (exit status 1), writes nothing for
+it and leaves the folder the archive had. So does `export` for a regrade whose reward it cannot
+read: a regrade is the verdict that counts, and the engine's does not stand in for it.
 
 What a log keeps beside the score:
 
@@ -257,15 +279,16 @@ What a log keeps beside the score:
   `anchor_record`: the task's record of its reference solution (what the reference measured, the
   tolerance its review allowed) and how the run compares with it. They are not part of the score.
 - `score.reference_relative`, only when the verdict was relative to the reference (its metrics
-  carry `ratio`, or its reward is not the score): `reward`, `reward_exact`, `success` and `ratio`
-  as the verdict had them, the `rule` they followed, `how` the score was taken (`measured`,
-  `zero`, `recorded`, or the grasp task's formula), the UTC date `converted`, and the `tool`.
+  carry `ratio`, or its reward is not the score): what the verdict read under that rule, which is
+  its `reward`, `reward_exact`, `success` and `ratio`, and the `rule`'s text. Nothing in the score
+  block says when or by what a verdict was converted, so the same episode gives the same score
+  block whenever it is exported.
 - the grader's metrics in `reward`, `score.regrade`, `score.engine`, and the engine's own records
   (`result.json`, `verification.json`): as recorded, with the reward of the rule they were made
   under.
 
-A `run.json` without `score.scoring` was written before 2026-12-02 under the reference-relative
-rule: export the episode again.
+A `run.json` without `score.scoring` was written by an earlier version of the script, under the
+reference-relative rule: export the episode again.
 
 ## 8. The index
 

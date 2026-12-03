@@ -988,43 +988,68 @@ The change comes in two steps.
   `identity-history.json` is as it was. The graders' verdicts are still relative to the reference, so the tool
   converts a verdict where it reads it, from what the verdict records and without running anything:
   - a verdict of 0 stays 0, also when a metric value was recorded (a failed gate);
-  - otherwise the score is the measured value of the task's metric, clamped to [0, 1], provided the reward on
-    record is that value or the reference-relative value of it (within 1e-6);
+  - otherwise the score is the measured value of the task's metric, provided the reward on record is that value or
+    the reference-relative value of it (within 1e-6). The value has to lie in [0, 1] (within 1e-6): a metric that
+    is not a fraction is not a score as it is, and it is not clamped into one;
   - `novel_object_6dof_grasp_detection` measures a gain in average-precision points, not a fraction: its score is
-    `ap_gain / (100 - baseline_mean_ap)`, the gain over the largest possible gain;
+    `ap_gain / (100 - baseline_mean_ap)`, the gain over the largest possible gain. It is the one task of the 72
+    whose reference measured more than 1, and the one with a case of its own;
   - a verdict without a metric value keeps its reward when the task's reference record is 1.0 / 1.0.
 
   A verdict that is already the measured value comes out unchanged, so the same rule serves the graders of the
   next step. A record that does not say what the task measured is not converted: `export` fails for that episode
-  with the reason and writes nothing for it, and `curate` gives it no score.
+  with the reason and writes nothing for it. `curate` gives it no score, still writes `index.csv`, and ends with
+  exit status 1, because the selection was made without comparing that episode (`--exclude-run` or
+  `--accept-unconverted` say that this is wanted).
 - **What the tool writes.** `run.json` (still format 3): `reward`, `reward_exact`, `success` and `state` as
-  measured; `success` is 1 when the reward is 1.0 (it was `ratio >= full_at`). `score.scoring` is `as-measured`
-  and `score.rule` the new rule. `ratio`, `anchor`, `full_at`, `cap`, `anchor_source` and `anchor_record` stay in
-  the score block as the reference's record. `score.reference_relative` keeps the verdict as the grader gave it
-  (reward, exact reward, success, ratio, the earlier rule's text, which branch gave the score, the date) when the
-  verdict was relative to the reference. An index row and `index.csv` get `scoring` as their last field;
-  `index.json` stays `v` 3, because the field is appended and the rule of a row is told by the row. `curate` compares
-  scores as measured (an inventory row now carries the grader's metrics, and `curate` takes `--repo` like `export`).
+  measured; `success` is 1 when the reward is 1.0 (it was `ratio >= full_at`). In the score block `scoring` is
+  `as-measured`, `how` names the case of the rule that gave the reward (`zero`, `measured`, `recorded`, or the
+  grasp task's formula) and `rule` is the new rule's text, for the grasp task with a sentence about its formula.
+  `ratio`, `anchor`, `full_at`, `cap`, `anchor_source` and `anchor_record` stay as the reference's record.
+  `score.reference_relative` holds what the verdict read under the earlier rule (reward, exact reward, success,
+  ratio, that rule's text) when the verdict was relative to the reference: its metrics carry `ratio`, or its reward
+  is not the score. Nothing in the score block says when or by what a verdict was converted, so the same episode
+  gives the same score block whenever it is exported. An index row and `index.csv` get `scoring` as their last
+  field; `index.json` stays `v` 3, because the field is appended and the rule of a row is told by the row. `curate`
+  compares scores as measured (an inventory row now carries the grader's metrics, and `curate` takes `--repo` like
+  `export`). A regrade's reward is read from its record by `curate` and `export` alike; the overrides' `score`
+  stands in only for a record that holds none, and a regrade whose reward cannot be read fails in `export`.
   The field guide is section 7.1 of `skills/agent-trajectory-archiving/SKILL.md`.
 - **Next step: the graders** (separate pull requests): their verdict becomes the measured value itself. The texts
   about graders, `tests/anchor.json`, the kit, validation and review (in `README.md`, `CLAUDE.md`,
   `CONTRIBUTING.md`, `templates/README.md`, `docs/architecture.md`, `docs/contributing-a-task.md` and the
   onboarding skills) are unchanged here and still describe the reference-relative verdict; they change with the
   graders. Until then a verdict's `reward` and the reward of the task log made from it can differ.
-- **Checked.** The rule in the script against the reference implementation of the conversion: no difference on
-  400,000 generated records, and on the recorded numbers of 386 existing task logs (reward on record, metric value,
-  anchor record) the same reward, exact reward and success for every one (295 by the measured value, 87 zeros, 3 by
-  the grasp formula, 1 by the recorded reward). `tests/test_trajectories.py`: the rule's fixed cases and six real
-  verdicts (a run above the reference 1.0 → 0.68, the grasp task 0.46 → 0.32, a zero with a measured value, a
-  reward without a metric value, a reward that is already the measured value, 0.99995 → reward 1.0 and now a
-  success); exported logs for each of them; a verdict that cannot be converted (no `run.json`, exit status 1, the
-  folder the archive had left as it was); `curate` choosing by the measured value; an index that holds an earlier
-  log beside a new one. Each of 15 deliberate faults put into the script fails at least one test. The root test
-  suite passes; `ruff check harness scripts` reports what it reported before (nothing in this script).
-- **Left as it is.** An archive made before this change holds `run.json` files without `score.scoring`: `export`
-  lists them when it rebuilds the index and their rows carry no `scoring`; export those episodes again. An
-  inventory made before it is refused by `curate` (run `inventory` again). The open pull request #60 changes the
-  same script and has to take the rule over when it merges `main`.
+- **Checked.** The rule in the script against the reference implementation of the conversion of the published
+  task logs: its fixed cases all pass with the script's function in place of its own, and there is no difference on
+  400,000 generated records. On the recorded numbers of 386 existing task logs (reward on record, metric value,
+  anchor record) the script gives every log the reward, exact reward, success, `how`, rule text and
+  `reference_relative` numbers of its converted log (295 by the measured value, 87 zeros, 3 by the grasp formula,
+  1 by the recorded reward). An episode exported by the script as it was on `main` and then converted has the same
+  score block, to the byte, as the same episode exported now (14 kinds of verdict and a regrade), and every such
+  log passes the conversion's own check of a converted log. One kind differs on purpose: a verdict that is already
+  the measured value and reports no `ratio` gets no `reference_relative` here, while the conversion of an earlier
+  log keeps that log's `success` where the earlier formula (`ratio >= full_at`, the ratio computed from the
+  measured value) had given another one. `tests/test_trajectories.py`: the rule's fixed cases,
+  its tolerance from both sides and six real verdicts (a run above the reference 1.0 → 0.68, the grasp task
+  0.46 → 0.32, a zero with a measured value, a reward without a metric value, a reward that is already the
+  measured value, 0.99995 → reward 1.0 and now a success); exported logs for each of them, each checked to give
+  its own score again from what its score block records; the same score block on another day; half-up rounding
+  (0.125 → 0.13); verdicts that cannot be converted, a metric in points among them (no `run.json`, exit status 1,
+  the folder the archive had left as it was); regrades (the record's reward before the overrides' `score`, a
+  regrade without a readable reward); `curate` choosing by the measured value and its exit status; an index that
+  holds an earlier log beside a new one. Each of 39 deliberate faults put into the script fails at least one
+  test. The root test suite passes; `ruff check harness scripts` reports what it reported before (nothing in this
+  script).
+- **Left as it is, and open.** An archive made before this change holds `run.json` files without `score.scoring`:
+  `export` lists them when it rebuilds the index and their rows carry no `scoring`; export those episodes again.
+  A selection (`index.csv`) made before it has no `scoring` column and holds the verdicts' rewards: `export` reads
+  it and says so; run `curate` again. An inventory made before it is refused by `curate` (run `inventory` again).
+  The open pull request #60 changes the same script and has to take the rule over when it merges `main`.
+  Not settled: how a log without a reward is marked. An episode the grader never scored is exported as before,
+  with `reward`, `reward_exact` and `how` null; the script writes `scoring` on it, and the conversion of the
+  published task logs has no case for a log without a reward (none of the 386 is one) and reports such a log,
+  marked or not. No test asserts the mark on it.
 
 ## Open items
 

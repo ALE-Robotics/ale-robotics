@@ -140,7 +140,7 @@ cd shared && python3 -m robotics_grader.selftest
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale run ../../tasks/<platform>/<slug> --agent claude-code --model <model> --runs-dir <runs>
 # 然后每个任务、每个 agent 保留一条 trajectory：skills/agent-trajectory-archiving/SKILL.md
-# （保留下来的记录里，reward 是实测值：任务自己对提交物的测量，取值 0 到 1，不相对参考解；
+# （保留下来的记录里，reward 是实测值：任务自己对提交物的测量，取值 0 到 1，不除以参考解的得分；
 # 相对参考解的 verdict 会被换算）
 python3 scripts/trajectories.py inventory --runs-dir <runs> --out inventory.jsonl
 
