@@ -3,7 +3,7 @@ for the account that runs it, draws a lit sphere and reads the picture back; the
 
     python3 -I render_check.py [bundle dir]
 
-The cameras' renderer (shelf_render.py, beside the simulator in the agent's home and in the grader's folder) uses the
+The cameras' renderer (shelf_render.py, in the commissioning service's folder and in the grader's folder) uses the
 same calls. A Vulkan backend that cannot start aborts the process inside Filament: the build then fails here, not at
 an episode's first image.
 """
