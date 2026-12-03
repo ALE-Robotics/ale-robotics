@@ -128,7 +128,9 @@ this same revision; nothing of the cell, the lab's copy, the reference, the scor
 the manual's departure bounds and its speeds, depend on how the pinned MuJoCo resolves `dampratio`. MuJoCo 3.15 changed
 that rule (before it, the same code gives about 908 N s/m on `base_x` and `base_y`, from the whole robot's mass, and a
 base that the limit holds to about 0.3 m/s). The pin `mujoco==3.16.0` (`environment/requirements.txt`) must not move
-without re-measuring them: one robot alone in free motion under held velocity commands and goal moves.
+without re-measuring them: one robot alone in free motion under held velocity commands and goal moves. The arm servos
+are built the same way (`robot.py`, `set_to_position(kp, dampratio=1.0)`), so the manual's arm examples (section 5)
+depend on the pin as well, with 0.7 to 6 mm of room over what was measured: re-measure them too (added 2026-12-03).
 
 **Known limits of the documents, left for a later revision (2026-11-27).** The second review also found three places
 where the manual and the cell differ in a way that matters neither for safety nor for planning a move. They are known,
@@ -146,5 +148,77 @@ harmless and not changed in this revision:
   `path: "joint"`, the other arm's line can take that old target's duration (measured 1.92 s where its own is
   0.537 s). Both only lengthen a line, so every "at most" and "at least" of the manual's line timing holds.
 
+Since 2026-12-03 the manual states all three (below).
+
 The measurements behind this revision's figures ran under numpy 2.5.4, where the image pins 2.5.3 (MuJoCo 3.16.0 in
 both); the manual states its figures with margins over what was measured.
+
+## 2026-12-03: the part-speed sentence and nine known limits of the manual (documents only)
+
+**The defect.** Section 8 of the cell manual listed "a part moving faster than 3 m/s (a dropped or thrown board)" among
+the violations. The rule (`furniture_cell/physics.py`, `Safety.tick`, the same in the lab's copy) reads, once per 10 ms
+tick, the speed of each part's centre of mass (`mj_objectVelocity` of its body) and compares it with 3.0 m/s. A free
+fall reaches 3 m/s after 45.9 cm, and the cabinet's top and the panel cart's beds are 0.45 m above the floor: a board
+that falls from the cabinet's level stays below the limit, so the bracket promised more than the rule does. It showed in
+the frontier-model episode of this version: two boards fell (peak part speeds 2.816 and 2.885 m/s) and no violation was
+recorded.
+
+**What changed.** The bullet now says what the rule reads and which fall it means: "a part's centre moving faster than
+3 m/s (for example a thrown board, or one that falls more than about 47 cm)". The figure was measured in the task's
+image with this cell, render off: the left side panel and the back panel upright and the top flat, each put at rest
+without a turn over open floor with the lowest point of its collision boxes 44 to 50 cm above it in steps of 1 cm, then
+the cell run on through `step`. From 44 to 46 cm nothing was recorded; from 47 cm on, `part_speed` at 3.02 m/s, the
+same for the three boards, each time in the tick before the board touched the floor. The cell reads the speed from the
+state at which a tick's last 2 ms substep began, so a fall from rest is recorded only once such a reading passes 3.0
+m/s before the landing (at 46 cm a free fall ends at 3.004 m/s and nothing is recorded).
+
+**What stays, and what is left.** The rule and its 3 m/s, the cell and the lab's copy, the scoring, `describe()` and
+`describe.json` (`part_speed_m_s` 3.0), the reference and the instruction. A board dropped from less than about 47 cm,
+from the cabinet's level for example, is not a violation: the episode goes on and the board scores as it lies, as
+before. A rule under which such a drop is a violation was designed twice and not built: at 2.0 m/s at a part's centre
+it also caught a side panel let go upright on the floor that then topples (measured), and the later form (every corner
+of the part moving down faster than 2 m/s, watched for one second after the episode's end) is a new grading rule
+rather than a repair of this sentence, and its fairness would rest on a program being able to tell from its own
+sensors that something holds a board before its hands let go, which was not measured. It is left for a later revision
+with its own measurements.
+
+**The manual read against the code again.** A third review of the corrected text of 2026-11-27 found nothing untrue
+that matters for safety or for planning a move, and recorded nine points; six were in the notes of the pull request
+that merged this version, three in this file (above). Each of the eight that concern the manual is now stated there
+(the first two in one bullet):
+
+- *The joint limiter* (section 5; `control.approach`, per axis): each arm servo target is also held to the speed from
+  which it can stop on its target at 6 rad/s^2, and in the tick in which it lands on the target its speed is set to
+  zero at once. So the grasp site also leaves a line where no joint of the IK solution reaches 1.5 rad/s: by 0.26 to
+  22.7 mm on the 28 such lines of 3 to 20 cm measured from the manual's three postures (3.5 to 168 mm on the 44 lines in
+  which a joint of the IK solution was faster). The manual said "with 6 rad/s^2" without the landing tick and named
+  only the faster joints as a cause.
+- *The third arm example* (section 5): its target lies 14 mm beyond the arm's reach (`ik_residual` 0.0142 m), so the
+  line ends short; the figure (126 mm, "by up to 13 cm") was right.
+- *The start posture* (section 5) is named by its joint angles (left arm 0.30, 0.25, 0, 1.10, 0, 0, 0: `robot.py`,
+  `ARM_HOME`), where the manual said "the elbow nearly straight" and `robot.py` says "elbows bent" (the elbow's inner
+  angle is 157 or 170 deg by two measures).
+- *The first tenth of a second after a stop* (section 5): `base_moving` turns false when the commanded velocity reaches
+  zero, while the pelvis still closes its last 2 mm to its target. A goal sent then is, as far as a program can tell, a
+  move that starts at rest; on 0.25 m its pelvis left the straight line by up to 10.9 mm, over the manual's 1 cm (8.9 mm
+  from true rest). The bound for moves up to 0.25 m is now 1.5 cm. Measured again for this revision with the third
+  review's script in the task's image (MuJoCo 3.16.0, numpy 2.5.3; directions by 10 deg, turns by 30 deg): on 0.25 m
+  10.9 mm just after the stop, 10.8 mm five ticks later and 8.9 mm from rest, on 0.5 m 33.9, 33.9 and 32.2 mm (the
+  manual: 3.5 cm), the third review's figures under numpy 2.5.4 to the digit. These are figures of a grid: 1.5 cm keeps
+  4.1 mm of room over the largest, and is not proved for every direction and turn.
+- *The robot-robot rule* (section 8; `physics.py`, `Safety.tick`): the hardest single contact between the two robots
+  counts, not a sum.
+- *`base_moving` under a tiny command* (section 6; `cell.py`, `get_state`): it is true when the commanded velocity's
+  norm (m/s and rad/s together) is above 0.0001, so a velocity command of 0.0001 or less reads as zero.
+- *Two cases in which a line takes longer* (section 5; `control.py`, the line duration; the third bullet above): in a
+  call that commands both arms, a line can take a longer duration, never a shorter one, when the other arm's present
+  or previous pose target was given with `path: "joint"`.
+
+The ninth concerns this file. The maintainers' note above now names the arm examples (their servos are built with
+`dampratio` too; 0.7 to 6 mm of room). And the figures above of a goal's pelvis path against the rule's path (6.4 cm on
+1 m, 17.5 cm on 2 m, 24.8 cm on 3 m) are for turns up to 90 deg and two start headings: with turns up to 180 deg and a
+third heading the third review measured 7.2, 19.1 and 29.3 cm, which the manual's wording ("by centimetres on a 1 m move
+and by up to about 0.2 m on 2 m and 0.3 m on 3 m") covers.
+
+The given documents that changed are `cell_manual.md` and its mirror (`tests/given_hashes.json` holds its new sha256).
+No file of the cell, the lab, the reference, the grader or the scoring changed, and no score can change.
