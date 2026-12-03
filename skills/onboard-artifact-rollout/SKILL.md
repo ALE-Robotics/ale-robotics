@@ -6,8 +6,8 @@ description: >-
   `robotics_grader.deprivileged` and rolls it out itself on hidden seeds. For batched/vectorized
   sims and whole-launch stacks that cannot answer a per-step wire. Loaded by onboard-task with
   its spec payload. Drives environment/Dockerfile → solution (train, then freeze) →
-  tests/verify.py on the vendored robotics_grader package → practice grader → the anchor from
-  a REAL run → a green `ale validate`.
+  tests/verify.py on the vendored robotics_grader package → practice grader → the record of
+  the reference solution from a REAL run → a `built` answer of the benchmark's gate.
 ---
 
 # onboard-artifact-rollout — build an artifact_rollout task
@@ -86,43 +86,54 @@ readable. That timing *is* the hiding mechanism; there is no assertion to write.
 2. **`solution/solve.sh`** — the reference implementation, as it is. Train here, then write the
    frozen artifact to the same literal path `instruction.md` gives the agent. It runs as the
    same unprivileged account the agent does, so an artifact your oracle can produce is one an
-   agent can produce. Its real measured score becomes the anchor.
+   agent can produce. What it scores in a real run is recorded in `tests/anchor.json`, and it
+   need not be 1.0.
 3. **`tests/verify.py`** — a plain script, no base class, no hooks. Delete the `Solver` and the
    `ProbeLock`. Import from `robotics_grader`: `deprivileged` for the load, `seed_rng()` for the
-   hidden worlds, `stage_config()` for knobs, `read_anchor()`, `ratio_rewards(...)`,
+   hidden worlds, `stage_config()` for knobs, `read_anchor()`, `measured_rewards(...)`,
    `write_verdict(...)`, and `require(...)`/`fail(...)` **only** for your own preconditions — the
-   anchor file, the simulator import. A missing or unloadable artifact is a legitimate zero and
+   anchor file, the simulator import. Aggregate the rollouts into the task's score, a number in
+   [0, 1] where 1 is a perfect result (a success rate, not an episode return): that number, as
+   measured, is the reward. A missing or unloadable artifact is a legitimate zero and
    must not go through `fail`, which ends the run as a task error and would make a broken
    submission read as a broken task. Leave the vendored `tests/robotics_grader/` untouched.
 4. **`tests/grader_config.json`** — episode/world count, batch size, the load and rollout
-   deadlines (`config.json` is overwritten by the engine at verify time),
-   `scoring_cap`. Not `task.toml`: it has no parameters, its `[metadata]` has no runtime
-   behavior, and an unknown key fails lint.
+   deadlines (`config.json` is overwritten by the engine at verify time). Not `task.toml`: it
+   has no parameters, its `[metadata]` has no runtime behavior, and an unknown key fails lint.
 5. **`environment/setup/payload/practice_grader/grade.py`** — `environment/setup/payload/` is
    the visible-material channel; `environment/setup/setup.sh` stages it into the agent's home.
-   It loads and rolls out the artifact on *visible* worlds and prints the raw metric only: no
-   anchor, no ratio, no score, no import from `tests/`. It is also where the agent finds out
+   It loads and rolls out the artifact on *visible* worlds and prints the raw metric only:
+   nothing from the anchor, nothing relative to the reference solution, nothing labelled a
+   score, no import from `tests/`. It is also where the agent finds out
    its checkpoint format actually loads, which is worth more here than in any other pattern.
-6. **`tests/anchor.json`** — leave `value` null, and make sure the metric is on a positive scale
-   (the package fails the run on a non-positive anchor, because the ratio would order every
-   future score backwards; a negative reward sum becomes a positive cost with the anchor's
-   `direction` set to `lower`). Gate once, take the measured value off the verdict, record it, gate again. Never a
-   published figure — the anchor is the reference implementation's own measured value. Name
+6. **`tests/anchor.json`** — the task's review record of its reference solution; no score is
+   computed from it. Leave `value` null, and make sure the metric is the task's score, a
+   number in [0, 1] where 1 is a perfect result (the package fails the run on a measured
+   value outside [0, 1] and on a lower-is-better quantity; a negative reward sum becomes the
+   share of episodes that reach the goal, or one minus a cost over the cost of doing
+   nothing). Gate once, take the measured value off the answer, record it as `value` with
+   its `source`, set `full_at` (the fraction of `value` a later re-validation must still
+   reach), gate again. Never a published figure — `value` is the reference solution's own
+   measured value. Name
    the metric something that is not one of the framework's bookkeeping keys (`reward`,
    `ratio`, `anchor_recorded`, `match_lock_ok`, `probes_total`, `probes_passed`,
-   `episodes_aborted`), or the gate cannot tell it apart from its own.
+   `episodes_aborted`), or the gate cannot tell it apart from its own (and the package
+   refuses `ratio`).
 7. **The gate.**
    ```bash
    uv run python -m harness.ale_onboard --gate-only tasks/<platform>/<task> --json
    uv run python scripts/lint_domain.py
    ```
-   `needs_anchor` on the first pass is expected and carries the measurement (the engine
-   reports that run as `oracle_not_full`; `harness/ale_onboard.py` reads the records). `built`
-   means the double pass held: untouched `reward` 0.0 (a missing artifact must earn
-   `zero_verdict(...)`, not a crash) and oracle `reward` 1.0 after two-decimal rounding, both
-   the engine's own gates (`untouched_nonzero`, `oracle_not_full`; size the anchor's `full_at`
-   from measured spread). If validation dies on its deadline and your oracle trains, raise
-   `[agent].timeout_sec` and `--validate-timeout` together.
+   The gate (`harness/ale_onboard.py`) runs `ale lint` and `ale validate` and reads the run
+   records. `needs_anchor` on the first pass is expected and carries the measurement: record
+   it. `built` means the untouched sandbox scored `reward` 0.0 and the reference solution
+   scored at or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or
+   1.00 after rounding). `ale validate` by itself is not the verdict: the engine asks every
+   reference solution for a `reward` of 1.00, so for one that measures below 0.995 it
+   reports `oracle_not_full` (exit 2) although the task is sound, and the gate's detail says
+   so. A missing artifact must earn `zero_verdict(...)`, not a crash, and `full_at` is
+   sized from measured spread. If validation dies on its deadline and your oracle trains,
+   raise `[agent].timeout_sec` and `--validate-timeout` together.
 8. **Prove a bad artifact scores 0.** Re-gate with the artifact deleted, then with it truncated
    to garbage. Both must come back as a zero-reward verdict, not as `needs_input` from a crashed
    verify stage — the difference between "the agent failed" and "the task is broken" is the one
@@ -136,4 +147,4 @@ stable public URL and pinned sha256, and no feasible retrain inside `solution/so
 stop. Never commit such a blob to git and never bake one into the image — fetching it at build
 time from a stable URL with a pinned sha256 is the only acceptable route. Say what would unblock
 you ("give me a public URL plus sha256", "confirm the training fits in N GPU-hours") and leave
-the contribution unmerged. Never fabricate an anchor or a green run.
+the contribution unmerged. Never fabricate a reference value or a green run.

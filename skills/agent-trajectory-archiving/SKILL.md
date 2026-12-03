@@ -206,7 +206,7 @@ One document per kept episode, next to the engine's records.
 | `run`, `agent`, `model`, `effort` | e.g. `claude_code-opus_5_5-high`, `claude-code`, `claude-opus-5-5`, `high` | `lock.json` `agent` |
 | `state`, `success` | `success` = 1 when the reward as measured is 1.0, else 0; `state` is `success` or `failed` accordingly | section 7.1 |
 | `ended_by` | `infra` for an `env_error` (or an `agent_error` on a refused connection), else null | `result.json` |
-| `reward` | every grader metric as the grader wrote it (`ratio` and `anchor_recorded` among them), `reward` and `reward_exact` as measured (`reward` rounded half-up to two decimals), `success`, `infra_error`, every named reward of the result, and the resource fields `peak_memory_gb`, `peak_gpu_memory_gb`, `peak_processes`, `peak_disk_gb` (null and `resource_monitor_missing` 1 without samples) | `verification.json`, a regrade's record |
+| `reward` | every grader metric as the grader wrote it (`anchor_recorded` among them, and `ratio` in a verdict of the earlier kit), `reward` and `reward_exact` as measured (`reward` rounded half-up to two decimals), `success`, `infra_error`, every named reward of the result, and the resource fields `peak_memory_gb`, `peak_gpu_memory_gb`, `peak_processes`, `peak_disk_gb` (null and `resource_monitor_missing` 1 without samples) | `verification.json`, a regrade's record |
 | `wall_s` | the agent phase, seconds | `result.json` phases |
 | `tokens` | `in` (cache reads and writes included), `cached`, `out`, `usd`, `cache_write`, `uncached_in`, `calls`, `failed_calls`, `replayed_calls`, `unlinked_calls` and `unlinked_usd` (calls no step links to, such as context compaction), `unpriced_calls`, `models`, the price used, `usd_other` (the harness's own cost figure); judge calls of the verifier apart under `judge` | `trace.transport.jsonl`, the harness's result line |
 | `task_text` | the instruction the agent got | `trajectory.json` step 1 (a blob pointer resolved) |
@@ -245,10 +245,13 @@ score. `success` is 1 when the reward is 1.0, and `state` follows it. `score.sco
 An episode the grader never scored has no reward under any rule: `reward`, `reward_exact`, `how`
 and `scoring` are null, and its index row has no `scoring`.
 
-A grader's verdict can still be relative to its task's reference solution:
+Since 2026-12-03 a grader's verdict is this measurement itself: the graders' kit reports the
+value of the task's metric as the reward, and no `ratio`. A verdict made with the kit before
+that is relative to its task's reference solution:
 `ratio = clamp(measured / anchor, 0, cap)`, `reward = clamp(ratio / full_at, 0, 1)`, with `anchor`
-(what the reference measured) and `full_at` from `tests/anchor.json`. `curate` and `export`
-convert such a verdict from what the verdict itself records; nothing is run again:
+(what the reference measured) and `full_at` from `tests/anchor.json`. Runs made then are still
+exported, and `curate` and `export` convert such a verdict from what the verdict itself records;
+nothing is run again:
 
 - a verdict of 0 stays 0 (nothing was measured, or a gate failed), also when a metric value was
   recorded (`how`: `zero`);
@@ -257,15 +260,16 @@ convert such a verdict from what the verdict itself records; nothing is run agai
   that is not a fraction is not a score as it is, and it is not clamped into one. The record has
   to agree with itself: the reward on record must be that value, or the reference-relative rule's
   value of it, within 1e-6;
-- `novel_object_6dof_grasp_detection` measures a gain in average-precision points over its starter
-  detector, not a fraction: its score is that gain over the largest possible gain,
-  `ap_gain / (100 - baseline_mean_ap)`. That formula is its `how`, and its `score.rule` ends with
-  a sentence that says so;
+- in those verdicts `novel_object_6dof_grasp_detection` measured a gain in average-precision
+  points over its starter detector (`ap_gain`), not a fraction: the score is that gain over the
+  largest possible gain, `ap_gain / (100 - baseline_mean_ap)`. That formula is its `how`, and
+  its `score.rule` ends with a sentence that says so (the task's metric has been that fraction
+  itself since the graders score as measured, and such a verdict takes the case `measured`);
 - a verdict that records no metric value keeps its reward when the task's reference record is
   1.0 / 1.0 (`how`: `recorded`): the grader wrote the measurement as the reward.
 
 A verdict that is already the measured value comes out unchanged, so the same rule serves both
-kinds of grader. Everything else is not converted: a lower-is-better metric, a metric value
+kinds of verdict. Everything else is not converted: a lower-is-better metric, a metric value
 outside [0, 1], a reward that is neither rule's value of the measured value, no measured value
 where there is a reference to divide by, a task whose `tests/anchor.json` the checkout does not
 have. `curate` then gives the episode no score, prints the reason and ends with exit status 1

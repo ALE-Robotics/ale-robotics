@@ -6,7 +6,8 @@
 > code-as-policy, tune a planner, …) and scores **whatever artifact it leaves** in
 > `/home/user/submission/` with a hidden grader on hidden seeds. The contract is
 > artifact-general: `tests/` scores the artifact however the author decides, `solution/` is the
-> reference artifact that scores full. Never frame the benchmark as "running a policy"; that
+> reference artifact, which shows that the task can be solved. Never frame the benchmark as
+> "running a policy"; that
 > is one shape among many. There is **one kind of task**; `[metadata].platform` (one of the
 > fixed keys in `tasks/platforms.json`) is the taxonomy axis. The tasks run on the upstream
 > `AgentsLastExam/ale` engine (its Harbor-based form since 2026-11-03), pinned as a submodule
@@ -24,7 +25,7 @@
   `vendor/ale/packages/` decides. Our docs state only the robotics deltas and link there;
   never paraphrase the specs at length.
 - **Our deltas:** `templates/README.md` (the task contract, file by file: the verify
-  patterns, the closed_loop wire, scoring); `tasks/README.md` is only a note on the worked
+  patterns, the closed_loop wire, scoring, the gate); `tasks/README.md` is only a note on the worked
   example. **Design records** (dated; their 2026-10-15 notes say what no longer
   holds, and their task form predates the 2026-11-03 move to `task.toml`):
   `docs/dev/20260902-engine-run-submission.md` (task form, registry; its leaderboard
@@ -85,7 +86,8 @@ tasks/<platform>/<slug>/
   checks every `gpu_types` name against known GPU models with the engine's own rule. A landed
   task sits at exactly `tasks/<platform>/<slug>/` (`scripts/lint_domain.py` battery 7 checks
   the key and the placement; a contribution's pull request puts the folder there directly).
-  The metric and its direction live only in `tests/anchor.json` (`metric`, `direction`).
+  The metric is named only in `tests/anchor.json` (`metric`); it is the task's score, a number
+  in [0, 1] where 1 is a perfect result.
   There is no task-kind field and no evaluation-mode field: the three verify patterns
   (open_loop / closed_loop / artifact_rollout) are **authoring choices inside
   `tests/verify.py`**, not configuration fields. Do not reintroduce retired metadata keys
@@ -125,51 +127,74 @@ tasks/<platform>/<slug>/
 
 ## Gates
 
+- **The benchmark's gate** is `ale-onboard` (`harness/ale_onboard.py`): it runs the engine's
+  `ale lint` and `ale validate` and classifies **from the run records, not the exit status**.
+  `built`: the untouched pass completed with `reward` 0.0, the oracle pass completed, and the
+  reference solution scored at or above the task's review line, `tests/anchor.json` `value` x
+  `full_at` (compared with the unrounded `metrics.reward_exact`), or its reward is 1.00 after
+  rounding. Other outcomes: `needs_anchor` (`value` is still null; the measured value is
+  reported) | `needs_input` (the detail says what: lint, no verdict, a nonzero untouched pass,
+  a reference solution below its line, an env error) | `gave_up` (cannot be scored fairly) |
+  `error`. This is the validation step of a contributor and of a maintainer.
 - **Engine gates** (from `vendor/ale`, clear `VIRTUAL_ENV`, pin the docker socket):
   `ale lint ../../tasks` and `ale lint ../../templates` (never the repository root: the
   engine would walk into `vendor/ale` and refuse the top-level `skills/` as a removed
   concept), then `ale validate <task_dir>`. Validate runs the task twice, in fresh
-  sandboxes: an **untouched** sandbox must score `reward` **0.0**, then the **oracle**
-  (`solution/solve.sh`) runs in place of the agent and must score `reward` **1.0**, both
-  after the engine rounds `reward` half-up to two decimals; nothing else in the result is
-  gated. Both are the engine's own gates: `untouched_nonzero` / `oracle_not_full` (an episode
-  that does not complete: `untouched_not_completed` / `oracle_not_completed`), exit 2. Never
-  describe the oracle rule as a warning or as "domain policy"; that framing is obsolete.
-- `ale-onboard` classifies from the run records, not the exit status: a null-anchor run
-  also fails with `oracle_not_full` and must read as `needs_anchor` (measured value
-  reported), never as an error. Outcomes: `built` | `needs_anchor` | `needs_input` |
-  `gave_up` (cannot be scored fairly) | `error`.
-- `scripts/lint_domain.py`: hardware-invariant metric (`tests/anchor.json` names it, with a
-  `direction` of higher or lower), positive metric scale, `full_at` present, visible-surface
-  isolation (`environment/setup/payload/` never reads the anchor or grader; the practice
-  grader prints the raw metric only), image hygiene, anchor provenance (never a published
-  figure), `task.toml` completeness, the organization `grounded-intelligence-initiative` in
-  `[task].name`, a `[metadata].platform` from `tasks/platforms.json` and placement at
-  `tasks/<platform>/<slug>/`.
+  sandboxes: an **untouched** sandbox, then the **oracle** (`solution/solve.sh`) in place of
+  the agent. The engine's own gate asks for `reward` **0.0** and **1.0**, both after it
+  rounds `reward` half-up to two decimals: `untouched_nonzero` / `oracle_not_full` (an
+  episode that does not complete: `untouched_not_completed` / `oracle_not_completed`), exit 2.
+  The engine is not changed, and its oracle rule is stricter than the benchmark's: a
+  reference solution that measures below 0.995 always gets `oracle_not_full`. That is
+  expected and is not a failure of the task when the benchmark's gate answers `built`. Never
+  describe the engine's oracle rule as a warning or as "domain policy"; that framing is
+  obsolete.
+- `scripts/lint_domain.py`: hardware-invariant metric (`tests/anchor.json` names it), a
+  metric that is a score (`value` and `full_at` in (0, 1]; a `direction` other than `higher`
+  is refused), visible-surface isolation (`environment/setup/payload/` never reads the anchor
+  or grader; the practice grader prints the raw metric only), image hygiene, anchor
+  provenance (never a published figure), `task.toml` completeness, the organization
+  `grounded-intelligence-initiative` in `[task].name`, a `[metadata].platform` from
+  `tasks/platforms.json` and placement at `tasks/<platform>/<slug>/`.
 - `scripts/task_assets.py check`: every task's `environment/assets.sha256` names the dataset
   in `task-assets.toml`, its `environment/fetch_assets.py` is byte-identical to
   `shared/task_assets/fetch_assets.py`, and a verifier-side archive's URL in its
   `tests/grader_config.json` names the same dataset.
 - The worked example (`tasks/space/fault_adaptive_spacecraft_docking`) validates in well
   under a minute once its image is built (`validate-44ad164a` on 1cdbc02); the template has
-  the same machinery and stops at `needs_anchor` until its anchor is recorded.
+  the same machinery and stops at `needs_anchor` until its reference solution is recorded.
 
 ## Scoring (the kit owns it; do not re-derive)
 
 ```
-ratio  = clamp(measured / anchor, 0, cap=1.5)   # inverted for direction: lower
-reward = clamp(ratio / full_at, 0, 1)           # the task's score, the one value the engine reads
+reward = clamp(measured, 0, 1)   # the task's own metric as measured; 0 when a match lock fails
 ```
 
-- `tests/anchor.json`: `metric` + `direction` (higher | lower) = the task's metric, declared
-  nowhere else; `value` = the reference implementation's own measured value from a
-  real run (never a printed figure; null while bootstrapping — that is `needs_anchor`, not an
-  error); `full_at` = the ratio at which reward saturates, sized from measured seed spread.
-- Metric must be an **outcome on a positive scale**; never wall-clock time / throughput / FPS
-  / frequency. A negative reward becomes a positive cost with the anchor's `direction` lower; the kit
-  refuses a non-positive anchor.
-- `rewards` carries only `reward` (the task's score, 0 to 1); the raw metric, capped `ratio`,
-  `match_lock_ok`, `anchor_recorded`, probe counts ride in the verdict's `metrics`.
+- An agent's score on a task is what the task itself measures, a number in [0, 1], as is
+  (owner decision, 2026-12-02). It is **not** divided by the reference solution's value:
+  there is no `full_at`, no anchor and no cap in a score. `success` = the two-decimal reward
+  is 1.0.
+- The metric must **be** the score: an outcome in [0, 1] where 1 is a perfect result, higher
+  is better; never wall-clock time / throughput / FPS / frequency. A cost, a count, a gain
+  in points or a lower-is-better error is redefined by the task in its own grader. The kit
+  does not rescale or clamp one: a measured value outside [0, 1] (beyond 1e-6) and
+  `higher_is_better=False` are task errors.
+- `tests/anchor.json` is the task's **record of its reference solution, review material and
+  no part of any score**: `metric` = the task's metric, named nowhere else; `value` = what
+  the reference solution measured in a real run when the task was reviewed (never a printed
+  figure; null while authoring: that is `needs_anchor`, not an error); `full_at` = the
+  fraction of `value` a later re-validation must still reach (the tolerance for another
+  machine or fresh seeds), sized from measured seed spread. The record never appears on an
+  agent-readable path.
+- `measured_rewards(measured, metric_name=..., locks_ok=..., extra=..., anchor_recorded=...)`
+  is the kit's entry point. `ratio_rewards(measured, anchor, cap=..., full_at=...)`, the
+  earlier kit's call that most graders still make, is the same function: its `anchor`,
+  `cap` and `full_at` are accepted and no score depends on them.
+- `rewards` carries only `reward` (the task's score, 0 to 1); the measured value under the
+  metric's name, `match_lock_ok`, `anchor_recorded`, probe counts ride in the verdict's
+  `metrics`. There is no `ratio` among them: the tools that write task logs take a metric of
+  that name as the mark of a verdict of the earlier kit, and the kit refuses it as a
+  task's metric or extra.
 - The result goes out through the kit, never by hand: `write_verdict(verdict, diagnostic=text)`.
   In the engine (no `path`) it calls `ale_verify.write`, which writes
   `/logs/verifier/reward.json` (`{"reward": r}`, rounded half-up to two decimals, the only
@@ -202,7 +227,9 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   `tasks/<platform>/<name>/`, and open the pull request; CI
   (`.github/workflows/pr-checks.yml`: no secrets, so fork pull requests run it) is the same
   for everyone. No staging area, no promote step, no public mirror: the repository is public.
-- Before the pull request a contributor runs `ale lint` + `ale validate` and measures
+- Before the pull request a contributor runs the gate
+  (`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`, which runs `ale lint` and
+  `ale validate`) until it answers `built`, and measures
   difficulty with frontier models (`ale run`); the target is a frontier-model `reward` roughly
   below 0.5, reached by raising the engineering or perception challenge, never by arbitrary
   penalties. Check runs for the pinned stack's own limits first (`docs/contributing-a-task.md`
@@ -211,15 +238,16 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   pinned engine (`bfb7505` and the current pin `01de168`) keeps the image's `/opt/venv/bin` on
   the agent's `PATH`;
   `PROGRESS.md` §8.
-- Maintainer flow: read `tests/` and `solution/`, check out the branch, re-run `ale lint` +
-  `ale validate` from `vendor/ale`, fix the anchor on the branch if the measurement
-  disagrees, merge, then export the registry (`scripts/export_registry.py`) and commit
-  `identity-history.json`.
+- Maintainer flow: read `tests/` and `solution/`, check out the branch, re-run the gate
+  (`ale-onboard --gate-only`), correct the reference record (`tests/anchor.json`) on the
+  branch if the reference solution does not reach it, merge, then export the registry
+  (`scripts/export_registry.py`) and commit `identity-history.json`.
 
 ## The registry export, and the website
 
 - `scripts/export_registry.py`: `ale-robotics-task-registry/v2` from the engine's own loader
-  (`spec_hash`, `content_digest`), metric/direction/anchor/full_at/cap from `tests/`,
+  (`spec_hash`, `content_digest`), the metric and the reference record (`anchor`,
+  `anchor_full_at`, `anchor_source`) from `tests/anchor.json`, `score_cap` 1.0 for every task,
   `platforms` from `tasks/platforms.json`; merges `identity-history.json`; **refuses a dirty
   tree**. Runs inside the engine venv (re-execs itself if needed). Its contract is
   `schemas/task-registry.schema.json`, owned here and tested against the export: change both
@@ -243,7 +271,7 @@ cd vendor/ale && VIRTUAL_ENV= uv run ale lint ../../tasks && VIRTUAL_ENV= uv run
 cd vendor/ale && VIRTUAL_ENV= DOCKER_HOST=unix:///var/run/docker.sock \
     uv run ale validate <task_dir> --runs-dir /tmp/ale-runs
 uv run ale-onboard <spec>.yaml --json
-uv run ale-onboard --gate-only tasks/<platform>/<slug> --json
+uv run ale-onboard --gate-only tasks/<platform>/<slug> --json     # the benchmark's gate: built | needs_anchor | ...
 uv run python scripts/lint_domain.py .
 python3 scripts/task_assets.py check     # every task's asset list vs task-assets.toml (sync to fix)
 cd shared && python3 -m robotics_grader.selftest
@@ -275,8 +303,9 @@ uv run pytest -q
   `scripts/task_assets.py sync` (`docs/task-assets.md`).
 - `tasks/space/fault_adaptive_spacecraft_docking` (contributed in #1, merged 2026-10-15 after
   a maintainer pass) is the worked example of a complete task. It is too easy as merged:
-  on 2026-10-15 Opus 5.5 scored reward 1.0 twice (ratio 1.26 and 1.32 against the reference),
-  so raising its difficulty is open work. The dummy
+  on 2026-10-15 Opus 5.5 scored reward 1.0 twice under the reference-relative rule of that
+  time (ratio 1.26 and 1.32 against the reference), so raising its difficulty is open
+  work. The dummy
   `uav_hover` (formerly `drone_hover`) was removed on 2026-10-15: a task frontier models solve
   trivially is neither a real example nor a task anyone could submit (owner decision).
 
@@ -294,9 +323,10 @@ uv run pytest -q
 - The desktop's size is a run setting since `bfb7505` (`desktop_resolution`, default 1024x768):
   the docker provider overrides an image's `VNC_RESOLUTION`, and a task cannot declare it. The
   three CAD tasks are 1440x900: run them with `--set desktop_resolution=1440x900`.
-- `reward` is rounded half-up to two decimals before any gate reads it: an oracle at 0.995
-  passes as 1.0 and an untouched run at 0.004 reads as 0.0. The unrounded value is
-  `metrics.reward_exact` in the episode's `verification.json`.
+- `reward` is rounded half-up to two decimals before the engine reads it: an oracle at 0.995
+  is 1.0 and an untouched run at 0.004 reads as 0.0. The unrounded value is
+  `metrics.reward_exact` in the episode's `verification.json`, and that is what the
+  benchmark's gate compares with a task's review line.
 - The docker provider runs `ghcr.io/agentslastexam/ale-qemu-runner:<engine version>` to set a
   sandbox's network rules. Without it every episode ends in `env_error` at provision
   ("could not route the sandbox's access to the host"); build it once per host
@@ -304,9 +334,11 @@ uv run pytest -q
 - A stage's stdout and stderr are recorded in the episode's execution trace
   (`trace.execution.jsonl`, `command_finished`), not in a file of their own — put what the
   grader has to say into `write_verdict`'s `diagnostic`, which `verification.json` keeps.
-- A null anchor is not an error; it is `needs_anchor` with the measured value. The engine
-  prints `FAIL  <name>: untouched={...}, oracle={'reward': 0.0}` (exit 2) and names the
-  code, `oracle_not_full`, in the run's `validation.json`; read the records.
+- A reference solution below 1 is not an error. For one that measures below 0.995 the
+  engine prints `FAIL  <name>: untouched={...}, oracle={'reward': 0.9}` (exit 2) and names
+  the code, `oracle_not_full`, in the run's `validation.json`; the gate reads the records
+  and answers `built` at the task's review line. A null `value` in `tests/anchor.json` is
+  not an error either: it is `needs_anchor` with the measured value.
 - When auditing isolation, mount permissions must match a real run, otherwise you measure
   your own audit tool.
 - Two docker contexts on the dev machine → always `DOCKER_HOST=unix:///var/run/docker.sock`.

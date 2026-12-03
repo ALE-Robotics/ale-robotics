@@ -11,34 +11,43 @@ has to leave in `/home/user/submission/`.
 - [ ] The folder sits at `tasks/<platform>/<name>/`. `task.toml` has
       `name = "grounded-intelligence-initiative/<name>"` under `[task]`, with `<name>` the
       registered Task Name; `<platform>` equals `[metadata].platform`.
-- [ ] `ale lint <folder>` passes on the engine commit pinned at `vendor/ale`.
-- [ ] `ale validate <folder>` passes. The `ok` line from my run:
+- [ ] The benchmark's gate answers `built` on the engine commit pinned at `vendor/ale`
+      (`uv run ale-onboard --gate-only tasks/<platform>/<name> --json`; it runs `ale lint`
+      and `ale validate`). The `status` and `detail` of my run:
 
   ```
-  ok    grounded-intelligence-initiative/<name>: untouched={'reward': 0.0}, oracle={'reward': 1.0}
+  built: verified: the untouched pass scored reward 0.0 and the reference solution scored reward ...
   ```
 
+  (`ale validate` alone prints `FAIL` with `oracle_not_full` for a reference solution that
+  measures below 0.995. That is expected; the gate's answer is what counts.)
+
+- [ ] The metric is the task's score: a number in [0, 1] where 1 is a perfect result. The
+      reward is that number as measured, and `instruction.md` says so, without comparing the
+      agent's result with a reference solution's.
 - [ ] I measured the difficulty with frontier models (`ale run`). Models, agent harness,
       budget and scores are below; the target is a score roughly below 0.5.
 
-- [ ] `tests/anchor.json`: `value` is my own measured number from that run, never a
-      published figure; `source` says where it came from; `full_at` is sized from the spread
-      of several oracle runs.
+- [ ] `tests/anchor.json` records my reference solution: `value` is what it measured in my
+      own run of the gate, never a published figure; `source` says where it came from;
+      `full_at` (the fraction of `value` a re-validation must still reach) is sized from the
+      spread of several runs.
 - [ ] `tests/robotics_grader/` is the canonical copy from `shared/robotics_grader/`, unmodified.
 - [ ] Nothing under `environment/setup/payload/` reads the anchor or `tests/`; the practice
       grader prints the raw metric only.
 - [ ] No `__pycache__`, `.ale-cache`, `assets/` or large binaries in the folder. Large data is
       fetched by `environment/Dockerfile` at build time.
 - [ ] `[metadata].platform` is one of the keys in `tasks/platforms.json` (a new platform needs a
-      maintainer: say so below), and `tests/anchor.json` declares `metric` and `direction`;
+      maintainer: say so below), and `tests/anchor.json` declares `metric`;
       the grader reports that metric under the same name (`metric_name=` in `tests/verify.py`).
 
 ## Frontier-model results
 
-For each run: the task commit it ran on, model, harness, run budget, `reward` and the run's
-`ratio` (`metrics.ratio` in the episode's `verification.json`).
+For each run: the task commit it ran on, model, harness, run budget and `reward` (the task's
+metric as measured; `metrics.reward_exact` in the episode's `verification.json` is the
+unrounded value).
 
 ## Notes for the maintainers
 
 How long the oracle runs, GPU needs, licences of fetched assets, anything else a reviewer
-should know before running `ale validate`.
+should know before running the gate.
