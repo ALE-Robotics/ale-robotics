@@ -1103,19 +1103,32 @@ tasks, which vendor the kit in the same pull request.
   - `built`: the untouched pass completed with reward 0.0, the oracle pass completed, and
     either the oracle's two-decimal reward is 1.0, or `tests/anchor.json` holds numbers
     `value` and `full_at` and the oracle's unrounded reward (`metrics.reward_exact`, else
-    the reward) is at least `value` x `full_at` (the task's review line; 1e-9 of float
-    noise is allowed, and a record gives a line only when both numbers lie in (0, 1], as
-    the lint asks). The detail names the line, the record and the measured score, and says
-    when the engine reported `oracle_not_full` for a task the gate accepts.
+    the reward) is above 0 and at least `value` x `full_at` (the task's review line; 1e-9
+    of float noise is allowed, which alone would put a reward of 0 at a line of 1e-9 or
+    less, and a record gives a line only when both numbers lie in (0, 1], as the lint
+    asks). The detail names the line, the record and the measured score, and says when the
+    engine reported `oracle_not_full` for a task the gate accepts.
   - A grader reports its measurement under the name `tests/anchor.json` declares as
-    `metric`. One that reports metrics and none of that name is `needs_input` (a mistyped
-    name, which the registry export would publish), except where the task would otherwise
-    be `built` by a reward of 1.00: then it is `built`, and the detail says that the grader
-    reports no metric of the declared name. That is
-    `space/freeflyer_estimator_and_controller_from_docs`, whose grader writes its own
-    verdict: its `tests/anchor.json` names `acceptance_score` and records 1.0 x 1.0, and
-    the grader reports the score as the reward, under no metric of that name. Below a
-    reward of 1.00 the same grader would be refused.
+    `metric`. A grader that uses the kit must report the declared metric: a verdict of the
+    kit without it is `needs_input` at any reward, as on `main` (a mistyped `metric_name=`;
+    the registry export publishes the declared name, and `scripts/trajectories.py` reads a
+    run's measurement under it: where the record is not 1.0 x 1.0, a run above zero
+    without it is not exported as a task log). A grader that writes its own verdict,
+    reporting metrics but not the declared name, is accepted only at a reward of 1.00:
+    with the untouched pass at 0.0 and the reference's value recorded it is `built`, and
+    the detail says that the grader reports no metric of the declared name; below 1.00 it
+    is `needs_input`. The gate tells the two apart by `anchor_recorded`, which the kit
+    puts into every verdict it builds and a grader's own verdict does not carry. The one
+    such grader is `space/freeflyer_estimator_and_controller_from_docs`: its
+    `tests/anchor.json` names `acceptance_score` and records 1.0 x 1.0, and the grader
+    reports the score as the reward, under no metric of that name. On `main` the gate
+    could not answer `built` for it. Where the declared metric is missing, the
+    `needs_input` detail also says what else the run shows: for a verdict of the kit an
+    untouched pass that did not complete with a reward of 0.0, an oracle pass that did not
+    complete, a failed match lock, or a reference solution short of its review line; for a
+    grader's own verdict, which part of the one case it is accepted in the run does not
+    show (a completed oracle pass with a reward of 1.00, the untouched pass at 0.0, the
+    recorded value).
   - `needs_anchor`, from `anchor_recorded` as before, and also from a null `value` in the
     file when a grader reports no flag: the run measured X; record it in
     `tests/anchor.json` as the review record of the reference solution. A run that
@@ -1195,9 +1208,12 @@ tasks, which vendor the kit in the same pull request.
     figure into the score record's `reward` field, which the grader no longer reads.
   - Thirteen graders read `verdict["metrics"]["ratio"]` in the last statement of `main()`,
     a log line after the verdict is written. With the new kit that is a `KeyError` and a
-    non-zero exit, which the engine turns into a task error for every episode. One more
-    grader wrote `ratio` into a zero verdict it builds itself. Those statements changed,
-    and nothing else in the fourteen files.
+    non-zero exit, which the engine turns into a task error, in every verify that reaches
+    the end of `main()`, that is every one that scores episodes and writes their verdict.
+    A verify that returns earlier with a zero verdict (no submission to grade, as in the
+    untouched pass) never reaches the statement. One more grader wrote `ratio` into a zero
+    verdict it builds itself. Those statements changed, and nothing else in the fourteen
+    files.
   - What an agent is told. Sixteen sentences in fifteen `instruction.md` said that the
     reward is relative to a hidden reference value, that a result slightly below the
     reference's level counts as full, or that a gain is capped. Each now says that the
@@ -1307,7 +1323,10 @@ tasks, which vendor the kit in the same pull request.
   after that export (`shoe_lacing_and_boxing`, `grocery_shelf_restocking`,
   `kitchen_appliance_tending`, `lab_sample_handling`, `longtail_manipulation_recovery`:
   the records and the two sentences above) and have one more record each, above the
-  first. No earlier record was pruned:
+  first. Four then changed again, in the one sentence of their records' notes that says
+  which verifies the earlier log statement would have ended (`driving_safety_supervisor`,
+  `grocery_shelf_restocking`, `kitchen_appliance_tending`, `lab_sample_handling`), and
+  have one more record each, above the others. No earlier record was pruned:
   whether results recorded against the earlier identities should stop matching a
   registered identity (`docs/dev/registry-export.md`) is left to the owner; the published
   task logs already read as measured (section 22).
@@ -1350,7 +1369,14 @@ tasks, which vendor the kit in the same pull request.
   loader on a copy of the template included), `test_template_task.py`, `test_skills.py`
   follow; each of 46 deliberate faults put into the gate, the lint, the export, the schema
   and the template fails one of them, and so does each of 16 more put into the gate's
-  later branches (a reference solution taken for full from a reward of 0.99 among them). `scripts/trajectories.py` is unchanged:
+  later branches (a reference solution taken for full from a reward of 0.99 among them).
+  With the rule for a missing declared metric as it is now, each of 54 faults put into
+  the gate fails `tests/test_ale_onboard.py`: the exception for a grader's own verdict
+  given to a verdict of the kit, or a threshold of 0.99 of its own, a reward of 0 taken
+  for one at a line, and the faults of the earlier rounds again, fitted to the code as it
+  is. A 55th cannot change an answer (it widens a statement that only a reward of 1.00
+  reaches).
+  `scripts/trajectories.py` is unchanged:
   `tests/test_trajectories.py` now makes verdicts with the kit as it is (`measured_rewards`,
   `ratio_rewards`, `zero_verdict`, through `write_verdict`) and holds the script to leaving
   each as it is, by the case `measured` or `zero`, without `reference_relative`. No image
@@ -1381,15 +1407,17 @@ tasks, which vendor the kit in the same pull request.
   between 0.25 and 0.99, writes the score as the reward, where the earlier check would
   have ended each as a task error. None of the four tasks changed after these runs. The
   gate's corrections made after them (above: a declared metric that the grader does not
-  report, a record outside (0, 1], the `needs_anchor` text, a whole line printed as 1.0)
-  leave the four answers as they were: the runs' records read again by the gate as it is
-  now give the same status, reward, review line and failure codes.
+  report, a record outside (0, 1], a reward of 0 at a line, the `needs_anchor` text, a
+  whole line printed as 1.0) leave the four answers as they were: the runs' records read
+  again by the gate as it is now give the same status, reward, review line and failure
+  codes.
 - **Left as it is, and open.**
   - Validations. Four tasks were gated (above). Not gated: the template as instantiated,
     which the worked example in `docs/contributing-a-task.md` section 6 rests on (its
     numbers come from host-side runs of the template's grader);
     `racecar_head_to_head_race_on_unseen_track`; and the other eight tasks whose reference
-    solution measures below 0.995.
+    solution measures below 0.995. The owner decided on 2026-12-03 that no further real
+    validations are made for this change.
   - Texts in frozen files that still word the earlier rule, because changing each needs
     its task's own amendment with a recorded run. One is readable by an agent: the band
     rule that `bimanual_tray_carry_controller_from_docs` prints ("score = min(1, ... /
@@ -1400,6 +1428,18 @@ tasks, which vendor the kit in the same pull request.
     `rov_subsea_manifold_leak_isolation`'s `tests/subseacell/scoring.py`, which its
     `verify.py` never calls; the docstring of `write_verdict` in `shoe_lacing_and_boxing`'s
     `tests/verify.py`; and the frozen scoring modules of the head-to-head task (above).
+  - One more sentence that an agent can read names a hidden reference value, and does not
+    word the earlier rule: the docstring of the cell library that `shoe_lacing_and_boxing`
+    hands the agent (`shoecell/__init__.py`, three byte-identical copies, pinned by
+    `tests/given_hashes.json`) says that between the agent's copy and the grader's "only
+    the seeds, the hidden reference value and the reference program differ". It does not
+    say that the score relates to that value, and the grader's side does keep a record of
+    the reference solution that the agent cannot see, so it is still true and stays.
+  - `keyed_nut_peg_assembly`'s amendment 13 says of the earlier log statement that it
+    "would have ended every verify with an error". As in the four records above, that
+    holds for every verify that reaches the end of `main()`, not for one that returns
+    earlier with a zero verdict. The sentence is part of what was pre-registered before
+    the amendment's runs and stays as it was recorded.
   - `rov_final_assembly_and_trim_single_arm`'s review tool accepts a selection when two
     verifies of the reference read a reward of exactly 1.0 (`tests/review/select_set.py`,
     a file its record pins). Under the earlier rule that meant an `assembly_score` of at
@@ -1429,7 +1469,10 @@ tasks, which vendor the kit in the same pull request.
     for, and can still be replaced by that run: `driving_safety_supervisor` (a new
     selection), `grocery_shelf_restocking` (a new draw), `kitchen_appliance_tending` and
     `lab_sample_handling` (an `amend`), `shoe_lacing_and_boxing` (a full verify of the
-    reference, as its earlier amendments had).
+    reference, as its earlier amendments had). For the first four, whose frozen grader
+    file changed in its closing log line alone, the owner decided on 2026-12-03 that they
+    keep their hidden sets, with the record's hash updated and a dated note, without a new
+    run or a new selection.
   - Not touched, the owner's open items: the per-venue constants that the two racecar
     tasks take from their reference program inside their own metric; the energy term of
     `freeflyer_uncrewed_station_caretaking`; the tasks whose largest reachable value is
