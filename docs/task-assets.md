@@ -3,11 +3,12 @@
 Photo sets, document scans, meshes and other inputs that are too large for git live in the benchmark's Hugging Face
 dataset. A task fetches them while its image is built, pinned to one dataset commit and checked file by file. The
 dataset is named in exactly one place, [`task-assets.toml`](../task-assets.toml) at the repository root, so moving
-the assets (the dataset renamed, a mirror) is one edit and one command (section 4).
+the assets (the dataset renamed, a mirror) is one edit and one command (section 4, which also names what is edited by hand).
 
-The dataset is [`grounded-intelligence-initiative/ale-robotics-assets`](https://huggingface.co/datasets/grounded-intelligence-initiative/ale-robotics-assets).
-It was renamed from `grounded-intelligence-initiative/agentic-robotics-last-exam` on 2026-11-07; the Hub redirects the
-old name, but every task now names the new one.
+The dataset is [`ale-robo/ale-robotics-assets`](https://huggingface.co/datasets/ale-robo/ale-robotics-assets).
+It was `grounded-intelligence-initiative/agentic-robotics-last-exam` until 2026-11-07 and
+`grounded-intelligence-initiative/ale-robotics-assets` until 2026-12-02, when the Hugging Face organisation was renamed
+`ale-robo`. The Hub redirects both old names, but every task names the current one.
 
 Only agent-visible material goes there: the dataset is public and its files end up in the image the agent runs in.
 The grader's ground truth and the oracle's reference artifact stay in the task's `tests/` and `solution/` in git
@@ -22,13 +23,14 @@ The grader's ground truth and the oracle's reference artifact stay in the task's
 | `tasks/<platform>/<name>/environment/fetch_assets.py` | a byte-identical copy (the image's build context is the task's `environment/` folder, less `setup/`) |
 | `tasks/<platform>/<name>/environment/assets.sha256` | the task's asset list: a header, then one `<sha256>  <relative path>` line per file |
 | `tasks/<platform>/<name>/tests/fetch_assets.py`, `tests/assets.sha256` | the same two files for a separate verifier image that fetches assets too (a task with a `tests/Dockerfile`, whose build context is `tests/`) |
+| `tasks/<platform>/<name>/tests/grader_config.json` | where a task whose grader downloads a verifier-side archive at verify time pins it: a full URL under the task's own folder of the dataset (`.../resolve/<commit>/tasks/<platform>/<name>/verifier/...`) with its sha256 |
 | `scripts/task_assets.py` | `sync`, `check`, `list`, `url` (below) |
 
 An asset list looks like this:
 
 ```text
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: d2a07b8c123c6cf0d500d1c8737802c50e3240c9
 # prefix: tasks/arm/robotic_arm_replica_requirements_from_photos/payload
 cf8cb99a7adf0631aff2d5f99cb966cf91c0c8d78c363c09f54eccd09104ec3e  photos/PH-01.jpg
@@ -81,7 +83,7 @@ filtered copy of it, for example
    request on the dataset):
 
    ```bash
-   hf upload grounded-intelligence-initiative/ale-robotics-assets upload \
+   hf upload ale-robo/ale-robotics-assets upload \
        tasks/<platform>/<name>/payload --repo-type dataset --commit-message "<name>: payload"
    ```
 
@@ -97,9 +99,10 @@ filtered copy of it, for example
    A separate verifier image that fetches files too gets its own list in `tests/`: the same `list` command with
    `--context tests`.
 
-4. Rebuild and validate (`ale validate`): the image build downloads every file and fails on any hash mismatch.
+4. Rebuild and validate (the benchmark's gate, `uv run ale-onboard --gate-only <task_dir>`, which runs
+   `ale validate`): the image build downloads every file and fails on any hash mismatch.
 
-Replacing a file is the same procedure: upload, re-run `list` with the new commit, validate.
+Replacing a file is the same procedure: upload, re-run `list` with the new commit, run the gate.
 
 ## 4. Moving every task's assets (a renamed dataset, a mirror)
 
@@ -109,13 +112,30 @@ Replacing a file is the same procedure: upload, re-run `list` with the new commi
 3. Run the sync and commit the result together with the configuration change:
 
    ```bash
-   python3 scripts/task_assets.py sync     # rewrites endpoint / repo in every asset list
+   python3 scripts/task_assets.py sync     # rewrites endpoint / repo in every asset list and verifier-side URL
    python3 scripts/task_assets.py check    # what CI runs
    ```
 
-Nothing else changes: file lists, hashes and pinned commits stay as they are. Because each task's `assets.sha256` is
-part of its content, every task with assets gets a new content digest. Its image is rebuilt on the next run, and the
-maintainer re-exports the registry after the merge (`identity-history.json`, as after any task change). Re-validate one
+   `sync` also moves the verifier-side archives' URLs: in each task's `tests/grader_config.json`, every URL under
+   the task's own folder of a Hub dataset gets the configured endpoint and dataset; its commit and its path stay.
+   `git grep -n '/resolve/' -- 'tasks/*/tests/grader_config.json'` lists them. A URL kept anywhere else is not read.
+
+4. Find what else names the dataset, and treat each by what it is:
+
+   ```bash
+   git grep -n '<old owner>/<old name>' -- tasks docs
+   uv run pytest -q
+   ```
+
+   A sentence that says where a task's files live now (`tests/NOTICE.md`, `tests/README.md`) takes the new name; a
+   dated record keeps the name it was written with. A task whose selection record holds the sha256 of its own
+   `environment/assets.sha256` needs a dated entry in that record wherever a repository test compares the record
+   with the file: the test suite names those tasks.
+
+File lists, hashes and pinned commits stay as they are. Because each task's `assets.sha256` is
+part of its content, every task with assets gets a new content digest. Its image is rebuilt on the next run. The
+registry cross-check compares `identity-history.json` with the tree for every task it knows, so the same pull request
+carries the re-exported history (`scripts/export_registry.py` from a clean checkout of the change). Re-validate one
 task to confirm the new location serves the files.
 
 ## 5. What CI checks
@@ -126,7 +146,9 @@ task to confirm the new location serves the files.
 - its `environment/fetch_assets.py` is missing or differs from `shared/task_assets/fetch_assets.py`;
 - the same for a separate verifier image's `tests/assets.sha256` and `tests/fetch_assets.py`, where a task has them;
 - its `prefix` is not `tasks/<platform>/<name>/payload`, its `revision` is not a 40-hex commit, or a line is
-  malformed.
+  malformed;
+- a verifier-side URL in its `tests/grader_config.json` (a URL under the task's own folder of a Hub dataset) names
+  another endpoint or dataset than `task-assets.toml`.
 
 CI does not download anything; the downloads happen in the image build that `ale validate` runs.
 
@@ -138,5 +160,5 @@ synchronize them through Git LFS with one gated Hugging Face dataset per source 
 `<namespace>/<repository name>`; they are pulled before the build, and running a task never downloads them. This
 repository keeps the flow above: one dataset, named in `task-assets.toml`, whose files the image build fetches itself,
 pinned per task by a dataset commit and a sha256 per file. Moving to the engine's mechanism would mean a new dataset
-for this repository (`grounded-intelligence-initiative/agentic-robotics-benchmark`) holding every task's files.
+for this repository (`ale-robo/ale-robotics`) holding every task's files.
 `.gitignore` lists the engine's asset roots and `environment/setup/assets/`, so that nothing placed there reaches git.

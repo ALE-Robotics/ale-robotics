@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: ee4acc0036774ccf2d84c6762454490faf328583
 # prefix: tasks/soft/tensegrity_collapsed_warehouse_void_search/payload
 f42dd0b901f725ad7ec49d42fdd3eb9be334b583d98b41fe076329f7819c5507  plates/cal/air.npz

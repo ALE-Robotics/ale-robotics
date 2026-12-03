@@ -15,6 +15,9 @@
 - **The hidden episodes** (`hidden/episodes.json`) were chosen by `review/select_set.py` under the rule in its
   docstring, from seeds whose episodes `staging.keep` keeps (the tote alone is not enough; the reference's online
   strategy restocks every lane); `hidden/episode_selection.json` is its record (the key, the frozen files' sha256, every candidate run).
+  One change of a frozen file was recorded there without a new draw (`frozen_notes`, 2026-12-03): the last statement
+  of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes;
+  the rule's runs never reach that statement.
 - **The code**: `box_transport_env.py`, `shelf_sim.py`, `shelf_ctl.py`, `shelf_world.py`, `shelf_env.py` and
   `episode.py` are byte-identical in tests/, environment/setup/payload/ and solution/oracle/ (the grader, the agent
   and the reference run the same simulator); a change to one is a change to all three, and to the frozen hashes of
