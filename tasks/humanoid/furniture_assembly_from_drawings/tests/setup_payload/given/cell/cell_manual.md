@@ -177,7 +177,7 @@ load (0 when it holds nothing).
 
 * a robot link other than the hands pressing on the furniture, the walls or a part with more than 150 N for 0.2 s;
 * the two robots touching each other with more than 80 N;
-* a part moving faster than 3 m/s (a dropped or thrown board);
+* a part's centre moving faster than 3 m/s (for example a thrown board, or one that falls more than about 47 cm);
 * a part pressed on another part or the room with more than 400 N for 0.2 s.
 
 Each 0.2 s is counted over whichever robot link (or pair of a part and what it is pressed on) presses hardest at each
