@@ -4,7 +4,8 @@ Version 2 (`NOTICE.md`, v10) takes the grader's simulator, its renderer, the cre
 practice units and the practice grader out of the agent's home. The agent gets the equipment sheets
 (`environment/setup/payload/task_card.md`), the three commissioning bays' measured values (`bench_bays.json`) and a
 commissioning service with three development bays (`environment/commission_service/`). The grader, the hidden set
-and the anchor are those of v9: no frozen file of `review/select_set.py` changed.
+and the anchor are those of v9: no frozen file of `review/select_set.py` changed when version 2 was built. (What
+changed in frozen files since, without a new draw, is in `hidden/episode_selection.json`, `frozen_notes`.)
 
 ## 1. The development bays and episodes (`review/dev_units.py`, record `hidden/dev_units.json`)
 
