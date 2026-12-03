@@ -99,9 +99,10 @@ filtered copy of it, for example
    A separate verifier image that fetches files too gets its own list in `tests/`: the same `list` command with
    `--context tests`.
 
-4. Rebuild and validate (`ale validate`): the image build downloads every file and fails on any hash mismatch.
+4. Rebuild and validate (the benchmark's gate, `uv run ale-onboard --gate-only <task_dir>`, which runs
+   `ale validate`): the image build downloads every file and fails on any hash mismatch.
 
-Replacing a file is the same procedure: upload, re-run `list` with the new commit, validate.
+Replacing a file is the same procedure: upload, re-run `list` with the new commit, run the gate.
 
 ## 4. Moving every task's assets (a renamed dataset, a mirror)
 

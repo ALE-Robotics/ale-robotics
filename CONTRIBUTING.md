@@ -76,8 +76,14 @@ not run in a separate verifier.
 Validate it with the benchmark's gate, from the repository root, until it answers `built`:
 
 ```bash
-uv run ale-onboard --gate-only <task_dir> --json     # runs `ale lint` and `ale validate`, reads the run
+uv run ale-onboard --gate-only <task_dir> --json     # `ale lint`, then `ale validate` on your folder; reads the run
 ```
+
+The gate runs the engine's `ale lint` over this repository's `tasks/` and `templates/`, and
+`ale validate` on `<task_dir>`. So keep your folder at `tasks/<platform>/<name>/`, where the
+pull request needs it anyway: there the lint covers it. A folder kept anywhere else is not
+linted by the gate. Lint it yourself first, from `vendor/ale`:
+`uv run ale lint <task_dir>` (an absolute path, or one relative to `vendor/ale`).
 
 - `built`: an untouched sandbox scored `reward` 0.0, and your reference solution scored at
   or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or 1.00 after
@@ -85,8 +91,11 @@ uv run ale-onboard --gate-only <task_dir> --json     # runs `ale lint` and `ale 
 - `needs_anchor`: `value` is still null. The answer carries what the reference solution
   measured: write it into `tests/anchor.json` with its `source`, set `full_at`, and run the
   gate again.
-- `needs_input`: something has to be fixed; `detail` says what (lint, no verdict, an
-  untouched sandbox above zero, a reference solution below its review line).
+- `needs_input`: something has to be fixed; `detail` says what (lint, no verdict, a run
+  past its deadline, a failure on the sandbox side (`env_error`), an untouched sandbox
+  above zero, a reference solution that did not finish or is below its review line, a
+  grader that reports no metric of the name `tests/anchor.json` declares, unless the
+  reward is 1.00).
 
 `ale validate` alone is not the verdict. The engine asks every reference solution for a
 `reward` of 1.00 after rounding, so for one that measures below 0.995 it prints `FAIL` and

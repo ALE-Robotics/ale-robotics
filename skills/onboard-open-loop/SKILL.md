@@ -131,7 +131,8 @@ rules.
    uv run python -m harness.ale_onboard --gate-only tasks/<platform>/<task> --json
    uv run python scripts/lint_domain.py
    ```
-   The gate (`harness/ale_onboard.py`) runs `ale lint` and `ale validate` and reads the run
+   The gate (`harness/ale_onboard.py`) runs `ale lint` over `tasks/` and `templates/` and
+   `ale validate` on the task folder, and reads the run
    records. `needs_anchor` on the first pass is expected and carries the measurement: record
    it. `built` means the untouched sandbox scored `reward` 0.0 and the reference solution
    scored at or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or

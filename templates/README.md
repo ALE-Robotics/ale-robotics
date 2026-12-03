@@ -255,7 +255,9 @@ A task is validated with the benchmark's gate, from the repository root:
 uv run ale-onboard --gate-only tasks/<platform>/<slug> --json
 ```
 
-It runs the pinned engine's `ale lint` on the collections and then `ale validate` on the
+It runs the pinned engine's `ale lint` on the repository's collections (`tasks/` and
+`templates/`; a task folder kept outside them is not linted by the gate, so lint that one
+yourself, from `vendor/ale`: `uv run ale lint <folder>`) and then `ale validate` on the
 task, reads the records of that run, and answers with one status. `ale validate` runs the
 task twice, each time in a fresh sandbox:
 
@@ -268,7 +270,7 @@ task twice, each time in a fresh sandbox:
 |---|---|---|
 | `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the task's review line, `value` x `full_at` (compared with the unrounded reward, `metrics.reward_exact`), or its reward is 1.00 after rounding | the task is accepted as valid; measure its difficulty next |
 | `needs_anchor` | `value` is still null; the answer carries the measured value | write it into `tests/anchor.json` with its `source`, set `full_at`, run the gate again |
-| `needs_input` | lint refused the task, no verdict came back, the untouched pass did not score 0.0, the oracle pass did not complete, or the reference solution is below its review line; `detail` says which | fix what `detail` names |
+| `needs_input` | lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution is below its review line, or the grader reports no metric of the name `tests/anchor.json` declares (which is accepted only at a reward of 1.00); `detail` says which | fix what `detail` names |
 | `gave_up`, `error` | the spec cannot become a fair task (a hardware-dependent metric, a metric that is not a score); the tool itself failed | |
 
 **The engine's own gate asks for more, and is not the verdict.** `ale validate` compares

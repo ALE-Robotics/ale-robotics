@@ -82,7 +82,8 @@ solved; no score is computed from it, and it never appears on a path the agent c
 ## Validation
 
 A task is validated with the benchmark's gate, `uv run ale-onboard --gate-only
-tasks/<platform>/<slug> --json`. It runs the engine's `ale lint` and `ale validate` and reads
+tasks/<platform>/<slug> --json`. It runs the engine's `ale lint` over `tasks/` and
+`templates/` and `ale validate` on the task's folder, and reads
 the records of the run. `ale validate` runs the task twice, in fresh sandboxes: untouched,
 and with `solution/solve.sh` in place of the agent. The gate answers:
 
@@ -90,8 +91,11 @@ and with `solution/solve.sh` in place of the agent. The gate answers:
   above the task's review line, `value` x `full_at` (or 1.00 after rounding);
 - `needs_anchor`: the reference solution's value is not recorded yet; the answer carries
   the measured value to write into `tests/anchor.json`;
-- `needs_input`: something has to be fixed, and the answer says what (lint, no verdict, an
-  untouched sandbox above zero, a reference solution below its review line).
+- `needs_input`: something has to be fixed, and the answer says what (lint, no verdict, a
+  run past its deadline, a failure on the sandbox side (`env_error`), an untouched sandbox
+  above zero, a reference solution that did not finish or is below its review line, a
+  grader that reports no metric of the name `tests/anchor.json` declares, unless the
+  reward is 1.00).
 
 The engine's own gate is stricter on one point: `ale validate` asks every reference
 solution for a `reward` of 1.00 after rounding, so for one that measures below 0.995 it
@@ -213,8 +217,9 @@ upstream's `just bootstrap` runs; needs `uv`), then `uv run ale --help`. Task im
 login. The engine's docker provider also runs `ghcr.io/agentslastexam/ale-qemu-runner:0.1.1`,
 which upstream has not published yet: `images/build.sh ale-qemu-runner` in the engine checkout
 builds it once per machine (the script pulls a published version and builds one that is not).
-A contributor runs the gate (`ale-onboard --gate-only`, which runs `ale lint` and
-`ale validate`) before opening a pull request; a maintainer re-runs it before merging.
+A contributor runs the gate (`ale-onboard --gate-only`, which runs `ale lint` over `tasks/`
+and `templates/` and `ale validate` on the task's folder) before opening a pull request; a
+maintainer re-runs it before merging.
 
 ## Docs
 

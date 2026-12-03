@@ -264,7 +264,13 @@ nothing is run again:
   points over its starter detector (`ap_gain`), not a fraction: the score is that gain over the
   largest possible gain, `ap_gain / (100 - baseline_mean_ap)`. That formula is its `how`, and
   its `score.rule` ends with a sentence that says so (the task's metric has been that fraction
-  itself since the graders score as measured, and such a verdict takes the case `measured`);
+  itself since the graders score as measured, and such a verdict takes the case `measured`).
+  This case needs the `tests/anchor.json` of the task version that ran, whose `metric` is
+  `ap_gain`. The script finds it when the run's task commit is in the checkout given with
+  `--repo`. When it falls back to the working tree, or to a measured copy whose files have
+  changed since, the file names `ap_gain_fraction`, the earlier verdict holds no value of
+  that name, and the episode is not converted: give `--repo` a checkout that has the run's
+  task commit;
 - a verdict that records no metric value keeps its reward when the task's reference record is
   1.0 / 1.0 (`how`: `recorded`): the grader wrote the measurement as the reward.
 

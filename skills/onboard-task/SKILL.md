@@ -133,8 +133,8 @@ this pipeline exists to prevent.
 uv run python -m harness.ale_onboard --gate-only tasks/<platform>/<task> --json
 ```
 
-That is the benchmark's gate: it runs `ale lint`, then `ale validate` from the pinned
-engine. Validate runs the task TWICE — an untouched sandbox, then the oracle in place of the
+That is the benchmark's gate: it runs `ale lint` over `tasks/` and `templates/`, then
+`ale validate` on the task folder, both from the pinned engine. Validate runs the task TWICE — an untouched sandbox, then the oracle in place of the
 agent — and the gate (`harness/ale_onboard.py`) reads the run records and returns one of:
 
 * **`built`** — the untouched pass completed with `reward` 0.0, the oracle pass completed,
@@ -160,10 +160,12 @@ agent — and the gate (`harness/ale_onboard.py`) reads the run records and retu
   misses its own record by luck; too low and one that has stopped solving the task still
   passes. (The template's reference measured between 0.893 and 0.898 in 100 runs of 60
   episodes, which is why it ships 60 episodes and `full_at: 0.98`.)
-* **`needs_input`** — lint rejected it, no verdict came back, the untouched pass did not
+* **`needs_input`** — lint rejected it, the run exceeded its deadline, no verdict came back,
+  the sandbox side failed (`env_error`), the untouched pass did not
   score an honest zero (a grader that crashes on a missing submission instead of writing
-  `zero_verdict(...)`), the oracle pass did not complete, or the reference solution scored
-  below its review line. The detail says which.
+  `zero_verdict(...)`), the oracle pass did not complete, the reference solution scored
+  below its review line, or the grader reports no metric of the name `tests/anchor.json`
+  declares (`metric_name=`; accepted only at a reward of 1.00). The detail says which.
 * **`gave_up`** — the task cannot be scored fairly (a hardware-dependent metric, a metric
   that is not a score). Say why, and what would unblock it.
 

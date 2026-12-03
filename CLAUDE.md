@@ -128,13 +128,19 @@ tasks/<platform>/<slug>/
 ## Gates
 
 - **The benchmark's gate** is `ale-onboard` (`harness/ale_onboard.py`): it runs the engine's
-  `ale lint` and `ale validate` and classifies **from the run records, not the exit status**.
+  `ale lint` over the repository's `tasks/` and `templates/` (not over a task folder kept
+  outside them: lint that one by hand) and `ale validate` on the task folder, and classifies
+  **from the run records, not the exit status**.
   `built`: the untouched pass completed with `reward` 0.0, the oracle pass completed, and the
   reference solution scored at or above the task's review line, `tests/anchor.json` `value` x
   `full_at` (compared with the unrounded `metrics.reward_exact`), or its reward is 1.00 after
-  rounding. Other outcomes: `needs_anchor` (`value` is still null; the measured value is
-  reported) | `needs_input` (the detail says what: lint, no verdict, a nonzero untouched pass,
-  a reference solution below its line, an env error) | `gave_up` (cannot be scored fairly) |
+  rounding. A grader that reports metrics, and none under the anchor's `metric`, is accepted
+  at a reward of 1.00 only, and the detail says that the name is missing. Other outcomes:
+  `needs_anchor` (`value` is still null; the measured value is
+  reported) | `needs_input` (the detail says what: lint, the validate deadline, no verdict,
+  an env error, a nonzero untouched pass, an oracle pass that did not complete, a reference
+  solution below its line, a grader that does not report the anchor's metric below a reward
+  of 1.00) | `gave_up` (cannot be scored fairly) |
   `error`. This is the validation step of a contributor and of a maintainer.
 - **Engine gates** (from `vendor/ale`, clear `VIRTUAL_ENV`, pin the docker socket):
   `ale lint ../../tasks` and `ale lint ../../templates` (never the repository root: the
@@ -228,8 +234,9 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   (`.github/workflows/pr-checks.yml`: no secrets, so fork pull requests run it) is the same
   for everyone. No staging area, no promote step, no public mirror: the repository is public.
 - Before the pull request a contributor runs the gate
-  (`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`, which runs `ale lint` and
-  `ale validate`) until it answers `built`, and measures
+  (`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`, which runs `ale lint`
+  over `tasks/` and `templates/` and `ale validate` on the folder) until it answers `built`,
+  and measures
   difficulty with frontier models (`ale run`); the target is a frontier-model `reward` roughly
   below 0.5, reached by raising the engineering or perception challenge, never by arbitrary
   penalties. Check runs for the pinned stack's own limits first (`docs/contributing-a-task.md`

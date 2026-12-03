@@ -54,7 +54,9 @@ or less; training happens only in the oracle phase, never during scoring.
 
 ## 2. Get the template
 
-Copy [`templates/task/`](../templates/task/) from your checkout to wherever you work. Its
+Copy [`templates/task/`](../templates/task/) from your checkout to wherever you work. The
+simplest place is `tasks/<platform>/<name>/` in the checkout, where the pull request needs
+the folder: the gate's lint covers it there (section 3). Its
 name in the project's sheet, the folder name and the part of `[task] name` in `task.toml`
 after `grounded-intelligence-initiative/` are one string that stays the task's identity for
 good: preferably a short `snake_case` name (lowercase letters, digits, underscores; the
@@ -111,7 +113,8 @@ directory):
 uv run ale-onboard --gate-only <task_dir> --runs-dir <runs> --json
 ```
 
-That is the benchmark's gate. It runs the engine's `ale lint` and then `ale validate`, which
+That is the benchmark's gate. It runs the engine's `ale lint` over the repository's `tasks/`
+and `templates/`, and then `ale validate` on your folder, which
 runs the task twice. Untouched: nobody touches the sandbox, and `tests/` must write a real
 result whose `reward` is 0.0. A crash is not a zero, which is why the grader treats an
 absent artifact as `zero_verdict(...)`. Oracle: `solution/solve.sh` runs in place of the
@@ -121,6 +124,15 @@ engine's own `ale validate` reports `oracle_not_full` for a reference solution t
 below 0.995. (To watch a single stage, the engine's commands also run by themselves, from
 `vendor/ale`: `uv run ale lint <task_dir>`, `uv run ale validate <task_dir> --runs-dir
 <runs>`.)
+
+The gate's lint reads the repository's two collections, not `<task_dir>`. A folder at
+`tasks/<platform>/<name>/` is linted with them. A folder kept anywhere else is not linted by
+the gate at all, so for such a folder run the engine's lint yourself before the gate, from
+`vendor/ale`:
+
+```bash
+uv run ale lint <task_dir>          # an absolute path, or one relative to vendor/ale
+```
 
 Nothing you print to stdout is a scoring input. The grader computes the metric under its own
 physics and writes the result to `/logs/verifier`, which the engine empties and gives to root
@@ -248,9 +260,9 @@ uv run ale-onboard --gate-only <task_dir> --runs-dir <runs> --json
 
 | the gate answers | which means |
 |---|---|
-| `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the review line (the unrounded reward, `metrics.reward_exact`, is what is compared), or its reward is 1.00 after rounding. The task is valid |
+| `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the review line (the unrounded reward, `metrics.reward_exact`, is what is compared), or its reward is 1.00 after rounding. The task is valid. (A grader that reports metrics, and none under the name `tests/anchor.json` declares as `metric`, is accepted at a reward of 1.00 only, and `detail` says that the name is missing) |
 | `needs_anchor` | `value` is still null. The answer's `measured` is what the reference solution measured in this run |
-| `needs_input` | not valid yet, and `detail` says why: lint refused the task, no verdict came back, the untouched pass did not score 0.0, the oracle pass did not complete, or the reference solution scored below the review line |
+| `needs_input` | not valid yet, and `detail` says why: lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution scored below the review line, or the grader reports no metric of the name `tests/anchor.json` declares and the reward is below 1.00 |
 | `gave_up`, `error` | the task cannot be scored fairly as specified (a hardware-dependent metric, a metric that is not a score); the tool failed |
 
 You cannot know `value` until you run, so:

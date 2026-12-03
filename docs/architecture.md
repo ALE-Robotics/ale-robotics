@@ -105,7 +105,8 @@ records back and decides: `built` when the untouched episode completed with `rew
 and the reference solution scored at or above the task's review line (section 5), also where
 the engine reported `oracle_not_full` because the reference solution measures below 0.995;
 `needs_anchor`, with the measured value, while the reference solution is not recorded yet;
-`needs_input` for a reference solution below its line or a broken oracle.
+`needs_input` for a reference solution below its line, a broken oracle, or a grader
+that does not report the metric `tests/anchor.json` declares (below a reward of 1.00).
 
 ## 4. The verdict and the episode record
 

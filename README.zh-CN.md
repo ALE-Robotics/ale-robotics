@@ -68,14 +68,14 @@ grader 把 verdict 交给 kit 的 `write_verdict`，后者经由引擎的 `ale_v
 ## 验证
 
 任务用 benchmark 自己的闸门来验证：`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`。
-它运行引擎的 `ale lint` 与 `ale validate`，然后读取这次运行的记录。`ale validate` 在全新的沙箱里把
+它对仓库的 `tasks/` 与 `templates/` 运行引擎的 `ale lint`，对任务文件夹运行 `ale validate`，然后读取这次运行的记录。`ale validate` 在全新的沙箱里把
 任务跑两遍：一遍没有任何人触碰沙箱，一遍由 `solution/solve.sh` 代替 agent。闸门的结论是：
 
 - `built`：未触碰的沙箱得 `reward` 0.0，并且参考解的得分不低于任务的评审线 `value` x `full_at`
   （或取整后为 1.00）；
 - `needs_anchor`：参考解的值还没有记录；结论里带着实测值，把它写进 `tests/anchor.json`；
-- `needs_input`：有东西需要修，结论里会说是什么（lint、没有 verdict、未触碰的沙箱得分大于零、
-  参考解低于评审线）。
+- `needs_input`：有东西需要修，结论里会说是什么（lint、没有 verdict、运行超时、沙箱一侧出错（`env_error`）、
+  未触碰的沙箱得分大于零、参考解没有跑完或低于评审线、评分器没有报告 `tests/anchor.json` 里声明的指标名（`reward` 为 1.00 时除外））。
 
 引擎自己的闸门在一点上更严：`ale validate` 要求每个参考解取整后的 `reward` 为 1.00，所以实测值
 低于 0.995 的参考解会让它打印 `FAIL`、报告 `oracle_not_full` 并以退出码 2 结束。这是预期之内的；
@@ -186,7 +186,7 @@ uv run pytest -q
 构建，这个版本已发布，不需要登录。引擎的 docker provider 还要运行
 `ghcr.io/agentslastexam/ale-qemu-runner:0.1.1`，上游尚未发布：在引擎 checkout 里运行
 `images/build.sh ale-qemu-runner`，每台机器构建一次（该脚本会拉取已发布的版本，未发布的则在本地构建）。
-贡献者在开 PR 前自己运行闸门（`ale-onboard --gate-only`，它会运行 `ale lint` 与 `ale validate`）；
+贡献者在开 PR 前自己运行闸门（`ale-onboard --gate-only`，它对 `tasks/` 与 `templates/` 运行 `ale lint`，对任务文件夹运行 `ale validate`）；
 维护者在合并前再跑一遍。
 
 ## 文档

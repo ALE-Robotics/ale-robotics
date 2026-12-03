@@ -6,10 +6,11 @@ layout seed, a dome end, a work order, the vehicle's per-unit deviation and a la
 every reset; a malformed set, and a layout the cell builds differently, are task errors whose messages name no value of
 the set; every agent process starts through netguard; the hidden kit is pinned by sha256 and file count (the development
 copy tests/assets/gt.tar.xz, when present, has that sha256); the reference token's sha256 is the one under
-tests/hidden/; the score block of grader_config.json is the trim table's acceptance; the anchor saturates at 0.97 on a
-hardware-free metric; once the set is frozen it holds four distinct seeds in [0, 2**63), one per stratum in order, each
-dome end twice, deviations inside the trim table's published range, and nothing agent-visible (instruction.md,
-environment/) holds a value of the set or the token.
+tests/hidden/; the score block of grader_config.json is the trim table's acceptance; the record of the reference
+solution has `full_at` 0.97 (a re-validation must reach 0.97 of the recorded value) on a hardware-free metric; once
+the set is frozen it holds four distinct seeds in [0, 2**63), one per stratum in order, each dome end twice,
+deviations inside the trim table's published range, and nothing agent-visible (instruction.md, environment/) holds
+a value of the set or the token.
 
 Stdlib only: the grader's set functions are taken from tests/verify.py by name (it imports numpy and MuJoCo at module
 level, which the host venv does not have). Tests that need the frozen set skip until it exists (the hidden-set package

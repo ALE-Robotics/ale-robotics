@@ -11,9 +11,10 @@ has to leave in `/home/user/submission/`.
 - [ ] The folder sits at `tasks/<platform>/<name>/`. `task.toml` has
       `name = "grounded-intelligence-initiative/<name>"` under `[task]`, with `<name>` the
       registered Task Name; `<platform>` equals `[metadata].platform`.
-- [ ] The benchmark's gate answers `built` on the engine commit pinned at `vendor/ale`
-      (`uv run ale-onboard --gate-only tasks/<platform>/<name> --json`; it runs `ale lint`
-      and `ale validate`). The `status` and `detail` of my run:
+- [ ] The benchmark's gate answers `built` on the engine commit pinned at `vendor/ale`, run
+      on the folder at that path (`uv run ale-onboard --gate-only tasks/<platform>/<name>
+      --json`; it runs `ale lint` over `tasks/` and `templates/`, which hold the folder
+      there, and `ale validate` on the folder). The `status` and `detail` of my run:
 
   ```
   built: verified: the untouched pass scored reward 0.0 and the reference solution scored reward ...
