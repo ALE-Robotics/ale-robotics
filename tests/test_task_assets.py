@@ -6,6 +6,7 @@ build context; a task whose separate verifier image (tests/Dockerfile) fetches a
 import functools
 import hashlib
 import http.server
+import json
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,8 @@ def test_repository_config_and_lists_agree():
     lists = TA.asset_lists(ROOT)
     assert lists, "no environment/assets.sha256 under tasks/: the check would pass on nothing"
     assert all(lst.parent.name in TA.CONTEXT_DIRS for lst in lists), lists
+    urls = [url for config in TA.grader_configs(ROOT) for url, _, _ in TA.verifier_urls(config, ROOT)]
+    assert urls, "no verifier-side URL is read under tasks/: that part of the check would pass on nothing"
     assert TA.check(ROOT) == []
 
 
@@ -108,6 +111,53 @@ def test_a_separate_verifier_images_list_is_checked_and_synced(tmp_path):
     assert TA.parse(lst)[0]["repo"] == "org-b/renamed"
     with pytest.raises(SystemExit):
         TA.write_list(task, payload, REV, root, context="solution")
+
+
+def test_a_verifier_side_url_is_checked_and_synced(tmp_path):
+    """A grader that downloads a verifier-side archive pins it by a full URL in tests/grader_config.json: the dataset in
+    that URL follows task-assets.toml like the asset list's does; the commit, the path and the rest of the file stay."""
+    root = make_repo(tmp_path)
+    task, _ = add_task(root, {"a.bin": b"1"})
+    config = task / TA.GRADER_CONFIG
+    config.parent.mkdir()
+    own = "https://huggingface.co/datasets/%s/resolve/" + REV + "/tasks/arm/demo_task/verifier/gt.tar.xz"
+    elsewhere = "https://huggingface.co/datasets/someone/else/resolve/" + REV + "/data/file.bin"             # another dataset
+    sibling = "https://huggingface.co/datasets/org-old/assets/resolve/" + REV + "/tasks/arm/another_task/v.tar"  # not its folder
+    text = ('{\n  "timeout_s": 10,\n  "hidden_gt": {\n    "url": "%s",\n    "sha256": "%s",\n    "note": "kept as written"\n  },\n'
+            '  "extras": ["%s", "%s"]\n}\n') % (own % "org-old/assets", "0" * 64, elsewhere, sibling)
+    config.write_text(text)
+    assert TA.verifier_urls(config, root) == [(own % "org-old/assets", "https://huggingface.co", "org-old/assets")]
+    problems = TA.check(root)
+    assert len(problems) == 1 and "tests/grader_config.json" in problems[0] and "org-old/assets" in problems[0]
+    assert "task_assets.py sync" in problems[0]
+    assert TA.sync(root) == ["tasks/arm/demo_task/tests/grader_config.json"]
+    assert config.read_text() == text.replace(own % "org-old/assets", own % "org-a/assets")      # nothing else moved
+    assert TA.check(root) == [] and TA.sync(root) == []
+    # a mirror: the endpoint moves with the dataset
+    (root / TA.CONFIG).write_text('[huggingface]\ndataset = "org-b/renamed"\nendpoint = "https://hf-mirror.example"\n')
+    assert len(TA.check(root)) == 3                              # the list's two lines and the URL
+    TA.sync(root)
+    doc = json.loads(config.read_text())
+    assert doc["hidden_gt"]["url"] == ("https://hf-mirror.example/datasets/org-b/renamed/resolve/" + REV
+                                       + "/tasks/arm/demo_task/verifier/gt.tar.xz")
+    assert doc["hidden_gt"]["sha256"] == "0" * 64 and doc["extras"] == [elsewhere, sibling]
+    assert TA.check(root) == []
+
+
+def test_sync_refuses_a_verifier_side_url_it_cannot_find_as_written(tmp_path):
+    root = make_repo(tmp_path)
+    task, _ = add_task(root, {"a.bin": b"1"})
+    config = task / TA.GRADER_CONFIG
+    config.parent.mkdir()
+    url = "https://huggingface.co/datasets/org-old/assets/resolve/" + REV + "/tasks/arm/demo_task/verifier/gt.tar.xz"
+    text = '{"hidden_gt": {"url": "%s"}}\n' % url.replace("/", "\\/")          # valid JSON, slashes escaped
+    config.write_text(text)
+    assert json.loads(text)["hidden_gt"]["url"] == url
+    assert len(TA.check(root)) == 1
+    with pytest.raises(SystemExit) as refused:
+        TA.sync(root)
+    assert "edit it by hand" in str(refused.value) and "org-a/assets" in str(refused.value)
+    assert config.read_text() == text
 
 
 def test_check_catches_a_missing_fetcher(tmp_path):

@@ -400,10 +400,10 @@ def main():
         full_at=anchor_meta.get("full_at", 1.0),
     )
     write_verdict(verdict)
-    log("safety_drive_score={:.4f} RC={:.3f} ped_hits={:.3f} anchor={} ratio={:.3f} "
+    log("safety_drive_score={:.4f} RC={:.3f} ped_hits={:.3f} anchor={} "
         "reward={:.3f} lock={} ({}/{}) aborted={}".format(
             measured, metrics["route_completion"], metrics["pedestrian_collision_rate"],
-            anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok,
+            anchor, verdict["rewards"]["reward"], lock.ok,
             lock.passed, lock.total, aborted))
 
 

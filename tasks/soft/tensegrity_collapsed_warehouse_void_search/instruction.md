@@ -98,7 +98,7 @@ earns no credit costs only what it replaces. A scored episode tells your program
 to a report says only that the report was accepted.
 
 <!-- BEGIN GENERATED reference -->
-Your result is the mean of S over the 10 episodes (0 if the contract is broken), compared with the measured value of a reference program on the same sites; full credit is reached slightly below that value. The reference program was given each site's true layout and the robot's true pose at every instant; it looks at no camera frame and reads no telemetry, and it commands the same primitives through the same cable controller as your program. On every scored site it stopped within the full-credit distance of each of the three search points, dwelt, reported, and brought the robot back to the retrieval area, in at most 63 % of the simulated time.
+Your result is the mean of S over the 10 episodes (0 if the contract is broken). The task's reference program was given each site's true layout and the robot's true pose at every instant; it looks at no camera frame and reads no telemetry, and it commands the same primitives through the same cable controller as your program. On every scored site it stopped within the full-credit distance of each of the three search points, dwelt, reported, and brought the robot back to the retrieval area, in at most 63 % of the simulated time.
 <!-- END GENERATED reference -->
 
 <!-- BEGIN GENERATED pose_source -->

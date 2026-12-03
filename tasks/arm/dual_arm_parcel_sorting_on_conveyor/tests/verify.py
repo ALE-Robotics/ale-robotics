@@ -50,9 +50,9 @@ tool-centre-point pose that the cell's controller solves, and gripper closures).
      outside the duty with its label not up; credit = #(W parcels that cross the scan line readable) - #(U parcels
      that do not) - #(parcels lost, any class); shift score = max(0, credit) / #(W parcels); on the line set every
      parcel is in the duty, a parcel of a shift's list that is not done when the shift ends costs nothing, and #W
-     counts the whole list), times the gates. The reward: on the line set the absolute facing_score (anchor.json
-     "line": value 1.0, full_at 1.0); on the rated set the facing_score against the recorded reference value
-     (anchor.json value, full_at). A failure on the grader's side of a
+     counts the whole list), times the gates. The reward is the facing_score itself on both sets (anchor.json
+     records what the reference measured on the rated set, its value and the full_at of its re-validation, and
+     under "line" the line set's scale). A failure on the grader's side of a
      shift (the cell's build, the program's launch, the wire, the cleanup, the scoring, a score that is not a finite
      number in [0, 1]) ends the run as a TASK ERROR (`fail`: a zero says the agent failed, a task error says the
      grading broke); a program that crashes, hangs or misbehaves ends its own shift, which is scored as it stands.

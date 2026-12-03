@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: b58e095e47a2f7e7feaf666ee28f7b0c3bb9e931
 # prefix: tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload
 5ef2dc552be141c5301921f11f522b9d2c27a42c373b51d545a154f2d4b4cbfb  given/drawings/assembly_layout.png

@@ -877,9 +877,9 @@ def main():
                             metric_name="mean_request_credit", locks_ok=lock.ok, extra=extra,
                             full_at=meta.get("full_at", 1.0))
     write_verdict(verdict)
-    log("measured={:.5f} anchor={} ratio={:.3f} reward={:.3f} lock={} aborted={} faults={} egress={} "
+    log("measured={:.5f} anchor={} reward={:.3f} lock={} aborted={} faults={} egress={} "
         "controller_time={:.0f}s of {:.0f}s wall={:.0f}s".format(
-            measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, aborted, faults,
+            measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, faults,
             egress_mode, clock.s, float(config.get("grader_budget_s", 6000)), time.monotonic() - t_start))
 
 

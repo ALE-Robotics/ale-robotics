@@ -17,7 +17,7 @@
   "tests/spool_geom.py": "913cc139baa2d4558299e440bbe7fc2b7b6df547dccf32ab80d6ac4441c86515",
   "tests/spool_looks.py": "94f21effe4e817f1fe1b78dbd8397b08f5e0d36626adb2091eb7786057f3a717",
   "tests/spool_look.json": "ebf55376866c268fbaefc5d21e9abc276a99c0a47de09a4a6e56d24ba3bdc2ee",
-  "environment/assets.sha256": "1d6e22980862bce45c1cef18d5c28ec847362c5cfd75e89b28456a7f0cc218e2",
+  "environment/assets.sha256": "6c8569420f446b1518981c6b6079196beae91309c14f4480ddf751d71310394b",
   "solution/oracle/spool_env.py": "736662fbdf0c905969e0d48a84689b389b4112c6f3f91a5cf9791aab813c0d8f",
   "solution/oracle/spool_sim.py": "c9d555cab161ed0818234b89e1b1882c01d75f21e2e4016252bec51337f39d66",
   "solution/oracle/episode.py": "4d018948f9b8fa51f9c900bbb5c8e799e928f09ea05ef46e14d39b5adbd8b8cb",
@@ -33,6 +33,16 @@
   "solution/solve.sh": "33387cd8562bfd62f3a911515eb134aba2f44a1a0580e1e44e93fb6b4e1a3818"
  },
  "frozen_commit": "a3a513cbad1f8f0723fd0bafdefd75ef724f2a7e",
+ "frozen_notes": [
+  {
+   "utc": "2026-12-02T10:36:55Z",
+   "path": "environment/assets.sha256",
+   "sha256_at_draw_4": "1d6e22980862bce45c1cef18d5c28ec847362c5cfd75e89b28456a7f0cc218e2",
+   "sha256": "6c8569420f446b1518981c6b6079196beae91309c14f4480ddf751d71310394b",
+   "what": "The Hugging Face organisation that owns the benchmark's asset dataset was renamed on 2026-12-02 (grounded-intelligence-initiative -> ale-robo). The benchmark's scripts/task_assets.py sync rewrote the list's `# repo:` line to ale-robo/ale-robotics-assets. The pinned dataset commit, the prefix and every `<sha256>  <path>` line are unchanged, so the image build fetches the render bundle of draw 4 byte for byte, from the dataset's new address.",
+   "draw": "Draw 4 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to this change: no file the image fetches and no file the grader or the reference reads differs, no candidate was run again and no key was drawn. What differs in the image is this list's `# repo:` line, from which the fetcher builds its download addresses, and one docstring line of the fetcher; both files are copied into /opt/task-assets/. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 4, at which this file had `sha256_at_draw_4`: a later `draw --void REASON --refreeze` files `frozen` under draw 4 and must put that hash back there."
+  }
+ ],
  "draws": [
   {
    "draw": 1,
