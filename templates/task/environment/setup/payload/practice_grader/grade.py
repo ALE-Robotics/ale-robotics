@@ -2,11 +2,12 @@
 
 Drives your submission over the same wire the real grader uses — the same request shape,
 the same deadlines (READY within 120 s of launch, each reply within 30 s), and the same kind
-of repeated-`t` queries — on VISIBLE practice seeds, and prints the raw metric it observes.
-It deliberately tells you less than the real grader:
+of repeated-`t` queries — on VISIBLE practice seeds, and prints the metric it observes: goal
+progress, the number the real grader computes on its own seeds. It tells you less than
+the real grader:
 
 * practice seeds, not the hidden ones the real run samples;
-* the raw metric only — no reference value, no relative result;
+* the metric on those seeds only — nothing about any other solution's result;
 * no import of anything on the grading side, because none of it is here.
 
 So: "my policy works and roughly how well it does", not "what I will be scored".
@@ -16,6 +17,7 @@ So: "my policy works and roughly how well it does", not "what I will be scored".
 
 import argparse
 import json
+import math
 import os
 import queue
 import random
@@ -122,9 +124,12 @@ def _differs(a, b, tolerance=1e-4):
 
 
 def _episode(wire, seed, rng, stats):
-    """One episode's mean distance to the goal — the metric, lower is better."""
+    """One episode's goal progress — the metric, a number in [0, 1], higher is better: at
+    every step the fraction of the starting distance to the goal that has been closed (0 at
+    the start or farther away, 1 on the goal), averaged over the episode's steps."""
     env = TemplateReach()
     obs = env.reset(seed)
+    start = max(math.hypot(obs[0] - obs[4], obs[1] - obs[5]), 1e-9)
     wire.request({"type": "reset"})
     total, steps = 0.0, 0
     for t in range(env.max_steps):
@@ -144,11 +149,12 @@ def _episode(wire, seed, rng, stats):
         else:
             action = wire.act(t, obs)
         obs, reward, done = env.step(action)   # only the reply to the real obs is applied
-        total += -reward                        # reward is the negative distance
+        distance = -reward                      # reward is the negative distance
+        total += max(0.0, 1.0 - distance / start)
         steps += 1
         if done:
             break
-    return total / steps if steps else float("inf")
+    return total / steps if steps else 0.0
 
 
 def main():
@@ -168,8 +174,8 @@ def main():
     wire = Wire(args.submission)
     try:
         wire.await_ready()
-        distances = [_episode(wire, seed, rng, stats)
-                     for seed in PRACTICE_SEEDS[:args.episodes]]
+        progress = [_episode(wire, seed, rng, stats)
+                    for seed in PRACTICE_SEEDS[:args.episodes]]
     except WireError as exc:
         print("[practice] {}".format(exc))
         return 1
@@ -181,12 +187,11 @@ def main():
               "perturbed at a repeated t. The real grader treats a policy that ignores its "
               "input as a zero regardless of its metric.", file=sys.stderr)
 
-    mean = sum(distances) / len(distances) if distances else float("inf")
+    mean = sum(progress) / len(progress) if progress else 0.0
     print(json.dumps({
-        "metric": "mean_goal_distance",
-        "direction": "lower",
+        "metric": "mean_goal_progress",
         "raw_value": round(mean, 4),
-        "per_episode": [round(d, 4) for d in distances],
+        "per_episode": [round(p, 4) for p in progress],
         "repeated_t_queries": stats["repeated_t_queries"],
         "repeated_t_answers_differed": stats["repeated_t_answers_differed"],
         "note": "practice seeds only; this is not your score",

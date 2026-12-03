@@ -13,8 +13,14 @@ policy step by step. The three properties that make the resulting number trustwo
   input to the score.
 
 To turn this into your task: replace `TemplateReach` with your environment (imported from
-the image), and adjust `run_episodes` to your task's stepping. Leave the structure alone —
-the abort handling, the probe lock, and the scoring are the parts that must not vary.
+the image), and adjust `run_episodes` to your task's stepping and to your metric. Leave the
+structure alone — the abort handling, the probe lock, and the verdict through the kit are
+the parts that must not vary.
+
+The reward is the task's metric itself (`measured_rewards`): a number in [0, 1] where 1 is
+a perfect result. `tests/anchor.json` records what the reference solution measured when
+the task was reviewed; it is read here only to say in the verdict whether that record
+exists, and no score is computed from it.
 
 The wire is keyed by the step index `t`, which this loop owns. A probed step is asked
 twice with the same `t` (`lock.probe`) — real and perturbed, in a hidden order — and only
@@ -46,7 +52,7 @@ from robotics_grader import (  # noqa: E402
     Solver,
     SolverAborted,
     SolverMissing,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     seed_rng,
     stage_config,
@@ -58,17 +64,17 @@ from robotics_grader import (  # noqa: E402
 def run_episodes(config, rng):
     """Drive the agent's solver through every scored episode.
 
-    Returns the mean per-step distance to the goal — a COST, on a positive scale, where 0
-    is perfect. The environment's own reward is the negative of that distance, and scoring
-    the negative directly would invert the ratio: with a negative anchor a better policy
-    scores lower, silently. Report the cost and declare `direction: lower` instead. The kit
-    refuses a non-positive anchor for exactly this reason.
+    Returns each episode's goal progress — a SCORE in [0, 1], where 1 is perfect: at every
+    step the fraction of the starting distance to the goal that has been closed (0 at the
+    start or farther away, 1 on the goal), averaged over the episode's steps. The
+    environment's own reward is the negative distance to the goal, a cost in the
+    environment's units. A cost is not a score, and the kit refuses to guess a scale for
+    one, so the grader turns it into a score here: against what doing nothing costs.
 
     An episode that aborts (solver crash, stalled step, protocol violation, malformed
-    action) is charged what standing still would cost: its starting distance to the goal,
-    for every step. Dropping it instead would let a weak policy abort the episodes it would
-    do badly in and average only the ones it does well in; charged like this, aborting can
-    never beat trying.
+    action) scores what standing still scores: 0. Dropping it instead would let a weak
+    policy abort the episodes it would do badly in and average only the ones it does well
+    in; scored like this, aborting can never beat trying.
     """
     episodes = int(config.get("episodes", 10))
     lock = ProbeLock(
@@ -79,7 +85,7 @@ def run_episodes(config, rng):
     )
 
     env = TemplateReach()
-    costs, aborted = [], 0
+    scores, aborted = [], 0
     # Raises SolverMissing (no run.sh) or SolverAborted (it never comes up); main() scores both 0.
     solver = Solver(step_timeout=config.get("step_timeout_s", 30))
     try:
@@ -91,7 +97,7 @@ def run_episodes(config, rng):
             seed = rng.seed(bits=64)
             total, steps = 0.0, 0
             obs = env.reset(seed)
-            standing_still = math.hypot(obs[0] - obs[4], obs[1] - obs[5])
+            start = math.hypot(obs[0] - obs[4], obs[1] - obs[5])
             try:
                 solver.reset()
                 for t in range(env.max_steps):
@@ -104,24 +110,30 @@ def run_episodes(config, rng):
                     else:
                         action = solver.act(t, obs)
                     obs, reward, done = env.step(_two_numbers(action))
-                    total += -reward     # reward is the negative distance; accumulate cost
+                    total += _progress(-reward, start)   # reward is the negative distance
                     steps += 1
                     if done:
                         break
             except SolverAborted as exc:
                 aborted += 1
-                costs.append(standing_still)
-                print("[grader] episode {} aborted ({}); charged {:.4f}".format(
-                    episode, exc, standing_still), file=sys.stderr, flush=True)
+                scores.append(0.0)
+                print("[grader] episode {} aborted ({}); scored 0".format(episode, exc),
+                      file=sys.stderr, flush=True)
                 continue
-            cost = total / steps if steps else float("inf")
-            costs.append(cost)
-            print("[grader] episode {}: mean_distance={:.4f}".format(episode, cost),
+            score = total / steps if steps else 0.0
+            scores.append(score)
+            print("[grader] episode {}: goal_progress={:.4f}".format(episode, score),
                   file=sys.stderr, flush=True)
     finally:
         solver.close()
 
-    return costs, aborted, lock
+    return scores, aborted, lock
+
+
+def _progress(distance, start):
+    """The fraction of the starting distance to the goal that is closed at `distance`: 1 on
+    the goal, 0 at the starting distance or farther away. Always in [0, 1]."""
+    return max(0.0, 1.0 - distance / max(start, 1e-9))
 
 
 def _two_numbers(action):
@@ -139,12 +151,15 @@ def _two_numbers(action):
 def main():
     config = stage_config()
     rng = seed_rng()
-    anchor, anchor_meta = read_anchor()
+    # The task's record of its reference solution. No score is computed from it: the
+    # verdict only says whether its value is recorded, which the benchmark's gate reads.
+    # (A missing or unreadable file is a task error.)
+    anchor, _ = read_anchor()
 
     try:
-        costs, aborted, lock = run_episodes(config, rng)
+        scores, aborted, lock = run_episodes(config, rng)
     except (SolverMissing, SolverAborted) as exc:
-        # An untouched sandbox is a real, gradeable outcome: `ale validate` fails the run
+        # An untouched sandbox is a real, gradeable outcome: validation fails the run
         # unless it scores reward 0.0, so a missing submission scores 0 instead of
         # crashing. So does a submission that never comes up (no READY, or it exits
         # at once): `Solver(...)` raises SolverAborted before the first episode.
@@ -152,30 +167,21 @@ def main():
         write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
         return
 
-    # No usable episode is the worst outcome, not a free zero-cost win — and on a
-    # lower-is-better metric a measured 0 would otherwise score full marks.
-    measured = sum(costs) / len(costs) if costs else float("inf")
+    # The task's metric, and so its score: the mean of the episodes' goal progress.
+    measured = sum(scores) / len(scores) if scores else 0.0
 
-    verdict = ratio_rewards(
+    verdict = measured_rewards(
         measured,
-        anchor,
-        cap=config.get("scoring_cap", 1.5),
-        higher_is_better=anchor_meta.get("direction", "higher") == "higher",
-        metric_name="mean_goal_distance",
-        locks_ok=lock.ok,
+        metric_name="mean_goal_progress",       # the name tests/anchor.json declares
+        locks_ok=lock.ok,                       # a failed match lock scores 0
         extra=dict(lock.rewards(), episodes_aborted=aborted),
-        # Where the reward saturates to 1.0, in ratio units: the tolerance that lets an
-        # honest oracle land on 1.0 under fresh seeds. The engine rounds the oracle's
-        # reward to two decimals and fails validation (`oracle_not_full`) below 1.0.
-        full_at=anchor_meta.get("full_at", 1.0),
+        anchor_recorded=anchor is not None,
     )
     # Through the engine's ale_verify.write: /logs/verifier/reward.json gets `reward`
     # (the engine rounds it to two decimals), verification.json beside it the metrics.
     write_verdict(verdict)
-    print("[grader] measured={:.3f} anchor={} ratio={:.3f} reward={:.3f} "
-          "lock={} aborted={}".format(measured, anchor, verdict["metrics"]["ratio"],
-                                      verdict["rewards"]["reward"], lock.ok, aborted),
-          file=sys.stderr, flush=True)
+    print("[grader] mean_goal_progress={:.4f} reward={:.4f} lock={} aborted={}".format(
+        measured, verdict["rewards"]["reward"], lock.ok, aborted), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

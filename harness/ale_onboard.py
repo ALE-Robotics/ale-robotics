@@ -1,36 +1,50 @@
 """ale-onboard — build an ALE-shaped robotics task and gate it on the real engine.
 
-The orchestrator behind the onboarding skills, rebuilt on upstream ALE. It is deliberately
-a thin, importable core (`onboard(...)` returns a structured `OnboardResult`) so an agent
-and a contributor's CLI drive exactly the same code.
+The orchestrator behind the onboarding skills, rebuilt on upstream ALE, and the benchmark's
+gate: the validation step of a contributor and of a maintainer. It is deliberately a thin,
+importable core (`onboard(...)` returns a structured `OnboardResult`) so an agent and a
+contributor's CLI drive exactly the same code.
 
 What it does:
 
 1. checks feasibility from the spec alone, and gives up honestly if the task cannot be
-   scored fairly (a hardware-dependent metric, an unknown metric direction);
+   scored fairly (a hardware-dependent metric, a metric that is not a score);
 2. instantiates `templates/task/` into `tasks/<platform>/<task>/`, filling in
    what the spec knows and leaving TODOs where a human or an agent must still write physics;
-3. runs the REAL gates — `ale lint` on the task collections, then `ale validate` on the task (its
-   untouched-zero / oracle-one double pass), both from the pinned engine in `vendor/ale`;
+3. runs the REAL gates — `ale lint` on the task collections, then `ale validate` on the task
+   (an untouched sandbox, then the reference solution in place of the agent), both from the
+   pinned engine in `vendor/ale`;
 4. reports one of four honest outcomes.
 
-What it never does: invent a score, invent an anchor, or call something `built` that a real
-`ale validate` did not produce. `built` requires the engine's double pass to hold: the
-untouched episode completed with `reward` 0.0 and the oracle episode completed with `reward`
-1.0. `reward` is the only value the engine reads, after rounding it to two decimals, and the
-engine enforces both (`untouched_not_completed`, `untouched_nonzero`, `oracle_not_completed`,
-`oracle_not_full`; exit 2). This tool still classifies from the run records, not from the
-exit status, because the bootstrap case fails the engine's gate on purpose:
+What it never does: invent a score, invent a reference value, or call something `built`
+that a real `ale validate` run did not produce.
 
-A task whose anchor is still null runs, measures, and scores 0 by design, so the engine
-reports `oracle_not_full`. Here that comes back as `needs_anchor` carrying the measured
-value (the `metrics` of the oracle episode's `verification.json`, where the kit records it),
-which is the one number the author needs and cannot get any other way.
+The rule. A task's reward is what the task itself measures, a number in [0, 1]; nothing
+divides it. `built` means: the untouched episode completed with `reward` 0.0, the reference
+solution's episode completed, and the reference solution scored at or above the task's
+review line. That line is recorded in `tests/anchor.json`: `value` (what the reference
+solution measured when the task was reviewed) times `full_at` (the fraction of it a later
+re-validation must still reach). A reference solution whose reward rounds to 1.00 passes
+whatever the record says.
+
+The engine's own gate is stricter on one point and is not changed: `ale validate` asks for
+exactly 0.00 untouched and 1.00 for the reference solution, after rounding `reward` to two
+decimals, and reports `untouched_nonzero` / `oracle_not_full` otherwise (exit 2). A
+reference solution that measures below 0.995 therefore always gets `oracle_not_full` from
+the engine, although the task is sound. That is why this tool classifies from the run
+records and not from the exit status, and why its answer, not the engine's, is the
+benchmark's verdict on a task.
+
+A task whose reference value is not recorded yet (`value` is null) runs and scores like
+any other; it comes back as `needs_anchor` carrying the measured value (the `metrics` of
+the oracle episode's `verification.json`, where the kit records it), which is the one
+number the author needs and cannot get any other way.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -96,8 +110,14 @@ class OnboardResult:
     status: str  # "built" | "needs_anchor" | "needs_input" | "gave_up" | "error"
     task: str
     task_dir: str | None = None
+    #: The reference solution's reward as the engine recorded it (rounded to two decimals).
     reward: float | None = None
-    ratio: float | None = None
+    #: The same reward unrounded (`metrics.reward_exact`, else the rounded reward): what the
+    #: review line is compared with.
+    oracle_reward_exact: float | None = None
+    #: `value` x `full_at` of tests/anchor.json: what the reference solution must reach for
+    #: the task to be accepted. None while the file holds no numeric `value` and `full_at`.
+    review_line: float | None = None
     measured: float | None = None
     metric: str | None = None
     anchor_recorded: bool = False
@@ -119,7 +139,8 @@ class OnboardResult:
 def check_feasibility(spec: dict[str, Any]) -> str | None:
     """Return a give-up reason if the spec cannot become a fair task, else None.
 
-    Spec-level checks only. Deeper infeasibility — a reference implementation that does
+    Spec-level checks only: a metric that measures the machine, and a metric that is not a
+    score (`_not_a_score`). Deeper infeasibility — a reference implementation that does
     not run, a checkpoint too large to host, a licence that forbids redistribution —
     surfaces during the build and is reported from there. Cheap refusals belong here so
     nobody spends an hour on a task that was never scoreable. Spec keys this tool does
@@ -132,11 +153,32 @@ def check_feasibility(spec: dict[str, Any]) -> str | None:
             f"metric {name!r} is hardware-dependent: it measures the machine, not the "
             f"method, so two contributors would score differently for identical work. "
             f"Recast it as a pass/fail real-time threshold, or pick an outcome metric "
-            f"(success_rate / reward / SPL / ATE / collision_rate)."
+            f"that is a score in [0, 1] (a success rate, the fraction of the work done)."
         )
-    if str(metric.get("direction", "higher")) not in ("higher", "lower"):
-        return f"metric direction {metric.get('direction')!r} must be 'higher' or 'lower'."
+    if (reason := _not_a_score(metric)) is not None:
+        return reason
     return None
+
+
+def _not_a_score(metric: dict[str, Any]) -> str | None:
+    """Why the spec's metric cannot be a task's score as declared, or None when it can.
+
+    A task's metric is its score: a quantity in [0, 1] where 1 is a perfect result, so higher
+    is better. The kit refuses anything else at grading time; the spec is refused here.
+    """
+    direction = str(metric.get("direction", "higher"))
+    if direction == "higher":
+        return None
+    name = str(metric.get("name", "")) or "the metric"
+    if direction == "lower":
+        return (
+            f"metric direction 'lower' ({name}): a lower-is-better quantity is not a score. A "
+            f"task's metric is its score, a number in [0, 1] where 1 is a perfect result. Recast "
+            f"the cost as such a score (the fraction of episodes inside a tolerance, or one "
+            f"minus the error over the error of doing nothing) and declare that."
+        )
+    return (f"metric direction {metric.get('direction')!r} must be 'higher': a task's metric is "
+            f"its score, a number in [0, 1] where 1 is a perfect result.")
 
 
 # --------------------------------------------------------------------------- #
@@ -146,8 +188,8 @@ def _substitute(text: str, spec: dict[str, Any]) -> str:
     """Fill the template manifest's TODOs with what the spec knows.
 
     Only matters of record are filled: the task's id (`[task].name`), its platform
-    (`[metadata].platform`) and a prebuilt image (`[environment].docker_image`); the metric
-    and its direction go into tests/anchor.json, see `_record_metric`. Physics, the
+    (`[metadata].platform`) and a prebuilt image (`[environment].docker_image`); the metric's
+    name goes into tests/anchor.json, see `_record_metric`. Physics, the
     simulation and the grader body are left as they are, because inventing them is exactly
     the failure mode this pipeline exists to prevent — an agent that "finishes" a task by
     writing a plausible grader has produced a task that scores nothing.
@@ -245,23 +287,20 @@ def platform_keys() -> tuple[str, ...]:
 
 
 def _record_metric(anchor_path: Path, spec: dict[str, Any]) -> None:
-    """Write the spec's metric name and direction into the copied tests/anchor.json.
+    """Write the spec's metric name into the copied tests/anchor.json.
 
-    The anchor is the one place a task declares its metric: the grader reads `direction`
-    there, and the registry export publishes both. The contributor's
-    grader must report that metric. `value` stays null: only a real `ale validate` fills it.
+    The anchor is the one place a task names its metric, and the registry export publishes
+    it. The contributor's grader must report that metric. `direction` is always `higher` (a
+    metric is a score; `instantiate` refuses a spec that says otherwise). `value` stays
+    null: only a real run of the gate fills it.
     """
     metric = spec.get("metric") or {}
     if not metric.get("name") and not metric.get("direction"):
         return
     anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
     if metric.get("name"):
-        # A named metric without a direction is higher-is-better, as check_feasibility reads
-        # it; never inherit the template's `lower`, which belongs to its cost metric.
         anchor["metric"] = str(metric["name"])
-        anchor["direction"] = str(metric.get("direction", "higher"))
-    else:
-        anchor["direction"] = str(metric["direction"])
+    anchor["direction"] = "higher"
     anchor_path.write_text(json.dumps(anchor, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -310,13 +349,16 @@ def instantiate(spec: dict[str, Any], *, repo: Path, force: bool = False) -> Pat
     unique across every task.toml in the repo — checked here, because the engine's own
     rejection would otherwise surface only at gate time with a cryptic message. Its
     `platform` must be one of the benchmark's platforms (tasks/platforms.json): it names the
-    folder the task lands in.
+    folder the task lands in. Its metric, when it declares a direction, must be higher-is-
+    better: a metric is the task's score.
     """
     task = str(spec["task"])
     if not _SLUG.match(task):
         raise ValueError(
             f"task name {task!r} is not a valid slug (^[a-z0-9][a-z0-9_-]*$)"
         )
+    if (reason := _not_a_score(spec.get("metric") or {})) is not None:
+        raise ValueError(reason)
     platform = str(spec.get("platform") or "")
     if platform not in (keys := platform_keys()):
         raise ValueError(
@@ -395,15 +437,17 @@ class ValidatePasses:
 
     `untouched` is the NopHarness pass (nobody touched the sandbox; it must complete with
     `reward` 0.0) and `oracle` is the OracleHarness pass (the reference solution ran; it
-    must complete with `reward` 1.0). Both maps are the episode's `result.json` `rewards`,
-    which hold only `reward`, rounded to two decimals: the one value the engine reads. The
-    `*_status` fields are the same records' `status`. The engine fails validation on any
-    miss (`untouched_not_completed`, `untouched_nonzero`, `oracle_not_completed`,
+    must complete, at or above the task's review line). Both maps are the episode's
+    `result.json` `rewards`, which hold only `reward`, rounded to two decimals: the one
+    value the engine reads. The `*_status` fields are the same records' `status`. The
+    engine's own gate asks for 0.00 and 1.00 and fails validation on any miss
+    (`untouched_not_completed`, `untouched_nonzero`, `oracle_not_completed`,
     `oracle_not_full`); `engine_failures` carries those codes as read from the run's
     `validation.json`. `metrics` are the oracle pass's diagnostics, the `metrics` of its
-    `verification.json` — the raw metric, the capped ratio, the lock outcomes and the kit's
-    unrounded `reward_exact` — which the engine records but never gates on; `*_diagnostic`
-    is the same file's `diagnostic`, the kit's reason for a zero.
+    `verification.json` — the measured value under the metric's name, `anchor_recorded`,
+    the lock outcomes and the kit's unrounded `reward_exact` — which the engine records but
+    never gates on; `*_diagnostic` is the same file's `diagnostic`, the kit's reason for a
+    zero.
     """
 
     untouched: dict[str, float] | None = None
@@ -422,9 +466,10 @@ def validate(task_dir: Path, *, runs_dir: Path, timeout: int = 14400
              ) -> tuple[subprocess.CompletedProcess[str] | None, ValidatePasses | None]:
     """The real run: `ale validate`'s untouched + oracle double pass on the pinned engine.
 
-    The engine's exit status is not the verdict: it exits 2 on any validation failure,
-    including the intended null-anchor bootstrap run (`oracle_not_full`), so `run_gates`
-    classifies from the run records instead. Returns `(process, passes)`. `passes` is None
+    The engine's exit status is not the verdict: it exits 2 on any miss of its own gate,
+    and a reference solution that measures below 0.995 misses it by design
+    (`oracle_not_full`), so `run_gates` classifies from the run records instead. Returns
+    `(process, passes)`. `passes` is None
     when the run produced no records at all — a broken image, a crash before any episode —
     which is a real outcome and is reported as such, never smoothed into a zero. Only a run
     directory this call created is read: an engine that stops before its first episode
@@ -544,8 +589,9 @@ def _validation_entry(path: Path, task_id: str | None) -> dict[str, Any] | None:
 def _failure_codes(entry: dict[str, Any] | None) -> list[str]:
     """The engine's failure codes for the task (`validation.json`, `tasks[].failures[].code`).
 
-    Diagnostic only: `oracle_not_full` is the expected reading of a null-anchor run, so
-    a code never decides the outcome by itself; the episode records do.
+    Diagnostic only: `oracle_not_full` is what the engine reports for every reference
+    solution that measures below 0.995, so a code never decides the outcome by itself; the
+    episode records and the task's review line do.
     """
     notices = entry.get("failures") if entry else None
     codes: list[str] = []
@@ -598,11 +644,15 @@ _NEXT_STEPS = [
     "Write solution/solve.sh: the reference method, trained/run inside the agent's own "
     "budget, leaving a self-contained /home/user/submission/.",
     "Adapt tests/verify.py to your physics, keeping the abort handling, the match lock and "
-    "the scoring untouched; its `metric_name=` must be tests/anchor.json's `metric`.",
-    "Record the anchor: run `ale validate`, take the measured metric off the `metrics` of "
-    "the oracle episode's verification.json, write it into tests/anchor.json (with a "
-    "`full_at` sized from the metric's measured seed-to-seed spread), re-run — `ale "
-    "validate` fails with `oracle_not_full` until the oracle lands on reward 1.0.",
+    "the verdict through the kit; its metric must be the task's score, a number in [0, 1] "
+    "where 1 is a perfect result, reported under tests/anchor.json's `metric` "
+    "(`metric_name=`).",
+    "Record the reference solution: run this gate, take the measured value off its answer "
+    "(or off the `metrics` of the oracle episode's verification.json), write it into "
+    "tests/anchor.json as `value` with its `source`, set `full_at` (the fraction of `value` "
+    "a later re-validation must still reach) from the metric's measured seed-to-seed "
+    "spread, and run the gate again until it answers `built`. `ale validate` alone reports "
+    "`oracle_not_full` for a reference solution that measures below 0.995; this gate decides.",
 ]
 
 
@@ -655,16 +705,22 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     """Lint, validate — and classify the honest outcome.
 
     Separate from `onboard` because it is also the whole job when a task folder already
-    exists: an agent that has just finished writing one asks exactly this question.
+    exists: an agent that has just finished writing one asks exactly this question, and so
+    do a contributor and a maintainer who validate a task.
 
-    `built` means the double pass held: the untouched episode completed with `reward` 0.0
-    and the oracle episode completed with `reward` 1.0, both as the engine rounds `reward`
-    (two decimals) and both the engine's own gates (`untouched_not_completed`,
-    `untouched_nonzero`, `oracle_not_completed`, `oracle_not_full`). This function reads the
-    records rather than the exit status because the null-anchor bootstrap run fails the
-    engine's gate on purpose and must come back as `needs_anchor`, not as an error. The
-    tolerance that lets an honest oracle land on 1.0 under fresh seeds is the task's
-    `full_at` (tests/anchor.json), not a bar declared here.
+    `built` means: the untouched episode completed with `reward` 0.0, the reference
+    solution's episode completed, and the reference solution scored at or above the task's
+    review line (`_review_record`: tests/anchor.json's `value` x `full_at`, compared with
+    the unrounded reward), or its reward is 1.0 after the engine's rounding. The engine's
+    own gate asks for 1.00 and reports `oracle_not_full` below it. This function reads the
+    records rather than the exit status, because a sound task whose reference solution
+    measures below 0.995 fails that gate every time, and because a task whose reference
+    value is not recorded yet must come back as `needs_anchor`, not as an error.
+
+    `needs_anchor` means: the run measured the task's metric, and the reference solution's
+    value is not recorded (the grader's verdict says `anchor_recorded` 0, or
+    tests/anchor.json holds no `value`). It comes before the other classifications, as it
+    always did: the first thing such a task needs is the number.
     """
     linted = lint(repo)
     if linted.returncode != 0:
@@ -698,22 +754,34 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     metrics = passes.metrics
     oracle = passes.oracle or {}
     reward = oracle.get("reward")
+    # The unrounded reward the kit records; the engine's two decimals when a grader wrote none.
+    exact = metrics.get("reward_exact", reward)
     declared = _declared_metric(task_dir)
     if declared is not None and declared in metrics:
         metric, measured = declared, metrics[declared]
     else:
         metric, measured = _primary_metric(metrics)
-    anchored = metrics.get("anchor_recorded", 1.0) >= 1.0
+    # Recorded unless the grader says otherwise (the kit's `anchor_recorded`) or the file
+    # itself holds no `value` (a grader that reports no flag).
+    anchored = (metrics.get("anchor_recorded", 1.0) >= 1.0
+                and not _reference_unrecorded(task_dir))
     lock_ok = metrics.get("match_lock_ok")
+    record = _review_record(task_dir)
+    line = record[0] * record[1] if record else None
     untouched_zero = (passes.untouched_status == "completed"
                       and passes.untouched is not None
                       and passes.untouched.get("reward") == 0.0)
-    oracle_full = (passes.oracle_status == "completed"
-                   and passes.oracle is not None
-                   and passes.oracle.get("reward") == 1.0)
+    oracle_completed = passes.oracle_status == "completed" and passes.oracle is not None
+    # The engine's own line: 1.0 after its rounding to two decimals.
+    oracle_full = oracle_completed and reward == 1.0
+    # The benchmark's line: what the reference solution measured at review, times the
+    # tolerance of a re-validation. A record at or below zero is no line at all (a
+    # reference solution that scores nothing shows nothing).
+    oracle_at_line = (oracle_completed and line is not None and line > 0.0
+                      and exact is not None and exact >= line - _LINE_TOLERANCE)
     common = dict(
-        task=task, task_dir=str(task_dir), reward=reward, ratio=metrics.get("ratio"),
-        measured=measured, metric=metric, anchor_recorded=anchored,
+        task=task, task_dir=str(task_dir), reward=reward, oracle_reward_exact=exact,
+        review_line=line, measured=measured, metric=metric, anchor_recorded=anchored,
         match_lock_ok=None if lock_ok is None else bool(lock_ok >= 1.0),
         untouched_zero=untouched_zero,
         engine_failures=list(passes.engine_failures),
@@ -733,14 +801,18 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
             next_steps=list(_NEXT_STEPS),
             **common,
         )
-    if not anchored:
-        name_it = "" if declared else f" (as `value`, with `metric`: {metric!r})"
+    if not anchored and measured is not None:
+        # (A run that measured nothing has no value to record: it is classified below.)
+        name_it = "" if declared else f", and name the metric there (`metric`: {metric!r})"
         return OnboardResult(
             status="needs_anchor",
-            detail=(f"the run measured {metric} = {measured}. Record it in "
-                    f"tests/anchor.json{name_it} and re-validate; until then the oracle scores 0 "
-                    f"by design and `ale validate` fails with `oracle_not_full`, because "
-                    f"a task nobody has measured cannot score anybody."),
+            detail=(f"the run measured {metric} = {measured} (reward {reward}). Record it in "
+                    f"tests/anchor.json as `value`{name_it}: it is the task's review record "
+                    f"of its reference solution, and no score is computed from it. Set "
+                    f"`full_at` (the fraction of `value` a later re-validation must still "
+                    f"reach) and `source` beside it, then run the gate again; until the "
+                    f"value is recorded the gate has no line to hold the reference solution "
+                    f"to." + _engine_note(passes.engine_failures, reward, accepted=False)),
             next_steps=[_NEXT_STEPS[-1]],
             **common,
         )
@@ -755,7 +827,7 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
             detail=("; ".join(broken) + ". The sandbox side failed (provisioning, guest service "
                     "or transport), so the run says nothing about the task yet."),
             log_tail=_tail(proc.stderr or ""),
-            next_steps=["Fix the host side the failure names, then re-run `ale validate`."],
+            next_steps=["Fix the host side the failure names, then re-run the gate."],
             **common,
         )
     if not untouched_zero:
@@ -771,29 +843,137 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
             next_steps=list(_NEXT_STEPS),
             **common,
         )
-    if oracle_full:
+    scored = f"{metric} = {measured}"
+    if exact is not None and exact != reward:
+        scored += f", unrounded reward {exact}"
+    if oracle_at_line or oracle_full:
+        if oracle_at_line:
+            where = (f"at or above the task's review line {_number(line)} "
+                     f"({_record_text(record)})")
+        elif line is not None:
+            where = (f"which is 1.0 after the engine's rounding and passes whatever the "
+                     f"record says ({_record_text(record)}, a line of {_number(line)})")
+        else:
+            where = ("which is 1.0 after the engine's rounding (tests/anchor.json holds no "
+                     "numeric `value` and `full_at`, so no review line is recorded)")
         return OnboardResult(
             status="built",
-            detail=f"verified: the untouched pass scored reward 0.0 and the oracle reward 1.0 "
-                   f"({metric} = {measured}, ratio = {metrics.get('ratio')}).",
+            detail=(f"verified: the untouched pass scored reward 0.0 and the reference solution "
+                    f"scored reward {reward} ({scored}), {where}."
+                    + _engine_note(passes.engine_failures, reward, accepted=True)),
             next_steps=[_DIFFICULTY_STEP],
             **common,
         )
-    code = "oracle_not_full" if passes.oracle_status == "completed" else "oracle_not_completed"
+    code = "oracle_not_full" if oracle_completed else "oracle_not_completed"
     oracle_summary = _pass_summary(passes.oracle, passes.oracle_status,
                                    passes.oracle_failure, passes.oracle_diagnostic,
                                    reward_exact=metrics.get("reward_exact"))
+    if not oracle_completed:
+        detail = (f"the oracle pass did not complete ({oracle_summary}); `ale validate` fails "
+                  f"this as `{code}`. The reference solution has to run to its end and be "
+                  f"scored before a task can be accepted.")
+    elif line is None:
+        detail = (f"the reference solution scored below 1.0 ({oracle_summary}) and "
+                  f"tests/anchor.json holds no numeric `value` and `full_at`, so there is no "
+                  f"review line to accept it at; the only line left is the engine's, a "
+                  f"reward of 1.0 after rounding, which `ale validate` fails as `{code}`. "
+                  f"Record what the reference solution measured as `value`, and `full_at`, "
+                  f"the fraction of it a later re-validation must still reach.")
+    elif not 0.0 < line <= 1.0:
+        detail = (f"the reference solution scored below 1.0 ({oracle_summary}) and the "
+                  f"record in tests/anchor.json is not a line a score can be held to "
+                  f"({_record_text(record)}, a line of {_number(line)}): `value` is what the "
+                  f"reference solution measured on the task's metric, a score in (0, 1], and "
+                  f"`full_at` a fraction in (0, 1]. `ale validate` fails this run as "
+                  f"`{code}`.")
+    else:
+        detail = (f"the reference solution scored {exact} ({oracle_summary}), below the "
+                  f"task's review line {_number(line)} ({_record_text(record)}); `ale "
+                  f"validate` fails this run as `{code}` too.")
+        if lock_ok is not None and lock_ok < 1.0:
+            # the zero is the lock's, whatever the run measured: say that, not the causes below
+            detail += (f" The match lock failed (`match_lock_ok` 0), which zeroes the reward "
+                       f"whatever was measured ({metric} = {measured}): the reference solution "
+                       f"has to react to what it is given.")
+        else:
+            detail += (" A task whose reference solution does not reach its own review record "
+                       "is not accepted: either the reference solution no longer solves the "
+                       "task as it did when `value` was recorded, or the record came from a "
+                       "different setup (another image, machine or set of episodes), or "
+                       "`full_at`, the tolerance of a re-validation, leaves no room for the "
+                       "metric's seed-to-seed spread.")
     return OnboardResult(
         status="needs_input",
-        detail=(f"the oracle pass did not complete with reward 1.0 ({oracle_summary}); "
-                f"`ale validate` fails this as `{code}`. A task its own reference "
-                f"implementation cannot pass is broken — either the oracle is not really "
-                f"solving it, the anchor came from a different setup, or `full_at` "
-                f"(tests/anchor.json) leaves no room for seed-to-seed variance."),
+        detail=detail,
         log_tail=_tail(proc.stderr or ""),
         next_steps=list(_NEXT_STEPS),
         **common,
     )
+
+
+#: How far below its review line a reference solution may land and still be at it: float
+#: noise of the product `value` x `full_at`, nothing more.
+_LINE_TOLERANCE = 1e-9
+
+
+def _review_record(task_dir: Path) -> tuple[float, float] | None:
+    """`(value, full_at)` of tests/anchor.json when both are finite numbers, else None.
+
+    `value` is what the task's reference solution measured when the task was reviewed, and
+    `full_at` the fraction of it a later re-validation must still reach; their product is
+    the task's review line. Neither is part of any score.
+    """
+    try:
+        anchor = json.loads((task_dir / "tests" / "anchor.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(anchor, dict):
+        return None
+    numbers = (anchor.get("value"), anchor.get("full_at"))
+    if any(isinstance(number, bool) or not isinstance(number, (int, float))
+           or not math.isfinite(number) for number in numbers):
+        return None
+    return float(numbers[0]), float(numbers[1])
+
+
+def _reference_unrecorded(task_dir: Path) -> bool:
+    """Whether tests/anchor.json is readable and holds no `value` (null, or no such key): the
+    authoring state of a task whose reference solution has not been recorded yet."""
+    try:
+        anchor = json.loads((task_dir / "tests" / "anchor.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(anchor, dict) and anchor.get("value") is None
+
+
+def _record_text(record: tuple[float, float] | None) -> str:
+    """The review record as the detail texts quote it."""
+    if record is None:
+        return "tests/anchor.json holds no numeric `value` and `full_at`"
+    return f"tests/anchor.json: `value` {record[0]} x `full_at` {record[1]}"
+
+
+def _number(value: float) -> str:
+    """A review line for a detail text: ten significant digits, without float noise."""
+    return f"{value:.10g}"
+
+
+def _engine_note(engine_failures: list[str], reward: float | None, *, accepted: bool) -> str:
+    """What to say about the engine's own gate when it disagrees with this one.
+
+    `ale validate` asks every reference solution for a reward of 1.00 after rounding, so one
+    that measures below 0.995 always gets `oracle_not_full` from it. Nothing is said when
+    the reference solution did score 1.0.
+    """
+    if reward is None or reward == 1.0:
+        return ""
+    reported = ("The engine's own gate reported `oracle_not_full` for this run"
+                if "oracle_not_full" in engine_failures
+                else "The engine's own gate fails such a run as `oracle_not_full`")
+    ending = ("That is expected, and this gate accepts the task." if accepted
+              else "That is expected, and is not what keeps the task from being accepted.")
+    return (f" {reported}: `ale validate` asks every reference solution for a reward of 1.00, "
+            f"which one that measures below 0.995 cannot give. {ending}")
 
 
 def _pass_summary(rewards: dict[str, float] | None, status: str | None,
@@ -820,7 +1000,11 @@ def _declared_metric(task_dir: Path) -> str | None:
 
 
 def _primary_metric(metrics: dict[str, float]) -> tuple[str | None, float | None]:
-    """The task's raw metric — whichever metrics key is not framework bookkeeping."""
+    """The task's raw metric — whichever metrics key is not framework bookkeeping.
+
+    `ratio` is bookkeeping of the earlier kit, which a task that has not copied the kit
+    again still reports.
+    """
     reserved = {"ratio", "anchor_recorded", "match_lock_ok", "reward_exact",
                 "probes_total", "probes_passed", "episodes_aborted"}
     for name, value in metrics.items():
@@ -842,7 +1026,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(
         prog="ale-onboard",
-        description="Build an ALE-shaped robotics task and gate it on `ale validate`.",
+        description="Build an ALE-shaped robotics task and gate it: `ale lint`, `ale validate`, "
+                    "and the benchmark's own reading of the run records (built | needs_anchor | "
+                    "needs_input | gave_up | error).",
     )
     parser.add_argument("spec", type=Path, nargs="?",
                         help="spec YAML (task, platform, metric, optional image)")
@@ -876,7 +1062,9 @@ def main(argv: list[str] | None = None) -> int:
         print(result.to_json())
     else:
         print(f"[ale-onboard] {result.status}: {result.task}"
-              + (f"  reward={result.reward}" if result.reward is not None else ""))
+              + (f"  reward={result.reward}" if result.reward is not None else "")
+              + (f"  review_line={_number(result.review_line)}"
+                 if result.review_line is not None else ""))
         if result.giveup_reason:
             print(f"  gave up: {result.giveup_reason}")
         if result.detail:

@@ -562,7 +562,7 @@ def _register_platform(task_copy: Path) -> None:
     manifest.write_text(text, encoding="utf-8")
     anchor_path = task_copy / "tests" / "anchor.json"
     anchor = json.loads(anchor_path.read_text(encoding="utf-8"))
-    anchor["metric"] = "mean_goal_distance"          # what the template's grader reports
+    anchor["metric"] = "mean_goal_progress"          # what the template's grader reports
     anchor_path.write_text(json.dumps(anchor, indent=2) + "\n", encoding="utf-8")
 
 
@@ -603,12 +603,13 @@ def test_real_loader_on_template_copy(tmp_path):
     # the engine's id is [task].name; the slug is its part after the slash
     assert task["task_id"] == f"{ORG}/template_reach"
     assert task["slug"] == "template_reach"
-    # the metric is the one tests/anchor.json declares (the template grades a cost)
-    assert task["metric_name"] == "mean_goal_distance"
-    assert task["metric_direction"] == "lower_is_better"
+    # the metric is the one tests/anchor.json declares: the template's score
+    assert task["metric_name"] == "mean_goal_progress"
+    assert task["metric_direction"] == "higher_is_better"
     assert task["platform"] == "arm" and "direction" not in task
     assert [entry["key"] for entry in registry["platforms"]][:2] == ["arm", "hand"]
-    assert task["anchor"] is None and task["anchor_full_at"] == 0.8
+    # the template's reference is not recorded yet; its review tolerance is shipped
+    assert task["anchor"] is None and task["anchor_full_at"] == 0.98
     assert registry["provenance"]["dirty"] is True
     assert registry["provenance"]["source_commit"].endswith("-dirty")
     assert task["resources"] == {"cpus": 2, "memory_mb": 4096, "gpus": 0}

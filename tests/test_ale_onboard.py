@@ -3,9 +3,10 @@
 Docker is not exercised here — the real gates need images and minutes, and they are covered
 by actual `ale validate` runs (see docs/evidence/). What these cover is the decision
 logic, which is where a fabricated `built` would come from: feasibility refusals, template
-instantiation, verdict classification, the bootstrap-anchor path, and reading the records a
-real run leaves (engine 1cdbc02: `validation.json`, per episode `result.json` and
-`verification.json`).
+instantiation, verdict classification (the reference solution against the task's review
+line, `value` x `full_at` of tests/anchor.json, where the engine's own gate asks for 1.00),
+the path of a reference that is not recorded yet, and reading the records a real run leaves
+(engine 1cdbc02: `validation.json`, per episode `result.json` and `verification.json`).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import json
 import os
 import subprocess
 import tomllib
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
@@ -55,6 +57,14 @@ def test_bad_metric_direction_is_refused():
     assert reason and "direction" in reason
 
 
+def test_a_lower_is_better_metric_is_refused_as_not_a_score():
+    """A task's metric is its score, a number in [0, 1] where 1 is a perfect result: a cost
+    has to be recast before a task is built on it."""
+    reason = ob.check_feasibility({"metric": {"name": "mean_goal_distance", "direction": "lower"}})
+    assert reason and "not a score" in reason and "[0, 1]" in reason and "Recast" in reason
+    assert ob.check_feasibility({"metric": {"name": "mean_goal_distance"}}) is None
+
+
 def test_retired_genre_and_paper_keys_are_ignored_not_refused():
     """One kind of task (design 20260902 §8): a spec still carrying the retired genre /
     paper block is stale, not infeasible — and a missing paper block is never a reason
@@ -75,7 +85,7 @@ def test_retired_genre_and_paper_keys_are_ignored_not_refused():
 SPEC = {
     "task": "probe_task",
     "platform": "arm",
-    "metric": {"name": "success_rate", "direction": "lower"},
+    "metric": {"name": "success_rate", "direction": "higher"},
 }
 
 
@@ -97,14 +107,26 @@ def test_instantiate_writes_the_harbor_shape(tmp_path):
         assert not (task_dir / gone).exists(), gone
 
 
-@pytest.mark.parametrize("direction", ["higher", "lower"])
-def test_instantiate_sets_the_declared_metric_direction(tmp_path, direction):
-    """The template's anchor ships `direction: lower` (its grader scores a cost); the spec's
-    value must land in tests/anchor.json either way, never the template's default."""
-    spec = dict(SPEC, metric={"name": "success_rate", "direction": direction})
-    task_dir = ob.instantiate(spec, repo=tmp_path)
+def test_instantiate_records_the_metric_as_a_score(tmp_path):
+    """The spec's metric lands in tests/anchor.json with `direction: higher`; the rest of
+    the template's record (a null `value`, its `full_at`) is left as shipped."""
+    task_dir = ob.instantiate(SPEC, repo=tmp_path)
     anchor = json.loads((task_dir / "tests" / "anchor.json").read_text())
-    assert (anchor["metric"], anchor["direction"]) == ("success_rate", direction)
+    template = json.loads((ob.TEMPLATE_DIR / "tests" / "anchor.json").read_text())
+    assert (anchor["metric"], anchor["direction"]) == ("success_rate", "higher")
+    assert {k: v for k, v in anchor.items() if k != "metric"} == \
+        {k: v for k, v in template.items() if k != "metric"}
+
+
+@pytest.mark.parametrize("direction", ["lower", "up"])
+def test_instantiate_refuses_a_metric_that_is_not_a_score(tmp_path, direction):
+    spec = dict(SPEC, metric={"name": "mean_goal_distance", "direction": direction})
+    with pytest.raises(ValueError, match="score"):
+        ob.instantiate(spec, repo=tmp_path)
+    assert not (tmp_path / "tasks").exists()        # nothing written
+    # through `onboard` the same spec is an honest give-up, before the disk is touched
+    result = ob.onboard(spec, repo=tmp_path, gate=False)
+    assert result.status == "gave_up" and "score" in result.giveup_reason
 
 
 def test_instantiate_fills_metadata_and_keeps_todos(tmp_path):
@@ -118,10 +140,10 @@ def test_instantiate_fills_metadata_and_keeps_todos(tmp_path):
     assert meta == {"platform": "arm"}          # platform is the only metadata field
     # One kind of task: the retired genre / paper block is not written.
     assert "genre" not in meta and "paper" not in meta
-    # The metric and its direction go into the anchor. Its value is NOT filled: it can only
-    # come from a real measurement.
+    # The metric goes into the anchor. Its value is NOT filled: it can only come from a real
+    # measurement.
     anchor = json.loads((task_dir / "tests" / "anchor.json").read_text())
-    assert (anchor["metric"], anchor["direction"]) == ("success_rate", "lower")
+    assert (anchor["metric"], anchor["direction"]) == ("success_rate", "higher")
     assert anchor["value"] is None
 
 
@@ -142,7 +164,7 @@ def test_instantiate_keeps_the_template_manifest_as_written(tmp_path):
 
 
 def test_a_named_metric_without_direction_is_higher_is_better(tmp_path):
-    """Never inherit the template anchor's `lower`: it belongs to the template's cost metric."""
+    """A metric is a score: `higher` is written whether or not the spec says so."""
     task_dir = ob.instantiate(dict(SPEC, metric={"name": "success_rate"}), repo=tmp_path)
     anchor = json.loads((task_dir / "tests" / "anchor.json").read_text())
     assert (anchor["metric"], anchor["direction"]) == ("success_rate", "higher")
@@ -281,7 +303,7 @@ def test_an_instantiated_task_loads_in_the_engine(tmp_path, image):
 
 
 def test_onboard_gives_up_before_touching_the_disk(tmp_path):
-    spec = dict(SPEC, task="hw", metric={"name": "planning_time_ms", "direction": "lower"})
+    spec = dict(SPEC, task="hw", metric={"name": "planning_time_ms", "direction": "higher"})
     result = ob.onboard(spec, repo=tmp_path, gate=False)
     assert result.status == "gave_up"
     assert result.giveup_reason and "hardware-dependent" in result.giveup_reason
@@ -315,11 +337,22 @@ def test_onboard_reports_an_unreadable_spec_file(tmp_path):
 # --------------------------------------------------------------------------- #
 # verdict classification — the only place a fake `built` could come from
 # --------------------------------------------------------------------------- #
-def _task(tmp_path, metric=None):
-    # the template's grader reports mean_goal_distance, so that is the anchor's metric here
-    return ob.instantiate(dict(SPEC, task="cls",
-                               metric=metric or {"name": "mean_goal_distance", "direction": "lower"}),
-                          repo=tmp_path)
+#: The template's grader reports mean_goal_progress, so that is the anchor's metric here.
+METRIC = {"name": "mean_goal_progress", "direction": "higher"}
+#: A review record: the reference solution measured 0.896 at review, and a re-validation
+#: must still reach 0.98 of that. The task's review line is 0.896 x 0.98 = 0.87808.
+RECORD = {"value": 0.896, "full_at": 0.98}
+LINE = 0.896 * 0.98
+
+
+def _task(tmp_path, metric=None, record=RECORD):
+    """An instantiated task whose tests/anchor.json holds `record` (the template ships a null
+    `value`; `record=None` leaves it so)."""
+    task_dir = ob.instantiate(dict(SPEC, task="cls", metric=metric or METRIC), repo=tmp_path)
+    if record is not None:
+        path = task_dir / "tests" / "anchor.json"
+        path.write_text(json.dumps(dict(json.loads(path.read_text()), **record)))
+    return task_dir
 
 
 _CLEAN_ZERO = object()  # sentinel: "the untouched pass scored an honest zero"
@@ -343,8 +376,20 @@ def _passes(oracle=None, untouched=_CLEAN_ZERO, metrics=None,
     )
 
 
-def _gate(monkeypatch, tmp_path, passes, *, lint_rc=0, proc=True, proc_rc=0, metric=None):
-    task_dir = _task(tmp_path, metric)
+def _measured(value, **more):
+    """The oracle pass as the kit records a run that measured `value`: the engine's two
+    decimals in the reward, the measured value under the metric's name and as
+    `reward_exact`, and no ratio."""
+    rounded = float(Decimal(repr(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    metrics = {"mean_goal_progress": value, "anchor_recorded": 1.0, "match_lock_ok": 1.0,
+               "reward_exact": value}
+    metrics.update(more)
+    return {"reward": rounded}, metrics
+
+
+def _gate(monkeypatch, tmp_path, passes, *, lint_rc=0, proc=True, proc_rc=0, metric=None,
+          record=RECORD):
+    task_dir = _task(tmp_path, metric, record)
 
     class FakeLint:
         returncode = lint_rc
@@ -363,85 +408,201 @@ def _gate(monkeypatch, tmp_path, passes, *, lint_rc=0, proc=True, proc_rc=0, met
                         runs_dir=tmp_path / "runs")
 
 
-def test_a_passing_oracle_is_built(monkeypatch, tmp_path):
+def test_a_reference_at_its_review_line_is_built_although_the_engine_fails_it(monkeypatch, tmp_path):
+    """The reference solution measures 0.8934: a reward of 0.89, so `ale validate` reports
+    `oracle_not_full` and exits 2. The task's review line is 0.896 x 0.98 = 0.87808, the
+    reference is above it, and the gate accepts the task."""
+    oracle, metrics = _measured(0.8934)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0},
-        metrics={"ratio": 1.13, "mean_goal_distance": 0.094,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0, "reward_exact": 1.0},
-    ))
-    assert result.status == "built"
-    assert result.reward == 1.0 and result.ratio == 1.13
-    assert result.metric == "mean_goal_distance" and result.measured == 0.094
-    assert result.match_lock_ok is True
-    assert result.untouched_zero is True
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "built", result.detail
+    assert result.reward == 0.89 and result.oracle_reward_exact == 0.8934
+    assert result.review_line == pytest.approx(LINE, abs=1e-12)
+    assert result.metric == "mean_goal_progress" and result.measured == 0.8934
+    assert result.match_lock_ok is True and result.untouched_zero is True
+    assert result.engine_failures == ["oracle_not_full"]
+    # the text names the line, the record it comes from and the measured score ...
+    assert "0.87808" in result.detail and "`value` 0.896 x `full_at` 0.98" in result.detail
+    assert "0.8934" in result.detail and "at or above the task's review line" in result.detail
+    # ... and says that the engine's own gate failed the run, which is expected
+    assert "reported `oracle_not_full`" in result.detail and "below 0.995" in result.detail
+    assert "expected" in result.detail and "accepts the task" in result.detail
     # a green gate proves the task runs, not that it is hard: the next step is the
     # frontier-model difficulty test
     assert any("ale run" in step and "0.5" in step for step in result.next_steps)
+    assert not hasattr(result, "ratio")                 # no score is relative to the reference
+
+
+def test_a_reference_below_its_review_line_is_not_built(monkeypatch, tmp_path):
+    oracle, metrics = _measured(0.8713)
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "needs_input"
+    assert result.reward == 0.87 and result.oracle_reward_exact == 0.8713
+    assert result.review_line == pytest.approx(LINE, abs=1e-12)
+    assert "0.8713" in result.detail and "below the task's review line 0.87808" in result.detail
+    assert "`value` 0.896 x `full_at` 0.98" in result.detail
+    assert "reward_exact 0.8713" in result.detail       # the unrounded value, for the author
+    # the three causes, in the terms of the review record
+    assert "no longer solves the task" in result.detail
+    assert "different setup" in result.detail
+    assert "`full_at`" in result.detail and "seed-to-seed spread" in result.detail
+    # `ale validate` fails the run too; never call that a warning or a domain rule
+    assert "oracle_not_full" in result.detail
+    assert "partial_oracle" not in result.detail and "domain policy" not in result.detail
+    assert "accepts the task" not in result.detail
+
+
+@pytest.mark.parametrize("value, status", [
+    (LINE, "built"),                    # the line itself
+    (LINE - 5e-10, "built"),            # float noise of the product is not a miss
+    (LINE - 1e-8, "needs_input"),       # anything more is one
+    (LINE + 1e-8, "built"),
+])
+def test_the_review_line_is_compared_with_the_unrounded_reward(monkeypatch, tmp_path, value, status):
+    """All four round to the reward 0.88: the engine's two decimals cannot tell them apart."""
+    oracle, metrics = _measured(value)
+    assert oracle == {"reward": 0.88}
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == status, result.detail
+
+
+def test_without_an_unrounded_reward_the_engines_two_decimals_are_compared(monkeypatch, tmp_path):
+    """A grader that records no `reward_exact`: the reward on record stands in for it."""
+    for reward, status in ((0.88, "built"), (0.87, "needs_input")):
+        result = _gate(monkeypatch, tmp_path / str(reward), _passes(
+            oracle={"reward": reward},
+            metrics={"mean_goal_progress": reward, "anchor_recorded": 1.0}), proc_rc=2)
+        assert (result.status, result.oracle_reward_exact) == (status, reward), result.detail
+
+
+def test_a_reference_that_scores_one_is_built_and_the_engine_agrees(monkeypatch, tmp_path):
+    oracle, metrics = _measured(1.0)
+    result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=metrics),
+                   record={"value": 1.0, "full_at": 1.0})
+    assert result.status == "built"
+    assert result.reward == 1.0 and result.review_line == 1.0
+    assert "review line 1" in result.detail
+    assert "oracle_not_full" not in result.detail       # nothing to explain: the engine passed it
+
+
+def test_an_oracle_rounded_up_to_one_is_built(monkeypatch, tmp_path):
+    """The engine rounds `reward` half up to two decimals: 0.995 exact is 1.0, and passes,
+    also where the record asks for more than the run measured (1.0 x 1.0)."""
+    oracle, metrics = _measured(0.995)
+    assert oracle == {"reward": 1.0}
+    result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=metrics),
+                   record={"value": 1.0, "full_at": 1.0})
+    assert result.status == "built" and result.reward == 1.0
+    assert "1.0 after the engine's rounding" in result.detail
 
 
 def test_a_null_anchor_is_needs_anchor_with_the_measurement(monkeypatch, tmp_path):
-    """A null-anchor run fails with `oracle_not_full` (exit 2). The records still carry the
+    """A reference that is not recorded yet is scored like any other run: here it measured
+    0.8961, so the engine reports `oracle_not_full` (exit 2). The records carry the
     measurement, and that, not the exit status, decides."""
+    oracle, metrics = _measured(0.8961, anchor_recorded=0.0)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 0.0},
-        metrics={"ratio": 0.0, "mean_goal_distance": 0.1024,
-                 "anchor_recorded": 0.0, "match_lock_ok": 1.0, "reward_exact": 0.0},
-        engine_failures=["oracle_not_full"],
-    ), lint_rc=0, proc_rc=2)
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"],
+    ), lint_rc=0, proc_rc=2, record=None)
     assert result.status == "needs_anchor"
-    assert result.measured == 0.1024                   # the number the author needs
-    assert result.anchor_recorded is False
+    assert result.measured == 0.8961                    # the number the author needs
+    assert result.reward == 0.9 and result.oracle_reward_exact == 0.8961
+    assert result.anchor_recorded is False and result.review_line is None
     assert result.engine_failures == ["oracle_not_full"]
-    assert "tests/anchor.json" in result.detail and "oracle_not_full" in result.detail
+    assert "mean_goal_progress = 0.8961" in result.detail
+    assert "tests/anchor.json as `value`" in result.detail and "`full_at`" in result.detail
+    assert "review record" in result.detail and "no score is computed from it" in result.detail
+    assert "oracle_not_full" in result.detail and "expected" in result.detail
     assert "`metric`" not in result.detail              # the anchor already names it
+    assert len(result.next_steps) == 1 and "tests/anchor.json" in result.next_steps[0]
+
+
+def test_a_null_anchor_is_needs_anchor_also_when_the_reference_scores_one(monkeypatch, tmp_path):
+    """The engine passes such a run (exit 0). The task still has no review record."""
+    oracle, metrics = _measured(1.0, anchor_recorded=0.0)
+    result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=metrics), record=None)
+    assert result.status == "needs_anchor" and result.measured == 1.0
+    assert "oracle_not_full" not in result.detail
+
+
+def test_a_null_value_is_needs_anchor_also_when_the_grader_reports_no_flag(monkeypatch, tmp_path):
+    """A grader that does not say `anchor_recorded` (it never read the record): the file's
+    null `value` decides, and the answer still carries the number to write into it."""
+    for metrics in ({"mean_goal_progress": 0.8961, "reward_exact": 0.8961},                    # no flag
+                    {"mean_goal_progress": 0.8961, "reward_exact": 0.8961, "anchor_recorded": 1.0}):
+        result = _gate(monkeypatch, tmp_path / str(len(metrics)), _passes(
+            oracle={"reward": 0.9}, metrics=metrics, engine_failures=["oracle_not_full"]),
+            proc_rc=2, record=None)
+        assert result.status == "needs_anchor", result.detail
+        assert result.measured == 0.8961 and result.anchor_recorded is False
+    # with the value recorded, the same flag-less verdict is held to the review line
+    result = _gate(monkeypatch, tmp_path / "recorded", _passes(
+        oracle={"reward": 0.9}, metrics={"mean_goal_progress": 0.8961, "reward_exact": 0.8961},
+        engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "built" and result.anchor_recorded is True
+
+
+def test_a_run_that_measured_nothing_is_not_needs_anchor(monkeypatch, tmp_path):
+    """The reference solution of a task with a null `value` left nothing to grade: the kit's
+    zero verdict says `anchor_recorded` 0 and reports no metric. There is no number to
+    record, so the answer is `needs_input` with the kit's reason, not `needs_anchor`."""
+    reason = "scoring 0: no submission at /home/user/submission/run.sh"
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 0.0}, metrics={"anchor_recorded": 0.0, "reward_exact": 0.0},
+        oracle_diagnostic=reason, engine_failures=["oracle_not_full"],
+    ), proc_rc=2, metric={"direction": "higher"}, record=None)      # the anchor names no metric yet
+    assert result.status == "needs_input", result.detail
+    assert result.measured is None and result.anchor_recorded is False
+    assert reason in result.detail and "holds no numeric `value` and `full_at`" in result.detail
 
 
 def test_an_anchor_still_naming_todo_asks_for_the_metric_name(monkeypatch, tmp_path):
     """`TODO` is the template's placeholder, not a metric: no mismatch, but ask for the name."""
+    oracle, metrics = _measured(0.8961, anchor_recorded=0.0)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 0.0},
-        metrics={"ratio": 0.0, "mean_goal_distance": 0.1024,
-                 "anchor_recorded": 0.0, "match_lock_ok": 1.0, "reward_exact": 0.0},
-        engine_failures=["oracle_not_full"],
-    ), proc_rc=2, metric={"direction": "lower"})
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"],
+    ), proc_rc=2, metric={"direction": "higher"}, record=None)
     assert result.status == "needs_anchor"
-    assert "`metric`: 'mean_goal_distance'" in result.detail
+    assert "`metric`: 'mean_goal_progress'" in result.detail
 
 
-def test_an_oracle_below_one_is_not_built(monkeypatch, tmp_path):
-    result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 0.62},
-        metrics={"ratio": 0.5, "mean_goal_distance": 0.4,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0, "reward_exact": 0.6213},
-    ))
-    assert result.status == "needs_input"
-    assert result.reward == 0.62
-    assert "reward 1.0" in result.detail and "full_at" in result.detail
-    assert "reward_exact 0.6213" in result.detail       # the unrounded value, for the author
-    # The 1.0 oracle is the engine's own gate (`oracle_not_full`); say so, and never
-    # call it a warning or a domain rule.
-    assert "oracle_not_full" in result.detail
-    assert "partial_oracle" not in result.detail and "domain policy" not in result.detail
-
-
-def test_an_oracle_rounded_up_to_one_is_built(monkeypatch, tmp_path):
-    """The engine rounds `reward` half up to two decimals: 0.995 exact is 1.0, and passes."""
-    result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0},
-        metrics={"ratio": 0.796, "mean_goal_distance": 0.11,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0, "reward_exact": 0.995},
-    ))
-    assert result.status == "built" and result.reward == 1.0
+@pytest.mark.parametrize("record, said", [
+    ({"value": 0.896}, "holds no numeric `value` and `full_at`"),             # no full_at
+    ({"value": 0.896, "full_at": None}, "holds no numeric `value` and `full_at`"),
+    ({"value": "0.896", "full_at": 0.98}, "holds no numeric `value` and `full_at`"),
+    ({"value": True, "full_at": 0.98}, "holds no numeric `value` and `full_at`"),
+    ({"value": 0.0, "full_at": 0.98}, "not a line a score can be held to"),   # a reference at 0
+    ({"value": 0.896, "full_at": 0.0}, "not a line a score can be held to"),
+    ({"value": -0.5, "full_at": 0.98}, "not a line a score can be held to"),
+    ({"value": 64.47, "full_at": 0.98}, "not a line a score can be held to"), # a gain in points
+])
+def test_a_record_that_gives_no_line_accepts_nothing_below_one(monkeypatch, tmp_path, record, said):
+    """Without a usable record the only line is the engine's 1.0. In particular a record at
+    or below zero never accepts a reference solution that scores nothing."""
+    template = json.loads((ob.TEMPLATE_DIR / "tests" / "anchor.json").read_text())
+    record = dict({key: None for key in template if key in ("value", "full_at")}, **record)
+    for value in (0.0, 0.8934):
+        oracle, metrics = _measured(value)
+        result = _gate(monkeypatch, tmp_path / str(value), _passes(
+            oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]),
+            proc_rc=2, record=record)
+        assert result.status == "needs_input", (value, result.detail)
+        assert said in result.detail and "oracle_not_full" in result.detail
+    oracle, metrics = _measured(1.0)
+    result = _gate(monkeypatch, tmp_path / "one", _passes(oracle=oracle, metrics=metrics),
+                   record=record)
+    assert result.status == "built"                     # the engine's own line still holds
 
 
 def test_an_oracle_that_did_not_complete_is_not_built_even_at_reward_one(monkeypatch, tmp_path):
     """Rewards can exist without a completed episode (the verifier ran after a failed
     solve.sh); the engine fails that as `oracle_not_completed`, and so does this gate."""
+    oracle, metrics = _measured(1.0)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0}, oracle_status="agent_error",
-        oracle_failure="solution exited with status 1",
-        metrics={"ratio": 1.0, "mean_goal_distance": 0.09,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0},
+        oracle=oracle, oracle_status="agent_error",
+        oracle_failure="solution exited with status 1", metrics=metrics,
         engine_failures=["oracle_not_completed"],
     ), proc_rc=2)
     assert result.status == "needs_input"
@@ -451,9 +612,9 @@ def test_an_oracle_that_did_not_complete_is_not_built_even_at_reward_one(monkeyp
 
 @pytest.mark.parametrize("metrics", [
     # a zero verdict: no raw metric at all (the kit never fabricates one)
-    {"ratio": 0.0, "anchor_recorded": 1.0, "reward_exact": 0.0},
+    {"anchor_recorded": 1.0, "reward_exact": 0.0},
     # a measured run that still scored 0 (a failed lock zeroes the reward)
-    {"ratio": 0.0, "mean_goal_distance": 0.73, "anchor_recorded": 1.0, "match_lock_ok": 0.0,
+    {"mean_goal_progress": 0.73, "anchor_recorded": 1.0, "match_lock_ok": 0.0,
      "reward_exact": 0.0},
 ])
 def test_the_kit_s_reason_for_an_oracle_zero_is_reported(monkeypatch, tmp_path, metrics):
@@ -470,19 +631,28 @@ def test_a_grader_reporting_another_metric_is_needs_input(monkeypatch, tmp_path)
     """The anchor's metric is what the registry publishes for the task; the grader must report it."""
     result = _gate(monkeypatch, tmp_path, _passes(
         oracle={"reward": 1.0},
-        metrics={"ratio": 1.1, "success_rate": 0.9, "anchor_recorded": 1.0, "match_lock_ok": 1.0},
+        metrics={"success_rate": 1.0, "anchor_recorded": 1.0, "match_lock_ok": 1.0},
     ))
     assert result.status == "needs_input"
-    assert "mean_goal_distance" in result.detail and "success_rate" in result.detail
+    assert "mean_goal_progress" in result.detail and "success_rate" in result.detail
     assert "metric_name" in result.detail and "tests/verify.py" in result.detail
 
 
+def test_a_verdict_of_the_earlier_kit_is_still_read(monkeypatch, tmp_path):
+    """A task that has not copied the kit again reports `ratio` beside its metric; the gate
+    takes neither it nor `anchor_recorded` for the task's metric."""
+    oracle, metrics = _measured(1.0, ratio=1.13)
+    result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=metrics),
+                   metric={"direction": "higher"})          # the anchor names no metric
+    assert result.status == "built"
+    assert (result.metric, result.measured) == ("mean_goal_progress", 1.0)
+
+
 def test_an_untouched_pass_that_crashed_is_not_built(monkeypatch, tmp_path):
+    oracle, metrics = _measured(0.8934)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0},
+        oracle=oracle, metrics=metrics,
         untouched=None, untouched_failure="verify failed with exit code 1",
-        metrics={"ratio": 1.1, "mean_goal_distance": 0.09,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0},
     ))
     assert result.status == "needs_input"
     assert result.untouched_zero is False
@@ -502,28 +672,32 @@ def test_an_infrastructure_failure_is_not_blamed_on_the_task(monkeypatch, tmp_pa
     assert result.status == "needs_input"
     assert result.reward is None and result.untouched_zero is False
     assert "env_error" in result.detail and "ale-qemu-runner" in result.detail
-    assert "zero_verdict" not in result.detail and "reference implementation" not in result.detail
+    assert "zero_verdict" not in result.detail and "reference solution" not in result.detail
 
 
 def test_an_untouched_pass_above_zero_is_not_built(monkeypatch, tmp_path):
+    oracle, metrics = _measured(0.8934)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0}, untouched={"reward": 0.01},
-        metrics={"ratio": 1.1, "mean_goal_distance": 0.09,
-                 "anchor_recorded": 1.0, "match_lock_ok": 1.0},
-        engine_failures=["untouched_nonzero"],
+        oracle=oracle, untouched={"reward": 0.01}, metrics=metrics,
+        engine_failures=["untouched_nonzero", "oracle_not_full"],
     ), proc_rc=2)
     assert result.status == "needs_input"
     assert result.untouched_zero is False
+    assert "untouched pass did not complete with reward 0.0" in result.detail
 
 
 def test_a_failed_match_lock_is_not_built(monkeypatch, tmp_path):
+    """The kit zeroes the reward of a failed lock and keeps the measured value: the gate
+    reads the reward, so a reference that measures well but ignores its input is refused."""
     result = _gate(monkeypatch, tmp_path, _passes(
         oracle={"reward": 0.0},
-        metrics={"ratio": 0.0, "mean_goal_distance": 0.73,
-                 "anchor_recorded": 1.0, "match_lock_ok": 0.0},
-    ))
+        metrics={"mean_goal_progress": 0.8934, "anchor_recorded": 1.0, "match_lock_ok": 0.0,
+                 "reward_exact": 0.0},
+        engine_failures=["oracle_not_full"],
+    ), proc_rc=2)
     assert result.status == "needs_input"
-    assert result.match_lock_ok is False
+    assert result.match_lock_ok is False and result.measured == 0.8934
+    assert "match lock failed" in result.detail
 
 
 def test_a_failing_lint_never_reaches_validate(monkeypatch, tmp_path):
@@ -559,11 +733,30 @@ def test_a_timeout_is_its_own_message(monkeypatch, tmp_path):
 
 
 def test_result_is_json_serializable(monkeypatch, tmp_path):
+    oracle, metrics = _measured(0.8934)
     result = _gate(monkeypatch, tmp_path, _passes(
-        oracle={"reward": 1.0},
-        metrics={"ratio": 1.08, "mean_goal_distance": 1.0, "anchor_recorded": 1.0},
-    ))
-    assert json.loads(result.to_json())["status"] == "built"
+        oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]), proc_rc=2)
+    document = json.loads(result.to_json())
+    assert document["status"] == "built"
+    assert (document["reward"], document["oracle_reward_exact"]) == (0.89, 0.8934)
+    assert document["review_line"] == pytest.approx(LINE, abs=1e-12)
+    assert "ratio" not in document
+
+
+def test_the_command_line_prints_the_outcome_and_the_review_line(monkeypatch, tmp_path, capsys):
+    """`ale-onboard --gate-only <task>`: the status, the reward, the review line, the detail;
+    exit status 0 for every real answer."""
+    task_dir = _task(tmp_path)
+    oracle, metrics = _measured(0.8934)
+    monkeypatch.setattr(ob, "lint", lambda *a, **k: type("Lint", (), {"returncode": 0})())
+    monkeypatch.setattr(ob, "validate", lambda *a, **k: (
+        type("Proc", (), {"returncode": 2, "stdout": "", "stderr": ""})(),
+        _passes(oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"])))
+    assert ob.main(["--gate-only", str(task_dir), "--repo", str(tmp_path),
+                    "--runs-dir", str(tmp_path / "runs")]) == 0
+    out = capsys.readouterr().out
+    assert "[ale-onboard] built: cls  reward=0.89  review_line=0.87808" in out
+    assert "at or above the task's review line" in out
 
 
 # --------------------------------------------------------------------------- #
@@ -579,8 +772,8 @@ def _write_episode(run, name, rewards, metrics=None, *, failure=None, diagnostic
 
     `result.json` (schema 2): the status, `rewards` with only the rounded `reward`, the
     engine's own `metrics` (empty for a validate pass). `verification.json`: what the verify
-    stage wrote through the kit — `reward`, `metrics` (the raw metric, the ratio, the locks,
-    `reward_exact`) and the `diagnostic` of a zero.
+    stage wrote through the kit — `reward`, `metrics` (the measured value under the metric's
+    name, `anchor_recorded`, the locks, `reward_exact`) and the `diagnostic` of a zero.
     """
     episode = run / name
     episode.mkdir(parents=True)
@@ -622,39 +815,41 @@ def _write_validation(run, untouched, oracle, failures=(), name=TASK_ID):
 def test_passes_are_read_from_the_framework_records(tmp_path):
     run = tmp_path / "validate-deadbeef"
     untouched = _write_episode(run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
-                               {"ratio": 0.0, "anchor_recorded": 1.0, "reward_exact": 0.0},
+                               {"anchor_recorded": 1.0, "reward_exact": 0.0},
                                diagnostic="scoring 0: no submission")
-    oracle = _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0},
-                            {"ratio": 1.13, "mean_goal_distance": 0.094,
-                             "anchor_recorded": 1.0, "reward_exact": 1.0})
-    _write_validation(run, untouched, oracle)
+    oracle = _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 0.9},
+                            {"mean_goal_progress": 0.8961, "anchor_recorded": 1.0,
+                             "reward_exact": 0.8961})
+    _write_validation(run, untouched, oracle, failures=["oracle_not_full"])
     passes = ob._read_passes(tmp_path, task_id=TASK_ID)
     assert passes.untouched == {"reward": 0.0} and passes.untouched_status == "completed"
-    assert passes.oracle == {"reward": 1.0} and passes.oracle_status == "completed"
-    assert passes.metrics["ratio"] == 1.13 and passes.metrics["reward_exact"] == 1.0
+    assert passes.oracle == {"reward": 0.9} and passes.oracle_status == "completed"
+    assert passes.metrics == {"mean_goal_progress": 0.8961, "anchor_recorded": 1.0,
+                              "reward_exact": 0.8961}
     assert passes.untouched_diagnostic == "scoring 0: no submission"
-    assert passes.engine_failures == []
+    assert passes.engine_failures == ["oracle_not_full"]
 
 
 def test_the_measurement_comes_from_verification_json_not_result_json(tmp_path):
     """`result.json` `metrics` are the engine's own diagnostics now; the task's are in
     `verification.json`, and only those can carry the measurement or `anchor_recorded`."""
     run = tmp_path / "validate-deadbeef"
-    _write_episode(run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0}, {"ratio": 0.0})
-    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 0.0},
-                   {"ratio": 0.0, "mean_goal_distance": 0.1024, "anchor_recorded": 0.0,
+    _write_episode(run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
+                   {"anchor_recorded": 0.0})
+    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 0.9},
+                   {"mean_goal_progress": 0.8961, "anchor_recorded": 0.0,
                     "notes": "not a number", "flag": True},
                    engine_metrics={"agent_turns": 3.0})
     passes = ob._read_passes(tmp_path)
-    assert passes.metrics == {"ratio": 0.0, "mean_goal_distance": 0.1024,
-                              "anchor_recorded": 0.0}
+    assert passes.metrics == {"mean_goal_progress": 0.8961, "anchor_recorded": 0.0}
 
 
 def test_a_task_error_pass_reads_as_failure_not_rewards(tmp_path):
     run = tmp_path / "validate-deadbeef"
     _write_episode(run, f"{COMPONENT}-untouched-11111111", None,
                    failure="verify failed with exit code 1")
-    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"ratio": 1.1})
+    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0},
+                   {"anchor_recorded": 1.0})
     passes = ob._read_passes(tmp_path)
     assert passes.untouched is None
     assert passes.untouched_status == "task_error"
@@ -663,9 +858,9 @@ def test_a_task_error_pass_reads_as_failure_not_rewards(tmp_path):
 
 def test_the_newest_validate_run_wins(tmp_path):
     old = tmp_path / "validate-00000000"
-    _write_episode(old, f"{COMPONENT}-oracle-11111111", {"reward": 0.0}, {"ratio": 0.0})
+    _write_episode(old, f"{COMPONENT}-oracle-11111111", {"reward": 0.0}, {"anchor_recorded": 1.0})
     new = tmp_path / "validate-11111111"
-    _write_episode(new, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"ratio": 1.0})
+    _write_episode(new, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"anchor_recorded": 1.0})
     os.utime(old, (1, 1))
     passes = ob._read_passes(tmp_path)
     assert passes.oracle == {"reward": 1.0}
@@ -679,18 +874,18 @@ def test_engine_failure_codes_are_read_from_validation_json(tmp_path):
     """The engine's own verdict codes (`validation.json`) ride along as diagnostics."""
     run = tmp_path / "validate-deadbeef"
     untouched = _write_episode(run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
-                               {"ratio": 0.0, "anchor_recorded": 0.0})
-    oracle = _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 0.0},
-                            {"ratio": 0.0, "mean_goal_distance": 0.1, "anchor_recorded": 0.0})
+                               {"anchor_recorded": 0.0})
+    oracle = _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 0.9},
+                            {"mean_goal_progress": 0.8961, "anchor_recorded": 0.0})
     _write_validation(run, untouched, oracle, failures=["oracle_not_full"])
     passes = ob._read_passes(tmp_path, task_id=TASK_ID)
     assert passes.engine_failures == ["oracle_not_full"]
-    assert passes.oracle == {"reward": 0.0}            # the records are still the verdict
+    assert passes.oracle == {"reward": 0.9}            # the records are still the verdict
 
 
 def test_a_missing_or_broken_validation_json_is_no_failure_code(tmp_path):
     run = tmp_path / "validate-deadbeef"
-    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"ratio": 1.0})
+    _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"anchor_recorded": 1.0})
     assert ob._read_passes(tmp_path).engine_failures == []
     (run / "validation.json").write_text("{not json")
     assert ob._read_passes(tmp_path).engine_failures == []
@@ -701,31 +896,32 @@ def test_validation_json_names_the_episodes_and_picks_the_task(tmp_path):
     same run (a collection was validated) do not stand in for this task's."""
     run = tmp_path / "validate-deadbeef"
     other = f"{ORG}.other_task"
-    _write_episode(run, f"{other}-untouched-33333333", {"reward": 0.0}, {"ratio": 0.0})
-    _write_episode(run, f"{other}-oracle-44444444", {"reward": 0.0}, {"ratio": 0.0})
+    _write_episode(run, f"{other}-untouched-33333333", {"reward": 0.0}, {"other_metric": 0.0})
+    _write_episode(run, f"{other}-oracle-44444444", {"reward": 0.0}, {"other_metric": 0.0})
     untouched = _write_episode(run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
-                               {"ratio": 0.0})
+                               {"anchor_recorded": 1.0})
     oracle = _write_episode(run, f"{COMPONENT}-oracle-22222222", {"reward": 1.0},
-                            {"ratio": 1.02})
+                            {"mean_goal_progress": 1.0})
     _write_validation(run, untouched, oracle)
     passes = ob._read_passes(tmp_path, task_id=TASK_ID)
-    assert passes.oracle == {"reward": 1.0} and passes.metrics == {"ratio": 1.02}
+    assert passes.oracle == {"reward": 1.0} and passes.metrics == {"mean_goal_progress": 1.0}
     # without validation.json the directory names still find this task's episodes
     (run / "validation.json").unlink()
     passes = ob._read_passes(tmp_path, task_id=TASK_ID)
-    assert passes.oracle == {"reward": 1.0} and passes.metrics == {"ratio": 1.02}
+    assert passes.oracle == {"reward": 1.0} and passes.metrics == {"mean_goal_progress": 1.0}
 
 
 def test_a_run_of_another_task_never_answers_for_this_one(tmp_path):
     """A newer run of a different task (another `ale validate` sharing the runs directory)
     is passed over for the newest run that holds this task; with none, there is no verdict."""
     ours = tmp_path / "validate-00000000"
-    _write_episode(ours, f"{COMPONENT}-oracle-22222222", {"reward": 1.0}, {"ratio": 1.02})
+    _write_episode(ours, f"{COMPONENT}-oracle-22222222", {"reward": 1.0},
+                   {"mean_goal_progress": 1.0})
     theirs = tmp_path / "validate-11111111"
     other_untouched = _write_episode(theirs, f"{ORG}.other_task-untouched-33333333",
-                                     {"reward": 0.0}, {"ratio": 0.0})
+                                     {"reward": 0.0}, {"other_metric": 0.0})
     other_oracle = _write_episode(theirs, f"{ORG}.other_task-oracle-44444444",
-                                  {"reward": 0.0}, {"ratio": 0.0})
+                                  {"reward": 0.0}, {"other_metric": 0.0})
     _write_validation(theirs, other_untouched, other_oracle, failures=["oracle_not_full"],
                       name=f"{ORG}/other_task")
     os.utime(ours, (1, 1))
@@ -754,8 +950,10 @@ def _fake_validate_run(monkeypatch, write_run):
 
 
 def test_a_run_shaped_like_validate_44ad164a_is_built(monkeypatch, tmp_path):
-    """The records of the docking task's real 1cdbc02 run (untouched 0.0, oracle 1.0, ratio
-    1.02), reduced to what the gate reads."""
+    """The records of the docking task's real 1cdbc02 run, reduced to what the gate reads. The
+    run was made with the earlier kit, whose reward was relative to the reference (untouched
+    0.0, oracle 1.0, `ratio` 1.02): a reward of 1.0 passes whatever the record says, and the
+    earlier kit's `ratio` is not taken for the task's metric."""
     task_dir = _task(tmp_path, {"name": "mean_docking_quality", "direction": "higher"})
 
     def write_run(runs_dir):
@@ -778,33 +976,64 @@ def test_a_run_shaped_like_validate_44ad164a_is_built(monkeypatch, tmp_path):
                           runs_dir=tmp_path / "runs")
     assert [argv[0] for argv in calls] == ["lint", "validate"]
     assert result.status == "built", result.detail
-    assert result.reward == 1.0 and result.ratio == pytest.approx(1.0207, abs=1e-4)
+    assert result.reward == 1.0 and result.oracle_reward_exact == 1.0
     assert result.metric == "mean_docking_quality"
     assert result.measured == pytest.approx(0.7594, abs=1e-4)
     assert result.match_lock_ok is True and result.untouched_zero is True
+    assert "oracle_not_full" not in result.detail
+
+
+def _write_template_run(runs_dir, *, anchored, measured=0.8960789578763616, name="validate-0b0b0b0b"):
+    """A validate run of the template as the kit records it (the numbers of a host-side run
+    of its grader on its reference controller): the reward is the measured value, 0.90 after
+    the engine's rounding, so the engine fails the run as `oracle_not_full`."""
+    run = runs_dir / name
+    flag = 1.0 if anchored else 0.0
+    untouched = _write_episode(
+        run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
+        {"anchor_recorded": flag, "reward_exact": 0.0},
+        diagnostic="scoring 0: no submission at /home/user/submission/run.sh")
+    oracle = _write_episode(
+        run, f"{COMPONENT}-oracle-22222222", {"reward": float(f"{measured:.2f}")},
+        {"anchor_recorded": flag, "mean_goal_progress": measured, "probes_total": 1180.0,
+         "probes_passed": 1174.0, "match_lock_ok": 1.0, "episodes_aborted": 0.0,
+         "reward_exact": measured})
+    _write_validation(run, untouched, oracle, failures=["oracle_not_full"])
 
 
 def test_a_null_anchor_run_reads_as_needs_anchor(monkeypatch, tmp_path):
-    task_dir = _task(tmp_path)
-
-    def write_run(runs_dir):
-        run = runs_dir / "validate-0a0a0a0a"
-        untouched = _write_episode(
-            run, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
-            {"ratio": 0.0, "anchor_recorded": 0.0, "reward_exact": 0.0},
-            diagnostic="scoring 0: no submission at /home/user/submission/run.sh")
-        oracle = _write_episode(
-            run, f"{COMPONENT}-oracle-22222222", {"reward": 0.0},
-            {"ratio": 0.0, "anchor_recorded": 0.0, "mean_goal_distance": 0.1024,
-             "match_lock_ok": 1.0, "reward_exact": 0.0})
-        _write_validation(run, untouched, oracle, failures=["oracle_not_full"])
-
-    _fake_validate_run(monkeypatch, write_run)
+    task_dir = _task(tmp_path, record=None)
+    _fake_validate_run(monkeypatch, lambda runs_dir: _write_template_run(runs_dir, anchored=False))
     result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path,
                           runs_dir=tmp_path / "runs")
     assert result.status == "needs_anchor"
-    assert result.measured == 0.1024 and result.metric == "mean_goal_distance"
+    assert result.measured == 0.8960789578763616 and result.metric == "mean_goal_progress"
+    assert result.reward == 0.9 and result.review_line is None
     assert result.engine_failures == ["oracle_not_full"]
+
+
+def test_the_recorded_reference_is_built_from_the_same_kind_of_run(monkeypatch, tmp_path):
+    """The step after `needs_anchor`: the measured value is written into tests/anchor.json,
+    and the next run, on fresh seeds, lands a little lower. The engine still exits 2 with
+    `oracle_not_full`; the gate reads the records and accepts the task."""
+    task_dir = _task(tmp_path, record={"value": 0.8960789578763616, "full_at": 0.98})
+    calls = _fake_validate_run(monkeypatch, lambda runs_dir: _write_template_run(
+        runs_dir, anchored=True, measured=0.8932163872316541))
+    result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path,
+                          runs_dir=tmp_path / "runs")
+    assert [argv[0] for argv in calls] == ["lint", "validate"]
+    assert result.status == "built", result.detail
+    assert (result.reward, result.oracle_reward_exact) == (0.89, 0.8932163872316541)
+    assert result.review_line == pytest.approx(0.8960789578763616 * 0.98, abs=1e-12)
+    assert result.engine_failures == ["oracle_not_full"]
+    assert "reported `oracle_not_full`" in result.detail and "accepts the task" in result.detail
+    # a weaker controller (a slow proportional one measures 0.7923) is below that line
+    weaker = tmp_path / "weaker"
+    task_dir = _task(weaker, record={"value": 0.8960789578763616, "full_at": 0.98})
+    _fake_validate_run(monkeypatch, lambda runs_dir: _write_template_run(
+        runs_dir, anchored=True, measured=0.7923231651091794))
+    result = ob.run_gates(task="cls", task_dir=task_dir, repo=weaker, runs_dir=weaker / "runs")
+    assert result.status == "needs_input" and "below the task's review line" in result.detail
 
 
 def test_validate_ignores_a_run_that_was_there_before(monkeypatch, tmp_path):
@@ -814,9 +1043,9 @@ def test_validate_ignores_a_run_that_was_there_before(monkeypatch, tmp_path):
     runs = tmp_path / "runs"
     old = runs / "validate-00000000"
     untouched = _write_episode(old, f"{COMPONENT}-untouched-11111111", {"reward": 0.0},
-                               {"ratio": 0.0, "anchor_recorded": 1.0})
+                               {"anchor_recorded": 1.0})
     oracle = _write_episode(old, f"{COMPONENT}-oracle-22222222", {"reward": 1.0},
-                            {"ratio": 1.1, "mean_goal_distance": 0.09, "anchor_recorded": 1.0})
+                            {"mean_goal_progress": 1.0, "anchor_recorded": 1.0})
     _write_validation(old, untouched, oracle)
     _fake_validate_run(monkeypatch, lambda runs_dir: None)      # nothing written this time
     result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path, runs_dir=runs)
