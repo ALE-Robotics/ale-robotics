@@ -2696,7 +2696,8 @@ def export_episode(row, runs_dir, archive, ctx):
         "score": {
             "reward": reward,  # as measured
             "reward_exact": reward_exact,
-            "scoring": MARK,
+            # an episode the grader never scored has no reward under any rule: it carries no mark and no case
+            "scoring": MARK if reward is not None else None,
             "how": scored["how"],  # the case of the rule that gave the reward
             # the reference's record (how the run compares with it, what it measured at review): not in the score
             "ratio": scored["ratio"],
@@ -2818,7 +2819,7 @@ def write_root_index(archive, rows):
         if doc:
             x = index_row(doc)
             by[x["bench"] or "unknown"].append(x)
-            if x.get("scoring") != MARK:
+            if x.get("scoring") != MARK and x.get("reward") is not None:  # scored, and under the earlier rule
                 earlier.append(safe_rel(r["folder"]).as_posix())
     idx = archive / "index"
     idx.mkdir(exist_ok=True)

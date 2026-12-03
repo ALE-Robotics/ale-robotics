@@ -664,11 +664,12 @@ def test_export_rounds_the_reward_half_up(tmp_path):
 
 def test_export_of_an_episode_without_a_verdict(tmp_path):
     """The grader never scored it: no reward under any rule, no case of the rule that gave one, nothing to convert.
-    (Whether such a log carries the mark is not asserted here: that is not settled.)"""
+    Such a log carries no mark (the mark says how a reward was scored), and its row has no `scoring`."""
     archive, _, doc = export(tmp_path, measured=None)
     sc = doc["score"]
     assert (sc["reward"], sc["reward_exact"], sc.get("how"), sc["measured"], sc["ratio"]) == (
         None, None, None, None, None)
+    assert sc["scoring"] is None and "scoring" not in TR.index_row(doc)
     assert "reference_relative" not in sc and (doc["state"], doc["success"]) == ("failed", 0)
     assert (doc["reward"]["reward"], doc["reward"]["reward_exact"], doc["reward"]["success"]) == (None, None, 0)
     row = json.loads((archive / "index" / "arm.json").read_text())["runs"][0]

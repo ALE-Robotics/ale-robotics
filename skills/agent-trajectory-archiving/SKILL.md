@@ -242,8 +242,8 @@ two decimals in `reward`, exact in `reward_exact`. It is not divided by the refe
 score. `success` is 1 when the reward is 1.0, and `state` follows it. `score.scoring` is
 `as-measured`, `score.how` names the case of the rule that gave the reward (`zero`, `measured`,
 `recorded`, or the formula of a task with its own case), and `score.rule` holds the rule's text.
-An episode the grader never scored has no reward under any rule: `reward`, `reward_exact` and
-`how` are null.
+An episode the grader never scored has no reward under any rule: `reward`, `reward_exact`, `how`
+and `scoring` are null, and its index row has no `scoring`.
 
 A grader's verdict can still be relative to its task's reference solution:
 `ratio = clamp(measured / anchor, 0, cap)`, `reward = clamp(ratio / full_at, 0, 1)`, with `anchor`

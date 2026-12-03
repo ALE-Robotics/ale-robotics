@@ -1046,10 +1046,10 @@ The change comes in two steps.
   A selection (`index.csv`) made before it has no `scoring` column and holds the verdicts' rewards: `export` reads
   it and says so; run `curate` again. An inventory made before it is refused by `curate` (run `inventory` again).
   The open pull request #60 changes the same script and has to take the rule over when it merges `main`.
-  Not settled: how a log without a reward is marked. An episode the grader never scored is exported as before,
-  with `reward`, `reward_exact` and `how` null; the script writes `scoring` on it, and the conversion of the
-  published task logs has no case for a log without a reward (none of the 386 is one) and reports such a log,
-  marked or not. No test asserts the mark on it.
+  An episode the grader never scored is exported as before, with `reward`, `reward_exact` and `how` null, and
+  carries no mark: `score.scoring` is null and its index row has no `scoring`, because the mark says how a reward
+  was scored and there is none. `export` does not list such a log among those of the earlier rule. (The conversion
+  of the published task logs reports a log without a reward: the dataset holds scored episodes only.)
 
 ## Open items
 
