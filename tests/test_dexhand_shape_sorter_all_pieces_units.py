@@ -279,7 +279,7 @@ class Counting(unittest.TestCase):
         self.assertEqual(v["rewards"]["reward"], 1.0)
         runs[("inst_d", 0)] = set()
         v = self.run_with(runs)
-        self.assertAlmostEqual(v["rewards"]["reward"], 20 / 26.0 / 0.98)
+        self.assertAlmostEqual(v["rewards"]["reward"], 20 / 26.0)   # the fraction itself (until 2026-12-03: / 0.98)
         (self.home / "submission/.oracle_token").write_bytes(b"0" * 64)
         v = self.run_with(self.all_units([PIECES] * 4))
         self.assertEqual((v["metrics"]["profile_rated"], v["metrics"]["oracle_token_mismatch"]), (0.0, 1.0))
