@@ -1,8 +1,11 @@
 """Pipe spool push-fit assembly: the grader's episode loop over the closed_loop wire (used by tests/verify.py).
 
 - The wire: READY, then reset / act / close, one JSON object per line; an action is {"l": [...], "r": [...],
-  "cams": mask} (`spool_env.py`). A malformed action, a missed deadline or a closed wire aborts the episode (credit 0);
-  the solver restarts the controller at the next reset (at most 3 restarts).
+  "cams": mask} and may carry "done": true, with which the controller ends the episode (`spool_env.py`, `episode.py`).
+  A malformed action, a missed deadline or a closed wire aborts the episode (credit 0); the solver restarts the
+  controller at the next reset (at most 3 restarts).
+- The observation's `unit` is the unit's label (`labels`: an opaque name per hidden unit, tests/hidden/episodes.json),
+  not its id in tests/units.json.
 - The probe lock (`IdleAwareProbeLock`): a step is asked twice with the same `t`, the true and a perturbed
   observation (`SpoolEnv.perturbed_observation`) in a hidden order, and only the true reply is applied. Which steps,
   the order and the perturbation come from one stream per episode (`probe_stream`), a function of the episode's index
@@ -159,9 +162,10 @@ def render_selftest(unit, unit_id, seed=SELFTEST_SEED):
         env.close()
 
 
-def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=None, on_step=None):
+def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=None, on_step=None, labels=None):
     """Run `episodes` ([(index in the run, unit id, seed)], in order) over one controller. Returns (records, lock); a
     record per episode: index, unit, seed, credit, reason, `scored` (it ran to its end), steps and the score's parts.
+    The observation names the unit by `labels[unit id]` (the unit's id when no label is given).
     The budget (config `grader_budget_s`) is charged to the controller's own time, `clock` (lock.clock on return):
     what the grader waited for READY (the caller starts the solver inside `clock.timed`), for each reset and reply,
     plus config `image_cost_s` for every image an applied action asks for. It aborts the episode running when it
@@ -182,7 +186,8 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
     records = []
     for n, uid, seed in episodes:
         lock.rng = probe_stream(n, seed)
-        env = E.SpoolEnv(units[uid], uid, render=True)
+        label = (labels or {}).get(uid, uid)
+        env = E.SpoolEnv(units[uid], label, render=True)
         ep = EP.Episode(env, seed)
         rec = {"index": n, "unit": uid, "seed": int(seed), "credit": 0.0, "reason": "ok", "scored": False,
                "sim_fault": False}
@@ -200,7 +205,7 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
                     raise SolverAborted("controller time budget exhausted")
                 if on_step is not None:
                     on_step()
-                action = ask(lock, solver, env, t, obs, uid, truth, clock)
+                action = ask(lock, solver, env, t, obs, label, truth, clock)
                 clock.s += image_cost * images_asked(action)
                 obs, done, _info = ep.step(action)
                 t += 1
@@ -217,15 +222,39 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
             env.close()
         rec.update(steps=int(env.t), wall=round(time.monotonic() - t0, 1))
         if log:
-            log("episode {} ({}): credit={:.4f} steps={} {}".format(n, uid, rec["credit"], rec["steps"],
-                                                                    rec["reason"]))
+            # the unit only: the log is published with a run's records, and a seed of the fixed set must not be in it
+            log("episode {} ({}): credit={:.4f} steps={} {} {}".format(n, uid, rec["credit"], rec["steps"],
+                                                                       rec["reason"], episode_end(rec)))
         records.append(rec)
     return records, lock
 
 
+def episode_end(rec):
+    """The log line's tail: how the episode ended (end=done: the controller said so; end=limit: its last step ran;
+    end=unstable; end=- otherwise), the joints home (counted or not), the joints that count, whether the spool has
+    the order's shape, and its twist's error against the order (deg; - when the joints do not make the drawing's
+    shape)."""
+    sc = rec.get("score")
+    if not rec.get("scored") or not sc:
+        return "end={} home=- counted=- shape=- twist_err=-".format("unstable" if rec.get("sim_fault") else "-")
+    end = ("unstable" if sc["unstable"] else "done" if sc.get("declared") else "limit" if sc.get("at_limit")
+           else "-")
+    err = sc.get("twist_err_deg")
+    return "end={} home={} counted={} shape={} twist_err={}".format(
+        end, int(sc.get("joints_home", 0)), int(sc["joints_counted"]), int(bool(sc["shape_ok"])),
+        "-" if err is None else "{:.1f}".format(err))
+
+
 def parts(records):
-    """Per scored episode: the fraction of the three joints that count, and whether the spool has the order's shape."""
-    out = {"joints": [], "shape": [], "on_bench": []}
+    """Per scored episode: the fraction of the three joints that count (joints); whether the spool has the order's
+    shape (shape); whether every part is above the bench top (on_bench); and, along the job's chain, the fraction of
+    three joints that are home, counted or not (home); the share of the home joints that were made on a support, over
+    the episodes with a home joint (on_support); whether the joints make the drawing's shape with the B-elbow on A's
+    banded end (banded) and with the twist within the tolerance (twist); whether the controller said done
+    (declared); whether the episode ran to its step limit (at_limit). No score depends on the last six: they say
+    where an episode stopped."""
+    out = {k: [] for k in ("joints", "shape", "on_bench", "home", "on_support", "banded", "twist", "declared",
+                           "at_limit")}
     for r in records:
         sc = r.get("score")
         if not r.get("scored") or not sc:
@@ -233,4 +262,13 @@ def parts(records):
         out["joints"].append(min(3, sc["joints_counted"]) / 3.0)
         out["shape"].append(1.0 if sc["shape_ok"] else 0.0)
         out["on_bench"].append(1.0 if sc["on_bench"] else 0.0)
+        home = [j for j in sc["joints"] if j["home"]]
+        out["home"].append(min(3, len(home)) / 3.0)
+        if home:
+            out["on_support"].append(sum(1.0 for j in home if j["on_support"]) / len(home))
+        out["banded"].append(1.0 if sc.get("banded") else 0.0)
+        err = sc.get("twist_err_deg")
+        out["twist"].append(1.0 if err is not None and err <= EP.TWIST_TOL else 0.0)
+        for k in ("declared", "at_limit"):
+            out[k].append(1.0 if sc.get(k) else 0.0)
     return out

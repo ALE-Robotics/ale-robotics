@@ -104,13 +104,12 @@ def require(condition, reason):
 def write_verdict(verdict, path=None, diagnostic=None):
     """Write the verdict the framework reads back.
 
-    `verdict` is `{"rewards": {...}, "metrics": {...}}`. The split is load-bearing: `reward`
-    is the one value the engine reads (it rounds it half-up to two decimals) and the one a
-    validation gates on, 0.0 from an untouched sandbox and the task's review line from its
-    reference solution. So `rewards` carries only that score, the single key `reward` in
-    [0, 1], and everything worth keeping beside it (the measured value under the metric's
-    name, lock outcomes, abort counts) goes in `metrics`. Other reward keys are recorded in
-    verification.json but never gated.
+    `verdict` is `{"rewards": {...}, "metrics": {...}}`. The split is load-bearing under
+    `ale validate`: `reward`, rounded half-up to two decimals as the engine rounds it, must be
+    0.0 on an untouched sandbox and 1.0 for the oracle, so `rewards` carries only the gated
+    score, the single key `reward` in [0, 1], and everything worth keeping but not gating
+    (the raw metric, the capped ratio, lock outcomes, abort counts) goes in `metrics`. Other
+    reward keys are recorded in verification.json but never gated.
 
     With no `path`, inside the engine's verify stage (`ALE_VERIFY_PYTHON` is set), the result
     goes through the engine's `ale_verify.write`, which it stages into the verify-stage
@@ -122,10 +121,9 @@ def write_verdict(verdict, path=None, diagnostic=None):
     With a `path`, the plain envelope is written there instead, for runs outside a sandbox
     (the kit's selftest, a host-side dry run); a path inside the verifier directory is a task
     error, because the engine reads only Harbor's flat result there. A grader run by hand
-    outside the engine, such as a maintainer measuring the reference solution again inside
-    the task image (`bash test.sh` or `python3 verify.py` in the staged folder), gets the
-    same through the `ROBOTICS_GRADER_VERDICT_PATH` environment variable without changing
-    the grader.
+    outside the engine, such as a maintainer re-measuring an anchor inside the task image
+    (`bash test.sh` or `python3 verify.py` in the staged folder), gets the same through the
+    `ROBOTICS_GRADER_VERDICT_PATH` environment variable without changing the grader.
     """
     rewards = verdict.get("rewards") or {}
     metrics = verdict.get("metrics") or {}

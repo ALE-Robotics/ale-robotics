@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: ale-robo/ale-robotics-assets
+# repo: grounded-intelligence-initiative/ale-robotics-assets
 # revision: 3453e58259866705d1dc73985be43cfadf2df08d
 # prefix: tasks/arm/pipe_spool_push_fit_assembly/payload
 19f6c1ed72bd29eccf24abcc41c50fee1ba6cf7455428a5a28ad7a3ec09ce595  render/ibl.ktx

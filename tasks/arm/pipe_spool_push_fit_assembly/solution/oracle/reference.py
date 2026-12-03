@@ -16,6 +16,13 @@
    socket faces A's plain end and its outlet points along the order's twist, and pushes it onto A while the right
    hand holds E1.
 5. The left hand lets go, the right hand sets the spool down on the bench and lets go; both hands back off.
+
+It says done (`"done": true` in its action: episode.py) on the first step at which the true state it reads meets the
+end state that the earlier versions of this task's grader waited for (`finished`): three joints home, both grippers
+open at least END_OPEN, both grip sites at least END_CLEAR from every spool part and every part slower than
+END_STILL, during its job or after it. It never says done after one of its own phases failed (`Failed`): it then
+holds with open hands until the step limit ends the episode. Whether it failed and the step it said done at are kept
+for the record (wire_world.py writes them where SPOOL_REF_LOG names a file).
 """
 
 import math
@@ -26,6 +33,9 @@ import numpy as np
 import spool_sim as S
 
 HOLD = {"l": [0.0] * 6 + [-1.0], "r": [0.0] * 6 + [-1.0], "cams": 0}
+END_OPEN = 0.07                                        # the end state: both grippers open at least this far (m),
+END_CLEAR = 0.08                                       # both grip sites at least this far from every spool part (m),
+END_STILL = 0.02                                       # every part slower than this (m/s), three joints home
 Z = np.array([0.0, 0.0, 1.0])
 E1_CORNER = np.array([0.38, -0.13, S.TABLE_Z + 0.20])   # E1's corner while B and A go in
 E2_CORNER = np.array([0.50, -0.13, S.TABLE_Z + 0.20])   # E1's corner while E2 goes on
@@ -97,6 +107,21 @@ class Reference:
         self.hold_pose = {"l": None, "r": None}
         self.debug = False
         self.pick_yaw = None
+        self.failed = False                            # one of its phases failed (Failed): it never says done then
+        self.declared = None                           # the step at which it said done
+
+    def finished(self):
+        """The end state (the earlier grader's early end, read from the true state): three joints home, both grippers
+        open at least END_OPEN, both grip sites at least END_CLEAR from every spool part, every part slower than
+        END_STILL."""
+        w = self.ep.env.w                              # the true world (a mutant's beliefs never enter it)
+        if sum(1 for j in w.joints() if j[3]) < 3:
+            return False
+        if any(a.gripper() < END_OPEN for a in w.arms.values()):
+            return False
+        if any(w.hand_clearance(s) < END_CLEAR for s in w.arms):
+            return False
+        return w.part_speed() < END_STILL
 
     # --- low-level -------------------------------------------------------------------------------
 
@@ -129,8 +154,17 @@ class Reference:
         return self.servo(s, hp[0], hp[1], ki=hp[2])
 
     def step(self, l=None, r=None):
+        """One step of the episode: the command, or, once the end state holds (and none of its phases failed), the
+        action that says done (both arms still, the grippers open). After it the episode is over (episode.py); the
+        harness ends this thread."""
         act = {"l": l if l is not None else self.holding("l"), "r": r if r is not None else self.holding("r"),
                "cams": 0}
+        if self.declared is not None or (not self.failed and self.finished()):
+            if self.declared is None:
+                self.declared = self.t
+                self.events.append(("done", self.t))
+            act = {k: (list(v) if isinstance(v, list) else v) for k, v in HOLD.items()}
+            act["done"] = True
         _obs, done, _ = self.ep.step(act)
         self.t += 1
         if done:
@@ -256,8 +290,9 @@ class Reference:
         try:
             self.job()
         except Failed as exc:
+            self.failed = True
             self.events.append(("failed", str(exc), self.t))
-        while True:
+        while True:                                   # hold, the hands open; say done once the end state holds
             self.step(l=[0.0] * 6 + [OPEN], r=[0.0] * 6 + [OPEN])
 
     def let_go(self, s, up=0.08):
