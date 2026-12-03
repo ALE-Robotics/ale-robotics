@@ -388,8 +388,10 @@ def _measured(value, **more):
 
 
 def _gate(monkeypatch, tmp_path, passes, *, lint_rc=0, proc=True, proc_rc=0, metric=None,
-          record=RECORD):
+          record=RECORD, anchor_file=True):
     task_dir = _task(tmp_path, metric, record)
+    if not anchor_file:
+        (task_dir / "tests" / "anchor.json").unlink()
 
     class FakeLint:
         returncode = lint_rc
@@ -483,7 +485,7 @@ def test_a_reference_that_scores_one_is_built_and_the_engine_agrees(monkeypatch,
                    record={"value": 1.0, "full_at": 1.0})
     assert result.status == "built"
     assert result.reward == 1.0 and result.review_line == 1.0
-    assert "review line 1" in result.detail
+    assert "review line 1.0 (" in result.detail         # a score, not a line number
     assert "oracle_not_full" not in result.detail       # nothing to explain: the engine passed it
 
 
@@ -496,6 +498,48 @@ def test_an_oracle_rounded_up_to_one_is_built(monkeypatch, tmp_path):
                    record={"value": 1.0, "full_at": 1.0})
     assert result.status == "built" and result.reward == 1.0
     assert "1.0 after the engine's rounding" in result.detail
+
+
+@pytest.mark.parametrize("value, reward, status", [
+    (0.9949, 0.99, "needs_input"),      # rounds to 0.99: below a record that asks for 1.0
+    (0.9951, 1.0, "built"),             # rounds to 1.00: the engine's own line
+])
+def test_only_a_reward_that_rounds_to_one_passes_a_record_of_one(monkeypatch, tmp_path, value,
+                                                                 reward, status):
+    """The whole acceptance rule of a task recorded 1.0 x 1.0: its review line is 1.0, so the
+    one way past it is the engine's rounding, from 0.995. A reward of 0.99 is not that."""
+    oracle, metrics = _measured(value)
+    assert oracle == {"reward": reward}
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle=oracle, metrics=metrics,
+        engine_failures=[] if reward == 1.0 else ["oracle_not_full"]),
+        proc_rc=0 if reward == 1.0 else 2, record={"value": 1.0, "full_at": 1.0})
+    assert result.status == status, result.detail
+    assert result.review_line == 1.0 and result.oracle_reward_exact == value
+    if status == "built":
+        assert "1.0 after the engine's rounding" in result.detail
+    else:
+        assert "below the task's review line 1.0 (" in result.detail
+        assert "oracle_not_full" in result.detail
+
+
+@pytest.mark.parametrize("value, status, said", [
+    (0.8934, "needs_input", "so there is no review line to accept it at"),
+    (1.0, "built", "so no review line is recorded"),
+])
+def test_a_task_without_an_anchor_file_is_held_to_the_engines_line(monkeypatch, tmp_path, value,
+                                                                   status, said):
+    """No tests/anchor.json at all (a grader that needs none): no metric is declared and no
+    review line recorded, so the only line is the engine's 1.00."""
+    oracle, metrics = _measured(value)
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle=oracle, metrics=metrics,
+        engine_failures=[] if value == 1.0 else ["oracle_not_full"]),
+        proc_rc=0 if value == 1.0 else 2, anchor_file=False)
+    assert result.status == status, result.detail
+    assert result.review_line is None and result.anchor_recorded is True
+    assert (result.metric, result.measured) == ("mean_goal_progress", value)
+    assert said in result.detail and "holds no numeric `value` and `full_at`" in result.detail
 
 
 def test_a_null_anchor_is_needs_anchor_with_the_measurement(monkeypatch, tmp_path):
@@ -525,6 +569,30 @@ def test_a_null_anchor_is_needs_anchor_also_when_the_reference_scores_one(monkey
     result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=metrics), record=None)
     assert result.status == "needs_anchor" and result.measured == 1.0
     assert "oracle_not_full" not in result.detail
+
+
+@pytest.mark.parametrize("change, metrics, said", [
+    (dict(untouched={"reward": 0.3}, engine_failures=["untouched_nonzero", "oracle_not_full"]),
+     {}, "the untouched pass did not complete with reward 0.0 ({'reward': 0.3})"),
+    (dict(engine_failures=["oracle_not_full"]),
+     {"match_lock_ok": 0.0, "reward_exact": 0.0}, "the match lock failed (`match_lock_ok` 0)"),
+    (dict(oracle_status="agent_error", oracle_failure="solution exited with status 1",
+          engine_failures=["oracle_not_completed"]),
+     {}, "the oracle pass did not complete (solution exited with status 1; status agent_error)"),
+])
+def test_needs_anchor_names_what_else_the_run_shows(monkeypatch, tmp_path, change, metrics, said):
+    """`needs_anchor` comes first, so the answer carries the number also when the run would
+    be refused with the number recorded. It then says what for, and does not call the
+    engine's failure of such a run expected."""
+    oracle, measured = _measured(0.8961, anchor_recorded=0.0, **metrics)
+    if "reward_exact" in metrics:
+        oracle = {"reward": 0.0}                        # a failed lock zeroes the reward
+    result = _gate(monkeypatch, tmp_path, _passes(oracle=oracle, metrics=measured, **change),
+                   proc_rc=2, record=None)
+    assert result.status == "needs_anchor", result.detail
+    assert result.measured == 0.8961
+    assert said in result.detail and "Fix that first" in result.detail
+    assert "expected" not in result.detail
 
 
 def test_the_graders_flag_alone_is_needs_anchor(monkeypatch, tmp_path):
@@ -587,6 +655,10 @@ def test_an_anchor_still_naming_todo_asks_for_the_metric_name(monkeypatch, tmp_p
     ({"value": 0.896, "full_at": 0.0}, "not a line a score can be held to"),
     ({"value": -0.5, "full_at": 0.98}, "not a line a score can be held to"),
     ({"value": 64.47, "full_at": 0.98}, "not a line a score can be held to"), # a gain in points
+    # a product inside (0, 1] of numbers that are not: neither is what the lint accepts
+    ({"value": 0.4, "full_at": 1.2}, "not a line a score can be held to"),
+    ({"value": 1.2, "full_at": 0.5}, "not a line a score can be held to"),
+    ({"value": -0.5, "full_at": -0.5}, "not a line a score can be held to"),
 ])
 def test_a_record_that_gives_no_line_accepts_nothing_below_one(monkeypatch, tmp_path, record, said):
     """Without a usable record the only line is the engine's 1.0. In particular a record at
@@ -638,14 +710,128 @@ def test_the_kit_s_reason_for_an_oracle_zero_is_reported(monkeypatch, tmp_path, 
 
 
 def test_a_grader_reporting_another_metric_is_needs_input(monkeypatch, tmp_path):
-    """The anchor's metric is what the registry publishes for the task; the grader must report it."""
+    """The anchor's metric is what the registry publishes for the task; the grader must report
+    it. Here the reference measures 0.8934, above the review line 0.87808: with the name right
+    the task would be `built`, and the name is what keeps it from that."""
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 0.89},
+        metrics={"success_rate": 0.8934, "anchor_recorded": 1.0, "match_lock_ok": 1.0,
+                 "reward_exact": 0.8934},
+        engine_failures=["oracle_not_full"],
+    ), proc_rc=2)
+    assert result.status == "needs_input"
+    assert "mean_goal_progress" in result.detail and "success_rate" in result.detail
+    assert "metric_name" in result.detail and "tests/verify.py" in result.detail
+
+
+def test_a_grader_reporting_another_metric_is_built_at_reward_one_and_says_so(monkeypatch, tmp_path):
+    """Untouched 0.0 and a reward of 1.00: the task is accepted, and the answer says that the
+    grader reports no metric of the declared name. It carries no metric of another name."""
     result = _gate(monkeypatch, tmp_path, _passes(
         oracle={"reward": 1.0},
         metrics={"success_rate": 1.0, "anchor_recorded": 1.0, "match_lock_ok": 1.0},
     ))
+    assert result.status == "built", result.detail
+    assert result.reward == 1.0 and result.untouched_zero is True
+    assert result.metric is None and result.measured is None
+    assert "reports no metric named 'mean_goal_progress'" in result.detail
+    assert "the first metric it reports is 'success_rate'" in result.detail
+    assert "which is 1.0 after the engine's rounding" in result.detail
+    assert "below it this gate refuses" in result.detail and "registry export" in result.detail
+    assert "review line" not in result.detail           # nothing was compared with it
+
+
+@pytest.mark.parametrize("change, said", [
+    # an untouched pass above zero, a reference whose value is not recorded, an oracle pass
+    # that did not complete: none of them is accepted, and the name is the first thing said
+    (dict(untouched={"reward": 0.01}), "names the metric 'mean_goal_progress'"),
+    (dict(record=None), "names the metric 'mean_goal_progress'"),
+    (dict(oracle_status="agent_error"), "names the metric 'mean_goal_progress'"),
+])
+def test_the_exception_for_reward_one_needs_everything_else_in_order(monkeypatch, tmp_path,
+                                                                     change, said):
+    record = change.pop("record", RECORD)
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 1.0},
+        metrics={"success_rate": 1.0, "match_lock_ok": 1.0}, **change), record=record)
+    assert result.status == "needs_input", result.detail
+    assert said in result.detail and "'success_rate'" in result.detail
+
+
+#: The metrics a grader that writes its own verdict reports (the keys of
+#: space/freeflyer_estimator_and_controller_from_docs, two of its six sessions): gates, the
+#: parts of the score, the reward under `reward`, and the unrounded reward.
+def _own_verdict(reward):
+    metrics = {"gate_audit": 1.0, "gate_caps": 1.0, "gate_integrity": 1.0, "gate_on_time": 1.0,
+               "gate_start_came_up": 1.0, "gate_survivors": 1.0, "on_time_share": 1.0,
+               "reward": reward}
+    for session in (1, 2):
+        for part in ("holds", "legs", "refusals", "score", "slews", "views"):
+            metrics[f"session_{session}_{part}"] = reward
+    metrics["reward_exact"] = reward
+    return metrics
+
+
+def test_a_grader_that_writes_its_own_verdict_is_built_at_reward_one(monkeypatch, tmp_path):
+    """Such a task's tests/anchor.json names its score (`acceptance_score`) and records
+    1.0 x 1.0, and the grader reports the score as the reward, under no metric of that name.
+    Untouched 0.0 and the reference at 1.00: `built`."""
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 1.0}, metrics=_own_verdict(1.0)),
+        metric={"name": "acceptance_score", "direction": "higher"},
+        record={"value": 1.0, "full_at": 1.0})
+    assert result.status == "built", result.detail
+    assert (result.reward, result.oracle_reward_exact, result.review_line) == (1.0, 1.0, 1.0)
+    assert result.metric is None and result.measured is None
+    assert result.anchor_recorded is True and result.engine_failures == []
+    assert "reports no metric named 'acceptance_score'" in result.detail
+    assert "the first metric it reports is 'gate_audit'" in result.detail
+    assert "None" not in result.detail
+
+
+def test_a_grader_that_writes_its_own_verdict_is_refused_below_reward_one(monkeypatch, tmp_path):
+    """Below 1.00 the same task is not accepted, at whatever its record says: the gate holds a
+    reference solution to its review line by the metric the task declares."""
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 0.97}, metrics=_own_verdict(0.9712),
+        engine_failures=["oracle_not_full"]), proc_rc=2,
+        metric={"name": "acceptance_score", "direction": "higher"},
+        record={"value": 1.0, "full_at": 0.95})
     assert result.status == "needs_input"
-    assert "mean_goal_progress" in result.detail and "success_rate" in result.detail
-    assert "metric_name" in result.detail and "tests/verify.py" in result.detail
+    assert result.oracle_reward_exact == 0.9712 and result.review_line == 0.95
+    assert "names the metric 'acceptance_score'" in result.detail
+    assert "the grader reported 'gate_audit'" in result.detail
+
+
+@pytest.mark.parametrize("metrics, said", [
+    # a verdict that carries the reward and nothing else
+    ({}, "(the grader reported no metric of its own)"),
+    # ... or the unrounded reward beside it: the declared metric is then known to be missing
+    ({"reward_exact": 1.0}, "reports no metric named 'mean_goal_progress'"),
+])
+def test_a_grader_that_reports_no_metric_of_its_own_is_built_at_reward_one(monkeypatch, tmp_path,
+                                                                           metrics, said):
+    result = _gate(monkeypatch, tmp_path, _passes(oracle={"reward": 1.0}, metrics=metrics),
+                   record={"value": 1.0, "full_at": 1.0})
+    assert result.status == "built", result.detail
+    assert result.metric is None and result.measured is None
+    assert said in result.detail and "None" not in result.detail
+
+
+def test_a_grader_that_reports_no_metric_of_its_own_below_reward_one(monkeypatch, tmp_path):
+    """A verdict with the reward alone is held to the review line by that reward (0.89 against
+    0.87808); one that also reports metrics, and not the declared one, is refused."""
+    result = _gate(monkeypatch, tmp_path, _passes(
+        oracle={"reward": 0.89}, metrics={}, engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "built", result.detail
+    assert result.oracle_reward_exact == 0.89 and result.metric is None
+    assert "(the grader reported no metric of its own)" in result.detail
+    assert "at or above the task's review line 0.87808" in result.detail
+    result = _gate(monkeypatch, tmp_path / "exact", _passes(
+        oracle={"reward": 0.89}, metrics={"reward_exact": 0.8934},
+        engine_failures=["oracle_not_full"]), proc_rc=2)
+    assert result.status == "needs_input"
+    assert "the grader reported no raw metric" in result.detail
 
 
 def test_a_verdict_of_the_earlier_kit_is_still_read(monkeypatch, tmp_path):
