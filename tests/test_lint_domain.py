@@ -410,10 +410,12 @@ def test_an_anchor_disclaiming_the_paper_is_accepted(tmp_path, source):
     assert problems == [], problems
 
 
-@pytest.mark.parametrize("direction", ["lower", "up", "", 1])
+@pytest.mark.parametrize("direction", ["lower", "up", "", 1, None])
 def test_anchor_direction_when_present_must_be_higher(tmp_path, direction):
     """A metric is the task's score, so it has one direction; a lower-is-better quantity has to
-    be redefined in the task (the kit refuses to grade it)."""
+    be redefined in the task (the kit refuses to grade it). An explicit null is refused too:
+    graders that read the key take 'higher' for a missing one only, and the kit then ends
+    every episode as a task error."""
     problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, direction=direction)))
     assert len(problems) == 1 and f"`direction` is {direction!r}" in problems[0], problems
     assert "score" in problems[0] and "'higher'" in problems[0]
@@ -423,6 +425,21 @@ def test_anchor_direction_may_be_left_out(tmp_path):
     missing = {key: value for key, value in _ANCHOR.items() if key != "direction"}
     assert lint_domain.lint_task(_task(tmp_path / "missing", anchor=missing)) == []
     assert lint_domain.lint_task(_task(tmp_path / "ok", anchor=dict(_ANCHOR, direction="higher"))) == []
+
+
+@pytest.mark.parametrize("metric", ["ratio", "anchor_recorded", "reward_exact", "match_lock_ok",
+                                    "probes_total", "probes_passed"])
+def test_a_metric_named_like_one_of_the_kit_s_own_entries_is_refused(tmp_path, metric):
+    """The kit refuses `ratio` and `reward_exact` at grading time, and its own entries would
+    replace the task's value in the record or be replaced by it."""
+    problems = lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, metric=metric)))
+    assert len(problems) == 1, problems
+    assert f"metric {metric!r} is a name the grading kit uses itself" in problems[0]
+
+
+@pytest.mark.parametrize("metric", ["reward", "ratio_of_goals_reached", "lock_rate", "score"])
+def test_a_metric_that_only_resembles_a_kit_entry_is_accepted(tmp_path, metric):
+    assert lint_domain.lint_task(_task(tmp_path, anchor=dict(_ANCHOR, metric=metric))) == []
 
 
 @pytest.mark.parametrize("metric", [None, "", "TODO"])

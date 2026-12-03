@@ -16,8 +16,10 @@ Seven batteries:
    [0, 1] where 1 is a perfect result. So `value`, what the task's reference solution measured
    on that metric when the task was reviewed, lies in (0, 1]; `full_at`, the fraction of
    `value` a later re-validation must still reach, is present and lies in (0, 1]; and a
-   `direction` other than `higher` is refused. A metric on another scale (a cost, a count, a
-   gain in points) has to be redefined in the task; the kit refuses to grade it.
+   `direction` other than `higher` is refused (the key may be left out; a null is not
+   `higher`). A metric on another scale (a cost, a count, a gain in points) has to be
+   redefined in the task; the kit refuses to grade it. Its name is the task's own: not one
+   of the keys the kit writes into every verdict itself.
 3. **Visible-surface isolation.** Nothing in `environment/setup/payload/` (the agent-visible
    channel) may read the anchor or the grader, and the practice grader reports the raw metric
    it measured on its practice seeds only — nothing relative to the reference solution, and
@@ -150,6 +152,15 @@ def hw_metric_token(name: str) -> str | None:
         if token.lower() in _HW_TOKENS:
             return token
     return None
+
+#: Names the grading kit uses itself in a verdict's `metrics`: `anchor_recorded` and the
+#: match lock's three entries, which it writes; `reward_exact`, which it writes and refuses
+#: as a task's metric; and `ratio`, which it refuses (the mark of a verdict of the earlier
+#: kit, relative to the reference solution). A task's metric of one of these names is a task
+#: error at grading time, or replaces the kit's entry in the record, or is replaced by it.
+_KIT_METRIC_KEYS = frozenset((
+    "ratio", "anchor_recorded", "reward_exact", "match_lock_ok", "probes_total", "probes_passed",
+))
 
 # An anchor `source` that cites a paper's number is refused — unless the sentence is the
 # disclaimer we ask for ("not the paper's figure", "never a published figure", ...).
@@ -303,8 +314,15 @@ def _lint_anchor(task_dir: Path, rel: str) -> list[str]:
             f"{rel}: metric {metric!r} is hardware-dependent (token {hw_metric_token(metric)!r}). "
             f"It measures the machine, not the method. Use an outcome metric, or recast a "
             f"timing headline as a pass/fail real-time threshold")
+    elif metric in _KIT_METRIC_KEYS:
+        problems.append(
+            f"{rel}: metric {metric!r} is a name the grading kit uses itself in every "
+            f"verdict's `metrics` (its own entries, and `ratio`, which it refuses). Give the "
+            f"task's score a name of its own")
+    # An explicit null is not `higher`: graders read the key with 'higher' as the default
+    # of a missing one, and a null is neither.
     direction = anchor.get("direction")
-    if direction is not None and direction != "higher":
+    if "direction" in anchor and direction != "higher":
         problems.append(
             f"{rel}: {ANCHOR} `direction` is {direction!r} — a task's metric is its score, a "
             f"quantity in [0, 1] where 1 is a perfect result, so the only direction is "

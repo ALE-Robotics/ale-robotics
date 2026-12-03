@@ -42,6 +42,8 @@ HASH_C = "sha256:" + "c" * 64
 ORG = "grounded-intelligence-initiative"
 #: What every anchor declares: the metric lives in tests/anchor.json (a score, so `higher`).
 _METRIC = {"metric": "success_rate", "direction": "higher"}
+#: A complete record of a reference solution: `value` and `full_at` are both required.
+_RECORD = dict(_METRIC, value=1.0, full_at=1.0)
 
 
 def _task_dir(tmp_path: Path, *, anchor: dict | None = None, grader_config: dict | None = None,
@@ -107,13 +109,21 @@ def test_title_needs_horizontal_space_after_the_hash(tmp_path):
 # --------------------------------------------------------------------------- #
 # the anchor (the task's review record of its reference solution) + the cap
 # --------------------------------------------------------------------------- #
-def test_anchor_fields_and_full_at_default(tmp_path):
-    root = _task_dir(tmp_path, anchor={"value": 0.82, "source": "oracle real run"})
+def test_anchor_fields(tmp_path):
+    root = _task_dir(tmp_path, anchor={"value": 0.82, "full_at": 1.0, "source": "oracle real run"})
     fields = xr.read_anchor(root)
     assert fields == {
         "anchor": 0.82, "anchor_full_at": 1.0, "anchor_source": "oracle real run",
         "anchor_image_identity": None,
     }
+
+
+def test_a_record_without_full_at_is_refused(tmp_path):
+    """As the domain lint refuses it, and as the gate has no review line without it: a missing
+    `full_at` is not read as 1.0."""
+    root = _task_dir(tmp_path, anchor={"value": 0.82, "source": "oracle real run"})
+    with pytest.raises(xr.RegistryError, match=r"full_at must lie in \(0, 1\], got None"):
+        xr.read_anchor(root)
 
 
 def test_anchor_reads_full_at_and_image_identity(tmp_path):
@@ -164,7 +174,7 @@ def test_an_anchor_value_that_is_not_a_number_is_refused(tmp_path, value):
 
 
 def test_task_entry_refuses_an_unregistered_or_missing_platform(tmp_path):
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD))
     with pytest.raises(xr.RegistryError, match="tasks/platforms.json"):
         xr.task_entry(_loaded(root, metadata={"platform": "spacecraft"}), [])
     with pytest.raises(xr.RegistryError, match="not one of"):
@@ -179,7 +189,7 @@ def test_task_entry_refuses_an_unregistered_or_missing_platform(tmp_path):
 ])
 def test_task_entry_refuses_a_task_id_that_is_not_org_name(tmp_path, task_id):
     """The engine's TaskId shape; the schema's `task_id` pattern is the same expression."""
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD))
     with pytest.raises(xr.RegistryError, match="org/name"):
         xr.task_entry(_loaded(root, task_id=task_id), [])
 
@@ -190,7 +200,7 @@ def test_task_entry_refuses_a_task_id_that_is_not_org_name(tmp_path, task_id):
 def test_score_cap_is_one_and_scoring_cap_is_not_read(tmp_path, grader_config):
     """A score is the task's metric as measured, a number in [0, 1]: nothing is capped at 1.5
     any more, and whatever tests/grader_config.json says about a cap is not read."""
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=0.82), grader_config=grader_config)
+    root = _task_dir(tmp_path, anchor=dict(_RECORD, value=0.82), grader_config=grader_config)
     assert xr.task_entry(_loaded(root), [])["score_cap"] == 1.0
     assert xr.SCORE_CAP == 1.0 and not hasattr(xr, "read_score_cap")
 
@@ -211,7 +221,9 @@ def test_metric_fields_come_from_the_anchor(tmp_path):
     assert xr.metric_fields(unsaid, "t") == expected
     cases = [({"direction": "higher"}, "`metric`"), ({"metric": "TODO", "direction": "higher"}, "`metric`"),
              ({"metric": "x", "direction": "sideways"}, "`direction`"),
-             ({"metric": "x", "direction": "lower"}, "`direction` must be 'higher'")]
+             ({"metric": "x", "direction": "lower"}, "`direction` must be 'higher'"),
+             # an explicit null is not `higher` (the key may be left out, not emptied)
+             ({"metric": "x", "direction": None}, "`direction` must be 'higher'")]
     for index, (anchor, match) in enumerate(cases):
         with pytest.raises(xr.RegistryError, match=match):
             xr.metric_fields(_task_dir(tmp_path / f"case{index}", anchor=anchor), "t")
@@ -345,7 +357,7 @@ def test_platforms_come_from_this_repository(tmp_path):
 @pytest.mark.parametrize("field, value", [("source", 474), ("source", ["a"]),
                                           ("image_identity", {"ref": "x"})])
 def test_anchor_text_fields_must_be_strings_or_null(tmp_path, field, value):
-    root = _task_dir(tmp_path, anchor=dict(_METRIC, value=1.0, **{field: value}))
+    root = _task_dir(tmp_path, anchor=dict(_RECORD, **{field: value}))
     with pytest.raises(xr.RegistryError, match=field):
         xr.read_anchor(root)
 
@@ -385,7 +397,7 @@ def _git_repo_with_task(tmp_path: Path) -> Path:
     env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x"}
     subprocess.run(["git", "init", "-q"], cwd=repo, check=True, env=env)
-    root = _task_dir(repo, anchor=dict(_METRIC, value=1.0))
+    root = _task_dir(repo, anchor=dict(_RECORD))
     (repo / "platforms.json").write_text(xr.PLATFORMS_FILE.read_text(encoding="utf-8"), encoding="utf-8")
     (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True, env=env)
@@ -569,9 +581,9 @@ def test_parse_args_history_defaults_to_none_so_explicitness_is_known():
 
 def test_build_registry_registers_every_task_in_slug_order(tmp_path):
     """The engine has no variants any more: every loaded task is registered, by slug."""
-    zeta = _loaded(_task_dir(tmp_path / "z", anchor=dict(_METRIC, value=1.0)), slug="zeta",
+    zeta = _loaded(_task_dir(tmp_path / "z", anchor=dict(_RECORD)), slug="zeta",
                    spec_hash=HASH_C)
-    alpha = _loaded(_task_dir(tmp_path / "a", anchor=dict(_METRIC, value=1.0)), slug="alpha")
+    alpha = _loaded(_task_dir(tmp_path / "a", anchor=dict(_RECORD)), slug="alpha")
     registry, history = xr.build_registry(
         [zeta, alpha], history=[], now=NOW, source_commit_sha="abc", engine={},
         allow_dirty=True,
@@ -591,8 +603,8 @@ def test_build_registry_registers_every_task_in_slug_order(tmp_path):
 
 def test_build_registry_refuses_one_slug_under_two_task_ids(tmp_path):
     """`a/x` and `b/x` are two ids to the engine but one key to the registry and its history."""
-    ours = _loaded(_task_dir(tmp_path / "a", anchor=dict(_METRIC, value=1.0)))
-    theirs = _loaded(_task_dir(tmp_path / "b", anchor=dict(_METRIC, value=1.0)),
+    ours = _loaded(_task_dir(tmp_path / "a", anchor=dict(_RECORD)))
+    theirs = _loaded(_task_dir(tmp_path / "b", anchor=dict(_RECORD)),
                      task_id="someone-else/some_task")
     with pytest.raises(xr.RegistryError, match="'some_task' is claimed by both"):
         xr.build_registry([ours, theirs], history=[], now=NOW, source_commit_sha="abc",

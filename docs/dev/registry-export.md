@@ -59,17 +59,18 @@ verbatim and there are no directions.
   name with underscores as spaces). The metric is the task's score, a number in [0, 1] where
   1 is a perfect result; the reward of a run is its value as measured.
 - `metric_direction`: always `higher_is_better`. A `direction` in `tests/anchor.json` must
-  say `higher` (or be left out); the export refuses anything else, as the kit refuses to
-  grade a lower-is-better quantity. The field stays for readers of the document.
+  say `higher` (or be left out); the export refuses anything else, a null included, as the
+  kit refuses to grade a lower-is-better quantity. The field stays for readers of the
+  document.
 - `platforms` (top level): `tasks/platforms.json`, `[{key, label}]` in file order.
 - `title`: first `# ` heading of `instruction.md`, else the title-cased slug.
 - `anchor`, `anchor_full_at`, `anchor_source`, `anchor_image_identity`: `tests/anchor.json`
   keys `value`, `full_at`, `source`, `image_identity`: the task's review record of its
   reference solution. `anchor` is what the reference solution measured on the metric when
-  the task was reviewed, in `(0, 1]`; `anchor_full_at` (default 1.0, in `(0, 1]`) is the
-  fraction of it a later re-validation must still reach, so the benchmark's gate accepts
-  the task at `anchor` x `anchor_full_at`. No score is computed from either. A `null` value
-  is the authoring state and is passed through.
+  the task was reviewed, in `(0, 1]`; `anchor_full_at` (in `(0, 1]`; `full_at` is required,
+  as the domain lint requires it) is the fraction of it a later re-validation must still
+  reach, so the benchmark's gate accepts the task at `anchor` x `anchor_full_at`. No score
+  is computed from either. A `null` value is the authoring state and is passed through.
 - `score_cap`: 1.0 for every task, the most a score can be (before 2026-12-03 it was the cap
   of a ratio to the reference solution, 1.5 by default). The field stays for readers of the
   document, and so does `release.aggregation_policy.score_cap`, 1.0 as well.

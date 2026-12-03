@@ -62,9 +62,6 @@ SCHEMA_VERSION = "ale-robotics-task-registry/v2"
 #: [0, 1]. Exported per task and in the aggregation policy under the field name the document
 #: has always had; ``tests/grader_config.json``'s ``scoring_cap`` is no longer read.
 SCORE_CAP = 1.0
-#: ``full_at`` of a ``tests/anchor.json`` that names none: a re-validation of the reference
-#: solution must reach the recorded value itself.
-DEFAULT_FULL_AT = 1.0
 DEFAULT_RELEASE_NAME = "Agentic Robotics Benchmark"
 DEFAULT_RELEASE_VERSION = "v0.5"
 #: Guard against the re-exec loop when the engine venv itself lacks ``ale``.
@@ -170,11 +167,12 @@ def read_anchor(task_dir: Path) -> dict[str, Any]:
 
     The file is the task's record of its reference solution, review material and no part of
     any score: ``value`` (exported as ``anchor``) is what the reference solution measured on
-    the task's metric when the task was reviewed, and ``full_at`` (``anchor_full_at``,
-    default 1.0) the fraction of it a later re-validation must still reach. Both must lie in
-    ``(0, 1]``, the rules the domain lint holds a landed task to: the metric is the task's
-    score. A ``null`` value is allowed: it is the authoring state, a task whose reference
-    solution has not been recorded yet.
+    the task's metric when the task was reviewed, and ``full_at`` (``anchor_full_at``) the
+    fraction of it a later re-validation must still reach. Both must lie in ``(0, 1]``, and
+    ``full_at`` must be there: the rules the domain lint holds a landed task to (the metric
+    is the task's score), and what the benchmark's gate needs for a review line. A ``null``
+    value is allowed: it is the authoring state, a task whose reference solution has not
+    been recorded yet.
     """
     path = task_dir / "tests" / "anchor.json"
     if not path.is_file():
@@ -189,11 +187,11 @@ def read_anchor(task_dir: Path) -> dict[str, Any]:
             "solution measured on the task's metric, and the metric is the task's score, a "
             "number in [0, 1])"
         )
-    full_at = anchor.get("full_at", DEFAULT_FULL_AT)
+    full_at = anchor.get("full_at")
     if not _is_number(full_at) or not 0 < full_at <= 1:
         raise RegistryError(
             f"{path}: full_at must lie in (0, 1], got {full_at!r} (the fraction of `value` a "
-            "re-validation of the reference solution must still reach)"
+            "re-validation of the reference solution must still reach; the key is required)"
         )
     for key in ("source", "image_identity"):
         if anchor.get(key) is not None and not isinstance(anchor.get(key), str):
@@ -211,8 +209,9 @@ def metric_fields(task_dir: Path, slug: str) -> dict[str, Any]:
 
     The anchor is the one place a task names its metric, and this export publishes the same
     name. The metric is the task's score, so ``metric_direction`` is always
-    ``higher_is_better``; a ``direction`` in the file must say ``higher`` (it may be left
-    out), and a lower-is-better quantity is refused: the kit does not grade one.
+    ``higher_is_better``; a ``direction`` in the file must say ``higher`` (the key may be
+    left out; a null is refused like any other value), and a lower-is-better quantity is
+    refused: the kit does not grade one.
     """
     path = task_dir / "tests" / "anchor.json"
     if not path.is_file():
@@ -222,7 +221,7 @@ def metric_fields(task_dir: Path, slug: str) -> dict[str, Any]:
     if not isinstance(name, str) or not name or name == "TODO":
         raise RegistryError(f"{slug}: tests/anchor.json `metric` is required")
     direction = anchor.get("direction")
-    if direction is not None and direction != "higher":
+    if "direction" in anchor and direction != "higher":
         raise RegistryError(
             f"{slug}: tests/anchor.json `direction` must be 'higher' (or left out), got "
             f"{direction!r}: a task's metric is its score, a number in [0, 1] where 1 is a "
