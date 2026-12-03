@@ -26,8 +26,11 @@ review line. That line is recorded in `tests/anchor.json`: `value` (what the ref
 solution measured when the task was reviewed) times `full_at` (the fraction of it a later
 re-validation must still reach). A reference solution whose reward rounds to 1.00 passes
 whatever the record says. A grader reports its measurement under the name
-`tests/anchor.json` declares as `metric`; one that reports metrics and none of that name is
-accepted at a reward of 1.00 only, and the answer says that the name is missing.
+`tests/anchor.json` declares as `metric`. A grader that uses the shared kit must report
+that metric: without it the task is refused at any reward. A grader that writes its own
+verdict (one without `anchor_recorded`, which the kit puts into every verdict it builds),
+reporting metrics but not the declared name, is accepted only at a reward of 1.00, and the
+answer says that the name is missing.
 
 The engine's own gate is stricter on one point and is not changed: `ale validate` asks for
 exactly 0.00 untouched and 1.00 for the reference solution, after rounding `reward` to two
@@ -723,12 +726,20 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     measures below 0.995 fails that gate every time, and because a task whose reference
     value is not recorded yet must come back as `needs_anchor`, not as an error.
 
-    A grader that reports metrics, and none under the name tests/anchor.json declares as
-    `metric`, is refused (`needs_input`: a mistyped name, which the registry export would
-    publish), with one exception: when the task would otherwise be `built` by a reward of
-    1.00 (untouched 0.0, the reference's value recorded), it is `built`, and the detail says
-    that the grader reports no metric of the declared name. That is the case of a task
-    whose grader writes its own verdict and names its score differently.
+    A grader reports its measurement under the name tests/anchor.json declares as `metric`.
+    A verdict of the reference solution's run that carries metrics and none of that name is
+    `needs_input`, with one exception. There is none for a verdict that the shared kit
+    built, at any reward: the name was mistyped (`metric_name=`) or nothing was measured (a
+    zero verdict); the registry export publishes the declared name, and
+    scripts/trajectories.py reads a run's measurement under it (where the record is not
+    1.0 x 1.0, a run above zero without it is not exported as a task log). The exception is
+    a verdict that the kit did not build, which is told by `anchor_recorded`: the kit puts
+    it into every verdict it builds (`measured_rewards`, `zero_verdict`), and a grader's
+    own does not carry it. A grader that writes its own verdict is `built` without the
+    declared metric at a reward of 1.00 after rounding and nowhere else (the untouched pass
+    at 0.0, the oracle pass completed, the reference's value recorded), and the detail says
+    that it reports no metric of the declared name; below 1.00 it is `needs_input` too.
+    Either refusal also says what else the same run shows.
 
     `needs_anchor` means: the run measured the task's metric, and the reference solution's
     value is not recorded (the grader's verdict says `anchor_recorded` 0, or
@@ -776,8 +787,12 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
         metric, measured = _primary_metric(metrics)
     # The grader reported metrics, and none under the name tests/anchor.json declares.
     unreported = bool(metrics) and declared is not None and declared not in metrics
+    # The shared kit puts `anchor_recorded` into every verdict it builds (`measured_rewards`
+    # and `zero_verdict` both write it): a verdict without it is one the grader built itself.
+    own_verdict = "anchor_recorded" not in metrics
     # Recorded unless the grader says otherwise (the kit's `anchor_recorded`) or the file
-    # itself holds no `value` (a grader that reports no flag).
+    # itself holds no `value` (a grader that reports no flag: for its own verdict the file
+    # alone decides).
     anchored = (metrics.get("anchor_recorded", 1.0) >= 1.0
                 and not _reference_unrecorded(task_dir))
     lock_ok = metrics.get("match_lock_ok")
@@ -794,9 +809,12 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     # The engine's own line: 1.0 after its rounding to two decimals.
     oracle_full = oracle_completed and reward == 1.0
     # The benchmark's line: what the reference solution measured at review, times the
-    # tolerance of a re-validation.
+    # tolerance of a re-validation. A reward of 0 is at no line, whatever the record says
+    # (a reference solution that scores nothing shows nothing): without that the float
+    # tolerance alone would put it at a line of 1e-9 or less.
     oracle_at_line = (oracle_completed and line_usable
-                      and exact is not None and exact >= line - _LINE_TOLERANCE)
+                      and exact is not None and exact > 0.0
+                      and exact >= line - _LINE_TOLERANCE)
     common = dict(
         task=task, task_dir=str(task_dir), reward=reward, oracle_reward_exact=exact,
         review_line=line, measured=measured, metric=metric, anchor_recorded=anchored,
@@ -805,18 +823,62 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
         engine_failures=list(passes.engine_failures),
     )
 
-    if unreported and not (untouched_zero and oracle_full and anchored):
-        # (At a reward of 1.00 the task is accepted below, with the missing name in the text.)
+    if unreported and not (own_verdict and untouched_zero and oracle_full and anchored):
+        # A verdict of the kit without the declared metric is refused at any reward. (A
+        # grader's own verdict at a reward of 1.00 is accepted below, with the missing name
+        # in the text.)
         reported = repr(metric) if metric else "no raw metric"
         if not metric and passes.oracle_diagnostic:
             # a zero verdict reports no raw metric on purpose; its reason says why
             reported += f" (diagnostic: {passes.oracle_diagnostic})"
+        detail = (f"tests/anchor.json names the metric {declared!r}, but the grader "
+                  f"reported {reported}.")
+        publishes = "the anchor's name is what the registry export publishes for this task"
+        oracle_summary = _pass_summary(passes.oracle, passes.oracle_status,
+                                       passes.oracle_failure, passes.oracle_diagnostic,
+                                       reward_exact=metrics.get("reward_exact"))
+        lock_failed = lock_ok is not None and lock_ok < 1.0
+        if own_verdict:
+            # what such a grader is accepted at, and which part of it this run does not show
+            missed = _other_faults(passes, untouched_zero, oracle_completed)
+            if oracle_completed and not oracle_full:
+                missed.append(f"the reference solution's reward is not 1.00 ({oracle_summary})")
+            if not anchored:
+                missed.append("tests/anchor.json holds no `value`, so the reference "
+                              "solution's value is not recorded")
+            detail += (f" The verdict carries no `anchor_recorded`, which the shared kit puts "
+                       f"into every verdict it builds, so the grader wrote it itself. Such a "
+                       f"grader is accepted without the declared metric only at a reward of "
+                       f"1.00, with the untouched pass at 0.0 and the reference solution's "
+                       f"value recorded, and that is not the case here: {'; '.join(missed)}. "
+                       f"To have the task held to its review line like any other, report the "
+                       f"score under the anchor's metric, or fix the anchor: {publishes}.")
+            if lock_failed:
+                detail += " The grader also reports a failed match lock (`match_lock_ok` 0)."
+        else:
+            # what else the gate will not accept the task for, once the metric is reported
+            also = _other_faults(passes, untouched_zero, oracle_completed)
+            if not (oracle_at_line or oracle_full):
+                # The reward is what the gate reads. A failed lock has zeroed it; else, where
+                # the pass completed and a value is recorded, it is short of the review line.
+                if lock_failed:
+                    also.append(_LOCK_FAULT)
+                elif anchored and oracle_completed:
+                    if line_usable and exact is not None and exact < line:
+                        also.append(f"the reference solution scored {exact}, below the task's "
+                                    f"review line {_number(line)} ({_record_text(record)})")
+                    else:
+                        also.append(f"the reference solution's reward ({oracle_summary}) is "
+                                    f"neither 1.00 nor at a review line "
+                                    f"({_record_text(record)})")
+            detail += (f" Set `metric_name=` in tests/verify.py to the anchor's metric, or fix "
+                       f"the anchor: {publishes}.")
+            if also:
+                detail += (" The same run also shows what else keeps the task from being "
+                           "accepted: " + "; ".join(also) + ".")
         return OnboardResult(
             status="needs_input",
-            detail=(f"tests/anchor.json names the metric {declared!r}, but the grader "
-                    f"reported {reported}. Set `metric_name=` in tests/verify.py to the "
-                    f"anchor's metric, or fix the anchor: the anchor's name is what the "
-                    f"registry export publishes for this task."),
+            detail=detail,
             next_steps=list(_NEXT_STEPS),
             **common,
         )
@@ -867,18 +929,21 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     if exact is not None and exact != reward:
         scored += f", unrounded reward {exact}"
     if unreported and oracle_full:
-        # Only a reward of 1.00 reaches this point with the declared metric unreported.
+        # Only a grader's own verdict at a reward of 1.00 reaches this point with the
+        # declared metric unreported.
         first = (f"the first metric it reports is {metric!r}" if metric
                  else "it reports no metric of its own")
         return OnboardResult(
             status="built",
             detail=(f"verified: the untouched pass scored reward 0.0 and the reference solution "
                     f"scored reward {reward}, which is 1.0 after the engine's rounding. The "
-                    f"grader reports no metric named {declared!r}, the name tests/anchor.json "
-                    f"declares as `metric` ({first}). A reward of 1.00 accepts the task all the "
-                    f"same; below it this gate refuses a task whose grader does not report the "
-                    f"declared metric. The registry export publishes the declared name for "
-                    f"this task."),
+                    f"grader writes its own verdict (it carries no `anchor_recorded`, which "
+                    f"the shared kit puts into every verdict it builds) and reports no metric "
+                    f"named {declared!r}, the name tests/anchor.json declares as `metric` "
+                    f"({first}). A reward of 1.00 accepts such a task all the same; below it "
+                    f"this gate refuses it, and it refuses a verdict of the kit without the "
+                    f"declared metric at any reward. The registry export publishes the "
+                    f"declared name for this task."),
             next_steps=[_DIFFICULTY_STEP],
             **dict(common, metric=None, measured=None),
         )
@@ -1003,15 +1068,17 @@ def _measured_text(metric: str | None, measured: float | None) -> str:
     return f"{metric} = {measured}"
 
 
-def _unsound_note(passes: ValidatePasses, untouched_zero: bool, oracle_completed: bool,
-                  lock_ok: float | None) -> str:
-    """What else the records of a `needs_anchor` run show, or "" when nothing.
+#: A failed match lock, as the detail texts name it (the kit's rule: `locks_ok=False`).
+_LOCK_FAULT = ("the match lock failed (`match_lock_ok` 0), which zeroes the reward whatever was "
+               "measured")
 
-    `needs_anchor` comes before every other classification, so the answer carries the
-    measured value even when the same run would be refused once the value is recorded. This
-    says so, in place of the note about the engine's `oracle_not_full`, which is expected
-    only of a sound run.
-    """
+
+def _other_faults(passes: ValidatePasses, untouched_zero: bool, oracle_completed: bool,
+                  lock_ok: float | None = None) -> list[str]:
+    """What the records of a run show beside the thing an answer is about, each as a clause:
+    an untouched pass that did not complete with reward 0.0, an oracle pass that did not
+    complete, and a failed match lock (looked at when `lock_ok` is given). Empty when the
+    run shows none of them."""
     also = []
     if not untouched_zero:
         untouched = _pass_summary(passes.untouched, passes.untouched_status,
@@ -1022,8 +1089,20 @@ def _unsound_note(passes: ValidatePasses, untouched_zero: bool, oracle_completed
                                passes.oracle_diagnostic)
         also.append(f"the oracle pass did not complete ({oracle})")
     if lock_ok is not None and lock_ok < 1.0:
-        also.append("the match lock failed (`match_lock_ok` 0), which zeroes the reward "
-                    "whatever was measured")
+        also.append(_LOCK_FAULT)
+    return also
+
+
+def _unsound_note(passes: ValidatePasses, untouched_zero: bool, oracle_completed: bool,
+                  lock_ok: float | None) -> str:
+    """What else the records of a `needs_anchor` run show, or "" when nothing.
+
+    `needs_anchor` comes before every other classification, so the answer carries the
+    measured value even when the same run would be refused once the value is recorded. This
+    says so, in place of the note about the engine's `oracle_not_full`, which is expected
+    only of a sound run.
+    """
+    also = _other_faults(passes, untouched_zero, oracle_completed, lock_ok)
     if not also:
         return ""
     return (" The same run also shows what the gate will refuse the task for once the value "
