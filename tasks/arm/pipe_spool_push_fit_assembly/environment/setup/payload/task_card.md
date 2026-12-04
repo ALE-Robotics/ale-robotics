@@ -73,7 +73,10 @@ the real one around it.
 - **Made in the air.** A joint is marked as made on a support if, at the moment its pipe goes past the O-ring or at
   any moment while its pipe advances in the socket (faster than 1 mm/s) until the joint is home, any part connected
   to it (through joints) touches anything other than the two grippers and the other spool parts: the bench, a robot's
-  arm links, the hand's body and its wrist camera block, the camera rig. A joint made on a support does not count.
+  arm links, the hand's body and its wrist camera block, the camera rig. A spool part that touches one of these is
+  itself a support for as long as it does, and so is every spool part joined to it or touching it, directly or
+  through further spool parts: a connected part that touches such a part marks the joint too (a part that rests on a
+  pipe lying on the bench is on the bench). A joint made on a support does not count.
   Once home, a joint is made: nothing that happens to it afterwards marks it, also when its pipe advances further
   (as when the spool is set down on the bench). The mark goes only when the joint comes apart, which a home joint
   cannot.
