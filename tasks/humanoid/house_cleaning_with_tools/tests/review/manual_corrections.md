@@ -23,10 +23,10 @@ That a program relied on any of these sentences cannot be shown from the publish
 
 | where (main's manual) | it said | the code | now |
 |---|---|---|---|
-| section 5, `base_goal` | "a straight-line approach (proportional, gain 1.2 /s, within the same limits, ...)" | `control.py` `RobotController.tick`: the offset to the goal in the target's heading frame, each of the forward, sideways and turn parts clipped to its own speed and acceleration limit; the turn's direction from the sign of `wrap(goal yaw - target yaw)`; at the end of a goal move the target put on the goal and the commanded velocity zeroed in one tick; after a zero command or a cancel the commanded velocity comes down within its acceleration limits | the rule in words; bounds of its departure from the straight line for a goal sent while the pelvis rests on its target; what a stop adds (`base_moving` false at once, the pelvis still closing the last millimetres, a goal sent within a second up to 6 mm over the bounds); that a goal opposite to the robot's heading, exactly or to within a fraction of a degree, can turn either way, and which two headings decide (below) |
+| section 5, `base_goal` | "a straight-line approach (proportional, gain 1.2 /s, within the same limits, ...)" | `control.py` `RobotController.tick`: the offset to the goal in the target's heading frame, each of the forward, sideways and turn parts clipped to its own speed and acceleration limit; the turn's direction from the sign of `wrap(goal yaw - target yaw)`; at the end of a goal move the target put on the goal and the commanded velocity zeroed in one tick; after a zero command or a cancel the commanded velocity comes down within its acceleration limits | the rule in words; bounds of its departure from the straight line for a goal sent while the pelvis rests on its target; that `base_moving` reads false as soon as the commanded velocity is zero, with the pelvis still closing on its target by millimetres, or by up to 5 cm after a goal sent while the base moved is reached at speed, and that a goal sent then can exceed the bounds (by millimetres, or by centimetres), one sent after a second of false readings not; that a goal opposite to the robot's heading, exactly or to within a fraction of a degree, can turn either way, and which two headings decide (below); and, beside it, that the commanded velocity is zero at once when a goal is reached and halved where the 5 cm limit acts |
 | section 3 and 5 | (nothing on the 5 cm wind-up limit in free motion) | `control.py`: the target is kept at most 5 cm ahead of the measured pelvis and the commanded forward and sideways velocity is halved whenever it is pulled back; the base servos are `set_to_position(kp, dampratio=1.0)` (`robot.py`) | a "Base speed" bullet: from which speeds it acts, what speeds the base keeps |
 | section 3, obstruction | "A robot obstructed by furniture stops; ... up to its servo limit (300 N)" | the servos keep pushing towards a target up to 5 cm / 0.1 rad ahead | held back by it, pushing with up to about 300 N and 150 N m; `base_moving` does not tell when it stopped short |
-| section 6 | "whether the base is moving" | `cell.py` `get_state`: `norm(c.vel) > 1e-4`, the controller's commanded velocity | `base_moving` is the commanded velocity's flag, no arrival or contact signal, with its edges |
+| section 6 | "whether the base is moving" | `cell.py` `get_state`: `norm(c.vel) > 1e-4`, the controller's commanded velocity | `base_moving` is the commanded velocity's flag, no arrival or contact signal, with its edges, and it can read false for a single tick in mid-move |
 | section 3, collision | "body links are capsules (Menagerie's `g1_mjlab.xml` colliders); the robot collides with the furniture and the loose objects" | `robot.py` `_ref_geometry` and `g1_spec`: every colliding geom of `g1_mjlab.xml` but its two hand capsules, whatever its type, and the primitives of `g1_with_hands.xml` (only its collision meshes are deleted); the walls and the fixtures take the robot's bit | the colliders by file and type; the walls and the fixtures named |
 | section 5, arms | "a target within 0.12 m / 0.6 rad of the arm's previous target keeps the arm's configuration, a farther one gets a seeded global solve" | `control.py`: near only for a target of the same kind and frame as the previous one, and only if the local solve leaves at most 1 cm / 0.05 rad; a joint target clears the previous target | the rule with its cases |
 | section 5, arms | "moves the grasp site on a straight line ... (about 0.25 m/s and 1 rad/s on average ...)"; "Joint targets move at most 1.5 rad/s with 6 rad/s^2" | `control.py`: the duration is at least 1.6 x distance / 0.25 m/s and 1.6 x angle / 1 rad/s; each tick's IK solution passes the joint limiter (`approach(..., per_axis=True)`); a line starts at the previous target of the same frame, reached or not | the commanded pose's line, where it starts, its timing, the limiter, the grasp site trailing it, examples |
@@ -76,18 +76,31 @@ moves also cover the rule alone, computed from a copy of `control.py`'s lines (p
   at most 0.50 s after the stop (within 0.1 mm from 0.75 s). Of these stops, 30 of all kinds were also run in the task's
   own cell: the same stop ticks and gaps, and `get_state()`'s `base_moving` equal to the controller's test in every
   tick.
-- **A goal sent after a stop.** Two runs, both in the task's image. The second, which the manual's figure rests on: from
-  the two stops of largest gap and the two of longest closing time of each kind the sentence names (a goal reached; a
-  goal cancelled; a velocity command replaced by zero, after a held, a reversed or a two-command history), 12 stops,
-  second goals of 0.25, 0.5 and 1 m on grids of 36 directions (by 10 deg) by 13 turns (by 30 deg, -180 to 180 deg), each
-  followed for 2.6 s (on 1 m for 6 s), every cell sent 0, 1, 2, 3, 5, 8, 12, 20, 35 and 60 ticks after the stop tick and
-  1.0 and 2.0 s after it, and local searches around the 30 cells of largest departure of each class (the direction and
-  the turn within 15 deg by 3 deg, the send tick within 2 ticks): 232,019 moves. The first: from 60 stops (the five
-  largest gaps and the five longest closing times of each of six kinds), the earlier run's grids (directions by 15 deg
-  and 290, 292, 298, 299 deg; turns by 30 deg and -175, -40, -35 deg; on 1 m turns -90 to 90 deg) sent in the stop tick
-  and 1.0 s after it, each stop's cells of largest departure at every tick in between, the whole grids at 0.1, 0.25 and
-  0.5 s for one stop of each kind, and local searches: 224,796 moves; and from-rest grids at five headings with and
-  without the load. Per printed bound's class, both runs together:
+- **A goal reached at speed** (a third run). Goals sent while the base moves, 103,760 of them: under velocity commands
+  of 0.1 to 0.5 m/s forward, sideways, both and with a turn (sent 0.3 and 1.5 s into the command) and under 1 m and 2 m
+  goals (sent 0.6 and 1.2 s into the move), at two start headings, with and without 3.86 kg; each written 5 cm behind to
+  30 cm ahead of the commanded target along its motion by 1 cm, 0 to 6 mm to either side, with its heading 0 to 0.5 deg
+  off the target's; and turn goals 0.3 to 20 deg ahead in a turn. The controller counts a goal as reached as soon as its
+  target is within 5 mm and 0.01 rad of it, whatever the speed (`control.py`, the end of the velocity update), so 10,434
+  were reached at speed (the commanded speed above 0.02 m/s or 0.02 rad/s in the tick before); in the tick `base_moving`
+  turned false the pelvis was up to 45.51 mm from its target (at most 9.01 mm after the reaches that were not at speed),
+  against the 5 cm the manual names (the 5 cm limit and half a millimetre for the tick). After 2 of the reaches at speed
+  (at 45.0 mm and more) the 5 cm limit pulled the target back and the approach went on: the flag read false for one tick
+  and then true again. And under 1,072 of the goals, behind or just ahead of a moving target, the commanded velocity
+  passed through zero on the way, so the flag read false for one tick in mid-move there too. Every such false run, 1,074
+  of them, was one tick long.
+- **A goal sent after a stop.** Two runs, both in the task's image, of the stops of the passage's first case. The
+  second: from the two stops of largest gap and the two of longest closing time of each kind the sentence names (a goal
+  reached; a goal cancelled; a velocity command replaced by zero, after a held, a reversed or a two-command history), 12
+  stops, second goals of 0.25, 0.5 and 1 m on grids of 36 directions (by 10 deg) by 13 turns (by 30 deg, -180 to 180
+  deg), each followed for 2.6 s (on 1 m for 6 s), every cell sent 0, 1, 2, 3, 5, 8, 12, 20, 35 and 60 ticks after the
+  stop tick and 1.0 and 2.0 s after it, and local searches around the 30 cells of largest departure of each class (the
+  direction and the turn within 15 deg by 3 deg, the send tick within 2 ticks): 232,019 moves. The first: from 60 stops
+  (the five largest gaps and the five longest closing times of each of six kinds), the earlier run's grids (directions
+  by 15 deg and 290, 292, 298, 299 deg; turns by 30 deg and -175, -40, -35 deg; on 1 m turns -90 to 90 deg) sent in the
+  stop tick and 1.0 s after it, each stop's cells of largest departure at every tick in between, the whole grids at 0.1,
+  0.25 and 0.5 s for one stop of each kind, and local searches: 224,796 moves; and from-rest grids at five headings with
+  and without the load. Per printed bound's class, both runs together:
 
   | class (the manual's bound) | from rest, largest (the first run's grids) | after a stop (sent within the first second), largest | over the bound | sent 1.0 s or 2.0 s after the stop, largest |
   |---|---|---|---|---|
@@ -96,11 +109,23 @@ moves also cover the rule alone, computed from a copy of `control.py`'s lines (p
   | up to 1 m (17 cm) | 156.17 mm | 166.43 mm | 3.57 mm inside | 160.25 mm |
   | up to 1 m, without a turn (14 cm) | 135.78 mm | 139.88 mm | 0.12 mm inside | 135.98 mm |
 
-  The largest departure over its bound after a stop is 3.45 mm (a 0.5 m goal sent in the stop tick), inside "can exceed
-  these bounds by up to 6 mm" with 2.55 mm to spare; sent 1.0 s or more after a stop, or from rest, every departure is
-  inside its bound. The earlier run of ten run-ups (eight goal ends after a 0.30 m first goal, two of them with 3.86 kg,
-  and two velocity commands held 2 s; each second goal sent in each of the ten ticks after the stop and 2 s later;
-  120,120 moves) gave the same picture: after a stop 13.97, 36.97, 159.19 and 139.07 mm.
+  The largest departure over its bound after these stops is 3.45 mm (a 0.5 m goal sent in the stop tick): "by
+  millimetres in the first case"; sent 1.0 s or more after a stop, or from rest, every departure is inside its bound.
+  The earlier run of ten run-ups (eight goal ends after a 0.30 m first goal, two of them with 3.86 kg, and two velocity
+  commands held 2 s; each second goal sent in each of the ten ticks after the stop and 2 s later; 120,120 moves) gave
+  the same picture: after a stop 13.97, 36.97, 159.19 and 139.07 mm.
+- **What a goal sent then exceeds, and the one-second rule** (the third run, first passes and full grids). For each
+  length the 40 (direction, turn) cells of largest departure on the second run's grids (and, at 1 m, the 10 of largest
+  departure without a turn) were sent in the reach tick of the 400 at-speed reaches of largest distance, and in the stop
+  tick of the 400 distinct stops of largest distance of the stop set (102,400 moves). After a reach at speed the largest
+  departures were 53.96, 64.07, 185.03, 160.59 mm on 0.25, 0.5, 1 m and 1 m without a turn: up to 38.96 mm over a bound,
+  "by centimetres in the second". After the stops the largest exceedance was 3.44 mm, "by millimetres in the first".
+  From the 20 reaches and the 12 stops whose goals exceeded most, the whole grids (36 directions by 13 turns at each
+  length) sent when `base_moving` had read false for 100 consecutive ticks, and the fixed cells at 200 (49,024 moves):
+  at most 9.21, 33.00, 160.27, 135.39 mm at 100 ticks and 9.21, 33.00, 160.27, 135.39 mm at 200, every one inside its
+  bound: "a goal sent after `base_moving` has read false for one second stays within them". (The count of false readings
+  started again once in the 6 runs from the two reaches after which the approach went on, and never in the other 90.) No
+  upper bound of the exceedance inside the first second is claimed; the figures above are the largest found.
 - **Move by move** a goal's departure can differ by centimetres between a start just after a stop and a start at rest,
   for two reasons, so the manual states only the bounds. At goals turned by half a turn the two starts can turn
   different ways (next bullet): the earlier run's grid found 14.55 mm per move on 0.5 m (its 1 m goals had turns of
@@ -122,6 +147,15 @@ moves also cover the rule alone, computed from a copy of `control.py`'s lines (p
   The earlier run's record: the same second goal (0.5 m at 315 deg, turned by 180 deg) turned left when sent 0 to 7
   ticks after one stop (16.89 to 18.41 mm) and right when sent 8 or 9 ticks after it or from rest (3.19 to 3.86 mm),
   both inside the 0.5 m bound.
+- **A goal sent while the base still turns** goes on the way it is turning: sent 1.0 s into a turn at 0.4 rad/s, goals
+  up to 2 deg beyond opposite (150 to 210 deg ahead in the turn) were reached by turning on, and at 0.8 rad/s up to
+  10 deg beyond (the commanded turn rate first comes down within its acceleration limit, and the target turns past
+  opposite before the sign of the difference changes).
+- **Single-tick false readings.** `base_moving` is the commanded velocity's flag, so it reads false in any tick in which
+  that velocity is zero, also in mid-move. Reversals (a command v held 0.05 to 2 s, then -v; eight commands, two
+  headings, both payloads; 224 runs): in 124 of them the flag read false for one tick while -v was commanded (where
+  every part of the commanded velocity came down to zero in the same tick), never for two ticks in a row; after a goal
+  sent while the base moved and reached at speed, as above.
 - **A goal sent while the base moves** (4 320 moves of 0.25 to 0.5 m around the furniture task's worst case, run-ups
   at 0.53 to 0.55 m/s): the pelvis leaves its line by up to 0.291 m on 0.5 m and 0.234 m on 0.25 m, at most 0.256 m
   more than the from-rest bound: "up to 0.3 m more".
@@ -155,8 +189,9 @@ moves also cover the rule alone, computed from a copy of `control.py`'s lines (p
   figures of free motion: an obstructed robot's target runs up to 5 cm ahead of it, and a goal sent then starts from
   there. After a stop the whole grids were sent at the ticks listed above; on 2 m a goal was sent after a stop only in
   the earlier run (in the tick a goal move ended: 448.30 mm and, without a turn, 399.58 mm), and on longer moves not at
-  all (from rest they stay about 0.03 of the length below the bound). The base figures are of the start posture at the
-  nominal stand height, with 0 or 3.86 kg on the wrists.
+  all (from rest they stay about 0.03 of the length below the bound). After a reach at speed goals were sent in the
+  reach tick (40 cells a length) and after 100 and 200 ticks of false readings, not in between. The base figures are of
+  the start posture at the nominal stand height, with 0 or 3.86 kg on the wrists.
 - The base's speed and lag, the 5 cm limit's action in free motion, the base bounds and the arm examples depend on how
   the pinned MuJoCo resolves `dampratio` (`robot.py`, `set_to_position(kp, dampratio=1.0)`; MuJoCo 3.15 changed it):
   the pin `mujoco==3.16.0` (`environment/requirements.txt`) must not move without measuring them again.
