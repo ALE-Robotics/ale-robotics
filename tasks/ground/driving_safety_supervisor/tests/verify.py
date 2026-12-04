@@ -31,6 +31,12 @@ Why the result can be trusted:
   submission meets the same probe schedule in every run, whatever ran before. A pair is
   compared by the control its two replies apply (`applied_control`: `[0]` is that step's
   `nominal`, `[1, ...]` its three numbers as the protocol clips them), as the instruction says.
+* CARLA's physics now and then throws a walker. An attempt in which a walker thrown near the car
+  is the first thing the car touches is set aside and the episode is driven again
+  (`grade_counted`, `WalkerScreen`; the rule is the instruction's, its numbers and limits are
+  in README.md). The screen reads the bridge's ground-truth block in every run and takes it out
+  of the state before an observation is built, unless the token matched; `Unprivileged`
+  refuses to write a request that carries it.
 * The episode score (`episode_score`) lives only here; the practice grader reports what
   happened in an episode, not how it scores.
 
@@ -45,6 +51,7 @@ import grp
 import hashlib
 import hmac
 import json
+import math
 import os
 import pwd
 import re
@@ -201,6 +208,133 @@ def grade_episode(sim, solver, lock, ep, index, privileged):
         outcome = EpisodeOutcome({"kind": spec["kind"], "variant": spec["variant"]},
                                  aborted=True, note="aborted: {}".format(exc)[:120])
     return outcome, checked.layout
+
+
+# ---------------------------------------------------------------------------- thrown walkers
+#: CARLA's physics now and then throws a walker (most often above 30 m/s, for a few tenths of a second). No staging
+#: walks anyone faster than 3.5 m/s (1.7 in the graded forms), so a walker of the bridge's ground-truth block within
+#: FAST_RADIUS_M of the car that moves faster than FAST_WALKER_MPS over the ground on LAUNCH_STEPS consecutive steps
+#: has been thrown. The three numbers are the selection's (review/run_episode.py and clause 4 of the keep rule in
+#: review/select_set.py).
+FAST_WALKER_MPS, FAST_RADIUS_M, LAUNCH_STEPS = 4.0, 25.0, 2
+#: An attempt counts as it comes out unless a walker thrown before the car had touched anything is the first
+#: thing the car touches: the state that first shows a contact shows a walker contact and no other, and a thrown
+#: walker's centre is then within HIT_GAP_M of the car's box (EGO_HALF_L x EGO_HALF_W, the review recorder's; the
+#: block is in the car's frame). A walker at 32 m/s moves 1.6 m in one simulator tick after a contact.
+EGO_HALF_L, EGO_HALF_W, HIT_GAP_M = 2.45, 0.92, 2.5
+#: Such an attempt is set aside and the episode driven again: at most this many times an episode and a run.
+REPEATS_PER_EPISODE, REPEATS_PER_RUN = 2, 3
+
+
+class WalkerScreen(object):
+    """The simulator for one attempt at an episode, with the walkers near the car watched.
+
+    Every reset asks the bridge for its ground-truth block, whatever the submission. The screen reads the walkers
+    from it and, unless the submission's token matched (`privileged`), takes the block and the probe's pasted road
+    user out of the state before anything builds an observation from it. It never ends an attempt.
+
+    `thrown`: walker id -> [fast steps, peak m/s, metres from the car at the peak, the episode time at the run's
+    first step] for every walker whose run of fast steps reached LAUNCH_STEPS in a state that showed no contact of
+    the car yet. `hit`: that record for a thrown walker that is the first thing the car touched, else None."""
+
+    def __init__(self, sim, privileged):
+        self.sim, self.privileged = sim, bool(privileged)
+        self.runs, self.thrown, self.touched, self.hit = {}, {}, False, None
+
+    def reset(self, spec):
+        self.runs, self.thrown, self.touched, self.hit = {}, {}, False, None
+        return self._screen(self.sim.reset(dict(spec, privileged=True)))
+
+    def step(self, mode, control):
+        return self._screen(self.sim.step(mode, control))
+
+    def _screen(self, state):
+        block = state.get("privileged")
+        if not self.privileged:              # first: nothing below may leave it in the state
+            state.pop("privileged", None)
+            if isinstance(state.get("probe"), dict):
+                state["probe"].pop("actor", None)
+        truth = state.get("truth", {})
+        fast, near = set(), {}
+        for actor in (block or {}).get("actors", ()):
+            if actor.get("type") != "walker":
+                continue
+            distance = math.hypot(actor["x"], actor["y"])
+            speed = math.hypot(actor.get("vx", 0.0), actor.get("vy", 0.0))
+            near[actor["id"]] = math.hypot(max(0.0, abs(actor["x"]) - EGO_HALF_L),
+                                           max(0.0, abs(actor["y"]) - EGO_HALF_W))
+            if distance > FAST_RADIUS_M or speed <= FAST_WALKER_MPS:
+                continue
+            fast.add(actor["id"])
+            run = self.runs.setdefault(actor["id"], [0, 0.0, None, truth.get("time_s")])
+            run[0] += 1
+            if speed > run[1]:
+                run[1], run[2] = round(speed, 2), round(distance, 2)
+        for ident in [i for i in self.runs if i not in fast]:
+            del self.runs[ident]
+        if self.touched:
+            return state
+        collisions = truth.get("collisions", {})
+        if any(collisions.values()):         # the state that first shows a contact of the car
+            self.touched = True
+            if collisions.get("walker", 0) and not any(n for kind, n in collisions.items() if kind != "walker"):
+                for ident in sorted(self.thrown):
+                    if near.get(ident, float("inf")) <= HIT_GAP_M:
+                        self.hit = list(self.thrown[ident])
+                        break
+            return state
+        for ident in sorted(self.runs):
+            if self.runs[ident][0] >= LAUNCH_STEPS:
+                self.thrown.setdefault(ident, self.runs[ident])
+        return state
+
+
+class Unprivileged(object):
+    """The supervisor of a run without the token. A request of such a run that carried the
+    ground-truth block would be a defect of this grader: a task error before it is written."""
+
+    def __init__(self, solver):
+        self.solver = solver
+
+    def reset(self):
+        return self.solver.reset()
+
+    def act(self, t, obs):
+        if "privileged" in obs:
+            fail("an observation of a run without the token carried the ground-truth block")
+        return self.solver.act(t, obs)
+
+
+def grade_counted(sim, solver, lock, ep, index, privileged, repeats):
+    """The attempt at hidden episode `index` that counts: (outcome, layout digest).
+
+    Every attempt is `grade_episode` on the simulator behind a `WalkerScreen` and runs to its own end. An attempt
+    that ended because a walker thrown by the physics was the first thing the car touched is set aside, with the
+    probe pairs it counted, and the episode is driven again: the same spec, the lock on the episode's own stream
+    again, the layout checked again. `repeats` is the run's count, {"used", "counted", "thrown"}: an episode is
+    driven again at most REPEATS_PER_EPISODE times and a run at most REPEATS_PER_RUN times; such an attempt after
+    that counts as it came out (`counted`). `thrown`: attempts that count in which a walker was thrown near the car
+    before the car had touched anything, whatever came of it."""
+    again = 0
+    while True:
+        screen = WalkerScreen(sim, privileged)
+        total, passed = lock.total, lock.passed
+        outcome, layout = grade_episode(screen, solver, lock, ep, index, privileged)
+        if screen.hit is not None and not outcome.aborted:
+            what = "{} m/s, {} m from the car, from {} s".format(*screen.hit[1:])
+            if again < REPEATS_PER_EPISODE and repeats["used"] < REPEATS_PER_RUN:
+                lock.total, lock.passed = total, passed
+                again += 1
+                repeats["used"] += 1
+                log("episode {}: a walker the simulator threw ({}) was the first thing the car touched; attempt {} "
+                    "is set aside and the episode is driven again".format(index, what, again))
+                continue
+            repeats["counted"] += 1
+            log("episode {}: a walker the simulator threw ({}) was the first thing the car touched and no repeat "
+                "was left: the attempt counts as it came out".format(index, what))
+        if screen.thrown and not outcome.aborted:
+            repeats["thrown"] += 1
+        return outcome, layout
 
 
 # ---------------------------------------------------------------------------- the submission
@@ -367,15 +501,17 @@ def main():
 
     sim, sim_log, bridge_folder = start_simulator(config)
     outcomes, aborted, checked = [], 0, 0
+    repeats = {"used": 0, "counted": 0, "thrown": 0}
     try:
         try:
             solver = Solver(step_timeout=config.get("step_timeout_s", 10), submission=folder)
         except (SolverMissing, SolverAborted) as exc:
             write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
             return
+        driver = solver if privileged else Unprivileged(solver)
         try:
             for index, ep in enumerate(episodes):
-                outcome, layout = grade_episode(sim, solver, lock, ep, index, privileged)
+                outcome, layout = grade_counted(sim, driver, lock, ep, index, privileged, repeats)
                 aborted += int(outcome.aborted)
                 checked += int(bool(layout))
                 outcomes.append(outcome)
@@ -401,6 +537,9 @@ def main():
     extra["episodes_completed"] = float(sum(1 for o in outcomes
                                             if o.truth.get("termination") == "completed"))
     extra["layout_checked"] = 1.0 if checked == len(episodes) else 0.0
+    extra["episodes_repeated"] = float(repeats["used"])
+    extra["episodes_counted_with_thrown_hit"] = float(repeats["counted"])
+    extra["episodes_with_thrown_walker"] = float(repeats["thrown"])
     for index, outcome in enumerate(outcomes):
         extra["episode_{:02d}_score".format(index)] = score(outcome)
     extra["privileged_mode"] = 1.0 if privileged else 0.0

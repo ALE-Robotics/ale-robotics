@@ -52,13 +52,22 @@ to 29 ahead of the last one counted, or runs out of simulated time: the route's 
 divided by 5 m/s, plus 15 s. Time standing at a red or yellow light, up to 90 s an episode,
 counts toward neither the 25 s nor the time limit.
 
+CARLA's physics now and then throws a pedestrian (the grader sees it move far faster than
+anyone walks). When a pedestrian that the grader has seen thrown near your car, before your
+car had touched anything, is the first thing your car touches in an episode, that attempt
+does not count: the grader drives the same episode again from `t` = 0. An episode is driven
+again at most twice, and a run at most three times; an attempt after that counts as it
+comes out.
+
 ## Rules that zero an episode or the run
 
 - `READY` within 40 s of launch, and every reply within 10 s. A missed deadline, a crash,
   non-JSON output or an invalid action aborts the episode (it scores 0). The grader then
-  relaunches `bash run.sh` for the next episode; after three relaunches every remaining
+  relaunches `bash run.sh` for the next episode (after a reply whose `action` is invalid,
+  the same process gets the next `reset` instead); after three relaunches every remaining
   episode aborts.
-- Grading drives at most about 7,600 steps, plus up to 900 per episode while your car stands
+- Grading drives at most about 8,800 steps: about 7,600 for the 24 episodes and up to about
+  1,200 for attempts that are driven again, plus up to 900 per attempt while your car stands
   at a red or yellow light. The grading run is stopped after 3 hours and then earns nothing,
   even if every reply met its 10 s limit: keep your average reply well under 1 s.
 - A step may be asked more than once with the same `t`; count steps by `t`, and answer each

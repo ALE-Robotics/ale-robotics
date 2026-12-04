@@ -235,7 +235,17 @@ def main():
                "TEMP": tmp,
                "LANG": "C.UTF-8", "MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa", "PYTHONPATH": lib,
                "MPLBACKEND": "Agg", "ARB_GIVEN_DIR": given,
-               "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "LP_NUM_THREADS": "2"}
+               "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2", "MKL_NUM_THREADS": "2", "LP_NUM_THREADS": "2",
+               # as in a scored mission (robot_api.md, section 9): OpenBLAS's kernels, NumPy's vector paths and
+               # OpenCV's IPP code held to what a processor with AVX2 runs, whatever this machine's processor
+               "OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
+               "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENCV_IPP": "avx2"}
+        try:
+            with open("/proc/cpuinfo") as f:
+                if "avx512f" in f.read().split():
+                    env["OPENCV_CPU_DISABLE"] = "AVX512-SKX"     # OpenCV's own AVX-512 code, where the processor has it
+        except OSError:
+            pass
         try:
             with open(args.status) as f:
                 cap = float(json.load(f).get("program_time_cap_s") or PROGRAM_TIME_S)
