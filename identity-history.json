@@ -540,6 +540,12 @@
     "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
   },
   {
+    "content_digest": "sha256:e207606e44b634c3cb9b80fb660bdfd276eed8d5be231f6ccdca64c8ecbc2e4f",
+    "since": "2026-12-03T23:09:12Z",
+    "slug": "driving_safety_supervisor",
+    "spec_hash": "sha256:661aca0e647cf6c21285602a89ed05249987d8b96db18ef74916fe1f5fc858bc"
+  },
+  {
     "content_digest": "sha256:f245d313c219fb17029fd82788478da5e1518e7fdb5a4ed853afa95728bf6b02",
     "since": "2026-12-03T12:30:47Z",
     "slug": "driving_safety_supervisor",
