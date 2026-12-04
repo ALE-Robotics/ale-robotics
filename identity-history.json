@@ -378,6 +378,12 @@
     "spec_hash": "sha256:107381c705b31220114c38682bf3bf34269c88ddd22c0e498763ff57d4b6da62"
   },
   {
+    "content_digest": "sha256:1b1a3768a8323add3859dbe166a83372b8a1b3a5eda2d7273952519e8d24b3a7",
+    "since": "2026-12-03T21:46:09Z",
+    "slug": "dexhand_shape_sorter_all_pieces",
+    "spec_hash": "sha256:0a94c7be14ea3fec8e6ed3168a8aac173b6379a893178ca2130e689623e4e916"
+  },
+  {
     "content_digest": "sha256:2663270ef508385ee660de030b06a52829b6a820d93b0eb8d4f229ce014d2554",
     "since": "2026-12-03T11:44:25Z",
     "slug": "dexhand_shape_sorter_all_pieces",
@@ -810,12 +816,6 @@
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
-    "content_digest": "sha256:237a70524f59a3d4771fd7180b3199fa4e5d43e216fbf727b896e7fe160c66fc",
-    "since": "2026-12-03T23:14:57Z",
-    "slug": "furniture_assembly_from_drawings",
-    "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
-  },
-  {
     "content_digest": "sha256:b97ce7cfa96ecf162636df05ea80cc901f3d3e7747c210c7f8e781dd3011c0ce",
     "since": "2026-12-03T11:36:02Z",
     "slug": "furniture_assembly_from_drawings",
@@ -880,6 +880,12 @@
     "since": "2026-11-05T16:35:59Z",
     "slug": "furniture_assembly_from_drawings",
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
+  },
+  {
+    "content_digest": "sha256:11c83af65e08e90b1dd6aadec3c86f287c14d61d6f710a2c0acabe96e3d7ac36",
+    "since": "2026-12-03T21:46:31Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:c148772f928e87ed993cc4b882cf711215dd5174bb5c379e1e75a34a7d0a467a"
   },
   {
     "content_digest": "sha256:4f675c35f7adafdfb5ec7c5d6c7a7d18f5ecc9d5aa9ca7cfaf3f3a299be50549",
@@ -1522,6 +1528,12 @@
     "since": "2026-11-27T00:43:46Z",
     "slug": "pipe_spool_push_fit_assembly",
     "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:18741622e8edd22a8abb299d073efdd0e26dc92e71f5f17b31d82e7cda9f1cfe",
+    "since": "2026-12-03T21:51:44Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:f93dc3c6ac40794ba92c461006519f6ad22e8feff220f6b7f62693f4d20c79fb"
   },
   {
     "content_digest": "sha256:fd12f87373baa9a2d480fcf85bbf88e8b36bfbc08db8d7dc0e770c4c11c84602",

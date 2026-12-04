@@ -17,7 +17,8 @@ the nominal place and the ranges; your cameras have to find the real ones.
 **The products.** Each shelf carries two products (SKUs) of the same size class and height; two shelves of a bay may
 carry products of the same class and height too, so a unit's shape does not tell which shelf it belongs to. A
 product is known only by its printed look: a body colour, a label band, a logo and, on bottles, a cap colour. SKUs
-may share a body colour; their bands and logos tell them apart. A box has a printed front, the face with the logo.
+may share a body colour and even a band colour; no two SKUs of a bay share all of body colour, band colour, logo
+colour and logo shape. A box has a printed front, the face with the logo.
 
 **The aisle.** The bay is one bay of a run of shelving: the run goes on to both sides, a second run stands across
 the aisle, and all of those bays are stocked with other products. None of them is a product of your catalog (a
