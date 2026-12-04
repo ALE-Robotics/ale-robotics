@@ -4,8 +4,8 @@ This is the integrator's description of the robot cell your program drives: the 
 controllers, and the fixtures, tools and cleaning products as their data sheets describe them. Everything stated here
 as exact is exact; everything else (where the litter, the dishes and the books lie, the grease spill, the crumbs, which
 bin stands where, the robot's start pose, sensor noise) must be measured in each episode. The cell never reports the
-pose or the state of anything but the robot itself. There is no practice cell: section 11 lists what you have to
-prepare the program with.
+pose or the state of anything but the robot itself (a safety event names what was involved: section 9). There is no
+practice cell: section 11 lists what you have to prepare the program with.
 
 ## 1. The apartment (exact survey)
 
@@ -64,9 +64,11 @@ of this benchmark):
 * **Locomotion controller.** The pelvis rides four base joints: `base_x`, `base_y` (room x / y), `base_yaw` and
   `base_z`, driven by force-limited servos (x / y 300 N, yaw 150 N m) that the robot's own locomotion controller
   commands; the legs are posed from the stand height and do not touch the floor (no balance falls are simulated). A
-  robot obstructed by furniture stops; its controller does not wind up beyond 5 cm / 0.1 rad, but while it stays
-  obstructed the base keeps pushing against the obstacle with up to its servo limit (300 N): held for 0.2 s, that is
-  a safety violation (section 9). Cancel the goal (or stop the velocity) when the base stops short.
+  robot obstructed by furniture is held back by it; its controller does not wind up beyond 5 cm / 0.1 rad (the same 5 cm
+  limit also acts on a fast robot that nothing obstructs: section 5), but while it stays obstructed the base keeps
+  pushing against the obstacle with up to about 300 N and 150 N m: held for 0.2 s, that is a safety violation (section
+  9). Cancel the goal (or stop the velocity) when the base stops short; `base_moving` does not tell you that it has
+  (section 6).
 * **Legs in the camera images.** The cameras draw the legs stepping while the base travels or turns (drawn only: the
   physics keeps the posed legs; nothing above the hips changes in the images).
 * **Stand height** (pelvis height above the floor) 0.48 - 0.80 m, nominal 0.793 m; lower means a squat (the knees go
@@ -74,10 +76,14 @@ of this benchmark):
 * Every robot body is gravity-compensated; payloads are not.
 * Joints: waist yaw / roll / pitch, 7 per arm (shoulder pitch, roll, yaw, elbow, wrist roll, pitch, yaw), 7 per hand;
   ranges as in the model (`describe()` lists them).
-* **Collision:** body links are capsules (Menagerie's `g1_mjlab.xml` colliders); the robot collides with the furniture
-  and the loose objects, never with itself or the floor. **The hands (the `wrist_yaw_link` and the finger links) carry
-  no contact**: grasping is the cell's grip rule (section 4). **What a hand holds does not collide with the robot
-  either** (it is part of the hand while held); it collides with everything else.
+* **Collision:** body links carry primitive colliders: those of Menagerie's `g1_mjlab.xml` except its two hand capsules
+  (capsules, and a sphere on the pelvis and one on the head) and, kept from `g1_with_hands.xml`, four spheres of 5 mm
+  radius near the corners of each sole (they stand up to 8 mm out of the foot's capsules) and a cylinder on each
+  `shoulder_pitch_link` and `shoulder_roll_link`; `g1_with_hands.xml`'s collision meshes are not used. The robot
+  collides with the walls, the furniture, the fixtures and the loose objects, never with itself or the floor. **The
+  hands (the `wrist_yaw_link` and the finger links) carry no contact**: grasping is the cell's grip rule (section 4).
+  **What a hand holds does not collide with the robot either** (it is part of the hand while held); it collides with
+  everything else.
 * **Grasp site** of each hand, `<side>_grasp`: in the `<side>_wrist_yaw_link` frame at (0.150, -0.046, 0) for the left
   hand and (0.150, +0.046, 0) for the right hand, with the link's axes: **x = approach** (along the fingers), **y = pinch
   axis**, z = x cross y.
@@ -124,20 +130,52 @@ it holds nothing).
 * Arms: joint targets (`q`, 7 values), or a grasp-site pose target (`pose` [x, y, z, qw, qx, qy, qz]) or position target
   (`pos` [x, y, z]: the wrist's orientation left free) in the robot's **base frame** (origin on the floor under the
   pelvis, x along the heading, z up; the default) or in the **room frame**. A target is solved by the cell's
-  damped-least-squares IK over the arm's 7 joints (base, waist and legs as they are): a target within 0.12 m / 0.6 rad of
-  the arm's previous target keeps the arm's configuration, a farther one gets a seeded global solve. `path: "line"`
-  (default) moves the grasp site on a straight line with a minimum-jerk timing (about 0.25 m/s and 1 rad/s on average,
-  peak accelerations at most 1 m/s^2 and 4 rad/s^2); `path: "joint"` moves in joint space to the target's IK solution.
-  Joint targets move at most 1.5 rad/s with 6 rad/s^2. An unreachable target leaves the arm where the IK gets closest
-  (`get_state()`: `ik_residual` [position m, rotation rad]). A target in the base frame travels with the base.
+  damped-least-squares IK over the arm's 7 joints (base, waist and legs as they are): a pose target within 0.12 m and
+  0.6 rad of the arm's previous pose target, or a position target within 0.12 m of its previous position target, given
+  in the same frame, keeps the arm's configuration (a local solve from the present joint targets) unless that solve
+  leaves more than 1 cm or 0.05 rad; every other target gets a seeded global solve: the first, one after a joint target
+  (which clears the previous target), one in the other frame, a pose target after a position target or the reverse, a
+  farther one, and a near one that the local solve misses. `path: "line"` (default) moves the commanded grasp-site pose
+  (or position) on a straight line, from the arm's previous pose or position target if that was given in the same frame
+  (reached or not; a joint target in between clears it; a pose target that follows a position target starts from the
+  grasp site's present pose), otherwise from the grasp site's present pose, with a minimum-jerk timing (on average at
+  most 0.16 m/s and 0.63 rad/s, peaks at most 0.30 m/s and 1.2 rad/s, peak accelerations at most 1 m/s^2 and 4 rad/s^2,
+  at least 0.25 s). `path: "joint"` moves in joint space to the target's IK solution. The arm's servo targets follow
+  every joint target, a line's IK solution too, at most at 1.5 rad/s and, while they speed up and while they slow down
+  towards their target, with 6 rad/s^2 per joint (each also aims for no more than the speed from which it can stop on
+  its target at that rate, and in the tick in which it reaches the target it stops at once), so on a line the grasp site
+  itself trails the commanded pose and leaves the straight line: wherever the IK solution turns a joint faster than
+  1.5 rad/s, and by millimetres also at lower joint speeds (0.3 to 23 mm on the 28 such lines among the 72 lines of
+  3 to 20 cm measured with the orientation kept from the three postures below; 0.2 to 10.4 mm on the 34 such lines among
+  the same 72 given as position targets). Where the IK solution turns a joint faster than 1.5 rad/s, the grasp site's
+  speed can also exceed the figures above, as it can when a line starts at a previous target the arm had not reached.
+  How far depends on the posture and the direction. For example, for the left arm with the orientation kept: from the
+  posture every episode starts in (left arm joints 0.30, 0.25, 0, 1.10, 0, 0, 0), a 5 cm line straight up leaves the
+  line by up to 9 cm, the grasp site moving at up to about 0.5 m/s, a 20 cm line up by up to 16 cm, a 5 cm line forward
+  by under 1 mm; from the joint posture (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the grasp site 0.33 m in front at
+  z = 1.01 m in the base frame), 10 cm lines along the base frame's six axis directions by 3 to 18 mm; from
+  (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site 0.40 m in front) a 10 cm line forward by up to 13 cm (its target pose
+  lies 14 mm beyond the arm's reach, so the line ends short). An unreachable target leaves the arm where the IK gets
+  closest (`get_state()`: `ik_residual` [position m, rotation rad]). A target in the base frame travels with the base.
 * Hands: `"open"` or `"close"` (closing applies the grip rule once).
+* `command`'s reply names a value it changed only for a `base_velocity` beyond its limits or a `stand_height` outside
+  its range (each is clamped, with a note); waist and arm joint targets outside the joints' ranges are clipped to them
+  without a note.
 
 ## 6. Sensors
 
 * `get_state()`: the localised base pose [x, y, yaw] (independent noise of about 3 mm and 0.2 deg per reading), the
-  stand height, whether the base is moving, the motor state of the waist, the arms and the hands (`q`, `dq`,
-  `tau_est`, below), per hand `closed`, `tactile_N`, the grasp site's pose in the robot's base frame (exact kinematics)
-  and the IK residual of a pose target.
+  stand height, whether the controller is moving the base (`base_moving`: its commanded base velocity is not zero), the
+  motor state of the waist, the arms and the hands (`q`, `dq`, `tau_est`, below), per hand `closed`, `tactile_N`, the
+  grasp site's pose in the robot's base frame (exact kinematics) and the IK residual of a pose target. `base_moving` is
+  no arrival or contact signal: under a goal it stays true while an obstructed robot is held more than about 5.5 cm or
+  0.11 rad short of the goal, and it is false while the controller counts the goal as reached (its target within 5 mm /
+  0.01 rad of the goal), also when the robot is held up to that far short of the goal and its servos still push (with up
+  to their force limits); under a velocity command other than zero it stays true whatever holds the robot (exactly: it
+  is true while the commanded velocity's norm, m/s and rad/s together, is above 0.0001; so a velocity command of 0.0001
+  or less reads as zero, and on a robot held 5 cm behind its target, where the 5 cm limit of section 5 halves the
+  forward and sideways parts of the commanded velocity in every tick, so does a command of up to 0.0002 m/s forward and
+  sideways without a turn).
 * **Motor state** (`q`, `dq`, `tau_est`: one {joint name: value} map each), as the G1's low-level state reports it
   (the body's `LowState` and the Dex3-1 hands' `HandState`, one entry per motor), for every motor a program can read:
   the waist's 3, the arms' 2 x 7 and the hands' 2 x 7 (`describe()`: `robot.motor_state` lists them with their torque
@@ -222,6 +260,12 @@ never reported, only drawn in the camera images.
 * a robot link other than the hands pressing on anything with more than 150 N for 0.2 s;
 * a loose object let go of (or slipping) while moving faster than 1.5 m/s (thrown);
 * a loose object not held, and not let go of in the last 2 s, moving faster than 4 m/s (struck).
+
+The 0.2 s is counted over whichever robot link presses hardest at each tick, so it need not be one link's. Each
+violation is reported once, in the `events` of the `step` reply in which it happens: `safety:robot_contact:<a>/<b>` (a
+robot link, by its model name with the prefix `a/`, and a body it was pressing on, in either order; `world` for the
+walls, the couch and the plant), `safety:thrown:<object>` or `safety:struck:<object>` (the loose object by its model
+name).
 
 ## 10. Budgets per episode
 
