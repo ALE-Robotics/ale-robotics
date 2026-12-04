@@ -7,6 +7,5 @@
   "step_timeout_s": 5,
   "controller_budget_s": 10800,
   "picture_price_s": 0.1,
-  "verifier_deadline_s": 35100,
-  "scoring_cap": 1.5
+  "verifier_deadline_s": 35100
 }

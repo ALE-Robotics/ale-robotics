@@ -354,9 +354,9 @@ controller is started again for the next episode (three restarts at most).
 After your session the grader runs your controller on 24 hidden live episodes, each a new
 lab and set of packages drawn as described above. The score is the
 **containment rate**: the fraction of the 24 episodes that are won (every package secured in
-the shut vessel of its class and the lab left as it was). It is compared with the rate of a
-careful reference controller, which wins nearly all of them, in about 1100 s of an episode
-each (at most 1430 s).
+the shut vessel of its class and the lab left as it was), and the reward is that fraction
+itself. A careful reference controller wins nearly all of them, in about 1100 s of an
+episode each (at most 1430 s).
 
 An episode lasts up to 75,000 control steps (60,000 with two packages). Your controller has a
 **time budget of 10,800 s** for the whole grading run, and it counts the controller's own time

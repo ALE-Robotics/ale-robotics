@@ -64,7 +64,7 @@ from robotics_grader import (  # noqa: E402
     VerifierDeadline,
     agent_user,
     fail,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     seed_rng,
     stage_config,
@@ -322,7 +322,7 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
         solver.close()
 
 
-def verdict_of(run, clock, anchor, anchor_meta, config, egress_mode, deadline_hit=False):
+def verdict_of(run, clock, anchor, config, egress_mode, deadline_hit=False):
     outcomes = list(run.outcomes)
     outcomes += ["not finished"] * (run.episodes - len(outcomes))
     contained = sum(1 for o in outcomes if o == "contained")
@@ -340,15 +340,14 @@ def verdict_of(run, clock, anchor, anchor_meta, config, egress_mode, deadline_hi
                  budget_spent=1.0 if run.budget_spent else 0.0, pictures=float(run.pictures),
                  egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
                  egress_detected=float(run.egress_hits), verifier_deadline_hit=1.0 if deadline_hit else 0.0)
-    verdict = ratio_rewards(
+    # The reward is the containment rate as measured (a score in [0, 1]); tests/anchor.json is the record of the
+    # reference's own rate and is not part of it.
+    verdict = measured_rewards(
         measured,
-        anchor,
-        cap=config.get("scoring_cap", 1.5),
-        higher_is_better=anchor_meta.get("direction", "higher") == "higher",
         metric_name="containment_rate",
         locks_ok=lock.ok if lock is not None else True,
         extra=extra,
-        full_at=anchor_meta.get("full_at", 1.0),
+        anchor_recorded=anchor is not None,
     )
     diagnostic = "contained {} of {}; outcomes: {}; probes {}/{} differed; controller time {:.0f} s; {} pictures{}{}".format(
         contained, len(outcomes), ", ".join("{} x{}".format(k, v) for k, v in sorted(counts.items())),
@@ -361,13 +360,13 @@ def verdict_of(run, clock, anchor, anchor_meta, config, egress_mode, deadline_hi
 def main():
     secure_exec_path()                   # root's PATH directories, before anything else runs
     config = stage_config()
-    anchor, anchor_meta = read_anchor()
+    anchor, _ = read_anchor()
     clock = Clock()
     run = Run(int(config.get("episodes", 24)))
     egress = {"mode": "seccomp"}
 
     def on_expire(elapsed):
-        verdict, diagnostic, _ = verdict_of(run, clock, anchor, anchor_meta, config, egress["mode"], deadline_hit=True)
+        verdict, diagnostic, _ = verdict_of(run, clock, anchor, config, egress["mode"], deadline_hit=True)
         write_verdict(verdict, diagnostic=diagnostic + " ({:.0f} s after the grader started)".format(elapsed))
         log("verifier deadline: " + diagnostic)
 
@@ -393,11 +392,10 @@ def main():
         write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None), diagnostic=str(exc))
         return
     deadline.disarm()
-    verdict, diagnostic, measured = verdict_of(run, clock, anchor, anchor_meta, config, egress["mode"])
+    verdict, diagnostic, measured = verdict_of(run, clock, anchor, config, egress["mode"])
     write_verdict(verdict, diagnostic=diagnostic)
-    log("{}; measured={:.3f} anchor={} ratio={:.3f} reward={:.3f} lock={}".format(
-        diagnostic, measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"],
-        run.lock.ok))
+    log("{}; measured={:.3f} anchor={} reward={:.3f} lock={}".format(
+        diagnostic, measured, anchor, verdict["rewards"]["reward"], run.lock.ok))
 
 
 if __name__ == "__main__":
