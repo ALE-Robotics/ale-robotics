@@ -186,29 +186,36 @@ that matters for safety or for planning a move, and recorded nine points; six we
 that merged this version, three in this file (above). Each of the eight that concern the manual is now stated there
 (the first two in one bullet):
 
-- *The joint limiter* (section 5; `control.approach`, per axis): each arm servo target is also held to the speed from
-  which it can stop on its target at 6 rad/s^2, and in the tick in which it lands on the target its speed is set to
-  zero at once. So the grasp site also leaves a line where no joint of the IK solution reaches 1.5 rad/s: by 0.26 to
-  22.7 mm on the 28 such lines of 3 to 20 cm measured from the manual's three postures (3.5 to 168 mm on the 44 lines in
-  which a joint of the IK solution was faster). The manual said "with 6 rad/s^2" without the landing tick and named
-  only the faster joints as a cause.
-- *The third arm example* (section 5): its target lies 14 mm beyond the arm's reach (`ik_residual` 0.0142 m), so the
-  line ends short; the figure (126 mm, "by up to 13 cm") was right.
+- *The joint limiter* (section 5; `control.approach`, per axis): each arm servo target also aims for no more than the
+  speed from which it can stop on its target at 6 rad/s^2 (after a target change it can be faster for some ticks while
+  it slows down at that rate), and in the tick in which it lands on the target its speed is set to zero at once. So the
+  grasp site also leaves a line where no joint of the IK solution is faster than 1.5 rad/s: by 0.26 to 22.7 mm on the
+  28 such lines among the 72 lines of 3 to 20 cm measured from the manual's three postures (17 from the second, 11 from
+  the start posture, none from the third; 3.5 to 168 mm on the other 44, in which a joint of the IK solution was
+  faster). The manual said "with 6 rad/s^2" without the landing tick and named only the faster joints as a cause.
+- *The third arm example* (section 5): its target pose (the orientation kept) lies 14 mm beyond the arm's reach
+  (`ik_residual` 0.0142 m; the point alone is within reach), so the line ends short; the figure (126 mm, "by up to
+  13 cm") was right.
 - *The start posture* (section 5) is named by its joint angles (left arm 0.30, 0.25, 0, 1.10, 0, 0, 0: `robot.py`,
   `ARM_HOME`), where the manual said "the elbow nearly straight" and `robot.py` says "elbows bent" (the elbow's inner
   angle is 157 or 170 deg by two measures).
-- *The first tenth of a second after a stop* (section 5): `base_moving` turns false when the commanded velocity reaches
-  zero, while the pelvis still closes its last 2 mm to its target. A goal sent then is, as far as a program can tell, a
-  move that starts at rest; on 0.25 m its pelvis left the straight line by up to 10.9 mm, over the manual's 1 cm (8.9 mm
-  from true rest). The bound for moves up to 0.25 m is now 1.5 cm. Measured again for this revision with the third
-  review's script in the task's image (MuJoCo 3.16.0, numpy 2.5.3; directions by 10 deg, turns by 30 deg): on 0.25 m
-  10.9 mm just after the stop, 10.8 mm five ticks later and 8.9 mm from rest, on 0.5 m 33.9, 33.9 and 32.2 mm (the
-  manual: 3.5 cm), the third review's figures under numpy 2.5.4 to the digit. These are figures of a grid: 1.5 cm keeps
-  4.1 mm of room over the largest, and is not proved for every direction and turn.
+- *The first tenth of a second after a stop* (section 5): after a velocity command is replaced by zero, `base_moving`
+  turns false when the commanded velocity reaches zero, while the pelvis still closes its last 2 mm to its target. A
+  goal sent then is, as far as a program can tell, a move that starts at rest; on 0.25 m its pelvis left the straight
+  line by up to 10.9 mm, over the manual's 1 cm (8.9 mm from true rest). The bound for moves up to 0.25 m is now
+  1.5 cm. Measured again for this revision with the third review's script in the task's image (MuJoCo 3.16.0, numpy
+  2.5.3; directions by 10 deg, turns by 30 deg): on 0.25 m 10.9 mm just after that stop, 10.8 mm five ticks later and
+  8.9 mm from rest, on 0.5 m 33.9, 33.9 and 32.2 mm (the manual: 3.5 cm), the third review's figures under numpy 2.5.4
+  to the digit. These are figures of a grid and of that stop: 1.5 cm keeps 4.1 mm of room over the largest of them,
+  and is not proved for every direction and turn.
 - *The robot-robot rule* (section 8; `physics.py`, `Safety.tick`): the hardest single contact between the two robots
   counts, not a sum.
 - *`base_moving` under a tiny command* (section 6; `cell.py`, `get_state`): it is true when the commanded velocity's
-  norm (m/s and rad/s together) is above 0.0001, so a velocity command of 0.0001 or less reads as zero.
+  norm (m/s and rad/s together) is above 0.0001, so a velocity command of 0.0001 or less reads as zero; and on a robot
+  held 5 cm behind its target, where the 5 cm limit (`control.py`) halves the commanded velocity's forward and sideways
+  parts in every tick, so does a command of up to 0.0002 m/s forward and sideways without a turn (the cell's controller
+  with a held pelvis: 0.0002, 0.00015 and 0.00011 m/s forward and 0.00015 m/s sideways read false, 0.00025 m/s true;
+  the turn part is not halved).
 - *Two cases in which a line takes longer* (section 5; `control.py`, the line duration; the third bullet above): in a
   call that commands both arms, a line can take a longer duration, never a shorter one, when the other arm's present
   or previous pose target was given with `path: "joint"`.

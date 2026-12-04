@@ -127,19 +127,20 @@ load (0 when it holds nothing).
   the other arm's present or previous pose target was given with `path: "joint"`. `path: "joint"` moves in joint space
   to the target's IK solution. The arm's servo targets follow every joint target, a line's IK solution too, at most at
   1.5 rad/s and, while they speed up and while they slow down towards their target, with 6 rad/s^2 per joint (each also
-  moves no faster than lets it stop on its target at that rate, and in the tick in which it reaches the target it stops
-  at once), so on a line the grasp site itself trails the commanded pose and leaves the straight line: wherever the IK
-  solution turns a joint faster than 1.5 rad/s, and by millimetres also at lower joint speeds (0.3 to 23 mm on the 28
-  such lines of 3 to 20 cm measured from the three postures below). Where the IK solution turns a joint faster than
-  1.5 rad/s, the grasp site's speed can also exceed the figures above, as it can when a line starts at a previous target
-  the arm had not reached. How far depends on the posture and the direction. For example, for the left arm with the
-  orientation kept: from the posture every episode starts in (left arm joints 0.30, 0.25, 0, 1.10, 0, 0, 0), a 5 cm
-  line straight up leaves the line by up to 9 cm, the grasp site moving at up to about 0.5 m/s, a 20 cm line up by up
-  to 16 cm, a 5 cm line forward by under 1 mm; from the joint posture (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the
-  grasp site 0.33 m in front at z = 1.01 m in the base frame), 10 cm lines along the base frame's six axis directions by
-  3 to 18 mm; from (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site 0.40 m in front) a 10 cm line forward by up to 13 cm
-  (its target lies 14 mm beyond the arm's reach, so the line ends short). An unreachable target leaves the arm where the
-  IK gets closest (`get_state()`: `ik_residual` [position m, rotation rad]).
+  aims for no more than the speed from which it can stop on its target at that rate, and in the tick in which it reaches
+  the target it stops at once), so on a line the grasp site itself trails the commanded pose and leaves the straight
+  line: wherever the IK solution turns a joint faster than 1.5 rad/s, and by millimetres also at lower joint speeds
+  (0.3 to 23 mm on the 28 such lines among the 72 lines of 3 to 20 cm measured from the three postures below). Where the
+  IK solution turns a joint faster than 1.5 rad/s, the grasp site's speed can also exceed the figures above, as it can
+  when a line starts at a previous target the arm had not reached. How far depends on the posture and the direction. For
+  example, for the left arm with the orientation kept: from the posture every episode starts in (left arm joints
+  0.30, 0.25, 0, 1.10, 0, 0, 0), a 5 cm line straight up leaves the line by up to 9 cm, the grasp site moving at up to
+  about 0.5 m/s, a 20 cm line up by up to 16 cm, a 5 cm line forward by under 1 mm; from the joint posture
+  (0, 0.2, 0, -0.4, 0, 0, 0) (the elbow bent, the grasp site 0.33 m in front at z = 1.01 m in the base frame), 10 cm
+  lines along the base frame's six axis directions by 3 to 18 mm; from (-0.6, 0.3, 0.3, 0, 0, 0, 0) (the grasp site
+  0.40 m in front) a 10 cm line forward by up to 13 cm (its target pose lies 14 mm beyond the arm's reach, so the line
+  ends short). An unreachable target leaves the arm where the IK gets closest (`get_state()`: `ik_residual` [position m,
+  rotation rad]).
 * Hands: `"open"` or `"close"` (the Dex3-1 open / pinch synergies; closing applies the grip rule once).
 
 ## 6. Sensors
@@ -152,7 +153,10 @@ load (0 when it holds nothing).
   held more than about 5.5 cm or 0.11 rad short of the goal, and it is false while the controller counts the goal as
   reached (its target within 5 mm / 0.01 rad of the goal), also when the robot is held up to that far short of the goal
   and its servos still push (with up to their force limits); under a velocity command other than zero it stays true
-  whatever holds the robot (a velocity command whose norm, m/s and rad/s together, is 0.0001 or less reads as zero).
+  whatever holds the robot (exactly: it is true while the commanded velocity's norm, m/s and rad/s together, is above
+  0.0001; so a velocity command of 0.0001 or less reads as zero, and on a robot held 5 cm behind its target, where the
+  5 cm limit of section 5 halves the forward and sideways parts of the commanded velocity in every tick, so does a
+  command of up to 0.0002 m/s forward and sideways without a turn).
 * Cameras (`get_camera`): `ceiling_west` and `ceiling_east`, fixed RGB-D cameras 960 x 720 (vertical field of view 72
   deg) whose exact pose and intrinsics `describe()` gives; `a/head` and `b/head`, 640 x 480 (vertical field of view 58
   deg), whose pose in the room at capture time comes with each frame (composed from the localised base pose and the
