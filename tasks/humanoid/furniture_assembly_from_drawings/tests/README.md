@@ -209,10 +209,10 @@ that merged this version, three in this file (above). Each of the eight that con
   8.9 mm from rest, on 0.5 m 33.9, 33.9 and 32.2 mm (the manual: 3.5 cm), the third review's figures under numpy 2.5.4
   to the digit. These are figures of a grid and of that stop: 1.5 cm keeps 4.1 mm of room over the largest of them,
   and is not proved for every direction and turn. Since 2026-12-04 the manual says that its bounds hold for a goal sent
-  while the pelvis rests on its target, on a robot that nothing obstructs and that moves nothing but its base, what a
-  goal sent before that can add, and that on such a robot one sent after one second in which `base_moving` has read
-  false, no base command was sent and nothing else of the robot has moved stays within them (the section of that date,
-  below).
+  while the pelvis rests on its target, on a robot that nothing obstructs and that moves nothing but its base (no
+  stand-height, waist or arm move), what a goal sent before that can add, and that on such a robot one sent after one
+  second in which `base_moving` has read false, no base command was sent and the stand height, the waist and the arms
+  were at rest stays within them (the section of that date, below).
 - *The robot-robot rule* (section 8; `physics.py`, `Safety.tick`): the hardest single contact between the two robots
   counts, not a sum.
 - *`base_moving` under a tiny command* (section 6; `cell.py`, `get_state`): it is true when the commanded velocity's
@@ -255,47 +255,59 @@ robot, while a robot that something holds off its commanded target reads `base_m
 limit halves. The review of the fourth form found that the bounds' condition and the rule, so scoped, still covered two
 kinds of state that no run had held, on a robot that nothing obstructs: goals within the reach tolerance of the
 commanded target, which move the target while `base_moving` stays false, and the robot's own arm, waist and stand-height
-moves, which push the pelvis off its target; the condition and the rule now leave both out (Known limits, below).
+moves, which push the pelvis off its target; the condition and the rule now leave both out (Known limits, below). Read
+again, the fifth form left the stand height open: section 5 names `stand_height` in the base's bullet, so "moves nothing
+but its base" could be read to allow a stand-height move, and the rule ("no base command was sent and nothing else of
+the robot has moved") then asked only that no stand-height command be sent in the second, while a stand-height move goes
+on after its command (`control.py`: the stand target moves towards the commanded height at 0.15 m/s). The condition now
+names the moves it leaves out, and the rule the rest of the stand height, the waist and the arms, which a run in the
+task's image measured ("After posture moves", below).
 
 **What changed.** After "these figures are bounds." section 5 now says: "They hold for a goal sent while the pelvis
-rests on its commanded target, on a robot that nothing obstructs and that moves nothing but its base until the goal's
-move has ended. `base_moving` reads false as soon as the commanded velocity is zero, which can be before the pelvis is
-at rest: it may still be closing on its target, by millimetres after a goal sent at rest is reached, a goal is cancelled
-or a velocity command is replaced by zero, and by up to 5 cm after a goal that was sent while the base still moved is
-reached (the controller counts a goal as reached as soon as its target is within 5 mm and 0.01 rad of the goal, whatever
-the speed, and sets the commanded velocity to zero in that tick). A goal sent then can exceed these bounds, by
-millimetres in the first case and by centimetres in the second; on such a robot, a goal sent after one second in which
-`base_moving` has read false, no base command was sent and nothing else of the robot has moved stays within them. A goal
-whose heading is opposite to the robot's heading, exactly or to within a fraction of a degree, can turn either way: the
-controller turns by the sign of the difference between the goal's heading and the heading of the pelvis' commanded
-target, taken between minus and plus half a turn." (`control.py`: the turn part of a goal's approach is the gain times
-`wrap(goal yaw - target yaw)`, a value in [-pi, pi).) Two sentences beside it gained one clause each, which the passage
-would otherwise contradict: in section 5 a goal sent while the base still moves "starts from the present commanded
-velocity, which changes only within the acceleration limits, except that it is zero at once when a goal is reached, and
-its forward and sideways parts are halved where the 5 cm limit acts" (`control.py`: a reach sets the commanded velocity
-to zero, and the 5 cm limit halves its forward and sideways parts, not its turn part, in every tick it acts, as the
-manual's next bullet says); and section 6's sentence on a velocity command other than zero now ends "the flag is the
-commanded velocity's, so it can read false for a single tick in mid-move when the commanded velocity passes through zero
-(at a reversal, or under a goal sent while the base moved)" (`control.py`: each part of the commanded velocity moves
-towards its wanted value by at most its acceleration step a tick, so all of them can pass through zero in the same tick
-and leave it in the next). This passage changes no printed bound. It states what the controller guarantees (the flag's
-definition, the reach rule, the 5 cm limit), gives no distance or time for a stop beyond "millimetres" and that limit,
-and gives one rule a program can act on; each of its statements that is not the code's was measured over every kind of
-stop it names, on a robot in free motion that moves nothing but its base (below).
+rests on its commanded target, on a robot that nothing obstructs and that moves nothing but its base (no stand-height,
+waist or arm move) until the goal's move has ended. `base_moving` reads false as soon as the commanded velocity is zero,
+which can be before the pelvis is at rest: it may still be closing on its target, by millimetres after a goal sent at
+rest is reached, a goal is cancelled or a velocity command is replaced by zero, and by up to 5 cm after a goal that was
+sent while the base still moved is reached (the controller counts a goal as reached as soon as its target is within 5 mm
+and 0.01 rad of the goal, whatever the speed, and sets the commanded velocity to zero in that tick). A goal sent then
+can exceed these bounds, by millimetres in the first case and by centimetres in the second; on such a robot, a goal sent
+after one second in which `base_moving` has read false, no base command was sent and the stand height, the waist and the
+arms were at rest stays within them. A goal whose heading is opposite to the robot's heading, exactly or to within a
+fraction of a degree, can turn either way: the controller turns by the sign of the difference between the goal's heading
+and the heading of the pelvis' commanded target, taken between minus and plus half a turn." (`control.py`: the turn part
+of a goal's approach is the gain times `wrap(goal yaw - target yaw)`, a value in [-pi, pi).) Two sentences beside it
+gained one clause each, which the passage would otherwise contradict: in section 5 a goal sent while the base still
+moves "starts from the present commanded velocity, which changes only within the acceleration limits, except that it is
+zero at once when a goal is reached, and its forward and sideways parts are halved where the 5 cm limit acts"
+(`control.py`: a reach sets the commanded velocity to zero, and the 5 cm limit halves its forward and sideways parts,
+not its turn part, in every tick it acts, as the manual's next bullet says); and section 6's sentence on a velocity
+command other than zero now ends "the flag is the commanded velocity's, so it can read false for a single tick in
+mid-move when the commanded velocity passes through zero (at a reversal, or under a goal sent while the base moved)"
+(`control.py`: each part of the commanded velocity moves towards its wanted value by at most its acceleration step a
+tick, so all of them can pass through zero in the same tick and leave it in the next). This passage changes no printed
+bound. It states what the controller guarantees (the flag's definition, the reach rule, the 5 cm limit), gives no
+distance or time for a stop beyond "millimetres" and that limit, and gives one rule a program can act on; each of its
+statements that is not the code's was measured over every kind of stop it names, on a robot in free motion that moves
+nothing but its base, and its condition and rule also after the robot's own posture moves, after goals within the reach
+tolerance and from rest in other postures (below).
 
 **How it was measured.** In the task's image (MuJoCo 3.16.0, numpy 2.5.3, the pinned robot model), render off, with one
 robot alone in free motion, in the start posture and given base commands only (its arms, waist, stand height and hands
-were never commanded), driven by this cell's `robot.g1_spec`, `control.RobotController`, solver options and tick (the
-third review's harness: it reproduced the earlier runs' saved figures to the fourth decimal before each run, and every
-stop or reach regenerated for a later stage equalled its state bit for bit). Every line below was registered before its
-run. "A goal sent at rest" is read as the passage's first sentence puts it: sent while the pelvis rests on its commanded
-target; a goal sent while `base_moving` reads false and the pelvis still closes on its target is one "sent while the
-base still moved", and the sets below are sorted so. Read by the flag instead, the clause "by millimetres after a goal
-sent at rest is reached" would not hold: by `control.py` a goal sent in the tick of a reach at speed that lies within
-5 mm and 0.01 rad of the commanded target counts as reached in its first tick, while the pelvis is still centimetres
-from its target. A departure is the largest distance of the pelvis, and of its commanded target, from the straight
-segment from where it was when the goal was sent to the goal; an exceedance is a departure minus the printed bound that
-applies (15, 35 and 170 mm; 140 mm on 1 m without a turn).
+were never commanded; the run "After posture moves" below commanded them), driven by this cell's `robot.g1_spec`,
+`control.RobotController`, solver options and tick (the third review's harness: it reproduced the earlier runs' saved
+figures to the fourth decimal before each run, and every stop or reach regenerated for a later stage equalled its state
+bit for bit). The board's mass of these runs (3.86 kg) is added to the two wrist links, which the robot model
+compensates for gravity like every body of the robot (`robot.py`), so it adds the board's inertia, not its weight; with
+the weight left uncompensated, two states of the run after posture moves gave largest departures within 0.01 mm of the
+same states with the inertia alone. Every line below was registered before its run. "A goal sent at rest" is read as the
+passage's first sentence puts it: sent while the pelvis rests on its commanded target; a goal sent while `base_moving`
+reads false and the pelvis still closes on its target is one "sent while the base still moved", and the sets below are
+sorted so. Read by the flag instead, the clause "by millimetres after a goal sent at rest is reached" would not hold: by
+`control.py` a goal sent in the tick of a reach at speed that lies within 5 mm and 0.01 rad of the commanded target
+counts as reached in its first tick, while the pelvis is still centimetres from its target. A departure is the largest
+distance of the pelvis, and of its commanded target, from the straight segment from where it was when the goal was sent
+to the goal; an exceedance is a departure minus the printed bound that applies (15, 35 and 170 mm; 140 mm on 1 m without
+a turn).
 
 - *Stops of the first kind* ("`base_moving` reads false as soon as the commanded velocity is zero", "by millimetres
   after a goal sent at rest is reached, a goal is cancelled or a velocity command is replaced by zero"): 25,106 stops,
@@ -341,23 +353,52 @@ applies (15, 35 and 170 mm; 140 mm on 1 m without a turn).
   same grid after 56 goal ends and 18 velocity stops held 2 s, sent 0 to 50 ticks after the stop, with the board's mass,
   local searches, 2 m from three run-ups for information.
 - *Goals sent after one second* ("on such a robot, a goal sent after one second in which `base_moving` has read false,
-  no base command was sent and nothing else of the robot has moved stays within them", "They hold for a goal sent while
-  the pelvis rests on its commanded target, on a robot that nothing obstructs and that moves nothing but its base until
-  the goal's move has ended"): from the 12 stops of the first kind and the 20 reaches at speed whose first-pass goals
-  exceeded their bounds most (by that selection the twenty reaches all came after one run-up, `base_velocity`
-  (0.5, 0.1, 0) held 1.5 s at heading 0 with the mass and a goal 5 or 6 cm ahead, and the twelve stops are all
-  two-command histories with the mass), the full grids above sent in the tick of the hundredth consecutive false reading
-  (0.99 s after the first; a true reading would have started the count again, which happened for none of the 32) and the
-  120 first-pass goals at the two-hundredth: every departure within its printed bound (at most 9.26 mm, 33.06 mm,
-  160.27 mm, 135.20 mm against 15, 35, 170 and 140 mm; the pelvis was at most 0.024 mm from its target at the hundredth
-  reading). Registered: one departure above its bound would have stopped the passage. Before them, from 41 stops of the
-  first kind (for each of the six kinds of the list above the five of largest distance and the five of longest closing
-  time), the same grids sent 1.0 and 2.0 s after the stop: every departure within its printed bound (at most
-  9.25, 33.05, 160.27 and 135.20 mm; in the stops of these largest departures the pelvis was 0.004 to 0.012 mm from its
-  target at 1.0 s). What carries the rule beyond these states, for a robot that moves nothing but its base and is given
-  no base command in that second, is the closing time: in each of the 102,516 goals of the at-speed set the flag read
-  false from the reach on, and the pelvis was within 0.5 mm of its target from at most 0.66 s after the reach (0.43 s
-  where the reach was not at speed).
+  no base command was sent and the stand height, the waist and the arms were at rest stays within them", "They hold for
+  a goal sent while the pelvis rests on its commanded target, on a robot that nothing obstructs and that moves nothing
+  but its base (no stand-height, waist or arm move) until the goal's move has ended"): from the 12 stops of the first
+  kind and the 20 reaches at speed whose first-pass goals exceeded their bounds most (by that selection the twenty
+  reaches all came after one run-up, `base_velocity` (0.5, 0.1, 0) held 1.5 s at heading 0 with the mass and a goal 5 or
+  6 cm ahead, and the twelve stops are all two-command histories with the mass), the full grids above sent in the tick
+  of the hundredth consecutive false reading (0.99 s after the first; a true reading would have started the count again,
+  which happened for none of the 32) and the 120 first-pass goals at the two-hundredth: every departure within its
+  printed bound (at most 9.26 mm, 33.06 mm, 160.27 mm, 135.20 mm against 15, 35, 170 and 140 mm; the pelvis was at most
+  0.024 mm from its target at the hundredth reading). Registered: one departure above its bound would have stopped the
+  passage. Before them, from 41 stops of the first kind (for each of the six kinds of the list above the five of largest
+  distance and the five of longest closing time), the same grids sent 1.0 and 2.0 s after the stop: every departure
+  within its printed bound (at most 9.25, 33.05, 160.27 and 135.20 mm; in the stops of these largest departures the
+  pelvis was 0.004 to 0.012 mm from its target at 1.0 s). What carries the rule beyond these states, for a robot that
+  moves nothing but its base and is given no base command in that second, is the closing time: in each of the 102,516
+  goals of the at-speed set the flag read false from the reach on, and the pelvis was within 0.5 mm of its target from
+  at most 0.66 s after the reach (0.43 s where the reach was not at speed).
+- *After posture moves, after goals within the reach tolerance, and in other postures* (the condition "that moves
+  nothing but its base (no stand-height, waist or arm move)" and the rule's "no base command was sent and the stand
+  height, the waist and the arms were at rest"): in the same image and harness, one robot alone in free space (nothing
+  touched it), each state reset at the origin at its heading (0, 45 or 90 deg) and left 2 s at rest before its program
+  (and 2 s after a first posture where it has one), arm moves given as joint targets, with and without the mass; at each
+  send the full grids above (1,404 goals): 54 sends, 75,816 goals, every departure within its printed bound, and
+  `base_moving` false at every tick of every program. After posture moves (20 states: the arms forward-up, from there
+  back to the start posture, the left arm alone forward-up, the waist pitched 0.5 rad, the waist yawed 1.5 rad with the
+  arms to the left, the stand height from 0.793 to 0.48 m and from 0.48 to 0.80 m, three moves of the arms, the waist
+  and the stand height together, stand-height moves of 0.15 and 0.075 m timed so that the stand target stood still for
+  the last 1 or 51 ticks before the send, and both hands closed in the last ten ticks of the second) the goals were sent
+  at the earliest tick each of two readings of the second allows (the hand states ten ticks after the hands' command).
+  By the first, the second holds no base or stand-height command, no change of an arm or waist servo target and no true
+  reading, while a stand-height move commanded before it may still run in it (20 sends): at one of them, after a
+  stand-height move from 0.48 to 0.80 m with the mass whose stand target moved until the send, the pelvis was 2.14 mm
+  from its target, moving at 13.5 mm/s, while its goals stayed within their bounds (33.90 mm on 0.5 m, 1.10 mm of room,
+  the least of the run); at the others it was at most 0.14 mm from its target. By the second, the stand-height target
+  too stands still in the second (14 sends): the pelvis at most 0.014 mm from its target, every goal within its bound
+  (at most 10.25, 33.23, 160.38 and 134.82 mm). So the rule names the stand height's rest ("the stand height, the waist
+  and the arms were at rest"), not only that no stand-height command was sent in the second. After goals within the
+  reach tolerance (16 sequences of 1 to 30 goals of up to 4.9 mm and 0.0099 rad, each written from the commanded target
+  as it stood, one every 1 to 10 ticks), sent one second after the last: the pelvis at most 0.026 mm from its target,
+  every goal within its bound (at most 9.29, 32.70, 159.66 and 135.28 mm). From rest, 2 s after the last target change,
+  in other postures (12 states: a squat at 0.48 m, the arms forward-up, the waist pitched 0.5 rad, all three, the arms
+  spread sideways, each with and without the mass, and the hands closed in the goal's own command call from the start
+  posture and from all three): every departure within its bound (at most 10.33, 33.60, 158.81 and 134.67 mm).
+  Registered: at every send after posture moves and after goals within the tolerance the pelvis within 0.5 mm of its
+  target and the flag false, and at every send every departure within its bound; the first reading failed the first part
+  once (above), and the second reading and the rest held both.
 - *The half turn* ("exactly or to within a fraction of a degree"): goals at the pelvis' position with a heading 180 + o
   deg from the robot's heading, o from -0.5 to 0.5 deg by 0.1 and at 1, 1.1, 1.5, 2, 5, 10 and 30 deg either side, sent
   in the tick 18 goal moves stopped (17 of them ending with their turn), 2 s later, and after a fresh start at rest.
@@ -439,22 +480,33 @@ nothing obstructs"): a robot that something holds off its commanded target, unde
 reached or after a velocity command is replaced by zero, reads `base_moving` false for as long as it is held, with the
 pelvis up to 5 cm from its target (`control.py`: the reach rule reads the target, and the 5 cm limit lets the target
 stand that far ahead of a held pelvis), so a goal sent then starts with the pelvis off its target, as after a reach at
-speed; this was not measured in the task's image. Two more mechanisms lie outside the runs, and the bounds' condition
-and the rule now leave them out ("that moves nothing but its base", "no base command was sent and nothing else of the
-robot has moved"); neither was measured in the task's image. (A) A goal sent while the commanded velocity is zero that
-lies within 5 mm and 0.01 rad of the commanded target counts as reached in its first tick: `control.py` wants zero for
-it, puts the target on it and keeps the commanded velocity zero, so `base_moving` never reads true; sent tick after
-tick, such goals move the target as fast as they are sent, up to the 5 cm limit ahead of the pelvis, with the flag false
-at every tick. No run held such a goal: the goal ends of the stops start at first goals of 6 mm, and every goal of the
-at-speed set was sent while the base moved. (B) The pelvis rides servos of 6000 N/m (`robot.py`, `BASE_KP`), and the
-robot's own arm, waist and stand-height moves push it off its target while they last, more with a held board's mass;
-every run stood in the start posture and commanded the base only. "A robot that nothing obstructs" is read for what the
-robot holds as well: a board in its hands that touches furniture or a part, or that the other robot holds too, holds the
-robot through the grip (`physics.py`, `Grips`: a weld), so such a robot is one that something obstructs (a reading, like
-the one of "a goal sent at rest" above; not measured). After a ramp to zero the commanded target takes its last step
-(below 0.1 mm and 0.2 mrad) in the tick before the flag turns false; at a goal's end its last change is the snap to the
-goal, in the tick the flag turns false. The figures depend on the MuJoCo pin like the others (the maintainers' note
-above).
+speed; this was not measured in the task's image. Two more mechanisms lie outside the bounds' condition and the rule,
+which leave them out ("that moves nothing but its base (no stand-height, waist or arm move)", "no base command was sent
+and the stand height, the waist and the arms were at rest"); the run after posture moves (above) measured both. (A) A
+goal sent while the commanded velocity is zero that lies within 5 mm and 0.01 rad of the commanded target counts as
+reached in its first tick: `control.py` wants zero for it, puts the target on it and keeps the commanded velocity zero,
+so `base_moving` never reads true; sent tick after tick, such goals move the target as fast as they are sent, up to the
+5 cm limit ahead of the pelvis, with the flag false at every tick (in the run up to 46.76 mm, under thirty goals of
+4.9 mm one a tick; at most 0.026 mm one second after the last). Section 5's speed and acceleration limits are the
+commanded velocity's (`control.py`), so such goals also move the base outside them: one goal of up to 5 mm and 0.01 rad
+a tick moves the target at up to 0.5 m/s and 1 rad/s (arithmetic; the run measured the lag, not the speed). That is
+older than the change of this date, and nothing in the grading reads a base speed. No other run held such a goal: the
+goal ends of the stops start at first goals of 6 mm, and every goal of the at-speed set was sent while the base moved.
+(B) The pelvis rides servos of 6000 N/m (`robot.py`, `BASE_KP`), and the robot's own arm, waist and stand-height moves
+push it off its target while they last, more with a held board's mass (in the run up to 7.85 mm, the arms forward-up,
+the waist pitched and a squat at once with the mass; an arm move alone up to 5.81 mm, a stand-height move alone 4.55 mm;
+the flag false throughout), and a stand-height move goes on after its command, for up to 2.14 s (0.48 to 0.80 m at
+0.15 m/s). The other runs stood in the start posture and commanded the base only. The postures of the run after posture
+moves are the start posture; stand heights of 0.48 m (a squat), 0.555, 0.60, 0.63, 0.643, 0.70, 0.718 and 0.80 m; the
+arms forward-up (both, or the left alone), spread sideways, or to the left with the waist yawed 1.5 rad; the waist
+pitched 0.5 rad; and three combinations (the arms forward-up, the waist pitched 0.5 rad and a squat; the arms back-down,
+the waist pitched 0.5 rad and 0.60 m; the arms forward-up, the waist rolled 0.3 rad and 0.70 m). Other postures were not
+measured. "A robot that nothing obstructs" is read for what the robot holds as well: a board in its hands that touches
+furniture or a part, or that the other robot holds too, holds the robot through the grip (`physics.py`, `Grips`: a
+weld), so such a robot is one that something obstructs (a reading, like the one of "a goal sent at rest" above; not
+measured). After a ramp to zero the commanded target takes its last step (below 0.1 mm and 0.2 mrad) in the tick before
+the flag turns false; at a goal's end its last change is the snap to the goal, in the tick the flag turns false. The
+figures depend on the MuJoCo pin like the others (the maintainers' note above).
 
 **What stays.** Every bound and figure that section 5 printed before; the cell and the lab's copy, the reference, the
 grader and the scoring: no score can change. The given documents that changed are `cell_manual.md` and its mirror
