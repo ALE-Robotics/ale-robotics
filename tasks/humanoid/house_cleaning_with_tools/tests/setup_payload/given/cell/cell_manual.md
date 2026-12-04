@@ -261,11 +261,12 @@ never reported, only drawn in the camera images.
 * a loose object let go of (or slipping) while moving faster than 1.5 m/s (thrown);
 * a loose object not held, and not let go of in the last 2 s, moving faster than 4 m/s (struck).
 
-The 0.2 s is counted over whichever robot link presses hardest at each tick, so it need not be one link's. Each
-violation is reported once, in the `events` of the `step` reply in which it happens: `safety:robot_contact:<a>/<b>` (a
+The 0.2 s is counted over whichever robot link presses hardest at each tick, so it need not be one link's. A violation
+that happens during a `step` is reported once, in the `events` of that `step`'s reply: `safety:robot_contact:<a>/<b>` (a
 robot link, by its model name with the prefix `a/`, and a body it was pressing on, in either order; `world` for the
 walls, the couch and the plant), `safety:thrown:<object>` or `safety:struck:<object>` (the loose object by its model
-name).
+name). An object thrown by a `command` that opens the hand holding it is a violation all the same, but no reply reports
+it.
 
 ## 10. Budgets per episode
 
