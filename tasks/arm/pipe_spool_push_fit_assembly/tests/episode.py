@@ -8,8 +8,8 @@ whether a pipe has passed an O-ring or a joint is home); or at an unstable simul
 
 The credit, counted from the simulation at the end:
 - JOINT for each joint (at most three) that is home (spool_sim.World.home: the pipe's end within 1 mm of the socket's
-  stop, or locked), was made in the air (spool_sim: no part of its connected spool touched anything but the grippers
-  and the other spool parts while it engaged or while its pipe advanced before the joint was locked), with every spool
+  stop, or locked), was made in the air (spool_sim: no part of its connected spool was on a support, World._supported,
+  while it engaged or while its pipe advanced faster than ADVANCE_V before the joint was locked), with every spool
   part's centre of mass above the bench top;
 - SHAPE when the spool is the work order's: A's two ends in the two elbows, B's one end in one of them, every joint
   counting (three), B's elbow on A's banded end, and the twist (spool_sim.World.twist) within TWIST_TOL deg of the
