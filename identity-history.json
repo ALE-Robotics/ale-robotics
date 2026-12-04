@@ -822,8 +822,8 @@
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
-    "content_digest": "sha256:00ec73aed385b4916380a5e9b1b7cedb4bdbe424c0e612fe97b783f74f5c5a53",
-    "since": "2026-12-04T12:30:24Z",
+    "content_digest": "sha256:f4015918ab141ffe9dd24b9c4580cdc9af11c76d6bfebd57aa7073432a8bbf7f",
+    "since": "2026-12-04T17:02:12Z",
     "slug": "furniture_assembly_from_drawings",
     "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
   },
