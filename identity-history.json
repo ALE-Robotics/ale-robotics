@@ -1734,6 +1734,12 @@
     "spec_hash": "sha256:5cb77cb4f3b29c214b2cfcdb7f1fa96d95bc993ae485bc7083251c003b22281b"
   },
   {
+    "content_digest": "sha256:84151005dfdcda4fe8f06c9983426c6d1cc05994443e045f1bbb3e2c52958412",
+    "since": "2026-12-04T00:33:08Z",
+    "slug": "quadruped_hazardous_plant_inspection",
+    "spec_hash": "sha256:24f2ce1545ff7189acce5ffd59678421632045c9ba4b8155818f9d9b673a0fae"
+  },
+  {
     "content_digest": "sha256:8c800b054aa63a2549b5bfe8be4a0b7572e9f6876117b8c342a8dd0901cb37ec",
     "since": "2026-12-03T05:07:18Z",
     "slug": "quadruped_hazardous_plant_inspection",
