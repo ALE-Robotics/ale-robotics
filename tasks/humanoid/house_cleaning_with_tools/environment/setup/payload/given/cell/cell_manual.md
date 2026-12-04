@@ -20,7 +20,7 @@ Boxes are given as `[x0, y0, z0, x1, y1, z1]`.
 | plant (fixed) | north-west corner: pot radius 0.13 at (0.51, 4.51), 0 <= z <= 0.25; foliage radius 0.40 at (0.45, 4.55), 0.25 <= z <= 1.62 |
 | kitchenette (fixed) | base cabinets along the west wall [0, 1.15, 0, 0.50, 3.35, 0.86] (toe kick: x <= 0.44 below z = 0.10), quartz top 0.04 thick to z = 0.90, overhanging to x = 0.52; wall cabinets [0, 1.15, 1.52, 0.32, 3.35, 2.22]; an induction hob flush in the top for 0.04 <= x <= 0.48, 1.32 <= y <= 1.90 |
 | sink | an apron-front basin, open above: inside 0.12 <= x <= 0.50, 2.28 <= y <= 2.78, bottom z = 0.70; walls 12 mm; its front wall (the apron) [0.50, 2.268, 0.62, 0.515, 2.792, 0.90] |
-| faucet | column radius 0.022 at (0.065, 2.66) from the top up to z = 1.06; a low spout arching east to its outlet at (0.30, 2.66, 1.00), from which the water falls straight down (the spout's collider is a tube of radius 0.012 m along y = 2.66 through (x, z) = (0.065, 0.97), (0.095, 1.015), (0.145, 1.035), (0.205, 1.038), (0.255, 1.03), (0.29, 1.022) and (0.30, 1.01)); a single lever on top, pivot (0.065, 2.66, 1.085), axis along -y (lifting its end turns it positive), lever 0.17 m long pointing east, radius 7.5 mm. `describe()` and `describe.json` (`room.kitchen.faucet`) give the column, the outlet and the lever only |
+| faucet | column radius 0.022 at (0.065, 2.66) from the top up to z = 1.06; a low spout arching east to its outlet at (0.30, 2.66, 1.00), from which the water falls straight down (the spout's collider is six capsules of radius 0.012 m end to end along y = 2.66 through (x, z) = (0.065, 0.97), (0.095, 1.015), (0.145, 1.035), (0.205, 1.038), (0.255, 1.03), (0.29, 1.022) and (0.30, 1.01)); a single lever on top, pivot (0.065, 2.66, 1.085), axis along -y (lifting its end turns it positive), lever 0.17 m long pointing east, radius 7.5 mm. `describe()` and `describe.json` (`room.kitchen.faucet`) give the column, the outlet and the lever only |
 | soap pump | a squat bottle radius 0.040 on the top at (0.30, 2.99), 0.12 high; its pump head is a flat disc radius 0.040, top at z = 1.059 at rest, travelling 20 mm down against a spring |
 | sponge tray | a steel tray on the top, 0.13 (x) by 0.16 (y), centre (0.37, 3.14), 15 mm rim |
 | dish tray | a grey rubber tray on the top, 0.40 (x) by 0.32 (y), centre (0.27, 2.09), base 4 mm, rim 18 mm high |
@@ -131,15 +131,15 @@ it holds nothing).
   turn is straight); a turn during the move can bend it further. For a move that starts at rest, over all directions and
   turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most 1.5 cm on a move of up
   to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer moves (without a
-  turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a pelvis that rests on its commanded
-  target. At the end of a goal move the controller puts the target on the goal from up to 5 mm away and `base_moving`
-  turns false in that tick, while the pelvis still closes about 5 mm to it over the next 0.5 s (about 2 mm after a
-  velocity command is replaced by zero); a goal sent in that time can exceed these bounds by up to 6 mm. The sign of the
-  goal's yaw less the commanded target's yaw, wrapped into [-pi, pi), picks the way the base turns (the shorter way
-  round), so a goal whose heading is exactly opposite to the heading the controller holds lies on that boundary and can
-  turn either way. A goal sent while the base still moves (`base_moving` true) starts from the present commanded
-  velocity, which changes only within the acceleration limits; its path can then leave the straight line by up to 0.3 m
-  more. `stand_height` moves at 0.15 m/s.
+  turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a goal sent while the pelvis rests on
+  its commanded target. When a move stops (a goal is reached or cancelled, or a velocity command is replaced by zero),
+  `base_moving` reads false at once while the pelvis still closes the last millimetres to its target; a goal sent within
+  a second of that can exceed these bounds by up to 6 mm. A goal whose heading is opposite to the robot's heading,
+  exactly or to within a fraction of a degree, can turn either way: the controller turns by the sign of the difference
+  between the goal's heading and the heading of the pelvis' commanded target, taken between minus and plus half a turn.
+  A goal sent while the base still moves (`base_moving` true) starts from the present commanded velocity, which changes
+  only within the acceleration limits; its path can then leave the straight line by up to 0.3 m more. `stand_height`
+  moves at 0.15 m/s.
 * Base speed: the controller keeps the pelvis' commanded target at most 5 cm ahead of the measured pelvis (section 3),
   and the pelvis trails its target the more the faster it moves, so this limit also acts on a robot that nothing
   obstructs: from a commanded speed of about 0.49 m/s along or near the room's y axis and from about 0.54 m/s in every
@@ -287,11 +287,11 @@ never reported, only drawn in the camera images.
 * a loose object not held, and not let go of in the last 2 s, moving faster than 4 m/s (struck).
 
 The 0.2 s is counted over whichever robot link presses hardest at each tick, so it need not be one link's. A violation
-that happens during a `step` is reported once, in the `events` of that `step`'s reply: `safety:robot_contact:<a>/<b>` (a
-robot link, by its model name with the prefix `a/`, and a body it was pressing on, in either order; `world` for the
-walls, the couch and the plant), `safety:thrown:<object>` or `safety:struck:<object>` (the loose object by its model
-name). An object thrown by a `command` that opens the hand holding it is a violation all the same, but no reply reports
-it.
+that happens during a `step` is reported once, in the `events` of that `step`'s reply (the first 50 of an episode; later
+ones are not reported): `safety:robot_contact:<x>/<y>` (a robot link, by its model name with the prefix `a/`, and a body
+it was pressing on, in either order; `world` for the walls, the couch and the plant), `safety:thrown:<object>` or
+`safety:struck:<object>` (the loose object by its model name). An object thrown by a `command` that opens the hand
+holding it is a violation all the same, but no reply reports it.
 
 ## 10. Budgets per episode
 
