@@ -2748,6 +2748,12 @@
     "spec_hash": "sha256:2549de9866fdfb51d56a5e77afa47385088b0c889e0fd6261103639fe9956449"
   },
   {
+    "content_digest": "sha256:758957dfa393663663c3283877acaea1c461ac14b94add11761d210678bbd7d5",
+    "since": "2026-12-04T01:05:52Z",
+    "slug": "swarm_uwb_cooperative_localization",
+    "spec_hash": "sha256:0cd9a5c4fe6c01ef8b613db177188cdfb9d5d2248ed2a2e4d187c99774aed35e"
+  },
+  {
     "content_digest": "sha256:68fa65a9c10418b4c6764722c964010cbd37483e8fed52e923012c3d687a3bb4",
     "since": "2026-12-03T11:40:47Z",
     "slug": "tensegrity_cad_design_from_photos",
