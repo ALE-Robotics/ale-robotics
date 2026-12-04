@@ -87,10 +87,11 @@ range. It must finish within 10 minutes per instrument on 2 CPU cores and 4 GB o
 Each episode's commands are then played on its instrument. From run to run the cables and the
 servos behave slightly differently, by a few percent. At every command instant after the
 first 0.25 s the positions of both jaw tips are compared with the positions the requested
-pose puts them at (the datasheet's kinematics with that instrument's true dimensions). The
-score is the **root-mean-square jaw-tip position error in millimetres** over all instruments,
-episodes, both jaws and all those instants: lower is better, and it is compared with what a
-careful reference compensator achieves.
+pose puts them at (the datasheet's kinematics with that instrument's true dimensions). Over
+all instruments, episodes, both jaws and all those instants this gives the
+**root-mean-square jaw-tip position error `e`** in millimetres, and the score is
+**`max(0, 1 - e / 0.3 mm)`**: 1 for wrists that go exactly where they are told, 0 for an error
+of 0.3 mm or more. The reward is that score.
 
 An episode that is missing from the response, has the wrong number of rows or contains a
 non-finite value is played with the stock firmware's commands for that trajectory instead

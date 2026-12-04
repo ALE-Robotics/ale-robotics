@@ -8,9 +8,16 @@ stock-firmware motion, the stereo endoscope's video rendered here, the endoscope
 reports), hands it with a request of hidden trajectories to the program, run once at the
 agent's UID (`robotics_grader.deprivileged`), and plays the returned motor-command sequences
 through that instrument back to back, in the request's order, from the state the recording left
-(nothing re-settles the wrist), each with fresh run-to-run friction and servo variation. The metric is
-the RMS jaw-tip position error (mm) over all instruments, both jaws and every scored
-instant: a cost, direction lower.
+(nothing re-settles the wrist), each with fresh run-to-run friction and servo variation. It
+measures the RMS jaw-tip position error (mm) over all instruments, both jaws and every scored
+instant, and the metric is the score that error gives, tip_accuracy_score =
+max(0, 1 - rmse / 0.3 mm): 1 for a wrist that goes exactly where it is told, 0 at 0.3 mm or
+more. A careful recalibration of the cable relations leaves more than 0.3 mm even with the
+servo lag compensated (the datasheet's relations re-fitted by least squares from the true joint
+angles of the calibration recording, plus first-order lag inversion: 0.40 mm pooled over 200
+instruments, below 0.3 mm in about one set of eight in a million), so the score counts only
+what a submission achieves beyond that: the lost motion, and the angles it has to read from
+the video.
 
 What keeps the number honest:
 * tests/ (this file, the plant, the anchor) is absent while the agent works;
@@ -41,7 +48,7 @@ import plant as P  # noqa: E402
 import render_frames as RF  # noqa: E402
 from robotics_grader import (  # noqa: E402
     deprivileged,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     seed_rng,
     stage_config,
@@ -57,6 +64,7 @@ NUMERICS_ENV = {
     "OPENBLAS_CORETYPE": "Haswell",
 }
 MAX_RESPONSE_BYTES = 200 * 1024 * 1024
+ZERO_SCORE_RMSE_MM = 0.3      # the tip error that scores 0 (instruction.md states it)
 
 
 def tip_sq_errors(inst, desired_joints, actual_joints, skip):
@@ -170,7 +178,7 @@ def as_commands(raw, n):
 def main():
     config = stage_config()
     rng = seed_rng()
-    anchor, anchor_meta = read_anchor()
+    anchor, _ = read_anchor()
     skip = int(round(float(config.get("skip_seconds", 0.25)) / P.DT))
     entry = os.path.join(agent_home(), "submission", "run.sh")
     if not os.path.isfile(entry):
@@ -213,21 +221,22 @@ def main():
         write_verdict(zero_verdict(reason=reason, anchored=anchor is not None), diagnostic=reason)
         return
 
-    verdict = ratio_rewards(
-        measured, anchor,
-        cap=config.get("scoring_cap", 1.5),
-        higher_is_better=anchor_meta.get("direction", "lower") == "higher",
-        metric_name="tip_rmse_mm",
-        extra=dict(episodes_invalid=bad, commands_clipped=clipped,
+    # The reward is the score as measured; tests/anchor.json is the record of the reference's
+    # own score and is not part of it.
+    score = max(0.0, 1.0 - measured / ZERO_SCORE_RMSE_MM)
+    verdict = measured_rewards(
+        score,
+        metric_name="tip_accuracy_score",
+        extra=dict(tip_rmse_mm=measured, episodes_invalid=bad, commands_clipped=clipped,
                    worst_instrument_rmse_mm=max(per_inst)),
-        full_at=anchor_meta.get("full_at", 1.0),
+        anchor_recorded=anchor is not None,
     )
-    diagnostic = "tip RMSE {:.4f} mm over {} instruments, {} episodes ({} invalid); {}".format(
-        measured, len(cases), n_eps, bad, "; ".join(notes))
+    diagnostic = ("tip RMSE {:.4f} mm over {} instruments, {} episodes ({} invalid), "
+                  "score {:.4f}; {}").format(measured, len(cases), n_eps, bad, score,
+                                             "; ".join(notes))
     write_verdict(verdict, diagnostic=diagnostic)
-    print("[grader] measured={:.4f} anchor={} ratio={:.3f} reward={:.3f}".format(
-        measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"]),
-        file=sys.stderr, flush=True)
+    print("[grader] tip_rmse_mm={:.4f} score={:.4f} anchor={} reward={:.3f}".format(
+        measured, score, anchor, verdict["rewards"]["reward"]), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
