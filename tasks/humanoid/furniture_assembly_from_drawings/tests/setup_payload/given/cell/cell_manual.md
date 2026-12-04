@@ -100,15 +100,15 @@ load (0 when it holds nothing).
   axes without a turn is straight); a turn during the move can bend it further. For a move that starts at rest, over
   all directions and turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most
   1.5 cm on a move of up to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer
-  moves (without a turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a pelvis that rests
-  on its commanded target. At the end of a goal move the controller puts the target on the goal from up to 5 mm away and
-  `base_moving` turns false in that tick, while the pelvis still closes about 5 mm to it over the next 0.4 s (about
-  3 mm, over the next 0.3 s, after a velocity command is replaced by zero); a goal sent in that time can exceed these
-  bounds by up to 6 mm. A goal whose heading is exactly opposite to the robot's heading can turn either way: the
-  controller turns by the sign of the difference between the goal's heading and the heading of the pelvis' commanded
-  target, taken between minus and plus half a turn. A goal sent while the base still moves (`base_moving` true) starts
-  from the present commanded velocity, which changes only within the acceleration limits; its path can then leave the
-  straight line by up to 0.3 m more. `stand_height` moves at 0.15 m/s.
+  moves (without a turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a goal sent while
+  the pelvis rests on its commanded target. When a move stops (a goal is reached or cancelled, or a velocity command is
+  replaced by zero), `base_moving` reads false at once while the pelvis still closes the last millimetres to its target;
+  a goal sent within a second of that can exceed these bounds by up to 6 mm. A goal whose heading is opposite to the
+  robot's heading, exactly or to within a fraction of a degree, can turn either way: the controller turns by the sign of
+  the difference between the goal's heading and the heading of the pelvis' commanded target, taken between minus and
+  plus half a turn. A goal sent while the base still moves (`base_moving` true) starts from the present commanded
+  velocity, which changes only within the acceleration limits; its path can then leave the straight line by up to 0.3 m
+  more. `stand_height` moves at 0.15 m/s.
 * Base speed: the controller keeps the pelvis' commanded target at most 5 cm ahead of the measured pelvis (section 3),
   and the pelvis trails its target the more the faster it moves, so this limit also acts on a robot that nothing
   obstructs: from a commanded speed of about 0.49 m/s along or near the room's y axis and from about 0.54 m/s in every
