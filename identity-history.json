@@ -1506,6 +1506,12 @@
     "spec_hash": "sha256:a1dd144b8134ab5a5fd83bda87b795b07af29489ff0cfbd03cb74a1f1d864d6c"
   },
   {
+    "content_digest": "sha256:887b9eef81bac2d4f1910b07ede099945ee802e5d069d4a7e9eed5e334e6a0d4",
+    "since": "2026-12-04T00:42:39Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:fe80647c01a8378d01ea66dffc9a62d2e6f27e425d9dd25757c505d8d761f887"
+  },
+  {
     "content_digest": "sha256:da627c1847cb41e2eaeb9486f70ba728483a68bb5a6a0a8aaecc9545c1a686e3",
     "since": "2026-12-03T11:42:44Z",
     "slug": "pipe_spool_push_fit_assembly",
