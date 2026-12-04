@@ -7,7 +7,9 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-03 (§23: the graders score as measured: the kit's reward is the
+> Last updated: 2026-12-03 (§24: `vendor/ale` @ `43abab5`, the Codex CLI harness switches
+> the provider's web search off unless the task's network is open). Before that: 2026-12-03
+> (§23: the graders score as measured: the kit's reward is the
 > task's metric itself, the benchmark's gate accepts a reference solution at its review
 > line, and `tests/anchor.json` is review material; every task carries the new kit, the
 > grasp task's metric is a fraction, `keyed_nut_peg_assembly` is at amendment 13, and four
@@ -1481,6 +1483,72 @@ tasks, which vendor the kit in the same pull request.
     score if a grader ever passes one; no task does, and the lint now refuses such a metric
     name before a run. The schema of the registry export is tighter without a version bump
     (above). Both stay as they are.
+
+## 24. 2026-12-03 — the engine pin switches the Codex CLI harness's web search off
+
+`vendor/ale` moves from `01de168` to `43abab5`: one commit on top of `01de168`, in the
+Codex CLI harness (engine version still 0.1.1). At `01de168`, as at `bfb7505`, the
+configuration the harness writes for Codex CLI 0.146.0 named no web search, and its launch
+line added `--search` only when the run's `web_search` setting was on. With the setting off
+nothing reached the CLI, so the CLI's own default held: under the full access the harness
+gives it, OpenAI's hosted web search, live. Every model request of a Codex CLI episode at
+those pins offered the tool `{"type": "web_search", "external_web_access": true}`, which
+runs on the provider's side, outside the sandbox's network policy, although every task here
+declares `network_mode = "no-network"`, and also when the run's configuration said
+`web_search = false`.
+
+- **What the commit changes.** The generated configuration always sets the top-level key
+  `web_search`: `"live"` only when the run's `web_search` setting is on and the task's
+  network is open (`network_mode = "public"` in its `task.toml`), otherwise `"disabled"`.
+  The launch line no longer adds `--search` (the engine's maintainers found that Codex
+  rejects it after `exec`). `HarnessSession` gains `provider_web_tools`, which the episode
+  sets from the task's network mode. The setting's default becomes on, used only when the
+  network is open; a run configuration that says `web_search = false` keeps meaning off. No
+  task here has an open network, so every Codex CLI episode now runs with
+  `web_search = "disabled"`. A run's lock records the setting, not the state: a run made
+  with the preset alone records `web_search: true` and still runs without the tool. Seven
+  files differ from `01de168`: `ale-core`'s `harness.py`, `episode.py`, the Codex CLI
+  adapter, its settings, its preset, its README and its unit test.
+- **Whose lines.** The engine's own maintainers made this repair on their main line
+  (`c5d3c711`, merged 2026-11-18 together with a second commit for the Gateway); the pin's
+  base, `bfb7505`, is older. The six source changes of `43abab5` are that commit's lines
+  for the Codex CLI harness, unchanged; the unit test is new.
+- **Where the commit is.** Not on the engine's `main`: it is the tip of the branch
+  `fix/codex-cli-web-search-off` of a fork in the engine's repository network, a new branch
+  whose parent is `01de168`. The submodule's URL serves it by commit ID, so `.gitmodules` is
+  unchanged, and a fetch of `43abab5` by its ID through that URL into an empty repository
+  resolves it (tested without credentials). Keep both branches:
+  `fix/codex-cli-web-search-off` for this pin (if it is deleted, `43abab5` can stop
+  resolving) and `feat/antigravity-gemini-4`, which holds `01de168`, the pin before it
+  (`01de168` is also `43abab5`'s parent).
+- **Checked.** The engine's unit tests as its CI runs them (`pytest -m unit`): 1874 passed
+  at `43abab5`, 1871 at `01de168`; the three new cases fail at `01de168`. Codex CLI 0.146.0,
+  installed once by the adapter's own install function (the installing code is the same at
+  both pins), then configured and started by the adapter of each tree, against a stand-in
+  Responses endpoint that records each request and answers a fixed text, on a Docker
+  network without a route out in every run (no model, no login); "closed" and "open" are
+  what the session told the adapter about the task's network:
+  at `01de168` with `web_search = false` the turn's model request offered
+  `{"type": "web_search", "external_web_access": true}`; at `43abab5`, with the setting off
+  and with it on, the network closed, it offered no tool whose type or name contains "web";
+  with the setting on and the network open it offered that entry again. Apart from that
+  entry and per-run identifiers the requests were the same.
+- **Not checked.** An episode through the engine (`ale run`) at `43abab5`; an episode
+  against OpenAI's API; and, of the CLI, any request after a session's first, a subagent's
+  thread and a resumed session (the stand-in saw one request per run).
+- **What it does not close.** A search request that an agent's own process writes to the
+  Gateway is still forwarded in three of the Gateway's four dialects: Anthropic Messages,
+  OpenAI Responses and OpenAI Chat Completions pass a provider-side web tool on whatever
+  the task's network, and only the Gemini dialect refuses one. The agent's processes hold
+  the Gateway's address and token. The engine's second commit of that repair closes this
+  and is not taken here. The other harnesses are as they were: none of them switches a
+  provider-side web tool off by itself; where a harness has a setting for it (Claude
+  Code's `disallowed_tools`, Muse Code's `web_tools`), a run's configuration has to.
+- **Nothing else changes.** No task folder changes. `ale lint` of `tasks/` and `templates/`
+  and the GPU-model check pass at `43abab5` as at `01de168`. The registry export gives every
+  one of the 72 tasks the same `spec_hash` and `content_digest` under both pins, so
+  `identity-history.json` needs no re-export. What this file, `CLAUDE.md` and
+  `docs/contributing-a-task.md` §7 say about `01de168` holds at `43abab5`.
 
 ## Open items
 
