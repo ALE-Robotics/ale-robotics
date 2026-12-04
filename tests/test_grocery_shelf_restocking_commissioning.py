@@ -17,7 +17,9 @@ task that runs is the bench runner's Controller class, on a stand-in controller 
 DUAL MODE (experimental branch): main's program item and one live graded episode in one session and one verify (their
 own tests: test_grocery_shelf_restocking_dual_mode.py). Main's tests/verify.py lives on byte for byte as
 tests/offline_verify.py (the dual verify.py runs it for the program item): the checks of main's grader read it there
-(MAIN_VERIFY). The commissioning service closes when the graded episode starts (its status file gains
+(MAIN_VERIFY). Of the files frozen by the hidden set's selection, the dual mode changed two (DUAL_CHANGED): the
+verifier's entry, which lives on as tests/offline_verify.py, and the oracle's entry, main's text with the play of the
+graded episode appended. The commissioning service closes when the graded episode starts (its status file gains
 `commissioning_closed`), the agent's home gains commission/run_graded.py, and the session is the 4-hour preparation
 window and the 3-hour graded window.
 """
@@ -59,6 +61,10 @@ PIN = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
 
 #: main's verifier: tests/verify.py on main; in the dual mode it lives on byte for byte as tests/offline_verify.py
 MAIN_VERIFY = TASK / "tests/offline_verify.py"
+#: the frozen files the dual mode changed: where main's file is now, and where the dual mode's own part of it begins
+#: (None: main's file is all of it; the part before the cut is main's file)
+DUAL_CHANGED = {"tests/verify.py": ("tests/offline_verify.py", None),
+                "solution/solve.sh": ("solution/solve.sh", b"# Dual mode (experiment, never merged into main)")}
 
 
 def flat(text):
@@ -99,6 +105,21 @@ class Copies(unittest.TestCase):
                        if p.is_file() and "__pycache__" not in p.parts)
         self.assertEqual(files, sorted(["bench.json", "commissiond.py", "start.sh"] + list(SIMULATOR)),
                          "the service's folder holds the daemon, the simulator and the bays; never the credit")
+
+
+class SelectionRecord(unittest.TestCase):
+    def test_the_frozen_hashes_are_the_files(self):
+        rec = json.loads((TASK / "tests/hidden/episode_selection.json").read_text())
+        for rel, digest in rec["frozen"].items():
+            if rel in DUAL_CHANGED:
+                where, cut = DUAL_CHANGED[rel]
+                data = (TASK / where).read_bytes()
+                if cut is not None:
+                    data = data[:data.index(cut)]
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest, rel)
+                continue
+            self.assertEqual(sha256(TASK / rel), digest, rel)
+        self.assertTrue(set(DUAL_CHANGED) <= set(rec["frozen"]))
 
 
 class CommissioningService(unittest.TestCase):

@@ -14,15 +14,15 @@
  "episode_file": "episode.json",
  "cell_src": "cell",
  "cell_sha256": {
-  "episode.py": "4bab34b617e212cccb0fc7e0ada37f799508c2a303848103fca878c828f6c37f",
+  "episode.py": "ea07397e321257cd3227d36bf4b3fa631f8d6ca55067c6f797fbcbdc15f3b26a",
   "spool_env.py": "41e9a673dd511118aefd4474d67a1beb3be7312aeeef5a7147c78f8af52a1750",
   "spool_geom.py": "913cc139baa2d4558299e440bbe7fc2b7b6df547dccf32ab80d6ac4441c86515",
   "spool_look.json": "ebf55376866c268fbaefc5d21e9abc276a99c0a47de09a4a6e56d24ba3bdc2ee",
   "spool_looks.py": "94f21effe4e817f1fe1b78dbd8397b08f5e0d36626adb2091eb7786057f3a717",
   "spool_parts.py": "bcde3be16163cca4ae465fe6686e24c98cd1cfab45e42e93cddcc809474451a6",
-  "spool_render.py": "cac5862380beb10cae1fa099c9c5c309b5346ca6a6d0e7bd0d0a6a02c7c2cb72",
+  "spool_render.py": "c720faaaad94e0930105596a31761137265d2a88d8b02932a5185710f8490491",
   "spool_scene.py": "82dbd60fc6ef371daa6a57da958a407592b965a09ca07d2edfd9ff52967f9fe6",
-  "spool_sim.py": "d6b03bbc1575650ce21b4d798165fac3feaee1841b7f2776d1244d332c22b685"
+  "spool_sim.py": "9211d3b9d871c0af41d958162ceb21ac742fe15f9fc13f0ac309c4b3fa747ec4"
  },
  "env": {
   "VIRTUAL_ENV": "/opt/venv",

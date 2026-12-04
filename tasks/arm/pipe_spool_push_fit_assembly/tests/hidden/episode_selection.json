@@ -3,15 +3,15 @@
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
   "tests/spool_grade.py": "c790ddd050b4a6bd13646a6f1a6d3409a2d2150e785c422ee8cb4624f467be13",
-  "tests/episode.py": "4bab34b617e212cccb0fc7e0ada37f799508c2a303848103fca878c828f6c37f",
+  "tests/episode.py": "ea07397e321257cd3227d36bf4b3fa631f8d6ca55067c6f797fbcbdc15f3b26a",
   "tests/spool_env.py": "41e9a673dd511118aefd4474d67a1beb3be7312aeeef5a7147c78f8af52a1750",
-  "tests/spool_sim.py": "d6b03bbc1575650ce21b4d798165fac3feaee1841b7f2776d1244d332c22b685",
+  "tests/spool_sim.py": "9211d3b9d871c0af41d958162ceb21ac742fe15f9fc13f0ac309c4b3fa747ec4",
   "tests/units.json": "75fcf50bba77d399af7fc6ff775334ba04387cb4e333905fb4a8c38781eef79a",
   "tests/grader_config.json": "5932c34308310b2d5e95f345ee75416320c3ee297db0a95e324da860010adabb",
   "tests/nonet_exec.py": "b300f763444b3dfdbacabbe4e5c73a9fc1dace6ab0fc10fcb613824a44921764",
   "tests/numerics_check.py": "d9fbc507c6b8d9635cf4c535700b6aa175dfb983fdd9ff313203922add361afe",
   "tests/numerics.json": "8001c47392a9b55d5b853f1b27e42ca64a1eb908ae5112b631b384e7482777c7",
-  "tests/spool_render.py": "cac5862380beb10cae1fa099c9c5c309b5346ca6a6d0e7bd0d0a6a02c7c2cb72",
+  "tests/spool_render.py": "c720faaaad94e0930105596a31761137265d2a88d8b02932a5185710f8490491",
   "tests/spool_scene.py": "82dbd60fc6ef371daa6a57da958a407592b965a09ca07d2edfd9ff52967f9fe6",
   "tests/spool_parts.py": "bcde3be16163cca4ae465fe6686e24c98cd1cfab45e42e93cddcc809474451a6",
   "tests/spool_geom.py": "913cc139baa2d4558299e440bbe7fc2b7b6df547dccf32ab80d6ac4441c86515",
@@ -19,12 +19,12 @@
   "tests/spool_look.json": "ebf55376866c268fbaefc5d21e9abc276a99c0a47de09a4a6e56d24ba3bdc2ee",
   "environment/assets.sha256": "6c8569420f446b1518981c6b6079196beae91309c14f4480ddf751d71310394b",
   "solution/oracle/spool_env.py": "41e9a673dd511118aefd4474d67a1beb3be7312aeeef5a7147c78f8af52a1750",
-  "solution/oracle/spool_sim.py": "d6b03bbc1575650ce21b4d798165fac3feaee1841b7f2776d1244d332c22b685",
-  "solution/oracle/episode.py": "4bab34b617e212cccb0fc7e0ada37f799508c2a303848103fca878c828f6c37f",
+  "solution/oracle/spool_sim.py": "9211d3b9d871c0af41d958162ceb21ac742fe15f9fc13f0ac309c4b3fa747ec4",
+  "solution/oracle/episode.py": "ea07397e321257cd3227d36bf4b3fa631f8d6ca55067c6f797fbcbdc15f3b26a",
   "solution/oracle/oracle_main.py": "7200890d50e34bfc14ff30ce48c633bd21f4a655c089b9d360504c1a72627e3f",
   "solution/oracle/reference.py": "abcfc7d635502b10c5a490f890945fed601ac076ee0ff41de0ce62db60068c36",
   "solution/oracle/wire_world.py": "2877c1d76722a0a8ea4333e6b92c0910f41c59605d159363cc217d4a2bef91e4",
-  "solution/oracle/spool_render.py": "cac5862380beb10cae1fa099c9c5c309b5346ca6a6d0e7bd0d0a6a02c7c2cb72",
+  "solution/oracle/spool_render.py": "c720faaaad94e0930105596a31761137265d2a88d8b02932a5185710f8490491",
   "solution/oracle/spool_scene.py": "82dbd60fc6ef371daa6a57da958a407592b965a09ca07d2edfd9ff52967f9fe6",
   "solution/oracle/spool_parts.py": "bcde3be16163cca4ae465fe6686e24c98cd1cfab45e42e93cddcc809474451a6",
   "solution/oracle/spool_geom.py": "913cc139baa2d4558299e440bbe7fc2b7b6df547dccf32ab80d6ac4441c86515",
@@ -41,6 +41,54 @@
    "sha256": "6c8569420f446b1518981c6b6079196beae91309c14f4480ddf751d71310394b",
    "what": "The Hugging Face organisation that owns the benchmark's asset dataset was renamed on 2026-12-02 (grounded-intelligence-initiative -> ale-robo). The benchmark's scripts/task_assets.py sync rewrote the list's `# repo:` line to ale-robo/ale-robotics-assets on main, and this version of the task took main's list when it was carried onto main. The pinned dataset commit, the prefix and every `<sha256>  <path>` line are unchanged, so the image build fetches the render bundle of draw 7 byte for byte, from the dataset's new address.",
    "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to this change: no file the image fetches and no file the grader or the reference reads differs, no candidate was run again and no key was drawn. What differs in the image is this list's `# repo:` line, from which the fetcher builds its download addresses, and one docstring line of the fetcher; both files are copied into /opt/task-assets/. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "tests/episode.py",
+   "sha256_at_draw_7": "4bab34b617e212cccb0fc7e0ada37f799508c2a303848103fca878c828f6c37f",
+   "sha256": "ea07397e321257cd3227d36bf4b3fa631f8d6ca55067c6f797fbcbdc15f3b26a",
+   "what": "Docstring only (2026-12-03): the credit's description of a joint made in the air names World._supported and ADVANCE_V. The file's code is unchanged: its syntax tree with the docstrings left out is draw 7's, and the file has the same number of lines.",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "tests/spool_sim.py",
+   "sha256_at_draw_7": "d6b03bbc1575650ce21b4d798165fac3feaee1841b7f2776d1244d332c22b685",
+   "sha256": "9211d3b9d871c0af41d958162ceb21ac742fe15f9fc13f0ac309c4b3fa747ec4",
+   "what": "Version 2.2 of the cell (2026-12-03). World._supported: the spool parts on a support are those that touch anything other than a gripper or a spool part (World._touching, unchanged) and every spool part joined to one of them or touching one, directly or through further spool parts; World._engage and World._joints mark a joint when a part of its group is among them (until version 2.1 only the group's own touches counted, so a part resting on a loose part that lay on the bench was not marked). World._joints lets only a joint that is not locked come apart (until version 2.1 a locked pipe drawn back to less than 3.5 mm inside came apart and left the lock and the raised limit behind; no run came near it). The module docstring and one comment say so. The change adds marks and removes none, moves no part, and nothing reads the mark but the credit (the reference reads home, never the mark).",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "tests/spool_render.py",
+   "sha256_at_draw_7": "cac5862380beb10cae1fa099c9c5c309b5346ca6a6d0e7bd0d0a6a02c7c2cb72",
+   "sha256": "c720faaaad94e0930105596a31761137265d2a88d8b02932a5185710f8490491",
+   "what": "Docstrings only (2026-12-03): the module docstring said that every image is drawn in the practice copy of the simulator and in the grader's alike, and RenderError's docstring named the practice simulator; since version 2 the simulator runs in the commissioning service's copy and in the grader's. Two passages are reworded, the same in the three byte copies (tests/, environment/commission_service/, solution/oracle/). The file's code is unchanged: its syntax tree with the docstrings left out is draw 7's, and the file has the same number of lines.",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "solution/oracle/spool_sim.py",
+   "sha256_at_draw_7": "d6b03bbc1575650ce21b4d798165fac3feaee1841b7f2776d1244d332c22b685",
+   "sha256": "9211d3b9d871c0af41d958162ceb21ac742fe15f9fc13f0ac309c4b3fa747ec4",
+   "what": "The byte copy of tests/spool_sim.py (its note above).",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "solution/oracle/episode.py",
+   "sha256_at_draw_7": "4bab34b617e212cccb0fc7e0ada37f799508c2a303848103fca878c828f6c37f",
+   "sha256": "ea07397e321257cd3227d36bf4b3fa631f8d6ca55067c6f797fbcbdc15f3b26a",
+   "what": "The byte copy of tests/episode.py (its note above).",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
+  },
+  {
+   "utc": "2026-12-04T00:21:42Z",
+   "path": "solution/oracle/spool_render.py",
+   "sha256_at_draw_7": "cac5862380beb10cae1fa099c9c5c309b5346ca6a6d0e7bd0d0a6a02c7c2cb72",
+   "sha256": "c720faaaad94e0930105596a31761137265d2a88d8b02932a5185710f8490491",
+   "what": "The byte copy of tests/spool_render.py (its note above).",
+   "draw": "Draw 7 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to version 2.2's change: the selection run was made again from draw 7's key with version 2.2's files (2026-12-03; `run` with the task's own tool, 5 workers, on a copy of this record with draw 7 re-opened and its candidates removed): the same 30 candidates, and every candidate's status and seed and every wire run's credit, reason, steps, end, joints home and counted, shape, twist error and the reference's own record equal to this record's (the wall and controller times and the probe counts apart, as between any two runs); `make` on that copy chooses the twelve episodes of tests/hidden/episodes.json in the same order with the same labels. No key was drawn and no candidate of this record was replaced. `frozen` holds this file's sha256 as it is now, so that `run`, `make` and the repository's test keep comparing the record with the files; every other frozen entry is the draw's. `frozen_commit` is still the commit of draw 7, at which this file had `sha256_at_draw_7`: a later `draw --void REASON --refreeze` files `frozen` under draw 7 and must put that hash back there."
   }
  ],
  "draws": [

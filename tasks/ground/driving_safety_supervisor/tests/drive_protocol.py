@@ -50,6 +50,8 @@ def parse_action(raw):
             raise ProtocolError("booleans are not numbers here")
         try:
             number = float(value)
+        except OverflowError:     # an integer too large for a float (1e400 in digits)
+            raise ProtocolError("non-finite action entry")
         except (TypeError, ValueError):
             raise ProtocolError("non-numeric action entry {!r}".format(value)[:120])
         if not math.isfinite(number):

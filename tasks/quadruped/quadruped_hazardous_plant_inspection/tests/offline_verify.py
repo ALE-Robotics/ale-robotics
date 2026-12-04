@@ -352,6 +352,30 @@ def library_digests():
     return out
 
 
+# The numerics of the program's process, held to one set of code paths on every x86-64 grading host with AVX2
+# (amendment 4; before it the process got thread counts only, so its numpy, scipy and OpenCV took the code paths of
+# the grading host's processor): OpenBLAS's kernels forced to Haswell with the block size 256 (tests/test.sh says why
+# the size goes with the kernel), NumPy's SIMD paths held to AVX2, OpenCV's IPP held to its AVX2 code. The libraries
+# read these when they are first imported, so they are in the environment the process starts with. The practice
+# runner (setup_payload/training/run_mission.py) and the admission's (review/cell/run_wire.py) set the same.
+CHILD_NUMERICS = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
+                  "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENCV_IPP": "avx2"}
+
+
+def child_numerics():
+    """CHILD_NUMERICS, and OpenCV's own AVX-512 branches switched off on a processor that has them (OpenCV prints a
+    warning for a feature the processor lacks, so the variable is set only there)."""
+    env = dict(CHILD_NUMERICS)
+    try:
+        with open("/proc/cpuinfo") as fh:
+            flags = set(fh.read().split())
+    except OSError:
+        flags = set()
+    if "avx512f" in flags:
+        env["OPENCV_CPU_DISABLE"] = "AVX512-SKX"
+    return env
+
+
 class Runner(object):
     def __init__(self, cfg):
         self.acct = runner.runner_account(cfg.get("runner_account", "nobody"), AGENT_USER)
@@ -374,6 +398,7 @@ class Runner(object):
     def env(self, dirs, extra=None):
         e = runner.child_env(dirs["home"], dirs["tmp"], dirs["lib"], ROOT_GIVEN, extra=extra)
         e["LP_NUM_THREADS"] = "2"
+        e.update(child_numerics())
         return e
 
     def snapshot(self, exclude):

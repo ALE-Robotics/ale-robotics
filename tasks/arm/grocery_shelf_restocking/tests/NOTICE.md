@@ -17,9 +17,11 @@
 - **The hidden episodes** (`hidden/episodes.json`) were chosen by `review/select_set.py` under the rule in its
   docstring, from seeds whose episodes `staging.keep` keeps (the tote alone is not enough; the reference's online
   strategy restocks every lane); `hidden/episode_selection.json` is its record (the key, the frozen files' sha256, every candidate run).
-  One change of a frozen file was recorded there without a new draw (`frozen_notes`, 2026-12-03): the last statement
-  of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading kit no longer writes;
-  the rule's runs never reach that statement.
+  Changes of frozen files were recorded there without a new draw (`frozen_notes`, each dated, each with the
+  file's sha256 at draw 10): the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped
+  reading a metric the grading kit no longer writes (the rule's runs never reach that statement); the asset
+  list's `# repo:` line follows the dataset's new name (the same files at the same revision); docstrings of
+  `verify.py` and `shelf_render.py` no longer speak of a copy of the simulator in the agent's home.
 - **The code**: `box_transport_env.py`, `shelf_sim.py`, `shelf_ctl.py`, `shelf_world.py`, `shelf_env.py` and the
   renderer's files (`shelf_render.py`, `shelf_scene.py`, `shelf_parts.py`, `shelf_geom.py`, `shelf_tex.py`,
   `shelf_looks.py`, `shelf_look.json`) are byte-identical in tests/, environment/commission_service/ and

@@ -37,7 +37,8 @@
 > `shoe_lacing_and_boxing`, `object_finding_and_organizing_on_messy_desk`,
 > `furniture_assembly_from_drawings`, `house_cleaning_with_tools`, `pump_skid_startup_and_operation`;
 > the static behavior, mobile and assembly tasks added to main since then follow (28 tasks on 2026-12-03, on main
-> `260dee87`, scores as measured: each item is its own measured score and the reward their mean). Each task folder
+> `260dee87`, scores as measured: each item is its own measured score and the reward their mean; on 2026-12-04 main
+> `7c832cde`, with the repairs of lab, pump skid, grocery, pipe spool v2.2 and plant inspection). Each task folder
 > here is main's task at that commit plus its dual form. The rules and the per-task status are in the pull request.
 
 ## 0. 2026-09-07 — created by the rebrand from "ALE Robotics"

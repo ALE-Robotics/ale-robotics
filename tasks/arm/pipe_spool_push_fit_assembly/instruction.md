@@ -54,11 +54,13 @@ finger. `task_card.md`, the equipment sheets, gives every number in one place.
    itself: a spool still held in the air, every part above the bench top, when the episode ends scores the same.
 
 **In free space.** A joint counts only if it was made in the air: if, at the moment its pipe goes past the O-ring or
-at any moment while its pipe is pushed further in until the joint is home, any part connected to it touches anything
-but the two grippers and the other spool parts (the bench, a robot's arm), the joint is made on a support and does
-not count. Once home, a joint is made: nothing that happens to it afterwards marks it, also when its pipe is pushed
-further in (as when the spool is set down on the bench). A home joint made on a support cannot be undone (it is
-locked). So one hand holds while the other pushes.
+at any moment while its pipe is pushed further in (faster than 1 mm/s) until the joint is home, any part connected to
+it touches anything but the two grippers and the other spool parts (the bench, a robot's arm), the joint is made on a
+support and does not count. A spool part that touches the bench, a robot's arm or anything else of that kind is
+itself a support while it does, and so is every spool part joined to it or touching it: at those moments no part
+connected to the joint may touch such a part either. Once home, a joint is made: nothing that happens to it
+afterwards marks it, also when its pipe is pushed further in (as when the spool is set down on the bench). A home
+joint made on a support cannot be undone (it is locked). So one hand holds while the other pushes.
 
 **What is hidden per unit.** The two elbows and the two pipes of a unit come from one batch:
 

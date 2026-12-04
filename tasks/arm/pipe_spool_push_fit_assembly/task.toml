@@ -1,14 +1,14 @@
 # Pipe spool push-fit assembly: two fixed Pandas build a small copper pipe spool in free space from two pipes and two
 # push-fit elbows, from RGB cameras and wrist force sensors. One hand holds a part while the other pushes the next part
 # home: a socket's O-ring lets a pipe in only when it comes square, then resists with the unit's insertion force up to
-# the socket's stop, and a joint counts only when it was pushed home in the air (nothing but the two hands and the
-# other spool parts touched the spool meanwhile). The spool has three joints and one geometric requirement, the twist
-# between the elbows' outlets from the work order. Each unit's fittings (insertion force, stop depth, turning torque,
-# clearance, mass) are hidden; each episode draws the pipes' lengths and places, the banded end, the elbows' places and
-# turns and the twist. The grader drives the agent's controller over a stdio wire on a fixed hidden set of 12 episodes,
-# each at most 2400 control steps (the cell's cycle time); the controller says when the job is done. The agent has
-# the equipment sheets and a commissioning service (three development batches under the service's own account, a
-# window of bench time), not the simulator.
+# the socket's stop, and a joint counts only when it was pushed home in the air (nothing but the two hands, and other
+# spool parts that were themselves clear of every support, touched the spool meanwhile). The spool has three joints
+# and one geometric requirement, the twist between the elbows' outlets from the work order. Each unit's fittings
+# (insertion force, stop depth, turning torque, clearance, mass) are hidden; each episode draws the pipes' lengths and
+# places, the banded end, the elbows' places and turns and the twist. The grader drives the agent's controller over a
+# stdio wire on a fixed hidden set of 12 episodes, each at most 2400 control steps (the cell's cycle time); the
+# controller says when the job is done. The agent has the equipment sheets and a commissioning service (three
+# development batches under the service's own account, a window of bench time), not the simulator.
 
 # DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
 # reward their mean, each item its measured score. The program item is main's, unchanged: the controller in

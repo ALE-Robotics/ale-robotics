@@ -199,6 +199,9 @@ class MadeInTheAir(unittest.TestCase):
         def _touching(self):
             return set(self.touch)
 
+        def _supported(self):
+            return set(self.touch)
+
         def group_of(self, part):
             return {"B", 0}
 
@@ -260,6 +263,168 @@ class MadeInTheAir(unittest.TestCase):
         self.assertTrue(cell.home(0))
 
 
+class SupportThroughSpoolParts(unittest.TestCase):
+    """A spool part that touches the bench (or anything else that is neither a gripper nor a spool part) is a support
+    itself while it does, and so is every spool part joined to it or touching it, directly or through further parts:
+    a joint is marked when a part of its group is on a support at its engagement or while its pipe advances faster
+    than ADVANCE_V (version 2.2; until then the mark looked at the joined group's own touches only, so a joint could
+    be made with the bench taking the push through a loose part). World._touching, _supported, groups, group_of,
+    _joints, home, depth and _lock run here alone on a stand-in cell whose contact list holds geom ids: 0 the bench, 1
+    an arm link, 2 and 3 a pad of each gripper, 10 pipe A, 11 pipe B, 20 and 21 the elbows. Pipe A is engaged in
+    elbow 0 and pushed in at 5 mm/s, held by one pad, elbow 0 by the other. No O-ring is in a list, so nothing engages
+    by itself."""
+
+    TABLE, ARM, PAD_L, PAD_R, GA, GB, GE0, GE1 = 0, 1, 2, 3, 10, 11, 20, 21
+    STOP = 0.022
+
+    @classmethod
+    def setUpClass(cls):
+        path = TASK / "tests/spool_sim.py"
+        tree = ast.parse(path.read_text())
+        world = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "World")
+        names = ("_touching", "_supported", "groups", "group_of", "_joints", "home", "depth", "_lock")
+        fns = [n for n in world.body if isinstance(n, ast.FunctionDef) and n.name in names]
+        assert sorted(f.name for f in fns) == sorted(names)
+        ns = constants(path, {"HOME_TOL", "LOCK_BACK", "ADVANCE_V", "OUT_DEPTH"})
+
+        class Np:
+            @staticmethod
+            def zeros(n):
+                return [0.0] * n
+        ns.update(np=Np, mujoco=None, math=None)
+        exec(compile(ast.Module(body=fns, type_ignores=[]), str(path), "exec"), ns)  # noqa: S102 - repository code
+        cls.ns = ns
+        outer = cls
+
+        class Cell:
+            def __init__(self, contacts, v=0.005, others=(), locked0=False):
+                class Contact:
+                    geom1 = [a for a, _ in contacts]
+                    geom2 = [b for _, b in contacts]
+
+                class D:
+                    ncon = len(contacts)
+                    contact = Contact()
+                self.d = D()
+                self.d.qpos = [0.008, 0.0, 0.0, 0.0]
+                self.d.qvel = [v, 0.0, 0.0, 0.0]
+
+                class M:
+                    jnt_range = {}
+                self.m = M()
+                self.unit = {"stop": outer.STOP, "f_ins": 15.0}
+                self.sockets = [(e, j) for e in (0, 1) for j in (0, 1)]
+                self.slide_q = self.slide_v = self.slide_j = [0, 1, 2, 3]
+                self.plate_sock, self.pipe_geom = {}, {}
+                self.part_of = {outer.GA: "A", outer.GB: "B", outer.GE0: 0, outer.GE1: 1}
+                self.hand_geom = {g: g in (outer.PAD_L, outer.PAD_R) for g in (0, 1, 2, 3, 10, 11, 20, 21)}
+                self.engaged = [("A", 1), None, None, None]          # pipe A in elbow 0, not home, being pushed in
+                self.dirty = [False] * 4
+                self.locked = [locked0, False, False, False]
+                self.peak_push = [0.0] * 4
+                for k, pipe, depth in others:                        # a finished joint elsewhere: home and locked
+                    self.engaged[k] = (pipe, 1)
+                    self.d.qpos[k] = depth
+                    self.locked[k] = float(depth)
+
+            def _disengage(self, k):
+                raise AssertionError("nothing comes apart here")
+
+        for name in names:
+            setattr(Cell, name, ns[name])
+        cls.Cell = Cell
+        cls.HANDS = [(cls.GA, cls.PAD_L), (cls.GE0, cls.PAD_R)]
+
+    def marked(self, contacts, **kw):
+        cell = self.Cell(self.HANDS + contacts, **kw)
+        cell._joints()
+        return cell.dirty[0]
+
+    def test_a_part_on_a_loose_part_that_is_on_a_support_is_on_a_support(self):
+        t = self
+        self.assertTrue(self.marked([(t.GE0, t.GE1), (t.GE1, t.TABLE)]),
+                        "the held elbow on an elbow that lies on the bench")
+        self.assertTrue(self.marked([(t.GE1, t.GE0), (t.TABLE, t.GE1)]), "the same, the contacts the other way round")
+        self.assertTrue(self.marked([(t.GA, t.GB), (t.GB, t.TABLE)]), "pipe A on pipe B, which lies on the bench")
+        self.assertTrue(self.marked([(t.GE0, t.GB), (t.GB, t.GE1), (t.GE1, t.TABLE)]), "through two loose parts")
+        self.assertTrue(self.marked([(t.GE0, t.GE1), (t.GE1, t.ARM)]),
+                        "a loose part against an arm link is a support too")
+        # a finished sub-assembly on the bench: pipe B home in elbow 1, elbow 1 on the bench, B touching nothing else
+        self.assertTrue(self.marked([(t.GA, t.GB), (t.GE1, t.TABLE)], others=[(2, "B", self.STOP)]),
+                        "through a joint of the part that is touched")
+
+    def test_parts_in_the_air_are_no_support(self):
+        t = self
+        self.assertFalse(self.marked([]))
+        self.assertFalse(self.marked([(t.GE0, t.GE1), (t.GE1, t.PAD_L)]),
+                         "a loose part held in a hand, clear of all else")
+        self.assertFalse(self.marked([(t.GE1, t.TABLE), (t.GB, t.TABLE)]),
+                         "loose parts on the bench that nothing touches")
+
+    def test_the_mark_keeps_its_moments(self):
+        t = self
+        lock = self.STOP - self.ns["LOCK_BACK"]
+        stack = [(t.GE0, t.GE1), (t.GE1, t.TABLE)]
+        self.assertFalse(self.marked(stack, v=0.5 * self.ns["ADVANCE_V"]),
+                         "the mark still needs the joint to engage or its pipe to advance faster than ADVANCE_V")
+        self.assertFalse(self.marked(stack, locked0=lock), "a locked joint is never marked")
+        self.assertTrue(self.marked(stack))
+
+    def test_the_groups_own_touches_mark_as_before(self):
+        t = self
+        self.assertTrue(self.marked([(t.GE0, t.TABLE)]))
+        self.assertTrue(self.marked([(t.ARM, t.GA)]))
+
+    def test_touching_still_names_only_the_parts_that_touch_a_support_themselves(self):
+        """The reference's set-down and the on_bench mutant read World._touching: it is unchanged."""
+        t = self
+        cell = self.Cell(self.HANDS + [(t.GE0, t.GE1), (t.GE1, t.TABLE)])
+        self.assertEqual(cell._touching(), {1})
+        self.assertEqual(cell._supported(), {0, 1, "A"})
+        self.assertEqual(self.Cell(self.HANDS)._supported(), set())
+        sim = (TASK / "tests/spool_sim.py").read_text()
+        self.assertIn("self.dirty[k] = bool(self._supported() & self.group_of(p))", sim)
+        self.assertIn("touch = self._supported()", sim)
+        self.assertIn("lambda: bool(w._touching())", (TASK / "solution/oracle/reference.py").read_text())
+        self.assertIn('and "B" in self.w._touching()', (TASK / "tests/review/mutants.py").read_text())
+
+
+class LockedJointStaysTogether(unittest.TestCase):
+    """The sheets say that a home joint cannot come out and that only a pipe that is not home comes out when it is
+    drawn back to less than 3.5 mm inside. World._joints lets only a joint that is not locked come apart (version
+    2.2; until then a locked pipe drawn back that far, more than 15 mm through its limit, came apart and left the
+    socket's lock and raised limit behind, so that a pipe engaged there again would have counted as home at once)."""
+
+    @classmethod
+    def setUpClass(cls):
+        MadeInTheAir.setUpClass()                     # the stand-in cell with the real _joints, home and _lock
+
+    def cell(self, depth, locked):
+        cell = MadeInTheAir.Cell(depth, locked=locked, touching=False)
+        cell.apart = []
+        cell._disengage = lambda k: cell.apart.append(k)
+        return cell
+
+    def test_a_locked_joint_never_comes_apart(self):
+        out = MadeInTheAir.ns["OUT_DEPTH"]
+        lock = MadeInTheAir.STOP - MadeInTheAir.ns["LOCK_BACK"]
+        for depth in (out - 5e-4, 0.0):
+            cell = self.cell(depth, lock)
+            cell._joints()
+            self.assertEqual(cell.apart, [], depth)
+            self.assertTrue(cell.home(0), depth)
+            self.assertEqual(cell.locked[0], lock)
+
+    def test_a_joint_that_is_not_locked_comes_apart_as_before(self):
+        out = MadeInTheAir.ns["OUT_DEPTH"]
+        cell = self.cell(out - 5e-4, False)
+        cell._joints()
+        self.assertEqual(cell.apart, [0])
+        cell = self.cell(out + 5e-4, False)
+        cell._joints()
+        self.assertEqual(cell.apart, [])
+
+
 class DocumentsSayWhatTheCellDoes(unittest.TestCase):
     """Version 2.1 read the whole instruction and the sheets against the code (tests/README.md, "The documents read
     against the code"); these are the sentences it changed, each beside the code that bears it out."""
@@ -281,6 +446,27 @@ class DocumentsSayWhatTheCellDoes(unittest.TestCase):
         self.assertIn("for _ in range(min(HOLD, EPISODE_STEPS - self.env.t)):", (TASK / "tests/episode.py").read_text())
         self.assertIn("PLACE_JITTER", sim)
         self.assertIn("return [float(rng.uniform(-j, j)), float(rng.uniform(-j, j))]", sim)
+
+    def test_the_advance_speed_and_the_parts_that_are_supports(self):
+        """Version 2.2: the instruction names the advance speed the sheets name (the cell's ADVANCE_V); both say that
+        a spool part on a support is a support (SupportThroughSpoolParts); and a locked joint never comes apart
+        (LockedJointStaysTogether)."""
+        sim = (TASK / "tests/spool_sim.py").read_text()
+        self.assertEqual(constants(TASK / "tests/spool_sim.py", {"ADVANCE_V"})["ADVANCE_V"], 0.001)
+        self.assertIn("and d.qvel[self.slide_v[k]] > ADVANCE_V]", sim)
+        instruction, sheets = flat(INSTRUCTION), flat(SHEETS)
+        self.assertIn("while its pipe is pushed further in (faster than 1 mm/s) until the joint is home", instruction)
+        self.assertIn("while its pipe advances in the socket (faster than 1 mm/s) until the joint is home", sheets)
+        self.assertIn("A spool part that touches the bench, a robot's arm or anything else of that kind is itself a "
+                      "support while it does, and so is every spool part joined to it or touching it: at those moments "
+                      "no part connected to the joint may touch such a part either.", instruction)
+        self.assertIn("A spool part that touches one of these is itself a support for as long as it does, and so is "
+                      "every spool part joined to it or touching it, directly or through further spool parts", sheets)
+        self.assertIn("if self.engaged[k] is not None and self.locked[k] is False and self.depth(k) < OUT_DEPTH:", sim)
+        for text in (instruction, sheets):
+            self.assertIn("cannot come out any more", text)
+        self.assertIn("A pipe that is not home and is drawn back until its end is less than 3.5 mm inside comes out",
+                      sheets)
 
     def test_which_failures_restart_the_controller(self):
         text = flat(INSTRUCTION)

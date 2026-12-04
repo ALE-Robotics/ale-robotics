@@ -139,11 +139,9 @@ class Pins(unittest.TestCase):
         cut = data.index(DUAL_CHANGED["solution/solve.sh"])
         self.assertEqual(hashlib.sha256(data[:cut]).hexdigest(), frozen["solution/solve.sh"])
         self.assertIn(b"play_graded.py", data[cut:])
-        notes = {n["path"] for n in SELECTION.get("frozen_notes", [])}
         for rel, digest in frozen.items():
-            if rel in DUAL_CHANGED or rel in notes or rel == "environment/assets.sha256":
-                continue
-            self.assertEqual(sha256(TASK / rel), digest, rel)
+            if rel not in DUAL_CHANGED:
+                self.assertEqual(sha256(TASK / rel), digest, rel)
 
     def test_the_anchors(self):
         dual = json.loads((TASK / "tests/anchor.json").read_text())
