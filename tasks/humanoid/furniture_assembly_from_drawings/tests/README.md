@@ -209,8 +209,8 @@ that merged this version, three in this file (above). Each of the eight that con
   8.9 mm from rest, on 0.5 m 33.9, 33.9 and 32.2 mm (the manual: 3.5 cm), the third review's figures under numpy 2.5.4
   to the digit. These are figures of a grid and of that stop: 1.5 cm keeps 4.1 mm of room over the largest of them,
   and is not proved for every direction and turn. Since 2026-12-04 the manual says that its bounds hold for a goal
-  sent while the pelvis rests on its target, and by how much a goal sent within a second of a stop can exceed them
-  (the section of that date, below).
+  sent while the pelvis rests on its target, what a goal sent before that can add, and that one sent after
+  `base_moving` has read false for one second stays within them (the section of that date, below).
 - *The robot-robot rule* (section 8; `physics.py`, `Safety.tick`): the hardest single contact between the two robots
   counts, not a sum.
 - *`base_moving` under a tiny command* (section 6; `cell.py`, `get_state`): it is true when the commanded velocity's
@@ -236,59 +236,104 @@ No file of the cell, the lab, the reference, the grader or the scoring changed, 
 
 **The defect.** `base_moving` (`cell.py`: the commanded velocity's norm above 1e-4) reads the controller's commanded
 velocity, not the pelvis. When the commanded target comes within 5 mm / 0.01 rad of a goal, `control.py` puts it on the
-goal and zeroes the commanded velocity in the same tick; after a velocity command is replaced by zero, or a goal is
-cancelled (`base_goal: null`, or a velocity command, which cancels a goal), the commanded velocity comes down within its
-acceleration limits. Either way the flag turns false while the pelvis, which trails its target, is still millimetres
-from it, by an amount that depends on the history. Section 5's bounds were measured from rest. The review of the change
-of 2026-12-03 found that a goal sent at the end of a goal move can leave its line by more than the printed 3.5 cm on a
-0.5 m move; the review of the first form of the sentence below found that its figure for a velocity stop ("about 3 mm,
-over the next 0.3 s") had been measured on commands held 2 s only, and that a short, reversed or two-command history or
-a cancelled goal leaves more.
+goal and zeroes the commanded velocity in the same tick, whatever the target's speed (the only place where it is set to
+zero outright); after a velocity command is replaced by zero, or a goal is cancelled (`base_goal: null`, or a velocity
+command, which cancels a goal), the commanded velocity comes down within its acceleration limits. Either way the flag
+turns false while the pelvis, which trails its target, is still off it, by an amount that depends on the history: up to
+the controller's 5 cm limit (section 5) when a goal sent while the base still moves is entered by the moving target.
+Section 5's bounds were measured from rest. The review of the change of 2026-12-03 found that a goal sent at the end of
+a goal move can leave its line by more than the printed 3.5 cm on a 0.5 m move. The reviews of the passage's first two
+forms found that each stated for every stop what had been measured for some kinds: the first gave a figure for a
+velocity stop ("about 3 mm, over the next 0.3 s") measured on commands held 2 s only; the second said "the last
+millimetres" and "up to 6 mm" of every goal that is reached, measured on goals sent at rest, while a goal sent while the
+base still moves, a few centimetres ahead on its line, is reached at speed with the pelvis centimetres from its target.
 
 **What changed.** After "these figures are bounds." section 5 now says: "They hold for a goal sent while the pelvis
-rests on its commanded target. When a move stops (a goal is reached or cancelled, or a velocity command is replaced by
-zero), `base_moving` reads false at once while the pelvis still closes the last millimetres to its target; a goal sent
-within a second of that can exceed these bounds by up to 6 mm. A goal whose heading is opposite to the robot's heading,
-exactly or to within a fraction of a degree, can turn either way: the controller turns by the sign of the difference
-between the goal's heading and the heading of the pelvis' commanded target, taken between minus and plus half a turn."
-(`control.py`: the turn part of a goal's approach is the gain times `wrap(goal yaw - target yaw)`, a value in [-pi,
-pi).) No printed bound or other figure changed. The sentence names no distance and no time for the stop itself: the
-first form did, and its figures held for one kind of stop only.
+rests on its commanded target. `base_moving` reads false as soon as the commanded velocity is zero, which can be before
+the pelvis is at rest: it may still be closing on its target, by millimetres after a goal sent at rest is reached, a
+goal is cancelled or a velocity command is replaced by zero, and by up to 5 cm after a goal that was sent while the base
+still moved is reached (the controller counts a goal as reached as soon as its target is within 5 mm and 0.01 rad of the
+goal, whatever the speed, and sets the commanded velocity to zero in that tick). A goal sent then can exceed these
+bounds, by millimetres in the first case and by centimetres in the second; a goal sent after `base_moving` has read
+false for one second stays within them. A goal whose heading is opposite to the robot's heading, exactly or to within a
+fraction of a degree, can turn either way: the controller turns by the sign of the difference between the goal's heading
+and the heading of the pelvis' commanded target, taken between minus and plus half a turn." (`control.py`: the turn part
+of a goal's approach is the gain times `wrap(goal yaw - target yaw)`, a value in [-pi, pi).) Two sentences beside it
+gained one clause each, which the passage would otherwise contradict: in section 5 a goal sent while the base still
+moves "starts from the present commanded velocity, which changes only within the acceleration limits, except that it is
+zero at once when a goal is reached and halved where the 5 cm limit acts" (`control.py`: a reach sets the commanded
+velocity to zero, and the 5 cm limit halves its forward and sideways parts in every tick it acts, as the manual's next
+bullet says); and section 6's sentence on a velocity command other than zero now ends "the flag is the commanded
+velocity's, so it can read false for a single tick in mid-move when the commanded velocity passes through zero (at a
+reversal, or under a goal sent while the base moved)" (`control.py`: each part of the commanded velocity moves towards
+its wanted value by at most its acceleration step a tick, so all of them can pass through zero in the same tick and
+leave it in the next). This passage changes no printed bound. It states what the controller guarantees (the flag's
+definition, the reach rule, the 5 cm limit), gives no distance or time for a stop beyond "millimetres" and that limit,
+and gives one rule a program can act on; each of its statements that is not the code's was measured over every kind of
+stop it names (below).
 
 **How it was measured.** In the task's image (MuJoCo 3.16.0, numpy 2.5.3, the pinned robot model), render off, with one
 robot alone in free motion driven by this cell's `robot.g1_spec`, `control.RobotController`, solver options and tick
-(the third review's harness: it reproduced the earlier runs' saved figures to the fourth decimal before the stops run,
-and every stop regenerated for a later run equalled that run's state bit for bit), and checked in the task's own `Cell`
-through `command`, `step` and `get_state`. Every line below was registered before its run. A departure is the largest
-distance of the pelvis, and of its commanded target, from the straight segment from where it was when the goal was sent
-to the goal.
+(the third review's harness: it reproduced the earlier runs' saved figures to the fourth decimal before each run, and
+every stop or reach regenerated for a later stage equalled its state bit for bit). Every line below was registered
+before its run. A departure is the largest distance of the pelvis, and of its commanded target, from the straight
+segment from where it was when the goal was sent to the goal; an exceedance is a departure minus the printed bound that
+applies (15, 35 and 170 mm; 140 mm on 1 m without a turn).
 
-- *The stops* ("when a move stops", "at once", "the last millimetres", "within a second"): 25,106 stops, each with and
-  without 3.86 kg on the wrists (the heaviest board's mass): velocity commands held from 2 ticks to 4 s and replaced by
-  zero (single-axis, with equal forward and sideways parts, other two-axis ones and with a turn; 6,380), reversed
-  commands (3,240), two-command histories (3,006), goals of 0.3 to 2 m cancelled by `base_goal: null` and by a zero
-  velocity command 0.05 to 1.5 s after they were sent (3,888 each) and goal ends of first goals of 6 mm to 1 m (4,704).
-  In every one `base_moving` read false in the first tick in which the commanded target no longer moved (at a goal's end
-  in the tick the target was put on the goal) and stayed false; so did `get_state` in the `Cell` for twelve histories of
-  every kind. In that tick the pelvis was up to 8.52 mm from its target (a two-command history ending in a reversal,
-  with the board's mass; at most 7.11 mm after a held command, 8.08 mm after a reversed one, 7.06 mm after a cancelled
-  goal, 5.52 mm at a goal's end), and it stayed within 0.5 mm of it from at most 0.51 s after the stop on (0.38 s at a
-  goal's end). Registered: above 12 mm, or later than 1.0 s, would have stopped the sentence.
-- *Goals sent within a second of a stop* ("can exceed these bounds by up to 6 mm"): from twelve of these stops (for each
-  kind the sentence names, a goal reached, a goal cancelled and a velocity command replaced by zero, the two of largest
-  distance and the two of longest closing time), second goals of 0.25, 0.5 and 1 m in 36 directions with 13 turns (-180
-  to 180 deg by 30 deg), sent 0, 1, 2, 3, 5, 8, 12, 20, 35 and 60 ticks after the stop, and local searches around the 30
-  moves of largest departure of each class (direction and turn within 15 deg by 3 deg, the send tick within 2 ticks; 1 m
-  without a turn also by 1 deg in direction): 201,019 moves. Before them, the goal-end run of the same day: second goals
-  on the same grid after 56 goal ends and 18 velocity stops held 2 s, sent 0 to 50 ticks after the stop, with the
-  board's mass, local searches, 2 m from three run-ups for information. The largest exceedance of a printed bound was
-  2.95 mm. Registered: at or below 6.0 mm the sentence says 6 mm; above 6.0 and up to 8.0 mm that figure rounded up;
-  above 8.0 mm it would have stopped.
-- *Goals sent 1 s or more after a stop* ("They hold for a goal sent while the pelvis rests on its commanded target"):
-  from 41 stops (for each of the six kinds of the list above the five of largest distance and the five of longest
-  closing time), the same grids sent 1.0 and 2.0 s after the stop: every departure within its printed bound (at most
-  9.25, 33.05, 160.27 and 135.20 mm against 15, 35, 170 and 140; in the stops of these largest departures the pelvis was
-  0.004 to 0.012 mm from its target at 1.0 s).
+- *Stops of the first kind* ("`base_moving` reads false as soon as the commanded velocity is zero", "by millimetres
+  after a goal sent at rest is reached, a goal is cancelled or a velocity command is replaced by zero"): 25,106 stops,
+  each with and without 3.86 kg on the wrists (the heaviest board's mass): velocity commands held from 2 ticks to 4 s
+  and replaced by zero (single-axis, with equal forward and sideways parts, other two-axis ones and with a turn; 6,380),
+  reversed commands (3,240), two-command histories (3,006), goals of 0.3 to 2 m cancelled by `base_goal: null` and by a
+  zero velocity command 0.05 to 1.5 s after they were sent (3,888 each) and goal ends of first goals of 6 mm to 1 m
+  (4,704); every goal of the set was sent at rest. In every one `base_moving` read false in the first tick in which the
+  commanded target no longer moved (at a goal's end in the tick the target was put on the goal) and stayed false; so did
+  `get_state` in the task's own `Cell` for twelve histories of every kind. In that tick the pelvis was up to 8.52 mm
+  from its target (a two-command history ending in a reversal, with the board's mass; at most 7.11 mm after a held
+  command, 8.08 mm after a reversed one, 7.06 mm after a cancelled goal, 5.52 mm at a goal's end), and it stayed within
+  0.5 mm of it from at most 0.51 s after the stop on (0.38 s at a goal's end). Registered: above 12 mm, or later than
+  1.0 s, would have stopped the sentence.
+- *Goals reached while the base still moves* ("by up to 5 cm after a goal that was sent while the base still moved is
+  reached", and the parenthesis): 102,516 goals sent while the base moved, each with and without the mass, at headings
+  0, 45 and 90 deg: under velocity commands held 1.5 s (0.1 to 0.5 m/s forward, 0.1 to 0.3 m/s sideways, six with both,
+  four with a turn) or still accelerating (two), and under a 1 m and a 2 m goal at speed, the new goal written from the
+  pelvis' pose 0 to 30 cm ahead on the line of travel by 1 cm, up to 6 mm to either side and up to 0.5 deg off its
+  heading; and turn goals at the pelvis' position, 0.3 to 20 deg ahead, sent while the base turned at 0.2 to 0.8 rad/s.
+  Each was watched until the flag had read false for 2 s. 12,502 of them were reached at speed (in a reach tick whose
+  commanded speed the tick before was above 0.02 m/s or 0.02 rad/s): the pelvis was then up to 45.13 mm from its target
+  (the largest over every false reading of every goal, too). Registered: above 50.5 mm (the 5 cm limit and half a
+  millimetre for the tick) would have stopped the passage. After none of the 12,502 goals whose first reach was at speed
+  did the flag read true again; in 299 of them the 5 cm limit pulled the target back off the goal in the reach tick, and
+  the flag stayed false (by `control.py` it stays false only while the target lies within the reach rule's 5 mm and 0.01
+  rad of the goal at each tick's start). Away from a reach the flag read false for a single tick 157 times, in 157 goals
+  (each under a velocity command, the new goal 0 to 5 cm ahead of the pelvis: the commanded velocity turned back towards
+  it, and every part of it passed through zero in the same tick); no such reading lasted more than one tick.
+- *Goals sent in the tick the flag reads false* ("A goal sent then can exceed these bounds, by millimetres in the first
+  case and by centimetres in the second"): first passes of 40 directions and turns per length (120 goals: at each length
+  the 40 that left their lines furthest, against their bound, when sent in the stop tick in the run from twelve stops
+  below), sent in the tick the flag first read false: from the 400 stops of the first kind of largest distance
+  (6.60 to 8.52 mm from the target), the largest exceedance was 3.91 mm (registered: 10 mm or more would have stopped
+  the passage); from the 400 reaches at speed of largest distance (41.54 to 45.13 mm), 42.47 mm (registered: 10 mm or
+  more prints "by centimetres"). Before them, from twelve stops of the first kind (for each kind the passage names, a
+  goal reached, a goal cancelled and a velocity command replaced by zero, the two of largest distance and the two of
+  longest closing time), second goals of 0.25, 0.5 and 1 m in 36 directions with 13 turns (-180 to 180 deg by 30 deg),
+  sent 0, 1, 2, 3, 5, 8, 12, 20, 35 and 60 ticks after the stop, and local searches around the 30 moves of largest
+  departure of each class (direction and turn within 15 deg by 3 deg, the send tick within 2 ticks; 1 m without a turn
+  also by 1 deg in direction): 201,019 moves, the largest exceedance 2.95 mm (these twelve stops were chosen by their
+  distance and closing time, not by the departure they give); and the goal-end run of the same day: second goals on the
+  same grid after 56 goal ends and 18 velocity stops held 2 s, sent 0 to 50 ticks after the stop, with the board's mass,
+  local searches, 2 m from three run-ups for information.
+- *Goals sent after one second* ("a goal sent after `base_moving` has read false for one second stays within them",
+  "They hold for a goal sent while the pelvis rests on its commanded target"): from the 12 stops of the first kind and
+  the 20 reaches at speed whose first-pass goals exceeded their bounds most, the full grids above sent in the tick of
+  the hundredth consecutive false reading (0.99 s after the first; a true reading would have started the count again,
+  which happened for none of the 32) and the 120 first-pass goals at the two-hundredth: every departure within its
+  printed bound (at most 9.26 mm, 33.06 mm, 160.27 mm, 135.20 mm against 15, 35, 170 and 140 mm; the pelvis was at most
+  0.024 mm from its target at the hundredth reading). Registered: one departure above its bound would have stopped the
+  passage. Before them, from 41 stops of the first kind (for each of the six kinds of the list above the five of largest
+  distance and the five of longest closing time), the same grids sent 1.0 and 2.0 s after the stop: every departure
+  within its printed bound (at most 9.25, 33.05, 160.27 and 135.20 mm; in the stops of these largest departures the
+  pelvis was 0.004 to 0.012 mm from its target at 1.0 s).
 - *The half turn* ("exactly or to within a fraction of a degree"): goals at the pelvis' position with a heading 180 + o
   deg from the robot's heading, o from -0.5 to 0.5 deg by 0.1 and at 1, 1.1, 1.5, 2, 5, 10 and 30 deg either side, sent
   in the tick 18 goal moves stopped (17 of them ending with their turn), 2 s later, and after a fresh start at rest.
@@ -299,26 +344,33 @@ to the goal.
   most 8.29 mrad (0.47 deg) while the base moved, far below the controller's 0.1 rad yaw limit. Registered: a goal more
   than 1 deg off opposite turning the longer way would have stopped the clause.
 
-Per printed bound, over the grids and the local searches of both runs (after a stop: goals sent up to 0.62 s after it;
-from rest: the goal-end run's rest grids and the 2.0 s grids; the larger of the pelvis' and the target's departure):
+Per printed bound, over the runs above (the larger of the pelvis' and the target's departure; from rest: the goal-end
+run's rest grids and the 2.0 s grids; after a stop of the first kind: the goal-end run, the run from twelve stops and
+the first pass from 400 stops; after a reach at speed: the first pass from 400 reaches; after one second: the 1.0 and
+2.0 s grids from 41 stops and the grids from the 32 states at the hundredth and two-hundredth false reading):
 
-| bound printed | from rest, largest | after a stop, largest | difference | room of the bound over from rest | room of the bound + 6 mm over after a stop |
-|---|---|---|---|---|---|
-| 1.5 cm up to 0.25 m (moves of 0.25 m) | 9.26 mm | 15.47 mm | 6.21 mm | 5.74 mm | 5.53 mm |
-| 3.5 cm up to 0.5 m (0.5 m) | 33.05 mm | 37.95 mm | 4.90 mm | 1.95 mm | 3.05 mm |
-| 17 cm up to 1 m (1 m) | 160.27 mm | 165.55 mm | 5.28 mm | 9.73 mm | 10.45 mm |
-| 14 cm up to 1 m without a turn (1 m) | 135.48 mm | 139.75 mm | 4.27 mm | 4.52 mm | 6.25 mm |
-| 53 cm up to 2 m (2 m, three run-ups of the goal-end run) | 449.96 mm | 454.02 mm | 4.05 mm | 80.04 mm | 81.98 mm |
-| 42 cm up to 2 m without a turn (the same) | 397.10 mm | 400.06 mm | 2.96 mm | 22.90 mm | 25.94 mm |
+| bound printed | from rest, largest | after a stop of the first kind, largest | after a reach at speed (first pass), largest | sent after one second of false readings, largest |
+|---|---|---|---|---|
+| 1.5 cm up to 0.25 m (moves of 0.25 m) | 9.26 mm | 15.89 mm | 57.47 mm | 9.26 mm |
+| 3.5 cm up to 0.5 m (0.5 m) | 33.05 mm | 38.91 mm | 65.25 mm | 33.06 mm |
+| 17 cm up to 1 m (1 m) | 160.27 mm | 165.55 mm | 186.04 mm | 160.27 mm |
+| 14 cm up to 1 m without a turn (1 m) | 135.48 mm | 140.29 mm | 161.80 mm | 135.20 mm |
+| 53 cm up to 2 m (2 m, three run-ups of the goal-end run) | 449.96 mm | 454.02 mm | - | - |
+| 42 cm up to 2 m without a turn (the same) | 397.10 mm | 400.06 mm | - | - |
 
-After a stop the 0.25 m bound was exceeded by up to 0.47 mm; the 0.5 m bound was exceeded by up to 2.95 mm; the others
-held. The sentence claims the bounds plus 6 mm and no more: it says nothing per class or per goal (the difference of
-6.21 mm on 0.25 m sets no figure: the printed bound keeps 5.74 mm of room from rest).
+In these runs, after a stop of the first kind the 0.25 m bound was exceeded by up to 0.89 mm; the 0.5 m bound was
+exceeded by up to 3.91 mm; the 1 m bound without a turn was exceeded by up to 0.29 mm, the others held; after a reach at
+speed, sent in the reach tick, the 0.25 m bound was exceeded by up to 42.47 mm; the 0.5 m bound was exceeded by up to
+30.25 mm; the 1 m bound was exceeded by up to 16.04 mm; the 1 m bound without a turn was exceeded by up to 21.80 mm; one
+second after either, no printed bound was exceeded.
 
-**What the sentence does not say.** It makes no claim per goal. The departure of one and the same goal (the same
-distance, direction and turn relative to the pelvis) differs between a start at rest and a start just after a stop: by
-millimetres always, because the pelvis starts off its target and closes that distance during the move, and by
-centimetres in two cases; in all of them every departure stayed inside the bounds as the manual now states them.
+**What the passage does not say.** It gives no upper bound of the exceedance in the first second, of either case: "by
+millimetres" in the first case stands on the runs above (at most 3.91 mm over a printed bound), and "by centimetres" in
+the second is what a first pass of 120 goals from 400 reaches at speed found (42.47 mm), not the most a goal sent then
+can exceed a bound. It makes no claim per goal. The departure of one and the same goal (the same distance, direction and
+turn relative to the pelvis) differs between a start at rest and a start just after a stop: by millimetres always,
+because the pelvis starts off its target and closes that distance during the move, and by centimetres in two cases; none
+of them took a departure beyond what the table above gives after a stop of the first kind.
 
 - *The lag itself*: in the run from the twelve stops a goal at a turn other than half a turn left its line by up to
   9.3 mm (0.25 m), 8.1 mm (0.5 m) and 8.5 mm (1 m) more than the same goal sent 2 s after the same stop (the goal-end
@@ -344,18 +396,23 @@ centimetres in two cases; in all of them every departure stayed inside the bound
   (113.1 against 90.4 mm, a turn of 175 deg); from rest up to 9.3 mm further (158.8 against 149.5 mm, a turn of 60 deg,
   with the board's mass); in the run from the twelve stops the later start went up to 17.6 mm further on 1 m (with such
   ticks 1 against 0).
+- *A goal sent while the base still turns*: the half-turn clause gives the rule, but the commanded turn rate comes down
+  within 1.5 rad/s^2 while the target's heading moves on, so a goal near opposite sent while the base turns goes on the
+  way it is turning, the longer way, well beyond opposite: up to about w^2 / (2 x 1.5 rad/s^2) beyond it at a turn rate
+  w, about 12 deg at 0.8 rad/s and 3 deg at 0.4 rad/s (arithmetic from the controller's limits, not a measurement of
+  this cell).
+- *Single-tick false readings*: the flag read false for one tick in mid-move at a reversal in 2,118 of the 25,106
+  histories of the stops above (also in the `Cell`), in 157 of the goals sent while the base moved (157 readings, each
+  one tick), and after no reach at speed did it read true again (above). A program that takes the first false reading
+  for the end of a move meets them; section 6 now says so. A goal sent in such a tick was not measured.
 
-**Known limits.** These are figures of grids and searches of one robot in free motion, not a proof for every direction,
-turn, length and history (each class was measured at its longest length; 2 m from three run-ups, longer moves not after
-a stop). A robot that something holds or touches is outside them, as before: in the cell, one 1 m goal from rest along
-which robot a met robot b left its line by 98 mm and had not ended after 12 s. After a ramp to zero the commanded target
-takes its last step (below 0.1 mm and 0.2 mrad) in the tick before the flag turns false; at a goal's end its last change
-is the snap to the goal, in the tick the flag turns false. Section 6 says that under a velocity command other than zero
-`base_moving` stays true; when a command reverses the commanded velocity and every part of it passes through zero in the
-same tick (a command whose parts are all still ramping, then its reverse), the flag reads false for that one tick (in
-2,118 of the 25,106 histories above, also in the `Cell`); the exact clause that follows (true while the commanded
-velocity's norm is above 0.0001) holds, and a goal sent in such a tick was not measured. The figures depend on the
-MuJoCo pin like the others (the maintainers' note above).
+**Known limits.** These are figures of grids, searches and first passes of one robot in free motion, not a proof for
+every direction, turn, length and history (each class was measured at its longest length; 2 m from three run-ups, longer
+moves not after a stop; the first passes are 40 directions and turns per length). A robot that something holds or
+touches is outside them, as before: in the cell, one 1 m goal from rest along which robot a met robot b left its line by
+98 mm and had not ended after 12 s. After a ramp to zero the commanded target takes its last step (below 0.1 mm and 0.2
+mrad) in the tick before the flag turns false; at a goal's end its last change is the snap to the goal, in the tick the
+flag turns false. The figures depend on the MuJoCo pin like the others (the maintainers' note above).
 
 **What stays.** Every bound and figure that section 5 printed before; the cell and the lab's copy, the reference, the
 grader and the scoring: no score can change. The given documents that changed are `cell_manual.md` and its mirror
