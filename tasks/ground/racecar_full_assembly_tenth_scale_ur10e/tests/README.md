@@ -11,7 +11,9 @@ layout digests, the bench plan, the oracle token) appears outside `hidden/`, exc
 **Dual mode (experimental branch, never merged into main).** `verify.py` grades two items: main's grader, unchanged, is
 `offline_verify.py` (main's `verify.py` with a verdict hook), run on the program frozen at the graded start; the live
 item is the record of the one graded episode the agent plays during its session (`online.json`, `anchor_online.json`;
-`anchor_offline.json` is main's `anchor.json`). The graded episode's service needs the hidden material in the agent's
+`anchor_offline.json` is main's `anchor.json`). The reward is the mean of the two items, each its score as measured:
+`anchor.json` (`dual_mode_score`) and the two items' anchors record what the oracle measures, and no score is divided
+by them. The graded episode's service needs the hidden material in the agent's
 sandbox, root-only while the agent works (`/opt/ale/setup`): `environment/setup/online/` holds the drawn episode (the
 third of `hidden/episodes.json`: its seed, stratum and layout digest), byte copies of `hidden/bench_plan.json`,
 `hidden/oracle_token.sha256` and `grader_config.json`, and a byte copy of the cell's code (`arm/`, `render/`,
@@ -315,7 +317,7 @@ episode; the oracle's verify takes about 1 250 s. The camera-only probe used 26-
 
 - The task's large givens (`environment/assets/payload/`: 195 files, 102 319 431 bytes: the six part files, five
   drawings, the picture manual, the arm and gripper models, the cameras' scenery) are on the benchmark's asset dataset
-  `grounded-intelligence-initiative/ale-robotics-assets` under `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload/`,
+  `ale-robo/ale-robotics-assets` under `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload/`,
   and the hidden kit (`gt.tar.xz`, 36 816 332 bytes, sha256 `328939c3…`, 14 620 files) under
   `…/verifier/gt.tar.xz`. They were uploaded on 2026-11-15 in one dataset commit,
   `a6bfe73e80bc6ea336b91140f229ececc08fba6e`, under the task's folder of that day, `tasks/driving/…` (with the owner's

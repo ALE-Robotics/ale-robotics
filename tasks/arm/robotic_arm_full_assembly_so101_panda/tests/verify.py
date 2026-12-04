@@ -1,25 +1,29 @@
 """Grader of robotic_arm_full_assembly_so101_panda (the whole arm from loose parts, camera-only), DUAL MODE (experimental;
 never merged into main): runs as ROOT in the verify stage.
 
-Dual mode: one session, one verify, two scoring items, reward = their mean.
+Dual mode: one session, one verify, two scoring items, each its measured score, reward = their mean. No score is
+divided by what the reference measured: tests/anchor_offline.json (byte-identical to main's tests/anchor.json),
+tests/anchor_online.json and tests/anchor.json are the reference's review records.
   * The offline item is main's grading, unchanged (everything below this paragraph, from main's tests/verify.py): the
-    agent's program /home/user/submission/assemble.py run on 3 hidden episodes, main's gates, budgets and score,
-    against main's anchor (tests/anchor_offline.json, byte-identical to main's tests/anchor.json). The program graded is
-    the one FROZEN at the earlier of the graded start and the start window's close (prep_s after the graded episode's
-    service started): the service had its root supervisor copy the submission into
-    /var/lib/arb-online/submission_snapshot then (before a start is charged); the submission at the session's end (the
-    one the engine restored here, as on main) only when the session ended before the window closed without a start, or
-    there is no usable record. A window-close copy that failed scores the program 0 (no fallback).
+    agent's program /home/user/submission/assemble.py run on 3 hidden episodes, main's gates, budgets and score (main's
+    verdict, whose unrounded reward is its measured assembly_score, the episode mean times the gates; main's record of
+    the reference read from tests/anchor_offline.json). The program graded is the one FROZEN at the earlier of the
+    graded start and the start window's close (prep_s after the graded episode's service started): the service had its
+    root supervisor copy the submission into /var/lib/arb-online/submission_snapshot then (before a start is charged);
+    the submission at the session's end (the one the engine restored here, as on main) only when the session ended
+    before the window closed without a start, or there is no usable record. A window-close copy that failed scores the
+    program 0 (no fallback).
   * The online item is the graded episode the agent played itself through that service
-    (environment/setup/online/service.py): the record /var/lib/arb-online/record.json, checked and scored by
-    tests/online_record.py against tests/anchor_online.json (its episode_score is this grader's per-episode value: the
-    cell's stage score, 0 with a safety violation).
+    (environment/setup/online/service.py): the record /var/lib/arb-online/record.json, checked and scored as measured
+    by tests/online_record.py (its episode_score is this grader's per-episode value: the cell's stage score, 0 with a
+    safety violation).
   * main() here, in this order: the lockdown below (_early_lockdown, at import: the agent account's processes stopped
     as on main); the record read and checked; the frozen program put in place of the restored submission
     (_frozen_program); main's offline grading (_main_locked, whose write_verdict now keeps the offline item's verdict
-    instead of writing it); the online item; reward = (offline reward + online reward) / 2, each the unrounded reward
-    against its own anchor, cap and full_at, written once through robotics_grader.ratio_rewards against
-    tests/anchor.json (dual_mode_score, 1.0 by construction), both items in the metrics (offline_*, online_*).
+    instead of writing it); the online item; reward = (offline item + online item) / 2, each the item's unrounded
+    measured score (offline: main's unrounded reward; online: the graded episode's assembly_score), written once through
+    robotics_grader.measured_rewards as dual_mode_score (the metric tests/anchor.json declares), both items in the
+    metrics (offline_measured, online_measured; offline_*, online_*).
   The hooks, all in this file: the docstring's paragraph, the import of online_record, write_verdict (kept, not
   written), _offline_zero, _replace_submission, _frozen_program, _write_dual and main(); everything else is main's.
 
@@ -481,11 +485,12 @@ ONLINE = os.path.join(STAGE_DIR, "online.json")
 
 
 def write_verdict(rewards, metrics):
-    """The offline item's verdict (dual mode): built exactly as main's grader builds its verdict
-    (robotics_grader.ratio_rewards of assembly_score against main's anchor, here tests/anchor_offline.json, value 1.0 =
-    the oracle, full_at 1.0, so the item's reward = assembly_score x the gates; the metrics with main's names and filter:
-    finite numbers only, '.' and '/' in a name replaced by '_'), but kept in OFFLINE instead of written: main() writes the
-    task's one verdict, the mean of both items. Returns assembly_score."""
+    """The offline item's verdict (dual mode): built exactly as main's grader builds its verdict (main's call of
+    robotics_grader.ratio_rewards on assembly_score, main's record of the reference read from tests/anchor_offline.json;
+    the kit returns the measured value, so the item's unrounded reward is assembly_score itself, the episode mean times
+    the gates, and no score depends on that record; the metrics with main's names and filter: finite numbers only, '.'
+    and '/' in a name replaced by '_'), but kept in OFFLINE instead of written: main() writes the task's one verdict, the
+    mean of both items. Returns assembly_score."""
     from robotics_grader import ratio_rewards, read_anchor
     overall = float(rewards["assembly_score"])
     anchor, meta = read_anchor(OFFLINE_ANCHOR)
@@ -515,7 +520,7 @@ def _offline_zero(reason, metrics):
     log("[grader] offline item 0: " + reason)
     recorded = {k.replace(".", "_").replace("/", "_"): float(v) for k, v in metrics.items()
                 if isinstance(v, (int, float)) and math.isfinite(float(v))}
-    recorded.update({"ratio": 0.0, "contract_ok": 0.0, "assembly_score": 0.0})
+    recorded.update({"contract_ok": 0.0, "assembly_score": 0.0})
     OFFLINE.clear()
     OFFLINE.update(rewards={"reward": 0.0}, metrics=recorded, diagnostic="offline item 0: " + reason, assembly_score=0.0)
 
@@ -578,16 +583,18 @@ def _frozen_program(rec, why):
 
 
 def _write_dual(mode, frozen, rec, on):
-    """Steps 6 and 7 of the dual mode: reward = (offline reward + online reward) / 2, each the item's unrounded reward
-    against its own anchor, cap and full_at; written once, through robotics_grader.ratio_rewards against
-    tests/anchor.json (dual_mode_score, 1.0 by construction), with both items' metrics (offline_*, online_*)."""
-    from robotics_grader import ratio_rewards, read_anchor
+    """Steps 6 and 7 of the dual mode: reward = (offline item + online item) / 2, each the item's unrounded measured
+    score (offline: main's unrounded reward, its measured assembly_score; online: the graded episode's measured
+    assembly_score); written once, through robotics_grader.measured_rewards as the metric tests/anchor.json declares
+    (dual_mode_score), with both items' values (offline_measured, online_measured; offline_reward and online_reward,
+    their names before the scores were as measured, hold the same values) and metrics (offline_*, online_*)."""
+    from robotics_grader import measured_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     off_r = float(OFFLINE["rewards"]["reward"])
     on_r = float(on["rewards"]["reward"])
     combined = (off_r + on_r) / 2.0
     anchor, meta = read_anchor()
-    extra = {"offline_reward": off_r, "online_reward": on_r,
+    extra = {"offline_measured": off_r, "online_measured": on_r, "offline_reward": off_r, "online_reward": on_r,
              "offline_assembly_score": float(OFFLINE.get("assembly_score", 0.0)),
              "online_assembly_score": float(on.get("assembly_score", 0.0)),
              "snapshot_ok": 1.0 if frozen.get("status") == "ok" else 0.0,
@@ -609,9 +616,8 @@ def _write_dual(mode, frozen, rec, on):
                     continue
                 if math.isfinite(f):
                     extra[name] = f
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True,
-                            metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
+    verdict = measured_rewards(combined, metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
     text = ("dual_mode_score %.4f = (offline item %.4f + online item %.4f) / 2. Offline item (%s): %s. Online item: %s"
             % (combined, off_r, on_r, frozen.get("reason"), OFFLINE.get("diagnostic"), on.get("diagnostic")))
     log("[grader] " + text)

@@ -25,7 +25,8 @@ mounted and calibrated differently.
 2. **The graded episode.** During this session you build the car in **one hidden episode** yourself, through the
    graded episode's service, with whatever programs and scripts you like (below).
 
-Your score is the mean of the two: (the program's score + the graded episode's score) / 2.
+Your score is the mean of the two, each item's score as it is measured (from 0 to 1, defined below): (the program's
+score + the graded episode's score) / 2.
 
 **The program is frozen when you start the graded episode.** At the moment `start()` succeeds, the contents of
 `/home/user/submission/` are copied, and that copy is the program the grader runs; nothing you change in the folder

@@ -127,7 +127,10 @@ DEFAULTS = {
     "require_seccomp": True,
     "env": {},                               # public constants only (renderer, threads, asset folders)
 }
-CELL_KEYS = ("sim_cap_s", "camera_budget_frames", "max_ticks_per_step", "settle_s", "program_time_cap_s", "silence_s")
+# the cell's configuration as the offline grader's tests/grader_config.json sets it: the budgets, and the placement rule
+# (furniture_cell.scoring reads placement_needs_back_panel; required, as the offline grader requires it)
+CELL_KEYS = ("sim_cap_s", "camera_budget_frames", "max_ticks_per_step", "settle_s", "program_time_cap_s", "silence_s",
+             "placement_needs_back_panel")
 EXIT_READY, EXIT_FAILED = b"R", b"F"
 PUBLIC_END = {"finish": "finish", "graded_window": "graded_window", "worker_restart": "service_restart"}
 
@@ -336,6 +339,8 @@ def load_config(path):
         raise ValueError("the config needs 'task'")
     if not isinstance(cfg["cell"], dict) or set(cfg["cell"]) != set(CELL_KEYS):
         raise ValueError("the config's 'cell' must hold exactly %s" % (CELL_KEYS,))
+    if not isinstance(cfg["cell"]["placement_needs_back_panel"], bool):
+        raise ValueError("the config's cell.placement_needs_back_panel must be true or false")
     for key in ("prep_s", "graded_s", "request_cap_s", "privileged_request_cap_s", "reply_timeout_s",
                 "record_min_interval_s", "start_timeout_s", "snapshot_timeout_s", "snapshot_retry_delay_s"):
         v = cfg[key]
@@ -1183,6 +1188,14 @@ def episode_metrics(s, srv):
         "engaged_joints": _finite(s.get("n_engaged")),
         "back_panel_rate": 1.0 if (s.get("back_panel") or {}).get("credited") else 0.0,
         "placement_rate": 1.0 if (s.get("placement") or {}).get("ok") else 0.0,
+        # main's statistics of the placement rule: the rule the episode was scored under, the carcass (six joints
+        # credited) standing in its place whether or not its back panel is in, and the episode's score with the
+        # placement paid for the carcass in place (never a scoring input)
+        "placement_needs_back_panel": 1.0 if s.get("placement_needs_back_panel") else 0.0,
+        "placement_pose_rate": 1.0 if ((s.get("placement") or {}).get("pose_ok") and
+                                       all((groups.get(g) or {}).get("credit") == 1.0 for g in HOLE_GROUPS)) else 0.0,
+        "score_carcass_placement": (_finite(s.get("stage_score_carcass_placement"))
+                                    * (1.0 if s.get("safety_ok", False) else 0.0)),
         "safety_violation_rate": 0.0 if s.get("safety_ok", True) else 1.0,
         "safety_violations": float(len(s.get("violations") or [])),
         "mean_sim_time_s": _finite(s.get("sim_time_s")),

@@ -3,13 +3,15 @@ verifier sandbox (task.toml). One task, two items, one verdict:
 
   the program item    main's offline grading, unchanged (offline_verify.py: main's tests/verify.py with two hooks): the
                       agent's program on the 8 hidden sites of hidden/seeds.json, with main's submission checks, run
-                      regime, budgets, network audit, numerics check and rerun of a site in which the cell failed,
-                      against main's anchor (anchor_offline.json);
+                      regime, budgets, network audit, numerics check and rerun of a site in which the cell failed; the
+                      item is main's measured value (the unrounded reward of main's own verdict, its rescue_score;
+                      main's grader reads anchor_offline.json, main's anchor.json, for its metric's name only);
   the online item     the graded episode the agent drove itself, live, through the graded episode's service
                       (environment/setup/online/graded_service.py), scored from its record
-                      (/var/lib/arb-online/record.json) against the online anchor (anchor_online.json);
-  the reward          the mean of the two items' rewards, each normalised by its own anchor, cap and full_at, written
-                      once through ratio_rewards against anchor.json (dual_mode_score, 1.0 by construction).
+                      (/var/lib/arb-online/record.json): the item is the mission's measured rescue_score;
+  the reward          the mean of the two measured items, written once through the kit (measured_rewards) as
+                      dual_mode_score, the metric anchor.json declares. No item and no reward is divided by an anchor:
+                      anchor.json, anchor_offline.json and anchor_online.json are the reference's review records.
 
 The freeze: the program graded is the copy of /home/user/submission that the graded episode's root supervisor made at
 the earlier of the graded start and the close of the start window (prep_s with no start)
@@ -32,10 +34,11 @@ In this order:
      task error there is a task error here);
   5. the online item from the record (0 without a valid, started record; a sensor frame the cell could not render in
      the graded episode is an infrastructure failure, a task error, as offline, where such a site never counts);
-  6. reward = (offline_reward + online_reward) / 2, through ratio_rewards once; the metrics carry both items (prefixes
-     offline_ and online_), the snapshot's status and the online end reason.
-Untouched sandbox: no record, an empty submission -> 0 + 0. Oracle: the reference program frozen at the start (main's
-oracle) and the privileged reference on the graded episode -> 1 + 1.
+  6. reward = (offline_measured + online_measured) / 2, through measured_rewards once; the metrics carry both items
+     (offline_measured, online_measured; their metrics with the prefixes offline_ and online_), the snapshot's status
+     and the online end reason.
+Untouched sandbox: no record, an empty submission -> (0 + 0) / 2. Oracle: the reference program frozen at the start
+(main's oracle) and the privileged reference on the graded episode -> (1.0 + 1.0) / 2, as measured.
 """
 
 import hashlib
@@ -55,8 +58,9 @@ STAGE_DIR = os.environ.get("ALE_STAGE_DIR", os.path.dirname(os.path.abspath(__fi
 sys.path.insert(0, STAGE_DIR)
 
 from cellkit import lockdown  # noqa: E402  (stdlib only: main's)
-from robotics_grader import fail, ratio_rewards, read_anchor  # noqa: E402
+from robotics_grader import fail, measured_rewards, read_anchor  # noqa: E402
 from robotics_grader import write_verdict as kit_write_verdict  # noqa: E402
+from robotics_grader.scoring import SCORE_TOLERANCE  # noqa: E402
 
 HOME = os.environ.get("ALE_HOME", "/home/user")
 AGENT_USER = os.path.basename(HOME.rstrip("/")) or "user"
@@ -306,23 +310,23 @@ def main():
 
     if frozen_by and freeze_why is not None:                                     # 4
         log("[grader] program item 0: " + freeze_why)
-        off_reward, off_score, off_text, off_metrics = 0.0, 0.0, "program item 0: " + freeze_why, {}
+        off_measured, off_score, off_text, off_metrics = 0.0, 0.0, "program item 0: " + freeze_why, {}
         extra["offline_ran"] = 0.0
     else:
         v = program_item()
-        off_reward = float(v["rewards"]["reward"])
+        off_measured = float(v["rewards"]["reward"])     # main's own verdict: its unrounded reward, the measured score
         off_metrics = v.get("metrics") or {}
         off_score = float(off_metrics.get(METRIC, 0.0))
         off_text = v.get("diagnostic") or ""
         extra["offline_ran"] = 1.0
         extra["offline_wall_s"] = float(v.get("wall_s", 0.0))
 
-    anchor_on, meta_on = read_anchor("anchor_online.json")                       # 5
-    if rec_ok:
-        on_score = max(0.0, min(1.0, float(rec["episode_score"])))
-        von = ratio_rewards(on_score, anchor_on, higher_is_better=meta_on.get("direction", "higher") == "higher",
-                            metric_name=METRIC, locks_ok=True, full_at=meta_on.get("full_at", 1.0))
-        on_reward = float(von["rewards"]["reward"])
+    if rec_ok:                                                                   # 5
+        on_score = float(rec["episode_score"])
+        if on_score > 1.0 + SCORE_TOLERANCE:
+            fail("the graded episode's rescue_score %r is above 1: the service's score is not on the task's scale"
+                 % on_score)
+        on_measured = min(1.0, on_score)                  # the mission's measured score (as the kit, rounding clamped)
         end = rec.get("end_reason")
         on_text = ("graded episode %s: ended %s (%s; the cell's end %s) at sim %.1f s after %s requests and %s step calls; "
                    "rescue_score %.4f" % (rec.get("episode"), rec.get("ended"), end, rec.get("cell_done_reason"),
@@ -338,7 +342,7 @@ def main():
             if _number(val) is not None:
                 extra["online_" + str(k).replace(".", "_").replace("/", "_")] = _number(val)
     else:
-        on_score, on_reward = 0.0, 0.0
+        on_score, on_measured = 0.0, 0.0
         on_text = "graded episode item 0: " + str(rec_why)
         log("[grader] " + on_text)
     for k, val in off_metrics.items():
@@ -346,16 +350,16 @@ def main():
         if _number(val) is not None and name not in extra:
             extra[name] = _number(val)
 
-    combined = (off_reward + on_reward) / 2.0                                    # 6
-    extra.update({"offline_reward": off_reward, "online_reward": on_reward, "offline_rescue_score": off_score,
+    combined = (off_measured + on_measured) / 2.0                                # 6
+    extra.update({"offline_measured": off_measured, "online_measured": on_measured, "offline_rescue_score": off_score,
                   "online_rescue_score": on_score})
-    anchor, meta = read_anchor()
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=meta.get("direction", "higher") == "higher",
-                            metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
-    text = ("dual mode: reward = mean(program item %.4f, graded episode item %.4f) = %.4f. The program (%s): %s The graded "
-            "episode: %s." % (off_reward, on_reward, combined,
-                              "frozen at %s" % frozen_at if frozen_by else "the session-end submission", off_text, on_text))
+    anchor, meta = read_anchor()          # the review record: the metric's name, and whether its value is recorded
+    verdict = measured_rewards(combined, metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
+    text = ("dual mode: reward = mean(program item %.4f, graded episode item %.4f) = %.4f, each item as measured. The "
+            "program (%s): %s The graded episode: %s." % (
+                off_measured, on_measured, combined,
+                "frozen at %s" % frozen_at if frozen_by else "the session-end submission", off_text, on_text))
     log("[grader] " + text)
     write_verdict(verdict, diagnostic=text)
 

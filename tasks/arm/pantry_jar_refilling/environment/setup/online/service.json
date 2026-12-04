@@ -1,5 +1,5 @@
 {
- "note": "the graded episode's service (graded_service.py): public constants only; the hidden episode is episode.json, which only the worker reads. cell_sha256 pins online/cell/, which setup.sh fills from the root-only staged payload (byte copies of tests/jar_sim.py, jar_render.py, jar_look.json, jar_env.py and episode.py, the grader's simulator, cameras and episode logic). env is the grader's environment (the image's ENV and tests/test.sh's MESA_SHADER_CACHE_DISABLE; the worker also runs the image's numerics pin module again). prep_s is the agent's budget on main ([agent] timeout_sec 7200): the episode must be started within it; graded_s is the window from the start to the episode's latest end. The dual mode's freeze (DM3): at the graded start, or when the start window closes without one, the root supervisor copies submission_dir into record_dir/snapshot_name (no link followed, only what the agent's account owns; snapshot_max_files and snapshot_max_bytes are main's caps, 5000 files and 200 MB; entries and depth bounded so that the copy finishes and stays within the engine's artifact limits).",
+ "note": "the graded episode's service (graded_service.py): public constants only; the hidden episode is episode.json, which only the worker reads. cell_sha256 pins online/cell/: byte copies of tests/jar_sim.py, jar_render.py, jar_look.json, jar_env.py and episode.py (the grader's simulator, cameras and episode logic with its credit rule), root-only in the setup stage. env is the grader's environment (the image's ENV and tests/test.sh's MESA_SHADER_CACHE_DISABLE; the worker also runs the image's numerics pin module again). prep_s is the agent's budget on main ([agent] timeout_sec 7200): the episode must be started within it; graded_s is the window from the start to the episode's latest end. commission_flag is the file the worker writes at the graded start, before the start is persisted: the commissioning service (environment/commission_service/commissiond.py) closes when it exists (O13). The dual mode's freeze (DM3): at the graded start, or when the start window closes without one, the root supervisor copies submission_dir into record_dir/snapshot_name (no link followed, only what the agent's account owns; snapshot_max_files and snapshot_max_bytes are main's caps, 5000 files and 200 MB; entries and depth bounded so that the copy finishes and stays within the engine's artifact limits).",
  "task": "pantry_jar_refilling",
  "user": "jargrade",
  "agent_user": "user",
@@ -11,11 +11,11 @@
  "episode_file": "episode.json",
  "cell_dir": "cell",
  "cell_sha256": {
-  "episode.py": "1f4ce6557d11d42b29d3b9402fbfba575056ec41c1c740dc6e68353094cdda26",
-  "jar_env.py": "413d9a35a180bb6e713dd0017788511253f92e868323abdbfe61052ad83fbd79",
+  "episode.py": "3cf9272ed3b0e013737e64673b91780a2886eda9bc305a046c33bd6de267f204",
+  "jar_env.py": "5b763103cbe0460562ff489e248631b8a6e95b41d824947e784edefeee990296",
   "jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
-  "jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
-  "jar_sim.py": "7fcf66aeabf41503dfc9bc417feb9a7030fae7e8ab0b22e2b0c772c9f52c1235"
+  "jar_render.py": "79259170cec3c0a2f110cccd055fc6f53ff594f6502485f30e459eb4a135e0a8",
+  "jar_sim.py": "23d5a69fc3aeb37b6af6cf95ae254f183dd9dfa63e85d015d17e3effb4a220c3"
  },
  "env": {
   "OPENBLAS_CORETYPE": "Haswell",
@@ -30,6 +30,7 @@
   "PYTHONNOUSERSITE": "1"
  },
  "submission_dir": "/home/user/submission",
+ "commission_flag": "/run/jarcell-graded/flags/started",
  "max_restarts": 3,
  "start_timeout_s": 300,
  "record_interval_s": 1.0,

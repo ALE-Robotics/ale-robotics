@@ -5,12 +5,12 @@ scored together:
   * the controller (the offline item, main's task): the controller it left in /home/user/submission/, graded by main's
     own grader, unchanged (tests/offline_verify.py, byte-identical to main's tests/verify.py: the fixed hidden set of
     12 episodes, the kit's wire with the probe lock, the seccomp launcher, the controller-time budget, the numerics
-    check, the render self-test, the oracle token's truth for the reference), against main's anchor
-    (tests/anchor_offline.json, byte-identical to main's tests/anchor.json);
+    check, the render self-test, the oracle token's truth for the reference); main's anchor.json lives on as
+    tests/anchor_offline.json (byte-identical), which main's grader reads for its verdict's anchor_recorded;
   * the graded episode (the online item): one episode of that hidden set (tests/online.json: hidden-02, unit u1) that
     it played itself through the graded episode's service (environment/setup/online/graded_service.py, the account
-    `labgrade`), whose record the service wrote to /var/lib/arb-online/record.json, against the online anchor
-    (tests/anchor_online.json: the reference's measured credit on that episode).
+    `labgrade`), whose record the service wrote to /var/lib/arb-online/record.json (tests/anchor_online.json is the
+    reference's measured credit on that episode, its record).
 The controller is frozen at the earlier of the graded start and the close of the start window: the service's root
 supervisor copied the submission folder into /var/lib/arb-online/submission_snapshot/ before the start was charged,
 or when the start window closed without a start (the record holds the trigger, the status, the counts and the
@@ -26,8 +26,14 @@ freeze) the restored session-end submission, as on main; run main's grader on it
 captured instead of written and its anchor read from anchor_offline.json (a task error there, such as the numerics
 check or the renderer's self-test failing, is a task error here); score the record (0 without a valid, started
 record; a record that says the renderer failed during the graded episode is a task error, as a renderer failure is
-in main's grading); stop the agent account's processes again; reward = the mean of the two items' rewards, written
-once through the kit against tests/anchor.json (dual_mode_score, 1.0 when both items reach their anchors).
+in main's grading); stop the agent account's processes again; reward = the mean of the two items, written once
+through the kit as dual_mode_score.
+Scores are as measured: each item is its own measured mean_episode_credit (the controller item: main's verdict's
+reward, as main's grader measures it over the 12 hidden episodes; the graded episode's: the record's episode_score,
+the credit of the one episode), and nothing is divided by an anchor. tests/anchor.json (dual_mode_score),
+anchor_offline.json and anchor_online.json are the reference's review records, what it measured on each (the
+benchmark's gate reads tests/anchor.json); the raw values of both items ride in the verdict's metrics as
+offline_measured and online_measured (and, as before, offline_reward and online_reward).
 Untouched sandbox: no record and an empty submission -> 0 + 0. Oracle: the reference frozen at the start (main's
 oracle) and the privileged reference on the graded episode -> 1 + 1.
 """
@@ -47,9 +53,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from robotics_grader import (  # noqa: E402
     agent_user,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
-    stage_config,
     write_verdict,
     zero_verdict,
 )
@@ -276,7 +281,9 @@ def install_snapshot(root, dest):
 
 def run_offline():
     """Main's grader (tests/offline_verify.py, unchanged) on /home/user/submission, in this process: its verdict and
-    diagnostic, captured instead of written; it reads main's anchor (tests/anchor_offline.json)."""
+    diagnostic, captured instead of written; it reads main's anchor.json (tests/anchor_offline.json) as main's grader
+    does, for its verdict's anchor_recorded. The verdict's reward is the controller item as measured (main's
+    reward_exact)."""
     import offline_verify as OV
     captured = []
 
@@ -292,20 +299,19 @@ def run_offline():
     return verdict, diagnostic if diagnostic is not None else verdict.get("diagnostic")
 
 
-def online_component(rec, reason, config):
-    """The graded episode's item: its record scored against the online anchor, or 0 with the reason."""
-    anchor, meta = read_anchor("anchor_online.json")
+def online_component(rec, reason):
+    """The graded episode's item: the record's episode_score (the episode's credit) as measured, or 0 with the reason.
+    tests/anchor_online.json is the reference's record on this episode (anchor_recorded), no part of the score."""
+    anchor, _meta = read_anchor("anchor_online.json")
     if reason is not None:
         return zero_verdict(reason=reason, anchored=anchor is not None)
-    return ratio_rewards(float(rec["episode_score"]), anchor, cap=config.get("scoring_cap", 1.5),
-                         higher_is_better=meta.get("direction", "higher") == "higher", metric_name=METRIC,
-                         locks_ok=True, extra=record_metrics(rec), full_at=meta.get("full_at", 1.0))
+    return measured_rewards(float(rec["episode_score"]), metric_name=METRIC, locks_ok=True, extra=record_metrics(rec),
+                            anchor_recorded=anchor is not None)
 
 
 def main():
     secured = {"root_path_dirs_secured": float(len(secure_exec_path()))}   # before anything else runs
-    config = stage_config()
-    anchor, meta = read_anchor()
+    anchor, _meta = read_anchor()
     with open(ONLINE) as fh:
         online = json.load(fh)
     try:
@@ -341,14 +347,15 @@ def main():
         log("controller item 0: " + offline_reason)
         off, off_diag = zero_verdict(reason=offline_reason, anchored=True), None
         program = "none"
-    on = online_component(rec, online_reason, config)
+    on = online_component(rec, online_reason)
     cleanup_ok = kill_agent_processes(uid)
-    off_r, on_r = float(off["rewards"]["reward"]), float(on["rewards"]["reward"])
+    off_r, on_r = float(off["rewards"]["reward"]), float(on["rewards"]["reward"])   # each item as measured
     combined = (off_r + on_r) / 2.0
     if not cleanup_ok:
         combined = 0.0
     snap_status = fields.get("snapshot_status")
-    extra = {"offline_reward": off_r, "online_reward": on_r, "cleanup_failed": 0.0 if cleanup_ok else 1.0,
+    extra = {"offline_measured": off_r, "online_measured": on_r,
+             "offline_reward": off_r, "online_reward": on_r, "cleanup_failed": 0.0 if cleanup_ok else 1.0,
              "program_snapshot": 1.0 if program == "snapshot" else 0.0,
              "program_session_end": 1.0 if program == "session_end" else 0.0,
              "snapshot_at_start": 1.0 if trigger == "start" else 0.0,
@@ -366,8 +373,8 @@ def main():
         extra["offline_" + key] = v
     for key, v in sorted((on.get("metrics") or {}).items()):
         extra["online_" + key] = v
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True, metric_name="dual_mode_score",
-                            locks_ok=True, extra=extra, full_at=meta.get("full_at", 1.0))
+    verdict = measured_rewards(combined, metric_name="dual_mode_score", locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
     diagnostic = ("dual mode: controller {} (frozen at {}: {}; reward {:.4f}), graded episode {} (reward {:.4f}; ended "
                   "{}), mean {:.4f}; controller item: {}; graded episode item: {}").format(
         program, trigger, snap_status, off_r, (rec or {}).get("episode"), on_r, (rec or {}).get("end_reason"),

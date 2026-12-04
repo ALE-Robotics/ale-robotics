@@ -1,15 +1,16 @@
 {
- "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one failure state of the offline grader's fixed hidden set (hidden/states.json: 27 states in the grader's order), drawn once with OS entropy; the state's entry and files live root-only in environment/setup/online/, where the graded episode's service reads them. seed_sha256 = sha256 of the RoboCasa seed's decimal string.",
+ "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one failure state of the offline grader's fixed hidden set (hidden/states.json, version 2: 21 states in the grader's order, each with its job's own time limit and its own robot unit), drawn once with OS entropy; the state's entry and files live root-only in environment/setup/online/, where the graded episode's service reads them. seed_sha256 = sha256 of the RoboCasa seed's decimal string. Main's version 2 (#244) replaced the hidden set (27 states of version 1, re-admitted under the job time limits: 21 states), so the earlier draw (h22, 2026-11-24) was void and the episode was drawn again from the new set (pitfall 30).",
  "format": "arb-online-record/1",
  "task": "longtail_manipulation_recovery",
- "episode": "h22",
- "job": "PickPlaceCounterToStove",
- "seed_sha256": "9f2af99c9cc5d093c312a69bb5516197b3c4b82127969ef79870b5171ffad667",
+ "episode": "h29",
+ "job": "PickPlaceDrawerToCounter",
+ "seed_sha256": "4c3f1072682b9915d66594016e789d3e7de4638ecd69ab4da2179817cbc5b446",
  "draw": {
-  "when_utc": "2026-11-24T04:35:04Z",
-  "from": "hidden/states.json['states'] (sha256 3744935cd48acc7a4837a13f1d30381b63f4014a826cd25719299086e8229414), the offline grader's 27 hidden failure states in its order",
-  "how": "python3: secrets.randbelow(27) (OS entropy), once; index 17 -> h22 (PickPlaceCounterToStove)",
-  "why_plain": "the practice states are failures in RoboCasa's pretrain kitchens, none of the hidden states' held-out kitchens, so no practice covers a hidden state: the plain draw (pitfall 4's unseen-instance draw is for tasks whose practice covers the hidden instances)"
+  "when_utc": "2026-12-03T15:44:52Z",
+  "from": "hidden/states.json['states'] (the file's sha256 21982facb8a7c6efeaae9297dd6f0c41e2b56de23c38cb45bfba5c6553c5e934), the offline grader's 21 hidden failure states of version 2 in its order",
+  "how": "python3: secrets.randbelow(21) (OS entropy), once; index 18 -> h29 (PickPlaceDrawerToCounter, its job's time limit 750 steps)",
+  "why_plain": "the practice states are failures in RoboCasa's pretrain kitchens, none of the hidden states' held-out kitchens, so no practice covers a hidden state: the plain draw (pitfall 4's unseen-instance draw is for tasks whose practice covers the hidden instances)",
+  "replaces": "h22 (PickPlaceCounterToStove), drawn 2026-11-24T04:35:04Z from version 1's 27 states (secrets.randbelow(27) -> 17), void since main's version 2 replaced the hidden set"
  },
  "record": "/var/lib/arb-online/record.json",
  "prep_s": 28800,

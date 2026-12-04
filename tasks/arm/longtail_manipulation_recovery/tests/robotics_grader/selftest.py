@@ -2,7 +2,8 @@
 
 Runs on the host and inside any image the kit lands in — stdlib only, no framework, no
 docker. It exercises the parts that would fail silently rather than loudly: a probe lock
-that passes a constant policy, a ratio that ignores its cap, an anchor that reads as zero.
+that passes a constant policy, a reward that is not the value the task measured, a metric on
+another scale that is clamped instead of refused.
 
 The solver tests spawn real subprocesses over the real wire, but through `_LocalSolver`,
 which skips the `runuser` UID drop — the drop needs two accounts and root. The drop itself
@@ -19,6 +20,9 @@ import time
 from . import account, scoring, seeds, solver as solver_mod, stage
 
 FAILURES = []
+
+
+_START_NICE = os.getpriority(os.PRIO_PROCESS, 0)
 
 
 def check(label, condition, detail=""):
@@ -63,92 +67,165 @@ def test_seeds():
 # --------------------------------------------------------------------------- #
 # scoring
 # --------------------------------------------------------------------------- #
+def _fails(call, *args, **kwargs):
+    """True when the call ends as a task error (`fail` raises SystemExit)."""
+    try:
+        call(*args, **kwargs)
+    except SystemExit:
+        return True
+    return False
+
+
 def test_scoring():
     print("[scoring]")
-    check("on-anchor scores 1.0", abs(scoring.ratio(100, 100) - 1.0) < 1e-9)
-    check("half of anchor scores 0.5", abs(scoring.ratio(50, 100) - 0.5) < 1e-9)
-    check("cap bounds a huge overshoot", scoring.ratio(10_000, 100, cap=1.5) == 1.5)
-    check(
-        "lower-is-better inverts",
-        abs(scoring.ratio(50, 100, higher_is_better=False) - 1.5) < 1e-9,
-    )
-    check(
-        "lower-is-better: zero measured is not a free win",
-        scoring.ratio(0, 100, higher_is_better=False) == 0.0,
-    )
-    check(
-        "lower-is-better: an infinite cost (no usable episode) scores 0",
-        scoring.ratio(float("inf"), 100, higher_is_better=False) == 0.0,
-    )
-    try:
-        scoring.ratio(float("inf"), 100)
-        check("higher-is-better: an infinite measurement is a task error", False)
-    except SystemExit:
-        check("higher-is-better: an infinite measurement is a task error", True)
-    no_episode = scoring.ratio_rewards(float("inf"), 0.1, higher_is_better=False,
-                                       metric_name="mean_goal_distance", full_at=0.8)
-    check("an infinite raw metric stays out of the record",
-          "mean_goal_distance" not in no_episode["metrics"]
-          and no_episode["rewards"]["reward"] == 0.0)
-
-    # The scale guard. A negative anchor silently reverses the ranking, so it has to be a
-    # task error rather than a clamp — clamping would hide a permanently wrong task.
-    for label, args in [
-        ("a negative anchor is a task error", (100, -50)),
-        ("a zero anchor is a task error", (100, 0)),
-        ("a negative measurement is a task error", (-5, 100)),
-    ]:
-        try:
-            scoring.ratio(*args)
-            check(label, False, "ratio returned instead of failing")
-        except SystemExit:
-            check(label, True)
-
-    verdict = scoring.ratio_rewards(472.07, 472.07, metric_name="mean_episode_reward",
-                                    full_at=0.8)
-    check("the envelope splits rewards from metrics",
-          set(verdict) == {"rewards", "metrics"})
+    # The reward is the value the task measured: nothing divides it.
+    verdict = scoring.measured_rewards(0.62, metric_name="success_rate")
+    check("the envelope splits rewards from metrics", set(verdict) == {"rewards", "metrics"})
     check("the gated map carries only the reward", set(verdict["rewards"]) == {"reward"})
-    check("an on-anchor run saturates to exactly 1.0", verdict["rewards"]["reward"] == 1.0)
-    check("the capped ratio rides along in metrics",
-          abs(verdict["metrics"]["ratio"] - 1.0) < 1e-9)
-    check("raw metric rides along in metrics",
-          abs(verdict["metrics"]["mean_episode_reward"] - 472.07) < 1e-9)
+    check("the reward is the measured value itself", verdict["rewards"]["reward"] == 0.62)
+    check("the measured value rides along under the metric's name",
+          verdict["metrics"]["success_rate"] == 0.62)
+    check("the metrics are the metric and anchor_recorded, and no ratio",
+          verdict["metrics"] == {"anchor_recorded": 1.0, "success_rate": 0.62})
+    check("a perfect result scores 1.0", scoring.measured_rewards(1.0)["rewards"]["reward"] == 1.0)
+    check("the worst result scores 0.0", scoring.measured_rewards(0.0)["rewards"]["reward"] == 0.0)
+    check("an integer measurement is a float in the record",
+          isinstance(scoring.measured_rewards(1)["metrics"]["measured"], float))
 
-    unlucky = scoring.ratio_rewards(0.86 * 472.07, 472.07, full_at=0.8)
-    check("an unlucky-seed oracle still saturates", unlucky["rewards"]["reward"] == 1.0)
-    partial = scoring.ratio_rewards(0.4 * 472.07, 472.07, full_at=0.8)
-    check("below the band the gradient is continuous",
-          abs(partial["rewards"]["reward"] - 0.5) < 1e-9)
+    # Rounding at the ends is clamped; the record keeps the value as measured.
+    high = scoring.measured_rewards(1.0 + 5e-7, metric_name="m")
+    check("a value within 1e-6 above 1 is clamped to 1.0",
+          high["rewards"]["reward"] == 1.0 and high["metrics"]["m"] == 1.0 + 5e-7)
+    low = scoring.measured_rewards(-5e-7, metric_name="m")
+    check("a value within 1e-6 below 0 is clamped to 0.0",
+          low["rewards"]["reward"] == 0.0 and low["metrics"]["m"] == -5e-7)
 
-    for label, bad in [("full_at above the cap is a task error", 2.0),
-                       ("a non-positive full_at is a task error", 0.0)]:
-        try:
-            scoring.ratio_rewards(1.0, 1.0, full_at=bad)
-            check(label, False, "ratio_rewards returned")
-        except SystemExit:
-            check(label, True)
+    # A metric that is not a [0, 1] quantity is a task error, never a clamp: a clamp would
+    # hide a task whose metric is on the wrong scale for good.
+    for label, bad in [
+        ("a value above 1 is a task error", 1.2),
+        ("a value below 0 is a task error", -0.01),
+        ("a gain in points is a task error", 64.47),
+        ("a value 2e-6 above 1 is outside the tolerance", 1.0 + 2e-6),
+        ("a value 2e-6 below 0 is outside the tolerance", -2e-6),
+        ("an infinite measurement is a task error", float("inf")),
+        ("a negative infinite measurement is a task error", float("-inf")),
+        ("a NaN measurement is a task error", float("nan")),
+        ("a measurement that is not a number is a task error", "high"),
+        ("a missing measurement is a task error", None),
+    ]:
+        check(label, _fails(scoring.measured_rewards, bad), "measured_rewards returned")
 
-    failed = scoring.ratio_rewards(472.07, 472.07, locks_ok=False)
-    check("a failed lock zeroes the score",
-          failed["rewards"]["reward"] == 0.0 and failed["metrics"]["ratio"] == 0.0)
+    failed = scoring.measured_rewards(0.9, metric_name="success_rate", locks_ok=False)
+    check("a failed lock zeroes the reward", failed["rewards"]["reward"] == 0.0)
+    check("a failed lock keeps the measured value in the record",
+          failed["metrics"]["success_rate"] == 0.9)
+    check("a failed lock does not excuse a metric on another scale",
+          _fails(scoring.measured_rewards, 7.0, locks_ok=False))
+
+    extras = scoring.measured_rewards(0.5, metric_name="success_rate",
+                                      extra={"match_lock_ok": 1, "episodes_aborted": 2})
+    check("extras ride along as floats",
+          extras["metrics"] == {"anchor_recorded": 1.0, "success_rate": 0.5,
+                                "match_lock_ok": 1.0, "episodes_aborted": 2.0}
+          and all(isinstance(v, float) for v in extras["metrics"].values()))
+    check("the record says when the reference's value is not recorded",
+          scoring.measured_rewards(0.5, anchor_recorded=False)["metrics"]["anchor_recorded"] == 0.0)
+    # `ratio` marks a verdict of the earlier kit for the tools that read verdicts.
+    check("an extra named ratio is a task error",
+          _fails(scoring.measured_rewards, 0.5, extra={"ratio": 0.8}))
+    check("a metric named ratio is a task error",
+          _fails(scoring.measured_rewards, 0.5, metric_name="ratio"))
+    check("a zero verdict's extra named ratio is a task error",
+          _fails(scoring.zero_verdict, extra={"ratio": 0.0}))
+
+    # ratio_rewards is the same function under the earlier kit's name and signature: the
+    # reference's value, the cap and full_at are accepted and are no part of the score.
+    reference = 0.5909090909090908
+    above = scoring.ratio_rewards(0.6818181818181819, reference, cap=1.5,
+                                  metric_name="fraction_pieces_passed", full_at=0.85)
+    check("a run above the reference scores what it measured, not 1.0",
+          above["rewards"]["reward"] == 0.6818181818181819)
+    check("the reference solution scores what it measures, not 1.0",
+          scoring.ratio_rewards(reference, reference, full_at=0.85)["rewards"]["reward"] == reference)
+    check("full_at lifts nothing",
+          scoring.ratio_rewards(0.4, 1.0, full_at=0.8)["rewards"]["reward"] == 0.4)
+    check("ratio_rewards is measured_rewards",
+          above == scoring.measured_rewards(0.6818181818181819, metric_name="fraction_pieces_passed"))
+    check("no ratio is reported", "ratio" not in above["metrics"])
+    for label, kwargs in [
+        ("no reference value changes the reward", {"anchor": 0.1}),
+        ("no cap changes the reward", {"anchor": 0.9, "cap": 1.0}),
+        ("no full_at changes the reward", {"anchor": 0.9, "full_at": 0.5}),
+        ("a reference record the lint would refuse still does not change it",
+         {"anchor": -3.0, "cap": None, "full_at": None}),
+    ]:
+        anchor = kwargs.pop("anchor")
+        check(label, scoring.ratio_rewards(0.37, anchor, **kwargs)["rewards"]["reward"] == 0.37)
+    check("ratio_rewards refuses a metric on another scale like measured_rewards",
+          _fails(scoring.ratio_rewards, 64.47, 64.47, full_at=0.98))
+    check("a lower-is-better quantity is a task error",
+          _fails(scoring.ratio_rewards, 0.2, 0.1, higher_is_better=False))
+    check("a failed lock zeroes the reward through ratio_rewards too",
+          scoring.ratio_rewards(0.9, 1.0, locks_ok=False)["rewards"]["reward"] == 0.0)
+
+    # A reference that is not recorded yet: the run is scored like any other.
+    unrecorded = scoring.ratio_rewards(0.83, None, metric_name="success_rate")
+    check("a run without a recorded reference scores what it measured",
+          unrecorded["rewards"]["reward"] == 0.83)
+    check("... still reports the measurement",
+          unrecorded["metrics"]["success_rate"] == 0.83)
+    check("... and is flagged as unanchored",
+          unrecorded["metrics"]["anchor_recorded"] == 0.0)
+    check("a run with a recorded reference is flagged as anchored",
+          scoring.ratio_rewards(1.0, 1.0)["metrics"]["anchor_recorded"] == 1.0)
 
     zero = scoring.zero_verdict(reason="no submission", anchored=True)
     check("the honest zero is a real verdict, not a crash",
           zero["rewards"] == {"reward": 0.0})
     check("the honest zero names the same reward keys",
           set(zero["rewards"]) == set(verdict["rewards"]))
-    check("the honest zero fabricates no measurement",
-          set(zero["metrics"]) == {"ratio", "anchor_recorded"})
+    check("the honest zero fabricates no measurement and no ratio",
+          set(zero["metrics"]) == {"anchor_recorded"})
     check("the honest zero still tells the truth about the anchor",
-          zero["metrics"]["anchor_recorded"] == 1.0)
+          zero["metrics"]["anchor_recorded"] == 1.0
+          and scoring.zero_verdict()["metrics"]["anchor_recorded"] == 0.0)
+    check("the honest zero carries its extras",
+          scoring.zero_verdict(extra={"episodes_aborted": 3})["metrics"]
+          == {"anchor_recorded": 0.0, "episodes_aborted": 3.0})
+
+    # ratio() is a comparison a task may still want for itself; no reward comes from it.
+    check("ratio: on the reference is 1.0", abs(scoring.ratio(100, 100) - 1.0) < 1e-9)
+    check("ratio: half of the reference is 0.5", abs(scoring.ratio(50, 100) - 0.5) < 1e-9)
+    check("ratio: the cap bounds a huge overshoot", scoring.ratio(10_000, 100, cap=1.5) == 1.5)
+    check(
+        "ratio: lower-is-better inverts",
+        abs(scoring.ratio(50, 100, higher_is_better=False) - 1.5) < 1e-9,
+    )
+    check(
+        "ratio: lower-is-better, zero measured is not a free win",
+        scoring.ratio(0, 100, higher_is_better=False) == 0.0,
+    )
+    check(
+        "ratio: lower-is-better, an infinite cost gives 0",
+        scoring.ratio(float("inf"), 100, higher_is_better=False) == 0.0,
+    )
+    check("ratio: higher-is-better, an infinite measurement is a task error",
+          _fails(scoring.ratio, float("inf"), 100))
+    for label, args in [
+        ("ratio: a negative reference is a task error", (100, -50)),
+        ("ratio: a zero reference is a task error", (100, 0)),
+        ("ratio: a negative measurement is a task error", (-5, 100)),
+    ]:
+        check(label, _fails(scoring.ratio, *args), "ratio returned instead of failing")
 
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["ALE_STAGE_DIR"] = tmp
         with open(os.path.join(tmp, "anchor.json"), "w") as handle:
-            json.dump({"metric": "success_rate", "value": 0.82}, handle)
+            json.dump({"metric": "success_rate", "value": 0.82, "full_at": 0.95}, handle)
         value, payload = scoring.read_anchor()
-        check("anchor reads back", value == 0.82 and payload["metric"] == "success_rate")
+        check("anchor reads back", value == 0.82 and payload["metric"] == "success_rate"
+              and payload["full_at"] == 0.95)
 
         with open(os.path.join(tmp, "grader_config.json"), "w") as handle:
             json.dump({"episodes": 7}, handle)
@@ -169,21 +246,9 @@ def test_scoring():
         check("a null anchor reads as None, not a crash", value is None)
 
         os.remove(os.path.join(tmp, "anchor.json"))
-        try:
-            scoring.read_anchor()
-            check("a MISSING anchor is a task error", False, "read_anchor returned")
-        except SystemExit:
-            check("a MISSING anchor is a task error", True)
+        check("a MISSING anchor is a task error", _fails(scoring.read_anchor),
+              "read_anchor returned")
         os.environ.pop("ALE_STAGE_DIR", None)
-
-    bootstrap = scoring.ratio_rewards(123.4, None, metric_name="success_rate")
-    check("a bootstrap run scores 0", bootstrap["rewards"]["reward"] == 0.0)
-    check("a bootstrap run still reports the measurement",
-          abs(bootstrap["metrics"]["success_rate"] - 123.4) < 1e-9)
-    check("a bootstrap run is flagged as unanchored",
-          bootstrap["metrics"]["anchor_recorded"] == 0.0)
-    check("an anchored run is flagged as anchored",
-          scoring.ratio_rewards(1.0, 1.0)["metrics"]["anchor_recorded"] == 1.0)
 
 
 # --------------------------------------------------------------------------- #
@@ -194,17 +259,17 @@ def test_verdict():
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "verdict.json")
         stage.write_verdict({"rewards": {"reward": 0.5},
-                             "metrics": {"ratio": 0.75, "success_rate": 41.0}}, path=path)
+                             "metrics": {"anchor_recorded": 1.0, "success_rate": 0.5}}, path=path)
         with open(path) as handle:
             payload = json.load(handle)
         check("verdict nests under 'rewards'", payload["rewards"]["reward"] == 0.5)
         check("metrics ride along beside the rewards",
-              payload["metrics"]["ratio"] == 0.75)
+              payload["metrics"] == {"anchor_recorded": 1.0, "success_rate": 0.5})
         check("every value is a float", all(
             isinstance(v, float)
             for section in payload.values() for v in section.values()))
         try:
-            stage.write_verdict({"rewards": {"ratio": 1.0}}, path=path)
+            stage.write_verdict({"rewards": {"success_rate": 1.0}}, path=path)
             check("a verdict without 'reward' is a task error", False)
         except SystemExit:
             check("a verdict without 'reward' is a task error", True)
@@ -214,8 +279,8 @@ def test_verdict():
         except SystemExit:
             check("a reward outside [0, 1] is a task error", True)
 
-        verdict = {"rewards": {"reward": 0.4567},
-                   "metrics": {"ratio": 0.75, "success_rate": 41.0}}
+        verdict = scoring.measured_rewards(0.4567, metric_name="success_rate",
+                                           extra={"episodes_aborted": 1})
         saved_module = sys.modules.get("ale_verify", "<absent>")
         try:
             # The engine's verify stage without the engine's package is a task error, and
@@ -238,9 +303,9 @@ def test_verdict():
             result = written[0] if written else {}
             check("the result goes through ale_verify.write", len(written) == 1)
             check("... with the gated reward at the top", result.get("reward") == 0.4567)
-            check("... the metrics beside it, the exact reward included",
-                  result.get("metrics", {}).get("ratio") == 0.75
-                  and result.get("metrics", {}).get("reward_exact") == 0.4567)
+            check("... the metrics beside it, the exact reward included, and no ratio",
+                  result.get("metrics") == {"anchor_recorded": 1.0, "success_rate": 0.4567,
+                                            "episodes_aborted": 1.0, "reward_exact": 0.4567})
             check("... and the diagnostic", result.get("diagnostic") == "two of three episodes")
             check("... and no second rewards map for the single key", "rewards" not in result)
             written[:] = []
@@ -291,6 +356,13 @@ def test_verdict():
 # --------------------------------------------------------------------------- #
 def test_probe_lock():
     print("[probe lock]")
+    check("two replies of different lengths do not differ", not solver_mod.replies_differ([0.0, 1.0], [0.0, 1.0, 2.0]))
+    check("replies that differ by more than the tolerance do", solver_mod.replies_differ([0.0, 1.0], [0.0, 1.001]))
+    from . import probe as probe_mod
+    check("a probe copy keeps the older positions' offset",
+          probe_mod.stale_copy(lambda q: q, [1.0, 2.0], [1.5, 2.5], [1.6, 2.4]) == [1.1, 1.9]
+          or all(abs(a - b) < 1e-12 for a, b in zip(
+              probe_mod.stale_copy(lambda q: q, [1.0, 2.0], [1.5, 2.5], [1.6, 2.4]), [1.1, 1.9])))
     lock = solver_mod.ProbeLock(seeds.seed_rng(entropy=7))
     for _ in range(10):
         lock.record([0.5], [0.5])          # a constant policy: probe == real
@@ -630,6 +702,16 @@ def test_solver_wire():
             check("a well-behaved solver answers", abs(action[0] - 0.6) < 1e-9)
             second = solver.act(1, [10.0])
             check("the wire survives many exchanges", abs(second[0] - 1.0) < 1e-9)
+            check("the solver runs at the lowest nice value",
+                  os.getpriority(os.PRIO_PROCESS, solver.proc.pid) == solver_mod.LOWEST_NICE,
+                  "nice {}".format(os.getpriority(os.PRIO_PROCESS, solver.proc.pid)))
+            threads = [os.getpriority(os.PRIO_PROCESS, int(t)) for t in os.listdir("/proc/self/task")]
+            check("the grader keeps its own priority, on every thread",
+                  all(n == _START_NICE for n in threads), "nice {} (started at {})".format(threads, _START_NICE))
+            later = subprocess.run(["sh", "-c", "cut -d' ' -f19 /proc/$$/stat"], stdout=subprocess.PIPE,
+                                   universal_newlines=True)
+            check("what the grader starts afterwards runs at the grader's priority",
+                  later.stdout.strip() == str(_START_NICE), later.stdout.strip())
 
     with tempfile.TemporaryDirectory() as tmp:
         with _LocalSolver(_write(tmp, _NOISY_SOLVER)) as solver:

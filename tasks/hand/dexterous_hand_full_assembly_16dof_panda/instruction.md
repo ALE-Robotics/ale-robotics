@@ -237,7 +237,7 @@ seconds, the episode's first camera frame up to a few minutes (the cameras' rend
 
 ## The freeze and the score
 
-Your score is the mean of two items, each from 0 to 1:
+Your score is the mean of two items, each its score as it is measured, from 0 to 1:
 1. the program item: `assembly_score` x `contract_ok` of your program on the 3 hidden episodes (section "How the program
    is graded");
 2. the episode item: the graded episode's `assembly_score`.

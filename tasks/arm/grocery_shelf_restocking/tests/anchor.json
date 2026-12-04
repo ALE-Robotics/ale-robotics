@@ -1,0 +1,8 @@
+{
+ "metric": "dual_mode_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "dual mode (experiment, never merged into main): dual_mode_score = (offline_measured + online_measured) / 2, the mean of the task's two items, each its measured score (no anchor in it): the program item is main's mean_episode_credit over the 12 hidden episodes (main's reward, its record anchor_offline.json) and the graded-episode item the credit of the one live graded episode, ep09 (its record anchor_online.json). This file is the review record of what the reference solution measures on the combined metric; full_at is main's: the review line is 0.98.",
+ "source": "the reference solution's measured value on the combined metric, from the dual mode's confirmation validate validate-974be2e6 (pinned engine 01de168, a clean checkout of commit 6d10ac89, Docker with 4 CPUs and 12,288 MB, the network blocked; 2026-12-03): the program item, main's reference frozen at the graded start (19 files), measured mean_episode_credit 1.0 over the 12 hidden episodes (12 of 12 at credit 1.0, 3642 to 6330 steps, probe pairs 574 of 574, the controller's own time 122 s of 9000 s, the verify stage's grading 2066 s); the graded episode ep09 (unit u2), credit 1.0 (5131 actions, 5150 steps, ended by the reference's own [0]); dual_mode_score 1.0, the engine's check passed; untouched 0.0. Never a published figure."
+}

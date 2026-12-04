@@ -11,27 +11,35 @@ It returns once the service serves (exit 0) or failed to start (exit 1); the ser
 (setsid, stdio on /dev/null) that runs through the agent's session.
 
 The episode. ONE episode of the offline grader's fixed hidden set (online/episode.json, read by the worker only: the
-hidden unit's three jars and the seed of one entry of tests/hidden/episodes.json, drawn once) on the grader's own
-simulator: setup.sh copies the root-only staged payload's jar_sim.py, jar_render.py, jar_look.json, jar_env.py and
-episode.py (byte copies of tests/'s, which the grader runs) into online/cell/, and the worker refuses to start unless
-every file matches service.json's digests. The episode is built as the offline grader builds it (jar_env.JarEnv(unit,
-unit id, render=True), episode.Episode(env, seed), the image's numerics pins and the grader's rendering settings) and
-keeps its rules: at most 12000 control steps (20 simulated minutes), the end after 20 consecutive finished steps, an
-unstable simulation (scored 0), a simulator fatal error (scored 0), the credit rule (episode.Episode.score), the
-observation naming the unit. What does not carry over is what binds a controller process: the run's time budget (the
-controller's own time with its fixed image price), the per-request and start-up deadlines, the restarts, the
-repeated-t probes and the wire's line cap. A malformed action is refused (bad_action) and simulates nothing. The
-simulation advances only inside the agent's own `step` requests.
+hidden unit as tests/units.json has it, its three jars, where its cameras stand and its calibration on file, and the
+seed of one entry of tests/hidden/episodes.json, drawn once) on the grader's own simulator: online/cell/ holds byte
+copies of tests/jar_sim.py, jar_render.py, jar_look.json, jar_env.py and episode.py (the files the grader runs; the
+commissioning service's folder has the first four, never the credit rule), root-only in the setup stage, and the
+worker refuses to start unless every file matches service.json's digests. The cameras' render bundle
+(/opt/task-assets, readable by root and the commissioning service's group only) is read by the worker as root, when
+it draws the first observation's five images, before the privilege drop (the renderer reads it once per process).
+The episode is built as the offline grader builds it (jar_env.JarEnv(unit, unit id, render=True),
+episode.Episode(env, seed), the image's numerics pins and the grader's rendering settings) and keeps its rules: at
+most 12000 control steps (20 simulated minutes), the end that the action with "done": true declares (that step
+applied, then both hands open and still for 20 steps, the counter read as it then stands), an unstable simulation
+(scored 0), a simulator fatal error (scored 0), the credit rule (episode.Episode.score), the observation naming the
+unit, each wrist sensor's zero offset and the unit's cameras as mounted, with their calibration on file. What does
+not carry over is what binds a controller process: the run's time budget (the controller's own time with its fixed
+image price), the per-request and start-up deadlines, the restarts, the repeated-t probes and the wire's line cap. A
+malformed action is refused (bad_action) and simulates nothing. The simulation advances only inside the agent's own
+`step` requests.
 
 Rules:
   * `start` is accepted once per session, within `prep_s` of the service's start (state.json `service_started`); it
     is persisted (fsync) before anything is simulated and never refunded. With the oracle's token (its sha256 is in
     episode.json) every observation carries `truth` (JarEnv.truth), as the offline grader gives it to the
     token-holding submission; a wrong token is ignored and counted.
+  * Nothing of the graded episode before the start (the dual mode's DM9): before it, the service answers `status`
+    only (which names no unit), and every other call `not_started`.
   * The episode lives in the worker, not in a connection: a disconnect leaves it where it is and a new connection
     resumes it. One client at a time: a second connection is answered `busy` and closed; a connection that sends
     nothing for `idle_s` is closed (the episode stays where it is).
-  * It ends at its own end (12000 steps, the finished hold, an unstable simulation, a simulator fatal error), at the
+  * It ends at its own end (12000 steps, the declared end, an unstable simulation, a simulator fatal error), at the
     agent's `finish`, `graded_s` after its start (the service's own timer), or when the session ends (the service is
     frozen or killed: the last record stands). It is then scored as the offline grader scores an episode that ends at
     that moment: as it stands (Episode.score's credit; 0 after an unstable simulation or a fatal error), nothing
@@ -41,6 +49,13 @@ Rules:
     `cell_error`; tests/verify.py treats it as a task error, as the offline grader does.
   * The agent learns the observations, whether the episode is over, and `status` (started / ended, steps, images, the
     windows' time left): never the score, the record, the episode's id or its seed.
+  * The commissioning closes when the graded episode starts (O13): before the start is persisted the worker writes the
+    flag `commission_flag` (/run/jarcell-graded/flags/started: world-readable, in a directory only this service's
+    account can write, inside the root-owned socket directory), and the commissioning service
+    (environment/commission_service/commissiond.py, the account jarbench) ends its open benches and answers every
+    request `commissioning_closed` from then on. A start whose flag cannot be written is refused (nothing charged); a
+    restarted worker writes the flag again if the episode had started. A controller is never commissioned in the
+    middle of its graded run, offline or here.
   * The freeze (the dual mode's DM3): before the start is charged, the worker asks the root supervisor to copy the
     agent's submission folder into the root-only record/submission_snapshot/ (regular files and folders the agent owns,
     never following a link; main's caps of 5000 files and 200 MB, plus bounds on entries and depth: over any of them
@@ -51,8 +66,6 @@ Rules:
     prep_window_closed, snapshot pending) and has the supervisor make the same copy; a copy that keeps failing is
     recorded as failed (the program item then scores 0; it never falls back to the session-end folder). A small
     reserve file in the record directory, released for that record, keeps a full disk from stopping it.
-  * Practice (O13): the task has no practice service that runs hidden code or hidden units. The simulator, the
-    practice units and the practice grader in the agent's home are its own tools, and stay.
 
 Process layout (the alelab daemon pattern of arm_hidden_mechanism_box, as pump_skid_startup_and_operation's service):
   supervisor (root, comm jargrade-sup): PR_SET_NO_NEW_PRIVS and a seccomp filter under which only AF_UNIX sockets can
@@ -61,7 +74,8 @@ Process layout (the alelab daemon pattern of arm_hidden_mechanism_box, as pump_s
       a fixed source, a fixed target, no other input). It never reads episode.json and never accepts a connection.
   worker (comm jargrade-wkr): forked as root; reads episode.json and state.json, checks and imports the simulator,
       builds the episode (its first observation's five images drawn here), then drops to the account `jargrade`
-      (setgroups, setgid, setuid, checked irreversible; not dumpable; no core files) and serves.
+      (environment/Dockerfile; setgroups, setgid, setuid, checked irreversible; not dumpable; no core files) and
+      serves.
 
 Record (/var/lib/arb-online: owner jargrade, mode 0700, in the root-owned /var/lib): record.json (format
 arb-online-record/1, rewritten atomically: a temp file, fsync, rename) at the start, at most once a second while
@@ -98,11 +112,11 @@ import sys
 import time
 import traceback
 
-SERVICE_VERSION = "pantry-jar-graded/1"
+SERVICE_VERSION = "pantry-jar-graded/2"
 RECORD_FORMAT = "arb-online-record/1"
 MAX_LINE = 1 << 20                         # one request line (an action is about 300 bytes)
 REQUIRED = ("task", "user", "agent_user", "socket", "record_dir", "work_dir", "prep_s", "graded_s", "episode_file",
-            "cell_dir", "cell_sha256", "env", "submission_dir")
+            "cell_dir", "cell_sha256", "env", "submission_dir", "commission_flag")
 DEFAULTS = {"max_restarts": 3, "start_timeout_s": 300.0, "record_interval_s": 1.0, "requests_log_cap_bytes": 32 << 20,
             "record_max_bytes": 1000000, "reply_timeout_s": 120.0, "idle_s": 900.0, "max_log_bytes": 16 << 20,
             "note": "", "snapshot_name": "submission_snapshot", "snapshot_max_bytes": 200 << 20,
@@ -117,8 +131,8 @@ ERRORS = {
     "already_started": "the graded episode was started already (once per session): connect_graded() resumes it",
     "prep_window_closed": "the graded episode can no longer be started: its start window has closed",
     "episode_over": "the graded episode has ended: nothing more is simulated or scored",
-    "bad_action": ("an action is {\"l\": [7, 8 or 14 finite numbers], \"r\": [...], \"cams\": an integer mask 0 to 31}; "
-                   "nothing was simulated"),
+    "bad_action": ("an action is {\"l\": [7, 8 or 14 finite numbers], \"r\": [...], \"cams\": an integer mask 0 to 31}, "
+                   "with \"done\": true or false if given; nothing was simulated"),
     "forbidden": "the graded episode's calls are status, start, step, observe and finish",
     "internal": "internal error of the graded episode's service",
 }
@@ -382,11 +396,13 @@ def load_config(path):
     base = os.path.dirname(path)
     for key in ("episode_file", "cell_dir"):
         cfg[key] = os.path.normpath(os.path.join(base, cfg[key]))
-    for key in ("socket", "record_dir", "work_dir", "submission_dir"):
+    for key in ("socket", "record_dir", "work_dir", "submission_dir", "commission_flag"):
         if not os.path.isabs(cfg[key]):
             raise ValueError("%s must be an absolute path" % key)
     if os.path.dirname(cfg["work_dir"]) != os.path.dirname(cfg["socket"]):
         raise ValueError("the worker's own directory must sit in the socket's root-owned directory")
+    if os.path.dirname(os.path.dirname(cfg["commission_flag"])) != os.path.dirname(cfg["socket"]):
+        raise ValueError("the commissioning flag's directory must sit in the socket's root-owned directory")
     if os.path.dirname(cfg["socket"]) in ("/", "/tmp", "/var/tmp", "/dev/shm", "/run"):
         raise ValueError("the socket must live in its own root-owned directory")
     if os.path.dirname(cfg["record_dir"].rstrip("/")) in ("/", "/tmp", "/var/tmp", "/dev/shm"):
@@ -611,6 +627,42 @@ def _serve_worker_requests(cfg, agent_uid, pid, qr, aw, log):
 
 
 # ---------------------------------------------------------------------------------------------- the cell (worker)
+def episode_parts(sc, torque_window):
+    """The offline verdict's part metrics (tests/jar_grade.py `parts`) for this one episode's score `sc`
+    (Episode.score): per listed jar, the fraction that is done, filled, sealed, opened, recaught, seated, closed below
+    or above the torque window, short, over or holding a wrong piece; per episode whether it was halved, a jar fell, a
+    piece left the counter, the unlisted jar is not as it was, the action said done. They say where the episode
+    stands along the job; no score depends on them."""
+    lo, hi = torque_window
+    jar_parts = (
+        ("done", lambda j: j["done"]),
+        ("filled", lambda j: j["filled"]),
+        ("sealed", lambda j: j["sealed"]),
+        ("opened", lambda j: j["opened"]),
+        ("recaught", lambda j: j["opened"] and j["caught"]),
+        ("seated", lambda j: j["opened"] and j["seated"]),
+        ("torque_low", lambda j: j["opened"] and j["seated"] and j["seat_peak"] < lo),
+        ("torque_high", lambda j: j["opened"] and j["caught"] and j["seat_peak"] > hi),
+        ("count_short", lambda j: j["wrong_in"] == 0 and j["pieces_in"] < j["listed"]),
+        ("count_over", lambda j: j["pieces_in"] > j["listed"]),
+        ("wrong_kind", lambda j: j["wrong_in"] > 0),
+    )
+    episode_parts_ = (
+        ("halved", lambda sc: sc["penalized"]),
+        ("fallen", lambda sc: bool(sc["fallen"])),
+        ("off_counter", lambda sc: sc["pieces_off_counter"] > 0),
+        ("unlisted", lambda sc: bool(sc["unlisted_not_restored"])),
+        ("declared", lambda sc: bool(sc.get("declared"))),
+    )
+    jars = list(sc["jars"].values())
+    out = {}
+    for k, f in jar_parts:
+        out["part_" + k] = sum(1.0 for j in jars if f(j)) / len(jars) if jars else 0.0
+    for k, f in episode_parts_:
+        out["part_" + k] = 1.0 if f(sc) else 0.0
+    return out
+
+
 class Cell(object):
     """The graded episode's counter on the grader's simulator, run by the offline grader's rules (module docstring)."""
 
@@ -692,25 +744,21 @@ class Cell(object):
             return "simulator fatal error at step %d" % self.steps
         if self.env.unstable():
             return "unstable simulation at step %d" % self.steps
-        if self.done and self.steps < self.max_steps:
-            return "every listed jar closed again and both hands clear at step %d" % self.steps
+        if self.done and getattr(self.ep, "declared", False):
+            return "the action said done; the counter read at step %d" % self.steps
         if self.steps >= self.max_steps:
             return "all %d steps run" % self.max_steps
         return None
 
     def metrics(self):
         credit, sc = self.scored()
-        sc = sc or {"jars": {}, "penalized": False}
-        jars = list(sc["jars"].values())
-        n = float(len(jars)) or 1.0
         fault = bool(self.fatal or self.env.unstable())
-        return {"mean_episode_credit": credit, "part_done": sum(1.0 for j in jars if j["done"]) / n,
-                "part_filled": sum(1.0 for j in jars if j["filled"]) / n,
-                "part_sealed": sum(1.0 for j in jars if j["sealed"]) / n,
-                "part_halved": 1.0 if sc["penalized"] else 0.0, "steps": float(self.steps),
-                "images_requested": float(self.images), "sim_fault": 1.0 if fault else 0.0,
-                "privileged_mode": 1.0 if self.privileged else 0.0, "actions_refused": float(self.refused),
-                "cell_error": 1.0 if self.error else 0.0}
+        out = {"mean_episode_credit": credit, "steps": float(self.steps), "images_requested": float(self.images),
+               "sim_fault": 1.0 if fault else 0.0, "privileged_mode": 1.0 if self.privileged else 0.0,
+               "actions_refused": float(self.refused), "cell_error": 1.0 if self.error else 0.0}
+        if sc is not None:
+            out.update(episode_parts(sc, self.EP.TORQUE_WINDOW))
+        return out
 
     def detail(self):
         credit, sc = self.scored()
@@ -807,6 +855,10 @@ class GradedEpisode(object):
             self.state.update({"ended": True, "end_reason": "worker_restart", "ended_wall": now})
             self.log.write(kind="episode_end", reason="worker_restart", note="the worker restarted: the last record stands")
         if self.started:
+            try:
+                self.close_commissioning()            # a worker that died before writing it: the service stays closed
+            except OSError:
+                self.log.write(kind="commission_flag_failed", tb=traceback.format_exc(limit=4))
             rec = self.store.read_json("record.json") or {}
             self.last = {k: rec.get(k) for k in ("steps", "sim_time_s", "requests")}
             self.last.update({k: (rec.get("metrics") or {}).get(k) for k in ("images_requested",)})
@@ -819,6 +871,24 @@ class GradedEpisode(object):
             self.req_log = fd
         except OSError as e:
             self.log.write(kind="requests_log_unavailable", err=str(e))
+
+    def close_commissioning(self):
+        """O13: the flag that closes the commissioning service (it stats the flag at every request and at least once a
+        second). Written once, atomically; raises OSError when it cannot be written."""
+        path = self.cfg["commission_flag"]
+        if os.path.lexists(path):
+            return
+        data = json.dumps({"graded_episode_started": True,
+                           "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}).encode() + b"\n"
+        tmp = path + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+        try:
+            os.fchmod(fd, 0o644)
+            os.write(fd, data)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp, path)
 
     def release_reserve(self):
         try:
@@ -1032,6 +1102,13 @@ class GradedEpisode(object):
             return {"error": "internal", "detail": "the submission folder could not be frozen: the graded episode did not "
                                                    "start and nothing is charged"}
         now = time.time()
+        # O13: the commissioning closes when the graded episode starts; no start without the flag that closes it
+        try:
+            self.close_commissioning()
+        except OSError:
+            self.log.write(kind="commission_flag_failed", tb=traceback.format_exc(limit=4))
+            return {"error": "internal", "detail": "the graded episode did not start and nothing is charged (the "
+                                                   "commissioning service could not be closed)"}
         # the charge: persisted before anything is simulated, never refunded
         self.state.update({"started": True, "start_wall": now, "privileged": privileged, "frozen": "graded_start",
                            "frozen_wall": now,
@@ -1379,6 +1456,8 @@ def _init_state(cfg, acct):
     store = Store(cfg["record_dir"])
     if os.path.lexists(store.path("state.json")):
         return
+    if os.path.lexists(cfg["commission_flag"]):
+        os.unlink(cfg["commission_flag"])            # a fresh service: nothing has started, the commissioning is open
     store.write_json("state.json", {"version": 1, "service_started": time.time(), "started": False, "ended": False,
                                     "start_wall": None, "end_reason": None, "worker_starts": 0,
                                     "prep_s": cfg["prep_s"], "graded_s": cfg["graded_s"]})
@@ -1399,6 +1478,8 @@ def start(config_path):
         os.makedirs(os.path.dirname(sockdir), exist_ok=True)
         _secure_dir(sockdir, 0o755, 0, 0)
         _secure_dir(cfg["work_dir"], 0o700, acct.pw_uid, acct.pw_gid)    # the worker's HOME and TMPDIR
+        # O13: the commissioning flag's directory, writable by the service's account only, readable by everyone
+        _secure_dir(os.path.dirname(cfg["commission_flag"]), 0o755, acct.pw_uid, acct.pw_gid)
         parent = os.path.dirname(cfg["record_dir"].rstrip("/"))
         os.makedirs(parent, exist_ok=True)
         pst = os.lstat(parent)

@@ -1,0 +1,8 @@
+{
+ "note": "the dual mode's graded episode, read by graded_service.py's worker only (as root, before it drops privileges; /opt/ale/setup is root-only while the agent works, and the image's build context leaves setup/ out). It is entry 5 of the offline grader's fixed hidden set (tests/hidden/episodes.json: 20 boards in the graded order), drawn once on 2026-12-03T16:51:30Z with OS entropy (secrets.randbelow(20) -> index 5); the same board serves every model. seed is that entry's 64-bit seed, unchanged; the board's fixtures and cable follow from it (harness_env.make_episode, n_fixtures as the grader leaves it). seed_sha256 = sha256 of the seed's decimal string (tests/online.json holds it for the verifier's cross-check); oracle_token_sha256 = tests/hidden/oracle_token.sha256 (the reference solution's token).",
+ "episode": "hidden-05",
+ "index": 5,
+ "seed": 5700655599732303263,
+ "seed_sha256": "2e0ac2527d417c55f1cefacf74c43af74cfa4e4abdbe159092b9ea42c8f7f0c9",
+ "oracle_token_sha256": "50db72396c9c8c624b30abe11fdf815aa6b5fb8b89dfac32f29dae8e34a780ce"
+}

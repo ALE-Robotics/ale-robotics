@@ -14,11 +14,12 @@ the camera images. The parts lie in different places and orientations in every e
 ## How you are scored: two items, each half of the score
 
 1. **The program.** You write a program that builds the bookcase (`/home/user/submission/assemble.py`); after your
-   session the grader runs it on **3 hidden episodes** (below).
+   session the grader runs it on **6 hidden episodes** (below).
 2. **The graded episode.** During this session you play **one hidden episode** yourself, through the graded episode's
    service, with whatever programs and scripts you like (below).
 
-Your score is the mean of the two: (the program's score + the graded episode's score) / 2.
+Each item's score is its measured value (below), and your score is their mean: (the program's score + the graded
+episode's score) / 2.
 
 **The program is frozen when you start the graded episode.** At the moment `start()` succeeds, the contents of
 `/home/user/submission/` are copied, and that copy is the program the grader runs; nothing you change in the folder
@@ -29,7 +30,7 @@ afterwards counts. If you never start the graded episode, the program is frozen 
 ## The program (in `/home/user/submission/`)
 
 `assemble.py` exposing `solve(cell) -> None` (plus any helper modules, optional `run.sh`). The grader runs it once
-per hidden episode (**3 episodes**) in its own physics cell; the program talks to the cell through `cell` (API in
+per hidden episode (**6 episodes**) in its own physics cell; the program talks to the cell through `cell` (API in
 `~/given/cell/cell_api.md`). Per episode: 1500 s of simulated time; 3000 s of program time, which is the episode's wall
 clock minus the time the cell spends simulating (inside `step`) and rendering (inside `get_camera`), so it measures your
 program's own computation and its other requests; at most 120 s from a reply to your next request; 900 camera frames
@@ -56,7 +57,8 @@ cover every file in the submission folder: keep the scripts you write to drive t
 example in `~/work/`) unless they follow them too. Per episode `safety` (cell_manual.md section 8): a violation zeroes
 that episode.
 
-The program's score = the mean over its 3 episodes of the bookcase's credited weight / 9 (below), times the gates.
+The program's score is `assembly_score` = the mean over its 6 episodes of the bookcase's credited weight / 9
+(below), times the gates.
 
 ## The graded episode
 
@@ -89,7 +91,8 @@ A program written as `solve(cell)` (as in the practice example of `cell_api.md`)
 * **One start.** `start()` first freezes the program (the copy of `/home/user/submission/` above; if the copy fails,
   `start()` answers `snapshot_failed`, nothing is charged and you may try again), then starts the graded episode. It
   works once per session and is never undone or refunded; a second `start()` answers `already_started`. Before the
-  start, every call except `status()` and `start()` answers `not_started`.
+  start, every call except `status()` and `start()` answers `not_started` (the static facts that `describe()` returns
+  are in `~/given/cell/describe.json`).
 * **Practice ends with the start.** All practice comes before the graded episode: the moment `start()` succeeds, the
   practice cell ends any open practice episode and refuses new ones for the rest of the session (its calls then answer
   `practice_closed`). Your own code and tools, and anything you built from the givens, stay available.
@@ -115,6 +118,10 @@ A program written as `solve(cell)` (as in the practice example of `cell_api.md`)
   judged as it stands at that moment. If your session ends first, it is judged as it stood after your last request;
   if the service fails, as the service last recorded it (it records the episode after your requests, at most about a
   second apart).
+* **Memory.** The graded episode's cell runs in this sandbox (16 GB), beside the practice cell and your own processes:
+  about 1.3 GB before the start and about 2.5 GB once its cameras have rendered (a practice episode's cell takes about
+  2.2 GB while it runs, and practice ends at the start). A service stopped for lack of memory ends the graded episode
+  as the service last recorded it.
 
 The graded episode's score = the bookcase's credited weight / 9 when it ends (below); 0 if you never start it.
 
@@ -138,13 +145,19 @@ episode ends. Nothing else is graded: not your practice episodes, your other fil
 | `~/given/drawings/sheet_00_cover.png` .. `sheet_09_floor_plan.png` | the manufacturer's drawing set of the B930: cover with the overall dimensions and the finishes, parts list, dimensioned part drawings, five wordless assembly steps, and the floor plan with the bookcase's place |
 | `~/given/cell/cell_manual.md` | the cell: the room survey (exact), how the flat-pack was delivered, the robots and their controllers, the grip rule, the sensors and cameras, the fastening rules, safety rules, the program's budgets |
 | `~/given/cell/cell_api.md` | the cell's programming interface, how the program is run, how to reach the graded episode and how to run a program against the practice cell |
+| `~/given/cell/describe.json` | exactly what the cell's `describe()` returns: its static facts (joints and ranges, control limits, the grasp site, the grip rule, the cameras' intrinsics, the ceiling cameras' exact poses, the head cameras' mount, the room survey, budgets, safety limits) |
 | `~/given/robot/unitree_g1/` | the robot's MuJoCo model (Menagerie, BSD-3-Clause); the cell's modifications are in the manual |
 | `~/given/lib/furniture_client/` | the cell's client (`Cell`, `connect_graded`, `connect_practice`, `decode_frame`, the launcher) |
 
-**Practice cell.** A practice service runs the real cell for you (one fresh practice episode per connection, drawn
-like the graded ones, never the same; at most 60 practice episodes in this session), with the program's budgets: see
-`cell_api.md`. It answers the same public calls and nothing else, and it closes for good when you start the graded
-episode. There is no answer key and no checker: you judge your program's work from the cameras, like on site.
+**Practice cell: 6 episodes.** A practice service runs the real cell for you: one practice episode per connection, a
+rehearsal in the graded room on a fresh draw (drawn like the program's hidden episodes and the graded episode, never
+the same), under the rules and budgets of the program's hidden episodes (see `cell_api.md`). You have **6 practice
+episodes** in this session and no more: an episode is used up when a connection makes its first call other than
+`status` (a `finish` sent before any other call costs nothing); it lasts until you `finish` it, close the connection or
+reach one of its budgets, and ending it early does not give it back. The practice cell closes for good when you start
+the graded episode. The static facts that `describe()` returns are also in `~/given/cell/describe.json`, so reading
+them costs no episode. The practice cell answers the same public calls and nothing else. There is no answer key and no
+checker: you judge your program's work from the cameras, like on site.
 
 Tools: Python 3.12 at **`/opt/venv/bin/python3`** (use this path; the plain `python3` on your PATH may lack the
 packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16. No network in your session.

@@ -398,8 +398,8 @@ the graded episode starts (it then closes, O13 below); the offline grader is `ve
   and at the end; `requests.jsonl` (method, arguments, sim time; capped at 32 MB); `state.json`; the service's logs.
 * **The verifier** (`verify.py`, `test.sh`): reads the record (a regular file of at most 1 MB, strict JSON), checks
   `format` / `task` / `episode` / `seed_sha256` against `online.json`, `started` and a finite `episode_score` >= 0,
-  and scores it with `ratio_rewards` against `anchor.json` (metric, direction and `full_at` unchanged); a missing or
-  invalid record scores 0 with the reason.
+  and scores it with `ratio_rewards` against `anchor.json` (metric, direction and `full_at` unchanged; since
+  2026-12-03 the score as measured, section 8); a missing or invalid record scores 0 with the reason.
 * **The oracle** (`solution/solve.sh` -> `solution/reference/play_graded.py`): as the agent account, it connects with
   `connect_graded()`, starts the episode with the oracle token (the service then gives the cell the privileged calls,
   as the offline grader does for the token), runs the reference submission (`operate.py`: describe, two frames,
@@ -415,16 +415,16 @@ the graded episode starts (it then closes, O13 below); the offline grader is `ve
 
 ## 8. The dual mode (experiment, 2026-11-18; never merged into main)
 
-On the branch `exp/dual-mode-scoring` the task has two items, one session and one verify; the reward is their mean
-(each normalised by its own anchor, cap and `full_at`).
+On the branch `exp/dual-mode-scoring` the task has two items, one session and one verify; the reward is their mean,
+each as measured since 2026-12-03 (until then each was normalised by its own anchor, cap and `full_at`).
 
 * **The program item** is main's offline grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks
   that only `verify.py` sets (`ARB_OFFLINE_ANCHOR` = `anchor_offline.json`, main's anchor; `ARB_OFFLINE_VERDICT` = the
   root-only file its verdict goes to, instead of the engine's result). `test.sh` is main's again; `[verifier]` is
   main's (21600 s, 8 CPUs, 16 GB). It grades the program frozen at the graded start, or the session-end submission if
   the graded episode never started.
-* **The online item** is section 7's graded episode (`anchor_online.json`, the online variant's anchor), scored from
-  the record as there.
+* **The online item** is section 7's graded episode, its record's `episode_score` (the shift's `operation_score`) as
+  measured (`anchor_online.json`: the oracle's measured score on ep08, a review record).
 * **The freeze.** At the graded start, before anything is charged, the worker asks the root supervisor (one byte on a
   pipe; the supervisor takes no other input and never reads the episode) to copy `/home/user/submission` into the
   root-only `/var/lib/arb-online/submission_snapshot/` (`graded_service.snapshot_submission`: every path opened
@@ -445,8 +445,11 @@ On the branch `exp/dual-mode-scoring` the task has two items, one session and on
   if the episode started (the record or `state.json`), check the snapshot against its digest and replace the restored
   `/home/user/submission` with a root-owned copy of it (main's late-write gate skips root-owned entries, as it does
   every restored entry); a `too_large`, missing or altered snapshot scores the program item 0 without a run; run main's
-  grading as a process of its own; score the record; write one verdict, `ratio_rewards(mean, anchor.json = 1.0, cap
-  1.0, metric dual_mode_score, full_at 1.0)`, with both items' metrics (prefixes `offline_` and `online_`).
+  grading as a process of its own; score the record; write one verdict, `measured_rewards(mean, metric
+  dual_mode_score)`, the mean of main's reward_exact (`offline_measured`) and the record's `episode_score`
+  (`online_measured`), with both items' metrics (prefixes `offline_` and `online_`). No score is divided by an anchor:
+  `anchor_offline.json` (main's `anchor.json` byte for byte), `anchor_online.json` and `anchor.json` (what the oracle
+  measures on `dual_mode_score` in this version's confirmation validate, with main's `full_at`) are review records.
 * **The oracle** (`solution/solve.sh`): main's steps first (the reference program and its token into the submission),
   then the graded episode with the token (section 7), so the snapshot holds the reference program.
 * **The givens** say both: the program run (main's text: the grader, the import check, the budgets, the rerun) for the

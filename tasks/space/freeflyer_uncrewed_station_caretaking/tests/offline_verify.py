@@ -46,8 +46,8 @@ library's Robot, ~/given/lib/cabinkit). This grader:
      verify are run again: a second cell failure (on the same site or another) is a TASK ERROR;
   5. criterion: caretaking_score = contract_ok x the mean over the sites of the site score (cabincell.grade.grade:
      R x (D + U1 + H + U2 + V + K + L + E), every threshold from tests/grader_config.json, the energy line from the
-     reference's energy on the site recorded in the set); reward = clamp(caretaking_score / anchor / full_at, 0, 1)
-     (tests/anchor.json). A failure on the grader's side of a run (the cell's build, the program's launch, the wire, the
+     reference's energy on the site recorded in the set); the reward is caretaking_score itself (tests/anchor.json is
+     the reference's review record). A failure on the grader's side of a run (the cell's build, the program's launch, the wire, the
      record, the grading, a site score that is not a finite number in [0, 1]) is a TASK ERROR; whatever the program does
      (crash, hang, silence, garbage on the wire) ends at most its own run, which is scored on the world it left.
      The verdict's metrics hold finite numbers only.

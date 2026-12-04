@@ -21,8 +21,9 @@
 # tests/grader_config.json.
 #
 # DUAL MODE (experimental, 2026-11-18; never merged into main): one session, one verify, two scoring items, reward =
-# their mean, each normalised by its own anchor (tests/anchor_offline.json = main's, tests/anchor_online.json; the
-# combined dual_mode_score in tests/anchor.json is 1.0 by construction).
+# their mean, each item its measured score (scores as measured, re-synced 2026-12-03 with main's #261). The anchors are
+# the reference's review records, no part of any score: tests/anchor_offline.json = main's tests/anchor.json,
+# tests/anchor_online.json the graded episode's, and tests/anchor.json the reference's measured dual_mode_score.
 # * The offline item is main's grading above, unchanged, of the program FROZEN at the earlier of the graded start and the
 #   start window's close (prep_s after the service's start): then (before a start is charged) the graded episode's
 #   service has its root supervisor copy /home/user/submission into /var/lib/arb-online/submission_snapshot (regular
@@ -51,7 +52,8 @@ name = "grounded-intelligence-initiative/house_cleaning_with_tools"
 
 [metadata]
 # One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/humanoid/<name>/. The metric
-# (cleaning_score, higher) lives in tests/anchor.json.
+# (cleaning_score, higher) lives in tests/anchor.json (dual mode: dual_mode_score there, cleaning_score in
+# tests/anchor_offline.json and tests/anchor_online.json).
 platform = "humanoid"
 tags = ["cleaning", "household", "tool-use", "humanoid", "unitree-g1", "mobile-manipulation", "mujoco", "code-as-policy",
         "camera-only", "rgbd", "zero-shot", "hidden-set"]

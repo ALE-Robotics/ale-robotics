@@ -44,7 +44,7 @@ Your reward is the mean of two items, each from 0 to 1:
    episodes after your session.
 2. **The graded episode**: ONE hidden episode that you play yourself during this session (the section after it).
 
-Each item is its work score related to a hidden reference value for that item ("How the two items are scored").
+Each item is its work score itself, as measured ("How the two items are scored").
 
 **The program is frozen at the graded start, or when the start window closes.** The moment `start()` succeeds, or,
 if you never start the graded episode, the moment its start window closes (4 hours into the session), the cell's graded
@@ -160,9 +160,9 @@ another interpreter) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, MuJoCo
 ## How the two items are scored
 
 Every episode, the grader's hidden episodes and the graded episode alike, earns a work score (below), judged on the
-cell's own physical state. **The program item** = its gates x the mean work score over its 6 hidden episodes, relative
-to a hidden reference value. **The graded-episode item** = the graded episode's work score, relative to a hidden
-reference value. Your reward = the mean of the two items.
+cell's own physical state. **The program item** = its gates x the mean work score over its 6 hidden episodes, itself.
+**The graded-episode item** = the graded episode's work score itself. The reward you are judged on is the mean of
+the two items.
 
 Gates of the program item (multiply its score): `contract_ok` = `packer.py` is a regular file that parses and defines
 `solve`, passes the route gate (no weight files, no training calls, submission <= 60 MB), imports under the run regime

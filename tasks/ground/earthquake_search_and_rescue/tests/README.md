@@ -49,8 +49,8 @@ not change). A void (the site scores 0): a prop or its slab moved > 5 cm after t
 debris touched either (secondary collapse: the mission ends). A protective stop: the robot, the kit or debris
 pressing on the survivor with > 60 N for 3 ticks stops the robot for good and ends the mission, which keeps located
 and kit as they stand, gets no return and at most 0.45 (`safety.stop_score_cap`). The robot is lost when tilted
-> 70 deg for 2 s or below z = -0.8 m (a floor gap): the mission ends. rescue_score = the mean over the sites; reward
-via the anchor (`full_at` 0.98).
+> 70 deg for 2 s or below z = -0.8 m (a floor gap): the mission ends. rescue_score = the mean over the sites; the reward
+is rescue_score itself (`anchor.json`: the reference's 1.0, and `full_at` 0.98 for its re-validation).
 
 ## 4. Realism audit (the owner's rule: the agent gets what a real team's robotics engineer would have)
 
@@ -230,12 +230,14 @@ modelled for this task.
 
 ## 11. Dual mode (experimental, 2026-11-24; an experiment branch, never merged into main)
 
-One session, one verify, two scoring items, reward = their mean (each normalised by its own anchor):
+One session, one verify, two scoring items, reward = their mean, each item its own measured score (since 2026-12-03,
+as on main: nothing is divided by an anchor):
 
 * **The program item** is main's grading of sections 1-10, unchanged: `offline_verify.py` is main's `verify.py` with
-  two hooks (`ARB_OFFLINE_ANCHOR` names `anchor_offline.json`, a byte copy of main's `anchor.json`;
-  `ARB_OFFLINE_VERDICT` names the file its verdict goes to). `verify.py` runs it as a process of its own on the
-  program frozen at the earlier of the graded start and the close of the start window.
+  two hooks (`ARB_OFFLINE_ANCHOR` names `anchor_offline.json`, a byte copy of main's `anchor.json`, from which main's
+  grader takes its metric's name; `ARB_OFFLINE_VERDICT` names the file its verdict goes to). `verify.py` runs it as a
+  process of its own on the program frozen at the earlier of the graded start and the close of the start window; the
+  item is the unrounded reward of main's verdict (its rescue_score).
 * **The online item** is the graded episode the agent drives itself through the graded episode's service
   (`environment/setup/online/graded_service.py`, started by `setup.sh`): site ep04 of the fixed hidden set, drawn once
   with OS entropy (`online.json`; the seed root-only in `environment/setup/online/episode.json`). The service runs the
@@ -244,7 +246,13 @@ One session, one verify, two scoring items, reward = their mean (each normalised
   `grader_config.json`) and numerics, as the account `rubblegrade` (Dockerfile), and writes its record to
   `/var/lib/arb-online` (a declared artifact). The site and its look are built as root at setup, before the privilege
   drop; the reference program (`online/reference/reference.py`, a byte copy of `reference/reference.py`) is loaded
-  then too, for the oracle's privileged `reference_run`.
+  then too, for the oracle's privileged `reference_run`. The item is the graded mission's rescue_score as measured.
+* **The reward** is (offline item + online item) / 2, written once through the kit (`measured_rewards`) as
+  `dual_mode_score`; the metrics carry `offline_measured` and `online_measured` and each item's own metrics. The
+  anchors are the reference's review records: `anchor_offline.json` is main's `anchor.json` byte for byte;
+  `anchor_online.json` holds the oracle's measured online score and main's `full_at`; `anchor.json` (metric
+  `dual_mode_score`) the oracle's measured combined value and main's `full_at` (0.98), from the confirmation validate
+  its `source` names.
 * **The freeze**: before the start is charged (or when the 4-hour start window closes without a start) the service's
   root supervisor copies `/home/user/submission` into `/var/lib/arb-online/submission_snapshot`; the window's close is
   persisted before the copy, so a copy that fails scores the program 0 and never lets the session-end submission

@@ -403,8 +403,8 @@ def main():
                             metric_name="mean_opening_progress", locks_ok=lock.ok, extra=extra,
                             full_at=meta.get("full_at", 1.0))
     write_verdict(verdict)
-    log("measured={:.5f} anchor={} ratio={:.3f} reward={:.3f} lock={} aborted={} faults={} egress={}".format(
-        measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, aborted, faults,
+    log("measured={:.5f} anchor={} reward={:.3f} lock={} aborted={} faults={} egress={}".format(
+        measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, faults,
         egress_mode))
 
 

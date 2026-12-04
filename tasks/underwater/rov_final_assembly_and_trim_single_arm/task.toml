@@ -25,8 +25,9 @@
 # attributions: tests/NOTICE.md.
 #
 # DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
-# their mean, each normalised by its own anchor (tests/anchor_offline.json = main's anchor.json,
-# tests/anchor_online.json; the combined dual_mode_score in tests/anchor.json is 1.0 by construction).
+# their mean, each item its measured score (re-synced with main on 2026-12-03: scores as measured, nothing divided
+# by an anchor; tests/anchor_offline.json = main's anchor.json, tests/anchor_online.json and tests/anchor.json, the
+# combined dual_mode_score, are the reference's review records).
 # * The offline item is main's grading above, unchanged (tests/offline_verify.py = main's tests/verify.py byte for byte,
 #   run by tests/verify.py in a root-only copy of tests/ laid out as main's), of the program FROZEN at the earlier of the
 #   graded start and the start window's close (prep_s after the service's start): then (before a start is charged) the

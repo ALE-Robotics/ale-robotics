@@ -143,9 +143,9 @@ for a kit.
 
 ## How you are scored
 
-The score is the mean of the two items, each relative to its own hidden reference value: the
-controller's result (the fraction of the 10 hidden kits it completes, "Your controller") and the
-graded episode's (1 if its kit is complete when it ends, else 0, "The graded episode").
+The score is the mean of the two items, each its own measured result: the controller's (the
+fraction of the 10 hidden kits it completes, "Your controller") and the graded episode's (1 if its
+kit is complete when it ends, else 0, "The graded episode"). The reward is that mean itself.
 
 **The freeze.** The controller graded is the one in `/home/user/submission/` at the earlier of two
 moments: when you start the graded episode (before anything of it is simulated), or when its start
@@ -300,9 +300,9 @@ applied for that step.
   stood after your last step. Once it has ended, the service answers `status()`, `observe()` and
   `finish()` only (`GradedError("episode_over")` to a step).
 * **How it is scored.** This item is 1 if the kit is complete when the episode ends (all three nuts
-  assembled, by the rule above, and none ruined), else 0, relative to its own hidden reference
-  value. The service tells you nothing about the score or about whether a nut counts as assembled
-  (`done` says only that the episode is over): judge the kit by what you see.
+  assembled, by the rule above, and none ruined), else 0. The service tells you nothing about the
+  score or about whether a nut counts as assembled (`done` says only that the episode is over):
+  judge the kit by what you see.
 
 The controller budget, the deadlines, the repeated step indices, the restart rules and the grading
 run's safety net are your controller's, in its 10 hidden kits and in a commissioning run; the

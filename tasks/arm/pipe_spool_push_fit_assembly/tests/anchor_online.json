@@ -1,0 +1,8 @@
+{
+ "metric": "mean_episode_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "the dual mode's graded-episode item: the credit of the ONE graded episode the agent builds itself (episode.Episode.score's credit: 0.2 for each joint home and made in the air, plus 0.4 for the shape; 0, 0.2, 0.4, 0.6 or 1), read from the graded episode's record (/var/lib/arb-online/record.json), as measured; on the metric's scale (the mean credit of one episode). full_at as on main.",
+ "source": "the privileged reference (solution/solve.sh: main's reference, solution/oracle/wire_world.py's Oracle, acting on the token's truth and saying done once the true state shows the job's end) played by the oracle through the agent-side client on the graded episode ep06 in the dual mode's confirmation validate validate-9a0fac46 (pinned engine 01de168, commit 6d10ac89): measured credit 1.0 (967 actions and the 20 still steps of the declared end, 987 steps; three joints home and made in the air, the B-elbow on the banded end, twist error 0.33 deg; no images, no fault), the same step count as that entry's three wire runs at its selection (tests/hidden/episode_selection.json) and as its offline episode in the same validate: the graded episode reproduces the offline one step for step. Never a published figure."
+}

@@ -21,8 +21,8 @@
 # start (pinned by its digest and file count).
 #
 # DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
-# their mean, each normalised by its own anchor (tests/anchor_offline.json = main's, tests/anchor_online.json; the
-# combined dual_mode_score in tests/anchor.json is 1.0 by construction).
+# their mean, each item its own score as measured (no anchor divides it; tests/anchor.json for dual_mode_score,
+# tests/anchor_offline.json = main's and tests/anchor_online.json record what the oracle measures: 1.0 on each).
 # * The offline item is main's grading above, unchanged, of the program FROZEN at the earlier of the graded start and the
 #   start window's close (prep_s after the service's start): then (before a start is charged) the graded episode's
 #   service has its root supervisor copy /home/user/submission into /var/lib/arb-online/submission_snapshot (regular

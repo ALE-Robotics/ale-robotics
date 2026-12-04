@@ -111,7 +111,7 @@ given to you. In every heat of every venue that run's balance is at least 5: it 
 with that run in view: in both of its heats it completed the `N` laps within 240 s of the 300 s a heat may last.
 No part of the score reads a lap time: a car that is fast on an empty track and overtakes nobody scores zero. The
 formulas are in the rules. There are no negative scores. `head_to_head_score` already carries the gate; the reward
-is `head_to_head_score` on a scale on which a score a little below the reference run's own level is full marks.
+is `head_to_head_score` itself.
 Reported but not scored: touches, crashes, pick-ups and warnings per session, laps per session, how far walls were
 pushed, program time, calls outside the interface.
 

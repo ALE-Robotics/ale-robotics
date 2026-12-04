@@ -246,5 +246,5 @@ or the box's state, only observations.
 
 ## Your score
 
-Your result is the mean of the two items: the program's result (the mean over its 8 episodes) and the graded
-episode's score. Lab trials are not scored.
+Your result is the mean of the two items, each as measured: the program's result (the mean over its 8 episodes)
+and the graded episode's score. Lab trials are not scored.

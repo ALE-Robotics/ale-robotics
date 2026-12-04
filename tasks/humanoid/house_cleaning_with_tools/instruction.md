@@ -144,8 +144,8 @@ packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and Mu
 ## How you are graded
 
 The score is the mean of two items, each from 0 to 1: **the program** on the 3 hidden episodes, and **the graded
-episode** you drove. Each item is its `cleaning_score` (below) scaled against what the task's reference cleaner
-achieves on the same scenes.
+episode** you drove. Each item is its `cleaning_score` (below) as measured, and the reward is the mean of the two
+itself.
 
 The program (3 hidden episodes: three fixed hidden scenes, the graded episode's among them; the freeze keeps what you
 see in the graded episode out of the program). Gates (multiply the program's score): `contract_ok` = `clean.py` is a

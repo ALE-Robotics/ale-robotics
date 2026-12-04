@@ -71,7 +71,7 @@ whether the lid is shut (`task_card.md` says what each sensor shows of it).
 
 ## How you are scored: your controller, and one episode you run live
 
-The score is the mean of two items, each relative to its own hidden reference value:
+The score is the mean of two items, each its own measured credit, and the reward is that mean itself:
 
 1. **Your controller**: the mean credit of the controller in `/home/user/submission/` over the 12 hidden episodes
    (what you deliver and how it is graded: "Your controller and its grading" below).
@@ -290,7 +290,7 @@ to one request, 9 or 15 to the other) counts among the pairs and not as differin
   reports the same sum for one episode (`controller_seconds`).
 - Your controller is one process for the whole run, so it may carry what it learns about a unit, or a rotor, from
   one episode to the next.
-- This item is the mean credit relative to a hidden reference value; it is half of your score.
+- This item is the mean credit itself, as measured; it is half of your score.
 
 ## The graded episode (the second item)
 
@@ -349,9 +349,9 @@ steps, leaving the episode where it is; `--finish` ends the episode if the run s
   credited as it stands: nothing is simulated after the end, and a run counts only under a shut lid. If your session
   ends first, the episode counts as it stood after your last step. Once it has ended, the service answers `status()`
   and `finish()` only (`episode_over` to the rest).
-- **How it is credited.** This item is the episode's credit by the rules of "Credit" above, relative to its own
-  hidden reference value; it is the other half of your score. The service tells you nothing about the credit: judge
-  the episode by what the cameras, the wrist and the scale show, as your controller does.
+- **How it is credited.** This item is the episode's credit by the rules of "Credit" above, as measured; it is the
+  other half of your score. The service tells you nothing about the credit: judge the episode by what the cameras,
+  the wrist and the scale show, as your controller does.
 
 The controller's rules and budgets (the 30 s reply deadline, the 9000 s budget with its 0.2 s per image, the repeated
 requests, the restarts, the rules on processes, the folder's caps) bind your controller in its 12 hidden episodes and

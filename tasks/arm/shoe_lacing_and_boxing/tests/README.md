@@ -6,7 +6,8 @@ known to be rough in version 0.2 (2026-10-30, Yuanfang Peng; reference lacing an
 the lid tray's delivery spot 2026-11-07).
 
 **This copy is the DUAL MODE (experimental branch, 2026-11-18; section 7)**: main's program item (sections 1-5,
-unchanged) and the online graded episode (section 6) in one session and one verify, the reward the mean of the two.
+unchanged) and the online graded episode (section 6) in one session and one verify, the reward the mean of the two,
+each as measured (since 2026-12-03).
 
 ## 1. The job and why it is worth measuring
 
@@ -207,10 +208,11 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   out as the separate verifier (`tests/review/regrade.sh`: tests/ root-only at /opt/ale/tests, only the submission
   restored, `bash test.sh` as root, no network, 8 CPUs; from the committed tests/ of `8f876cc`): all six episodes 1.0,
   work_score 1.0, reward 1.0, no violation, no internal error, no network event. `value` 1.0 and `full_at` 0.98 (every
-  episode equal to its selection run; the margin for a last-bit difference on another host). A
-  submission needs work_score 0.9751 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
-  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.57; one shoe lost by the reference in one episode
-  (mean 0.927) would read 0.95. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
+  episode equal to its selection run; the margin for a last-bit difference on another host). The reward is work_score
+  itself since 2026-12-03 (until then work_score over the anchor and over `full_at`, full from 0.9751): a
+  submission needs work_score 0.995 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
+  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.56; one shoe lost by the reference in one episode
+  (mean 0.927) would read 0.93. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
   the selection, the start state of every candidate, the frozen files to their sha256, the cell's three copies to each
   other and to `given_hashes.json`, the lid spot's worst case, and the anchor to the lowest recorded verify.
 * The renderer amendment (2026-11-07, `amendments` in `tests/hidden/selection.json`): after the set was selected the
@@ -275,6 +277,18 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   amendment's, with its pinned numerics: the reference's full verify on the same image (run `netgate-shoe-verify-1`)
   repeated every kept selection run, the same score, simulated time, ticks and per-pair detail in all six (each 1.00;
   verify wall 4467 s). The anchor keeps all six verifies; value and full_at are unchanged.
+* The docstring amendment (2026-12-03, the fifth in `amendments`, kind `docstring`): one sentence of the practice
+  grader's module docstring alone. The reward is work_score itself since that day, and the docstring of
+  `practice/grade.py`, which the agent can read, still said that the hidden grader "relates the score to a hidden
+  reference value"; it now says that "its work_score is the reward itself". The file's two copies
+  (`environment/setup/payload/`, `tests/setup_payload/`) and its pin in `tests/given_hashes.json` changed, the pin
+  file being the only frozen file among them (the repository test allows only that file for this kind). Nothing was
+  built, run or measured for it: the grader never imports or runs the file (it compares its root-owned copy with
+  `given_hashes.json`), no statement of the file changed, and an image holds no copy of it (`environment/setup/` is
+  outside the build context). In place of a verify the repository test rebuilds the earlier file from the present one
+  and the recorded sentence, and the earlier `given_hashes.json` from the recorded pin, holds both to their earlier
+  sha256, and compares the two syntax trees, which are the same but for the docstring. The anchor keeps its six
+  verifies; value and full_at are unchanged.
 * What the agent sees: `instruction.md` says the hidden episodes use other seeds and that the cell builds their scenes
   with the same code (it said "fresh seeds of the same distribution" before; a selected set is neither). Nothing
   agent-visible names the set, its selection or the token (the repository test); the cell library's own mentions of
@@ -411,8 +425,8 @@ contract; what they became here:
   then (the scene's scoring queries only read the state: the physics is not perturbed). `requests.jsonl` logs every
   request (the token redacted) up to 32 MB.
 * **The verifier (O9)**, `verify.py`: reads the record, checks it against `online.json`, scores `episode_score` with
-  `ratio_rewards` against `anchor.json` (unchanged metric, direction and full_at); no record, a malformed one or one
-  that never started scores 0. It runs no program; the offline machinery (`shoecell/`, `cellkit/`, `setup_payload/`,
+  `ratio_rewards` against `anchor.json` (unchanged metric, direction and full_at; since 2026-12-03 the score as
+  measured, section 7); no record, a malformed one or one that never started scores 0. It runs no program; the offline machinery (`shoecell/`, `cellkit/`, `setup_payload/`,
   `reference/`, `hidden/`, `review/`) stays in this folder unused, as the record of the offline task.
 * **The oracle (O10)**: `solution/solve.sh` runs `solution/graded.py` as the agent account: `connect_graded()`, `start`
   with the 256-bit token (the service compares its sha256 with `online/oracle_token.sha256`, a byte copy of
@@ -442,13 +456,15 @@ one verify, with the program frozen at the start (rules DM1-DM8 of the experimen
   (`too_large`), the restored submission without a usable record; (4) main's grading, unchanged: `offline_verify.py` is main's `tests/verify.py` byte
   for byte and runs as its own program in `/opt/arb-offline/tests`, a root-only copy of this folder laid out as main's
   (`offline_verify.py` as `verify.py`, `anchor_offline.json` as `anchor.json`), so its lockdown, gates, network audit,
-  hidden set, budgets, oracle token and reference value apply as they are, and its envelope (`verdict.local.json`)
-  gives `offline_reward`; (5) the record's `episode_score` against `anchor_online.json` gives `online_reward`; (6)
-  `reward = (offline_reward + online_reward) / 2`, written once through `ratio_rewards` against `anchor.json`
-  (`dual_mode_score`, value 1.0, cap 1.0, full_at 1.0). A task error of main's grading is the verify's task error.
-* **The anchors** (DM2): `anchor_offline.json` is main's `anchor.json` byte for byte, `anchor_online.json` the online
-  variant's `anchor.json` byte for byte; `anchor.json` is the combined metric's, 1.0 by construction (the oracle reaches
-  both items' reference values) and confirmed by the validate's oracle.
+  hidden set, budgets, oracle token and review record apply as they are, and its envelope (`verdict.local.json`)
+  gives `offline_measured`, main's reward_exact (the unrounded reward of its verdict: its gates x work_score); (5) the
+  record's `episode_score`, the graded episode's work_score, gives `online_measured`; (6)
+  `reward = (offline_measured + online_measured) / 2`, written once through the kit's `measured_rewards` as
+  `dual_mode_score`. A task error of main's grading is the verify's task error.
+* **The anchors** (DM2), review records only since 2026-12-03 (no score is divided by one): `anchor_offline.json` is
+  main's `anchor.json` byte for byte; `anchor_online.json` the online variant's `anchor.json` (value: the oracle's
+  measured work_score on ep01; full_at main's), its note brought to the measured rule; `anchor.json` records what the
+  oracle measures on `dual_mode_score` in this version's confirmation validate (`validate`), with main's full_at.
 * **The freeze** (DM3, as corrected on 2026-11-18): the program freezes at the earlier of the graded start and the
   close of the start window (`prep_s` after the service's start), so the program item keeps main's preparation time
   whether or not the agent plays the graded episode. Before the start is charged, or the moment the window closes
@@ -472,4 +488,8 @@ one verify, with the program frozen at the start (rules DM1-DM8 of the experimen
 * **The instruction**: the two items and their mean, the freeze, main's program section (its contract, with the freeze
   in place of "final when your session ends"), the graded episode's section, the scoring of both items, the windows;
   no "not graded" sentence. The physics-fault rule stays as it is (owner, 2026-11-18).
+* **Scores as measured** (the re-sync with main of 2026-12-03, main's kit of that day): until then each item was its
+  work score over its anchor and over `full_at` and the reward their mean against `anchor.json` (1.0 by construction);
+  now each item is its work_score itself and the reward their mean, and the instruction says so (main's sentence "the
+  reward you are judged on is `work_score` itself" becomes the item's). `verify.py` no longer reads the kit's `ratio`.
 

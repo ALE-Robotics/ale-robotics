@@ -1,14 +1,16 @@
 # quadruped_hazardous_plant_inspection: maintainers' notes
 
 **Dual mode (experimental, 2026-11-23; this branch only, never merged into main).** One session, one verify, two
-scoring items, reward = their mean (each normalised by its own anchor):
+scoring items, reward = their mean, each item its own measured score (since 2026-12-03, as on main: nothing is divided
+by an anchor):
 
 - **The program item** is main's grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks
-  (`ARB_OFFLINE_ANCHOR` names `anchor_offline.json`, main's `anchor.json`; `ARB_OFFLINE_VERDICT` takes its verdict),
-  run by the new `verify.py` as a process of its own on the program frozen at the earlier of the graded start and the
-  start window's close (`/var/lib/arb-online/submission_snapshot`, restored as a declared artifact and checked against
-  the record's digest, then placed root-owned at `/home/user/submission`). Main's hidden set, budgets, gates, network
-  audit and re-run rule apply as they are.
+  (`ARB_OFFLINE_ANCHOR` names `anchor_offline.json`, main's `anchor.json`, from which main's grader takes its metric's
+  name; `ARB_OFFLINE_VERDICT` takes its verdict), run by the new `verify.py` as a process of its own on the program
+  frozen at the earlier of the graded start and the start window's close (`/var/lib/arb-online/submission_snapshot`,
+  restored as a declared artifact and checked against the record's digest, then placed root-owned at
+  `/home/user/submission`). Main's hidden set, budgets, gates, network audit and re-run rule apply as they are. The
+  item is the unrounded reward of main's verdict (its inspection_score).
 - **The online item** is the graded episode the agent drives itself, live, through
   `environment/setup/online/graded_service.py`: site `h01` of `hidden/seeds.json` with its pinned noise seed (drawn
   2026-11-24T04:01:17Z with `secrets.randbelow(12)` -> 0; `online.json`), the grader's own cell (the image's practice
@@ -21,8 +23,15 @@ scoring items, reward = their mean (each normalised by its own anchor):
   mission, the link's last look included, computed on a copy of the reports), and at a real end the cell's own
   `finalize()` record. Not carried over from the program run: the program time, the silence limit, the CPU time, the
   contract, the wire's after-the-end allowance. A cell failure inside the live mission (`internal_errors_live`, a
-  physics fault) is a task error: main re-runs such a mission, a live one cannot be. `anchor_online.json`: the
-  reference's S on `h01` (1.0, the offline selection's), confirmed by the dual validate.
+  physics fault) is a task error: main re-runs such a mission, a live one cannot be. The item is the mission's S as
+  measured. `anchor_online.json`: the reference's S on `h01` (1.0, the offline selection's), confirmed by the dual
+  validate.
+- **The reward** is (offline item + online item) / 2, written once through the kit (`measured_rewards`) as
+  `dual_mode_score`; the metrics carry `offline_measured` and `online_measured` and each item's own metrics. The
+  anchors are the reference's review records: `anchor_offline.json` is main's `anchor.json` byte for byte (0.999586);
+  `anchor_online.json` holds the oracle's measured online S and main's `full_at`; `anchor.json` (metric
+  `dual_mode_score`) the oracle's measured combined value, (0.999586 + 1.0) / 2 = 0.999793, and main's `full_at`
+  (0.95), from the confirmation validate its `source` names.
 - **Practice closes at the graded start** (O13): the start writes `/run/plantgrade/flags/started`; the practice
   ground (`environment/practice_ground/practiced.py`) ends its open missions with the reason `practice_closed` and
   answers every later connection `practice_closed`.
@@ -123,7 +132,7 @@ robot's own dosimeter showed a 3 s mean of at least 2.0 Gy/h while its body cent
 point; full within 1.0 m, 0 at 3.0 m). R = 1.0 when the robot ends upright (roll and pitch below 30 degrees, at any body
 height: a robot sitting on the pad has returned) within 1.0 m of the pad centre, else 0.85 (always 0.85 after a fall or
 the dose limit). No negative marks. inspection_score = contract_ok x the mean of S over the twelve sites (version 2.0:
-six); reward = clamp(score / anchor / 0.95, 0, 1).
+six); the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
 ## 4. The verify stage (verify.py)
 
@@ -202,8 +211,8 @@ sites and 0.995 on one, contract_ok 1, no mission run twice, 5290 s of verify wa
 cgroup memory peak of 4.2 GB. The reference's simulated time 879-1146 s (0.65-0.85 of the 1350 s; it does not read the
 limit), dose share 0.124-0.401 of the rating, at most 0.280 of any frame budget (the lidar's). The twelve missions
 ended in admission A4's final states bit for bit (A4 ran on another machine with another CPU generation; its final
-states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward is 1.0
-(0.999586 / 0.999586 / 0.95, capped at 1).
+states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward was 1.0
+(0.999586 / 0.999586 / 0.95, capped at 1) until 2026-12-03; since then it is the score itself, 0.999586, which reads 1.00.
 
 v2 (the reference as it is in `reference/`). The tag plates carry text only: before each instrument report the reference
 reads the plate with its own text reader (`bricks.readers.tagtext`, reference only) from its own inspection frames and

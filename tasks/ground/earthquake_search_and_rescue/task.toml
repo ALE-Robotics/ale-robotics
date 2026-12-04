@@ -25,8 +25,9 @@
 # ground truth stay out of its reach.
 #
 # DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
-# their mean, each normalised by its own anchor (tests/anchor_offline.json = main's, tests/anchor_online.json; the
-# combined dual_mode_score in tests/anchor.json is 1.0 by construction).
+# their mean, each item its own measured score (since 2026-12-03, as on main, nothing is divided by an anchor:
+# tests/anchor_offline.json = main's anchor.json, tests/anchor_online.json and tests/anchor.json, the combined
+# dual_mode_score, are the reference's review records).
 # * The offline item is main's grading above, unchanged (tests/offline_verify.py: main's verify.py with two hooks), of
 #   the program FROZEN at the earlier of the graded start and the start window's close (prep_s after the service's
 #   start): then (before a start is charged) the graded episode's service has its root supervisor copy
@@ -58,7 +59,8 @@ name = "grounded-intelligence-initiative/earthquake_search_and_rescue"
 
 [metadata]
 # One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/ground/<name>/. The metric
-# (rescue_score, higher) lives in tests/anchor.json.
+# (rescue_score, higher) lives in tests/anchor_offline.json (main's anchor.json); the dual mode's,
+# dual_mode_score, in tests/anchor.json.
 platform = "ground"
 tags = ["search-and-rescue", "earthquake", "rubble", "tracked-robot", "flippers", "reconfigurable", "mobile-manipulation",
         "exploration", "lidar", "thermal-camera", "rgbd", "mujoco", "code-as-policy", "hidden-seed", "oracle-token"]

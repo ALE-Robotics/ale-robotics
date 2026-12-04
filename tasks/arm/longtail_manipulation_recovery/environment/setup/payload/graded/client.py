@@ -3,8 +3,9 @@
     import sys; sys.path.insert(0, "/home/user")
     from graded.client import GradedEpisode
     g = GradedEpisode()               # one connection at a time; once the episode has started, this resumes it
-    st = g.status()                   # started, ended, end, ended_by, steps, sim_time_s, steps_left, camera_frames_left,
-                                      # prep_window_left_s, graded_window_left_s, program_frozen
+    st = g.status()                   # started, ended, end, ended_by, steps, sim_time_s, steps_left (null before the
+                                      # start), camera_frames_left, prep_window_left_s, graded_window_left_s,
+                                      # program_frozen
     r = g.start()                     # ONCE per session (it builds the kitchen first, about a minute): r["obs"] is the
                                       # first observation (t = 0, the card, all three RGB-D views)
     r = g.step(action)                # r["obs"], r["done"], r["ended"] (how the episode ended), r["steps_left"]
@@ -14,9 +15,10 @@
 
 The observations and actions are the ones your controller gets and gives when it is graded (the instruction's "Wire
 protocol": 12 numbers, or 13 with the camera mask; the observation's proprio, wrist_ft, camera_pose_world, images and,
-at t = 0, the card). The service tells nothing else: no object pose, no fixture state, no success flag. `GradedError.code`
-is one of: busy, bad_request, bad_params, unknown_method, not_started, already_started, prep_window_closed,
-episode_over, malformed_action, kitchen_failed, snapshot_failed, internal, closed.
+at t = 0, the card), with the graded state's own robot unit (its sensors' readings, as at grading: "The robot's
+sensors"). The service tells nothing else: no object pose, no fixture state, no success flag. `GradedError.code` is one
+of: busy, bad_request, bad_params, unknown_method, not_started, already_started, prep_window_closed, episode_over,
+malformed_action, kitchen_failed, snapshot_failed, internal, closed.
 """
 
 import base64

@@ -12,21 +12,24 @@ It returns once the service serves (exit 0) or failed to start (exit 1); the ser
 
 The episode. ONE failure state of the offline grader's fixed hidden set (online/episode.json, read by the worker only:
 the state's entry of tests/hidden/states.json, drawn once), restored and run exactly as the offline grader runs one:
-by the grader's own kitchen process, sim_worker.py (byte copies of tests/sim_worker.py, kitchen_sim.py and
-wire_rules.py in code_dir), on the state's own files (byte copies of tests/hidden/<id>_prefix.npz, _state.npz and
-_card.json in state_dir), in RoboCasa's held-out kitchens: the image's second RoboCasa tree (robocasa_dir: the same
-pinned commit, the graded kitchens' assets installed as tests/Dockerfile installs them for the grader), which the
-kitchen process imports instead of the agent's practice tree. The worker checks every copied file against
-service.json's digests and refuses to start on a difference. The kitchen is rebuilt (the recorded action prefix
-replayed, the recorded physical state set, checked against the recording to prefix_tol as the grader checks it) when
-the agent starts the episode, not before: a kitchen holds about 6 GB, which the agent's own practice kitchen needs
-while it prepares. The episode has the offline episode's rules: the same observation (the card at t = 0, the first
+by the grader's own kitchen process, sim_worker.py (byte copies of tests/sim_worker.py, kitchen_sim.py with its sensor
+layer, and wire_rules.py in code_dir), on the state's own files (byte copies of tests/hidden/<id>_prefix.npz,
+_state.npz and _card.json in state_dir), in RoboCasa's held-out kitchens: the image's second RoboCasa tree
+(robocasa_dir: the same pinned commit, the graded kitchens' assets installed as tests/Dockerfile installs them for the
+grader), which the kitchen process imports instead of the agent's practice tree. The worker checks every copied file
+against service.json's digests and refuses to start on a difference. The kitchen is rebuilt (the recorded action
+prefix replayed, the recorded physical state set, checked against the recording to prefix_tol as the grader checks it)
+when the agent starts the episode, not before: a kitchen holds about 6 GB, which the agent's own practice kitchen needs
+while it prepares. The episode has the offline episode's rules: the same robot unit (the state's sensor_seed, which the
+worker hands to its kitchen process over stdin only, as tests/verify.py hands it to its own, and never logs or
+records: the wire carries that unit's sensor readings), the same observation (the card at t = 0, the first
 observation's three RGB-D views, images on request, the frame cap), the same action check (wire_rules.check_action:
-the 12 controls clipped, the camera mask), the same step budget and the same success rule (the job's own check holding
-for wire_rules.SUCCESS_RUN consecutive control steps). What does not carry over is what binds a controller process:
-the per-request deadline, the per-episode controller-time cap, the restarts, the pauses, the line and queue caps and
-the process rules. A malformed action is refused (`malformed_action`, nothing simulated) instead of ending the
-episode. The simulation advances only inside the agent's own `step` requests.
+the 12 controls clipped, the camera mask), the same step budget (the job's own time limit, states.json step_budget)
+and the same success rule (the job's own check holding for wire_rules.SUCCESS_RUN consecutive control steps). What
+does not carry over is what binds a controller process: the per-request deadline, the per-episode controller-time
+cap, the restarts, the pauses and the checks that they held, the line and queue caps and the process rules. A
+malformed action is refused (`malformed_action`, nothing simulated) instead of ending the episode. The simulation
+advances only inside the agent's own `step` requests.
 
 Rules:
   * `start` is accepted once per session, within `prep_s` of the service's start (state.json `service_started`). It
@@ -49,8 +52,10 @@ Rules:
   * When the worker dies or restarts, the episode ends with its last record (end_reason worker_restart); its kitchen
     process ends with it (its stdin closes).
   * The agent learns the observations (the offline wire's: no success flag) and `status` (started / ended, steps, the
-    windows' time left): never the record, the state's id or its seed. An episode that has ended before its step budget
-    has recovered: a controller sees the same offline, when its episode is over early.
+    windows' time left): never the record, the state's id, its seeds or its robot unit. Before the start it learns
+    nothing of the graded state (DM9): every call but `status` and `start` is answered `not_started`, and `status`
+    names no job (no steps_left: the job's own time limit would name it). An episode that has ended before its step
+    budget has recovered: a controller sees the same offline, when its episode is over early.
   * The freeze (DM3): before the start is charged, the worker asks the root supervisor to copy the agent's submission
     folder into the root-only record_dir/submission_snapshot/ (regular files and folders of the agent's account only,
     never following a link; main's caps: 5000 entries that are not folders and 200 MiB, counted as the offline grader's
@@ -112,7 +117,7 @@ import sys
 import time
 import traceback
 
-SERVICE_VERSION = "longtail-graded/1"
+SERVICE_VERSION = "longtail-graded/2"
 RECORD_FORMAT = "arb-online-record/1"
 MAX_LINE = 1 << 20                         # one request line (an action is 12 or 13 numbers)
 CONTROL_DT = 0.05                          # s of simulated time per control step (20 Hz)
@@ -674,9 +679,13 @@ def read_episode(cfg):
         if k not in ep:
             raise ValueError("episode.json lacks %s" % k)
     st = ep["state"]
-    for k in ("id", "task", "seed", "split", "prefix", "qpos", "card"):
+    for k in ("id", "task", "seed", "split", "prefix", "qpos", "card", "sensor_seed"):
         if k not in st:
             raise ValueError("episode.json's state lacks %s" % k)
+    if type(st["sensor_seed"]) is not int or not 0 <= st["sensor_seed"] < 2 ** 64:
+        raise ValueError("episode.json: the state's sensor seed is not a 64-bit integer")
+    if type(ep["step_budget"]) is not int or ep["step_budget"] <= 0:
+        raise ValueError("episode.json: the step budget (the job's own time limit) is not a positive integer")
     if st["id"] != ep["episode"]:
         raise ValueError("episode.json: the episode is not its state's id")
     if hashlib.sha256(str(int(st["seed"])).encode()).hexdigest() != ep["seed_sha256"]:
@@ -719,7 +728,7 @@ class Kitchen(object):
                      "qpos_T_file": os.path.join(cfg["state_dir"], st["qpos"]),
                      "cards_file": os.path.join(cfg["state_dir"], st["card"]), "roles": st.get("roles"),
                      "step_budget": int(ep["step_budget"]), "max_frames": int(max_frames),
-                     "privileged": bool(privileged)}
+                     "privileged": bool(privileged), "sensor_seed": int(st["sensor_seed"])}   # stdin only, never logged
         env = dict(cfg["sim_env"], HOME=cfg["sim_home"], PYTHONPATH=cfg["robocasa_dir"])
         logpath = os.path.join(cfg["sim_home"], "sim.log")
         self.err = open(logpath, "ab")
@@ -1061,10 +1070,11 @@ class GradedEpisode(object):
         else:
             prep_left = 0.0
             graded_left = 0.0 if self.ended else max(0.0, self.graded_deadline() - now)
+        # before the start nothing of the graded state (DM9): the job's own time limit would name its job
         return {"started": self.started, "ended": self.ended, "end": self.end_reason,
                 "ended_by": self.ended_text() if self.ended else None, "steps": steps,
                 "sim_time_s": round(steps * CONTROL_DT, 3),
-                "steps_left": 0 if self.ended else max(0, self.budget - steps),
+                "steps_left": None if not self.started else 0 if self.ended else max(0, self.budget - steps),
                 "camera_frames_left": max(0, int(self.W.MAX_FRAMES) - self.frames),
                 "prep_window_left_s": round(prep_left, 1), "graded_window_left_s": round(graded_left, 1),
                 "program_frozen": bool(self.state.get("frozen"))}

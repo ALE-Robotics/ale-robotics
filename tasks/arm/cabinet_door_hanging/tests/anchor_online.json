@@ -1,0 +1,8 @@
+{
+ "metric": "mean_episode_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "the dual mode's graded-episode item: the credit of the ONE graded episode the agent plays itself (episode.Episode.score: 0.25 per hinge pinned with the door hung, 0.5 more when the swing test passes), credited by tests/verify.py from the service's call log replayed in the grader's own cell; the reward of this item is that credit as measured (scores as measured, benchmark #261). This file is the review record of what the reference measures on it; no score is computed from it. full_at as main's.",
+ "source": "the privileged reference (solution/solve.sh: main's reference controller, oracle/wire_world.py's Oracle on the token's truth) played by the oracle through the agent-side client on the graded episode u0: measured credit 1.0 (the new door hung, both hinges pinned with class M pins, the swing test passed at 78 deg; 1753 steps, ended by the episode's own end; no images, no fault), the same step count as u0's episode in main's grading of the reference (1753 steps), so the graded episode reproduces the offline episode step for step; the replay of its call log in the grader's cell agreed digest for digest. Confirmed by the dual mode's validate, validate-feef644f (engine 01de168, commit 9175fcee): online_measured 1.0."
+}

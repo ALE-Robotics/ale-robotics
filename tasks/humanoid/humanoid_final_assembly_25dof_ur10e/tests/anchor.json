@@ -1,0 +1,8 @@
+{
+ "metric": "dual_mode_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 1.0,
+ "source": "the oracle's measured dual_mode_score, 1.0 = (program item 1.0 + live item 1.0) / 2: measured 2026-12-03 in the task image (a local run of setup.sh, the graded episode's service, solution/solve.sh and tests/test.sh on the restored artifacts): main's grading of main's privileged reference program frozen at the graded start, 3 episodes on the nominal layout, 5 / 5 mates each, assembly_score 1.0; the privileged reference program on the graded episode graded-01, assembly_score 1.0; confirmed 2026-12-03 by ale validate validate-15de3855 (engine 01de168, the dual mode at d0968953): untouched reward 0.0; oracle reward 1.0, reward_exact 1.0, dual_mode_score 1.0 (offline_measured 1.0: main's grading of the frozen reference program, 3 episodes, 5 / 5 mates each, no safety violation; online_measured 1.0: graded-01, 5 / 5 mates, no safety violation, 368.13 s simulated, 838 s of wall clock)",
+ "note": "dual mode, scored as measured: reward = (the program item's assembly_score + the graded episode's assembly_score) / 2, no item divided by an anchor; this file, anchor_offline.json (main's anchor.json, byte for byte) and anchor_online.json are the reference's review records (value = what the reference measured, full_at = the share of it a re-validation must reach)"
+}

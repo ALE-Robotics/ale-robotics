@@ -16,13 +16,16 @@ grading itself is unchanged. In this order:
        the session-end submission); the submission the engine restored, the session's end, is graded as on main only
        when the session ended before the start window closed, without a start, or when there is no usable record. The
        restored submission that is replaced is moved aside into the maintainers' record (/opt/arb-verify/dual/);
-     * scores the online item (online_record.online_verdict, against tests/anchor_online.json).
+     * scores the online item (online_record.online_verdict: the graded episode's assembly_score, as measured).
   2. main's lockdown and grading, unchanged (verify.py's main()): its verdict (robotics_grader.ratio_rewards of
-     assembly_score against main's anchor, now tests/anchor_offline.json, byte-identical to main's tests/anchor.json) is
-     handed to keep_offline() instead of being written (verify.py write_verdict's two hooks).
-  3. run() writes the task's one verdict: reward = (offline reward + online reward) / 2, each the item's unrounded
-     reward against its own anchor, cap and full_at; written once through robotics_grader.ratio_rewards against
-     tests/anchor.json (dual_mode_score, 1.0 by construction), both items' metrics prefixed offline_ / online_.
+     assembly_score, which with the kit of benchmark #261 is the measured assembly_score itself; main's anchor, now
+     tests/anchor_offline.json, byte-identical to main's tests/anchor.json, only says whether it is recorded) is handed
+     to keep_offline() instead of being written (verify.py write_verdict's two hooks).
+  3. run() writes the task's one verdict: reward = (offline item + online item) / 2, each item its own score as
+     measured (main's verdict's unrounded reward, its measured assembly_score; the graded episode's measured
+     assembly_score), nothing divided by an anchor; written once through robotics_grader.measured_rewards as
+     dual_mode_score (tests/anchor.json names it and records what the oracle measures), both items' metrics prefixed
+     offline_ / online_, their measured values as offline_measured / online_measured.
 Outside a dual run (main's functions imported by the repository's tests) keep_offline() returns False and main's
 write_verdict writes as on main.
 """
@@ -187,16 +190,19 @@ def run(main):
     main()
     if STATE["offline"] is None:
         fail("main's grading wrote no verdict")
-    from robotics_grader import ratio_rewards, read_anchor
+    from robotics_grader import measured_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     off_v, on_v = STATE["offline"]["verdict"], STATE["online"]
     off_r, on_r = float(off_v["rewards"]["reward"]), float(on_v["rewards"]["reward"])
-    combined = (off_r + on_r) / 2.0
+    combined = (off_r + on_r) / 2.0               # each item as measured; no anchor divides either
     anchor, meta = read_anchor()
     frozen, mode = STATE["frozen"], STATE["mode"]
+    off_measured = float((off_v.get("metrics") or {}).get("assembly_score", 0.0))
+    on_measured = float(on_v.get("assembly_score", 0.0))
     extra = {"offline_reward": off_r, "online_reward": on_r,
-             "offline_assembly_score": float((off_v.get("metrics") or {}).get("assembly_score", 0.0)),
-             "online_assembly_score": float(on_v.get("assembly_score", 0.0)),
+             "offline_measured": off_measured, "online_measured": on_measured,
+             "offline_assembly_score": off_measured,
+             "online_assembly_score": on_measured,
              "snapshot_ok": 1.0 if frozen.get("status") == "ok" else 0.0,
              "snapshot_too_large": 1.0 if frozen.get("status") == "too_large" else 0.0,
              "snapshot_files": float(frozen.get("files", 0) or 0), "snapshot_bytes": float(frozen.get("bytes", 0) or 0),
@@ -212,9 +218,8 @@ def run(main):
         for k, v in _finite_metrics(metrics).items():
             if prefix + k not in extra:
                 extra[prefix + k] = v
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True,
-                            metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
+    verdict = measured_rewards(combined, metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
     text = ("dual_mode_score %.4f = (offline item %.4f + online item %.4f) / 2. Offline item (%s): %s. Online item: %s"
             % (combined, off_r, on_r, frozen.get("reason"), STATE["offline"].get("diagnostic"),
                on_v.get("diagnostic") or "scored"))

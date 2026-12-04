@@ -4,21 +4,26 @@ camera-only), DUAL MODE (experimental; never merged into main): runs as ROOT in 
 Dual mode: one session, one verify, two scoring items, reward = their mean.
   * The offline item is main's grading, unchanged (everything below this paragraph, from main's tests/verify.py): the
     agent's program /home/user/submission/clean.py run on the 3 scenes of the fixed hidden set, main's gates, budgets
-    and score, against main's anchor (tests/anchor_offline.json). The program graded is the one FROZEN at the earlier of
-    the graded start and the start window's close (prep_s after the service's start): the graded episode's cell
-    service had its root supervisor copy the submission into /var/lib/arb-online/submission_snapshot then (before a
-    start is charged); the submission at the session's end (the one the engine restored here, as on main) only when
-    the session ended before the window closed without a start, or there is no usable record.
+    and score (tests/anchor_offline.json is main's tests/anchor.json, byte for byte, the reference's review record). The
+    program graded is the one FROZEN at the earlier of the graded start and the start window's close (prep_s after the
+    service's start): the graded episode's cell service had its root supervisor copy the submission into
+    /var/lib/arb-online/submission_snapshot then (before a start is charged); the submission at the session's end (the
+    one the engine restored here, as on main) only when the session ended before the window closed without a start, or
+    there is no usable record.
   * The online item is the graded episode the agent played itself through that service: the record
-    /var/lib/arb-online/record.json, checked and scored as the online variant does (tests/online_record.py, against
-    tests/anchor_online.json).
+    /var/lib/arb-online/record.json, checked as the online variant does (tests/online_record.py), its episode_score as
+    measured.
   * main() here, in this order: the lockdown below (_early_lockdown, at import: the agent account's processes stopped
     as on main); the record read and checked; the frozen program put in place of the restored submission
     (_frozen_program: frozen at the earlier of the graded start and the start window's close; over the size cap the
     offline item scores 0; without a freeze, i.e. the session ended first or there is no usable record, the
-    session-end submission); main's offline grading (_main_locked); the online item; reward = (offline reward + online reward) / 2, each the unrounded
-    reward against its own anchor, cap and full_at, written once through robotics_grader.ratio_rewards against
-    tests/anchor.json (dual_mode_score, 1.0 by construction), both items in the metrics (offline_*, online_*).
+    session-end submission); main's offline grading (_main_locked); the online item; reward = (offline item + online
+    item) / 2, each item its measured score (scores as measured, benchmark #261: the offline item the unrounded reward
+    of main's own verdict, cleaning_score as measured; the online item the graded episode's cleaning_score), nothing
+    divided by an anchor, written once through robotics_grader.measured_rewards as dual_mode_score, both items' values
+    (offline_measured, online_measured, offline_reward, online_reward) and metrics (offline_*, online_*) beside it.
+    tests/anchor.json, tests/anchor_offline.json and tests/anchor_online.json are the reference's review records: no
+    score is computed from them.
 
 Main's description of the offline grading follows.
 
@@ -66,7 +71,8 @@ agent started; the task has no practice cell). This grader:
      Each episode caps the program's own time (`program_time_cap_s`): the wall clock minus the cell's simulation and
      rendering (cellkit.wire), so the budget does not depend on how fast the grading machine simulates and renders.
 Untouched sandbox: no clean.py -> contract_ok 0 -> 0.
-Oracle: the token + reference_clean (the privileged reference cleaner inside the cell, on the hidden scenes) -> 1.
+Oracle: the token + reference_clean (the privileged reference cleaner inside the cell, on the hidden scenes) -> the
+recorded reference value (tests/anchor.json).
 Records: out/episodes.json (every episode's record) and logs/<tag>.log (the program's stderr) under the root-only
 /opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox).
 """
@@ -534,9 +540,10 @@ ONLINE = os.path.join(STAGE_DIR, "online.json")
 
 def write_verdict(rewards, metrics):
     """The offline item's verdict (dual mode): built exactly as main's grader builds its verdict
-    (robotics_grader.ratio_rewards of cleaning_score against main's anchor, here tests/anchor_offline.json; the metrics
-    with main's names and filter: finite numbers only, '.' and '/' in a name replaced by '_'), but kept in OFFLINE
-    instead of written: main() writes the task's one verdict, the mean of both items. Returns cleaning_score."""
+    (robotics_grader.ratio_rewards of cleaning_score as main calls it, which with the kit of benchmark #261 returns the
+    measured value: main's anchor, here tests/anchor_offline.json, enters no score; the metrics with main's names and
+    filter: finite numbers only, '.' and '/' in a name replaced by '_'), but kept in OFFLINE instead of written: main()
+    writes the task's one verdict, the mean of both items. Returns cleaning_score."""
     from robotics_grader import ratio_rewards, read_anchor
     overall = float(rewards["cleaning_score"])
     anchor, meta = read_anchor(OFFLINE_ANCHOR)
@@ -576,7 +583,7 @@ def _offline_zero(reason, metrics):
     log("[grader] offline item 0: " + reason)
     recorded = {k.replace(".", "_").replace("/", "_"): float(v) for k, v in metrics.items()
                 if isinstance(v, (int, float)) and float(v) == float(v) and abs(float(v)) != float("inf")}
-    recorded.update({"ratio": 0.0, "contract_ok": 0.0, "cleaning_score": 0.0})
+    recorded.update({"contract_ok": 0.0, "cleaning_score": 0.0})
     OFFLINE.clear()
     OFFLINE.update(rewards={"reward": 0.0}, metrics=recorded, diagnostic="offline item 0: " + reason, cleaning_score=0.0)
 
@@ -634,16 +641,18 @@ def _frozen_program(rec, why):
 
 
 def _write_dual(mode, frozen, rec, on):
-    """Steps 6 and 7 of the dual mode: reward = (offline reward + online reward) / 2, each the item's unrounded reward
-    against its own anchor, cap and full_at; written once, through robotics_grader.ratio_rewards against
-    tests/anchor.json (dual_mode_score, 1.0 by construction), with both items' metrics (offline_*, online_*)."""
-    from robotics_grader import ratio_rewards, read_anchor
+    """Steps 6 and 7 of the dual mode: reward = (offline item + online item) / 2, each item as measured (the unrounded
+    reward of its verdict: main's for the program, the record's cleaning_score for the graded episode), nothing divided
+    by an anchor; written once, through robotics_grader.measured_rewards as dual_mode_score, with both items' values
+    and metrics (offline_*, online_*). tests/anchor.json only tells the verdict whether the reference's value is
+    recorded (anchor_recorded)."""
+    from robotics_grader import measured_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     off_r = float(OFFLINE["rewards"]["reward"])
     on_r = float(on["rewards"]["reward"])
     combined = (off_r + on_r) / 2.0
     anchor, meta = read_anchor()
-    extra = {"offline_reward": off_r, "online_reward": on_r,
+    extra = {"offline_measured": off_r, "online_measured": on_r, "offline_reward": off_r, "online_reward": on_r,
              "offline_cleaning_score": float(OFFLINE.get("cleaning_score", 0.0)),
              "online_cleaning_score": float(on.get("cleaning_score", 0.0)),
              "snapshot_ok": 1.0 if frozen.get("status") == "ok" else 0.0,
@@ -665,10 +674,10 @@ def _write_dual(mode, frozen, rec, on):
                     continue
                 if f == f and abs(f) != float("inf"):
                     extra[name] = f
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True,
-                            metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
-    text = ("dual_mode_score %.4f = (offline item %.4f + online item %.4f) / 2. Offline item (%s): %s. Online item: %s"
+    verdict = measured_rewards(combined, metric_name=meta.get("metric", "dual_mode_score"), locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
+    text = ("dual_mode_score %.4f = (offline item %.4f + online item %.4f) / 2, each item as measured. Offline item (%s): "
+            "%s. Online item: %s"
             % (combined, off_r, on_r, frozen.get("reason"), OFFLINE.get("diagnostic"), on.get("diagnostic")))
     log("[grader] " + text)
     if os.environ.get("ALE_VERIFY_PYTHON"):

@@ -7,7 +7,9 @@ program item.
 The start carries the reference's token (solution/oracle_token); the graded episode's service compares its sha256 with
 the one it holds and, on a match, attaches `truth` (JarEnv.truth) to every observation, as the offline grader does for
 the token-holding submission. The reference then acts exactly as in its offline episode on this unit and seed (the
-graded episode never asks a step twice).
+graded episode never asks a step twice), and its action that says done ("done": true, once both listed jars are done)
+ends the episode as it ends the offline one: that step applied, both hands open and still for 20 steps, the counter
+read as it then stands.
 """
 
 import os

@@ -22,8 +22,7 @@ front of a collapsed building it has never seen, and the robot has to:
 
 ## How you are scored: your program, and one mission you run live
 
-The score is the mean of two items, each from 0 to 1 and each relative to a reference program's measured value on the
-same sites:
+The score is the mean of two items, each its own measured score from 0 to 1:
 
 1. **Your program**: its score over **8 hidden sites** (what you leave and how it is graded: the next sections).
 2. **The graded episode**: one mission on a hidden site that you run yourself, live, during this session, scored the
@@ -128,9 +127,8 @@ Three things end a mission early:
 - **Robot lost.** A robot that overturns (tilted more than 70° for 2 s) or drops into an opening in the floor is
   lost: the mission ends there and keeps only what the team had already received.
 
-The program's item is the mean over the 8 missions, compared with a reference program's measured value on the same
-sites (the reference value is not disclosed; full credit is reached slightly below its level). The reference program
-was written with the sites' plans; your program has only what the robot senses.
+The program's item is the mean over the 8 missions. The task's reference program was written with the sites' plans;
+your program has only what the robot senses.
 
 ## The graded episode
 
@@ -198,9 +196,8 @@ graded episode at once, so a program that calls it at its end (as `~/example/res
   service answers `status()` and `finish()` only (`episode_over` to the rest).
 * **How it is scored.** This item is the graded mission's score by the table above (located 0.45, kit 0.25, returned
   0.30; a protective stop caps it at 0.45 without the return, a secondary collapse scores it 0, a lost robot keeps only
-  what the team had received), relative to the reference program's value on that site. A sensor request answered
-  `camera_unavailable`, `lidar_unavailable` or `thermal_unavailable` is a failure on the grading side, not your work:
-  the run is then an infrastructure failure.
+  what the team had received), as measured. A sensor request answered `camera_unavailable`, `lidar_unavailable` or
+  `thermal_unavailable` is a failure on the grading side, not your work: the run is then an infrastructure failure.
 * **What you learn.** What the robot's program would learn in that mission: the replies of `robot_api.md` (camera,
   lidar and thermal data, the robot's own state with its odometry, the link and the kit, `step`'s events) and
   `status()`. Never where the survivor is, how far off a report was, where the kit ended up relative to them, or the

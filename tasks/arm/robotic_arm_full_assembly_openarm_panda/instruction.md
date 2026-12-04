@@ -128,9 +128,9 @@ trimesh, manifold3d, Pillow, matplotlib. No network in your session.
 
 ## How you are graded
 
-The score is the mean of two items, each from 0 to 1: **the program** on the 3 hidden episodes, and **the graded
-episode** you drove. Each item is its `assembly_score` (below), the fraction of the pair the cell has fastened; the
-task's privileged reference program fastens all of it on both, so that fraction is the item's score.
+Two items are scored, each from 0 to 1: **the program** on the 3 hidden episodes, and **the graded episode** you
+drove. Each item is its measured `assembly_score` (below), the fraction of the pair the cell has fastened, as it is;
+the reward is the mean of the two.
 
 The program (3 hidden episodes; the freeze keeps what you see in the graded episode out of the program). Gates
 (multiplying its score): `contract_ok` = `assemble.py` is a regular file that parses and defines `solve`, passes the

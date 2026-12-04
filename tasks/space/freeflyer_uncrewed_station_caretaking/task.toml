@@ -31,7 +31,7 @@
 # neither the service's data nor its record). Its program is frozen at the earlier of the graded start and the close
 # of the 4 h preparation window; the graded window is 3 h. reward = (the program item, main's grading of the frozen
 # program on the six sites, + the live item, main's site grader on the cell's record of the graded episode) / 2,
-# each against its own anchor (tests/verify.py).
+# each item its own measured score (tests/verify.py; since 2026-12-03, as on main, nothing is divided by an anchor).
 
 schema_version = "1.4+ale.1"
 # Where the agent leaves its work (caretake.py and its helper modules), and the graded episode's record directory
@@ -44,7 +44,8 @@ name = "grounded-intelligence-initiative/freeflyer_uncrewed_station_caretaking"
 
 [metadata]
 # One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/space/<name>/. The metric
-# (caretaking_score, higher) lives in tests/anchor.json.
+# (caretaking_score, higher) lives in tests/anchor_offline.json (main's anchor.json); the dual mode's,
+# dual_mode_score, in tests/anchor.json.
 platform = "space"
 tags = ["space-station", "free-flyer", "cabin-ventilation", "telemetry-diagnosis", "soft-item-manipulation", "suction",
         "grasping", "docking", "battery", "flight-rules", "outdated-map", "lost-item-register", "rgbd", "mujoco",

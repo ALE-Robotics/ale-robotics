@@ -12,8 +12,9 @@ declared artifact, task.toml). verify.py uses this module:
     record then says prep_window_closed: the program was frozen at that moment);
   * load_record(): read_record() plus started and episode_score finite and >= 0 (the online item);
   * snapshot_digest(): the digest the service recorded for the frozen program (snapshot_sha256), recomputed;
-  * online_verdict(): the online item, robotics_grader.ratio_rewards of the episode's score against
-    tests/anchor_online.json (a missing, invalid or never-started record: robotics_grader.zero_verdict).
+  * online_verdict(): the online item, the episode's score as measured (robotics_grader.measured_rewards; a missing,
+    invalid or never-started record: robotics_grader.zero_verdict). tests/anchor_online.json is the reference's
+    review record of this item: no score is computed from it.
 """
 
 import hashlib
@@ -108,12 +109,12 @@ def snapshot_digest(root=SNAPSHOT_DIR):
 
 
 def online_verdict(rec, why):
-    """The online item's verdict: robotics_grader.ratio_rewards of the record's episode_score (the cell's stage score
-    of the graded episode as it ended, 0 with a safety violation: the offline grader's per-episode score) against
-    tests/anchor_online.json, or zero_verdict(why) without a usable record. A failure on the grading side that the
-    service recorded (a camera the renderer could not draw, a state that could not be scored) is a task error, as
-    offline."""
-    from robotics_grader import fail, ratio_rewards, read_anchor, zero_verdict
+    """The online item's verdict: the record's episode_score as measured (robotics_grader.measured_rewards; the cell's
+    stage score of the graded episode as it ended, 0 with a safety violation: the offline grader's per-episode score),
+    or zero_verdict(why) without a usable record. tests/anchor_online.json only tells the verdict whether the
+    reference's value is recorded (anchor_recorded). A failure on the grading side that the service recorded (a camera
+    the renderer could not draw, a state that could not be scored) is a task error, as offline."""
+    from robotics_grader import fail, measured_rewards, read_anchor, zero_verdict
     anchor, meta = read_anchor(ONLINE_ANCHOR)
     metric = meta.get("metric", "cleaning_score")
     if rec is None:
@@ -145,8 +146,7 @@ def online_verdict(rec, why):
     })
     for r in END_REASONS:
         extra["end_reason_" + r] = 1.0 if (rec.get("ended") and rec.get("end_reason") == r) else 0.0
-    v = ratio_rewards(score, anchor, higher_is_better=meta.get("direction", "higher") == "higher", metric_name=metric,
-                      locks_ok=True, extra=extra, full_at=meta.get("full_at", 1.0))
+    v = measured_rewards(score, metric_name=metric, locks_ok=True, extra=extra, anchor_recorded=anchor is not None)
     v["cleaning_score"] = score
     v["diagnostic"] = ("online item: cleaning_score %.4f, the graded episode %s (%s at %.1f s of simulated time, %d "
                        "requests), 0 with a safety violation") % (

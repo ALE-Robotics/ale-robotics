@@ -145,9 +145,9 @@ trimesh, manifold3d, Pillow, matplotlib. No network in your session.
 
 ## How you are graded
 
-The score is the mean of two items, each from 0 to 1: **the program** on the 4 hidden episodes, and **the graded
-episode** you drove. Each item is its `assembly_score` (below) scaled against what the task's reference program
-achieves (it fastens all seven places and trims every vehicle into all three windows).
+Two items are scored, each from 0 to 1: **the program** on the 4 hidden episodes, and **the graded episode** you
+drove. Each item is its measured `assembly_score` (below) as it is, the program's times its gate; the reward is the
+mean of the two.
 
 The program (verify runs it on the 4 hidden episodes, the graded episode's among them; the freeze keeps what you see in
 the graded episode out of the program). Gates (multiply the program's score; a failed gate makes the program item zero):

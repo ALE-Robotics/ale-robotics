@@ -66,7 +66,7 @@ episode's start, meets them in its own run after your session.
 ## How you are scored: two items
 
 Your score is the mean of two items. Each is the same episode score `S` (see **Scoring**),
-measured its own way and taken relative to a hidden reference value of its own:
+measured its own way, and each item is that measured score itself:
 
 1. **The program.** A controller you leave in `/home/user/submission` (see **The program**) is
    run after your session on the hidden episodes; this item is its mean `S` over them.
@@ -309,9 +309,9 @@ action) scores 0. The graded episode, ended before its last step (your `finish()
 the fraction of the horizon that ran, `S · steps / 20000`; a malformed action there is refused and
 nothing is simulated.
 
-The program item is the mean of `S` over the hidden episodes; the graded-episode item is that
-episode's `S`. Each is taken relative to a hidden reference value of its own, and the reward you
-are judged on is the mean of the two (the task reports it as `dual_mode_score`).
+The program item is `mean_episode_score`, the mean of `S` over the hidden seeds; the
+graded-episode item is that episode's `S`. Each item is its measured score itself, and the reward
+you are judged on is the mean of the two (the task reports it as `dual_mode_score`).
 
 ## Your sandbox
 

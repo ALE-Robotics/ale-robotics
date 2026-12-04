@@ -72,12 +72,16 @@ network_mode = "no-network"
 # runtime behavior, and episode counts are the grader's business anyway. Not
 # tests/config.json either: the engine writes its own file under that name at verify time.
 #
-# There is no admission bar in this file. `ale validate` runs the task twice: an untouched
-# sandbox must score reward 0.0, and the oracle, run in place of the agent, must score 1.0,
-# both after the engine rounds `reward` to two decimals. Either miss fails validation
-# (`untouched_nonzero`, `oracle_not_full`). The tolerance that lets the reference land on 1.0
-# on the fixed hidden episodes is `full_at` in tests/anchor.json, sized from its measured
-# run-to-run spread. See that file.
+# There is no admission bar in this file. Validation runs the task twice: an untouched
+# sandbox must score reward 0.0, and the oracle, run in place of the agent, must reach the
+# line recorded in tests/anchor.json: `value`, what the reference measured on the fixed hidden
+# episodes, times `full_at`, the share of it a later run must still reach (sized from its
+# measured run-to-run spread). The reward is the measured score itself, so the engine's own
+# `ale validate`, which asks the oracle for 1.00, reports `oracle_not_full` for this reference;
+# the benchmark's gate reads the run's records instead. See tests/anchor.json.
+# Dual mode: tests/anchor.json records the reference's dual_mode_score, the mean of its two items as measured (the
+# program on the fixed hidden episodes, tests/anchor_offline.json = main's tests/anchor.json, and the graded episode,
+# tests/anchor_online.json); no score is computed from any of the three.
 [verifier]
 timeout_sec = 36000
 # Separate verification (2026-11-04): a fresh verifier sandbox from the same image, which the agent never touched;

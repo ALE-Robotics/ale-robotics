@@ -7,9 +7,8 @@ the hidden set, on a scored unit, that you play yourself, live, step by step.
     g = connect_graded()                  # resumes the episode if it has started
     print(g.status())                     # started, ended, steps, images, the windows' time left
     obs = g.start()                       # ONCE per session: your controller is frozen; the first observation
-    while not g.done:
-        obs = g.step({"l": [0, 0, 0, 0, 0, 0, -1], "r": [0, 0, 0, 0, 0, 0, -1], "cams": 0})
-    g.close()                             # or g.finish() to end the graded episode now
+    obs = g.step({"l": [0, 0, 0, 0, 0, 0, -1], "r": [0, 0, 0, 0, 0, 0, -1], "cams": 0})
+    g.close()                             # the episode stays where it is; or g.finish() to end it now
 
 The episode lives in the service, not in the connection: closing the connection (or a script ending) leaves it where
 it is, and the next `connect_graded()` resumes it; one connection at a time (a second one raises GradedError("busy")).
@@ -96,9 +95,10 @@ class GradedEpisode(object):
         return self.obs
 
     def step(self, action):
-        """Apply one action ({"l": [...], "r": [...], "cams": mask}, the format of the task instruction); returns the
-        next observation (None after a simulator fatal error, which ends the episode). Sets `done` once the episode is
-        over. A malformed action raises GradedError("bad_action") and simulates nothing."""
+        """Apply one action ({"l": [...], "r": [...], "cams": mask}, with "done": true on the action that declares the
+        episode finished: the format of the task instruction); returns the next observation (None after a simulator
+        fatal error, which ends the episode). Sets `done` once the episode is over (after an action that says done, its
+        20 still steps run first). A malformed action raises GradedError("bad_action") and simulates nothing."""
         res = self._call("step", {"action": action})
         self.obs = res["obs"]
         if res["done"]:

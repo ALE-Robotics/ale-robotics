@@ -1,0 +1,8 @@
+{
+ "metric": "mean_episode_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "the dual mode's graded-episode item: the credit of the ONE graded episode the agent restocks itself (episode.Episode.score's credit: 0 unless every lane in the delivery is correct, then 0.7 for the lanes, 0.2 for facing, 0.1 for keeping the rest), read from the graded episode's record (/var/lib/arb-online/record.json), as measured; on the metric's scale (the mean credit of one episode). full_at as on main.",
+ "source": "the privileged reference (solution/solve.sh: main's reference, solution/oracle/wire_world.py's Oracle, acting on the token's truth) played by the oracle through the agent-side client on the graded episode ep09 in the dual mode's confirmation validate validate-974be2e6 (pinned engine 01de168, commit 6d10ac89): measured credit 1.0 (every lane correct, faced and kept; 5131 actions, 5150 steps, ended by its own [0], no images, no fault), as in a container of the dual mode's task image before it (5150 steps). The offline episode of the same entry takes 5141 to 5153 steps at credit 1.0 under the grader's probe schedules (tests/hidden/episode_selection.json; 5153 in the same validate's offline grading): the graded episode asks no step twice. Never a published figure."
+}

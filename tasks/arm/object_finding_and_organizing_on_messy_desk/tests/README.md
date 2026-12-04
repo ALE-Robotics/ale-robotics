@@ -7,13 +7,20 @@ neither (see "The desk lab instead of the practice simulator" below).
 
 ## Dual mode (experimental branch `exp/dual-mode-scoring`, 2026-11-18)
 
-One task, one session, one verify, two scoring items; the reward is their mean (rules DM1-DM8 on top of the online
+One task, one session, one verify, two scoring items; the reward is their mean (rules DM1-DM11 on top of the online
 rules below).
 
+- **Scores as measured** (re-synced 2026-12-03 with main's #261, scores as measured): each item is its measured
+  score and the reward their mean, `dual_mode_score` = (offline item + online item) / 2, written once through the
+  kit's `measured_rewards`. Nothing is divided by an anchor: `anchor.json` (the reference's measured
+  `dual_mode_score`), `anchor_offline.json` and `anchor_online.json` are the reference's review records; the
+  benchmark's gate accepts the task when the oracle's unrounded reward reaches `value` x `full_at` of `anchor.json`,
+  and `ale validate` alone reports `oracle_not_full` for this reference (it measures about 0.90, below 0.995).
 - **The offline item is main's grading, unchanged.** `offline_verify.py` is byte-identical to main's `verify.py`
-  (sha256 eb08b182...; the repository test pins it), with main's `grader_config.json`, `episodes.json`, budgets,
+  (sha256 e72af6ff...; the repository test pins it), with main's `grader_config.json`, `episodes.json`, budgets,
   probe lock and `anchor_offline.json` (byte-identical to main's `anchor.json`, 0.908). `verify.py`'s
-  `offline_item()` is main's `main()` returning the verdict instead of writing it.
+  `offline_item()` is main's `main()` returning the verdict instead of writing it; the item is that verdict's
+  unrounded reward, `mean_episode_score` as measured (0 when the probe lock fails).
 - **The freeze** (corrected 2026-11-18: at the earlier of the graded start and the close of the preparation window,
   so the program keeps main's preparation time whether or not the episode is played). At the graded start, just
   before the start is charged, or when the preparation window (`prep_s` after the service starts serving) closes with
@@ -35,9 +42,11 @@ rules below).
   session-end folder; a mismatch, or a freeze on record without a usable snapshot, is a task error); no program
   (offline 0) for a too-large snapshot; the session-end folder only with no usable record of a freeze (the session
   ended before the window closed, the record directory did not arrive - `service.log`, written at setup, tells - or
-  the record is not this episode's); then main's grading of that program; then the record's online item (`anchor_online.json`, 0.897458); then
-  `ratio_rewards((offline + online) / 2, anchor.json = 1.0, cap 1.0, full_at 1.0)`, with both items' rewards, raw
-  metrics and sub-metrics in the verdict's metrics (`offline_*`, `online_*`, `program_*`).
+  the record is not this episode's); then main's grading of that program; then the record's online item (its
+  `episode_score` as measured; `anchor_online.json` records the reference's 0.8974577); then
+  `measured_rewards((offline + online) / 2)` as `dual_mode_score`, with both items' values (`offline_measured`,
+  `online_measured`, and `offline_reward`, `online_reward` as before), raw metrics and sub-metrics in the verdict's
+  metrics (`offline_*`, `online_*`, `program_*`).
 - **Time**: `prep_s` 3600 (main's agent budget, for the program and the preparation), `graded_s` 14400, session
   18000 s; `[verifier]` is main's again (36000 s, the GPU).
 - **The reference** (`solution/solve.sh`): main's installation of the privileged controller into the submission
@@ -191,8 +200,8 @@ holding an object inside a container is not "placed", so it earns no organizatio
 the first target hold can still earn request credit, but only a real grasp (both fingers, lifted)
 counts, never a brush of a finger; a guessed mark loses on average; knocking an object
 off the table is as bad as misfiling it and cannot be undone; an aborted episode (protocol
-error, step deadline, malformed action) scores 0 and stays in the mean. The grader scales the
-measured mean by the oracle's anchor and `full_at` (see `tests/anchor.json`); nothing the
+error, step deadline, malformed action) scores 0 and stays in the mean. The measured mean is the
+reward as it is (`tests/anchor.json` records the reference's own mean and is no part of it); nothing the
 controller prints is a scoring input.
 
 ## Hidden episodes, the privileged reference and the anchor (2026-11-04)
@@ -263,8 +272,10 @@ used 185-276 s of controller time an episode. On fresh random seeds with the old
 (validate-7aa73977), the old anchor.
 
 **The anchor** is the privileged reference's measured mean on the set; see `anchor.json`. Value 0.9080 under
-$S = O \cdot R$ (0.8265 / 0.8975 / 1.0000 on the three episodes), full_at 0.98: the reference earns 1.0, and a
-submission earns full reward from mean_episode_score 0.890. Before: 0.9528 under $\frac{1}{2} O + \frac{1}{2} R$
+$S = O \cdot R$ (0.8265 / 0.8975 / 1.0000 on the three episodes), full_at 0.98: a later validation of the reference
+has to reach 0.890. Since 2026-12-03 the reward is mean_episode_score itself (the reference's reads 0.91); until then
+it was that mean over the anchor and over full_at, so the reference earned 1.0 and a submission earned full reward
+from mean_episode_score 0.890. Before: 0.9528 under $\frac{1}{2} O + \frac{1}{2} R$
 with full_at 0.95 (2026-11-05 to 11-08), and 0.4877 with full_at 0.5 (until 2026-11-05, full reward from 0.244).
 
 **What remains infeasible even with the truth** (and why drawn episodes were dropped): an object lying against a

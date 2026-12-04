@@ -4,14 +4,17 @@
 # token truth sets every step: tests/verify.py adds `truth` to every observation only when the submission's
 # .oracle_token hashes to tests/hidden/oracle_token.sha256. Per listed jar: the left hand holds the jar low, the right
 # hand unscrews the lid in regrasp cycles and sets it down, drops the listed pieces in from the tray, puts the lid
-# back, turns it until it catches and then until the closing torque reaches 0.6 N m; both hands let go. Runs as the
-# agent account with the agent's timeouts and network policy; reads nothing outside solution/.
+# back, turns it until it catches and then until the closing torque reaches 0.6 N m; both hands let go. When both
+# listed jars are done it raises the right hand and says done ("done": true in its action). Runs as the agent
+# account with the agent's timeouts and network policy; reads nothing outside solution/.
 #
 # Dual mode (experiment, never merged into main), for both items in this order (the program must be in place before
 # the graded start freezes it): 1. main's oracle above writes the reference and its token into the submission; 2.
 # play_graded.py starts the graded episode with the same token (the graded episode's service compares its sha256 with
 # the one it holds; at that start it freezes the submission folder, which then holds step 1's controller), plays it
-# with the same reference through ~/graded/client.py and finishes it.
+# with the same reference through ~/graded/client.py until the reference says done, and finishes it. Step 2 is the
+# only change to this file since the hidden set's selection record froze it (tests/hidden/episode_selection.json):
+# the reference program that step 1 writes is the frozen one.
 set -euo pipefail
 SUB="${ALE_HOME:-/home/user}/submission"
 HERE="$(cd "$(dirname "$0")" && pwd)"

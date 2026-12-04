@@ -13,10 +13,15 @@ Two scoring items, one reward, their mean:
   (the record's snapshot, checked against the record's digest); only when there is no usable record of a freeze
   (the session ended before the window closed, or the record did not arrive) the submission folder as the session
   left it, as on main.
-- the online item: the graded episode's record, scored as in the online variant (anchor_online.json).
+- the online item: the graded episode's record, its episode_score as measured (the online variant's checks).
 
-reward = (offline reward + online reward) / 2, each item's exact kit reward with its own anchor, cap and full_at;
-the verdict goes out once, through ratio_rewards against anchor.json (dual_mode_score, 1.0 by construction).
+reward = (offline item + online item) / 2, each item its measured score (scores as measured, benchmark #261): the
+offline item is the unrounded reward of main's own verdict (mean_episode_score as measured; 0 when main's probe
+lock fails or no program runs), the online item the graded episode's episode_score. Nothing is divided by an
+anchor. The verdict goes out once, through the kit's measured_rewards, as dual_mode_score; both items' values ride
+in it as offline_measured and online_measured (and, as before, offline_reward and online_reward). anchor.json,
+anchor_offline.json (main's anchor.json, byte for byte) and anchor_online.json are the reference's review records:
+no score is computed from them; the verdict only says whether each holds a value (anchor_recorded).
 """
 
 import hashlib
@@ -39,6 +44,7 @@ from offline_verify import (  # noqa: E402  (main's offline grader, byte-identic
 )
 from robotics_grader import (  # noqa: E402
     fail,
+    measured_rewards,
     ratio_rewards,
     read_anchor,
     stage_config,
@@ -149,12 +155,12 @@ def online_extra(rec):
 
 
 def online_item(config, rec):
-    """The online item's verdict: the record's episode_score against the online anchor."""
-    anchor, meta = read_anchor(ONLINE_ANCHOR)
-    return ratio_rewards(float(rec["episode_score"]), anchor, cap=config.get("scoring_cap", 1.5),
-                         higher_is_better=meta.get("direction", "higher") == "higher",
-                         metric_name="mean_episode_score", locks_ok=True, extra=online_extra(rec),
-                         full_at=meta.get("full_at", 1.0))
+    """The online item's verdict: the record's episode_score as measured (the kit's measured_rewards, under the
+    task's metric). anchor_online.json is the reference's review record of this item: no score is computed from it,
+    the verdict only says whether it holds a value."""
+    anchor, _meta = read_anchor(ONLINE_ANCHOR)
+    return measured_rewards(float(rec["episode_score"]), metric_name="mean_episode_score", locks_ok=True,
+                            extra=online_extra(rec), anchor_recorded=anchor is not None)
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -264,13 +270,15 @@ def offline_item(submission):
     for key in ("organization", "request_rate", "request_progress"):
         vals = [s[key] for s in summaries if key in s]
         extra["mean_" + key] = float(sum(vals) / len(vals)) if vals else 0.0
+    # main's call, as main makes it: the kit of benchmark #261 returns the measured value (clamped to [0, 1], 0 when
+    # the probe lock fails); anchor, cap and full_at enter no score
     verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5),
                             higher_is_better=anchor_meta.get("direction", "higher") == "higher",
                             metric_name="mean_episode_score", locks_ok=lock.ok, extra=extra,
                             full_at=anchor_meta.get("full_at", 1.0))
-    print("[grader] offline item: measured={:.4f} anchor={} ratio={:.3f} reward={:.3f} lock={} aborted={} cut={} "
-          "privileged={}".format(measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok,
-                                 aborted, cut, privileged), file=sys.stderr, flush=True)
+    print("[grader] offline item: measured={:.4f} anchor={} reward={:.3f} lock={} aborted={} cut={} privileged={}".format(
+        measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, cut,
+        privileged), file=sys.stderr, flush=True)
     return verdict
 
 
@@ -306,13 +314,14 @@ def main():
         offline = zero_verdict(reason=note, anchored=True)
     # 5. The online item: the record.
     online_v = online_item(config, rec) if started else zero_verdict(reason=why, anchored=True)
-    # 6. The mean of the two exact rewards.
+    # 6. Each item as measured (the unrounded reward of its verdict: main's for the program, the record's episode_score
+    #    for the graded episode), and their mean. Nothing is divided by an anchor.
     off_r, on_r = float(offline["rewards"]["reward"]), float(online_v["rewards"]["reward"])
     combined = (off_r + on_r) / 2.0
-    # 7. One verdict, through the kit, against the combined anchor (1.0).
-    anchor, meta = read_anchor()
-    extra = {"offline_reward": off_r, "online_reward": on_r}
-    extra.update({"program_" + p: 1.0 if program == p else 0.0 for p in PROGRAMS})
+    # 7. One verdict, through the kit, as measured: dual_mode_score. anchor.json is the reference's review record;
+    #    the verdict only says whether it holds a value.
+    anchor, _meta = read_anchor()
+    extra = {"program_" + p: 1.0 if program == p else 0.0 for p in PROGRAMS}
     for key in ("snapshot_files", "snapshot_bytes", "snapshot_skipped"):
         if rec is not None and _number(rec.get(key)):
             extra[key] = float(rec[key])
@@ -320,11 +329,11 @@ def main():
         extra["offline_" + key] = float(value)
     for key, value in online_v["metrics"].items():
         extra["online_" + key] = float(value)
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=meta.get("direction", "higher") == "higher",
-                            metric_name="dual_mode_score", locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
-    diagnostic = ("dual mode: reward {:.6f} = (offline {:.6f} + online {:.6f}) / 2. Offline item: {}{}. "
-                  "Online item: {}.".format(
+    extra.update(offline_measured=off_r, online_measured=on_r, offline_reward=off_r, online_reward=on_r)
+    verdict = measured_rewards(combined, metric_name="dual_mode_score", locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
+    diagnostic = ("dual mode: reward {:.6f} = (offline {:.6f} + online {:.6f}) / 2, each item as measured. "
+                  "Offline item: {}{}. Online item: {}.".format(
                       verdict["rewards"]["reward"], off_r, on_r, note,
                       "" if "mean_episode_score" not in offline["metrics"] else
                       ", mean_episode_score {:.6f}".format(offline["metrics"]["mean_episode_score"]),

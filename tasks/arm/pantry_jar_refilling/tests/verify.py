@@ -4,11 +4,11 @@ Runs as root in a SEPARATE verifier sandbox. The agent had one session for two s
   * the program (main's task): the controller it left in /home/user/submission/, graded by main's own grader,
     unchanged (tests/offline_verify.py, byte-identical to main's tests/verify.py: the 12 fixed hidden episodes of
     hidden/episodes.json on the 6 hidden units, the kit wire with its probe lock, the seccomp launcher, the run's time
-    budget with its image price, the numerics check and the render self-test), against main's anchor
+    budget with its image price, the numerics check and the render self-test), with main's record of its reference
     (tests/anchor_offline.json, main's anchor.json);
   * the graded episode: one hidden episode of that set it played itself, live, through the graded episode's service
     (environment/setup/online/graded_service.py, the account `jargrade`), whose record the service wrote to
-    /var/lib/arb-online/record.json, against the online anchor (tests/anchor_online.json).
+    /var/lib/arb-online/record.json.
 The program is frozen at the earlier of the graded start and the close of the start window: the service's root
 supervisor copied the submission folder into /var/lib/arb-online/submission_snapshot/ before the start was charged, or
 when the start window closed without a start (the record holds the trigger, the status, the counts and the digest; the
@@ -25,9 +25,14 @@ submission is graded, as on main. Main's grader runs on it, its verdict captured
 errors, such as a machine that does not reproduce the simulation's numerics or a renderer that fails its self-test,
 stay task errors). The graded episode's item is the record's episode_score (0 without a valid, started record; a
 record that says the cell itself failed is a task error, as a failure of the offline grader's renderer is). Every
-agent-UID process is stopped again. reward = the mean of the two items' rewards, each normalised by its own anchor,
-cap and full_at, written once through the kit against tests/anchor.json (dual_mode_score, 1.0 when both items reach
-their anchors).
+agent-UID process is stopped again.
+
+The score is as measured (the kit of benchmark #261): each item is its own measured score, the program item the reward
+main's grader computes (mean_episode_credit, 0 when main's grader scores the run 0) and the graded episode's item its
+credit, and reward = their mean, written once through the kit's measured_rewards as dual_mode_score. No item is
+divided by anything: tests/anchor.json, anchor_offline.json and anchor_online.json are the reference's review records
+(what it measured), read only for the verdict's anchor_recorded. Both items' raw values ride along as
+offline_measured and online_measured (offline_reward and online_reward, the same numbers, under their earlier names).
 Untouched sandbox: no record, an empty submission -> 0 + 0. Oracle: the reference controller frozen at the start (main's
 oracle) and the reference on the graded episode -> 1 + 1.
 """
@@ -47,9 +52,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from robotics_grader import (  # noqa: E402
     agent_user,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
-    stage_config,
     write_verdict,
     zero_verdict,
 )
@@ -331,7 +335,8 @@ def install_snapshot(src, dst):
 # ---------------------------------------------------------------------------------------------- the two items
 def run_offline():
     """Main's grader (tests/offline_verify.py, unchanged) on /home/user/submission: its verdict and diagnostic,
-    captured instead of written; it reads main's anchor (tests/anchor_offline.json)."""
+    captured instead of written; it reads main's record of its reference (tests/anchor_offline.json) for its verdict's
+    anchor_recorded, as main's grader reads tests/anchor.json."""
     import offline_verify as OV
     captured = []
 
@@ -347,19 +352,19 @@ def run_offline():
     return verdict, diagnostic if diagnostic is not None else verdict.get("diagnostic")
 
 
-def online_component(rec, reason, config):
-    """The graded episode's item: its record scored against the online anchor, or 0 with the reason."""
-    anchor, meta = read_anchor("anchor_online.json")
+def online_component(rec, reason):
+    """The graded episode's item: its record's episode_score as measured (the kit's measured_rewards, on the task's
+    metric), or 0 with the reason. anchor_online.json, the reference's measured value on this episode, enters no
+    score."""
+    anchor, _meta = read_anchor("anchor_online.json")
     if reason is not None:
         return zero_verdict(reason=reason, anchored=anchor is not None)
-    return ratio_rewards(float(rec["episode_score"]), anchor, cap=config.get("scoring_cap", 1.5),
-                         higher_is_better=True, metric_name=METRIC, locks_ok=True, extra=record_metrics(rec),
-                         full_at=meta.get("full_at", 1.0))
+    return measured_rewards(float(rec["episode_score"]), metric_name=METRIC, locks_ok=True, extra=record_metrics(rec),
+                            anchor_recorded=anchor is not None)
 
 
 def main():
-    config = stage_config()
-    anchor, meta = read_anchor()
+    anchor, _meta = read_anchor()
     with open(ONLINE) as fh:
         online = json.load(fh)
     try:
@@ -401,14 +406,14 @@ def main():
         off, off_diag = zero_verdict(reason=freeze_why, anchored=True), None
     else:
         off, off_diag = run_offline()
-    on = online_component(rec, online_reason, config)                            # 5
+    on = online_component(rec, online_reason)                                    # 5
     cleanup_ok = stop_agent_processes(uid)
+    # each item as measured: the reward its own grading computes (main's grader for the program, the record's credit
+    # through measured_rewards for the graded episode), divided by nothing
     off_r, on_r = float(off["rewards"]["reward"]), float(on["rewards"]["reward"])
     combined = (off_r + on_r) / 2.0                                              # 6
-    if not cleanup_ok:
-        combined = 0.0
     r = rec or {}
-    extra = {"offline_reward": off_r, "online_reward": on_r, "cleanup_failed": 0.0 if cleanup_ok else 1.0,
+    extra = {"cleanup_failed": 0.0 if cleanup_ok else 1.0,
              "program_snapshot": 1.0 if program == "snapshot" else 0.0,
              "program_session_end": 1.0 if program == "session_end" else 0.0,
              "program_none": 1.0 if program == "none" else 0.0,
@@ -426,8 +431,10 @@ def main():
         extra["offline_" + key] = v
     for key, v in sorted((on.get("metrics") or {}).items()):
         extra["online_" + key] = v
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True, metric_name="dual_mode_score",
-                            locks_ok=True, extra=extra, full_at=meta.get("full_at", 1.0))
+    # the two items' raw values, under the names of the as-measured rule and under their earlier names
+    extra.update(offline_measured=off_r, online_measured=on_r, offline_reward=off_r, online_reward=on_r)
+    verdict = measured_rewards(combined, metric_name="dual_mode_score", locks_ok=cleanup_ok, extra=extra,
+                               anchor_recorded=anchor is not None)
     diagnostic = ("dual mode: reward = mean(program item {:.4f}, graded episode item {:.4f}) = {:.4f}. The program ({}): "
                   "{} The graded episode ({}; ended {}, {}): {}").format(
         off_r, on_r, combined,

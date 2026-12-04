@@ -1,12 +1,14 @@
 """longtail_manipulation_recovery, dual mode (experiment, branch exp/dual-mode-scoring): the controller item and the
-graded episode.
+graded episode, on main's version 2 (#244: the robot's own sensors on the wire, each job's own time limit, 21 states).
 
-The controller item is main's grading, unchanged (tests/offline_verify.py is main's tests/verify.py, its anchor
+The controller item is main's grading, unchanged (tests/offline_verify.py is main's tests/verify.py, its review record
 tests/anchor_offline.json main's tests/anchor.json); the online item is one failure state of the hidden set, served
 live by environment/setup/online/graded_service.py with the grader's own kitchen process (byte copies of
-tests/sim_worker.py, kitchen_sim.py and wire_rules.py) on a second RoboCasa tree with the graded kitchens, which also
-freezes the submission folder at the graded start (or at the close of the start window); tests/verify.py grades both.
-These checks keep the pieces consistent and run the freeze and the verifier's freeze decision host-side.
+tests/sim_worker.py, kitchen_sim.py with its sensor layer and wire_rules.py), with the state's own robot unit and its
+job's own time limit, on a second RoboCasa tree with the graded kitchens, which also freezes the submission folder at
+the graded start (or at the close of the start window); tests/verify.py grades both, each item as measured, the reward
+their mean (no anchor enters a score since #261). These checks keep the pieces consistent and run the freeze, the
+verifier's freeze decision, the graded item's scoring and the service's status before the start host-side.
 
 Standard library only (the host-side suite has no numpy): the service's freeze and the verifier's decision are
 imported and run on temporary folders; nothing of the simulator is imported.
@@ -20,8 +22,10 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = ROOT / "tasks/arm/longtail_manipulation_recovery"
@@ -90,8 +94,9 @@ class Pieces(unittest.TestCase):
 
     def test_the_graded_episode_is_one_of_the_hidden_set(self):
         spec = json.loads((TASK / "tests/hidden/states.json").read_text())
-        self.assertEqual(spec["states"][EPISODE["index"]], EPISODE["state"])
-        self.assertEqual(EPISODE["step_budget"], spec["step_budget"])
+        self.assertEqual(spec["format"], "longtail_manipulation_recovery hidden set 2")
+        self.assertEqual(spec["states"][EPISODE["index"]], EPISODE["state"])      # its robot unit (sensor_seed) included
+        self.assertEqual(EPISODE["step_budget"], spec["step_budget"][EPISODE["state"]["task"]])   # its job's own limit
         self.assertEqual(EPISODE["episode"], EPISODE["state"]["id"])
         self.assertEqual(EPISODE["seed_sha256"], hashlib.sha256(str(EPISODE["state"]["seed"]).encode()).hexdigest())
         for key in ("episode", "seed_sha256"):
@@ -102,11 +107,26 @@ class Pieces(unittest.TestCase):
         self.assertEqual(sha256(TASK / "solution/oracle_token"), EPISODE["oracle_token_sha256"])
         self.assertTrue((TASK / "solution/rescues" / (EPISODE["episode"] + ".npz")).is_file())
         self.assertIn(sha256(TASK / "tests/hidden/states.json"), ONLINE["draw"]["from"])
-        self.assertIn("secrets.randbelow(27)", ONLINE["draw"]["how"])
-        # the seed is in no file the agent's image or home gets
+        self.assertIn("secrets.randbelow(%d)" % len(spec["states"]), ONLINE["draw"]["how"])
+        self.assertIn("index %d -> %s" % (EPISODE["index"], EPISODE["episode"]), ONLINE["draw"]["how"])
+        # the seeds are in no file the agent's image or home gets
         for p in (TASK / "environment").rglob("*"):
             if p.is_file() and "online" not in p.relative_to(TASK / "environment").parts and p.suffix != ".npz":
-                self.assertNotIn(str(EPISODE["state"]["seed"]), p.read_text(errors="replace"), str(p))
+                text = p.read_text(errors="replace")
+                for seed in (EPISODE["state"]["seed"], EPISODE["state"]["sensor_seed"]):
+                    self.assertNotIn(str(seed), text, str(p))
+
+    def test_the_kitchen_gets_the_states_robot_unit_and_nothing_logs_it(self):
+        src = (ONLINE_SETUP / "graded_service.py").read_text()
+        kitchen = src[src.index("class Kitchen(object):"):src.index("    def _write(self, obj):")]
+        self.assertIn('"sensor_seed": int(st["sensor_seed"])', kitchen)      # as tests/verify.py's run_state hands it
+        self.assertIn('"step_budget": int(ep["step_budget"])', kitchen)
+        offline = (TASK / "tests/offline_verify.py").read_text()
+        self.assertIn('"privileged": bool(privileged), "sensor_seed": state.get("sensor_seed")}', offline)
+        for line in src.splitlines():
+            if "log.write(" in line or "_log_request(" in line:
+                self.assertNotIn("spec", line)
+                self.assertNotIn("sensor_seed", line)
 
     def test_anchors_and_task_toml(self):
         main_anchor = json.loads((TASK / "tests/anchor_offline.json").read_text())
@@ -114,10 +134,10 @@ class Pieces(unittest.TestCase):
         dual = json.loads((TASK / "tests/anchor.json").read_text())
         self.assertEqual((main_anchor["metric"], main_anchor["value"], main_anchor["full_at"]),
                          ("job_balanced_recovered_fraction", 1.0, 1.0))
-        self.assertEqual((online["metric"], online["direction"], online["full_at"]),
-                         (main_anchor["metric"], "higher", main_anchor["full_at"]))
+        self.assertEqual((online["metric"], online["direction"], online["value"], online["full_at"]),
+                         (main_anchor["metric"], "higher", 1.0, main_anchor["full_at"]))
         self.assertEqual((dual["metric"], dual["direction"], dual["value"], dual["full_at"]),
-                         ("dual_mode_score", "higher", 1.0, 1.0))
+                         ("dual_mode_score", "higher", 1.0, main_anchor["full_at"]))
         toml = (TASK / "task.toml").read_text()
         self.assertIn('artifacts = ["/home/user/submission", "/var/lib/arb-online"]', toml)
         agent = toml[toml.index("[agent]"):toml.index("[verifier]")]
@@ -133,22 +153,26 @@ class Pieces(unittest.TestCase):
 
     def test_the_instruction_states_both_items(self):
         text = flat(INSTRUCTION)
-        for words in ("The score is the mean of two items, each relative to its own hidden reference value",
+        for words in ("Your score is the mean of two items, each its measured score (nothing is scaled)",
+                      "This item is that score as measured; it is half of your score",
+                      "This item is whether the graded episode was recovered: 1 or 0, as measured",
                       "The controller graded is the one in the submission folder at the earlier of two moments",
                       "over 5000 files or 200 MiB nothing is copied",
                       "The folder as it is when your session ends is graded only if the session ends before either "
                       "moment",
                       "Without a start the graded episode scores 0", "`prep_window_closed`", "`kitchen_failed`",
-                      "It is one of the 27 hidden failure states your controller is graded on",
+                      "It is one of the 21 hidden failure states your controller is graded on",
+                      "the same robot unit", "the same time limit (its job's own, the card's `step_budget`)",
                       "a malformed action is refused (`malformed_action`) and simulates nothing",
                       "a connection silent for 600 s is closed (the episode stays)",
                       "needs about 6 GB of your 12 GB: do not run a kitchen simulator of your own while it is open",
+                      "nothing it says names the graded state or its job",
                       "If your session ends first, the episode counts as it stood after your last step",
                       "The session lasts **11 hours** of wall time: **8 hours** for the controller and your preparation",
                       "the graded episode has none of them"):
             self.assertIn(words, text)
         for false in ("not graded", "scores nothing", "late finish", "You have **8 hours** of wall time",
-                      "which are not installed here"):
+                      "which are not installed here", "hidden reference value", "relative to its own"):
             self.assertNotIn(false, text)
 
 
@@ -205,6 +229,61 @@ class Freeze(unittest.TestCase):
         for bad in (dict(good, started=False), dict(good, episode_score=2.0), dict(good, episode="h04")):
             self.assertIsNotNone(self.ver.check_record(bad, ONLINE))
         self.assertEqual(self.ver.METRIC, json.loads((TASK / "tests/anchor_offline.json").read_text())["metric"])
+
+
+class AsMeasured(unittest.TestCase):
+    """The verifier scores each item as measured and the reward is their mean (#261: no anchor enters a score)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ver = load(TASK / "tests/verify.py", "longtail_dual_verify_measured", TASK / "tests")
+
+    def test_the_graded_item_is_the_records_value(self):
+        base = {"format": ONLINE["format"], "task": ONLINE["task"], "episode": ONLINE["episode"],
+                "seed_sha256": ONLINE["seed_sha256"], "started": True, "ended": True, "end_reason": "done",
+                "metrics": {"recovered": 1.0, "steps": 400.0}}
+        with mock.patch.dict(os.environ, {"ALE_STAGE_DIR": str(TASK / "tests")}):
+            for score in (1.0, 0.0):
+                verdict = self.ver.online_component(dict(base, episode_score=score), None)
+                self.assertEqual(verdict["rewards"]["reward"], score)
+                self.assertEqual(verdict["metrics"][self.ver.METRIC], score)
+                self.assertNotIn("ratio", verdict["metrics"])
+            zero = self.ver.online_component(None, "the graded episode was never started")
+            self.assertEqual(zero["rewards"]["reward"], 0.0)
+
+    def test_no_anchor_enters_a_score(self):
+        src = (TASK / "tests/verify.py").read_text()
+        self.assertNotIn("ratio_rewards", src)
+        self.assertNotIn('["ratio"]', src)
+        self.assertNotIn("full_at", src.split('"""', 2)[2])           # the code, below the module's docstring
+        self.assertIn('measured_rewards(combined, metric_name="dual_mode_score"', src)
+        self.assertIn("combined = (off_r + on_r) / 2.0", src)
+        for key in ('"offline_measured": off_r', '"online_measured": on_r', '"offline_reward": off_r',
+                    '"online_reward": on_r'):
+            self.assertIn(key, src)
+
+
+class StatusBeforeTheStart(unittest.TestCase):
+    """DM9: before the start the service names nothing of the graded state, not even its job's time limit."""
+
+    def test_status_names_no_job(self):
+        svc = load(ONLINE_SETUP / "graded_service.py", "longtail_graded_service_status")
+
+        class W:
+            MAX_FRAMES = 3000
+            SUCCESS_RUN = 10
+
+        now = time.time()
+        cfg = dict(svc.DEFAULTS, prep_s=float(SERVICE["prep_s"]), graded_s=float(SERVICE["graded_s"]))
+        state = {"service_started": now - 60.0, "started": False, "ended": False}
+        ep = dict(EPISODE)
+        graded = svc.GradedEpisode(cfg, ep, None, None, None, W, state)
+        st = graded.status(now)
+        self.assertIsNone(st["steps_left"])
+        self.assertNotIn(str(EPISODE["step_budget"]), json.dumps(st))
+        self.assertEqual((st["started"], st["camera_frames_left"]), (False, 3000))
+        self.assertEqual(graded.dispatch("observe", {}, now)["error"], "not_started")
+        self.assertEqual(graded.dispatch("step", {"action": [0.0] * 12}, now)["error"], "not_started")
 
 
 if __name__ == "__main__":

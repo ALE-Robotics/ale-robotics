@@ -13,8 +13,8 @@ this module:
     record then says prep_window_closed: the program was frozen at that moment);
   * load_record(): read_record() plus started and episode_score finite and >= 0 (the online item);
   * snapshot_digest(): the digest the service recorded for the frozen program (snapshot_sha256), recomputed;
-  * online_verdict(): the online item, robotics_grader.ratio_rewards of the episode's score against
-    tests/anchor_online.json (a missing, invalid or never-started record: robotics_grader.zero_verdict).
+  * online_verdict(): the online item, robotics_grader.measured_rewards of the episode's score: the score as measured,
+    divided by nothing (a missing, invalid or never-started record: robotics_grader.zero_verdict).
 """
 
 import hashlib
@@ -117,12 +117,13 @@ def snapshot_digest(root=SNAPSHOT_DIR):
 
 
 def online_verdict(rec, why):
-    """The online item's verdict: robotics_grader.ratio_rewards of the record's episode_score (the episode's
+    """The online item's verdict: robotics_grader.measured_rewards of the record's episode_score (the episode's
     assembly_score as tests/verify.py scores one episode: the scope's fastened mates' weight over the scope's weight,
-    times the safety factor after a violation) against tests/anchor_online.json, or zero_verdict(why) without a usable
-    record. A record whose score the service could not compute (score_error) scores the item 0 with grader_exception 1,
-    as main's grader scores a run whose scoring raised."""
-    from robotics_grader import ratio_rewards, read_anchor, zero_verdict
+    times the safety factor after a violation), as measured: tests/anchor_online.json names the metric and records
+    what the oracle measures, and nothing is divided by it. zero_verdict(why) without a usable record. A record whose
+    score the service could not compute (score_error) scores the item 0 with grader_exception 1, as main's grader
+    scores a run whose scoring raised."""
+    from robotics_grader import measured_rewards, read_anchor, zero_verdict
     anchor, meta = read_anchor(ONLINE_ANCHOR)
     metric = meta.get("metric", "assembly_score")
     if rec is None:
@@ -158,8 +159,7 @@ def online_verdict(rec, why):
     })
     for r in END_REASONS:
         extra["end_reason_" + r] = 1.0 if (rec.get("ended") and rec.get("end_reason") == r) else 0.0
-    v = ratio_rewards(score, anchor, higher_is_better=meta.get("direction", "higher") == "higher", metric_name=metric,
-                      locks_ok=True, extra=extra, full_at=meta.get("full_at", 1.0))
+    v = measured_rewards(score, metric_name=metric, locks_ok=True, extra=extra, anchor_recorded=anchor is not None)
     v["assembly_score"] = score
     v["diagnostic"] = ("online item: assembly_score %.4f, the graded episode %s (%s at %.1f s of simulated time, %d "
                        "requests), an episode with a safety violation keeping %g of it") % (

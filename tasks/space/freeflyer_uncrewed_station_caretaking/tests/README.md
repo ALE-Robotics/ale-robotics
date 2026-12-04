@@ -19,7 +19,7 @@ charge left. The grader runs the program on six hidden sites (`hidden/selection.
 | `offline_verify.py` | main's `verify.py` (the grader's driver, below) with two hooks: `VERDICT_SINK` (the verdict handed back instead of written) and `main(finish=False)` |
 | `online.json`, `anchor_offline.json`, `anchor_online.json` | the graded episode the record must name (episode, seed digest, the record's paths and limits); main's `anchor.json`; the live item's anchor |
 | `grader_config.json` | every threshold and weight of the grader (generated, never edited by hand; never read by the cell's run settings or the rehearsal facility) |
-| `anchor.json` | dual mode: metric `dual_mode_score` (higher), `value` 1.0, `full_at` 1.0 (main's `anchor.json`, metric `caretaking_score`, `value` = the reference's score on the hidden set, 1.0 by the selection rule of `review/select_set.py`, `full_at` 0.95, is `anchor_offline.json`) |
+| `anchor.json` | dual mode: metric `dual_mode_score` (higher), `value` = the oracle's measured combined value (1.0), `full_at` 0.95 (main's), the reference's review record (main's `anchor.json`, metric `caretaking_score`, `value` = the reference's score on the hidden set, 1.0 by the selection rule of `review/select_set.py`, `full_at` 0.95, is `anchor_offline.json`) |
 | `cabincell/` | the cell: `server.py` (CabinCellServer, the wire side of the robot's API), `api.py`, the task firmware (`firmware/`), the station services (`station_service.py`, `telemetry_synth.py`), the site builder (`site/`), the frame renderer (`sensors_render.py`: a render-only twin that shows the maker's robot meshes), the grade (`grade.py`, `predicates.py`), the vendored simulation library (`_lib/spacekit`, `_lib/station`) and the runtime copy of the task's numbers (`data/site_spec.json` with its sha256 file); `data/<component>/ASSETS.json` pin the three model archives |
 | `reference/` | the privileged reference program (`reference.py`, driven by the privileged call `reference_run`) and its modules |
 | `hidden/` | `selection.json` (the fixed hidden set in episode order: package, sha256, the reference's energy on the site; the frozen file list, the per-cell decisions and the recorded amendments), `candidates.json` (all 36 candidates and their verdicts), `sites/*.site.tar.xz` (the six stored site packages), `oracle_token.sha256` |
@@ -37,14 +37,20 @@ clear for a continuous stretch; H: docked at the end with charge above the line 
 U2: inlet clear and the sheet under control through the final window; V: all fans running, no flight-rule violation;
 K: the sheet fixed on a holding screen; L: the pouches on pouch pads (own footprint fraction); E: the energy against the
 reference's on the same site, the fan-stop seconds against fixed limits. R = 0.85 after hard collisions or keep-out time, else 1. caretaking_score =
-contract_ok x the mean over the six sites; reward = clamp(score / anchor / 0.95, 0, 1).
+contract_ok x the mean over the six sites; the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
 ## Dual mode (experimental)
 
 Two scoring items of one task, one session, one verify (the benchmark's experimental dual mode; never on main): the
 program, graded by main's grader on the six hidden sites, and one graded episode that the agent flies itself during
-its session. reward = (offline_reward + online_reward) / 2, each normalised by its own anchor (`anchor_offline.json`,
-`anchor_online.json`).
+its session. reward = (offline_measured + online_measured) / 2, each item its own measured score (since 2026-12-03, as
+on main: nothing is divided by an anchor). The program item is the reward main's verdict would give (its
+caretaking_score, unrounded); the live item is the graded site's score (main's site grader, whose energy term compares
+the run's energy with the reference's on the site, as on main). The mean is written once through the kit
+(`measured_rewards`) as `dual_mode_score`. `anchor_offline.json` (main's `anchor.json` byte for byte),
+`anchor_online.json` (the oracle's measured site score, main's `full_at`) and `anchor.json` (the oracle's measured
+combined value, main's `full_at`, from the confirmation validate its `source` names) are the reference's review
+records.
 
 - **The graded episode**: the site `hidden_l2xp_1` of the hidden set (entry 2 of 6, drawn once on 2026-11-24 with
   `secrets.randbelow(6)`), with the grader's own seed rule and run label; `online.json` names it.

@@ -4,20 +4,25 @@
         [--submission /home/user/submission] [--record FILE]
 
 With --start it first starts the graded episode (once per session: that freezes the submission folder as it is);
-without it, it continues the episode where it stands, from its latest observation. The controller is started from a
-fresh copy of --submission (with only AF_UNIX sockets, as at grading time) and gets `reset`, then `act` with the
-episode's own step index (not 0 when it continues an episode). The wire's deadlines apply (READY within 120 s, each
-reply within 30 s, a reply line at most 4 MiB); a missed one stops the run with nothing applied for that step, and the
-episode stays where it is. There is no time budget, no restart and no repeated-step query. It stops when the episode
-is over, after --steps N steps, or on a wire failure; with --finish it then ends the graded episode. It prints the
-steps it ran and the episode's status (no score). --record FILE appends every observation's readings (no images) and
-every applied action as JSON lines.
+without it, it continues the episode where it stands, from its latest observation. The controller is started as
+commission/run_bench.py starts it: from a fresh copy of --submission in an empty temporary home, with only PATH, HOME
+and LANG set and only AF_UNIX sockets (the grader's filter). It gets `reset`, then `act` with the episode's own step
+index (not 0 when it continues an episode). The wire's deadlines apply (READY within 120 s, each reply within 30 s,
+the time to read the request included, a reply line at most 4 MiB); a missed one, or a malformed action, stops the
+run with nothing applied for that step, and the episode stays where it is. There is no time budget, no restart and no
+repeated-step request. An action that says "done": true ends the episode as it ends a graded one. The run stops when
+the episode is over, after --steps N steps, or on a wire failure; with --finish it then ends the graded episode. It
+prints the steps it ran and the episode's status (nothing about its credit). --record FILE appends every
+observation's readings (no images) and every applied action as JSON lines.
 """
 
 import argparse
+import fcntl
 import json
+import math
 import os
 import queue
+import select
 import shutil
 import signal
 import subprocess
@@ -29,9 +34,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from client import GradedError, connect_graded  # noqa: E402
 
-READY_TIMEOUT = 120.0
-STEP_TIMEOUT = 30.0
-MAX_LINE = 1 << 22
+READY_TIMEOUT, STEP_TIMEOUT, MAX_LINE = 120.0, 30.0, 1 << 22
 CAMS = ("overhead", "front", "tray", "wrist_l", "wrist_r")
 
 _FILTER_SRC = r'''
@@ -58,20 +61,29 @@ class WireError(Exception):
     pass
 
 
-class Wire(object):
-    """The controller's side of the grading wire (READY / reset / act / close), with the grader's deadlines."""
+class Controller(object):
+    """Your controller over the grading wire, started from a fresh copy of the submission folder (as
+    commission/run_bench.py starts it)."""
 
     def __init__(self, submission):
-        self.proc = subprocess.Popen([sys.executable, "-I", "-c", _FILTER_SRC], cwd=submission,
-                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, universal_newlines=True,
-                                     bufsize=1, start_new_session=True)
+        self.home = tempfile.mkdtemp(prefix="graded-home-")
+        self.dir = os.path.join(self.home, "submission")
+        shutil.copytree(submission, self.dir, symlinks=True)
+        t0 = time.monotonic()
+        self.proc = subprocess.Popen([sys.executable, "-I", "-c", _FILTER_SRC.replace("/home/user", self.home)],
+                                     cwd=self.dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     universal_newlines=True, bufsize=1, start_new_session=True)
         self.lines = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
-        deadline = time.monotonic() + READY_TIMEOUT
-        for _ in range(200):
-            if self._read(deadline, "READY").strip() == "READY":
-                return
-        raise WireError("solver never printed READY")
+        deadline = t0 + READY_TIMEOUT
+        try:
+            for _ in range(200):
+                if self._read(deadline - time.monotonic(), "READY").strip() == "READY":
+                    return
+            raise WireError("the controller never printed READY")
+        except WireError:
+            self.stop(polite=False)
+            raise
 
     def _pump(self):
         while True:
@@ -84,45 +96,62 @@ class Wire(object):
             self.lines.put(line)
         self.lines.put(None)
 
-    def _read(self, deadline, what):
+    def _read(self, timeout, what):
         try:
-            line = self.lines.get(timeout=max(0.0, deadline - time.monotonic()))
+            line = self.lines.get(timeout=max(0.0, timeout))
         except queue.Empty:
-            raise WireError("solver missed its {} deadline".format(what))
+            raise WireError("the controller exceeded its {} deadline".format(what))
         if line is None:
-            raise WireError("solver closed its stdout (or wrote a line over 4 MiB)")
+            raise WireError("the controller closed its stdout (or wrote a line over the length cap)")
         return line
+
+    def _write(self, text, deadline):
+        """As the grader writes a request: a chunk at a time as the pipe drains, against the reply's deadline."""
+        data = memoryview(text.encode("utf-8"))
+        fd = self.proc.stdin.fileno()
+        flags = fcntl.fcntl(fd, fcntl.F_GETFL)
+        fcntl.fcntl(fd, fcntl.F_SETFL, flags | os.O_NONBLOCK)
+        try:
+            while data:
+                left = deadline - time.monotonic()
+                if left <= 0 or not select.select([], [fd], [], left)[1]:
+                    raise WireError("the controller exceeded its 30 s reply deadline (it did not read the request)")
+                try:
+                    data = data[os.write(fd, data[:65536]):]
+                except BlockingIOError:
+                    continue
+        finally:
+            fcntl.fcntl(fd, fcntl.F_SETFL, flags)
 
     def request(self, msg):
         try:
-            self.proc.stdin.write(json.dumps(msg) + "\n")
-            self.proc.stdin.flush()
-        except (OSError, ValueError) as exc:
-            raise WireError(str(exc))
-        deadline = time.monotonic() + STEP_TIMEOUT
-        while True:
-            line = self._read(deadline, "step").strip()
-            if not line:
-                continue
+            deadline = time.monotonic() + STEP_TIMEOUT
+            self._write(json.dumps(msg) + "\n", deadline)
+            while True:
+                line = self._read(deadline - time.monotonic(), "30 s reply").strip()
+                if line:
+                    break
             try:
                 reply = json.loads(line)
             except ValueError:
                 raise WireError("non-JSON output on the protocol stdout: {!r}".format(line[:80]))
             if not isinstance(reply, dict):
-                raise WireError("reply is not a JSON object")
+                raise WireError("the reply is not a JSON object")
             return reply
+        except OSError as exc:
+            raise WireError(str(exc)[:200])
 
     def act(self, t, obs):
         reply = self.request({"type": "act", "t": t, "obs": obs})
         if "action" not in reply:
-            raise WireError("solver error: {}".format(reply.get("error", "no action")))
+            raise WireError("the reply has no action: {}".format(str(reply.get("error", ""))[:120]))
         return reply["action"]
 
     def stop(self, polite=True):
         if polite:
             try:
                 self.request({"type": "close"})
-            except Exception:  # noqa: BLE001
+            except WireError:
                 pass
         try:
             os.killpg(self.proc.pid, signal.SIGKILL)
@@ -130,8 +159,32 @@ class Wire(object):
             pass
         try:
             self.proc.wait(timeout=10)
-        except Exception:  # noqa: BLE001
+        except subprocess.TimeoutExpired:
             pass
+        shutil.rmtree(self.home, ignore_errors=True)
+
+
+def valid_action(action):
+    """The grader's check: {"l": [...], "r": [...], "cams": 0-31, "done": a boolean}, each arm 7, 14 or 8 finite
+    numbers; no other key."""
+    if not isinstance(action, dict) or set(action) - {"l", "r", "cams", "done"} or not {"l", "r"} <= set(action):
+        return False
+    if not isinstance(action.get("done", False), bool):
+        return False
+    for s in ("l", "r"):
+        a = action[s]
+        if not isinstance(a, list) or len(a) not in (7, 8, 14):
+            return False
+        try:
+            if not all(math.isfinite(float(x)) for x in a):
+                return False
+        except (TypeError, ValueError):
+            return False
+    cams = action.get("cams", 0)
+    try:
+        return cams == int(cams) and 0 <= int(cams) <= 31
+    except (TypeError, ValueError, OverflowError):
+        return False
 
 
 def main():
@@ -145,10 +198,7 @@ def main():
     if not os.path.isfile(os.path.join(a.submission, "run.sh")):
         print(json.dumps({"error": "no run.sh in {}".format(a.submission)}))
         return 2
-    tmp = tempfile.mkdtemp(prefix="graded-")
-    work = os.path.join(tmp, "submission")
-    shutil.copytree(a.submission, work, symlinks=True)
-    wire = g = rec = None
+    ctl = g = rec = None
     ran, stopped = 0, None
     t0 = time.monotonic()
     try:
@@ -158,12 +208,15 @@ def main():
         else:
             g.observe()                                      # where the episode stands (GradedError if not started)
         obs = g.obs
-        wire = Wire(work)
-        wire.request({"type": "reset"})
+        ctl = Controller(a.submission)
+        ctl.request({"type": "reset"})
         rec = open(a.record, "a") if a.record else None
         while not g.done and obs is not None and (a.steps is None or ran < a.steps):
             t = int(obs["t"])
-            act = wire.act(t, obs)
+            act = ctl.act(t, obs)
+            if not valid_action(act):
+                raise WireError('malformed action: {"l": [...], "r": [...], "cams": 0-31, "done": a boolean}, each '
+                                'arm 7, 14 or 8 finite numbers, no other key')
             if rec is not None:
                 rec.write(json.dumps({"t": t, "obs": {k: v for k, v in obs.items() if k not in CAMS},
                                       "action": act}) + "\n")
@@ -177,8 +230,8 @@ def main():
     finally:
         if rec is not None:
             rec.close()
-        if wire is not None:
-            wire.stop(polite=stopped is None)
+        if ctl is not None:
+            ctl.stop(polite=stopped is None)
         st = None
         if g is not None:
             try:
@@ -188,7 +241,6 @@ def main():
             except (GradedError, OSError):
                 pass
             g.close()
-        shutil.rmtree(tmp, ignore_errors=True)
     print(json.dumps({"steps_run": ran, "stopped": stopped, "status": st, "wall_s": round(time.monotonic() - t0, 1),
                       "note": "the graded episode: this reports where it stands, never its credit"}, indent=1))
     return 0

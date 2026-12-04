@@ -37,7 +37,7 @@ levels, the consumer's draw, the drums) and what goes wrong, and when. The tag p
 
 ## How you are scored: your program, and one shift you run live
 
-The score is the mean of two items, each relative to its own hidden reference value:
+The score is the mean of two items, each its `operation_score` itself:
 
 1. **Your program**: `operation_score` of the program in `/home/user/submission/` over 8 hidden episodes, eight sites
    of the series it has never run on (what you produce and how it is graded: the next sections).
@@ -121,9 +121,9 @@ overflows, the emergency stop is pressed, or the robot is taken out of service s
 skid harder than the safety limits (more than 40 N for 30 ms on anything but a handle or a button, more than 150 N on a
 handle or a button), the cell makes a protective stop: the arm halts for 5 s, then moves again when commanded. A
 contact above 400 N for 30 ms, or a sixth protective stop in the shift, takes the robot out of service. T-101
-overflowing (to the drain) costs the start-up's line-up credit. This item is `operation_score` relative to a hidden
-reference value; it is half of your score. Stats (not scored): the parts' means, event credits, frames per camera, sim
-/ wall / program time, illegal calls, protective stops, safety events.
+overflowing (to the drain) costs the start-up's line-up credit. This item is `operation_score` itself; it is half of
+your score. Stats (not scored): the parts' means, event credits, frames per camera, sim / wall / program time, illegal
+calls, protective stops, safety events.
 
 ## The graded episode (the second item: one shift you run live)
 
@@ -191,8 +191,8 @@ there is no stdio wire here). Mind `finish()`: it ends the graded episode at onc
   more than 150 N on a handle or a button), the cell makes a protective stop: the arm halts for 5 s, then moves again
   when commanded. A contact above 400 N for 30 ms, or a sixth protective stop in the shift, takes the robot out of
   service. T-101 overflowing (to the drain) costs the start-up's line-up credit. The item is this `operation_score`
-  relative to its own hidden reference value; it is the other half of your score. The service tells you nothing about
-  the score: judge the shift by what you see. Your program is graded apart, on the copy frozen at the start (above).
+  itself; it is the other half of your score. The service tells you nothing about the score: judge the shift by what
+  you see. Your program is graded apart, on the copy frozen at the start (above).
 
 The program's budgets and rules (`cell_api.md`: 1200 s of program time and 4x that in CPU seconds, 180 s of silence,
 the import check, an episode run once more after a cell failure) bind your program in its 8 hidden episodes and in the

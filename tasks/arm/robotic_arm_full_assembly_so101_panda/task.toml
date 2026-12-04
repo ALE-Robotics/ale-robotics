@@ -13,8 +13,9 @@
 # on the bench plan's nominal layout. Grader knobs live in tests/grader_config.json.
 #
 # DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
-# their mean, each normalised by its own anchor (tests/anchor_offline.json = main's, tests/anchor_online.json; the
-# combined dual_mode_score in tests/anchor.json is 1.0 by construction).
+# their mean, each item its measured score (re-synced with main on 2026-12-03: scores as measured, nothing divided
+# by an anchor; tests/anchor_offline.json = main's anchor.json, tests/anchor_online.json and tests/anchor.json, the
+# combined dual_mode_score, are the reference's review records).
 # * The offline item is main's grading above, unchanged, of the program FROZEN at the earlier of the graded start and the
 #   start window's close (prep_s after the service's start): then (before a start is charged) the graded episode's
 #   service has its root supervisor copy /home/user/submission into /var/lib/arb-online/submission_snapshot (the agent's

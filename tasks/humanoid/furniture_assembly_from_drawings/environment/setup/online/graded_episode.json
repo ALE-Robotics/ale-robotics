@@ -1,5 +1,5 @@
 {
- "note": "The graded episode of the online variant (hidden: root-only at /opt/ale/setup/online while the agent works; the graded service's worker reads it as root before it drops privileges). Drawn once on 2026-11-18T04:35:56Z with OS entropy, python3 -c 'import secrets; print(secrets.randbits(63))', from the offline grader's hidden episode set: its episodes are 63-bit seeds drawn per run from OS entropy (robotics_grader seed_rng().seeds(n, bits=63)), and a seed fixes the episode (the parts' places and facings, the robots' start poses, the sensor noise). tests/online.json holds this id and the sha256 of the seed's decimal text.",
- "episode": "graded-01",
- "seed": 704077316641573369
+ "note": "The graded episode of the dual mode (hidden: root-only at /opt/ale/setup/online while the agent works; the graded service's worker reads it as root before it drops privileges). Drawn once on 2026-12-03T15:41:56Z with OS entropy, python3 -c 'import secrets; print(secrets.randbits(63))', from the offline grader's hidden episode set of main's revision of #243 (six graded episodes, six practice episodes): its episodes are 63-bit seeds drawn per run from OS entropy (robotics_grader seed_rng().seeds(n, bits=63)), and a seed fixes the episode (the parts' places and facings, the robots' start poses, the sensor noise). It replaces graded-01, drawn on 2026-11-18 for the version before #243: main replaced the task with that revision, so the graded episode was drawn again. tests/online.json holds this id and the sha256 of the seed's decimal text.",
+ "episode": "graded-02",
+ "seed": 8168420240631263355
 }

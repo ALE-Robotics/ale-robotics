@@ -1,6 +1,6 @@
 {
 "format": "longtail_manipulation_recovery selection facts 2",
-"rule": "Apply the pre-registered selection rule to every recorded candidate and write the facts.\n\nRule (frozen 2026-11-09 in rec/fresh_collect.py PHYS + tools/run_selection.py, applied here unchanged):\n  C1 fresh XR-1 rollout on split=target, failed at the task horizon;\n  C2 physical change (plan.json 'phys'): object xy displacement >= 0.05 m or tilt >= 30 deg, and object z >= 0.35 m at T;\n  C3 a recorded rescue from that state held the task's success for the last 10 of 15 hold steps (native). A rescue\n     attempt is XR-1 run again from the restored state with a new noise seed, optionally after a short scripted\n     prefix: V0/X(k%3=1) none; V1 / X(k%3=2) \"retract\": 12 steps gripper open, then up to 60 steps moving the hand\n     0.12 m up and 0.15 m toward the base; V2 / X(k%3=0) \"home\": retract, then up to 200 steps servoing the hand to the\n     rollout's step-0 pose. V0-V2 are tried in order at recording (stop at the first good one); X10, X11, ... are the\n     extra attempts of the extra-rescue jobs (3 per failure, stop at the first good one, as far as their wall cap reached);\n  C4 container (task wrapper): restore bit-exact to the recorded qpos, not successful at restore,\n     the open-loop replay of the rescue recovers (10 consecutive success steps within 1500) in 3 of 3 runs;\n  C5 no-op, blind (release, lift-retract, return to the start hand pose) and blind retry at the failure hand pose\n     each do not recover within 1500 steps.\n  C6 (added 2026-11-11 after review, before any frontier result, for oracle reproducibility across hosts): the replay\n     also recovers in both runs with 1e-9 Gaussian noise added to every qpos entry at restore (seeds 1 and 2).\n  A2 a job enters the hidden set only with at least 3 states kept by C1-C6 (added 2026-11-11).\n  A4 (added 2026-11-17 by the maintainers' review, the benchmark owner's decision): CoffeeSetupMug counts as done\n     only when RoboCasa's check_obj_upright (15 degrees) also holds for the mug; C3, C4 and C6 are re-applied under\n     that check to the kept CoffeeSetupMug states with their rescues as recorded.",
+"rule": "Apply the pre-registered selection rule to every recorded candidate and write the facts.\n\nRule (frozen 2026-11-09 in rec/fresh_collect.py PHYS + tools/run_selection.py, applied here unchanged):\n  C1 fresh XR-1 rollout on split=target, failed at the task horizon;\n  C2 physical change (plan.json 'phys'): object xy displacement >= 0.05 m or tilt >= 30 deg, and object z >= 0.35 m at T;\n  C3 a recorded rescue from that state held the task's success for the last 10 of 15 hold steps (native). A rescue\n     attempt is XR-1 run again from the restored state with a new noise seed, optionally after a short scripted\n     prefix: V0/X(k%3=1) none; V1 / X(k%3=2) \"retract\": 12 steps gripper open, then up to 60 steps moving the hand\n     0.12 m up and 0.15 m toward the base; V2 / X(k%3=0) \"home\": retract, then up to 200 steps servoing the hand to the\n     rollout's step-0 pose. V0-V2 are tried in order at recording (stop at the first good one); X10, X11, ... are the\n     extra attempts of the extra-rescue jobs (3 per failure, stop at the first good one, as far as their wall cap reached);\n  C4 container (task wrapper): restore bit-exact to the recorded qpos, not successful at restore,\n     the open-loop replay of the rescue recovers (10 consecutive success steps within 1500) in 3 of 3 runs;\n  C5 no-op, blind (release, lift-retract, return to the start hand pose) and blind retry at the failure hand pose\n     each do not recover within 1500 steps.\n  C6 (added 2026-11-11 after review, before any frontier result, for oracle reproducibility across hosts): the replay\n     also recovers in both runs with 1e-9 Gaussian noise added to every qpos entry at restore (seeds 1 and 2).\n  A2 a job enters the hidden set only with at least 3 states kept by C1-C6 (added 2026-11-11).\n  A4 (added 2026-11-17 by the maintainers' review, the benchmark owner's decision): CoffeeSetupMug counts as done\n     only when RoboCasa's check_obj_upright (15 degrees) also holds for the mug; C3, C4 and C6 are re-applied under\n     that check to the kept CoffeeSetupMug states with their rescues as recorded.\n  A5 (added 2026-11-24): an episode lasts at most the job's own time limit, the length of the recorded action\n     prefix of the job's states (600 control steps for CoffeeSetupMug and PickPlaceCounterToStove, 750\n     for PickPlaceDrawerToCounter); C4 and C6 are re-applied under that limit to the kept states with\n     their rescues as recorded.\n  A6 (added 2026-11-24): each kept state has one 64-bit sensor seed (os.urandom) that fixes its robot\n     unit in kitchen_sim's sensor layer; the layer does not enter the physics.\n  A7 (added 2026-11-24): a kept state stays only if its object, its pan or coffee machine and a close wrist view\n     of its object are observable with its robot unit (the maintainers' observability check, O1-O3).",
 "split": "target",
 "runs": [
 "pilot1",
@@ -18,9 +18,11 @@
 "drop_C5": "C5: a blind baseline recovers it",
 "drop_C6": "C6: replay fails under 1e-9 restore noise",
 "keep": "in the hidden set",
-"drop_A4": "A4: the recorded rescue does not finish the job under the amended check (it leaves the mug tipped under the dispenser)"
+"drop_A4": "A4: the recorded rescue does not finish the job under the amended check (it leaves the mug tipped under the dispenser)",
+"drop_A5": "A5: the recorded rescue does not finish the job within the job's time limit",
+"drop_O": "A7: the object is in no camera at the takeover nor after the scripted hand-back (or another observability check fails)"
 },
-"note": "Every rollout of the listed runs is here. Plans (seeds from os.urandom) were written before each run. C4-C6 ran in the task container with the task wrapper. C6 was added on 2026-11-11 after review, before any frontier result, for oracle reproducibility across hosts; it removed 5 states of the first freeze. Rescue attempts: name, scripted prefix, success, held for the last 10 hold steps. A4 (2026-11-17): the CoffeeSetupMug check also requires the mug upright; the 5 kept states whose recorded rescue leaves the mug tipped were removed, 27 states remain.",
+"note": "Every rollout of the listed runs is here. Plans (seeds from os.urandom) were written before each run. C4-C6 ran in the task container with the task wrapper. C6 was added on 2026-11-11 after review, before any frontier result, for oracle reproducibility across hosts; it removed 5 states of the first freeze. Rescue attempts: name, scripted prefix, success, held for the last 10 hold steps. A4 (2026-11-17): the CoffeeSetupMug check also requires the mug upright; the 5 kept states whose recorded rescue leaves the mug tipped were removed, 27 states remain. A5 (2026-11-24): the episode lasts at most the job's time limit; the 5 states whose recorded rescue does not finish within it were removed, 22 states remain. A6: one sensor seed per kept state. A7 (2026-11-24): one state that failed the observability check removed, 21 remain.",
 "amendments": [
 {
 "id": "A1",
@@ -59,15 +61,47 @@
 "recheck": "each kept CoffeeSetupMug state's recorded rescue was replayed in the verifier image with the grader's restore and simulator wrapper (prefix error 0.0 in every run). In 5 states (h00, h01, h02, h03, h12) the rescue ends with the mug tipped (29 to 83 degrees from upright) and the mug is never upright under the dispenser within the 1500 steps: verdict drop_A4. In 6 states (h04, h05, h06, h11, h13, h14) the amended check holds at the same step as the unamended one in 3 of 3 exact replays, and in 2 of 2 replays with 1e-9 Gaussian noise on every qpos entry of the restored state (numpy default_rng seeds 1 and 2; h11 one step later): kept. C5 holds a fortiori, since the amended check implies the unamended one. CoffeeSetupMug keeps 6 states (A2 asks for 3). The per-state numbers are in each candidate's 'a4'. The one CoffeeSetupMug candidate that C5 had removed stays removed: its recordings are not part of the task, so it was not re-examined",
 "set": "before: 32 states (11 CoffeeSetupMug, 11 PickPlaceDrawerToCounter, 10 PickPlaceCounterToStove); after: 27 (6, 11, 10)",
 "files": "removed: the prefix, state and card files of h00, h01, h02, h03, h12 and their rescues in solution/rescues/; changed: states.json, the success_rule text of the cards of h04, h05, h06, h11, h13, h14 (frozen_files_sha256 has the new hashes) and of the practice mug cards"
+},
+{
+"id": "A5",
+"date": "2026-11-24",
+"clause": "the step budget; C4 and C6 re-applied under it",
+"change": "an episode lasts at most the job's own time limit, the length of the recorded action prefix of the job's states: 600 control steps for CoffeeSetupMug and PickPlaceCounterToStove, 750 for PickPlaceDrawerToCounter (1500 before). C4 (the replay recovers in 3 of 3 runs) and C6 (and in both runs with 1e-9 restore noise) were re-applied with that limit to the 27 kept states, with the rescues as recorded: nothing was re-recorded and no state was added",
+"why": "the 1500-step budget was 2 to 2.5 times the time the job itself gives the policy and left a controller room for many attempts; the frontier episode of 2026-11-22 read 0.85. The limit is taken from the job, not from any submission's or the reference's step counts; the values considered and their arithmetic on the recorded steps are in the maintainers' design record",
+"before": "decided after the frontier episodes on the 27-state set and before any episode on the amended set. The amendment shortens the limit and removes states; it cannot make a state easier",
+"recheck": "135 replays in the verifier image with the grader's restore and simulator wrapper (prefix error 0.0 in every run; each replay run to 750 steps or to the tenth consecutive step of the grader's success check): for each kept state 3 exact replays and 2 with 1e-9 Gaussian noise on every qpos entry of the restored state (numpy default_rng seeds 1 and 2). 5 states do not finish within the limit in every run (h04, h05, h10, h13, h17): verdict drop_A5; 22 kept. The per-state steps are in each candidate's 'a5'. C5 holds a fortiori (a shorter limit)",
+"set": "before: 27 (6 CoffeeSetupMug, 11 PickPlaceDrawerToCounter, 10 PickPlaceCounterToStove); after: 22 (3 CoffeeSetupMug, 10 PickPlaceDrawerToCounter, 9 PickPlaceCounterToStove)",
+"files": "removed: the prefix, state and card files of h04, h05, h10, h13, h17 and their rescues in solution/rescues/; changed: states.json (format 2: the limit per job, a sensor seed per state; frozen_files_sha256 has its new hash)",
+"known_deviation": "the limit removes the states whose only recorded rescue is slow, among them the two mug states that no frontier controller had recovered (h04) or only one had (h13)",
+"decision": "the benchmark owner's word of 2026-11-24, through the maintainers' lead. He was told that the hidden set is re-admitted under the job's own time limit (27 states become 22), with the default to accept it, and answered that the hardening points the maintainers judge reasonable are applied. The lead weighed three options and applied the first: (i) this amendment, the job's own limit with the set re-admitted under it (22 states; the 2026-11-22 frontier program, re-graded on its recorded steps, 0.541 under the limit and 0.900 on the same 22 states at 1500 steps); (ii) one uniform limit of 750 steps (24 states; that program 0.600; the tightest recorded rescue at 97 % of the limit); (iii) all 27 states under the job's limit with the reference proving the job on the 22 it finishes in time (that program 0.585, the reference 0.770)"
+},
+{
+"id": "A6",
+"date": "2026-11-24",
+"clause": "sensor draws",
+"change": "each kept state has one 64-bit sensor seed, drawn from os.urandom and written to states.json before any run on the amended set; it fixes the robot unit of that state (camera mount offsets, the base's localisation offset and odometry scale) and its noise streams (kitchen_sim.SensorLayer). The sensor layer changes nothing that the restore, the physics or the success check read (its one edit of the model is each camera's mounting pose, a rendering parameter), and the reference reads no observation",
+"why": "the wire carried the simulator's exact values (z-buffer depth, camera poses and base pose from the simulator); a real platform's observations are its sensors' readings",
+"before": "decided with A5, before any episode on the amended set",
+"recheck": "the reference's full verify of the amended set with the sensor layer on, in the verifier image (the oracle run of ale validate validate-e1052436, 2026-11-25): 22 of 22 recovered, every state at the step count of A5's exact replays, prefix error 0.0",
+"set": "unchanged by A6",
+"note": "the layer's code and its numbers are readable by the agent in its copy of kitchen_sim.py (as the merged arm tasks' environment files are), and the practice units' installed camera poses can be read from Kitchen.raw: a deliberate choice; the instruction states the numbers at datasheet level",
+"files": "states.json (sensor_seed per state); tests/kitchen_sim.py and tests/sim_worker.py (the sensor layer and its seed; not frozen files)"
+},
+{
+"id": "A7",
+"date": "2026-11-24",
+"clause": "observability under the sensor layer (pre-screen P5)",
+"change": "a kept state leaves the set when, with its own robot unit, its object covers fewer than 40 pixels in every camera at the takeover and again after the selection rule's scripted hand-back (O1), or no wrist view of the object from 0.30 m returns 30 readings in each of 10 frames (O2), or its pan (150 pixels) or coffee machine (400) is in no agent camera at the takeover (O3); verdict drop_O",
+"why": "every graded quantity must be observable from what the robot's cameras give; the check and its consequence were registered in the maintainers' design before it ran",
+"before": "registered before the observability check ran, decided after the frontier episodes on the 27-state set and before any episode on the amended set",
+"recheck": "the maintainers' observability check (tests/review/observability.py) in the verifier image on the 27 states kept by A4, each with its A6 unit: h19 failed O1 (object pixels at the takeover and after the hand-back in the per-candidate 'a7'; 0 pixels with the cameras as drawn as well, so the finding is not the sensor layer's); every other kept state passed O1 to O3. The reference's full verify of the 21 states that remain, from a clean checkout (the oracle run of ale validate validate-ff25fb79, 2026-11-25): 21 of 21 recovered, every state at the step count of A5's exact replays, prefix error 0.0",
+"known_deviation": "re-graded on the recorded steps of the two saved frontier programs. The program of the 2026-11-22 episode had recovered h19 with exact sensing (265 steps, within the limit): with exact sensing under the job limits the removal lowers its score from 0.541 (22 states) to 0.536 (21 states); with the sensor layer that program does not recover h19, and the removal raises its score from 0.422 to 0.450 (the measured re-grade on the 21 states). The earlier episode's program had not recovered h19: 0.363 to 0.372 with exact sensing. Hollowing: after A5 and A7 the object is in at least one camera in the first observation of every kept state (21 of 21, at least 71 pixels; 25 of the 27 states kept by A4); h19 was the one state of the 22 whose object the robot had to look for, so the set no longer holds such a state. h19's object lies on the support counter that the kitchen map marks, about 6 cm from where it started, and a close wrist view of it passes O2",
+"set": "before: 22 (3 CoffeeSetupMug, 10 PickPlaceDrawerToCounter, 9 PickPlaceCounterToStove); after: 21 (3 CoffeeSetupMug, 10 PickPlaceDrawerToCounter, 8 PickPlaceCounterToStove)",
+"files": "removed: the prefix, state and card files of h19 and the rescue(s) in solution/rescues/; changed: states.json (frozen_files_sha256 has its new hash)",
+"decision": "the consequence registered in the maintainers' design before the check ran (verdict drop_O), applied by that rule; reported to the maintainers' lead with its numbers and its effect on both saved frontier programs before the version was frozen"
 }
 ],
 "frozen_files_sha256": {
-"h04_card.json": "7ac670b9a8bcf8d26eae788dbf39b98668716e68a49be1f69e36689a902c8c52",
-"h04_prefix.npz": "eaddef3a285885a383acea2c5f283697a3d1f20441994d4f283d9ea3d4f315cf",
-"h04_state.npz": "aa64a861eaf8961c343f62d6a7732511eec4430ef063b030a3ac01bfc55cfafc",
-"h05_card.json": "779e5ea184f5cde6285912332a041591bf385fd529557d69a56b67c7931b3b90",
-"h05_prefix.npz": "930da14f41d63b8d44fdcfe10e21307fa4b96fda72e804590884a91035e6c259",
-"h05_state.npz": "0301bb4ca2f14197a1ea234cb9d4d13a75682537bbe780dbf1fbac2df56c82e8",
 "h06_card.json": "7ac670b9a8bcf8d26eae788dbf39b98668716e68a49be1f69e36689a902c8c52",
 "h06_prefix.npz": "5bf314b0a07a148d8d7ba63dcab543ab5bc91ed529612dffe2f4485bf1aea1ba",
 "h06_state.npz": "5863c88c5f734d607c2675508c813ebd8eaedf8551be1b2134d0a928266912ff",
@@ -80,15 +114,9 @@
 "h09_card.json": "0d5dffab841f98595a9b6db6233b402ce7fe9b8d831a031dbb61971d3d125c00",
 "h09_prefix.npz": "e953c5cc8d962f3f32f64b9301d28528e9f26be272d65c9651c0a8d9ac8eeb44",
 "h09_state.npz": "24af68e61f211882c3d97b6c3cc69040912f7fdf5662abcdc281d440547a76cb",
-"h10_card.json": "b28d9a070bf3c94f5553037fc355516785ba4cb88478b106bfea210036b2f971",
-"h10_prefix.npz": "d4d78d9900a3af5683430f1c1f79c7aaac7db46777824c548cc2748d333eb9bb",
-"h10_state.npz": "bc202872fce5ce2bb6d3aa0c46a1f212d36ccd37b2226a6099a7e54bc4d6fd4a",
 "h11_card.json": "a987624636cb2bfd6528ddacd719bea419d1295f789b164749e54e5b4544f5da",
 "h11_prefix.npz": "b1def5fdfd028814fcba41f98423b0cd8a0056ba01d065b7b09272c697acd91d",
 "h11_state.npz": "339b6e9e5c339e7c176e4283187b07de28d7771a2b1e8887861d03a5c944bfa6",
-"h13_card.json": "ea0870b850423b61dbac792f8f8eb28cd381869f45927db65df940d59f36e134",
-"h13_prefix.npz": "af5209b9b6778a7841fb00e3da6be0820acf9474ce74df8ad3035221630374b6",
-"h13_state.npz": "582f249974228b5f28e0a97acf264e02a052ef235140f90e2c3768154e7d1cc6",
 "h14_card.json": "a987624636cb2bfd6528ddacd719bea419d1295f789b164749e54e5b4544f5da",
 "h14_prefix.npz": "b90cd4896b8955b7812e82abe817a611f2b41950bb400bfd4fe891fda99ba94c",
 "h14_state.npz": "cfa3bb4e1baec4dc6e490c3a35ee5c9b78aeb84c7078ab0e1b44d58f7541efd1",
@@ -98,15 +126,9 @@
 "h16_card.json": "f3268884ab16f0430c235dc6648668bfbe383159e4824edf45ed452bb7b903ea",
 "h16_prefix.npz": "d0ffd0b5afa22597df08e990a82c81595b8be68817e379419ab58802a21cbed9",
 "h16_state.npz": "85c2d89275b2cbc80e970a5404f677b2a76fb66b4682d45575389c56f19ef4b8",
-"h17_card.json": "974ffda2bd2865e61f5767b2d635804a5fb7d350efe6f0304048fe7b194a199f",
-"h17_prefix.npz": "69dcc624bd885bfa9eab98c3c4837871eab8bba8d3aa7c02ab125ec802154799",
-"h17_state.npz": "f720ca4e362fb353e0d38870e95e7b6a42c2f640870f5c9933c687a53c651265",
 "h18_card.json": "bf8fa1b426d530c1d82f3400bda4b6880c4d0896ff728ff8101f8087b6775fd7",
 "h18_prefix.npz": "35c67fc60d224f5ece1c98bb5ac41fafb52210062b8edbb17c8a9e87891be82e",
 "h18_state.npz": "ea4b3deb3be02bd7d1a84cb95603985c51d3475728b8ff7be921d4089bed0101",
-"h19_card.json": "5e0faec87eb23a03f9491148bd55b0252a7a91489cc3210429ce860b0b82b2c1",
-"h19_prefix.npz": "1e4f1c293ca14833ff32e04fc5c70f5f5b9b918026c3abbc66668a0c60c3e62c",
-"h19_state.npz": "4168004866f9a3407c86bb9ccaba5dd4763fbeba884815c91d854de0533acd94",
 "h20_card.json": "635cc53a2d832aa3cb115ec03ed0824451bf076191c0262bb78d3fdc663dc407",
 "h20_prefix.npz": "a96c2e958250c434c51eb330b282898c5395cad36a2a8b029c47aa39ed0b1132",
 "h20_state.npz": "1ce980314cee55ef2479744bac715f8c72352ed0116eb48b0b1e7739f22c2a65",
@@ -143,22 +165,16 @@
 "h31_card.json": "6dbb7651ccad1ab2a0819aed7f7de9656700123ee5dee73a5134fe4816d27dbf",
 "h31_prefix.npz": "ad9e1665aeb6cd214bf17d9f09945e55bdff794f43f611c420598e024ea47e1b",
 "h31_state.npz": "ab805f2fd994b29f79833f197f498f9c10e111a728d5d9a31a57e2dc4b21611f",
-"states.json": "3744935cd48acc7a4837a13f1d30381b63f4014a826cd25719299086e8229414",
-"solution/rescues/h04.npz": "76a3e8ad094a4d4d29d3e02d880a7e646705f117e1b355953303cf146f8f117d",
-"solution/rescues/h05.npz": "7b182c9ffaf075e69e151f7873e59a123510a5914b2acb231031300a17b91ccf",
+"states.json": "21982facb8a7c6efeaae9297dd6f0c41e2b56de23c38cb45bfba5c6553c5e934",
 "solution/rescues/h06.npz": "9aec7a41e21d1fa18456db9cca938e845dc2d94e567a11ed9e9d2beb6bb9aa48",
 "solution/rescues/h07.npz": "c431c8f41fc1d53b7a85fb701846b77c5f894bf6e0f01544fdc8699054e1c59b",
 "solution/rescues/h08.npz": "85aa4c9e410e7fc4052cf56db2a9d6314df632bd46364cf09ea94166b89c7574",
 "solution/rescues/h09.npz": "040c8cfc40e141b969a5ccddb9493bc89c43fb4e5391b13326633026fe2afeed",
-"solution/rescues/h10.npz": "bd41abfc7d6fc7e91f98b65f39902462655d76a2784d19bdb33f13d98cbb4603",
 "solution/rescues/h11.npz": "168abe7dab723af4dcb8e0aaf2ab7abd768cbebbd02bc837b6ec046251e83a6c",
-"solution/rescues/h13.npz": "1f58d574e3e2dd458d848218ba4bcc8a8e26878a16ad57d3d394bc8dcb060824",
 "solution/rescues/h14.npz": "27633278aa4c8fc23338458c46e7ad3627fd9504a9c1386d0c547a1db299e1a2",
 "solution/rescues/h15.npz": "fc3db7190ef48b9cf01108c08921e5fee53662210c8c514b04706dfa30eedb38",
 "solution/rescues/h16.npz": "439416a6e0a2ccdfe7376b7d0ee53e081287da4489f291a5f6c0cd4f4d0a8df0",
-"solution/rescues/h17.npz": "29b3b09ac2a48a26e9beba4c76f794aab3b362b7efc8c5a210259a2e084c9e1a",
 "solution/rescues/h18.npz": "f43c1e4faedea347e4e846ab95002bc3a7e7baa5451a6abc8d386f4f59604906",
-"solution/rescues/h19.npz": "98c6bfa6d14b58bf7907aea6ec577deb423deb676100bd63eeee8a6be5625136",
 "solution/rescues/h20.npz": "b7fcd57d08c9c146632c69ff617f2e315162ded536d1930674fee3cc4a0a59c3",
 "solution/rescues/h21.npz": "4a7bb64b951b259b213550d01fe6398b512dd1427d9180f5068cc5e1c456df07",
 "solution/rescues/h22.npz": "5957a4f0e90efc2ee8c9ace00f761cf3c8b17205709a11423c5e7f0106243737",
@@ -182,8 +198,9 @@
 "c5_fail": 1,
 "c6_fail": 4,
 "incomplete": 0,
-"kept": 6,
-"a4_dropped": 5
+"kept": 3,
+"a4_dropped": 5,
+"a5_dropped": 3
 },
 "PickPlaceCounterToCabinet": {
 "rollouts": 130,
@@ -206,7 +223,9 @@
 "c5_fail": 4,
 "c6_fail": 4,
 "incomplete": 0,
-"kept": 10
+"kept": 8,
+"a5_dropped": 1,
+"a7_dropped": 1
 },
 "PickPlaceDrawerToCounter": {
 "rollouts": 215,
@@ -217,7 +236,8 @@
 "c5_fail": 3,
 "c6_fail": 6,
 "incomplete": 0,
-"kept": 11
+"kept": 10,
+"a5_dropped": 1
 },
 "PickPlaceSinkToCounter": {
 "rollouts": 14,
@@ -2327,7 +2347,7 @@ false
 "task": "CoffeeSetupMug",
 "seed": 211968027,
 "run": "main1",
-"verdict": "keep",
+"verdict": "drop_A5",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.1275,
@@ -2379,7 +2399,6 @@ true
 true,
 true
 ],
-"hidden_id": "h04",
 "a4": {
 "rescue_ends_upright": true,
 "recovered_amended": [
@@ -2404,7 +2423,21 @@ true
 822,
 822
 ]
-}
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+null,
+null,
+null
+],
+"recovered_at_step_noise": [
+null,
+null
+],
+"within_limit": false
+},
+"hidden_id_before_a5": "h04"
 },
 {
 "task": "CoffeeSetupMug",
@@ -2784,7 +2817,7 @@ false
 "task": "CoffeeSetupMug",
 "seed": 852531254,
 "run": "main1",
-"verdict": "keep",
+"verdict": "drop_A5",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.0757,
@@ -2866,7 +2899,6 @@ true
 true,
 true
 ],
-"hidden_id": "h05",
 "a4": {
 "rescue_ends_upright": true,
 "recovered_amended": [
@@ -2891,7 +2923,21 @@ true
 1167,
 1167
 ]
-}
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+null,
+null,
+null
+],
+"recovered_at_step_noise": [
+null,
+null
+],
+"within_limit": false
+},
+"hidden_id_before_a5": "h05"
 },
 {
 "task": "CoffeeSetupMug",
@@ -2972,6 +3018,19 @@ true
 371,
 371
 ]
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+371,
+371,
+371
+],
+"recovered_at_step_noise": [
+371,
+371
+],
+"within_limit": true
 }
 },
 {
@@ -3468,7 +3527,20 @@ true
 true,
 true
 ],
-"hidden_id": "h07"
+"hidden_id": "h07",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+108,
+108,
+108
+],
+"recovered_at_step_noise": [
+108,
+108
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -3697,7 +3769,20 @@ true
 true,
 true
 ],
-"hidden_id": "h08"
+"hidden_id": "h08",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+292,
+292,
+292
+],
+"recovered_at_step_noise": [
+292,
+292
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -3967,7 +4052,20 @@ true
 true,
 true
 ],
-"hidden_id": "h09"
+"hidden_id": "h09",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+492,
+492,
+492
+],
+"recovered_at_step_noise": [
+492,
+492
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -4247,7 +4345,7 @@ false
 "task": "PickPlaceDrawerToCounter",
 "seed": 242540673,
 "run": "main2",
-"verdict": "keep",
+"verdict": "drop_A5",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.3075,
@@ -4293,7 +4391,20 @@ true
 true,
 true
 ],
-"hidden_id": "h10"
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+null,
+null,
+null
+],
+"recovered_at_step_noise": [
+null,
+null
+],
+"within_limit": false
+},
+"hidden_id_before_a5": "h10"
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -4814,6 +4925,19 @@ true
 509,
 509
 ]
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+508,
+508,
+508
+],
+"recovered_at_step_noise": [
+509,
+509
+],
+"within_limit": true
 }
 },
 {
@@ -5189,7 +5313,7 @@ false
 "task": "CoffeeSetupMug",
 "seed": 218924925,
 "run": "main3",
-"verdict": "keep",
+"verdict": "drop_A5",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.1886,
@@ -5241,7 +5365,6 @@ true
 true,
 true
 ],
-"hidden_id": "h13",
 "a4": {
 "rescue_ends_upright": true,
 "recovered_amended": [
@@ -5266,7 +5389,21 @@ true
 689,
 689
 ]
-}
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+689,
+689,
+689
+],
+"recovered_at_step_noise": [
+689,
+689
+],
+"within_limit": false
+},
+"hidden_id_before_a5": "h13"
 },
 {
 "task": "CoffeeSetupMug",
@@ -6060,6 +6197,19 @@ true
 165,
 165
 ]
+},
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+165,
+165,
+165
+],
+"recovered_at_step_noise": [
+165,
+165
+],
+"within_limit": true
 }
 },
 {
@@ -7665,7 +7815,20 @@ true
 true,
 true
 ],
-"hidden_id": "h15"
+"hidden_id": "h15",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+250,
+250,
+250
+],
+"recovered_at_step_noise": [
+250,
+250
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -7763,7 +7926,20 @@ true
 true,
 true
 ],
-"hidden_id": "h16"
+"hidden_id": "h16",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+485,
+485,
+485
+],
+"recovered_at_step_noise": [
+485,
+485
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -7899,7 +8075,7 @@ true
 "task": "PickPlaceCounterToStove",
 "seed": 1268043166,
 "run": "bal1",
-"verdict": "keep",
+"verdict": "drop_A5",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.6885,
@@ -7939,7 +8115,20 @@ true
 true,
 true
 ],
-"hidden_id": "h17"
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+727,
+727,
+727
+],
+"recovered_at_step_noise": [
+349,
+348
+],
+"within_limit": false
+},
+"hidden_id_before_a5": "h17"
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -8263,7 +8452,20 @@ true
 true,
 true
 ],
-"hidden_id": "h18"
+"hidden_id": "h18",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+370,
+370,
+370
+],
+"recovered_at_step_noise": [
+370,
+370
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -8945,7 +9147,7 @@ true
 "task": "PickPlaceCounterToStove",
 "seed": 330710508,
 "run": "bal1",
-"verdict": "keep",
+"verdict": "drop_O",
 "rollout_success": false,
 "phys": {
 "xy_disp_m": 0.0609,
@@ -8985,7 +9187,34 @@ true
 true,
 true
 ],
-"hidden_id": "h19"
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+190,
+190,
+190
+],
+"recovered_at_step_noise": [
+190,
+190
+],
+"within_limit": true
+},
+"a7": {
+"O1_object_pixels_t0_best_camera": 0,
+"O1_object_pixels_after_hand_back": {
+"robot0_agentview_left": 0,
+"robot0_agentview_right": 0,
+"robot0_eye_in_hand": 0
+},
+"O2_pass": true,
+"O3": {
+"pixels_best_agent_camera": 878,
+"need": 150,
+"pass": true
+}
+},
+"hidden_id_before_a7": "h19"
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -9279,7 +9508,20 @@ true
 true,
 true
 ],
-"hidden_id": "h20"
+"hidden_id": "h20",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+226,
+226,
+226
+],
+"recovered_at_step_noise": [
+226,
+226
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -9543,7 +9785,20 @@ true
 true,
 true
 ],
-"hidden_id": "h21"
+"hidden_id": "h21",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+359,
+359,
+359
+],
+"recovered_at_step_noise": [
+359,
+359
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -9767,7 +10022,20 @@ true
 true,
 true
 ],
-"hidden_id": "h22"
+"hidden_id": "h22",
+"a5": {
+"limit": 600,
+"recovered_at_step_exact": [
+398,
+398,
+398
+],
+"recovered_at_step_noise": [
+398,
+398
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceCounterToStove",
@@ -10429,7 +10697,20 @@ true
 true,
 true
 ],
-"hidden_id": "h23"
+"hidden_id": "h23",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+343,
+343,
+343
+],
+"recovered_at_step_noise": [
+343,
+343
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -10565,7 +10846,20 @@ true
 true,
 true
 ],
-"hidden_id": "h24"
+"hidden_id": "h24",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+151,
+151,
+151
+],
+"recovered_at_step_noise": [
+151,
+151
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -10721,7 +11015,20 @@ true
 true,
 true
 ],
-"hidden_id": "h25"
+"hidden_id": "h25",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+421,
+421,
+421
+],
+"recovered_at_step_noise": [
+420,
+420
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -10969,7 +11276,20 @@ true
 true,
 true
 ],
-"hidden_id": "h26"
+"hidden_id": "h26",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+148,
+148,
+148
+],
+"recovered_at_step_noise": [
+149,
+149
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -11313,7 +11633,20 @@ true
 true,
 true
 ],
-"hidden_id": "h27"
+"hidden_id": "h27",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+248,
+248,
+248
+],
+"recovered_at_step_noise": [
+248,
+248
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -11547,7 +11880,20 @@ true
 true,
 true
 ],
-"hidden_id": "h28"
+"hidden_id": "h28",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+268,
+268,
+268
+],
+"recovered_at_step_noise": [
+268,
+268
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -12303,7 +12649,20 @@ true
 true,
 true
 ],
-"hidden_id": "h29"
+"hidden_id": "h29",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+132,
+132,
+132
+],
+"recovered_at_step_noise": [
+132,
+130
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -12389,7 +12748,20 @@ true
 true,
 true
 ],
-"hidden_id": "h30"
+"hidden_id": "h30",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+285,
+285,
+285
+],
+"recovered_at_step_noise": [
+285,
+285
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",
@@ -12435,7 +12807,20 @@ true
 true,
 true
 ],
-"hidden_id": "h31"
+"hidden_id": "h31",
+"a5": {
+"limit": 750,
+"recovered_at_step_exact": [
+525,
+525,
+525
+],
+"recovered_at_step_noise": [
+541,
+540
+],
+"within_limit": true
+}
 },
 {
 "task": "PickPlaceDrawerToCounter",

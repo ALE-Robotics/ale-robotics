@@ -4,19 +4,21 @@ restored root-owned: the submission and the graded episode's record directory).
 
   * The program item (offline): main's grader, unchanged. tests/offline_verify.py is main's tests/verify.py with two
     hooks (the verdict is handed back instead of written; main(finish=False) leaves the stage modes and the freezer to
-    this file); it runs the agent's assemble.py solve(cell) on 3 hidden episodes with fresh seeds, as on main, with
-    main's gates, budgets, lockdown and record. The program it grades is the one frozen when the graded episode
-    started (/var/lib/arb-online/submission_snapshot: the graded episode's root supervisor copied the submission folder
-    there before the start was charged), or when the preparation window closed if the episode was never started (a
-    freeze at the window's close that failed, after the service's retries, scores the program item 0); the
-    submission as the session left it (as on main) only when the session ended before the window closed or there is
-    no usable record.
+    this file); it runs the agent's assemble.py solve(cell) on 6 hidden episodes with fresh seeds, as on main, with
+    main's gates, budgets, lockdown, describe.json check and record. The program it grades is the one frozen when the
+    graded episode started (/var/lib/arb-online/submission_snapshot: the graded episode's root supervisor copied the
+    submission folder there before the start was charged), or when the preparation window closed if the episode was
+    never started (a freeze at the window's close that failed, after the service's retries, scores the program item
+    0); the submission as the session left it (as on main) only when the session ended before the window closed or
+    there is no usable record.
   * The live item (online): the record of the ONE graded episode the agent played itself during its session, scored as
-    the online variant scores it (the cell's stage score of the graded episode when it ended, 0 after a safety
-    violation; 0 when the episode never started).
-  * reward = the mean of the two components, each normalised by its own anchor, cap and full_at (anchor_offline.json is
-    main's anchor.json; anchor_online.json the online variant's), written once through ratio_rewards against
-    tests/anchor.json (dual_mode_score; 1.0 by construction).
+    the online variant scores it (the cell's stage score of the graded episode when it ended, under the offline
+    grader's placement rule, 0 after a safety violation; 0 when the episode never started).
+  * reward = the mean of the two items, each its measured score (the program item: main's assembly_score, the value
+    main's own verdict measures; the live item: the graded episode's assembly_score), written once through the kit's
+    measured_rewards as dual_mode_score. No anchor enters a score: tests/anchor.json (dual_mode_score),
+    anchor_offline.json (main's anchor.json, byte for byte) and anchor_online.json (assembly_score of the graded
+    episode) are the reference solution's review records, read only for whether a value is recorded.
 
 Order:
   1. stop the agent account's processes as main's verifier does (kill, then keep them frozen until the verdict;
@@ -27,13 +29,17 @@ Order:
      the window's close failed (the program item then scores 0); the restored submission only when the session ended
      before the window closed or the record is unusable;
   4. main's offline grading of that program (main's own lockdown runs on it: kill, freezer, stage lock, late-write gate,
-     its root-owned snapshot, then the gates and the 3 episodes): the offline component;
-  5. the live component from the record;
-  6. reward = (offline_reward_exact + online_reward_exact) / 2;
-  7. the verdict, written once; its metrics carry both components, both raw metrics, the freeze and the episode's
-     end, and every metric of each component under "offline." / "online.".
+     its root-owned snapshot, then the gates, the describe.json check and the 6 episodes): the offline item, main's
+     assembly_score as measured;
+  5. the live item from the record (a record scored under another placement rule than tests/grader_config.json's is a
+     task error);
+  6. reward = (offline_measured + online_measured) / 2;
+  7. the verdict, written once; its metrics carry both items (offline_measured / online_measured, also under the
+     earlier names offline_reward / online_reward and offline_assembly_score / online_assembly_score: the same
+     numbers), the freeze and the episode's end, and every metric of each item under "offline." / "online.".
 Untouched sandbox: no program, no record -> 0. Oracle: the reference program frozen at the start (privileged offline
-grading with its token, 1.0) and the privileged reference assembler on the graded episode (1.0) -> 1.
+grading with its token: 1.0 on its 6 episodes) and the privileged reference assembler on the graded episode -> what
+the two measure, 1.0 each when the reference builds every bookcase.
 """
 
 import hashlib
@@ -126,7 +132,7 @@ def _early_lockdown():
 EARLY = _early_lockdown() if __name__ == "__main__" else {"reasons": []}
 
 import offline_verify as OV  # noqa: E402  (main's grader; its own lockdown runs only when called, in step 4)
-from robotics_grader import fail, ratio_rewards, read_anchor  # noqa: E402
+from robotics_grader import fail, measured_rewards, read_anchor  # noqa: E402
 from robotics_grader import write_verdict as kit_write_verdict  # noqa: E402
 
 
@@ -268,9 +274,10 @@ def choose_program(rec, snapshot_root):
 
 # ----------------------------------------------------------------------------------------------- step 4: offline
 def offline_component(program_dir):
-    """(reward_exact, raw assembly_score, metrics) of main's grading of the program at `program_dir` (None: 0, no
-    grading). Main's write_verdict would score main's verdict against tests/anchor.json; here the same formula runs
-    against anchor_offline.json (main's anchor.json, byte-identical)."""
+    """(measured, raw assembly_score, metrics) of main's grading of the program at `program_dir` (None: 0, no
+    grading). `measured` is what main's own verdict gives as its unrounded reward: assembly_score as measured (the kit's
+    measured_rewards, which main's write_verdict reaches through ratio_rewards), under the name anchor_offline.json
+    (main's anchor.json, byte-identical) declares; no anchor enters it."""
     anchor, meta = read_anchor("anchor_offline.json")
     if program_dir is None:
         return 0.0, 0.0, {"contract_ok": 0.0, "assembly_score": 0.0, "graded": 0.0}
@@ -294,9 +301,8 @@ def offline_component(program_dir):
         if f is not None:
             extra[k] = f
     extra.update({k: float(rewards[k]) for k in OV.GATES + OV.CRITERIA})
-    verdict = ratio_rewards(overall, anchor, higher_is_better=meta.get("direction", "higher") == "higher",
-                            metric_name=meta.get("metric", "assembly_score"), extra=extra,
-                            full_at=meta.get("full_at", 1.0))
+    verdict = measured_rewards(overall, metric_name=meta.get("metric", "assembly_score"), extra=extra,
+                               anchor_recorded=anchor is not None)
     out = dict(verdict["metrics"], graded=1.0)
     return float(verdict["rewards"]["reward"]), overall, out
 
@@ -322,18 +328,33 @@ def record_extra(rec):
     return extra
 
 
+def placement_rule():
+    """1.0 or 0.0: tests/grader_config.json's placement_needs_back_panel (main's grader requires it), the rule the
+    graded episode's cell must have scored under (environment/setup/online/graded_config.json carries the same)."""
+    rule = load_json(OV.CONFIG).get("placement_needs_back_panel")
+    if not isinstance(rule, bool):
+        fail("grader_config.json: placement_needs_back_panel (true or false) is required")
+    return 1.0 if rule else 0.0
+
+
 def online_component(rec, why):
-    """(reward_exact, raw episode_score, metrics, reason) of the live item; 0 without a started episode."""
+    """(measured, raw episode_score, metrics, reason) of the live item: the graded episode's assembly_score as
+    measured (the kit's measured_rewards, under the name anchor_online.json declares; no anchor enters it); 0 without
+    a started episode."""
     anchor, meta = read_anchor("anchor_online.json")
     score, why_live = live_score(rec) if rec is not None else (None, why)
     if score is None:
         return 0.0, 0.0, {"record_ok": 1.0 if rec is not None else 0.0, "started": 0.0}, why_live
     if rec.get("score_error"):
         fail("the graded episode's record reports that the cell could not score it: %s" % (rec["score_error"],))
+    scored_under = _finite((rec.get("metrics") or {}).get("placement_needs_back_panel"))
+    if scored_under is not None and scored_under != placement_rule():
+        fail("the graded episode was scored with placement_needs_back_panel %s, tests/grader_config.json says %s: the "
+             "graded episode's cell configuration differs from the grader's" % (bool(scored_under),
+                                                                                bool(placement_rule())))
     extra = dict(record_extra(rec), record_ok=1.0, started=1.0)
-    verdict = ratio_rewards(score, anchor, cap=1.5, higher_is_better=meta.get("direction", "higher") == "higher",
-                            metric_name=meta.get("metric", "assembly_score"), locks_ok=True, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
+    verdict = measured_rewards(score, metric_name=meta.get("metric", "assembly_score"), locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
     return float(verdict["rewards"]["reward"]), score, dict(verdict["metrics"]), None
 
 
@@ -370,10 +391,11 @@ def _main_dual():
     off_reward, off_raw, off_metrics = offline_component(program_dir)
     # 5. the live item
     on_reward, on_raw, on_metrics, on_why = online_component(rec, why)
-    # 6. the mean
+    # 6. the mean of the two measured items
     combined = (off_reward + on_reward) / 2.0
     anchor, meta = read_anchor()
-    extra = {"offline_reward": off_reward, "online_reward": on_reward, "offline_assembly_score": off_raw,
+    extra = {"offline_measured": off_reward, "online_measured": on_reward,
+             "offline_reward": off_reward, "online_reward": on_reward, "offline_assembly_score": off_raw,
              "online_assembly_score": on_raw, "record_ok": 1.0 if rec is not None else 0.0,
              "graded_episode_started": 1.0 if (rec is not None and rec.get("started") is True) else 0.0,
              "snapshot_files": float((rec or {}).get("snapshot_files") or 0),
@@ -400,10 +422,9 @@ def _main_dual():
         f = _finite(v)
         if f is not None:
             extra["online." + k] = f
-    # 7. the verdict, once
-    verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True,
-                            metric_name=meta.get("metric", "dual_mode_score"), extra=extra,
-                            full_at=meta.get("full_at", 1.0))
+    # 7. the verdict, once: the mean as measured
+    verdict = measured_rewards(combined, metric_name=meta.get("metric", "dual_mode_score"), extra=extra,
+                               anchor_recorded=anchor is not None)
     text = ("dual_mode_score %.4f = (offline %.4f + online %.4f) / 2. Program item: assembly_score %.4f of main's "
             "grading on the hidden episodes (%s). Live item: %s." % (
                 combined, off_reward, on_reward, off_raw,

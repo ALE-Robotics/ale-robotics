@@ -34,7 +34,8 @@ each sortie the robot has to:
 2. **The graded episode.** During this session you fly **one hidden site** yourself, a sortie of the same robot,
    through the graded episode's service, with whatever scripts you like (below).
 
-Your score is the mean of the two: (the program's score + the graded episode's score) / 2.
+Your score is the mean of the two: (the program's score + the graded episode's score) / 2, each item its own measured
+score from 0 to 1.
 
 **The program is frozen when you start the graded episode.** At the moment `graded_start()` succeeds, the contents of
 `/home/user/submission/` are copied, and that copy is the program the grader runs; nothing you change in the folder
@@ -186,11 +187,10 @@ The blocked inlet is the return inlet on which the sheet-like item lies at the s
   gives it.
 
 The program's result (`caretaking_score`) is the mean of S over the 6 sites, 0 if the contract is broken: a number from
-0 to 1, and higher is better. It is compared with the measured value of a reference program on the same sites. That
-value is not disclosed; full credit is reached slightly below it. The reference program was written with knowledge your
-program does not have (the robot's true pose, the true place of every grasp bar and the register entry of its item,
-whether the hand holds something and how the held item is turned, whether a placed item lies on its face), but it moves
-the robot only through the calls of `robot_api.md`, under the same firmware and the same budgets, and it takes its
+0 to 1, and higher is better. The reference program was written with knowledge your program does not have (the
+robot's true pose, the true place of every grasp bar and the register entry of its item, whether the hand holds
+something and how the held item is turned, whether a placed item lies on its face), but it moves the robot only
+through the calls of `robot_api.md`, under the same firmware and the same budgets, and it takes its
 decisions from the log, the configuration record and the live telemetry, as yours must. On every scored site it earned
 every term with R at 1, was docked within 2040 s with at least 20 % of charge, used at most 50 % of each frame budget,
 at most 15 captures and at most 30 s of fan stops, made no hard contact and entered no keep-out box.
@@ -255,8 +255,7 @@ A program written as `solve(robot)` runs on it unchanged: `solve(connect_graded(
   ends while the episode runs, it ends in the same way from the state after your last call. From then on the robot's
   calls raise `episode_over`, and `graded_status()` says how it ended.
 
-The graded episode's score is that site's S, compared with the reference program's value on the site as the
-program's result is (not disclosed; full credit slightly below it); 0 if you never start the episode.
+The graded episode's score is that site's S, as measured; 0 if you never start the episode.
 
 ## What you can rely on at a site
 

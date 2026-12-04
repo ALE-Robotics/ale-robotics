@@ -114,7 +114,8 @@ class Cell(object):
         """Set targets of robot "a" or "b" (held until changed): base_velocity [vx, vy, wz] or base_goal [x, y, yaw]
         (None stops a goal), stand_height, waist [yaw, roll, pitch], left_arm / right_arm {"q": [7]} or
         {"pose": [x, y, z, qw, qx, qy, qz], "frame": "base" | "room", "path": "line" | "joint"}, left_hand /
-        right_hand "open" | "close". Returns {"ok": True, "notes": [...]} (notes name clamped values)."""
+        right_hand "open" | "close". Returns {"ok": True, "notes": [...]} (notes name a clamped base_velocity or
+        stand_height; waist and arm joint targets are clipped to their joint ranges without a note)."""
         return self._call("command", robot=str(robot), **targets)
 
     def step(self, n_ticks=1):

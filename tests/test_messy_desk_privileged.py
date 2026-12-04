@@ -22,7 +22,7 @@ import unittest
 from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/object_finding_and_organizing_on_messy_desk"
-MAIN_VERIFY_SHA256 = "eb08b182ff49e6b7eaa29e36bb7a41fd756ed1efe66aa52f4de02eb3d2eb56b1"   # main's tests/verify.py
+MAIN_VERIFY_SHA256 = "e72af6ffa59e0a7ac49a0d8dca7f351e950591755abb6372a02303ea6f55534d"   # main's tests/verify.py
 
 
 def load(name, path):

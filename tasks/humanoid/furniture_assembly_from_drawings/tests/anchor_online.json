@@ -3,6 +3,6 @@
  "direction": "higher",
  "value": 1.0,
  "full_at": 1.0,
- "source": "measured 2026-11-18 by ale validate (run validate-436dadd0, engine bfb7505, the online variant at 2489b76c): the oracle (the privileged reference assembler driving the graded episode graded-01 through the agent-side client) scored episode_score 1.0 (credit 9/9, no safety violation, 802.4 s simulated); the same reference scored 1.0 on that episode in a local run of the cell",
- "note": "assembly_score is already on [0, 1]; online variant: the score of the one graded episode"
+ "source": "measured 2026-12-03 by ale validate validate-33a824c5 (engine 01de168, from a clean checkout of 334b03e7, the dual mode on main's revision of #243): the oracle (the privileged reference assembler driving the graded episode graded-02 through the agent-side client, its start carrying the oracle token) scored episode_score 1.0 (credit 9/9, no safety violation, 738.75 s simulated, 4 camera frames, ended finish)",
+ "note": "assembly_score is already on [0, 1]; dual mode: the review record of the live item, the score of the one graded episode as measured (no score is computed from it)"
 }

@@ -6,7 +6,7 @@ record. What is tested here, host-side and stdlib only (the verifier's record an
 the service's freeze is environment/setup/online/server.py's snapshot_submission, run on temporary folders):
   * the record: the graded episode's and usable, or the honest zero with the reason (missing, foreign, malformed,
     never started, not a regular file, too large);
-  * the online item: the record's episode_score against anchor_online.json;
+  * the online item: the record's episode_score as measured (anchor_online.json is a review record);
   * the freeze: the service copies the submission folder the way main's grader snapshots it (regular files and folders
     only; links, special files and __pycache__ dropped; no link followed), refuses over the 60 MB cap with no copy, and
     its digest is the one the verifier recomputes;
@@ -91,12 +91,16 @@ class RecordTests(_Case):
         self.assertEqual(reward, 0.0)
         self.assertEqual(stats["online_record_present"], 0.0)
 
-    def test_the_graded_episode_s_record_is_scored_against_its_anchor(self):
+    def test_the_graded_episode_s_record_is_scored_as_measured(self):
+        """Since 2026-12-03 the item is the episode's work_score itself: not divided by anchor_online.json's value or
+        full_at (0.56 would have read 0.57 against value 1.0 and full_at 0.98)."""
+        self.assertLess(ANCHOR_ONLINE["full_at"], 1.0)      # so the case tells the two rules apart
         self.write_record(record())
         rec, why = self.verify.load_record(ONLINE)
         self.assertIsNone(why)
         reward, stats, text = self.verify.online_item(rec, why)
-        self.assertAlmostEqual(reward, min(1.0, 0.56 / ANCHOR_ONLINE["value"] / ANCHOR_ONLINE["full_at"]))
+        self.assertEqual(reward, 0.56)
+        self.assertNotIn("online_ratio", stats)
         self.assertEqual(stats["online_work_score"], 0.56)
         self.assertEqual(stats["online_end_reason_finish"], 1.0)
         self.assertIn("graded episode %s: work_score 0.5600" % ONLINE["episode"], text)

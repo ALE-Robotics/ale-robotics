@@ -10,16 +10,16 @@ artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 # proprioception and wrist force.
 #
 # DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
-# reward their mean. The controller item is main's, unchanged: the controller on the 27 hidden states with main's
-# deadlines, caps, pauses and launcher rules (tests/offline_verify.py, byte-identical to main's tests/verify.py), on
-# the controller frozen when the agent starts the graded episode (the graded episode's root supervisor copies
-# /home/user/submission into the root-only /var/lib/arb-online/submission_snapshot/ before the start is charged), or
-# when the 8-hour start window closes without a start, or on the session-end submission if the session ends before
-# either. The online item is one state of the hidden set (h22, PickPlaceCounterToStove, drawn once with OS entropy),
-# played live through the graded episode's service (environment/setup/online/: the grader's own kitchen process on a
-# second RoboCasa tree with the graded kitchens, closed to the agent). tests/verify.py grades both (main's grading,
-# then the record) and writes one reward.
-
+# reward their mean, each item its measured score. The controller item is main's, unchanged: the controller on the 21
+# hidden states with main's job time limits, robot units, deadlines, caps, pauses and launcher rules
+# (tests/offline_verify.py, byte-identical to main's tests/verify.py), on the controller frozen when the agent starts
+# the graded episode (the graded episode's root supervisor copies /home/user/submission into the root-only
+# /var/lib/arb-online/submission_snapshot/ before the start is charged), or when the 8-hour start window closes without
+# a start, or on the session-end submission if the session ends before either. The online item is one state of the
+# hidden set (h29, PickPlaceDrawerToCounter, drawn once with OS entropy), played live through the graded episode's
+# service (environment/setup/online/: the grader's own kitchen process, with the state's own robot unit and its job's
+# own time limit, on a second RoboCasa tree with the graded kitchens, closed to the agent). tests/verify.py grades both
+# (main's grading, then the record) and writes one reward.
 [task]
 name = "grounded-intelligence-initiative/longtail_manipulation_recovery"
 
@@ -36,19 +36,21 @@ memory_mb = 12288
 
 # prep_s 28800 (main's 8 hours, as the merged arm controller tasks, shared by the controller and the preparation:
 # perception, grasping and placing must be developed against a practice simulator whose kitchen build takes about 10 s
-# and whose 1500-step practice episode takes 1 to 3 minutes; the graded episode must start within it) + graded_s 10800
-# (the graded episode's own window after its start, the default: its kitchen's build and 1500 steps need minutes).
+# and whose practice episode of at most 600 to 900 steps takes about 5 to 8 minutes with every camera and depth
+# requested at every step; the graded episode must start within it) + graded_s 10800 (the graded episode's own window
+# after its start, the default: its kitchen's build and at most 750 steps need minutes).
 [agent]
 timeout_sec = 39600
 network_mode = "no-network"
 
 # Verification runs in its own sandbox built from tests/Dockerfile, which holds the graded kitchens' assets (the agent's
-# image carries them only in the graded episode's service's tree, closed to the agent) and starts no desktop session. Timeout arithmetic (measured on the authoring host, i9-14900KF,
-# CPU rendering, on the 32 states the set had before amendment A4): a controller that requested every camera with depth
-# at every step took 4,993 s (about 156 s per state for build, prefix replay, simulation, rendering and the wire, with
-# other grading runs sharing the machine); the worst case per state adds the 400 s controller cap and a 40 s restart,
-# about 600 s, so about 16,100 s for the 27 states of the set; 28,800 s leaves a factor of 1.8. Dual mode: main's
-# timeout, since main's grading runs again (on the frozen controller); reading the record takes seconds.
+# image carries them only in the graded episode's service's tree, closed to the agent) and starts no desktop session.
+# Timeout arithmetic (measured on the maintainers' host, AMD Threadripper PRO 5975WX, CPU rendering, with the sensor
+# layer, on the 22 states of the set before its last amendment): a controller that requested every camera with depth
+# at every step took 4,493 s (about 204 s per state for build, prefix replay, simulation, rendering, the sensor layer
+# and the wire, with other grading runs sharing the machine); the worst case per state adds the 400 s controller cap
+# and a 40 s restart, so about 13,500 s for the 21 states; 28,800 s leaves a factor of 2.1. Dual mode: main's timeout,
+# since main's grading runs again (on the frozen controller); reading the record takes seconds.
 [verifier]
 timeout_sec = 28800
 environment_mode = "separate"

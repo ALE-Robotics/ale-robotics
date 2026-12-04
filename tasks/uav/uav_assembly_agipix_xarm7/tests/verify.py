@@ -3,18 +3,20 @@ task's two scoring items. Runs as ROOT in a separate verifier sandbox (task.toml
 restored: the agent's submission folder and the graded episode's record directory (/var/lib/arb-online: the record,
 and the copy of the submission folder the service froze).
 
-The two items, each normalised by its own reference value:
+The two items, each its measured score (no score is divided by what the reference measured; anchor_offline.json,
+anchor_online.json and anchor.json are the reference's review records):
   * the program item (offline): main's grading, unchanged. offline_verify.py is main's tests/verify.py byte for byte;
     it runs as its own program in a root-only copy of this folder laid out as main's (offline_verify.py as verify.py,
     anchor_offline.json, main's anchor.json byte for byte, as anchor.json), so main's givens check, snapshot, account
     freeze, network audit, episodes (3 workcells, a 63-bit seed from OS entropy each), budgets, oracle token and
-    reference value apply as they are. Its verdict (written to the path ROBOTICS_GRADER_VERDICT_PATH names in that
-    copy) gives offline_reward.
+    record of the reference apply as they are. Its verdict (written to the path ROBOTICS_GRADER_VERDICT_PATH names in
+    that copy) gives offline_measured: its unrounded reward, the measured assembly_score (0 on a network hit).
   * the graded-episode item (online): the service's record (environment/setup/online/service.py), checked against
-    online.json, its episode_score (cell.result()'s score, main's per-episode term) related to anchor_online.json (0
+    online.json; online_measured is its episode_score (cell.result()'s score, main's per-episode term), as measured (0
     when the episode was never started or there is no usable record).
-reward = (offline_reward + online_reward) / 2, written once through ratio_rewards against anchor.json (dual_mode_score,
-direction higher, value 1.0, cap 1.0, full_at 1.0).
+reward = (offline_measured + online_measured) / 2, written once through measured_rewards as dual_mode_score, the
+metric anchor.json declares (offline_reward and online_reward, the items' names before the scores were as measured,
+hold the same values).
 
 Order:
   1. every process of the agent account stopped as main's verifier stops them (verify_freeze.AgentFreezer: the account
@@ -49,7 +51,7 @@ sys.dont_write_bytecode = True
 STAGE_DIR = os.environ.get("ALE_STAGE_DIR", os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, STAGE_DIR)
 
-from robotics_grader import ratio_rewards, read_anchor, write_verdict  # noqa: E402  (stdlib only)
+from robotics_grader import measured_rewards, read_anchor, write_verdict  # noqa: E402  (stdlib only)
 
 HOME = os.environ.get("ALE_HOME", "/home/user")
 AGENT_USER = os.path.basename(HOME.rstrip("/")) or "user"
@@ -309,9 +311,9 @@ def offline_item():
 # ------------------------------------------------------------------------------------------------ 5.-6. the score
 
 def online_item(rec, why):
-    """(online_reward, its stats, text): the record's episode_score against anchor_online.json (0 without a started
-    episode). A scoring error or an exception inside the cell that the service recorded is a task error (offline an
-    exception inside the cell ends the verify stage)."""
+    """(online_measured, its stats, text): the record's episode_score as measured, under the metric anchor_online.json
+    names (0 without a started episode). A scoring error or an exception inside the cell that the service recorded is
+    a task error (offline an exception inside the cell ends the verify stage)."""
     anchor, meta = read_anchor("anchor_online.json")
     if rec is None:
         return 0.0, {"online_record_present": 0.0 if why and why.startswith("no record") else 1.0}, "online: " + why
@@ -322,16 +324,15 @@ def online_item(rec, why):
         fail("the graded episode could not be scored: %s" % (rec.get("score_error"),))
     if rec.get("cell_error"):
         fail("the workcell failed inside the graded episode: %s" % (rec.get("cell_error"),))
-    v = ratio_rewards(score, anchor, higher_is_better=meta.get("direction", "higher") == "higher",
-                      metric_name=meta.get("metric", "assembly_score"), locks_ok=True, full_at=meta.get("full_at", 1.0))
+    v = measured_rewards(score, metric_name=meta.get("metric", "assembly_score"), locks_ok=True,
+                         anchor_recorded=anchor is not None)
     m = rec.get("metrics") if isinstance(rec.get("metrics"), dict) else {}
     text = ("online: graded episode %s: assembly_score %.4f (%d / 23 mates, safety_ok %s); ended %s (%s) at %.1f s "
             "simulated after %s requests (%s steps)") % (
         rec["episode"], score, int(_number(m.get("completed_mates_mean")) or 0),
         not bool(_number(m.get("safety_failure_rate"))), rec.get("ended") is True, rec.get("end_reason"),
         _number(rec.get("sim_time_s")) or 0.0, rec.get("requests"), rec.get("steps"))
-    stats = dict(record_stats(rec), online_started=1.0, online_assembly_score=score,
-                 online_ratio=float(v["metrics"]["ratio"]))
+    stats = dict(record_stats(rec), online_started=1.0, online_assembly_score=score)
     stats = {k if k.startswith("online_") else "online_" + k: x for k, x in stats.items()}
     return float(v["rewards"]["reward"]), stats, text
 
@@ -382,15 +383,17 @@ def main():
         anchor, meta = read_anchor()
         if meta.get("direction", "higher") != "higher" or meta.get("metric") != "dual_mode_score":
             fail("tests/anchor.json is not the dual mode's (dual_mode_score, higher)")
-        extra = {"offline_reward": offline_reward, "online_reward": online_reward}
+        extra = {}
         if _number(offline_metrics.get("assembly_score")) is not None:
             extra["offline_assembly_score"] = float(offline_metrics["assembly_score"])
         extra.update(_metrics("offline_", offline_metrics, skip=("assembly_score",)))
         extra.update(online_stats)
         extra.update(program_stats)
         extra.update({k: float(v) for k, v in early.items()})
-        verdict = ratio_rewards(combined, anchor, cap=1.0, higher_is_better=True, metric_name="dual_mode_score",
-                                locks_ok=True, extra=extra, full_at=meta.get("full_at", 1.0))
+        extra.update({"offline_measured": offline_reward, "online_measured": online_reward,
+                      "offline_reward": offline_reward, "online_reward": online_reward})
+        verdict = measured_rewards(combined, metric_name="dual_mode_score", locks_ok=True, extra=extra,
+                                   anchor_recorded=anchor is not None)
         text = ("dual_mode_score %.4f = (offline %.4f + online %.4f) / 2; program item (the submission %s): %s; %s") % (
             combined, offline_reward, online_reward, label.replace("_", " "), offline_text, online_text)
         log("[grader] " + text)

@@ -139,8 +139,8 @@ mission. Every call and code is in `~/given/robot_api.md`, section 12.
 ## How it is graded
 
 The score is the mean of two items, each from 0 to 1: **the program** on the 12 hidden sites, and **the graded
-episode** you drove. Each item is its score S (below) compared with what a reference program achieves on the same
-sites.
+episode** you drove. Each item is its own measured score: the mean of S (below) over the 12 missions for the program,
+the mission's S for the graded episode.
 
 **The program** is run on **12 hidden sites**, one mission each: buildings of this kind with their own layout,
 obstacles, instruments, values, dose field, deviations from their drawing and gaps in it, none of which you have here
@@ -213,13 +213,11 @@ What a cited frame must show (one qualifying frame is enough; frames of the navi
 <!-- END GENERATED evidence -->
 
 Reports on tags the work order does not list are accepted, use up the budget and are ignored. The program's result is
-the mean of S over the 12 missions (0 if the contract is broken), and the graded episode's is its S; each is compared
-with the measured value of a reference program on the same sites. That value is not disclosed; full credit is reached
-slightly below it. The reference program was written
-with the sites' true layout and the robot's true position, but it reads every value from its own frames and its own
-dosimeter, as yours must. On every scored site it delivered an accepted report for all ten items and came back to the
-pad, using at most 1200 s of simulated time (about 89 % of the limit), half of the dose rating and 60 % of each
-frame budget.
+the mean of S over the 12 missions (0 if the contract is broken), and the graded episode's is its S, each as measured.
+The task's reference program was written with the sites' true layout and the robot's true position, but it reads every
+value from its own frames and its own dosimeter, as yours must. On every scored site it delivered an accepted report for
+all ten items and came back to the pad, using at most 1200 s of simulated time (about 89 % of the limit), half of the
+dose rating and 60 % of each frame budget.
 
 ## What you can rely on in a site's documents
 

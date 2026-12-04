@@ -90,14 +90,29 @@ class Pins(unittest.TestCase):
         self.assertEqual(os.path.join(SERVICE["record_dir"], SERVICE["snapshot_name"]), V.SNAPSHOT)
 
     def test_the_anchors(self):
-        dual = json.loads((TASK / "tests/anchor.json").read_text())
-        self.assertEqual((dual["metric"], dual["direction"], dual["value"], dual["full_at"]),
-                         ("dual_mode_score", "higher", 1.0, 1.0))
+        """The reference's records (scores as measured: no item is divided by them); full_at is main's."""
         offline = json.loads((TASK / "tests/anchor_offline.json").read_text())
         self.assertEqual((offline["metric"], offline["value"], offline["full_at"]), ("kit_success_rate", 1.0, 0.98))
+        dual = json.loads((TASK / "tests/anchor.json").read_text())
+        self.assertEqual((dual["metric"], dual["direction"], dual["value"], dual["full_at"]),
+                         ("dual_mode_score", "higher", 1.0, offline["full_at"]))
         online = json.loads((TASK / "tests/anchor_online.json").read_text())
         self.assertEqual((online["metric"], online["direction"], online["value"], online["full_at"]),
-                         ("kit_success_rate", "higher", 1.0, 0.98))
+                         ("kit_success_rate", "higher", 1.0, offline["full_at"]))
+
+    def test_the_items_are_scored_as_measured(self):
+        """Each item is its measured score and the reward their mean, written once through the kit: no anchor, cap or
+        full_at enters a score, and nothing reads the earlier kit's `ratio`."""
+        src = (TASK / "tests/verify.py").read_text()
+        self.assertNotIn("ratio_rewards", src)
+        self.assertNotIn('["ratio"]', src)
+        for word in ("scoring_cap", 'meta.get("full_at"', "cap="):
+            self.assertNotIn(word, src)
+        self.assertEqual(src.count("measured_rewards("), 2)              # the graded episode's item, the mean
+        self.assertIn("combined = (off_r + on_r) / 2.0", src)
+        self.assertIn('metric_name="dual_mode_score"', src)
+        for name in ('"offline_measured": off_r', '"online_measured": on_r'):
+            self.assertIn(name, src)
 
     def test_practice_closes_at_the_start(self):
         commission = (TASK / "environment/commission_service/commissiond.py").read_text()

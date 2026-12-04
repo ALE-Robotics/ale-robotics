@@ -96,12 +96,31 @@ class Pieces(unittest.TestCase):
         self.assertEqual((online["metric"], online["direction"], online["full_at"]), ("mean_episode_credit", "higher",
                                                                                      main_anchor["full_at"]))
         self.assertEqual((dual["metric"], dual["direction"], dual["value"], dual["full_at"]),
-                         ("dual_mode_score", "higher", 1.0, 1.0))
+                         ("dual_mode_score", "higher", 1.0, main_anchor["full_at"]))     # records; full_at main's
         src = (TASK / "tests/verify.py").read_text()
         self.assertIn('read_anchor("anchor_offline.json")', src)
         self.assertIn('read_anchor("anchor_online.json")', src)
         self.assertIn("import offline_verify as OV", src)
         self.assertIn("combined = (off_r + on_r) / 2.0", src)
+
+    def test_the_controller_item_is_mains_grader(self):
+        """tests/offline_verify.py is main's tests/verify.py byte for byte: the sha256 main's selection record holds
+        for that file (its `frozen` entry, which the record's frozen_notes keep current)."""
+        record = json.loads((TASK / "tests/hidden/episode_selection.json").read_text())
+        self.assertEqual(sha256(TASK / "tests/offline_verify.py"), record["frozen"]["tests/verify.py"])
+
+    def test_the_items_are_scored_as_measured(self):
+        """Each item is its measured credit and the reward their mean, written once through the kit: no anchor, cap or
+        full_at enters a score, and nothing reads the earlier kit's `ratio`."""
+        src = (TASK / "tests/verify.py").read_text()
+        self.assertNotIn("ratio_rewards", src)
+        self.assertNotIn('["ratio"]', src)
+        for word in ("scoring_cap", 'meta.get("full_at"', "cap="):
+            self.assertNotIn(word, src)
+        self.assertEqual(src.count("measured_rewards("), 2)              # the graded episode's item, the mean
+        self.assertIn('metric_name="dual_mode_score"', src)
+        for name in ('"offline_measured": off_r', '"online_measured": on_r'):
+            self.assertIn(name, src)
 
     def test_task_toml(self):
         toml = (TASK / "task.toml").read_text()
@@ -125,7 +144,8 @@ class Pieces(unittest.TestCase):
 
     def test_the_instruction_states_both_items(self):
         text = flat(INSTRUCTION)
-        for words in ("The score is the mean of two items, each relative to its own hidden reference value",
+        for words in ("The score is the mean of two items, each its own measured credit, and the reward is that mean "
+                      "itself",
                       "The controller graded is the one in the submission folder at the earlier of two moments",
                       "over 5000 files or 200 MiB nothing is copied",
                       "The folder as it is when your session ends is graded only if the session ends before either "
@@ -141,7 +161,8 @@ class Pieces(unittest.TestCase):
                       "the graded episode has none of them"):
             self.assertIn(words, text)
         for false in ("is graded as it is", "not graded", "scores nothing", "late finish", "You have 2 hours of "
-                      "wall-clock time"):
+                      "wall-clock time", "relative to its own hidden reference value",
+                      "relative to a hidden reference value"):
             self.assertNotIn(false, text)
         self.assertIn("idle_s", SERVICE)
         self.assertEqual(SERVICE["idle_s"], 600)
