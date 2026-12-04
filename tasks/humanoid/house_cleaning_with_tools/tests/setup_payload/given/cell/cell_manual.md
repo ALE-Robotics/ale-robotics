@@ -123,9 +123,34 @@ it holds nothing).
 ## 5. Control (each 10 ms tick)
 
 * Base: `base_velocity` [vx, vy, wz] in the robot's heading frame (x forward, y left; limits 0.5, 0.3 m/s, 0.8 rad/s;
-  accelerations 0.8, 0.8 m/s^2, 1.5 rad/s^2), held until replaced; or `base_goal` [x, y, yaw] in the room: a straight-line
-  approach (proportional, gain 1.2 /s, within the same limits, no obstacle avoidance) that stops within 5 mm / 0.01 rad.
-  `stand_height` moves at 0.15 m/s.
+  accelerations 0.8, 0.8 m/s^2, 1.5 rad/s^2), held until replaced; or `base_goal` [x, y, yaw] in the room: a
+  proportional approach (gain 1.2 /s, no obstacle avoidance) that stops within 5 mm / 0.01 rad. Each tick the remaining
+  offset to the goal is taken in the robot's present heading frame, and its forward, sideways and turn parts, each times
+  the gain, are limited separately, each to its own speed and acceleration limit above, so the path is not the straight
+  line to the goal unless the limits hold both back in the same proportion (a move along one of the two axes without a
+  turn is straight); a turn during the move can bend it further. For a move that starts at rest, over all directions and
+  turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most 1.5 cm on a move of up
+  to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer moves (without a
+  turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a pelvis that rests on its commanded
+  target. At the end of a goal move the controller puts the target on the goal from up to 5 mm away and `base_moving`
+  turns false in that tick, while the pelvis still closes about 5 mm to it over the next 0.5 s (about 2 mm after a
+  velocity command is replaced by zero); a goal sent in that time can exceed these bounds by up to 6 mm. The sign of the
+  goal's yaw less the commanded target's yaw, wrapped into [-pi, pi), picks the way the base turns (the shorter way
+  round), so a goal whose heading is exactly opposite to the heading the controller holds lies on that boundary and can
+  turn either way. A goal sent while the base still moves (`base_moving` true) starts from the present commanded
+  velocity, which changes only within the acceleration limits; its path can then leave the straight line by up to 0.3 m
+  more. `stand_height` moves at 0.15 m/s.
+* Base speed: the controller keeps the pelvis' commanded target at most 5 cm ahead of the measured pelvis (section 3),
+  and the pelvis trails its target the more the faster it moves, so this limit also acts on a robot that nothing
+  obstructs: from a commanded speed of about 0.49 m/s along or near the room's y axis and from about 0.54 m/s in every
+  direction after a start from rest (about 0.50 and 0.56 m/s when the speed is reached gradually), under a velocity
+  command and a goal alike. Each time the limit acts, the controller halves the forward and sideways parts of the
+  commanded velocity together, and they build up again within their acceleration limits. The base then moves slower than
+  its limits, and a goal's path differs from the one the rule above gives, by centimetres on a 1 m move and by up to
+  about 0.2 m on 2 m and 0.3 m on 3 m (the bounds above hold for it). Under a held velocity command without a turn that
+  the limit acts on, the base keeps 0.40 to 0.46 m/s on average: for example about 0.43 to 0.46 m/s, a few degrees
+  further sideways, under (0.5, 0.3, 0) or (0.5, -0.3, 0) instead of 0.58 m/s, and 0.40 m/s under 0.5 m/s forward along
+  the room's y axis.
 * Waist: joint targets [yaw, roll, pitch], at most 0.8 rad/s.
 * Arms: joint targets (`q`, 7 values), or a grasp-site pose target (`pose` [x, y, z, qw, qx, qy, qz]) or position target
   (`pos` [x, y, z]: the wrist's orientation left free) in the robot's **base frame** (origin on the floor under the
