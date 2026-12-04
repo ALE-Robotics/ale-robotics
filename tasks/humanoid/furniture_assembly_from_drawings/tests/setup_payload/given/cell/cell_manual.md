@@ -101,20 +101,21 @@ load (0 when it holds nothing).
   all directions and turns, the path (the pelvis and its commanded target alike) leaves the straight line by at most
   1.5 cm on a move of up to 0.25 m, 3.5 cm up to 0.5 m, 17 cm up to 1 m, 53 cm up to 2 m and 0.29 of the length on longer
   moves (without a turn: 14 cm up to 1 m, 42 cm up to 2 m); these figures are bounds. They hold for a goal sent while
-  the pelvis rests on its commanded target, on a robot that nothing obstructs and that moves nothing but its base until
-  the goal's move has ended. `base_moving` reads false as soon as the commanded velocity is zero, which can be before
-  the pelvis is at rest: it may still be closing on its target, by millimetres after a goal sent at rest is reached, a
-  goal is cancelled or a velocity command is replaced by zero, and by up to 5 cm after a goal that was sent while the
-  base still moved is reached (the controller counts a goal as reached as soon as its target is within 5 mm and 0.01 rad
-  of the goal, whatever the speed, and sets the commanded velocity to zero in that tick). A goal sent then can exceed
-  these bounds, by millimetres in the first case and by centimetres in the second; on such a robot, a goal sent after
-  one second in which `base_moving` has read false, no base command was sent and nothing else of the robot has moved
-  stays within them. A goal whose heading is opposite to the robot's heading, exactly or to within a fraction of a
-  degree, can turn either way: the controller turns by the sign of the difference between the goal's heading and the
-  heading of the pelvis' commanded target, taken between minus and plus half a turn. A goal sent while the base still
-  moves (`base_moving` true) starts from the present commanded velocity, which changes only within the acceleration
-  limits, except that it is zero at once when a goal is reached, and its forward and sideways parts are halved where the
-  5 cm limit acts; its path can then leave the straight line by up to 0.3 m more. `stand_height` moves at 0.15 m/s.
+  the pelvis rests on its commanded target, on a robot that nothing obstructs and that moves nothing but its base (no
+  stand-height, waist or arm move) until the goal's move has ended. `base_moving` reads false as soon as the commanded
+  velocity is zero, which can be before the pelvis is at rest: it may still be closing on its target, by millimetres
+  after a goal sent at rest is reached, a goal is cancelled or a velocity command is replaced by zero, and by up to 5 cm
+  after a goal that was sent while the base still moved is reached (the controller counts a goal as reached as soon as
+  its target is within 5 mm and 0.01 rad of the goal, whatever the speed, and sets the commanded velocity to zero in
+  that tick). A goal sent then can exceed these bounds, by millimetres in the first case and by centimetres in the
+  second; on such a robot, a goal sent after one second in which `base_moving` has read false, no base command was sent
+  and the stand height, the waist and the arms were at rest stays within them. A goal whose heading is opposite to the
+  robot's heading, exactly or to within a fraction of a degree, can turn either way: the controller turns by the sign of
+  the difference between the goal's heading and the heading of the pelvis' commanded target, taken between minus and
+  plus half a turn. A goal sent while the base still moves (`base_moving` true) starts from the present commanded
+  velocity, which changes only within the acceleration limits, except that it is zero at once when a goal is reached,
+  and its forward and sideways parts are halved where the 5 cm limit acts; its path can then leave the straight line by
+  up to 0.3 m more. `stand_height` moves at 0.15 m/s.
 * Base speed: the controller keeps the pelvis' commanded target at most 5 cm ahead of the measured pelvis (section 3),
   and the pelvis trails its target the more the faster it moves, so this limit also acts on a robot that nothing
   obstructs: from a commanded speed of about 0.49 m/s along or near the room's y axis and from about 0.54 m/s in every
