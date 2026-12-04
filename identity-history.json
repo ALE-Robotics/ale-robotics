@@ -1506,6 +1506,12 @@
     "spec_hash": "sha256:a1dd144b8134ab5a5fd83bda87b795b07af29489ff0cfbd03cb74a1f1d864d6c"
   },
   {
+    "content_digest": "sha256:887b9eef81bac2d4f1910b07ede099945ee802e5d069d4a7e9eed5e334e6a0d4",
+    "since": "2026-12-04T00:42:39Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:fe80647c01a8378d01ea66dffc9a62d2e6f27e425d9dd25757c505d8d761f887"
+  },
+  {
     "content_digest": "sha256:da627c1847cb41e2eaeb9486f70ba728483a68bb5a6a0a8aaecc9545c1a686e3",
     "since": "2026-12-03T11:42:44Z",
     "slug": "pipe_spool_push_fit_assembly",
@@ -1528,6 +1534,12 @@
     "since": "2026-11-27T00:43:46Z",
     "slug": "pipe_spool_push_fit_assembly",
     "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:18741622e8edd22a8abb299d073efdd0e26dc92e71f5f17b31d82e7cda9f1cfe",
+    "since": "2026-12-03T21:51:44Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:f93dc3c6ac40794ba92c461006519f6ad22e8feff220f6b7f62693f4d20c79fb"
   },
   {
     "content_digest": "sha256:fd12f87373baa9a2d480fcf85bbf88e8b36bfbc08db8d7dc0e770c4c11c84602",
@@ -2746,6 +2758,12 @@
     "since": "2026-11-08T07:02:19Z",
     "slug": "shoe_lacing_and_boxing",
     "spec_hash": "sha256:2549de9866fdfb51d56a5e77afa47385088b0c889e0fd6261103639fe9956449"
+  },
+  {
+    "content_digest": "sha256:758957dfa393663663c3283877acaea1c461ac14b94add11761d210678bbd7d5",
+    "since": "2026-12-04T01:05:52Z",
+    "slug": "swarm_uwb_cooperative_localization",
+    "spec_hash": "sha256:0cd9a5c4fe6c01ef8b613db177188cdfb9d5d2248ed2a2e4d187c99774aed35e"
   },
   {
     "content_digest": "sha256:68fa65a9c10418b4c6764722c964010cbd37483e8fed52e923012c3d687a3bb4",
