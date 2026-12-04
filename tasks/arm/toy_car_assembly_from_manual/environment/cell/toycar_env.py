@@ -55,7 +55,7 @@ TABLE_Z = 0.80
 TABLE_HALF = (0.45, 0.60)
 ROBOT_BASE = np.array([-0.56, 0.0, TABLE_Z])
 STAND_XY = (0.06, 0.0)           # nominal; each episode moves the stand (STAND_JITTER)
-STAND_JITTER = (0.025, 0.025, math.radians(8.0))
+STAND_JITTER = (0.025, 0.045, math.radians(5.0))
 STAND_H = 0.10                   # the stand's top above the table
 STAND_TOP = (0.030, 0.016)       # half sizes of the stand's top plate (smaller than any chassis)
 LAYOUT_X = (-0.22, 0.22)         # where the loose parts lie (their centres)
@@ -87,7 +87,7 @@ LATCH_Z = 0.006                  # resting parts (chassis, cabin): centre at mos
 # part slides home and seats (latches) once within HOME_TOL of home, with no need to let go. Until then a lead-in
 # centres it (the notch's chamfer, the wheel's bore on the axle stub): a part let go at the lip stays there, unseated.
 PRESS = {"axle": {"lip": 0.004, "top": 0.016, "lat": 0.001, "ang": math.radians(3.0)},
-         "wheel": {"lip": 0.003, "lat": 0.003, "ang": math.radians(6.0)}}
+         "wheel": {"lip": 0.003, "lat": 0.0015, "ang": math.radians(6.0)}}
 N_DETENT_BARS, N_DETENT_COLLARS = 2, 4
 BORE_R = 0.0056                  # visual radius of a wheel's bore (the axle is 10 mm thick)
 AXLE_ALONG_TOL = 0.004           # how far off centre (along the notch) an axle may sit and still seat

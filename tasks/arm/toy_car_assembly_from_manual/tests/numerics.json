@@ -1,5 +1,5 @@
 {
- "fingerprint": "8b1083b57bc45a1e2111fa4587f180f21a7bce4455296637f133590fdc128316",
+ "fingerprint": "be70067bafa40d806225e9fce8c385d4e18f92a8714352e9b19f6b99cb6c6218",
  "math": {
   "big": "c7969dbab7b56aa3",
   "exp_float32": "a9c05a8b21704f53",
@@ -21,7 +21,7 @@
   "trig_float64": "fa0456f886dc5f31"
  },
  "seed": 20261201,
- "simulation": "f5628c46895100b76c1d1473d4e2d2c5e247a1254800770d2decf7b6cf39b9ba",
+ "simulation": "47ad9d827df1ff8c7c825b8c48dca2c4df997f932349d764801940f377df66e4",
  "steps": 200,
  "what": "fingerprint: sha256 of `simulation` (the sha256 of the joint state, hand pose and wrench after each of the script's control steps of the cell, under the image's pins: OPENBLAS_CORETYPE=Haswell, OPENBLAS_L2_SIZE=256, one thread, NumPy without its AVX-512 loops) and of `math` (hashes of NumPy and SciPy results from a Python started as a controller is): tests/numerics_check.py"
 }

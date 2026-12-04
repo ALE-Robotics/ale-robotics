@@ -106,8 +106,8 @@ checks that its machine reproduces these numerics before it grades.
 - The assembly stand is a post with a dark grey square foot (90 mm) and a light grey top plate (60 × 32 mm), 0.10 m
   above the table.
   - Its nominal place is the top centre at (0.06, 0.00, 0.90), with the plate's long side along world x.
-  - Every episode, practice episodes included, puts it somewhere else: up to 25 mm off in x and in y, and turned
-    by up to 8° about the vertical. Find it.
+  - Every episode, practice episodes included, puts it somewhere else: up to 25 mm off in x, up to 45 mm off in y,
+    and turned by up to 5° about the vertical. Find it.
   - The chassis goes onto it with its bottom face on the plate, centred, and its long side along the plate's long
     side.
 
@@ -186,7 +186,7 @@ grip command is ≤ 0, or the part touches neither finger.
 
 - The notch is 1 mm wider than the axle and has a small chamfer; the wheel's bore has a small chamfer and the axle
   end a rounded tip. An axle within about 1 mm and 3° of the notch's axis, and within 4 mm of centred along it, or a
-  wheel within about 3 mm and 6° of the axle's axis, is guided onto its seat; farther off, the part meets the seat's
+  wheel within about 1.5 mm and 6° of the axle's axis, is guided onto its seat; farther off, the part meets the seat's
   shoulder and goes nowhere.
 - A few millimetres short of home (about 4 mm above the notch floor for an axle, 3 mm short of flush for a wheel)
   the part meets a detent and stops there. It passes only when pushed into its seat with at least **10 N** and

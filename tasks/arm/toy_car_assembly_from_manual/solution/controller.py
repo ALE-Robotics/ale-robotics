@@ -227,13 +227,21 @@ LOOK_CLEAR = 0.13           # m: a look pose closer than this to the stand, low 
 NEAR_STAND = 0.20           # m: moves that start or end this close to the stand are made high up
 
 
-def press_wp(pos, yaw, tilt, direction, travel, maxn=30, retry=(), free=None):
+# Where a wheel press tries again when the wheel met the axle end's shoulder instead of being guided onto it (the bore's
+# lead-in captures only about 1.5 mm): first small steps up and down (the wheel's height in the hand is known only to a
+# millimetre or two), then larger ones.
+WHEEL_RETRY = [[0.0, 0.0, 0.0012], [0.0, 0.0, -0.0012], [0.0, 0.0, 0.0024], [0.0, 0.0, -0.0024], [0.0, 0.0, 0.0036],
+               [0.0, 0.0, -0.0036], [0.0, 0.0, -0.006], [0.0, 0.0, 0.0045]]
+
+
+def press_wp(pos, yaw, tilt, direction, travel, maxn=30, retry=(), free=None, rel=False):
     """A force-guided insertion. When the push held but the hand did not go in by about the detent's depth (the part
     met the seat's shoulder off its axis), back off and try again from the next offset in `retry`."""
     w = wp(pos, yaw, tilt, 1.0, maxn=maxn)
     w["press"] = [float(v) for v in direction]
     w["travel"] = float(travel)
     w["retry"] = [list(map(float, r)) for r in retry]
+    w["rel"] = bool(rel)
     if free is not None:
         w["free"] = float(free)
     w["phase"] = "push"
@@ -323,7 +331,10 @@ class Oracle(object):
         dyaw = yaw_step(w["yaw"], obs["ee_yaw"], q7)
         dtilt = float(np.clip(w["tilt"] - obs["ee_tilt"], -0.05, 0.05))
         if w["phase"] in ("back", "approach"):
-            tgt = np.asarray(w["pos"]) - (d * 0.006 if w["phase"] == "back" else 0.0)
+            # back off, then come in to where the press starts (for a wheel, short of the seat by its free travel, so
+            # that the approach itself never pushes the part)
+            short = w.get("free", PRESS_FREE) if w.get("rel") else 0.0
+            tgt = np.asarray(w["pos"]) - d * (0.006 if w["phase"] == "back" else short)
             dp = tgt - ee
             integ = np.clip(np.asarray(self.s.get("int", [0.0, 0.0, 0.0])) + 0.3 * dp, -0.015, 0.015)
             self.s["int"] = integ.tolist()
@@ -357,10 +368,14 @@ class Oracle(object):
         if prog > cap:
             return None
         if w["ok"] >= 4 or w["n"] >= w["maxn"]:
-            if prog < 0.6 * w["travel"] and w["retry"]:
+            # A wheel press (rel) that ends here has not gone through: a wheel that met the axle end's shoulder either
+            # stops there or slides in the fingers, and in neither case does the hand pass the seat, as it does once
+            # the detent gives (the cap above). Retry from the next offset.
+            went = 0.0 if w.get("rel") else prog
+            if went < 0.6 * w["travel"] and w["retry"]:
                 off = np.asarray(w["retry"].pop(0))
                 w["pos"] = (np.asarray(w["pos0"]) + off).tolist()
-                w["phase"], w["m"] = "back", 0
+                w["phase"], w["m"], w["contact"] = "back", 0, None
                 return self._press(w, obs, ee)
             return None
         w["n"] += 1
@@ -440,7 +455,7 @@ class Oracle(object):
                 s["wps"] = self._scan_wps(obs)
                 s["phase"] = "merge"
             elif ph == "merge":
-                self._merge_scan()
+                # find the stand first: the scan's detections on and around it are dropped by where it really is
                 s["wps"] = self._look_wps(STAND_NOM, 0.14 + (STAND_TOP_Z - TABLE_Z), "standlook")
                 s["phase"] = "stand"
             elif ph == "remerge":
@@ -453,6 +468,7 @@ class Oracle(object):
                     s["stand"] = [p["x"], p["y"], wrap(mod_pi_near(p["theta"], 0.0))]
                 else:
                     s["stand"] = [float(STAND_NOM[0]), float(STAND_NOM[1]), 0.0]
+                self._merge_scan()
                 s["phase"] = "next"
             elif ph == "next":
                 if not self._next_job():
@@ -476,8 +492,9 @@ class Oracle(object):
         s = self.s
         old = s["cands"]
         cands = []
+        st = s["stand"] if s.get("stand") is not None else STAND_NOM
         for d in s["scan"]:
-            if math.hypot(d["x"] - STAND_NOM[0], d["y"] - STAND_NOM[1]) < 0.085:
+            if math.hypot(d["x"] - st[0], d["y"] - st[1]) < 0.085:
                 continue                                          # the stand and what will stand on it
             same = [c for c in cands if c["type"] == d["type"] and math.hypot(c["x"] - d["x"], c["y"] - d["y"]) < 0.035]
             if same:
@@ -632,8 +649,8 @@ class Oracle(object):
                                  integ=True),
                             dict(wp(tgt + axle_dir * (side * 0.004), pyaw, pt, 1.0, tol=0.0015, dwell=1, maxn=20, ang_tol=0.03), vmax=0.0025,
                                  integ=True),
-                            press_wp(tgt, pyaw, pt, -axle_dir * side, 0.0032, free=0.004, retry=[[0.0, 0.0, -0.006],
-                                                                                  [0.0, 0.0, 0.004]]),
+                            press_wp(tgt, pyaw, pt, -axle_dir * side, 0.0032, free=0.004, retry=WHEEL_RETRY,
+                                     rel=True),
                             wp(tgt, pyaw, pt, -1.0, tol=0.004, dwell=3, maxn=8),
                             wp(out, pyaw, pt, -1.0, tol=0.01, maxn=20),
                             wp(out + [0, 0, 0.09], pyaw, pt, -1.0, tol=0.015, maxn=20),
