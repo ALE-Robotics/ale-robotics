@@ -1536,6 +1536,12 @@
     "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
   },
   {
+    "content_digest": "sha256:18741622e8edd22a8abb299d073efdd0e26dc92e71f5f17b31d82e7cda9f1cfe",
+    "since": "2026-12-03T21:51:44Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:f93dc3c6ac40794ba92c461006519f6ad22e8feff220f6b7f62693f4d20c79fb"
+  },
+  {
     "content_digest": "sha256:fd12f87373baa9a2d480fcf85bbf88e8b36bfbc08db8d7dc0e770c4c11c84602",
     "since": "2026-12-03T05:07:18Z",
     "slug": "pump_skid_startup_and_operation",
