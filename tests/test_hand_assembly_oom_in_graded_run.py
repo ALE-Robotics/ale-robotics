@@ -147,7 +147,7 @@ class TestProgramIsTheMemoryKillersFirstChoice(unittest.TestCase):
             err = open(os.path.join(rec, "grader_stderr.log")).read() if os.path.isfile(os.path.join(rec, "grader_stderr.log")) else ""
             self.assertEqual(open(os.path.join(rec, "test_rc.txt")).read().strip(), "0", (r.stdout + r.stderr + err)[-4000:])
             verdict = json.load(open(os.path.join(stage, "verdict.local.json")))
-            # dual mode (experimental): the verdict is the mean of the two items; the program's grading (main's) is the
+            # dual mode: the verdict is the mean of the two items; the program's grading (main's) is the
             # offline item, its metrics prefixed offline_ (no graded episode was played here: the online item is 0)
             offline = {k[len("offline_"):]: v for k, v in verdict["metrics"].items() if k.startswith("offline_")}
             self.assertEqual(offline["contract_ok"], 1.0, err[-3000:])

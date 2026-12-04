@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The graded episode's service of humanoid_final_assembly_25dof_ur10e (dual mode, experimental): ONE hidden graded
+"""The graded episode's service of humanoid_final_assembly_25dof_ur10e (dual mode): ONE hidden graded
 episode of the task's cell, which the agent plays itself during its session, on a Unix socket; and the freeze of the
 agent's program.
 

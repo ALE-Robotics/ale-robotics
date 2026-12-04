@@ -62,7 +62,7 @@ RUN (apt-get purge -y cron anacron at >/dev/null 2>&1 || true) \
 RUN python3 -c "import numpy, scipy, cv2, mujoco, robosuite, robocasa; print('[image] mujoco', mujoco.__version__)" 2>/dev/null \
     && runuser -u user -- env HOME=/tmp /opt/venv/bin/python3 -c "import numpy, mujoco, cv2; print('[image] agent-UID import OK')"
 
-# ---- the dual mode's graded episode (experiment, branch exp/dual-mode-scoring): environment/setup/online/graded_service.py
+# ---- the dual mode's graded episode: environment/setup/online/graded_service.py
 # runs ONE hidden failure state, live, for the agent, in RoboCasa's held-out kitchens, with the grader's own kitchen
 # process (tests/sim_worker.py). It needs those kitchens: a second RoboCasa tree (the same pinned commit) with the graded
 # kitchens' assets installed exactly as tests/Dockerfile installs them for the grader (graded_assets.sha256 and

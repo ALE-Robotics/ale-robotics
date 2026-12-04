@@ -201,7 +201,7 @@ class LongtailPauseRecheck(_Base, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         folder = TASKS / "longtail_manipulation_recovery/tests"
-        # main's grader: tests/offline_verify.py in the dual mode (experiment, branch exp/dual-mode-scoring), where it is
+        # main's grader: tests/offline_verify.py in the dual mode, where it is
         # main's tests/verify.py byte for byte and tests/verify.py scores both items; tests/verify.py elsewhere
         grader = folder / "offline_verify.py"
         cls.V = _load("longtail_verify_recheck", grader if grader.is_file() else folder / "verify.py", folder)

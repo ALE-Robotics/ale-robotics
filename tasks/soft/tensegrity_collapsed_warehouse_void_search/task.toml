@@ -50,7 +50,7 @@
 # The oracle's episodes run the reference program inside one privileged call (tests/grader_config.json
 # privileged_program_time_cap_s each).
 #
-# DUAL MODE (experimental; never merged into main): one session, one verify, two scoring items, reward = their mean,
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward = their mean,
 # each item as measured (no item is divided by an anchor; tests/anchor.json, tests/anchor_offline.json = main's
 # anchor.json and tests/anchor_online.json are the reference's review records).
 # * The program item is main's grading above, unchanged (tests/offline_verify.py = main's verify.py with two hooks: the

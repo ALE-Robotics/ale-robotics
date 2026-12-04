@@ -5,7 +5,7 @@
 # token truth sets every step (tests/verify.py adds `truth` to every observation only when the submission's
 # .oracle_token hashes to tests/hidden/oracle_token.sha256). Runs as the agent account with the agent's timeouts and
 # network policy; reads nothing outside solution/.
-# Dual mode (experiment): both items, in this order (the controller must be in place before the graded start
+# Dual mode: both items, in this order (the controller must be in place before the graded start
 # freezes it):
 #   1. main's oracle, unchanged: the reference submission (solution/oracle and the token as .oracle_token) in
 #      /home/user/submission;

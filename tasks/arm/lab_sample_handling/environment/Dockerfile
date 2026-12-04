@@ -85,7 +85,7 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 # box_transport_env.py, lab_render.py and lab_look.json), the development units and the ledger. The credit rule (tests/episode.py) is not in it.
 # setup.sh starts it. The grading sandbox has its own image (tests/Dockerfile) without this folder.
 RUN useradd --system --no-create-home --home-dir /opt/labbench-commission --shell /usr/sbin/nologin labbench
-# The dual mode (experiment): the graded episode's service (environment/setup/online/graded_service.py, started by
+# The dual mode: the graded episode's service (environment/setup/online/graded_service.py, started by
 # setup.sh) serves the agent's one graded episode as its own account: never root, never the agent, and not `labbench`,
 # whose service answers the agent's commissioning benches.
 RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin labgrade

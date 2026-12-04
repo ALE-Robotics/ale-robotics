@@ -32,7 +32,7 @@ its account only) records the episodes' kits, times and end reasons.
 Wire: JSON lines {"id": n, "method": ..., "params": {...}} -> {"id": n, "result": ...} or {"id": n, "error": ...,
 "detail": ...} (~/commission/client.py in the agent's home speaks it).
 
-Practice ends when the graded episode starts (the dual mode's rule O13, experimental branch): offline, a controller is
+Practice ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a controller is
 commissioned before it is graded, never during its graded run. The graded episode's service
 (environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded episode
 (before anything of it is simulated), in a directory only that service's account can write. From then on this service

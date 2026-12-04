@@ -1,5 +1,5 @@
 """Grader of robotic_arm_full_assembly_openarm_panda (both arms of an OpenArm pair from loose units, two Pandas,
-camera-only), DUAL MODE (experimental; never merged into main): runs as ROOT in the verify stage.
+camera-only), DUAL MODE (docs/dual-mode-scoring.md): runs as ROOT in the verify stage.
 
 Dual mode: one session, one verify, two scoring items, each its measured score, reward = their mean. No score is
 divided by what the reference measured: tests/anchor_offline.json (byte-identical to main's tests/anchor.json),

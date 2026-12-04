@@ -9,7 +9,7 @@
 # Structure after tasks/arm/lab_sample_handling.
 
 schema_version = "1.4+ale.1"
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean, each as measured. The program item is main's, unchanged: the controller in /home/user/submission/
 # on the 20 hidden boards (tests/offline_verify.py, main's tests/verify.py), on the program frozen when the agent
 # starts the graded episode (the graded episode's root supervisor copies /home/user/submission into the root-only

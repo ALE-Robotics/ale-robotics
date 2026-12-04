@@ -1,4 +1,4 @@
-"""pipe_spool_push_fit_assembly, dual mode (experimental branch; never merged into main): the graded episode's service,
+"""pipe_spool_push_fit_assembly, dual mode: the graded episode's service,
 the freeze of the program, and how the verifier uses both.
 
 tests/verify.py runs main's grading of the program (tests/offline_verify.py, main's tests/verify.py byte for byte; its
@@ -44,7 +44,7 @@ SELECTION = json.loads((TASK / "tests/hidden/episode_selection.json").read_text(
 CELL = ("episode.py", "spool_env.py", "spool_geom.py", "spool_look.json", "spool_looks.py", "spool_parts.py",
         "spool_render.py", "spool_scene.py", "spool_sim.py")
 #: the frozen files the dual mode changed, and where its own part of each begins (the part before it is main's file)
-DUAL_CHANGED = {"solution/solve.sh": b"# Dual mode (experiment, never merged into main)"}
+DUAL_CHANGED = {"solution/solve.sh": b"# Dual mode, for both items"}
 #: main's tests/verify.py (benchmark main 260dee87), which the dual mode keeps as tests/offline_verify.py
 MAIN_VERIFY_SHA256 = "e6a3ef6b2e37e992c3a5ecd72ff37567a605f3e895d342049882f78fc6037206"
 

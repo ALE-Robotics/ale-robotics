@@ -1,6 +1,6 @@
 # tensegrity_collapsed_warehouse_void_search: maintainers' notes
 
-**Dual mode (experimental, 2026-12-03; this branch only, never merged into main).** One session, one verify, two
+**Dual mode (since 2026-12-03; docs/dual-mode-scoring.md).** One session, one verify, two
 scoring items, reward = their mean, each item as measured (nothing is divided by an anchor):
 
 - **The program item** is main's grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks

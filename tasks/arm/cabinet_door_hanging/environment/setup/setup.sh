@@ -27,7 +27,7 @@ install -d -o root -g root -m 755 /run/session
 date -u +%s > /run/session/start
 chown root:root /run/session/start && chmod 0444 /run/session/start
 
-# The dual mode (experiment): the graded episode's service (online/graded_service.py), ONE episode of the grader's
+# The dual mode: the graded episode's service (online/graded_service.py), ONE episode of the grader's
 # hidden set (online/episode.json: a hidden unit and its seed) that the agent plays itself through
 # ~/graded/client.py's connect_graded(). It runs the grader's own cell: /opt/arb-online/cell holds the payload's copies
 # of the simulator, the environment, the episode's credit and the cameras' renderer (byte copies of tests/), readable

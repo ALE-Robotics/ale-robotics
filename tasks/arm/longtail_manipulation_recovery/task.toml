@@ -9,7 +9,7 @@ artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 # tests/hidden/, selected by the rule and the amendments recorded in tests/hidden/selection.json), from cameras,
 # proprioception and wrist force.
 #
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean, each item its measured score. The controller item is main's, unchanged: the controller on the 21
 # hidden states with main's job time limits, robot units, deadlines, caps, pauses and launcher rules
 # (tests/offline_verify.py, byte-identical to main's tests/verify.py), on the controller frozen when the agent starts

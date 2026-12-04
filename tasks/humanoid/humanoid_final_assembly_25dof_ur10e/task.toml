@@ -16,7 +16,7 @@
 # The cell's hidden kit (tests/gt/) is not in the repository: the grader unpacks it at verify start from the asset
 # dataset (pinned by sha256 and file count), or from a maintainer's local copy tests/assets/gt.tar.xz.
 #
-# DUAL MODE (experimental; never merged into main): one session, one verify, two scoring items, reward = their mean,
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward = their mean,
 # each item as measured (no item is divided by an anchor; tests/anchor.json, tests/anchor_offline.json = main's
 # anchor.json and tests/anchor_online.json are the reference's review records).
 # * The program item is main's grading above, unchanged (tests/offline_verify.py = main's verify.py with a verdict

@@ -1,4 +1,4 @@
-"""The oracle of the dual mode's graded episode (experiment): the task's privileged reference (oracle/oracle_main.py's
+"""The oracle of the dual mode's graded episode: the task's privileged reference (oracle/oracle_main.py's
 Oracle, the same object that answers the grading wire, driving the fitter's program) played on the graded board
 through the agent-side client (~/commission/client.py), as the agent account; it hands the job over at its end.
 solution/solve.sh runs it after it has left main's reference submission in the submission folder, which the start then

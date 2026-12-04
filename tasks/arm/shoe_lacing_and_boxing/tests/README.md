@@ -5,7 +5,7 @@ its wire in `cell_api.md`. This page records the design decisions, what the grad
 known to be rough in version 0.2 (2026-10-30, Yuanfang Peng; reference lacing and the lace physics reworked 2026-11-05;
 the lid tray's delivery spot 2026-11-07).
 
-**This copy is the DUAL MODE (experimental branch, 2026-11-18; section 7)**: main's program item (sections 1-5,
+**This task is in the DUAL MODE (since 2026-11-18; section 7)**: main's program item (sections 1-5,
 unchanged) and the online graded episode (section 6) in one session and one verify, the reward the mean of the two,
 each as measured (since 2026-12-03).
 
@@ -388,8 +388,8 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
 ## 6. The online variant (experimental, 2026-11-17)
 
 The owner's experiment on seven quasi-static behavior tasks: instead of leaving a program that a verifier runs on the
-hidden episodes, the agent plays ONE hidden episode itself during its session. Rules O1-O12 of the experiment's
-contract; what they became here:
+hidden episodes, the agent plays ONE hidden episode itself during its session. Rules O1-O12
+(docs/dual-mode-scoring.md); what they became here:
 
 * **The graded episode (O1).** Drawn once from the offline hidden set (`hidden/seeds.json`, six seeds run as
   ep01-ep06) with OS entropy on 2026-11-18T04:36:44Z: `python3 -c 'import secrets; print(secrets.randbelow(6))'`
@@ -444,10 +444,10 @@ contract; what they became here:
   `cell_manual.md` one sentence on the budgets (the three copies and `given_hashes.json` follow). The practice
   facilities (`LocalCell`, `practice/grade.py`, the example) are unchanged.
 
-## 7. The dual mode (experimental, 2026-11-18)
+## 7. The dual mode (since 2026-11-18; docs/dual-mode-scoring.md)
 
 The owner's decision: offline and online are two scoring items of one task, scored as their mean, in one session and
-one verify, with the program frozen at the start (rules DM1-DM8 of the experiment). What they became here:
+one verify, with the program frozen at the start (rules DM1-DM8 of docs/dual-mode-scoring.md). What they became here:
 
 * **One verify** (`verify.py`, DM5): (1) the agent account's processes stopped as main's verifier starts
   (`cellkit.lockdown.stop_and_kill_uid`, the account freezer); (2) the record read and checked (O9); (3) the program

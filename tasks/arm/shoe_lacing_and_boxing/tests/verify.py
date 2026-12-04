@@ -1,4 +1,4 @@
-"""Grader of shoe_lacing_and_boxing, DUAL MODE (experimental): one verify stage for the task's two scoring items. Runs
+"""Grader of shoe_lacing_and_boxing, DUAL MODE: one verify stage for the task's two scoring items. Runs
 as ROOT in a separate verifier sandbox (task.toml), with the declared artifacts restored: the agent's submission folder
 and the graded service's record directory (/var/lib/arb-online: the record, and the copy of the submission folder the
 service froze when the graded episode started).

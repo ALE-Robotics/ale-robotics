@@ -1,4 +1,4 @@
-"""Fetch the cell's hidden kit for the graded episode's service (dual mode, experimental): run by
+"""Fetch the cell's hidden kit for the graded episode's service (dual mode): run by
 environment/setup/setup.sh as root before the agent phase (the engine opens the sandbox's network for setup and seals
 it before the agent starts).
 

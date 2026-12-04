@@ -1,5 +1,5 @@
 """Grader of quadruped_hazardous_plant_inspection (a small twelve-actuator quadruped inspecting a legacy nuclear plant
-building with an outdated drawing, sensing only): runs as ROOT in the verify stage. Dual mode (experiment): this is
+building with an outdated drawing, sensing only): runs as ROOT in the verify stage. Dual mode: this is
 main's tests/verify.py, the program item, run by tests/verify.py as a process of its own on /home/user/submission
 (which tests/verify.py first replaces with the copy frozen at the graded start or at the start window's close, when
 one was frozen). Two hooks differ from main, both set only by tests/verify.py: ARB_OFFLINE_ANCHOR names the anchor

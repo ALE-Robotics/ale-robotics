@@ -1,5 +1,5 @@
 """Grader of pump_skid_startup_and_operation (a rail-mounted Panda operating a pump skid, camera-only): runs as ROOT in the
-verify stage. Dual mode (experiment): this is main's tests/verify.py, the program item, run by tests/verify.py as a
+verify stage. Dual mode: this is main's tests/verify.py, the program item, run by tests/verify.py as a
 process of its own on /home/user/submission (which tests/verify.py first replaces with the copy frozen at the earlier
 of the graded start and the close of the start window, when one was made). Two hooks differ from main, both set only
 by tests/verify.py:

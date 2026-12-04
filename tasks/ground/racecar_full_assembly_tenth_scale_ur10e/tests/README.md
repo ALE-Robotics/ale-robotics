@@ -8,7 +8,7 @@ the probes and their evidence files) is not part of the repository: this note an
 maintainer needs, and "How to redo" lists the checks that run from the repository. No value of the hidden set (seeds,
 layout digests, the bench plan, the oracle token) appears outside `hidden/`, except on the dual-mode branch (below).
 
-**Dual mode (experimental branch, never merged into main).** `verify.py` grades two items: main's grader, unchanged, is
+**Dual mode (docs/dual-mode-scoring.md).** `verify.py` grades two items: main's grader, unchanged, is
 `offline_verify.py` (main's `verify.py` with a verdict hook), run on the program frozen at the graded start; the live
 item is the record of the one graded episode the agent plays during its session (`online.json`, `anchor_online.json`;
 `anchor_offline.json` is main's `anchor.json`). The reward is the mean of the two items, each its score as measured:

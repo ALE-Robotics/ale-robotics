@@ -1,4 +1,4 @@
-"""Grader for cable_routing_through_clips, dual mode (experimental; never merged into main): one verify for two items.
+"""Grader for cable_routing_through_clips, dual mode: one verify for two items.
 
 Runs as root in a SEPARATE verifier sandbox (tests/Dockerfile: no desktop session). The agent had one session for two
 scoring items, scored together:

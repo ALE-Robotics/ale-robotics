@@ -1,4 +1,4 @@
-"""longtail_manipulation_recovery, dual mode (experiment, branch exp/dual-mode-scoring): the controller item and the
+"""longtail_manipulation_recovery, dual mode: the controller item and the
 graded episode, on main's version 2 (#244: the robot's own sensors on the wire, each job's own time limit, 21 states).
 
 The controller item is main's grading, unchanged (tests/offline_verify.py is main's tests/verify.py, its review record

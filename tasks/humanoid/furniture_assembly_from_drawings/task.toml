@@ -1,5 +1,5 @@
 # furniture_assembly_from_drawings (Physical Execution, humanoid; built 2026-10-30 by Yuanfang Peng), DUAL MODE
-# (experiment branch, 2026-11-18, on main's revision of #243 since 2026-12-03: never merged into main).
+# (since 2026-11-18, on main's revision of #243 since 2026-12-03; docs/dual-mode-scoring.md).
 #
 # A furniture-assembly service on site: two Unitree G1 humanoids (29 DoF, Dex3-1 hands) must build the B930 flat-pack
 # bookcase (two side panels, top, bottom, fixed shelf and a hardboard back, joined by dowels) exactly as its drawings

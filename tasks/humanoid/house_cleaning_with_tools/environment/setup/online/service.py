@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""house-cell-online: the cell service of house_cleaning_with_tools's graded episode (dual mode, experimental).
+"""house-cell-online: the cell service of house_cleaning_with_tools's graded episode (dual mode).
 
 The agent drives ONE hidden graded episode of the house cell itself, during its session, through this service. The
 service writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor write)

@@ -1,6 +1,6 @@
 """Grader of tensegrity_collapsed_warehouse_void_search (a three-strut cable-driven tensegrity rolling robot searches
 the void under a collapsed slab of a warehouse, steered off-board from a fixed overhead RGB-D camera): runs as ROOT
-in the verify stage. Dual mode (experiment): this is main's tests/verify.py, the program item, run by tests/verify.py
+in the verify stage. Dual mode: this is main's tests/verify.py, the program item, run by tests/verify.py
 as a process of its own on /home/user/submission (which tests/verify.py first replaces with the copy frozen at the
 graded start or at the start window's close, when one was frozen). Two hooks differ from main, both set only by
 tests/verify.py: ARB_OFFLINE_ANCHOR names the anchor file (anchor_offline.json, main's anchor) and ARB_OFFLINE_VERDICT

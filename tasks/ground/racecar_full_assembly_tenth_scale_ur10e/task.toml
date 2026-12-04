@@ -19,7 +19,7 @@
 # from the benchmark's asset dataset (pinned by sha256), or from a maintainer's local copy tests/assets/gt.tar.xz when
 # that is present.
 #
-# DUAL MODE (experimental; never merged into main): one session, one verify, two scoring items, reward = their mean,
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward = their mean,
 # each item its own score as measured (no anchor divides it; tests/anchor.json for dual_mode_score,
 # tests/anchor_offline.json = main's and tests/anchor_online.json record what the oracle measures: 1.0 on each).
 # * The program item is main's grading above, unchanged (tests/offline_verify.py = main's verify.py with a verdict

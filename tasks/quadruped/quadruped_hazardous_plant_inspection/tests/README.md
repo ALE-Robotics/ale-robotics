@@ -1,6 +1,6 @@
 # quadruped_hazardous_plant_inspection: maintainers' notes
 
-**Dual mode (experimental, 2026-11-23; this branch only, never merged into main).** One session, one verify, two
+**Dual mode (since 2026-11-23; docs/dual-mode-scoring.md).** One session, one verify, two
 scoring items, reward = their mean, each item its own measured score (since 2026-12-03, as on main: nothing is divided
 by an anchor):
 

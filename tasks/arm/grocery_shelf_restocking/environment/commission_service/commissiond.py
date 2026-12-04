@@ -22,7 +22,7 @@ or {"id": ..., "error": code, "detail": text}. Methods: status, reset {unit, epi
 (the cameras now, no step; it answers on an ended bench too, until the next reset), probe (a perturbed copy of the
 last observation, as the grader's repeated requests carry), close.
 
-Commissioning ends when the graded episode starts (the dual mode's rule O13, experimental branch): offline, a
+Commissioning ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a
 controller is commissioned before it is graded, never during its graded run. The graded episode's service
 (environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded episode
 (before anything of it is served), in a directory only that service's account can write. From then on this service

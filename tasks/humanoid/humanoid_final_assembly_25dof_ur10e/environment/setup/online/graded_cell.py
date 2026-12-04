@@ -1,4 +1,4 @@
-"""The graded episode's cell, for graded_server.py (dual mode, experimental): the humanoid assembly cell built exactly as
+"""The graded episode's cell, for graded_server.py (dual mode): the humanoid assembly cell built exactly as
 the offline grader's `run_episode` (tests/verify.py) builds an episode's cell, and the episode's value exactly as that
 verify.py's `episode_value` computes it. The cell's code is the offline grader's own, byte-identical (online/cell/ is a
 copy of the grader's tests/arm, tests/render_seam and tests/cell_roots.py), installed by setup.sh where only the lab

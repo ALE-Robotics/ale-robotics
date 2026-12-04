@@ -1,4 +1,4 @@
-"""Grader of uav_assembly_agipix_xarm7, DUAL MODE (experimental; never merged into main): one verify stage for the
+"""Grader of uav_assembly_agipix_xarm7, DUAL MODE (docs/dual-mode-scoring.md): one verify stage for the
 task's two scoring items. Runs as ROOT in a separate verifier sandbox (task.toml), with the declared artifacts
 restored: the agent's submission folder and the graded episode's record directory (/var/lib/arb-online: the record,
 and the copy of the submission folder the service froze).

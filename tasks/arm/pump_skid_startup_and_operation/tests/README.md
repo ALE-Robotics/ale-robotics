@@ -425,9 +425,9 @@ the graded episode starts (it then closes, O13 below); the offline grader is `ve
   name `practice_closed`. The instruction's session note says what O6 says: a session that stops while the graded
   episode runs leaves it scored as it stood after the last request.
 
-## 8. The dual mode (experiment, 2026-11-18; never merged into main)
+## 8. The dual mode (since 2026-11-18; docs/dual-mode-scoring.md)
 
-On the branch `exp/dual-mode-scoring` the task has two items, one session and one verify; the reward is their mean,
+In the dual mode the task has two items, one session and one verify; the reward is their mean,
 each as measured since 2026-12-03 (until then each was normalised by its own anchor, cap and `full_at`).
 
 * **The program item** is main's offline grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks
@@ -444,7 +444,7 @@ each as measured since 2026-12-03 (until then each was normalised by its own anc
   skipped and counted; main's 60 MB cap, plus at most 10,000 entries and 32 levels so the copy ends in bounded time and
   the record directory stays within the engine's artifact limits; over a cap: `too_large`, no copy). A copy that fails
   refuses the start, nothing charged; then the practice flag (O13), then the charge. The program freezes at the
-  earlier of the graded start and the close of the start window (the coordinator's correction of 2026-11-18): when
+  earlier of the graded start and the close of the start window (a correction of 2026-11-18): when
   `prep_s` runs out with no start, the worker's timer has the supervisor make the same copy then and writes a record
   with `started` false and `freeze` `prep_window_closed`, which `verify.py` grades; the session-end submission is graded
   only when nothing was frozen (the session ended first) or no usable record of a freeze exists. The record gains

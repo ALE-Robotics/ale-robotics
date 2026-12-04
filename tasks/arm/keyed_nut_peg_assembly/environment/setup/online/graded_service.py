@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""graded_service: the graded episode of keyed_nut_peg_assembly (dual mode, experimental; never merged into main).
+"""graded_service: the graded episode of keyed_nut_peg_assembly (dual mode).
 
 Started once by environment/setup/setup.sh as root, cwd = the setup stage (/opt/ale/setup, root-only while the agent
 works), before the agent's session:

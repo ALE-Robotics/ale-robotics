@@ -40,7 +40,7 @@ setsid runuser -u jarbench -- /usr/bin/env -i PATH=/usr/bin:/bin /bin/bash /opt/
 for _ in $(seq 1 120); do [ -S /run/jarbench/commission.sock ] && break; sleep 0.5; done
 [ -S /run/jarbench/commission.sock ] || { echo "[setup] the commissioning service did not come up" >&2; exit 1; }
 
-# The dual mode (experiment, never merged into main): the graded episode's service (online/graded_service.py), ONE
+# The dual mode: the graded episode's service (online/graded_service.py), ONE
 # episode of the grader's hidden set (online/episode.json) that the agent plays itself through ~/graded/client.py's
 # connect_graded(). It runs the grader's own simulator: online/cell/ holds byte copies of tests/jar_sim.py,
 # jar_render.py, jar_look.json, jar_env.py and episode.py, root-only here; the worker checks them against

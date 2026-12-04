@@ -33,7 +33,7 @@ _HERE = Path(__file__).resolve()
 _CANDIDATES = [_HERE.parents[1] / "tasks" / "ground" / SLUG, _HERE.parents[2] / SLUG]
 TASK = next((p for p in _CANDIDATES if (p / "tests" / "verify.py").is_file()), _CANDIDATES[0])
 TESTS = TASK / "tests"
-# the grader's set functions: in the dual mode (the experimental branch) main's grader is tests/offline_verify.py
+# the grader's set functions: in the dual mode main's grader is tests/offline_verify.py
 VERIFY = TESTS / "offline_verify.py" if (TESTS / "offline_verify.py").is_file() else TESTS / "verify.py"
 HIDDEN = TESTS / "hidden"
 SET_PATH = HIDDEN / "episodes.json"

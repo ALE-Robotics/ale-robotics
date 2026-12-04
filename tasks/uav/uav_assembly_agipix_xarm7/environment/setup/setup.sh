@@ -7,7 +7,7 @@
 #     verification is separate (task.toml), and tests/test.sh builds the grader's own root-owned, read-only copy of the
 #     same givens in the fresh verifier sandbox, from the image's task assets and tests/setup_payload/, a byte copy of
 #     payload/ here (change both together, then tests/given_hashes.json).
-# (2) The graded episode's cell service (online/service.py; dual mode, experimental): the dedicated account `arbcell`
+# (2) The graded episode's cell service (online/service.py; dual mode): the dedicated account `arbcell`
 #     (created here so that the image stays as main builds it); the cell's copy online/cell (a byte copy of the cell's
 #     part of tests/) installed at /opt/arb-online/cell, root:arbcell 0750 / 0640, which the agent's account cannot
 #     read; then the service, which reads the hidden graded episode (online/episode.json, root-only here) as root,

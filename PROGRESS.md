@@ -7,7 +7,9 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-03 (§23: the graders score as measured: the kit's reward is the
+> Last updated: 2026-12-04 (§24: static tasks are scored on two items, the program offline and
+> one live graded episode, in one session; the 28 static tasks carry both, and every new static
+> task must). Before that: 2026-12-03 (§23: the graders score as measured: the kit's reward is the
 > task's metric itself, the benchmark's gate accepts a reference solution at its review
 > line, and `tests/anchor.json` is review material; every task carries the new kit, the
 > grasp task's metric is a fraction, `keyed_nut_peg_assembly` is at amendment 13, and four
@@ -24,22 +26,6 @@
 > `tasks/cards.toml`, the `ground` platform, the merge gate and the GPU-model check); 2026-11-14 (§12: the grasp task pins OpenBLAS
 > to its Haswell kernels); 2026-11-09 (§11: `vendor/ale` @ `bfb7505`, a task names its GPU
 > models); 2026-11-07 (§10: the asset dataset is renamed `ale-robotics-assets`).
->
-> **This branch, `exp/dual-mode-scoring` (2026-11-18), is an exploration line and is never merged
-> into main.** It gives static tasks (the robot can hold still safely and the world does not change
-> by itself while it waits) a dual form: one session and one verify. The program the agent leaves is
-> frozen when the graded episode starts (or when the preparation window closes) and scored offline
-> on the hidden set exactly as main scores it; the agent also plays one hidden graded episode itself,
-> through a service it can neither read nor write, and the separate verifier scores the record that
-> service leaves in `/var/lib/arb-online` (a declared artifact). The reward is the mean of the two
-> items. Dynamic tasks (continuous control at the system's own rate, or a world that moves by itself)
-> stay offline only. The first seven tasks: `arm_hidden_mechanism_box`, `kitchen_appliance_tending`,
-> `shoe_lacing_and_boxing`, `object_finding_and_organizing_on_messy_desk`,
-> `furniture_assembly_from_drawings`, `house_cleaning_with_tools`, `pump_skid_startup_and_operation`;
-> the static behavior, mobile and assembly tasks added to main since then follow (28 tasks on 2026-12-03, on main
-> `260dee87`, scores as measured: each item is its own measured score and the reward their mean; on 2026-12-04 main
-> `7c832cde`, with the repairs of lab, pump skid, grocery, pipe spool v2.2 and plant inspection). Each task folder
-> here is main's task at that commit plus its dual form. The rules and the per-task status are in the pull request.
 
 ## 0. 2026-09-07 — created by the rebrand from "ALE Robotics"
 
@@ -1497,6 +1483,55 @@ tasks, which vendor the kit in the same pull request.
     score if a grader ever passes one; no task does, and the lint now refuses such a metric
     name before a run. The schema of the registry export is tighter without a version bump
     (above). Both stay as they are.
+
+## 24. 2026-12-04 — static tasks are scored on two items (the dual mode)
+
+The owner's decisions (2026-11-18, after the online-episode experiment of draft pull request
+#106; 2026-12-04, for the merge): a static task is scored on the program the agent leaves and on
+one hidden episode the agent plays itself, as two items of one task, scored as their mean; and
+every static task carries both items, new ones included.
+
+- **What a static task is.** The robot can hold still safely and the world does not change by
+  itself while it waits: fixed-base manipulation, assembly cells, mobile robots that can stop and
+  stand, hover or keep station. A mobile robot is ruled static by measurement (no drift with no
+  command or after the task's own zero command; nothing that advances on wall-clock time). A
+  dynamic task (control at the system's own rate, a world that moves by itself) and a task with no
+  live episode stay offline only.
+- **The form.** One session, one verify stage. The program is frozen at the earlier of the graded
+  start and the close of the preparation window (the offline agent budget), by the graded
+  service's root side, into a snapshot the agent cannot read; the offline item grades that
+  snapshot with the offline grader unchanged. The online item reads the record the graded service
+  leaves in `/var/lib/arb-online` (a declared artifact). The reward is `dual_mode_score`, the mean
+  of the two measured scores; `offline_measured` and `online_measured` ride beside it.
+- **The rules** are in `docs/dual-mode-scoring.md` (O1-O13 for the graded episode, DM1-DM11 for
+  the two items; the tasks' texts cite these numbers). `CONTRIBUTING.md` and
+  `docs/contributing-a-task.md` (section 5) state the rule for contributors.
+- **The 28 tasks.** The first seven (2026-11-18): `arm_hidden_mechanism_box`,
+  `kitchen_appliance_tending`, `shoe_lacing_and_boxing`, `object_finding_and_organizing_on_messy_desk`,
+  `furniture_assembly_from_drawings`, `house_cleaning_with_tools`, `pump_skid_startup_and_operation`;
+  fifteen more (2026-11-23/24): `keyed_nut_peg_assembly`, `pantry_jar_refilling`,
+  `lab_sample_handling`, `longtail_manipulation_recovery`, `earthquake_search_and_rescue`,
+  `quadruped_hazardous_plant_inspection`, `freeflyer_uncrewed_station_caretaking` and the eight
+  full-assembly cells; six more (2026-12-03): `grocery_shelf_restocking`,
+  `pipe_spool_push_fit_assembly`, `cabinet_door_hanging`, `cable_routing_through_clips`,
+  `humanoid_final_assembly_25dof_ur10e`, `tensegrity_collapsed_warehouse_void_search` (static by
+  measurement). Each is main's task at its current version plus the dual form: the offline grader
+  byte for byte (or with documented hooks only), the kit identical to `shared/robotics_grader/`,
+  scores as measured (§23). `pantry_jar_refilling`, `longtail_manipulation_recovery` and
+  `furniture_assembly_from_drawings` were converted again on their hardened versions, their graded
+  episodes drawn again from the new hidden sets.
+- **Validated** once each on engine `01de168` after its last change of grading (untouched 0.0, the
+  oracle at or above `value` x `full_at`); the validate ids are in each task's `tests/anchor.json`.
+  The texts of the 28 tasks were written while the form lived on a branch; for the merge their
+  comments, docstrings, notes and verifier-side READMEs were reworded. That changed no executed
+  code and no data a grader reads (checked file by file: Python ASTs equal without docstrings,
+  TOML and JSON equal as parsed without their `note` and `source` fields, shell and Dockerfiles
+  equal without comment lines, no old file content pinned by a hash anywhere in the tree).
+- **Identity.** Every one of the 28 slugs has a new identity record; results recorded against
+  their offline versions no longer match the current identity.
+- **A change to a dual task** keeps both items in step (DM11): the offline grader as the offline
+  version would be, the graded episode drawn again when the hidden set is replaced, then one
+  validate.
 
 ## Open items
 

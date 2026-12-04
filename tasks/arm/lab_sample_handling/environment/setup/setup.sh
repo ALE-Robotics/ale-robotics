@@ -2,7 +2,7 @@
 # Setup — runs as trusted root, cwd = this staged folder (/opt/ale/setup, root-only), before the agent phase:
 # stage the agent-visible payload (the equipment's documents, the commissioning client and runner, the graded
 # episode's client and runner, the wire skeleton, the session-time script) into the agent home, write the session's
-# time stamp, and start the graded episode's service and the commissioning service. Dual mode (experiment): online/
+# time stamp, and start the graded episode's service and the commissioning service. Dual mode: online/
 # holds the graded episode (online/episode.json: one hidden episode, its unit's properties and its seed), which
 # stays root-only here while the agent works; the rest of this folder holds nothing hidden.
 set -euo pipefail
@@ -28,7 +28,7 @@ install -d -o root -g root -m 755 /run/session
 date -u +%s > /run/session/start
 chown root:root /run/session/start && chmod 0444 /run/session/start
 
-# The graded episode's service (dual mode, experiment; online/graded_service.py): ONE episode of the grader's hidden
+# The graded episode's service (dual mode; online/graded_service.py): ONE episode of the grader's hidden
 # set (online/episode.json), which the agent plays itself through ~/graded/client.py. It runs the grader's own
 # simulator: the image's byte copies under /opt/labbench-commission (lab_sim.py, lab_env.py, box_transport_env.py,
 # lab_render.py, lab_look.json) and online/episode.py, copied here into online/sim/, root-only, before any other

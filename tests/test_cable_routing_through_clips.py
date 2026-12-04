@@ -7,7 +7,7 @@ one the pre-registered rule gives (tests/review/PREREG.md), and the numbers the 
 
 Standard library only (the host-side suite has no numpy): files are read as text and syntax trees, not run.
 
-On the dual mode's experimental branch main's grader is tests/offline_verify.py (main's tests/verify.py byte for byte;
+In the dual mode main's grader is tests/offline_verify.py (main's tests/verify.py byte for byte;
 tests/verify.py grades both items, tests/test_cable_routing_through_clips_dual_mode.py), the graded board's seed lives
 in the root-only setup folder environment/setup/online/ (never in an image, never the agent's), and the session is the
 2-hour preparation window within a 5-hour session.

@@ -18,7 +18,7 @@ The anchor is the lowest work_score of the recorded full verifies of the privile
 full_at under which those verifies still reach the review line (value x full_at). Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
 privileged calls (the PR author's public cell code, byte-identical to the grader's) are pinned as they are.
 
-DUAL MODE (experimental branch, 2026-11-18): main's program item and the online graded episode in one session and one
+DUAL MODE (since 2026-11-18): main's program item and the online graded episode in one session and one
 verify. Main's tests/verify.py lives on byte for byte as tests/offline_verify.py (the dual verify.py runs it for the
 program item), main's anchor.json as anchor_offline.json, the online variant's as anchor_online.json; anchor.json is the
 combined metric's (dual_mode_score: what the oracle measured on it in the version's confirmation validate, with main's

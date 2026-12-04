@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""rov-cell-online: the cell service of rov_final_assembly_and_trim_single_arm's graded episode (dual mode,
-experimental).
+"""rov-cell-online: the cell service of rov_final_assembly_and_trim_single_arm's graded episode (dual mode).
 
 The agent drives ONE hidden graded episode of the station's cell itself, during its session, through this service. The
 service writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor write)

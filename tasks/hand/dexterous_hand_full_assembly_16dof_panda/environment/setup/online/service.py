@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""hand-cell-online: the cell service of dexterous_hand_full_assembly_16dof_panda's graded episode (dual mode,
-experimental).
+"""hand-cell-online: the cell service of dexterous_hand_full_assembly_16dof_panda's graded episode (dual mode).
 
 The agent plays ONE hidden graded episode of the hand cell itself, during its session, through this service. The service
 writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor write) and the

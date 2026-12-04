@@ -22,7 +22,7 @@ or {"id": ..., "error": code, "detail": text}. Methods: status, reset {board}, s
 cameras now, no step), probe (the other copy of the last observation, as the grader's repeated requests carry),
 close.
 
-Practice ends when the graded episode starts (the dual mode's rule O13, experimental branch): offline, a controller is
+Practice ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a controller is
 commissioned before it is graded, never during its graded run. The graded episode's service
 (environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded episode
 (before its first observation is served), in a directory only that service's account can write. From then on this

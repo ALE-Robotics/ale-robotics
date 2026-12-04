@@ -19,7 +19,7 @@ for entry in payload/*; do
 done
 mkdir -p "$HOME_DIR/submission" && chown "$AGENT_USER:$AGENT_USER" "$HOME_DIR/submission"
 
-# The graded episode's service (dual mode, experiment; online/graded_service.py): ONE failure state of the grader's
+# The graded episode's service (dual mode; online/graded_service.py): ONE failure state of the grader's
 # hidden set (online/episode.json and online/state/: byte copies of the state's tests/hidden/ files), which the agent
 # plays itself through ~/graded/client.py, on the grader's own kitchen process (online/code/: byte copies of
 # tests/sim_worker.py, kitchen_sim.py and wire_rules.py) in the image's second RoboCasa tree with the graded kitchens'

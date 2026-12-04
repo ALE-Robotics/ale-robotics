@@ -25,7 +25,7 @@ echo "[setup] givens staged in $HOME_DIR (owner $AGENT_USER)" >&2
 /bin/date -u +%s > /run/session/start
 /bin/chown root:root /run/session/start && /bin/chmod 0444 /run/session/start
 
-# The dual mode (experiment): the graded episode's service (online/graded_service.py), ONE mission of the grader's hidden
+# The dual mode: the graded episode's service (online/graded_service.py), ONE mission of the grader's hidden
 # set (online/episode.json) that the agent drives itself through rubblecell.client.connect_graded(). It runs the
 # grader's own cell: the image's byte copy of tests/rubblecell/ (/opt/rubblecell-training/rubblecell/), copied here,
 # root-only, before any other account runs (the worker checks it against online/service.json's digests and imports it

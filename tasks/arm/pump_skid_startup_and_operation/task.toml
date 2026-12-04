@@ -31,7 +31,7 @@
 # sites, never a graded one, 12 shifts, the graded episode's budgets, no truth, no score, no debrief); the simulator's
 # code and every ground truth stay out of its reach.
 #
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean. The program item is main's, unchanged: operate.py's solve(cell) on the 8 hidden sites with main's
 # budgets and its rerun of an episode in which the cell failed (tests/offline_verify.py), on the program frozen when
 # the agent starts the graded episode (the graded episode's root supervisor copies /home/user/submission into the

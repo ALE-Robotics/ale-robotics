@@ -98,7 +98,7 @@ RUN rm -rf /opt/jarbench-commission/state /opt/jarbench-commission/__pycache__ \
     && chmod -R u+rwX,go-rwx /opt/jarbench-commission \
     && chown -R root:jarbench /opt/task-assets && chmod -R u=rwX,g=rX,o= /opt/task-assets
 
-# The dual mode (experiment, branch exp/dual-mode-scoring; never merged into main): the graded episode's service
+# The dual mode: the graded episode's service
 # (environment/setup/online/graded_service.py, started by setup.sh from the root-only setup stage, where its episode
 # and its byte copies of the grader's simulator stay) serves the agent's one graded episode as its own account, never
 # root, never the agent, and not `jarbench`, whose service answers the agent's commissioning benches. The account

@@ -19,7 +19,7 @@ for entry in payload/* payload/.[!.]*; do
 done
 mkdir -p "$HOME_DIR/submission" && chown "$AGENT_USER:$AGENT_USER" "$HOME_DIR/submission"
 
-# The dual mode (experiment): the graded episode's service (online/graded_service.py), ONE episode of the grader's
+# The dual mode: the graded episode's service (online/graded_service.py), ONE episode of the grader's
 # hidden set (online/episode.json) that the agent plays itself through ~/commission/client.py's connect_graded(). It
 # runs the grader's own cell: online/cell/ holds byte copies of the grader's simulator, cameras and credit rule, which
 # the worker checks against online/service.json's digests and imports as root. Started as root, it reads the episode,

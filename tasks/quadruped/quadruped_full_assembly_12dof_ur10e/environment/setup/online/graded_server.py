@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The graded episode's service of the full-assembly cells (dual mode, experimental): ONE hidden graded episode of the
+"""The graded episode's service of the full-assembly cells (dual mode): ONE hidden graded episode of the
 task's cell, which the agent plays itself during its session, on a Unix socket; and the freeze of the agent's program.
 
 environment/setup/setup.sh starts it as root (cwd = the setup stage, /opt/ale/setup, root-only while the agent works)

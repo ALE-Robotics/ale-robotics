@@ -1,4 +1,4 @@
-"""DUAL MODE (experimental; never merged into main): main's grader with four hooks into tests/dual_mode.py, which
+"""DUAL MODE (docs/dual-mode-scoring.md): main's grader with four hooks into tests/dual_mode.py, which
 make one verify of the two scoring items, reward = their mean (tests/dual_mode.py says how):
   (a) `DUAL = dual_mode.prepare(SUBMISSION, AGENT_USER)`, the line before `EARLY = _early_lockdown()`: the agent
       account's processes stopped, the graded episode's record read, the program the offline item grades put in

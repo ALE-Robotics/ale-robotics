@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""graded_service: the graded episode of pump_skid_startup_and_operation (the online variant, experimental).
+"""graded_service: the graded episode of pump_skid_startup_and_operation (dual mode).
 
 Started once by environment/setup/setup.sh as root, cwd = the setup stage (/opt/ale/setup, root-only while the agent
 works), before the agent's session:

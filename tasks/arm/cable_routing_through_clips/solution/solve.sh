@@ -6,7 +6,7 @@
 # the cell, within the step limit and without overloading the connector. Runs as the agent account with the agent's
 # timeouts and network policy; reads nothing outside solution/.
 #
-# Dual mode (experiment, never merged into main), for both items in this order (the program must be in place before
+# Dual mode, for both items in this order (the program must be in place before
 # the graded start freezes it): 1. main's oracle below writes the reference controller and its token into the
 # submission; 2. play_graded.py starts the graded episode with the same token (the graded episode's service compares
 # its sha256 with the one it holds; at that start it freezes the submission folder, which then holds step 1's

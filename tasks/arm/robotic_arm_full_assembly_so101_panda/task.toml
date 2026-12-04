@@ -12,7 +12,7 @@
 # the privileged reference assembler (tests/arm/assembly_full/reference.py) with a 256-bit token: it runs inside the cell
 # on the bench plan's nominal layout. Grader knobs live in tests/grader_config.json.
 #
-# DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
+# DUAL MODE (since 2026-11-24; docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward =
 # their mean, each item its measured score (re-synced with main on 2026-12-03: scores as measured, nothing divided
 # by an anchor; tests/anchor_offline.json = main's anchor.json, tests/anchor_online.json and tests/anchor.json, the
 # combined dual_mode_score, are the reference's review records).

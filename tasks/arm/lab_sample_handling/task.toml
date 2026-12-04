@@ -9,7 +9,7 @@
 # credit). The grader drives the agent's controller over a stdio wire on a fixed hidden set of 12 episodes.
 # Structure after tasks/arm/kitchen_appliance_tending; the service after tasks/arm/pump_skid_startup_and_operation.
 #
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean. The controller item is main's, unchanged: the controller on the 12 hidden episodes with main's
 # budgets, probe lock and gates (tests/offline_verify.py, byte-identical to main's tests/verify.py), on the controller
 # frozen when the agent starts the graded episode (the graded episode's root supervisor copies /home/user/submission

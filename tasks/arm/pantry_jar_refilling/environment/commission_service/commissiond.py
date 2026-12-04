@@ -22,7 +22,7 @@ or {"id": ..., "error": code, "detail": text}. Methods: status, reset {unit, epi
 (the cameras now, no step), probe (a perturbed copy of the last observation, as the grader's repeated requests
 carry), close.
 
-The dual mode (experiment): the service closes when the graded episode starts (rule O13 of the online episode:
+The dual mode: the service closes when the graded episode starts (rule O13 of docs/dual-mode-scoring.md:
 offline, a controller is never commissioned in the middle of its graded run). The graded episode's service
 (environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded
 episode (before anything of it is simulated), in a directory only that service's account can write. From then on

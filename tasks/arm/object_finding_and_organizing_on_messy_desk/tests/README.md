@@ -5,7 +5,7 @@ the geometry in `environment/setup/payload/task_card.md`. The code is `env.py` (
 its state machine) and `messy_desk_score.py` (the score), both in this folder; the agent has
 neither (see "The desk lab instead of the practice simulator" below).
 
-## Dual mode (experimental branch `exp/dual-mode-scoring`, 2026-11-18)
+## Dual mode (since 2026-11-18; docs/dual-mode-scoring.md)
 
 One task, one session, one verify, two scoring items; the reward is their mean (rules DM1-DM11 on top of the online
 rules below).

@@ -1,4 +1,4 @@
-"""Grader for lab_sample_handling, dual mode (experimental): one verify for the two scoring items.
+"""Grader for lab_sample_handling, dual mode: one verify for the two scoring items.
 
 Runs as root in a SEPARATE verifier sandbox (tests/Dockerfile's image). The agent had one session for two items,
 scored together:

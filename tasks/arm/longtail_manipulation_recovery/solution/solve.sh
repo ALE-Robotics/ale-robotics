@@ -3,7 +3,7 @@
 # oracle_main.py, the recorded rescue action sequences and the 256-bit oracle token as .oracle_token; the grader compares
 # the token's sha256 with tests/oracle_token.sha256 and, on a match, tells this controller which hidden state each
 # episode is. Each sequence is the executed action list of a successful rescue rollout recorded on the authoring machine.
-# Dual mode (experiment): both items, in this order (the controller must be in place before the graded start freezes
+# Dual mode: both items, in this order (the controller must be in place before the graded start freezes
 # it):
 #   1. main's oracle, unchanged: the reference submission (oracle_main.py, the rescues and the token as .oracle_token)
 #      in /home/user/submission;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uav-cell-online: the cell service of uav_assembly_agipix_xarm7's graded episode (dual mode, experimental).
+"""uav-cell-online: the cell service of uav_assembly_agipix_xarm7's graded episode (dual mode).
 
 The agent drives ONE hidden graded episode of the xArm 7 workcell itself, during its session, through this service. The
 service writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor write)

@@ -11,7 +11,7 @@ unchanged since (their sha256 in that record). The anchor is the reference's rec
 repeated every kept selection run. The grader's simulator carries no ground-truth accessor and no score; the credit
 rule is the grader's own module. The commissioning service's side is in test_keyed_nut_peg_assembly_commissioning.py.
 
-DUAL MODE (experimental branch, 2026-11-24): main's program item and one live graded episode in one session and one
+DUAL MODE (since 2026-11-24): main's program item and one live graded episode in one session and one
 verify. Main's tests/verify.py lives on byte for byte as tests/offline_verify.py (the dual verify.py runs it for the
 program item), main's anchor.json as anchor_offline.json; anchor.json is the reference's record on the combined
 metric (dual_mode_score; scores are as measured, no item is divided by an anchor).

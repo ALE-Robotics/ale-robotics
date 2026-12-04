@@ -20,7 +20,7 @@
 # (gt/: the units' meshes, collision pieces, joints and frames) is never in the image: the grader fetches it at verify
 # start (pinned by its digest and file count).
 #
-# DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
+# DUAL MODE (since 2026-11-24; docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward =
 # their mean, each item its own score as measured (no anchor divides it; tests/anchor.json for dual_mode_score,
 # tests/anchor_offline.json = main's and tests/anchor_online.json record what the oracle measures: 1.0 on each).
 # * The offline item is main's grading above, unchanged, of the program FROZEN at the earlier of the graded start and the

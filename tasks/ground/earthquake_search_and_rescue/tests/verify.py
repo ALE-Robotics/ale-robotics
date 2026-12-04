@@ -1,4 +1,4 @@
-"""Grader of earthquake_search_and_rescue, dual mode (experiment): runs as ROOT in the verify stage, in a separate
+"""Grader of earthquake_search_and_rescue, dual mode: runs as ROOT in the verify stage, in a separate
 verifier sandbox (task.toml). One task, two items, one verdict:
 
   the program item    main's offline grading, unchanged (offline_verify.py: main's tests/verify.py with two hooks): the

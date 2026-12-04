@@ -7,7 +7,7 @@
 #     stage never reads these copies: it runs in a separate sandbox (task.toml) and builds its own root-owned read-only
 #     copy of the same givens from the image's task assets and a byte copy of payload/ here (tests/setup_payload/;
 #     change both together, then tests/given_hashes.json).
-# (2) The graded episode's cell service (online/service.py; dual mode, experimental): the dedicated account `arbcell`
+# (2) The graded episode's cell service (online/service.py; dual mode): the dedicated account `arbcell`
 #     (created here so that the image stays as main builds it); the cell's copy online/cell (a byte copy of the cell's
 #     part of tests/) installed at /opt/arb-online/cell and the cell's hidden kit fetched into /opt/arb-online/gt
 #     (online/fetch_kit.py: the tarball the offline verifier fetches, pinned by sha256; setup has network, the agent

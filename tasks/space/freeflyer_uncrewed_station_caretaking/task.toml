@@ -25,7 +25,7 @@
 # its own account: training module L3, five cards, 150 simulated minutes in at most 30 runs, an observation sheet of
 # categories after each); the simulator's code, the site generator and every ground truth of a scored site stay out of
 # its reach.
-# Dual mode (experimental; two scoring items of one task, one session, one verify): the agent also flies ONE hidden
+# Dual mode (two scoring items of one task, one session, one verify): the agent also flies ONE hidden
 # site of the set itself, live, through the graded episode's service (environment/setup/online/: a root supervisor and
 # a worker under its own account that serves the offline grader's own cell on a Unix socket; the agent can read
 # neither the service's data nor its record). Its program is frozen at the earlier of the graded start and the close

@@ -32,7 +32,7 @@ _HERE = Path(__file__).resolve()
 _CANDIDATES = [_HERE.parents[1] / "tasks" / "underwater" / SLUG, _HERE.parents[2] / SLUG]
 TASK = next((p for p in _CANDIDATES if (p / "tests" / "verify.py").is_file()), _CANDIDATES[0])
 TESTS = TASK / "tests"
-# the dual mode (an experimental branch) keeps main's grader byte for byte as tests/offline_verify.py and main's anchor as
+# the dual mode keeps main's grader byte for byte as tests/offline_verify.py and main's anchor as
 # tests/anchor_offline.json; tests/verify.py and tests/anchor.json are then the dual mode's own
 DUAL = (TESTS / "offline_verify.py").is_file()
 VERIFY = TESTS / ("offline_verify.py" if DUAL else "verify.py")

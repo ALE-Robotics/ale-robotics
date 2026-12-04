@@ -1,4 +1,4 @@
-"""keyed_nut_peg_assembly, dual mode (experimental branch; never merged into main): the graded episode's service, the
+"""keyed_nut_peg_assembly, dual mode: the graded episode's service, the
 freeze of the program, and how the verifier uses both.
 
 tests/verify.py runs main's grading of the program (tests/offline_verify.py, main's tests/verify.py byte for byte; its

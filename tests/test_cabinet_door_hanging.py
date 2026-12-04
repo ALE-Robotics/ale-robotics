@@ -7,7 +7,7 @@ environment/setup/payload/ (the agent's home) and solution/oracle/ (the referenc
 
 Standard library only (the host-side suite has no numpy): nothing of the task is imported.
 
-On the dual mode's experimental branch main's grader is tests/offline_verify.py (main's tests/verify.py byte for
+In the dual mode main's grader is tests/offline_verify.py (main's tests/verify.py byte for
 byte; tests/verify.py grades both items, tests/test_cabinet_door_hanging_dual_mode.py), so the grader's checks read
 that file, and the session is the 2-hour preparation window within a 5-hour session.
 """

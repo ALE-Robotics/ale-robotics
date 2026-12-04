@@ -1,5 +1,5 @@
 """Grader of earthquake_search_and_rescue (an SR-2 rescue crawler searching a collapsed building, sensing only): runs
-as ROOT in the verify stage. Dual mode (experiment): this is main's tests/verify.py, the program item, run by
+as ROOT in the verify stage. Dual mode: this is main's tests/verify.py, the program item, run by
 tests/verify.py as a process of its own on /home/user/submission (which tests/verify.py first replaces with the copy
 frozen at the earlier of the graded start and the close of the start window, when the program was frozen). Two hooks
 differ from main, both set only by tests/verify.py: ARB_OFFLINE_ANCHOR names the anchor file (anchor_offline.json,

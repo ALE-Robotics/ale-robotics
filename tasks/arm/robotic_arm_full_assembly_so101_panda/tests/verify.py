@@ -1,5 +1,4 @@
-"""Grader of robotic_arm_full_assembly_so101_panda (the whole arm from loose parts, camera-only), DUAL MODE (experimental;
-never merged into main): runs as ROOT in the verify stage.
+"""Grader of robotic_arm_full_assembly_so101_panda (the whole arm from loose parts, camera-only), DUAL MODE: runs as ROOT in the verify stage.
 
 Dual mode: one session, one verify, two scoring items, each its measured score, reward = their mean. No score is
 divided by what the reference measured: tests/anchor_offline.json (byte-identical to main's tests/anchor.json),

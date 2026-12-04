@@ -10,7 +10,7 @@
 # controller says when the job is done. The agent has the equipment sheets and a commissioning service (three
 # development batches under the service's own account, a window of bench time), not the simulator.
 
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean, each item its measured score. The program item is main's, unchanged: the controller in
 # /home/user/submission/ on the 12 hidden episodes (tests/offline_verify.py, main's tests/verify.py), on the program
 # frozen when the agent starts the graded episode (the graded episode's root supervisor copies /home/user/submission

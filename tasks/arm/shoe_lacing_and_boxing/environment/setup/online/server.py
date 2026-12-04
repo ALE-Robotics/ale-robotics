@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""arb-online: the graded service of shoe_lacing_and_boxing (the dual mode; experimental).
+"""arb-online: the graded service of shoe_lacing_and_boxing (the dual mode).
 
 The agent plays ONE hidden episode itself, during its session, through this service: the offline verifier's own
 cell (shoecell.server.ShoeCellServer, mode "hidden", with the grader's configuration) on the graded episode's seed.

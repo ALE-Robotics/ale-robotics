@@ -1,4 +1,4 @@
-"""Grader of humanoid_final_assembly_25dof_ur10e, dual mode (experimental): two scoring items of one task, one session,
+"""Grader of humanoid_final_assembly_25dof_ur10e, dual mode: two scoring items of one task, one session,
 one verify. Runs as ROOT in the verify stage (separate verification: a fresh verifier sandbox holding only the declared
 artifacts, restored root-owned: the submission and the graded episode's record directory).
 

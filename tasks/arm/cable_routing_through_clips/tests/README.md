@@ -2,7 +2,7 @@
 
 The verify stage's folder: root-only at verify time, absent from the agent's sandbox while the agent works.
 
-## Dual mode (experiment, never merged into main)
+## Dual mode (docs/dual-mode-scoring.md)
 
 One session, one verify, two scoring items, the reward their mean, each its own measured score (the kit of benchmark
 #261):
@@ -55,7 +55,7 @@ stopped at the states named below; 600 control steps (60 s simulated) after each
     to 0.16 N;
   - after the first clip is made and the hand has let go (zero actions): 5.3 mm in 1 s and 8.4 mm at 60 s, still
     0.003 mm per step.
-- **Ruling** (the coordinator of the experiment, 2026-12-03): static, by the precedent of the mobile tasks (a drift
+- **Ruling** (2026-12-03): static, by the precedent of the mobile tasks (a drift
   that happens only in simulated time is static: the lockstep holds, nothing moves while the agent thinks, and the
   robot can be held by a closed-loop step; the earthquake robot's slope creep of 0.4 mm per simulated second and the
   free-flyer's drift in a dark module were accepted the same way).

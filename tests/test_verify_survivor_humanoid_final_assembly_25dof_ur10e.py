@@ -24,7 +24,7 @@ _HERE = Path(__file__).resolve()
 _CANDIDATES = [_HERE.parents[1] / "tasks" / "humanoid" / SLUG, _HERE.parents[2] / SLUG]
 TASK = next((p for p in _CANDIDATES if (p / "tests" / "verify.py").is_file()), _CANDIDATES[0])
 VERIFY = TASK / "tests" / "verify.py"
-# dual mode (the experimental branch): verify.py stops the agent account first (step 1), then runs main's grader,
+# dual mode: verify.py stops the agent account first (step 1), then runs main's grader,
 # tests/offline_verify.py (main's verify.py with two hooks), whose own verify-start lockdown runs again on the program it
 # grades; main's path (_main_locked) lives there
 OFFLINE_VERIFY = VERIFY.with_name("offline_verify.py")

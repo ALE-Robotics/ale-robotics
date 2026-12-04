@@ -6,7 +6,7 @@
 #     reads these copies: it runs in a separate sandbox (task.toml) and builds its own root-owned read-only copy of the
 #     same givens from the image's task assets and a byte copy of payload/ here (tests/setup_payload/; change both
 #     together, then tests/given_hashes.json). Dynamic-only: packages live in environment/Dockerfile.
-# (2) The graded episode's service (dual mode, experimental; online/): the dedicated lab account `arbcell` (created here,
+# (2) The graded episode's service (dual mode; online/): the dedicated lab account `arbcell` (created here,
 #     so the image stays as main builds it); the offline grader's cell code (online/cell, a byte copy of the grader's
 #     tests/arm, tests/render_seam and tests/cell_roots.py) at /opt/arb-online/cell; a root-owned copy of the givens at
 #     /opt/arb-online/payload, built as tests/test.sh builds the grader's /opt/arb (payload/ and the image's task assets;

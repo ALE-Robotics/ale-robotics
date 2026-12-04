@@ -24,7 +24,7 @@
 # log after each exercise, no truth of the site, no score, no debrief); the simulator's code, the site plans and every
 # ground truth stay out of its reach.
 #
-# DUAL MODE (experimental, 2026-11-24; never merged into main): one session, one verify, two scoring items, reward =
+# DUAL MODE (since 2026-11-24; docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward =
 # their mean, each item its own measured score (since 2026-12-03, as on main, nothing is divided by an anchor:
 # tests/anchor_offline.json = main's anchor.json, tests/anchor_online.json and tests/anchor.json, the combined
 # dual_mode_score, are the reference's review records).

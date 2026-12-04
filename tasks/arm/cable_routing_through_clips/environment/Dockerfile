@@ -125,7 +125,7 @@ RUN install -d -o harnessbench -g harnessbench -m 700 /tmp/harnessbench-check \
 # working directory, which must not be a folder the agent can write to. The agent still starts in its home.
 WORKDIR /
 
-# The dual mode (experiment, never merged into main): the graded episode's service
+# The dual mode: the graded episode's service
 # (environment/setup/online/graded_service.py) serves the agent's one graded episode as its own account, never root,
 # never the agent, and not `harnessbench`, whose service answers the agent's commissioning boards (the commissioning
 # service's copy above changes with commissiond.py's practice flag, O13).

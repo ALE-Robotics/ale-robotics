@@ -1,4 +1,4 @@
-"""cabinet_door_hanging, dual mode (experimental branch; never merged into main): the graded episode's service, the
+"""cabinet_door_hanging, dual mode: the graded episode's service, the
 freeze of the program, the call log, and how the verifier uses them.
 
 tests/verify.py runs main's grading of the program (tests/offline_verify.py, main's tests/verify.py byte for byte; its

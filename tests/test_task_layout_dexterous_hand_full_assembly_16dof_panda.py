@@ -67,7 +67,7 @@ class TaskLayout(unittest.TestCase):
         self.assertEqual(cfg["schema_version"], "1.4+ale.1")
         self.assertEqual(cfg["task"]["name"], "grounded-intelligence-initiative/" + SLUG)
         self.assertEqual(cfg["metadata"]["platform"], "hand")
-        # dual mode (experimental): the graded episode's record directory is the second artifact, and the session is
+        # dual mode: the graded episode's record directory is the second artifact, and the session is
         # main's 6 h (the start window) plus the 3 h graded window
         self.assertEqual(cfg["artifacts"], ["/home/user/submission", "/var/lib/arb-online"])
         self.assertEqual((cfg["environment"]["cpus"], cfg["environment"]["memory_mb"]), (8, 16384))

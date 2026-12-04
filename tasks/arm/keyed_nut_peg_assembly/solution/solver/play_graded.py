@@ -1,4 +1,4 @@
-"""The oracle of the dual mode's graded episode (experiment): the task's privileged reference controller
+"""The oracle of the dual mode's graded episode: the task's privileged reference controller
 (oracle_ctrl.KitOracle) played on the graded episode through the agent-side client (~/commission/client.py), as the
 agent account, then finished. solution/solve.sh runs it after it has left main's reference submission in the
 submission folder, which the start then freezes as the program item.

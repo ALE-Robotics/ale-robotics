@@ -24,7 +24,7 @@ the mission log and closes the connection. The allowance: at most `missions` mis
 from their reset; the count survives a restart of the service) and at most `open` at a time; the status is in
 /run/rubblecell/training_status.json (world-readable).
 
-Practice ends when the graded episode starts (the dual mode's rule O13, experimental): offline, a program never trains
+Practice ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a program never trains
 in the middle of its graded mission. The graded episode's service (environment/setup/online/graded_service.py) writes
 the flag GRADED_FLAG the moment the agent starts the graded episode (before anything of it is simulated), in a
 directory only that service's account can write. From then on this service ends every open mission (the event

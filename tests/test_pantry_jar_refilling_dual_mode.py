@@ -1,4 +1,4 @@
-"""pantry_jar_refilling, dual mode (experimental branch; never merged into main): the graded episode's service, the
+"""pantry_jar_refilling, dual mode: the graded episode's service, the
 freeze of the program, the commissioning's close at the graded start, and how the verifier uses both, on version 2
 (#242: the simulator closed to the agent behind a commissioning service, each unit's cameras as mounted with their
 calibration on file, the declared end, the hidden set drawn again).

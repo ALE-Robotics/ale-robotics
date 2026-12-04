@@ -8,7 +8,7 @@ equipment's sheets, the service's client and a runner; none of them holds the si
 
 Standard library only (the host-side suite has no numpy): the service is read as text and a syntax tree, not run.
 
-Dual mode (experiment, branch exp/dual-mode-scoring): main's grader is tests/offline_verify.py (byte-identical to
+Dual mode: main's grader is tests/offline_verify.py (byte-identical to
 main's tests/verify.py), the commissioning service closes when the graded episode starts (its status gains
 `commissioning_closed`), the agent's home gains the graded episode's client and runner (graded/), and the session is
 the 2-hour start window plus the graded episode's 3 hours (test_lab_sample_handling_dual.py tests the rest).

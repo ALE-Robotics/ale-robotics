@@ -7,7 +7,7 @@
   * the public contract: the instruction names every weight-file extension and training-call string that the
     submission checks refuse;
   * the numerics pin: the variables the run regime sets are the ones the instruction and the image name;
-  * the dual mode (experiment branch): main's anchor is the program item's (tests/anchor_offline.json), and the graded
+  * the dual mode: main's anchor is the program item's (tests/anchor_offline.json), and the graded
     episode's service runs the grader's cell, configuration and reference program (the digests and byte copies of
     environment/setup/online/) on a site of the hidden set.
 """

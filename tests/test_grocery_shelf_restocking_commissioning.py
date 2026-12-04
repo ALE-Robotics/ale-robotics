@@ -14,7 +14,7 @@ in two: tests/ and solution/oracle/.
 Standard library only (the host-side suite has no numpy): nothing of the task is imported, and the only code of the
 task that runs is the bench runner's Controller class, on a stand-in controller written in shell (RunnerStart).
 
-DUAL MODE (experimental branch): main's program item and one live graded episode in one session and one verify (their
+DUAL MODE: main's program item and one live graded episode in one session and one verify (their
 own tests: test_grocery_shelf_restocking_dual_mode.py). Main's tests/verify.py lives on byte for byte as
 tests/offline_verify.py (the dual verify.py runs it for the program item): the checks of main's grader read it there
 (MAIN_VERIFY). Of the files frozen by the hidden set's selection, the dual mode changed two (DUAL_CHANGED): the
@@ -64,7 +64,7 @@ MAIN_VERIFY = TASK / "tests/offline_verify.py"
 #: the frozen files the dual mode changed: where main's file is now, and where the dual mode's own part of it begins
 #: (None: main's file is all of it; the part before the cut is main's file)
 DUAL_CHANGED = {"tests/verify.py": ("tests/offline_verify.py", None),
-                "solution/solve.sh": ("solution/solve.sh", b"# Dual mode (experiment, never merged into main)")}
+                "solution/solve.sh": ("solution/solve.sh", b"# Dual mode, for both items")}
 
 
 def flat(text):

@@ -1,4 +1,4 @@
-"""The oracle of the dual mode's graded episode (experiment): the task's privileged reference (oracle/reference.py,
+"""The oracle of the dual mode's graded episode: the task's privileged reference (oracle/reference.py,
 driven by oracle/wire_world.Oracle on a shadow of the world that each observation's `truth` sets) played on the graded
 episode through the agent-side client (~/graded/client.py), as the agent account, then finished. solution/solve.sh
 runs it after it has left main's reference submission in the submission folder, which the start then freezes as the

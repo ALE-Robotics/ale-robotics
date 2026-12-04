@@ -1,4 +1,4 @@
-"""Grader of tensegrity_collapsed_warehouse_void_search, dual mode (experiment): runs as ROOT in the verify stage, in a
+"""Grader of tensegrity_collapsed_warehouse_void_search, dual mode: runs as ROOT in the verify stage, in a
 separate verifier sandbox (task.toml). One task, two items, one verdict, each item as measured:
 
   the program item    main's offline grading, unchanged (offline_verify.py: main's tests/verify.py with two hooks): the

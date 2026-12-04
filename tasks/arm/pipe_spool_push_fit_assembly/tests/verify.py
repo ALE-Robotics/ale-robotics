@@ -1,4 +1,4 @@
-"""Grader for pipe_spool_push_fit_assembly, dual mode (experimental; never merged into main): one verify for the two items.
+"""Grader for pipe_spool_push_fit_assembly, dual mode: one verify for the two items.
 
 Runs as root in a SEPARATE verifier sandbox. The agent had one session for two scoring items, scored together:
   * the program (main's task): the controller it left in /home/user/submission/, graded by main's own grader,

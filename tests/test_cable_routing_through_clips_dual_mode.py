@@ -1,4 +1,4 @@
-"""cable_routing_through_clips, dual mode (experimental branch; never merged into main): the graded episode's service,
+"""cable_routing_through_clips, dual mode: the graded episode's service,
 the freeze of the program, practice closing at the start, the call log, and how the verifier uses them.
 
 tests/verify.py runs main's grading of the program (tests/offline_verify.py, main's tests/verify.py byte for byte; its

@@ -18,7 +18,7 @@ done
 mkdir -p "$HOME_DIR/submission" && chown "$AGENT_USER:$AGENT_USER" "$HOME_DIR/submission"
 echo "[setup] givens staged in $HOME_DIR (owner $AGENT_USER)" >&2
 
-# Dual mode (experimental): the graded episode's service (online/graded_service.py), ONE episode of the grader's fixed
+# Dual mode: the graded episode's service (online/graded_service.py), ONE episode of the grader's fixed
 # hidden set (online/episode.json and its site package, root-only here) that the agent plays itself through
 # voidcell.graded.connect_graded(). It runs the grader's own cell: the image's practice ground holds byte copies of
 # tests/voidcell and tests/voidscore (/opt/voidcell-practice/voidcell, its voidscore/ folder), copied here, before any

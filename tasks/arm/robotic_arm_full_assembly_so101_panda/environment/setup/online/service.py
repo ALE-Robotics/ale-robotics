@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""so101-cell-online: the cell service of robotic_arm_full_assembly_so101_panda's graded episode (dual mode,
-experimental).
+"""so101-cell-online: the cell service of robotic_arm_full_assembly_so101_panda's graded episode (dual mode).
 
 The agent drives ONE hidden graded episode of the full-arm assembly cell itself, during its session, through this
 service. The service writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read

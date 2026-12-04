@@ -228,7 +228,7 @@ vehicles from a vehicle model archive; the people are Microsoft Rocketbox avatar
 clips; the robot's and the kit's drawn parts, the cone, the barrier board, the work light and the stretcher were
 modelled for this task.
 
-## 11. Dual mode (experimental, 2026-11-24; an experiment branch, never merged into main)
+## 11. Dual mode (since 2026-11-24; docs/dual-mode-scoring.md)
 
 One session, one verify, two scoring items, reward = their mean, each item its own measured score (since 2026-12-03,
 as on main: nothing is divided by an anchor):

@@ -20,7 +20,7 @@
 # The oracle submits the privileged reference cleaner with a token, on the same hidden scenes. Grader knobs live in
 # tests/grader_config.json.
 #
-# DUAL MODE (experimental, 2026-11-18; never merged into main): one session, one verify, two scoring items, reward =
+# DUAL MODE (since 2026-11-18; docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward =
 # their mean, each item its measured score (scores as measured, re-synced 2026-12-03 with main's #261). The anchors are
 # the reference's review records, no part of any score: tests/anchor_offline.json = main's tests/anchor.json,
 # tests/anchor_online.json the graded episode's, and tests/anchor.json the reference's measured dual_mode_score.

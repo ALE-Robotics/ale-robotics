@@ -38,7 +38,7 @@ SOLUTION = TASK / "solution"
 EMPTY = hashlib.sha256(b"").hexdigest()
 FETCHER = REPO / "shared" / "task_assets" / "fetch_assets.py"
 PRACTICE_BUNDLES = ("cal", "p1", "p2", "p3")
-# the dual mode (the experimental branch): main's grader lives on as tests/offline_verify.py, the graded episode's
+# the dual mode: main's grader lives on as tests/offline_verify.py, the graded episode's
 # service and its hidden episode under environment/setup/online/ (the setup stage: root-only while the agent works and
 # never part of the image's build context), and the session is the start window plus the graded window
 DUAL = (TESTS / "offline_verify.py").is_file()

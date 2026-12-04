@@ -1,4 +1,4 @@
-"""Grader of pump_skid_startup_and_operation, dual mode (experiment): runs as ROOT in the verify stage, in a separate
+"""Grader of pump_skid_startup_and_operation, dual mode: runs as ROOT in the verify stage, in a separate
 verifier sandbox (task.toml). One task, two items, one verdict:
 
   the program item    main's offline grading, unchanged (offline_verify.py: main's tests/verify.py with two hooks): the

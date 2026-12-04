@@ -1,5 +1,5 @@
 """Grader of house_cleaning_with_tools (one Unitree G1 humanoid cleans a studio apartment after a dinner, with tools,
-camera-only), DUAL MODE (experimental; never merged into main): runs as ROOT in the verify stage.
+camera-only), DUAL MODE (docs/dual-mode-scoring.md): runs as ROOT in the verify stage.
 
 Dual mode: one session, one verify, two scoring items, reward = their mean.
   * The offline item is main's grading, unchanged (everything below this paragraph, from main's tests/verify.py): the

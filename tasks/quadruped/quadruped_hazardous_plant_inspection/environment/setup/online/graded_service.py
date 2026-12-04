@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""plant-graded: the graded episode's service of quadruped_hazardous_plant_inspection (dual mode, experimental).
+"""plant-graded: the graded episode's service of quadruped_hazardous_plant_inspection (dual mode).
 
 The agent drives ONE hidden graded mission of the robot cell itself, during its session, through this service. The
 service writes the mission's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor

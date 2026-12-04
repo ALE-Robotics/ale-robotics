@@ -35,7 +35,7 @@ SERVERS = ("FullArmInfoServer", "OpenArmServer", "QuadInfoServer", "StrutInfoSer
 
 
 def _verify(task):
-    """the task's grader; in the dual mode (the experimental branch) main's grader is tests/offline_verify.py"""
+    """the task's grader; in the dual mode main's grader is tests/offline_verify.py"""
     tests = REPO / "tasks" / task / "tests"
     dual = tests / "offline_verify.py"
     return dual if dual.is_file() else tests / "verify.py"

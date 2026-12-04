@@ -6,7 +6,7 @@
 # with the public robot, controller and step budget. Runs as the agent account; reads nothing
 # outside solution/.
 #
-# Dual mode (experiment, never merged into main), for both items in this order (the program must be in place before
+# Dual mode, for both items in this order (the program must be in place before
 # the graded start freezes it): 1. main's oracle above writes the reference controller and its token into the
 # submission; 2. solver/play_graded.py starts the graded episode with the same token (the graded episode's service
 # compares its sha256 with the one it holds; at that start it freezes the submission folder, which then holds step 1's

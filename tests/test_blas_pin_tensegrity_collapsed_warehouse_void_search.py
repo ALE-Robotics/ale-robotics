@@ -51,7 +51,7 @@ def _task_dir():
 
 TASK = _task_dir()
 TESTS = TASK / "tests"
-# main's grader: in the dual mode (the experimental branch) it is tests/offline_verify.py (main's verify.py with two
+# main's grader: in the dual mode it is tests/offline_verify.py (main's verify.py with two
 # hooks), which the dual tests/verify.py runs as a process of its own, under test.sh's exports, for the program item
 GRADER = TESTS / "offline_verify.py" if (TESTS / "offline_verify.py").is_file() else TESTS / "verify.py"
 RUN_MISSION = TASK / "environment" / "setup" / "payload" / "training" / "run_mission.py"

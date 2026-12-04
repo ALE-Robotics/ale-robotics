@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""void-graded: the graded episode's service of tensegrity_collapsed_warehouse_void_search (dual mode, experimental).
+"""void-graded: the graded episode's service of tensegrity_collapsed_warehouse_void_search (dual mode).
 
 The agent drives ONE hidden graded episode of the search station itself, during its session, through this service. The
 service writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor

@@ -6,7 +6,7 @@
 #     separate (task.toml), and tests/test.sh builds the grader's own ROOT-OWNED read-only copy of the same givens in the
 #     fresh verifier sandbox, from the image's task assets and tests/setup_payload/, a byte copy of payload/ here (change
 #     both together, then tests/given_hashes.json). Dynamic-only: packages live in environment/Dockerfile.
-# (2) The graded episode's cell service (dual mode, experimental; online/service.py): the dedicated lab account
+# (2) The graded episode's cell service (dual mode; online/service.py): the dedicated lab account
 #     `arbcell` (created here, so the task image stays main's), the cell installed where only root and that account
 #     can read it (/opt/arb-online-cell, root:arbcell 0750 / 0640: online/cell, byte copies of the verifier's cell
 #     code, the pair's kit, the hidden bench plan and the grader configuration), then the service: it reads the hidden

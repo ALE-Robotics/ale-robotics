@@ -84,7 +84,7 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 # bays with their episodes (bench.json) and the ledger. The credit rule (tests/episode.py) and the episode filter
 # (solution/oracle/staging.py) are not in it. setup.sh starts it.
 RUN useradd --system --no-create-home --home-dir /opt/shelfbench-commission --shell /usr/sbin/nologin shelfbench
-# The dual mode (experiment, never merged into main): the graded episode's service (environment/setup/online/
+# The dual mode: the graded episode's service (environment/setup/online/
 # graded_service.py) serves the agent's one graded episode as its own account, never root, never the agent, and not
 # `shelfbench`, whose service answers the agent's commissioning benches. Its one supplementary group is `shelfbench`, the
 # render bundle's group (below): the graded episode's cameras are drawn as this account. It cannot read the

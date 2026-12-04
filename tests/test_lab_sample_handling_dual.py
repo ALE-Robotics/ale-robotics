@@ -1,4 +1,4 @@
-"""lab_sample_handling, dual mode (experiment, branch exp/dual-mode-scoring): the controller item and the graded episode.
+"""lab_sample_handling, dual mode: the controller item and the graded episode.
 
 The controller item is main's grading, unchanged (tests/offline_verify.py is main's tests/verify.py, its anchor
 tests/anchor_offline.json main's tests/anchor.json); the online item is one episode of the hidden set, served live by

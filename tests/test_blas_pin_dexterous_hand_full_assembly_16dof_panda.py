@@ -154,7 +154,7 @@ class BlasPin(unittest.TestCase):
             mods |= {a.name for a in n.names} if isinstance(n, ast.Import) else {n.module}
         self.assertTrue(mods <= {"ast", "json", "math", "os", "pwd", "shutil", "stat", "subprocess", "sys", "time",
                                  "traceback", "arm.assembly_cell", "arm.assembly_six", "arm", "hashlib", "dual_mode"}, mods)
-        # dual mode (experimental): tests/dual_mode.py and its tests/online_record.py import the standard library only
+        # dual mode: tests/dual_mode.py and its tests/online_record.py import the standard library only
         for name in ("dual_mode.py", "online_record.py"):
             top = [n for n in ast.parse((TESTS / name).read_text(encoding="utf-8")).body
                    if isinstance(n, (ast.Import, ast.ImportFrom))]

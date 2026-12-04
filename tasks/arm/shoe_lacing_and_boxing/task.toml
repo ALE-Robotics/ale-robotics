@@ -1,4 +1,4 @@
-# shoe_lacing_and_boxing (Physical Execution, robotic arm; built 2026-10-30 by Yuanfang Peng), DUAL MODE (experimental,
+# shoe_lacing_and_boxing (Physical Execution, robotic arm; built 2026-10-30 by Yuanfang Peng), DUAL MODE (since
 # 2026-11-18: main's program item and the online graded episode in one task, scored as their mean).
 #
 # A two-arm MuJoCo finishing cell at the end of a sneaker line: for each episode's pair, the cell must seat each shoe in the

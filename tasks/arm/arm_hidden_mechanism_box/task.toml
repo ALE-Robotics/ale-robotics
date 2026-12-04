@@ -1,4 +1,4 @@
-# Dual mode (experimental variant): one session, one verify, two scoring items. The program the agent leaves in
+# Dual mode: one session, one verify, two scoring items. The program the agent leaves in
 # /home/user/submission (main's task, graded by main's grader on the hidden boxes), frozen at the graded start, and
 # one hidden graded episode the agent plays itself through the lab; the reward is the mean of the two. The verifier
 # reads the snapshot and the lab's record from /var/lib/arb-online (a declared artifact).

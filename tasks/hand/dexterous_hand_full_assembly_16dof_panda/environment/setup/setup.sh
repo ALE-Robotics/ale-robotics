@@ -6,7 +6,7 @@
 #     grader's own ROOT-OWNED read-only copy of the same givens in the fresh verifier sandbox, from the image's task
 #     assets and tests/setup_payload/, a byte copy of payload/ here (change both together, then
 #     tests/given_hashes.json).
-# (2) The graded episode's cell service (online/service.py; dual mode, experimental): it installs the cell's code
+# (2) The graded episode's cell service (online/service.py; dual mode): it installs the cell's code
 #     (online/cell, a byte copy of the verifier's cell in tests/) and the cell's kit (downloaded here, with the network
 #     the engine opens for the setup, as tests/verify.py downloads it at verify start: the tarball pinned in
 #     grader_config.json, its sha256 and its file count checked) under /opt/arb-online, root-owned and readable only by

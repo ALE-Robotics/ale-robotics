@@ -16,7 +16,7 @@ import types
 import unittest
 from pathlib import Path
 
-# main's verifier: tests/verify.py on main; in the dual mode (experimental branch) it lives on byte for byte as
+# main's verifier: tests/verify.py on main; in the dual mode it lives on byte for byte as
 # tests/offline_verify.py, which the dual tests/verify.py runs for the program item
 VERIFY = Path(__file__).resolve().parents[1] / "tasks/arm/keyed_nut_peg_assembly/tests/offline_verify.py"
 

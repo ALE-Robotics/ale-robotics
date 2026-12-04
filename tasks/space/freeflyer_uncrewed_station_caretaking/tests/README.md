@@ -39,9 +39,9 @@ K: the sheet fixed on a holding screen; L: the pouches on pouch pads (own footpr
 reference's on the same site, the fan-stop seconds against fixed limits. R = 0.85 after hard collisions or keep-out time, else 1. caretaking_score =
 contract_ok x the mean over the six sites; the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
-## Dual mode (experimental)
+## Dual mode (docs/dual-mode-scoring.md)
 
-Two scoring items of one task, one session, one verify (the benchmark's experimental dual mode; never on main): the
+Two scoring items of one task, one session, one verify (the benchmark's dual mode, docs/dual-mode-scoring.md): the
 program, graded by main's grader on the six hidden sites, and one graded episode that the agent flies itself during
 its session. reward = (offline_measured + online_measured) / 2, each item its own measured score (since 2026-12-03, as
 on main: nothing is divided by an anchor). The program item is the reward main's verdict would give (its

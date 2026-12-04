@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/uav/uav_assembly_agipix_xarm7"
-# the dual mode (an experimental branch) keeps main's grader byte for byte as tests/offline_verify.py
+# the dual mode keeps main's grader byte for byte as tests/offline_verify.py
 _GRADER = "offline_verify" if (TASK / "tests" / "offline_verify.py").is_file() else "verify"
 _NAMES = ("netaudit", _GRADER, "verify_freeze")
 
@@ -102,7 +102,7 @@ def test_the_shipped_programs_scan_clean(tmp_path):
     # the supplied render library (given/lib) is the cell's own rendering code, not the submission's: its scene builder
     # imports by name, its GL probe starts a python, its context release calls malloc_trim (ctypes)
     hits = N.scan_imports(str(TASK / "environment/setup/payload"))
-    # the dual mode's graded_client.py (an experimental branch) opens the graded episode's unix socket in the session;
+    # the dual mode's graded_client.py opens the graded episode's unix socket in the session;
     # a program never uses it, and a byte copy of it in a submission is exempt like the rest of setup_payload/
     shipped = ("graded_client.py",) if (TASK / "tests/offline_verify.py").is_file() else ()
     assert [hit for hit in hits if not hit[0].startswith("given/lib/") and hit[0] not in shipped] == []

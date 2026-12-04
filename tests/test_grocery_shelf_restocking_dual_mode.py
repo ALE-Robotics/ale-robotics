@@ -1,4 +1,4 @@
-"""grocery_shelf_restocking, dual mode (experimental branch; never merged into main): the graded episode's service, the
+"""grocery_shelf_restocking, dual mode: the graded episode's service, the
 freeze of the program, and how the verifier uses both.
 
 tests/verify.py runs main's grading of the program (tests/offline_verify.py, main's tests/verify.py byte for byte; its
@@ -45,7 +45,7 @@ CELL = ("box_transport_env.py", "episode.py", "shelf_ctl.py", "shelf_env.py", "s
         "shelf_world.py")
 #: the frozen files the dual mode changed, and where its own part of each begins (None: the whole file is the dual
 #: mode's, and main's file lives on as tests/offline_verify.py)
-DUAL_CHANGED = {"tests/verify.py": None, "solution/solve.sh": b"# Dual mode (experiment, never merged into main)"}
+DUAL_CHANGED = {"tests/verify.py": None, "solution/solve.sh": b"# Dual mode, for both items"}
 
 
 def _module(name, path):

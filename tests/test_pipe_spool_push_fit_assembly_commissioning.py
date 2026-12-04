@@ -13,7 +13,7 @@ grader), environment/commission_service/ (the service) and solution/oracle/ (the
 Standard library only (the host-side suite has no numpy): the task's files are read as text and syntax trees; the
 maintainer tool that draws the benches is imported for its hash rules only (it imports nothing else at load time).
 
-DUAL MODE (experimental branch): main's program item and one live graded episode in one session and one verify (their
+DUAL MODE: main's program item and one live graded episode in one session and one verify (their
 own tests: test_pipe_spool_push_fit_assembly_dual_mode.py). Main's tests/verify.py lives on byte for byte as
 tests/offline_verify.py (the dual verify.py runs it for the program item): the checks of main's grader read it there
 (MAIN_VERIFY). Of the files frozen by the hidden set's selection only solution/solve.sh changed (DUAL_CHANGED: main's
@@ -62,7 +62,7 @@ PAIRS = [([0.0, 1.0], [0.0, 1.0], False), ([0.0, 1.0], [0.0, 1.0 + 5e-5], False)
 #: main's verifier: tests/verify.py on main; in the dual mode it lives on byte for byte as tests/offline_verify.py
 MAIN_VERIFY = TASK / "tests/offline_verify.py"
 #: the frozen files the dual mode changed, and where its own part of each begins (the part before it is main's file)
-DUAL_CHANGED = {"solution/solve.sh": b"# Dual mode (experiment, never merged into main)"}
+DUAL_CHANGED = {"solution/solve.sh": b"# Dual mode, for both items"}
 
 
 def constants(path, names):

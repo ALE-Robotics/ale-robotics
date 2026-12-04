@@ -1,5 +1,5 @@
 """object_finding_and_organizing_on_messy_desk: the privileged reference channel, the fixed hidden episode set and,
-in the dual mode (branch exp/dual-mode-scoring), the freeze of the program at the graded start.
+in the dual mode, the freeze of the program at the graded start.
 
 Main's offline grader (tests/offline_verify.py, byte-identical to main's tests/verify.py) hands the simulator's
 ground truth only to a submission whose .oracle_token (a regular file, never a link) hashes to

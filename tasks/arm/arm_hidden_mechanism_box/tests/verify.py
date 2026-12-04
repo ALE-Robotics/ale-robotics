@@ -1,4 +1,4 @@
-"""Grader for arm_hidden_mechanism_box, dual mode (experimental): one verify for the two scoring items.
+"""Grader for arm_hidden_mechanism_box, dual mode: one verify for the two scoring items.
 
 Runs as root in a SEPARATE verifier sandbox. The agent had one session for two items, scored together:
   * the program (the offline item, main's task): the controller it left in /home/user/submission/, graded by main's

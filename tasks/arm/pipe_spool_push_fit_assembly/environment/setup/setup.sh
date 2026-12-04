@@ -27,7 +27,7 @@ install -d -o root -g root -m 755 /run/session
 date -u +%s > /run/session/start
 chown root:root /run/session/start && chmod 0444 /run/session/start
 
-# The dual mode (experiment, never merged into main): the graded episode's service (online/graded_service.py), ONE
+# The dual mode: the graded episode's service (online/graded_service.py), ONE
 # episode of the grader's hidden set (online/episode.json) that the agent builds itself through
 # ~/commission/client.py's connect_graded(). It runs the grader's own cell: online/cell/ holds byte copies of the
 # grader's simulator, cameras and credit rule, which the service checks against online/service.json's digests and

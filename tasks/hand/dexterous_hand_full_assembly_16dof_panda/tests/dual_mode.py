@@ -1,4 +1,4 @@
-"""The dual mode of dexterous_hand_full_assembly_16dof_panda (experimental; never merged into main): one verify for the
+"""The dual mode of dexterous_hand_full_assembly_16dof_panda: one verify for the
 two scoring items, reward = their mean. stdlib only at import (verify.py calls prepare() before numpy is imported).
 
 verify.py is main's tests/verify.py with four documented hooks into this module (its docstring lists them); main's

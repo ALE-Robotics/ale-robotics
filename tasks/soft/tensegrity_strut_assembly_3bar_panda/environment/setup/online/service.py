@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""strut-cell-online: the cell service of tensegrity_strut_assembly_3bar_panda's graded episode (dual mode,
-experimental).
+"""strut-cell-online: the cell service of tensegrity_strut_assembly_3bar_panda's graded episode (dual mode).
 
 The agent plays ONE hidden graded episode of the strut cell itself, during its session, through this service. The service
 writes the episode's outcome to /var/lib/arb-online (a declared artifact the agent can neither read nor write) and the

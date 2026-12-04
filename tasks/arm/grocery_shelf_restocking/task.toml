@@ -7,7 +7,7 @@
 # has the equipment sheets and a commissioning service with three development bays and a window of bench time, not
 # the simulator. Structure after tasks/arm/lab_sample_handling.
 
-# DUAL MODE (experiment, branch exp/dual-mode-scoring; never merged into main): one session, one verify, two items, the
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
 # reward their mean, each item its measured score. The program item is main's, unchanged: the controller in
 # /home/user/submission/ on the 12 hidden episodes (tests/offline_verify.py, main's tests/verify.py), on the program
 # frozen when the agent starts the graded episode (the graded episode's root supervisor copies /home/user/submission

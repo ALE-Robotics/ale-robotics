@@ -94,7 +94,7 @@ RUN env MESA_SHADER_CACHE_DISABLE=true python3 -I /opt/task-assets/render_check.
 # working directory, which must not be a folder the agent can write to. The agent still starts in its home.
 WORKDIR /
 
-# The dual mode (experiment, never merged into main): the graded episode's service
+# The dual mode: the graded episode's service
 # (environment/setup/online/graded_service.py) serves the agent's one graded episode as its own account, never root and
 # never the agent. Last, so the layers above stay as built.
 RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin doorgrade

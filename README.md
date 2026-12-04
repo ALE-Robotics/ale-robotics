@@ -230,6 +230,8 @@ maintainer re-runs it before merging.
   tested agent, and what a verdict can and cannot prove.
 - [`docs/contributing-a-task.md`](docs/contributing-a-task.md) — the contributor's path from
   the template to a merged task.
+- [`docs/dual-mode-scoring.md`](docs/dual-mode-scoring.md) — static tasks: an offline item and
+  an online item in one session, scored as their mean.
 - [`docs/dev/`](docs/dev/) — dated design records; their 2026-10-15 notes say what no longer
   holds (the website upload channel and the leaderboard bridge are retired), and the task
   form they describe predates the 2026-11-03 move to `task.toml`.
