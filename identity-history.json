@@ -1050,6 +1050,12 @@
     "spec_hash": "sha256:4e6ee4fd9027232b7798674798dd1711adfe51b9b8cb3fdeabd297eaf248b09d"
   },
   {
+    "content_digest": "sha256:f4f3c8463fc257703473513d6aadef9c01765ab8fae94a07a7a610ee429bf9b2",
+    "since": "2026-12-04T17:13:01Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
+  },
+  {
     "content_digest": "sha256:f998bbee8a6ca2e9c51419312f28919a5734db1970ba6438df8ed38055f23df6",
     "since": "2026-12-03T05:07:18Z",
     "slug": "house_cleaning_with_tools",
