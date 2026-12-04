@@ -25,18 +25,19 @@ radians, seconds; quaternions (w, x, y, z). The robots stand on the bench (top a
     stops colliding. From then on the pipe moves in the socket only along the axis (against the insertion force) up
     to the stop, and turns about it (against the turning torque). A skewed pipe rests on the O-ring however hard it
     is pushed;
-  * come apart: a joined pipe pulled back until its end is less than OUT_DEPTH inside disengages (the weld off, the
-    O-ring back);
+  * come apart: a joined pipe that is not locked and is pulled back until its end is less than OUT_DEPTH inside
+    disengages (the weld off, the O-ring back). A locked joint never comes apart;
   * home: the slider within HOME_TOL of the stop. A home joint locks (World._lock: the push-fit's grip ring): its
     pipe can no longer come out (the slide's lower limit is raised to where it is, at most LOCK_BACK short of the
     stop; the limit is compliant, so a pipe pulled on or loaded comes to rest somewhat behind it), it can still
     advance up to the stop, and it still turns against the turning torque. A locked joint stays home (World.home);
   * made in the air: whenever a joint engages, and every substep in which a joined pipe that is not yet locked
     advances in its socket (faster than ADVANCE_V; the substep in which it comes home included), the joint is marked
-    as made on a support if any part of its connected spool touches anything other than the two grippers and the
-    other spool parts (the bench, a robot's arm links). A locked joint is made: nothing marks it afterwards (its
-    pipe can still advance toward the stop, for instance when the spool is set down). The mark goes when the joint
-    comes apart.
+    as made on a support if any part of its connected spool is on a support (World._supported): it touches anything
+    other than the two grippers and the other spool parts (the bench, a robot's arm links), or it is joined to or
+    touches a spool part that is on one (a part resting on a loose part that lies on the bench is on the bench). A
+    locked joint is made: nothing marks it afterwards (its pipe can still advance toward the stop, for instance when
+    the spool is set down). The mark goes when a joint that is not locked comes apart.
 - The cameras' pictures are drawn by spool_render.py from spool_scene.py's parts (render, below); the drawn camera
   rig has contact boxes in the model (spool_parts.contact_shapes; group 3, not drawn).
 - A unit is one batch of fittings and pipe (`draw_unit`): insertion force, stop depth, turning torque, bore
@@ -587,7 +588,8 @@ class World:
         self.weld = {(k, p): m.equality(f"join_E{e}s{j}_{p}").id for k, (e, j) in enumerate(self.sockets)
                      for p in self.PIPES}
         # which spool part a geom belongs to ("A", "B", 0, 1), and the geoms a spool part may touch while a joint is
-        # made: the other spool parts and the two grippers (the gripper's bodies, prefixed l_g_ / r_g_)
+        # made: the other spool parts as long as those are not on a support themselves (_supported), and the two
+        # grippers (the gripper's bodies, prefixed l_g_ / r_g_)
         self.part_of = {}
         for g in range(m.ngeom):
             b = int(m.geom_bodyid[g])
@@ -693,6 +695,29 @@ class World:
                 out.add(pb)
         return out
 
+    def _supported(self):
+        """The spool parts on a support now: the parts touching anything other than a gripper or another spool part
+        (_touching), and every part joined to one of them or touching one of them, directly or through further spool
+        parts. A part that rests on a loose part that lies on the bench is on the bench."""
+        out = self._touching()
+        if not out:
+            return out
+        d = self.d
+        n = d.ncon
+        links = [g for g in self.groups() if len(g) > 1]              # the parts joined to each other
+        for a, b in zip(d.contact.geom1[:n], d.contact.geom2[:n]):
+            pa, pb = self.part_of.get(int(a)), self.part_of.get(int(b))
+            if pa is not None and pb is not None and pa != pb:
+                links.append({pa, pb})                                 # two spool parts touching each other
+        grew = True
+        while grew:
+            grew = False
+            for link in links:
+                if link & out and not link <= out:
+                    out |= link
+                    grew = True
+        return out
+
     def _engage(self, k, p, sign, s):
         """Join pipe p's end `sign` to socket k at depth s. The rotor's pose is computed here rather than by MuJoCo's
         kinematics, so the step's observation keeps the poses MuJoCo computed at the start of its last substep."""
@@ -721,7 +746,7 @@ class World:
         g = self.plate[k]
         m.geom_contype[g] = m.geom_conaffinity[g] = 0
         self.engaged[k] = (p, int(sign))
-        self.dirty[k] = bool(self._touching() & self.group_of(p))      # the joined group, this joint included
+        self.dirty[k] = bool(self._supported() & self.group_of(p))     # the joined group, this joint included
 
     def _lock(self, k):
         """Socket k's joint is home: its grip ring holds the pipe, which cannot come out any more (it still turns, and
@@ -743,8 +768,8 @@ class World:
         m, d = self.m, self.d
         made = [self.locked[k] is not False for k in range(4)]     # home and locked before this substep: finished
         for k in range(4):
-            if self.engaged[k] is not None and self.depth(k) < OUT_DEPTH:
-                self._disengage(k)
+            if self.engaged[k] is not None and self.locked[k] is False and self.depth(k) < OUT_DEPTH:
+                self._disengage(k)                         # only a joint that is not locked comes apart (the sheets)
             elif self.engaged[k] is not None and self.locked[k] is False and self.home(k):
                 self._lock(k)
         n = d.ncon
@@ -784,7 +809,7 @@ class World:
         moving = [k for k in range(4) if self.engaged[k] is not None and not made[k]
                   and d.qvel[self.slide_v[k]] > ADVANCE_V]
         if moving:
-            touch = self._touching()
+            touch = self._supported()
             if touch:
                 for k in moving:
                     if self.group_of(self.engaged[k][0]) & touch:

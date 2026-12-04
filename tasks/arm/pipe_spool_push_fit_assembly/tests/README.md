@@ -1,11 +1,13 @@
-# pipe_spool_push_fit_assembly: how version 2's commissioning window and cycle time, and version 2.1's repairs and hidden set, were made
+# pipe_spool_push_fit_assembly: how version 2's commissioning window and cycle time, version 2.1's repairs and hidden set, and version 2.2's repairs of the cell were made
 
 Maintainers only (tests/ is never in the agent's sandbox). Version 2 takes the simulator out of the agent's home and
 gives it equipment sheets and a commissioning service instead; the controller declares the end of an episode; an
 episode has a cycle time. Version 2.1 is version 2 with three repairs: a finished joint is not marked made on a support
 (at the set-down, for instance); the documents say what the cell does (read sentence by sentence against the code);
-the controller has no process limit. The numbers below were set by rules committed before their inputs existed; the
-records are in `hidden/`.
+the controller has no process limit. Version 2.2 is version 2.1 with two repairs of the cell, each said in the
+instruction and the sheets: a spool part on a support is a support; a locked joint never comes apart. The instruction
+also names the advance speed that the sheets and the cell have. The numbers below were set by rules committed before
+their inputs existed; the records are in `hidden/`.
 
 ## The commissioning benches (`review/dev_units.py`, record `hidden/dev_units.json`)
 
@@ -94,6 +96,60 @@ dynamics). On draw 7: the version-2 program replayed with the cell traced had no
 `two_then_done` reads 0.4 on all twelve; the mutant that makes a joint on a support is still marked where it does so
 (below).
 
+## A spool part on a support is a support; a locked joint never comes apart (version 2.2)
+
+Up to version 2.1 the made-in-the-air mark looked at what the parts of the joined group touched themselves
+(`World._touching`), and a contact between two spool parts never counted. So a part of the group could rest on a
+spool part that was not joined to it and lay on the bench, and the joint was not marked: the bench took the push
+through the loose part, against the instruction's first paragraph ("whatever the pushing hand pushes, the holding
+hand has to take"). The rule's letter allowed it ("anything but the two grippers and the other spool parts"). It
+could serve two of the three joints (when the third engages, every part is in its group). No run on record did it
+(below).
+
+`World._supported` adds to the parts that `_touching` names every spool part joined to one of them or touching one of
+them, directly or through further spool parts, and `_engage` and `_joints` mark a joint when a part of its group is in
+that set, at the moments they always did (the engagement, and every advance faster than `ADVANCE_V` of a joint not
+yet locked). `_touching` is unchanged (the reference's set-down and the `on_bench` mutant read it). The rule adds marks
+and removes none, moves no part, and nothing reads the mark but the credit (the reference reads `home`). The
+instruction and the sheets say so: a spool part that touches the bench, a robot's arm or anything else of that kind is
+itself a support while it does, and so is every spool part joined to it or touching it. Repository tests
+`SupportThroughSpoolParts` (the stack, chains of loose parts, a loose part against an arm link, a finished
+sub-assembly on the bench, loose parts that nothing touches, the moments of the mark) and
+`DocumentsSayWhatTheCellDoes`.
+
+Measured on 2026-12-03 with version 2.2's files, in the image of draw 7's selection run: the numerics fingerprint is
+`numerics.json`'s (its check engages no joint, so it cannot see this change; the equal step counts below show that
+the dynamics did not move). The selection run made again from draw 7's key gave this record's 30 candidates and 72
+wire runs and the same twelve episodes in the same order ("The hidden set", below). The camera-pace twin on the twelve:
+12 of 12 runs equal to its run of 2026-11-29. The mutants and degenerate submissions: 108 of 108 runs equal to the
+table below. A stack staged on the real cell (no arm in play; one elbow lying on the bench, the other lying on it, both
+held as fixtures; pipe A pushed home along a socket's axis by an applied force): version 2.1's cell brought the joint
+home unmarked, version 2.2's marked it at the engagement (`_supported` held the upper elbow, `_touching` did not);
+with the receiving elbow in the air both cells left the joint unmarked, with it on the bench both marked it.
+
+The instruction now names the advance speed that the sheets and the cell have (1 mm/s). The cell is unchanged there:
+a joint that engaged in the air and is then pushed home slower than that while a part of its group is on a support is
+not marked, as both texts now say; the engagement is marked at any speed. A rule on the distance advanced instead
+would also count the creep of a joint at rest under a load; it was not built.
+
+`World._joints` lets only a joint that is not locked come apart, as the sheets say ("A pipe that is not home and is
+drawn back until its end is less than 3.5 mm inside comes out"). Until version 2.1 a locked pipe drawn back that far,
+more than 15 mm through its limit, came apart and left the socket's lock and raised limit behind, so that a pipe
+engaged there again would have counted as home at once. No run came near it. Repository test
+`LockedJointStaysTogether`.
+
+Notes reworded, code unchanged (each file's syntax tree without docstrings is equal and its line count the same):
+`spool_render.py` (three copies) said that it draws "in the practice copy of the simulator" and that a renderer
+failure is one of "the practice simulator or the grader", and `environment/render_check.py` that the renderer is
+"beside the simulator in the agent's home": since version 2 the simulator runs in the commissioning service's copy
+and in the grader's. `episode.py`'s description of a joint made in the air names `World._supported`. The `note` of
+`anchor.json` said that one joint missing in one episode leaves the reference at reward 1.0: such a joint takes the
+episode's shape too (0.6 of the episode, 0.95 for the run), below the review line 0.98.
+
+The benches' check, the window and the cycle time's record (`hidden/dev_units.json`, `hidden/cycle_time.json`) were
+made on version 2's cell and stand as made, as they did through version 2.1's change of the mark; no line of version
+2.2 makes them again.
+
 ## The hidden set (`review/select_set.py`, record `hidden/episode_selection.json`)
 
 The rule is in `review/select_set.py`'s docstring; version 2 added step 4's pace bound (each of the three wire runs
@@ -114,6 +170,16 @@ kept twelve the reference takes 792-1,422 steps (median 979), the same number in
 of its own time an episode. The selection run was made twice from the committed key (the first run's record, whose
 supervising process had stopped before the run ended, was set aside): the two records agree in every candidate's
 credit, steps and end.
+
+Version 2.2 (2026-12-03) changed frozen files again: the cell's two frozen copies, and docstrings of `episode.py` and
+`spool_render.py` and their copies. The rule (step 5) asks for a new draw. Instead the selection run was made again
+from draw 7's key with version 2.2's files, with the task's own tool, on a copy of the record with draw 7 re-opened and
+its candidates removed: the same 30 candidates, every candidate's status and every wire run's credit, steps, end,
+joints, shape, twist error and the reference's own record equal to the record's (the wall and controller times and the
+probe counts apart, as between any two runs), and `make` on that copy chose the twelve episodes of
+`hidden/episodes.json` in the same order with the same labels. So draw 7 stays in force under a dated note: the
+record's `frozen` holds the six files' new sha256, and one `frozen_notes` entry per path says what changed and what
+the repeated run showed. No key was drawn and no candidate was replaced.
 
 The admission leans the scored set: the reference completes about seven of ten plain layouts, and only layouts it
 completes are scored. In draw 7 the candidates with pipe A's band at its "+1" end were rejected 4 times in 12 and
@@ -178,6 +244,9 @@ included, against `spool_sim.py`, `episode.py`, `spool_env.py`, `spool_grade.py`
 | instruction "Pipes", "Elbows"; sheets "Elbows" | each part "moved by up to 15 mm" | `draw_episode`'s jitter is drawn in x and in y separately, up to 15 mm each (the sheets said so for the pipes) | "by up to 15 mm in x and y" in all three places |
 | instruction "An episode ends"; sheets "The work order and the credit" | after `"done": true` both arms are held "for 20 steps" | `Episode.step` holds `min(HOLD, EPISODE_STEPS - t)` steps: the hold is cut at the cycle time | "for 20 steps (fewer if the cycle time comes first)" |
 | instruction "Failures" | "After a failure the next episode restarts the controller" | the kit restarts the controller only after its own wire failed (`Solver._broken`: a crash, a late, oversize or unreadable reply); a malformed action, a simulator fatal error or an unstable simulation is raised by the grader outside the solver, and the next episode sends `reset` to the same process | "After a crash or a late, oversize or unreadable reply the next episode restarts the controller (after 3 restarts the remaining episodes score 0); after a malformed action, a simulator fatal error or an unstable simulation the next episode starts with a `reset` to the controller as it runs." |
+| instruction "In free space" (version 2.2) | "at any moment while its pipe is pushed further in until the joint is home" | `World._joints` marks an advance only faster than `ADVANCE_V` (1 mm/s), as the sheets print it; the engagement at any speed | "(faster than 1 mm/s)" in that sentence |
+| instruction "In free space"; sheets "Made in the air" (version 2.2) | a connected part may touch "the other spool parts" | version 2.2's `World._supported` (above): a spool part on a support is a support, and so is every spool part joined to it or touching it | one sentence in each: a spool part that touches the bench, a robot's arm or anything else of that kind is itself a support while it does, and so is every spool part joined to it or touching it (the sheets add "directly or through further spool parts") |
+| sheets "Home", "Coming apart", "Made in the air"; instruction "A push-fit socket", "In free space" (version 2.2) | a home joint cannot come out | until version 2.1 `World._joints` let a locked joint come apart at less than 3.5 mm inside (more than 15 mm through its limit; no run came near it) | none: since version 2.2 the cell does what the texts say |
 
 Read and found as the code has it (no change): the cell's frame, the bench top and its extent, the bases, the
 grippers' 70 N and 80 mm, the pipes' sizes, lengths, places, yaw and band, the elbows' sizes, poses and the rates of
@@ -195,12 +264,6 @@ its labels, the session clock, the numerics pin, the commissioning service's req
 cost, the 301-step and 0-step refusals, two connections and `busy`, the 120 s silence, the development episodes 0 to
 4999, the runner's wire, deadlines, cycle-time stop, budget per episode and outputs, and the wire helper's `done`.
 
-One property of the cell that no document states: `World._disengage` clears neither a socket's lock nor its raised
-limit. So if a locked joint came apart, a pipe engaged again in that socket would count as home at once, at any
-depth (`World.home` reads a socket whose lock is set as home as soon as a pipe is engaged in it; `_engage` does not
-touch the lock), its advance would never be marked afterwards (`_joints` leaves a locked socket out of the moving
-joints; only the engagement itself could be marked), and the raised limit would drive it toward the stop. No run on
-record comes near it: coming apart needs a pipe's end drawn back to 3.5 mm inside, more than 15 mm behind any lock,
-and locked pipes came to rest at most about 1.4 mm behind their locks under the 20-26 N pulls measured. The repair is
-left for the next opening of the frozen files: `_disengage` clears the socket's lock (`locked[k] = False`) and puts
-the slide's lower limit back to 0.
+Version 2.1 recorded here one property of the cell that no document stated: a locked joint that came apart left the
+socket's lock and raised limit behind. Since version 2.2 a locked joint never comes apart, as the sheets say (the
+section on version 2.2, above).
