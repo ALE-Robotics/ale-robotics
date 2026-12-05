@@ -110,15 +110,22 @@ object's grasp features:
 
 The fingers close on what the hand takes hold of and stop where they meet it or what it rests on (into the sponge or a
 napkin they sink a few millimetres); a hand that closes on nothing closes fully. The fingers' joint angles
-(`get_state()`) show the hand's shape. A loose object is then held rigidly at the relative pose of that instant until
-the hand opens or the grip slips; a
+(`get_state()`) show the hand's shape. A loose object is then held at the relative pose of that instant
+(not rigidly: see the limits below) until the hand opens or the grip slips; a
 fixture's moving part (a lid's tab, the faucet's lever, the pump's head) is held at that point only (it turns about its
 hinge in the hand). A closed hand that found nothing holds nothing (open and close again). Grip limits: an object held
-by one hand slips when the hand's load exceeds **30 N** or its torque about the grasp site exceeds **5 N m** (**12 N m**
-when the hand holds it by a bar or cylinder feature: a power grasp); held by
+by one hand slips when the hand's load exceeds **30 N** or its torque about the grasp site exceeds **2.5 N m**
+(**6 N m** when the hand holds it by a bar or cylinder feature: a power grasp); held by
 both hands, when its net load per hand exceeds 30 N; a fixture's part held at a point slips beyond **60 N**; an excess
-must last 50 ms. The hand's tactile reading (`get_state()`: `tactile_N`) is its share of the held object's load (0 when
-it holds nothing).
+must last 50 ms. The two torque limits are those of an object that still sits in the hand as it was taken: a torque
+turns the held object in the hand, and a hold whose object has turned by an angle a slips at a torque between cos(a/2)
+times the limit and the limit. How far it turns depends on the thing. Held still under a steady torque, the books, the
+plates, the broom and the dustpan have turned by a degree or two at their limit and a glass by about 30 deg at its; a
+light thing turns right round in the hand well below its limit: a napkin above about 0.27 N m, the apple core above
+about 0.73 N m, the sponge above about 1.2 N m, a can above about 1.8 N m and the bottle above about 2.7 N m.
+`describe()` and `describe.json` give the two torque limits as `grip.max_torque_Nm` 5.0 and `grip.max_torque_bar_Nm`
+12.0: those two values are twice the limits in newton metres (`grip.max_force_N` is in newtons). The hand's tactile
+reading (`get_state()`: `tactile_N`) is its share of the held object's load (0 when it holds nothing).
 
 ## 5. Control (each 10 ms tick)
 
