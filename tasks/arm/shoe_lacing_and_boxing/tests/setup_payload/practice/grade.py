@@ -1,7 +1,7 @@
 #!/opt/venv/bin/python3
 """Practice grader: runs YOUR program over the real wire against the practice cell on visible seeds and prints the raw
 work score with the per-pair milestones, nothing else (the hidden grader scores the same way on hidden seeds and
-relates the score to a hidden reference value).
+its work_score is the reward itself).
 
     /opt/venv/bin/python3 ~/practice/grade.py                    # ~/submission on seed 1
     /opt/venv/bin/python3 ~/practice/grade.py --seed 7 --program ~/submission --sim-cap 300

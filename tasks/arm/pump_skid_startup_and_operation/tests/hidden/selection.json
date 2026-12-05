@@ -45,7 +45,7 @@
  ],
  "selection_run": {
   "date": "2026-11-07",
-  "where": "apollo, the task image (environment/Dockerfile), one process per candidate",
+  "where": "the first machine, the task image (environment/Dockerfile), one process per candidate",
   "runs": [
    {
     "i": 0,
@@ -755,7 +755,7 @@
      "pr53fil-verify1 (ee681f0)",
      "pr53fil-verify2 (4166c71)"
     ],
-    "where": "apollo, a fresh container of the amended image per run (8 CPUs, 16 GB, no network), tests/test.sh as root with only the oracle submission restored",
+    "where": "the first machine, a fresh container of the amended image per run (8 CPUs, 16 GB, no network), tests/test.sh as root with only the oracle submission restored",
     "rule": "the reference's full verify of the fixed set on the amended image repeats every kept selection run: the same score and parts per episode (four decimals)",
     "result": {
      "operation_score": 0.9779,
@@ -778,12 +778,12 @@
   {
    "amended_utc": "2026-11-10T14:25:00Z",
    "commit": "0b19f64",
-   "what": "v0.6 (the fairness review of 2026-11-10, approved by the owner): the safety watch makes a protective stop of a press past the limits (the arm and the carriage halt, motion refused for 5 s; a void only for damage-level contact, 400 N for 3 ticks, or a sixth stop in a shift: server.py); the wrist's external wrench estimate (physics.py external_wrench, server.py: read-only, its own random generator); V-104 starts open as the SOP's shutdown leaves it and a V-104 left out of place is shut (layout.py: every other random draw of a site is the one before); T-101's overflow runs to the drain and holds the level, no void (process.py), and costs the start-up's line-up credit (episode.py); the grip's slip limit written in physical units, the same decisions (physics.py WELD_ROT_ROWS); the client's commissioning connection (client.py); the cell version 0.6.0 (__init__.py). The reference is untouched. V-104's start state changes the reference's line-up work on most sites, so the pre-registered rule was re-run on all 24 candidates in drawn order (tests/review/select_set.py, the selection's harness, in a fresh container of the amended image per machine), on apollo and on apollo-pc-2.",
+   "what": "v0.6 (the fairness review of 2026-11-10, approved by the owner): the safety watch makes a protective stop of a press past the limits (the arm and the carriage halt, motion refused for 5 s; a void only for damage-level contact, 400 N for 3 ticks, or a sixth stop in a shift: server.py); the wrist's external wrench estimate (physics.py external_wrench, server.py: read-only, its own random generator); V-104 starts open as the SOP's shutdown leaves it and a V-104 left out of place is shut (layout.py: every other random draw of a site is the one before); T-101's overflow runs to the drain and holds the level, no void (process.py), and costs the start-up's line-up credit (episode.py); the grip's slip limit written in physical units, the same decisions (physics.py WELD_ROT_ROWS); the client's commissioning connection (client.py); the cell version 0.6.0 (__init__.py). The reference is untouched. V-104's start state changes the reference's line-up work on most sites, so the pre-registered rule was re-run on all 24 candidates in drawn order (tests/review/select_set.py, the selection's harness, in a fresh container of the amended image per machine), on the first machine and on the second machine.",
    "image": {
     "tag": "pr53comm-task:0b19f64",
     "id": {
-     "apollo": "sha256:67301d42da4907ddc8af94397794b73d267a27075f560c8aff9e6aaf36fbefea",
-     "apollo-pc-2": "sha256:d10ec03327e385f6a429406f947888508024176f52ec01a51ae96b639f6338a2 (the same image, docker save | docker load into another storage driver)"
+     "first_machine": "sha256:67301d42da4907ddc8af94397794b73d267a27075f560c8aff9e6aaf36fbefea",
+     "second_machine": "sha256:d10ec03327e385f6a429406f947888508024176f52ec01a51ae96b639f6338a2 (the same image, docker save | docker load into another storage driver)"
     },
     "built_from": "environment/ at 0b19f64 (a clean export)",
     "files": {
@@ -825,7 +825,7 @@
    "selection_run": {
     "date": "2026-11-10",
     "rule": "the pre-registered rule of 2026-11-07 (this file's 'rule'), unchanged: each candidate once, in drawn order, as the grader drives the oracle; kept when the reference completes it; the hidden set is the first 8 kept",
-    "where": "apollo (AMD Ryzen Threadripper PRO 5975WX) and apollo-pc-2 (Threadripper PRO 9965WX), each all 24 candidates, one process per candidate (24 at a time), a fresh container of the amended image, no network, OPENBLAS_CORETYPE=Haswell and NPY_DISABLE_CPU_FEATURES as tests/test.sh sets them",
+    "where": "the first machine (AMD Ryzen Threadripper PRO 5975WX) and the second machine (Threadripper PRO 9965WX), each all 24 candidates, one process per candidate (24 at a time), a fresh container of the amended image, no network, OPENBLAS_CORETYPE=Haswell and NPY_DISABLE_CPU_FEATURES as tests/test.sh sets them",
     "tool_sha256": "d0e24b3214c4d5b0de74013ed03174e35b35b33bc176e0ca7d02e6bc03ea0298",
     "runs": [
      {
@@ -1529,17 +1529,17 @@
     },
     "same_set_as_before": true,
     "cross_machine": {
-     "compared": "apollo-pc-2's 24 runs against apollo's",
+     "compared": "the second machine's 24 runs against the first machine's",
      "differ_in_score_parts_or_ticks": [],
      "final_physics_state_sha256_identical": "24 of 24"
     }
    },
    "check": {
     "runs": [
-     "pr53comm-verify-apollo (0b19f64)",
-     "pr53comm-verify-pc2 (0b19f64)"
+     "pr53comm-verify on the first machine (0b19f64)",
+     "pr53comm-verify on the second machine (0b19f64)"
     ],
-    "where": "a fresh container of the amended image per run (8 CPUs, 16 GB, no network), tests/test.sh as root with only the oracle submission restored; one on apollo, one on apollo-pc-2",
+    "where": "a fresh container of the amended image per run (8 CPUs, 16 GB, no network), tests/test.sh as root with only the oracle submission restored; one on the first machine, one on the second machine",
     "rule": "the reference's full verify of the fixed set on the amended image repeats every kept selection run: the same score and parts per episode (four decimals)",
     "result": {
      "operation_score": 0.9765,
@@ -1555,15 +1555,83 @@
       1.0
      ],
      "equal_to_selection": true,
-     "two_runs_identical": "episode scores and ticks bit for bit (apollo and apollo-pc-2)",
+     "two_runs_identical": "episode scores and ticks bit for bit (the first and the second machine)",
      "protective_stops": 0,
      "t101_overflows": 0,
      "verify_wall_s": {
-      "apollo": 905,
-      "apollo-pc-2": 411
+      "first_machine": 905,
+      "second_machine": 411
      }
     }
    }
+  }
+ ],
+ "text_notes": [
+  {
+   "utc": "2026-12-03T21:48:38Z",
+   "kind": "text-only",
+   "what": "The two machines on which this record's runs were made are named by what they are, no longer by their host names: the first machine (AMD Ryzen Threadripper PRO 5975WX, Zen 3), on which the selection of 2026-11-07, the check of amendments[0] and one run of each pair of amendments[1] were made, and the second machine (Threadripper PRO 9965WX, Zen 5), on which the other run of each pair was made. 9 strings changed and 4 keys were renamed (first_machine, second_machine); each is listed below with the sha256 of its earlier text (UTF-8).",
+   "unchanged": "Nothing else of this record changed: no number, hash, seed, candidate, run, result or rule. The file parses to the same data as before apart from those strings, those keys and this entry. No code reads any of them (tests/review/select_set.py reads `candidates`; the repository's test reads `candidates`, `selection_run` and each amendment's `candidates` and `selection_run`), and no file this record freezes changed. The selection and its two amendments stand as recorded.",
+   "strings": [
+    {
+     "path": "selection_run.where",
+     "was_sha256": "af11f6ea3308440d5f241668ffac5e8de9d21911cdad464c852357f8fcf94296"
+    },
+    {
+     "path": "amendments[0].check.where",
+     "was_sha256": "04bf94b2a94b7b8416b6cd7a54747504b4c313db85173ae0ae20b2691f864661"
+    },
+    {
+     "path": "amendments[1].what",
+     "was_sha256": "a2ce4be867f694ec730af7d924340f06d20f1158263fabb0ac7600a8035fb0e6"
+    },
+    {
+     "path": "amendments[1].selection_run.where",
+     "was_sha256": "190c77b786f0288aff07ec0d6068ec8c0b9bcf00542d9617da82c0eb79e96901"
+    },
+    {
+     "path": "amendments[1].selection_run.cross_machine.compared",
+     "was_sha256": "a955ac842c63ac6d123dcd15ed626139e54e7515c820e22a9890834c5d3cbdf8"
+    },
+    {
+     "path": "amendments[1].check.runs[0]",
+     "was_sha256": "83f0bb7f715a086aeee9bc6f42a3cda34367e4fa5dc8d9610f6dd87e9cd1a923"
+    },
+    {
+     "path": "amendments[1].check.runs[1]",
+     "was_sha256": "7a546c2d0072a02f8254737bf65f3e0dc86f5aab92c88d7f26023aeee917123b"
+    },
+    {
+     "path": "amendments[1].check.where",
+     "was_sha256": "5bffdf363c06f7e245a8432bd8e37e42fc3c3658faae875af5c1faf520819430"
+    },
+    {
+     "path": "amendments[1].check.result.two_runs_identical",
+     "was_sha256": "ba9f11e41b3af3a1be537823108596e19f352239ad335154f2b14d7b027ccd45"
+    }
+   ],
+   "keys": [
+    {
+     "path": "amendments[1].image.id",
+     "was_sha256": "8d3aa1a6f227d714692a9d5a7fbbda496fb09f17f7207a11ffd0a4cca6cf35b7",
+     "now": "first_machine"
+    },
+    {
+     "path": "amendments[1].image.id",
+     "was_sha256": "290330c98fc865a668b03e7e13b5beb8cb9ddb90c8616846e549d5ec84af1cd3",
+     "now": "second_machine"
+    },
+    {
+     "path": "amendments[1].check.result.verify_wall_s",
+     "was_sha256": "8d3aa1a6f227d714692a9d5a7fbbda496fb09f17f7207a11ffd0a4cca6cf35b7",
+     "now": "first_machine"
+    },
+    {
+     "path": "amendments[1].check.result.verify_wall_s",
+     "was_sha256": "290330c98fc865a668b03e7e13b5beb8cb9ddb90c8616846e549d5ec84af1cd3",
+     "now": "second_machine"
+    }
+   ]
   }
  ]
 }

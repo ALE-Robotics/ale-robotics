@@ -2,33 +2,33 @@
  "format": "pantry_jar_refilling episode selection 1",
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
-  "tests/jar_grade.py": "1d08f8d2b9b5e2290af90bba055a546b9d5a871bc05255b3059abc76f09b5ffd",
-  "tests/episode.py": "1f4ce6557d11d42b29d3b9402fbfba575056ec41c1c740dc6e68353094cdda26",
-  "tests/jar_env.py": "413d9a35a180bb6e713dd0017788511253f92e868323abdbfe61052ad83fbd79",
-  "tests/jar_sim.py": "7fcf66aeabf41503dfc9bc417feb9a7030fae7e8ab0b22e2b0c772c9f52c1235",
-  "tests/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+  "tests/jar_grade.py": "894bf590874c21f88d18bb6ec067c26b2a6a993d00b0445495a18b46a0d1d165",
+  "tests/episode.py": "3cf9272ed3b0e013737e64673b91780a2886eda9bc305a046c33bd6de267f204",
+  "tests/jar_env.py": "5b763103cbe0460562ff489e248631b8a6e95b41d824947e784edefeee990296",
+  "tests/jar_sim.py": "23d5a69fc3aeb37b6af6cf95ae254f183dd9dfa63e85d015d17e3effb4a220c3",
+  "tests/jar_render.py": "79259170cec3c0a2f110cccd055fc6f53ff594f6502485f30e459eb4a135e0a8",
   "tests/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
-  "tests/units.json": "4bde3c3b05d8ce4127a6064a9818f372b9a8564f49fe22c3df976b6df447d3e8",
+  "tests/units.json": "0949405c71fdaf8ecfc815ca544767dc962fe47498b6241aa47a62094ebab568",
   "tests/grader_config.json": "52d07117c2d9dc40e78ba22ba17d3edf01db8e462de7b6e700c5ec77bff365ba",
-  "solution/oracle/episode.py": "1f4ce6557d11d42b29d3b9402fbfba575056ec41c1c740dc6e68353094cdda26",
-  "solution/oracle/jar_env.py": "413d9a35a180bb6e713dd0017788511253f92e868323abdbfe61052ad83fbd79",
-  "solution/oracle/jar_sim.py": "7fcf66aeabf41503dfc9bc417feb9a7030fae7e8ab0b22e2b0c772c9f52c1235",
-  "solution/oracle/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+  "solution/oracle/episode.py": "3cf9272ed3b0e013737e64673b91780a2886eda9bc305a046c33bd6de267f204",
+  "solution/oracle/jar_env.py": "5b763103cbe0460562ff489e248631b8a6e95b41d824947e784edefeee990296",
+  "solution/oracle/jar_sim.py": "23d5a69fc3aeb37b6af6cf95ae254f183dd9dfa63e85d015d17e3effb4a220c3",
+  "solution/oracle/jar_render.py": "79259170cec3c0a2f110cccd055fc6f53ff594f6502485f30e459eb4a135e0a8",
   "solution/oracle/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
   "solution/oracle/oracle_main.py": "dc571b4452a3d27ab0c235e3606e4d14c4ff1f9203ec604afd0ded46065fd259",
-  "solution/oracle/reference.py": "de1162341c286d463502955cb5d502ea1b6efc2fe74502f75ce59d787459cc7a",
-  "solution/oracle/wire_world.py": "f2359272827682f36f1b2ef76403f6fad65a5037d43816b606d3ff0d483449e5",
-  "solution/solve.sh": "31540bf0f96ceb9aa3322ac1f48a6b8f6c7f44754f7d46d40bac565e3ee16db0"
+  "solution/oracle/reference.py": "6ad91beecfb941a61d9ecf8a6fc57936466dbdddb5bcffea490404ec791cc17e",
+  "solution/oracle/wire_world.py": "ccdc293da66fc76cd0dbb7b88ea618a3f607b4430a48d075bc1259a0a841c5c7",
+  "solution/solve.sh": "c4c6544370d0c9a6257f3f4ef260194a0da2924e8da40569a5f4b5c5061b7adf"
  },
- "frozen_commit": "e79b762e5c477190fa1f93c69627f9ddf6b1a98c",
+ "frozen_commit": "3ebaaf00f5b71fea09d0a63054ea7a4f3e2d61c0",
  "draws": [
   {
    "draw": 1,
    "drawn_utc": "2026-11-18T22:49:12Z",
    "key": "7f1f874d1f27a811d01ec4d759129372ac83584ef5deef2bf6a77d1be4aec5bd",
    "source": "os.urandom(32)",
-   "frozen_commit": "ee49054ed981fa44883d8aa545e2a30376c4696e",
-   "status": "made",
+   "frozen_commit": "e79b762e5c477190fa1f93c69627f9ddf6b1a98c",
+   "status": "void",
    "made_utc": "2026-11-18T23:14:12Z",
    "listed_by_place": [
     10,
@@ -47,6 +47,84 @@
     "u5#1",
     "u5#0",
     "u4#0",
+    "u2#0"
+   ],
+   "frozen": {
+    "tests/jar_grade.py": "1d08f8d2b9b5e2290af90bba055a546b9d5a871bc05255b3059abc76f09b5ffd",
+    "tests/episode.py": "1f4ce6557d11d42b29d3b9402fbfba575056ec41c1c740dc6e68353094cdda26",
+    "tests/jar_env.py": "413d9a35a180bb6e713dd0017788511253f92e868323abdbfe61052ad83fbd79",
+    "tests/jar_sim.py": "7fcf66aeabf41503dfc9bc417feb9a7030fae7e8ab0b22e2b0c772c9f52c1235",
+    "tests/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+    "tests/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
+    "tests/units.json": "4bde3c3b05d8ce4127a6064a9818f372b9a8564f49fe22c3df976b6df447d3e8",
+    "tests/grader_config.json": "52d07117c2d9dc40e78ba22ba17d3edf01db8e462de7b6e700c5ec77bff365ba",
+    "solution/oracle/episode.py": "1f4ce6557d11d42b29d3b9402fbfba575056ec41c1c740dc6e68353094cdda26",
+    "solution/oracle/jar_env.py": "413d9a35a180bb6e713dd0017788511253f92e868323abdbfe61052ad83fbd79",
+    "solution/oracle/jar_sim.py": "7fcf66aeabf41503dfc9bc417feb9a7030fae7e8ab0b22e2b0c772c9f52c1235",
+    "solution/oracle/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+    "solution/oracle/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
+    "solution/oracle/oracle_main.py": "dc571b4452a3d27ab0c235e3606e4d14c4ff1f9203ec604afd0ded46065fd259",
+    "solution/oracle/reference.py": "de1162341c286d463502955cb5d502ea1b6efc2fe74502f75ce59d787459cc7a",
+    "solution/oracle/wire_world.py": "f2359272827682f36f1b2ef76403f6fad65a5037d43816b606d3ff0d483449e5",
+    "solution/solve.sh": "31540bf0f96ceb9aa3322ac1f48a6b8f6c7f44754f7d46d40bac565e3ee16db0"
+   },
+   "void_reason": "version 2: each unit's cameras stand off the nominal poses and their calibration on file is off the true poses (tests/units.json gained camera values, which rule 7 does not cover), and an episode ends when the controller says done (episode.py); the set is drawn again under the same rule",
+   "voided_utc": "2026-11-25T04:36:53Z"
+  },
+  {
+   "draw": 2,
+   "drawn_utc": "2026-11-25T04:36:53Z",
+   "key": "2aa562bb156a9919a3ff8042b18711a2997bfb8a0906a90e5511e71b822625f3",
+   "source": "os.urandom(32)",
+   "frozen_commit": "0f5ebfe7a56205616dbe70595924978ece9b91c7",
+   "status": "void",
+   "frozen": {
+    "tests/jar_grade.py": "894bf590874c21f88d18bb6ec067c26b2a6a993d00b0445495a18b46a0d1d165",
+    "tests/episode.py": "3cf9272ed3b0e013737e64673b91780a2886eda9bc305a046c33bd6de267f204",
+    "tests/jar_env.py": "5b763103cbe0460562ff489e248631b8a6e95b41d824947e784edefeee990296",
+    "tests/jar_sim.py": "aa212788fd693338ace68f32de449e55d9635cc66675b36ade86b676a27cd8f8",
+    "tests/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+    "tests/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
+    "tests/units.json": "40cc77f6bcaa0ce35acf9e8010e7a995afd39fb6b050be7f4f70d73dd664a2b6",
+    "tests/grader_config.json": "52d07117c2d9dc40e78ba22ba17d3edf01db8e462de7b6e700c5ec77bff365ba",
+    "solution/oracle/episode.py": "3cf9272ed3b0e013737e64673b91780a2886eda9bc305a046c33bd6de267f204",
+    "solution/oracle/jar_env.py": "5b763103cbe0460562ff489e248631b8a6e95b41d824947e784edefeee990296",
+    "solution/oracle/jar_sim.py": "aa212788fd693338ace68f32de449e55d9635cc66675b36ade86b676a27cd8f8",
+    "solution/oracle/jar_render.py": "5c3570fed94eb12b6d6075e794d47a49936ea34f3955c42c7f4e7651a5b854cc",
+    "solution/oracle/jar_look.json": "0bce8584de3d9552520d66c3b8d9a67747c08bc7dad34a267dcf4be348d7fd96",
+    "solution/oracle/oracle_main.py": "dc571b4452a3d27ab0c235e3606e4d14c4ff1f9203ec604afd0ded46065fd259",
+    "solution/oracle/reference.py": "6ad91beecfb941a61d9ecf8a6fc57936466dbdddb5bcffea490404ec791cc17e",
+    "solution/oracle/wire_world.py": "ccdc293da66fc76cd0dbb7b88ea618a3f607b4430a48d075bc1259a0a841c5c7",
+    "solution/solve.sh": "c4c6544370d0c9a6257f3f4ef260194a0da2924e8da40569a5f4b5c5061b7adf"
+   },
+   "void_reason": "stopped after 16 candidates: the renderer (jar_render.py) and the wrist cameras' calibration bound (jar_sim.py, tests/units.json) changed, both frozen files; the set is drawn again under the same rule",
+   "voided_utc": "2026-11-25T11:43:02Z"
+  },
+  {
+   "draw": 3,
+   "drawn_utc": "2026-11-25T11:43:02Z",
+   "key": "264c75759135ec7db52479c14f6308843cda71149708977efc76886ed2fc7a29",
+   "source": "os.urandom(32)",
+   "frozen_commit": "3ebaaf00f5b71fea09d0a63054ea7a4f3e2d61c0",
+   "status": "made",
+   "made_utc": "2026-11-25T13:49:31Z",
+   "listed_by_place": [
+    9,
+    5,
+    10
+   ],
+   "graded_order": [
+    "u3#1",
+    "u1#1",
+    "u5#1",
+    "u3#0",
+    "u0#0",
+    "u4#1",
+    "u5#0",
+    "u1#2",
+    "u0#1",
+    "u2#2",
+    "u4#2",
     "u2#0"
    ]
   }
@@ -2163,6 +2241,3388 @@
    ],
    "status": "kept",
    "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 0,
+   "seed": 1689291255282647198,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "sugar": 4,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4952,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 539.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4952,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 509.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4952,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 528.7
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u0",
+   "index": 1,
+   "seed": 4790850020056225491,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "sugar": 3,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4526,
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 482.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4526,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 441.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4526,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 467.6
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u0",
+   "index": 2,
+   "seed": 8045226187417275352,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 4,
+     "mint": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5867,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 613.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5867,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 594.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5867,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 591.1
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u0",
+   "index": 3,
+   "seed": 12084908546126915619,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 3,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4942,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 627.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4942,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 589.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4942,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 605.0
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u1",
+   "index": 0,
+   "seed": 8424101653439907976,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "mint": 2,
+     "sugar": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5887,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 715.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5887,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 704.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5887,
+     "sim_fault": false,
+     "probes": 57,
+     "probes_passed": 57,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 694.2
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u1",
+   "index": 1,
+   "seed": 11027762474303993801,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "berry": 2,
+     "mint": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4369,
+     "sim_fault": false,
+     "probes": 39,
+     "probes_passed": 39,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 357.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4369,
+     "sim_fault": false,
+     "probes": 39,
+     "probes_passed": 39,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 383.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4369,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 358.0
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u1",
+   "index": 2,
+   "seed": 15096952471776220947,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "berry": 2,
+     "mint": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4540,
+     "sim_fault": false,
+     "probes": 54,
+     "probes_passed": 54,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 404.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4540,
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 386.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4540,
+     "sim_fault": false,
+     "probes": 37,
+     "probes_passed": 37,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 378.7
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u1",
+   "index": 3,
+   "seed": 12114356875569729553,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 2,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5317,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 486.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5317,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 471.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5317,
+     "sim_fault": false,
+     "probes": 54,
+     "probes_passed": 54,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 456.6
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u2",
+   "index": 0,
+   "seed": 10490975318867134483,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "sugar": 3,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4335,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 434.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4335,
+     "sim_fault": false,
+     "probes": 38,
+     "probes_passed": 38,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 453.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4335,
+     "sim_fault": false,
+     "probes": 41,
+     "probes_passed": 41,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 502.5
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u2",
+   "index": 1,
+   "seed": 8634391109413405168,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 3,
+     "mint": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3981,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 352.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3981,
+     "sim_fault": false,
+     "probes": 39,
+     "probes_passed": 39,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 368.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3981,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 401.1
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u2",
+   "index": 2,
+   "seed": 4755983134884002171,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "sugar": 3,
+     "berry": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4575,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 444.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4575,
+     "sim_fault": false,
+     "probes": 40,
+     "probes_passed": 40,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 491.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4575,
+     "sim_fault": false,
+     "probes": 35,
+     "probes_passed": 35,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 505.2
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u2",
+   "index": 3,
+   "seed": 17920971444156842092,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 3,
+     "berry": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4233,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 403.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4233,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 468.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4233,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 463.4
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u3",
+   "index": 0,
+   "seed": 9063361115892082222,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 4,
+     "berry": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4982,
+     "sim_fault": false,
+     "probes": 40,
+     "probes_passed": 40,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 630.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4982,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 715.7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4982,
+     "sim_fault": false,
+     "probes": 38,
+     "probes_passed": 38,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 583.0
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u3",
+   "index": 1,
+   "seed": 15430073500073593534,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 3,
+     "berry": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4756,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 562.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4756,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 586.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4756,
+     "sim_fault": false,
+     "probes": 40,
+     "probes_passed": 40,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 582.8
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u3",
+   "index": 2,
+   "seed": 5279558648862522469,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 3,
+     "berry": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 690.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 622.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 593.6
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u3",
+   "index": 3,
+   "seed": 9998239444015522988,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "mint": 4,
+     "berry": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5517,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 802.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5517,
+     "sim_fault": false,
+     "probes": 59,
+     "probes_passed": 59,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 647.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5517,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 721.2
+    }
+   ],
+   "status": "kept",
+   "draw": 2
+  },
+  {
+   "unit": "u0",
+   "index": 0,
+   "seed": 1953719164457432669,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "berry": 2,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4730,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 714.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4730,
+     "sim_fault": false,
+     "probes": 40,
+     "probes_passed": 40,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 593.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4730,
+     "sim_fault": false,
+     "probes": 49,
+     "probes_passed": 49,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 549.6
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u0",
+   "index": 1,
+   "seed": 15000929035074883274,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 2,
+     "mint": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4068,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 557.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4068,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 548.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4068,
+     "sim_fault": false,
+     "probes": 42,
+     "probes_passed": 42,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 414.1
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u0",
+   "index": 2,
+   "seed": 7571136819792438785,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "sugar": 4,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4918,
+     "sim_fault": false,
+     "probes": 67,
+     "probes_passed": 67,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 784.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4918,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 671.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4918,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 619.8
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u0",
+   "index": 3,
+   "seed": 6067466055989400686,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "berry": 2,
+     "sugar": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5002,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 648.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5002,
+     "sim_fault": false,
+     "probes": 54,
+     "probes_passed": 54,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 577.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5002,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 500.2
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u1",
+   "index": 0,
+   "seed": 4807983832740214007,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 3,
+     "mint": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.5,
+     "reason": "ok",
+     "steps": 5257,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": false
+      }
+     },
+     "halved": false,
+     "wall_s": 517.7
+    }
+   ],
+   "status": "rejected",
+   "draw": 3
+  },
+  {
+   "unit": "u1",
+   "index": 1,
+   "seed": 273459892985160106,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 3,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 49,
+     "probes_passed": 49,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 450.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 45,
+     "probes_passed": 45,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 407.7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5060,
+     "sim_fault": false,
+     "probes": 41,
+     "probes_passed": 41,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 425.0
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u1",
+   "index": 2,
+   "seed": 14652857538812723275,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 3,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5733,
+     "sim_fault": false,
+     "probes": 59,
+     "probes_passed": 59,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 565.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5733,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 568.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5733,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 555.1
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u1",
+   "index": 3,
+   "seed": 3898375305217608031,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 4,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5201,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 440.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5201,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 435.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5201,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 451.8
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u2",
+   "index": 0,
+   "seed": 8951574317677599018,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 2,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4447,
+     "sim_fault": false,
+     "probes": 34,
+     "probes_passed": 34,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 419.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4447,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 433.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4447,
+     "sim_fault": false,
+     "probes": 40,
+     "probes_passed": 40,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 437.3
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u2",
+   "index": 1,
+   "seed": 15132246417561824356,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "sugar": 2,
+     "mint": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.5,
+     "reason": "ok",
+     "steps": 4514,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 319.1
+    }
+   ],
+   "status": "rejected",
+   "draw": 3
+  },
+  {
+   "unit": "u2",
+   "index": 2,
+   "seed": 1636529735854436995,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "sugar": 4,
+     "mint": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4721,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 455.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4721,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 415.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4721,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 393.1
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u2",
+   "index": 3,
+   "seed": 6850927777364586156,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "berry": 4,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5491,
+     "sim_fault": false,
+     "probes": 66,
+     "probes_passed": 66,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 513.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5491,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 469.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5491,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 453.4
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u3",
+   "index": 0,
+   "seed": 1975255193108843661,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 2,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3818,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 276.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3818,
+     "sim_fault": false,
+     "probes": 34,
+     "probes_passed": 34,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 270.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3818,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 246.3
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u3",
+   "index": 1,
+   "seed": 13369396970637572298,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 4,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5692,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 537.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5692,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 496.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5692,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 493.5
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u3",
+   "index": 2,
+   "seed": 7030561308940718934,
+   "drawn": {
+    "listed_places": [
+     1,
+     2
+    ],
+    "refill": {
+     "mint": 2,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5011,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 390.7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5011,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 381.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5011,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 364.0
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u3",
+   "index": 3,
+   "seed": 11107733133255305496,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 4,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5847,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 474.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5847,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 437.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5847,
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 437.0
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u4",
+   "index": 0,
+   "seed": 4703993973873218525,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 2,
+     "sugar": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.5,
+     "reason": "ok",
+     "steps": 5519,
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": false
+      }
+     },
+     "halved": false,
+     "wall_s": 382.2
+    }
+   ],
+   "status": "rejected",
+   "draw": 3
+  },
+  {
+   "unit": "u4",
+   "index": 1,
+   "seed": 7221542376918261973,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 3,
+     "sugar": 2
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5305,
+     "sim_fault": false,
+     "probes": 59,
+     "probes_passed": 59,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 355.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5305,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 349.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5305,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 355.3
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u4",
+   "index": 2,
+   "seed": 17577819541744830824,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "berry": 3,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6286,
+     "sim_fault": false,
+     "probes": 57,
+     "probes_passed": 57,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 436.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6286,
+     "sim_fault": false,
+     "probes": 74,
+     "probes_passed": 74,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 444.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6286,
+     "sim_fault": false,
+     "probes": 74,
+     "probes_passed": 74,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 459.5
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u4",
+   "index": 3,
+   "seed": 12311685067872891714,
+   "drawn": {
+    "listed_places": [
+     0,
+     2
+    ],
+    "refill": {
+     "mint": 4,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5627,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 369.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5627,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 387.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5627,
+     "sim_fault": false,
+     "probes": 54,
+     "probes_passed": 54,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 376.8
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u5",
+   "index": 0,
+   "seed": 7417078556489744820,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "sugar": 4,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5034,
+     "sim_fault": false,
+     "probes": 39,
+     "probes_passed": 39,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 359.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5034,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 412.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5034,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 429.6
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u5",
+   "index": 1,
+   "seed": 5782449554774837353,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "berry": 2,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3501,
+     "sim_fault": false,
+     "probes": 39,
+     "probes_passed": 39,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 195.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3501,
+     "sim_fault": false,
+     "probes": 37,
+     "probes_passed": 37,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 225.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3501,
+     "sim_fault": false,
+     "probes": 37,
+     "probes_passed": 37,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 245.9
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u5",
+   "index": 2,
+   "seed": 16522707336542478349,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "sugar": 3,
+     "mint": 4
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4613,
+     "sim_fault": false,
+     "probes": 49,
+     "probes_passed": 49,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 398.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4613,
+     "sim_fault": false,
+     "probes": 49,
+     "probes_passed": 49,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 370.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4613,
+     "sim_fault": false,
+     "probes": 45,
+     "probes_passed": 45,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "mint": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 350.5
+    }
+   ],
+   "status": "kept",
+   "draw": 3
+  },
+  {
+   "unit": "u5",
+   "index": 3,
+   "seed": 13158120376815548810,
+   "drawn": {
+    "listed_places": [
+     0,
+     1
+    ],
+    "refill": {
+     "berry": 4,
+     "sugar": 3
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4469,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 308.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4469,
+     "sim_fault": false,
+     "probes": 37,
+     "probes_passed": 37,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 290.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4469,
+     "sim_fault": false,
+     "probes": 36,
+     "probes_passed": 36,
+     "probes_idle_skipped": 0,
+     "jars": {
+      "berry": {
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true
+      },
+      "sugar": {
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true
+      }
+     },
+     "halved": false,
+     "wall_s": 279.1
+    }
+   ],
+   "status": "kept",
+   "draw": 3
   }
  ],
  "amendments": [

@@ -59,6 +59,16 @@ def run(site, program, out, privileged=False, seed=None, sim_time_limit=None, na
     # pair): nothing of this process's environment except PATH and MUJOCO_GL
     env = runner.child_env(home, tmp, LIB, os.path.dirname(LIB))
     env["LP_NUM_THREADS"] = "2"
+    # the numerics pin of verify.py's Runner.env (child_numerics), the same values (this tool does not import
+    # verify.py), and OpenCV's own AVX-512 branches switched off on a processor that has them
+    env.update({"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
+                "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "OPENCV_IPP": "avx2"})
+    try:
+        with open("/proc/cpuinfo") as fh:
+            if "avx512f" in fh.read().split():
+                env["OPENCV_CPU_DISABLE"] = "AVX512-SKX"
+    except OSError:
+        pass
     cap = float(program_cap or (cfg.get("privileged_program_time_cap_s", 3600.0) if privileged
                                 else cfg.get("program_time_cap_s", 1200.0)))
     cpu_s = float(cfg.get("cpu_cap_factor", 4.0)) * float(cfg.get("program_time_cap_s", 1200.0))

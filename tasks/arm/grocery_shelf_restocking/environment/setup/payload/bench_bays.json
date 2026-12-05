@@ -1,0 +1,225 @@
+{
+ "what": "The three commissioning bays (units d0, d1, d2) as measured: each shelf's board height (the board's top above the floor), its headroom (to the underside of the board above, or of the bay's top) and its two SKUs; the usable depth (the lip's inner face to the back panel); the lane spacing; the height of the underside of the bay's top; per SKU its class, its size and its mass. Metres and kilograms. A bottle's height is its body's, without the cap. Not given: any episode's stock, any unit's date, any look.",
+ "source": "measured on the three commissioning bays",
+ "units": {
+  "d0": {
+   "shelves": [
+    {
+     "board": 0.278,
+     "headroom": 0.5467,
+     "skus": [
+      "tallbox0a",
+      "tallbox0b"
+     ]
+    },
+    {
+     "board": 0.8448,
+     "headroom": 0.4625,
+     "skus": [
+      "box1a",
+      "box1b"
+     ]
+    },
+    {
+     "board": 1.3273,
+     "headroom": 0.4453,
+     "skus": [
+      "can2a",
+      "can2b"
+     ]
+    }
+   ],
+   "depth": 0.2631,
+   "lane_spacing": 0.1239,
+   "top": 1.7726,
+   "skus": {
+    "tallbox0a": {
+     "class": "tall box",
+     "depth": 0.0608,
+     "width": 0.0598,
+     "height": 0.198,
+     "mass": 0.492
+    },
+    "tallbox0b": {
+     "class": "tall box",
+     "depth": 0.0566,
+     "width": 0.056,
+     "height": 0.198,
+     "mass": 0.51
+    },
+    "box1a": {
+     "class": "box",
+     "depth": 0.0484,
+     "width": 0.0682,
+     "height": 0.1342,
+     "mass": 0.297
+    },
+    "box1b": {
+     "class": "box",
+     "depth": 0.0522,
+     "width": 0.0684,
+     "height": 0.1342,
+     "mass": 0.365
+    },
+    "can2a": {
+     "class": "can",
+     "diameter": 0.069,
+     "height": 0.1168,
+     "mass": 0.351
+    },
+    "can2b": {
+     "class": "can",
+     "diameter": 0.066,
+     "height": 0.1168,
+     "mass": 0.403
+    }
+   }
+  },
+  "d1": {
+   "shelves": [
+    {
+     "board": 0.3325,
+     "headroom": 0.5403,
+     "skus": [
+      "tallbox0a",
+      "tallbox0b"
+     ]
+    },
+    {
+     "board": 0.8928,
+     "headroom": 0.5444,
+     "skus": [
+      "tallbox1a",
+      "tallbox1b"
+     ]
+    },
+    {
+     "board": 1.4572,
+     "headroom": 0.5343,
+     "skus": [
+      "bottle2a",
+      "bottle2b"
+     ]
+    }
+   ],
+   "depth": 0.2533,
+   "lane_spacing": 0.1254,
+   "top": 1.9916,
+   "skus": {
+    "tallbox0a": {
+     "class": "tall box",
+     "depth": 0.0598,
+     "width": 0.0592,
+     "height": 0.2082,
+     "mass": 0.431
+    },
+    "tallbox0b": {
+     "class": "tall box",
+     "depth": 0.0586,
+     "width": 0.0558,
+     "height": 0.2082,
+     "mass": 0.474
+    },
+    "tallbox1a": {
+     "class": "tall box",
+     "depth": 0.0564,
+     "width": 0.0562,
+     "height": 0.2082,
+     "mass": 0.459
+    },
+    "tallbox1b": {
+     "class": "tall box",
+     "depth": 0.0554,
+     "width": 0.0556,
+     "height": 0.2082,
+     "mass": 0.503
+    },
+    "bottle2a": {
+     "class": "bottle",
+     "diameter": 0.0612,
+     "height": 0.1924,
+     "mass": 0.585
+    },
+    "bottle2b": {
+     "class": "bottle",
+     "diameter": 0.0668,
+     "height": 0.1924,
+     "mass": 0.565
+    }
+   }
+  },
+  "d2": {
+   "shelves": [
+    {
+     "board": 0.3336,
+     "headroom": 0.466,
+     "skus": [
+      "box0a",
+      "box0b"
+     ]
+    },
+    {
+     "board": 0.8196,
+     "headroom": 0.4727,
+     "skus": [
+      "box1a",
+      "box1b"
+     ]
+    },
+    {
+     "board": 1.3123,
+     "headroom": 0.4372,
+     "skus": [
+      "can2a",
+      "can2b"
+     ]
+    }
+   ],
+   "depth": 0.2765,
+   "lane_spacing": 0.1193,
+   "top": 1.7495,
+   "skus": {
+    "box0a": {
+     "class": "box",
+     "depth": 0.0514,
+     "width": 0.0694,
+     "height": 0.1436,
+     "mass": 0.391
+    },
+    "box0b": {
+     "class": "box",
+     "depth": 0.0464,
+     "width": 0.0686,
+     "height": 0.1436,
+     "mass": 0.355
+    },
+    "box1a": {
+     "class": "box",
+     "depth": 0.052,
+     "width": 0.0684,
+     "height": 0.1436,
+     "mass": 0.273
+    },
+    "box1b": {
+     "class": "box",
+     "depth": 0.0518,
+     "width": 0.0668,
+     "height": 0.1436,
+     "mass": 0.273
+    },
+    "can2a": {
+     "class": "can",
+     "diameter": 0.069,
+     "height": 0.1144,
+     "mass": 0.379
+    },
+    "can2b": {
+     "class": "can",
+     "diameter": 0.0648,
+     "height": 0.1144,
+     "mass": 0.396
+    }
+   }
+  }
+ }
+}

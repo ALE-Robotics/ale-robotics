@@ -149,9 +149,11 @@ result can be matched to the exact committed tree it ran against.
   every task should use it. The engine also runs `_sanitize_for_retention` (bare `rm`/`sh`)
   on the released solver sandbox, but that is after its reward is read and never feeds a
   score. None of this is fixable here without modifying the pinned `vendor/ale`.
-- **Public anchors.** Because the repository is public and complete, the target value is
-  public knowledge outside the sandbox. The agent phase runs in a no-network sandbox that
-  does not contain it; the benchmark does not measure what a human who read the repository
+- **Public anchors.** Because the repository is public and complete, what each reference
+  solution measured (`tests/anchor.json`) and the reference solution itself are public
+  knowledge outside the sandbox. No score is computed from the recorded value (a reward is
+  the task's metric as measured), and the agent phase runs in a no-network sandbox that
+  contains neither; the benchmark does not measure what a human who read the repository
   could type into an instruction.
 - **A simulator the agent holds.** When a task gives the agent a copy of its simulator, the
   episode seed is the only secret: seed it with 64 bits (`rng.seed(bits=64)`) and draw every
@@ -162,7 +164,8 @@ result can be matched to the exact committed tree it ran against.
 
 - The task image never contains `tests/`, `solution/`, the anchor, or `task.toml`.
 - `environment/setup/payload/` never reads the anchor or the grader; the practice grader
-  prints the raw metric only, never a ratio or score.
+  prints the raw metric it measured on its practice seeds only: nothing relative to the
+  reference solution, and nothing it labels a score or a reward.
 - `rewards` in the verdict carries only the gated `reward`; raw values ride in `metrics`.
 - Credentials live in the engine's `.env` on the host, never in a task folder.
 - Run outputs (`runs/`) are git-ignored.

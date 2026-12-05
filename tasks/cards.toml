@@ -239,6 +239,12 @@ summary = "Program a Franka Panda to build a four-digit robot hand from its nine
 platforms = ["hand"]
 stages = ["assembly"]
 
+[dexterous_hand_robot_description_from_photos]
+title = "Write the MuJoCo model of a four-digit hand"
+summary = "Write the MJCF and calibration file of one as-built four-digit robot hand from eleven photographs and its servo read-outs, so that pinches planned on the model land on the real hand."
+platforms = ["hand"]
+stages = ["robot-description"]
+
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
 summary = "Turn clips of people moving objects with both hands into joint targets that make a pair of Sharpa robot hands move the objects the same way."
@@ -368,6 +374,12 @@ stages = ["behavior"]
 [hazard_bay_build]
 title = "Rebuild a hazard bay, design and run its fleet"
 summary = "Rebuild a plant's hazard bay in Isaac Sim from photos, design a fleet of flying and ground robots from a catalog, and program it through the job."
+platforms = ["swarm"]
+stages = ["behavior"]
+
+[swarm_uwb_cooperative_localization]
+title = "Localize eight warehouse drones from UWB ranges"
+summary = "Localize eight inventory drones in a warehouse from UWB ranges, optical flow, rangefinders and gyros, calibrating the radios' hidden errors from three flights without ground truth."
 platforms = ["swarm"]
 stages = ["behavior"]
 
