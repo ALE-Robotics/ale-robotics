@@ -1491,11 +1491,11 @@ Codex CLI harness (engine version still 0.1.1). At `01de168`, as at `bfb7505`, t
 configuration the harness writes for Codex CLI 0.146.0 named no web search, and its launch
 line added `--search` only when the run's `web_search` setting was on. With the setting off
 nothing reached the CLI, so the CLI's own default held: under the full access the harness
-gives it, OpenAI's hosted web search, live. Every model request of a Codex CLI episode at
-those pins offered the tool `{"type": "web_search", "external_web_access": true}`, which
-runs on the provider's side, outside the sandbox's network policy, although every task here
-declares `network_mode = "no-network"`, and also when the run's configuration said
-`web_search = false`.
+gives it, OpenAI's hosted web search, live. Every model request of the Codex CLI episodes
+read at `bfb7505` offered the tool `{"type": "web_search", "external_web_access": true}`
+(the harness is the same at `01de168`), which runs on the provider's side, outside the
+sandbox's network policy, although every task here declares `network_mode = "no-network"`,
+and also when the run's configuration said `web_search = false`.
 
 - **What the commit changes.** The generated configuration always sets the top-level key
   `web_search`: `"live"` only when the run's `web_search` setting is on and the task's
@@ -1546,7 +1546,7 @@ declares `network_mode = "no-network"`, and also when the run's configuration sa
   Code's `disallowed_tools`, Muse Code's `web_tools`), a run's configuration has to.
 - **Nothing else changes.** No task folder changes. `ale lint` of `tasks/` and `templates/`
   and the GPU-model check pass at `43abab5` as at `01de168`. The registry export gives every
-  one of the 72 tasks the same `spec_hash` and `content_digest` under both pins, so
+  one of the 73 tasks the same `spec_hash` and `content_digest` under both pins, so
   `identity-history.json` needs no re-export. What this file, `CLAUDE.md` and
   `docs/contributing-a-task.md` §7 say about `01de168` holds at `43abab5`.
 
@@ -1575,6 +1575,8 @@ declares `network_mode = "no-network"`, and also when the run's configuration sa
     first byte);
   - the CLI caps a response at 64k tokens and the gateway ends a request after 1800 s in total
     (`gateway/server.py`), which leaves long-thinking models with empty turns;
+  - at the pin the gateway forwards a provider-side web tool in three of its four dialects,
+    and no harness but Codex CLI switches one off by itself (§24);
   - egress is opened before verify while a closed_loop solver runs.
 
 ## 7. 2026-10-23 — messy-desk PR #12 diagram refinement
