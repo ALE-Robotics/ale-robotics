@@ -26,7 +26,7 @@ are this task's own: rollouts of the frozen Xiaomi-Robotics-1 (XR-1, Apache-2.0)
 author's machine. XR-1 itself is not part of this task, is in neither image, and was only used offline to generate failures and
 rescue action sequences.
 
-Where the large files live: `grounded-intelligence-initiative/ale-robotics-assets`, under
+Where the large files live: `ale-robo/ale-robotics-assets`, under
 `tasks/arm/longtail_manipulation_recovery/payload/`, as two archives: `robocasa_assets.tar.gz` (1,971 files, the practice
 kitchens, fetched by the agent's image) and `verifier_assets.tar.gz` (2,309 files, the graded kitchens, fetched by the
 verifier image only). Each archive is pinned by dataset commit and sha256 in `environment/assets.sha256` and

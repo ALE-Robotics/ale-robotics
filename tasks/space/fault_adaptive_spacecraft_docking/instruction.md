@@ -181,10 +181,7 @@ up to 1.0. Thus robust docking dominates cosmetic efficiency improvements.
 The hidden grader runs 48 hidden episodes, drawn once from the ranges above and kept
 hidden: every submission meets the same 48. It averages their quality. An episode that
 aborts (a missed deadline, a protocol error, a malformed action, or the reply budget
-spent) scores 0 and still counts in the mean. Your score compares that mean with a
-reference controller's measured value on the same episodes. Full credit is reached just
-below the reference's level; the verdict also records the plain ratio to the reference,
-capped at 1.5. The reference value itself is not disclosed. The grader also checks that
+spent) scores 0 and still counts in the mean. Your score is that mean. The grader also checks that
 your actions depend on the observation they were given: if fewer than 35% of the
 repeated-`t` answer pairs (see the wire contract) differ by more than 1e-4, the score is
 0 regardless of the metric.

@@ -4,6 +4,16 @@
 > data model / migration, operability, upstream semantics; 44 objections were confirmed against
 > the code and are folded in below). Status: **approved direction, implementation in progress.**
 >
+> **2026-12-03 update: scores are as measured.** A task's reward is its own metric as
+> measured, a number in [0, 1]; it is no longer the ratio to the reference solution's value,
+> nothing saturates at `full_at`, and no score is capped at 1.5. `tests/anchor.json` is the
+> task's review record of its reference solution (`value`, `full_at`), `score_cap` is 1.0 in
+> the registry, and a task is validated by the benchmark's gate (`harness/ale_onboard.py`)
+> against that record, where this text says the oracle must score exactly 1.0. Where the
+> sections below compute `ratio`, `expected_ratio`, a capped score or a reward from
+> `anchor_full_at`, they describe the rule of 2026-09-02. See `templates/README.md`
+> ("Scoring", "How a task is validated") and PROGRESS.md §23.
+>
 > **2026-11-03 update: the Harbor task format.** The engine pin moved to `1cdbc02` (engine
 > 0.1.1), whose task folder is Harbor's. Read `task.yaml` as `task.toml` (`[task] name =
 > "grounded-intelligence-initiative/<slug>"`; the slug is still the folder name and the

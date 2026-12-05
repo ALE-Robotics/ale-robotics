@@ -14,12 +14,14 @@ Control at 10 Hz. An action is a JSON object {"l": [...], "r": [...], "cams": ma
   from its current angle; q also becomes the null-space posture.
 Joint angles in an action (a posture, a joint step's q) are clipped to the joints' limits.
 `cams` is a bitmask of the images the next observation carries: 1 overhead, 2 front, 4 tray, 8 left wrist, 16 right
-wrist.
+wrist. `"done": true` (a JSON boolean) declares the episode finished (episode.py ends it).
 
 The observation: t; per arm ("l", "r"): q, dq (7), ee_pos, ee_quat (wxyz), gripper (the fingers' opening, m),
-wrench (the wrist's force and torque in the world frame, with noise); each camera's pose T_world_<cam> (4 x 4,
-OpenCV convention: x right, y down, z forward) and intrinsics K_<cam>; the requested images (the others empty); the
-refill list {kind: pieces}.
+wrench (the wrist's force and torque in the world frame, with noise and the episode's zero offset of that wrist's
+sensor, constant in the hand's frame: jar_sim.WRENCH_BIAS); each camera's pose T_world_<cam> (4 x 4, OpenCV
+convention: x right, y down, z forward: the unit's calibration on file, the camera's true pose times the unit's
+calibration error, jar_sim.CALIB) and intrinsics K_<cam>; the requested images (the others empty); the refill list
+{kind: pieces}.
 """
 
 import base64
@@ -63,8 +65,12 @@ def to_wire(obs):
 
 
 def check_action(action):
-    """The action as {"l": floats, "r": floats, "cams": int}; ValueError if malformed."""
-    if not isinstance(action, dict) or set(action) - {"l", "r", "cams"} or not {"l", "r"} <= set(action):
+    """The action as {"l": floats, "r": floats, "cams": int, "done": bool}; ValueError if malformed ("done", when
+    given, must be a JSON boolean)."""
+    if not isinstance(action, dict) or set(action) - {"l", "r", "cams", "done"} or not {"l", "r"} <= set(action):
+        raise ValueError("malformed action")
+    done = action.get("done", False)
+    if not isinstance(done, bool):
         raise ValueError("malformed action")
     out = {}
     for s in ("l", "r"):
@@ -76,6 +82,7 @@ def check_action(action):
     if cams != int(cams) or not 0 <= int(cams) <= S.ALL_CAMS:
         raise ValueError("malformed action")
     out["cams"] = int(cams)
+    out["done"] = done
     return out
 
 
@@ -94,6 +101,10 @@ class JarEnv:
         self.unit_id = unit_id
         self.render_images = render
         self.renderers = {}                     # one renderer per image size, for this episode's model (jar_sim.render)
+        # the unit's calibration on file: per camera the error of the pose the observation reports (jar_sim.CALIB);
+        # the cameras themselves stand where jar_sim.build mounts them
+        calib = unit.get("calib") or {}
+        self.calib = {cam: S.calib_matrix(calib.get(cam)) for cam in CAMS}
 
     def reset(self, seed):
         self.seed = int(seed)
@@ -101,6 +112,11 @@ class JarEnv:
         S.close_renderers(self.renderers)       # a new episode is a new model
         self.w = S.World(self.unit, self.episode)
         self.rng = np.random.default_rng([self.seed % 2 ** 32, self.seed >> 32, 31])
+        # each wrist sensor's zero offset for this episode (jar_sim.WRENCH_BIAS), from a stream of its own: the noise
+        # stream above is the same as without it
+        brng = np.random.default_rng([self.seed % 2 ** 32, self.seed >> 32, 37])
+        fb, tb = S.WRENCH_BIAS
+        self.wbias = {s: np.concatenate([brng.uniform(-fb, fb, 3), brng.uniform(-tb, tb, 3)]) for s in ("l", "r")}
         self.render_next = S.ALL_CAMS
         self.faulted = False
         self.refill = dict(self.episode["refill"])
@@ -133,13 +149,15 @@ class JarEnv:
         R, pc = S.cam_pose(d, self.w.m.camera(S.MJ_CAMERA[cam]).id)
         T = np.eye(4)
         T[:3, :3], T[:3, 3] = R, pc
-        return T
+        return T @ self.calib[cam]              # the calibration on file, not the true pose
 
     def arm_obs(self, s):
         a, d = self.w.arms[s], self.w.d
         q = np.empty(4)
-        mujoco.mju_mat2Quat(q, a.R().flatten())
-        wr = a.wrench_world()
+        Rh = a.R()
+        mujoco.mju_mat2Quat(q, Rh.flatten())
+        b = self.wbias[s]                       # the sensor's zero offset, constant in the hand's frame
+        wr = a.wrench_world() + np.concatenate([Rh @ b[:3], Rh @ b[3:]])
         noise = np.concatenate([self.rng.normal(0, S.WRENCH_NOISE, 3), self.rng.normal(0, TORQUE_NOISE, 3)])
         return {"q": d.qpos[a.jq].copy(), "dq": d.qvel[a.jv].copy(), "ee_pos": a.pos(), "ee_quat": q,
                 "gripper": a.gripper(), "wrench": wr + noise}

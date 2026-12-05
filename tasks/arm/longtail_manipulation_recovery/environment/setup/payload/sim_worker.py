@@ -1,5 +1,6 @@
 """One restored kitchen as a child process of the grader (root). JSON lines over stdin/stdout:
-  -> {"task", "seed", "split", "prefix_file", "qpos_T_file", "cards_file", "roles", "step_budget", "max_frames", "privileged"}
+  -> {"task", "seed", "split", "prefix_file", "qpos_T_file", "cards_file", "roles", "step_budget", "max_frames", "privileged",
+      "sensor_seed"}   (sensor_seed: the robot unit of kitchen_sim.SensorLayer; null or absent: the simulator's exact values)
   <- {"ready": true, "restore_max_err": float, "built_s": ...}  or {"ready": false, "error": ...}
   -> {"step": true, "action": [12], "cams": int}   (the first {"step": false, "first": true} is the t=0 observation)
   <- {"obs": wire observation, "success": bool, "sim_s": float, "render_s": float}
@@ -23,13 +24,14 @@ def main():
     try:
         import kitchen_sim as K
         prefix = np.load(spec["prefix_file"])["action"]
-        kitchen = K.Kitchen(spec["task"], spec["seed"], spec["split"], prefix=prefix)
+        kitchen = K.Kitchen(spec["task"], spec["seed"], spec["split"], prefix=prefix, sensor_seed=spec.get("sensor_seed"))
         ref = np.load(spec["qpos_T_file"])
         q_ref = ref["qpos"]
         q = np.asarray(kitchen.raw.sim.data.qpos, np.float64)
         err = float(np.max(np.abs(q - q_ref))) if q.shape == q_ref.shape else float("inf")
         if q.shape == q_ref.shape:
             kitchen.set_integration_state(ref["integration"])   # the recorded physical state, exactly
+        kitchen.start_sensors()                                  # takeover: the base's own pose estimate starts here
         card = {}
         if spec.get("cards_file"):
             card = json.load(open(spec["cards_file"]))

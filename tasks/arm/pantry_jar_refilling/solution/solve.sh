@@ -4,8 +4,9 @@
 # token truth sets every step: tests/verify.py adds `truth` to every observation only when the submission's
 # .oracle_token hashes to tests/hidden/oracle_token.sha256. Per listed jar: the left hand holds the jar low, the right
 # hand unscrews the lid in regrasp cycles and sets it down, drops the listed pieces in from the tray, puts the lid
-# back, turns it until it catches and then until the closing torque reaches 0.6 N m; both hands let go. Runs as the
-# agent account with the agent's timeouts and network policy; reads nothing outside solution/.
+# back, turns it until it catches and then until the closing torque reaches 0.6 N m; both hands let go. When both
+# listed jars are done it raises the right hand and says done ("done": true in its action). Runs as the agent
+# account with the agent's timeouts and network policy; reads nothing outside solution/.
 set -euo pipefail
 SUB="${ALE_HOME:-/home/user}/submission"
 HERE="$(cd "$(dirname "$0")" && pwd)"

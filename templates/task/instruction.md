@@ -6,11 +6,11 @@ TemplateReach is a 2-D point mass with damping. Each step you receive the observ
 `[ax, ay]`, each component clipped to [-1, 1]. An episode runs 200 steps, and the goal and
 the starting state are drawn fresh at scoring time.
 
-You are measured on the **mean distance to the goal, averaged over every step of every
-episode** — so reach the goal fast and stay on it. Lower is better. Your score compares
-that distance to a reference implementation's real measured value on hidden seeds. Full
-credit is reached at or above the reference's level (the reward saturates there); the
-reference value itself is not disclosed.
+You are scored on **goal progress**: at every step, the fraction of your starting distance
+to the goal that you have closed (0 while you are no closer than where you started, 1 on
+the goal), averaged over every step of every episode — so reach the goal fast and stay on
+it. The result is a number between 0 and 1, higher is better, and that number is your
+reward.
 
 ## What to build
 
@@ -32,9 +32,9 @@ Deadlines: print `READY` within 120 s of launch (load whatever you need first, t
 it), and answer every request within 30 s. That 30 s is a single budget per request, timed
 from when the request is sent: blank or partial lines count against the same 30 s and do not
 buy more time, so emit nothing but your one JSON reply. A missed deadline, a reply that is
-not one JSON object with an `action` of two numbers, or a crash aborts the episode, which is
-then charged as if you had not moved at all. After an aborted episode the grader stops your
-process and
+not one JSON object with an `action` of two numbers, or a crash aborts the episode, which
+then counts as if you had not moved at all: no progress. After an aborted episode the
+grader stops your process and
 launches `bash run.sh` again for the next one (it must print `READY` again); after three
 such restarts every remaining episode aborts. So `run.sh` has to work when started a second
 time: no fixed ports, PID files or locks that the first run leaves behind.
@@ -56,6 +56,6 @@ found on your shell's `PATH` may be a different interpreter). There is no networ
 
 `python3 /home/user/practice_grader/grade.py` runs your solver against the same
 environment on visible practice seeds, over the same wire — same request shape, same
-deadlines, and a few repeated-`t` queries — and prints the raw metric it observes. It uses
-different seeds than the real grading run and reports no score — it tells you your policy
-works, not how well you did.
+deadlines, and a few repeated-`t` queries — and prints the metric it observes: your goal
+progress on those seeds. The real grading run draws other seeds, so the number tells you
+that your policy works and roughly how well, not what you will score.
