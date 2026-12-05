@@ -244,8 +244,8 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   penalties. Check runs for the pinned stack's own limits first (`docs/contributing-a-task.md`
   §7: a stream silent for 600 s is cut off; the CLI caps a response at 64k tokens and the
   gateway a request at 30 minutes, which leave long-thinking models with empty turns). The
-  pinned engine (`bfb7505` and the current pin `01de168`) keeps the image's `/opt/venv/bin` on
-  the agent's `PATH`;
+  pinned engine (`bfb7505`, `01de168` and the current pin `43abab5`) keeps the image's
+  `/opt/venv/bin` on the agent's `PATH`;
   `PROGRESS.md` §8.
 - Maintainer flow: read `tests/` and `solution/`, check out the branch, re-run the gate
   (`ale-onboard --gate-only`), correct the reference record (`tests/anchor.json`) on the
