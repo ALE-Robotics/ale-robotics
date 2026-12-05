@@ -5,13 +5,15 @@ The task form itself is documented next to the template, in
 cover everything around it.
 
 - [`architecture.md`](architecture.md) — how the engine runs a task (stages, stage
-  isolation, the UID boundary), the artifact + verdict envelope, the scoring model, and what
-  the repository publishes (the task registry) in one diagram.
+  isolation, the UID boundary), the artifact + verdict envelope, the scoring model (the
+  reward is the task's metric as measured) and the record of the reference solution, and
+  what the repository publishes (the task registry) in one diagram.
 - [`security-model.md`](security-model.md) — the threat model, what stage isolation hides
   from the tested agent, and what a verdict can and cannot prove.
 - [`contributing-a-task.md`](contributing-a-task.md) — the contributor's path in detail:
-  template → local gate → difficulty test → a pull request; metric discipline, the anchor
-  bootstrap, what the maintainers do. The short version is the repository's
+  template → local gate → difficulty test → a pull request; metric discipline (the metric
+  is the score), the gate and how the reference solution is recorded, what the maintainers
+  do. The short version is the repository's
   [`CONTRIBUTING.md`](../CONTRIBUTING.md); sign-up, roles and credit are in the project's
   contribution guidelines (linked from there).
 - [`task-assets.md`](task-assets.md) — large agent-visible files (photo sets, scans, meshes): the Hugging Face

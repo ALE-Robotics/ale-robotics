@@ -305,7 +305,7 @@ episode; the oracle's verify takes about 1 250 s. The camera-only probe used 26-
 
 - The task's large givens (`environment/assets/payload/`: 195 files, 102 319 431 bytes: the six part files, five
   drawings, the picture manual, the arm and gripper models, the cameras' scenery) are on the benchmark's asset dataset
-  `grounded-intelligence-initiative/ale-robotics-assets` under `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload/`,
+  `ale-robo/ale-robotics-assets` under `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload/`,
   and the hidden kit (`gt.tar.xz`, 36 816 332 bytes, sha256 `328939c3…`, 14 620 files) under
   `…/verifier/gt.tar.xz`. They were uploaded on 2026-11-15 in one dataset commit,
   `a6bfe73e80bc6ea336b91140f229ececc08fba6e`, under the task's folder of that day, `tasks/driving/…` (with the owner's
