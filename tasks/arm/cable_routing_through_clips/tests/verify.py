@@ -1,113 +1,95 @@
-"""Hidden grader for cable_routing_through_clips (closed loop, a fixed hidden set of boards).
+"""Grader for cable_routing_through_clips, dual mode: one verify for two items.
 
-Runs as root in a SEPARATE verifier sandbox, whose image (tests/Dockerfile) starts no desktop session: no process of
-the agent's account exists there, and the engine restores only the declared artifact /home/user/submission. Structure
-and safeguards follow lab_sample_handling's grader: it reclaims root's PATH directories, clears and kills the
-agent's account, hands the restored submission (size-capped) to that account in place, starts `bash run.sh` through
-nonet_exec.py (a seccomp filter: only AF_UNIX sockets) at the agent's UID, at the lowest priority (the kit: the
-grader's own simulation and drawing run on the same CPUs and are served first) and with at most
-`solver_max_processes` processes in the account (counted here before every request, and by the kit at every
-reset: more ends the episode and restarts the controller), and speaks the kit wire (Solver, per-request deadline, restarts; a
-ProbeLock that does not count a pair in which both replies command no motion). During the episodes every process of the account
-must carry the launcher's no_new_privs mark; one without it is killed, that episode and every later one score 0.
+Runs as root in a SEPARATE verifier sandbox (tests/Dockerfile: no desktop session). The agent had one session for two
+scoring items, scored together:
+  * the program (main's task): the controller it left in /home/user/submission/, graded by main's own grader,
+    unchanged (tests/offline_verify.py, byte-identical to main's tests/verify.py: the 20 fixed hidden boards of
+    hidden/episodes.json, the kit wire with its probe lock, the seccomp launcher, the process count, the controller's
+    3600 s budget, the numerics check, the render self-test and the re-run rule); its item is main's measured value,
+    the reward main's grader computes (mean_route_credit as measured; tests/anchor_offline.json is main's anchor.json,
+    the reference's review record);
+  * the graded episode: one hidden board of that set it routed itself, live, through the graded episode's service
+    (environment/setup/online/graded_service.py, the account `cablegrade`), whose record and call log the service
+    wrote to /var/lib/arb-online; its item is that board's credit as measured (1 for the whole route made in order
+    with the connector undamaged, else 0: harness_env.evaluate on the settled cable, the same scale).
+The program is frozen at the earlier of the graded start and the close of the start window: the service's root
+supervisor copied the submission folder into /var/lib/arb-online/submission_snapshot/ before the start was charged, or
+when the start window closed without a start (the record holds the trigger, the status, the counts and the digest; the
+service's state.json holds the same). The engine collected that directory and the submission as declared artifacts
+after the agent phase and restored them here, root-owned.
 
-The cell: harness_env.py is the physics (a Panda at a bench, a harness board with clips and posts, a cable fixed at
-its connector), harness_sim.py the public wire, harness_render.py the two cameras (MuJoCo's Filament on Mesa's
-lavapipe, on the CPU, with the render bundle of HARNESS_RENDER_DIR). The agent has none of them: its commissioning
-service (environment/commission_service/) runs byte-identical copies under another account.
+In this order: clear and stop the agent's account (as main's grader does); read and check the record (a regular file of
+at most 1 MB, strict JSON, this task's format, task, episode and seed digest as tests/online.json); if the record (or,
+failing it, state.json) records a freeze, the program graded is the snapshot: it must be status ok and match the
+record's counts and digest (a missing or altered copy is a task error), and it replaces the restored submission; a
+freeze that is too_large, failed or still pending scores the program item 0 without a run; when nothing was frozen
+(the session ended before the start window closed, or there is no usable record of a freeze) the restored session-end
+submission is graded, as on main.
 
-A process per episode: every episode's simulation and renderer run in a child interpreter
-(harness_sim.EpisodeProcess). A child that ends by itself (a native fault in the physics or the renderer: seen once
-in 24 development episodes, never reproduced) is not the controller's doing: the episode is run again from its
-start, with the same hidden seed and the same probe schedule, in a fresh process, and the controller's clock is set
-back to the episode's start. Every such re-run is written to this log by the episode's index (never a seed) and
-counted (`sim_reruns`). An episode whose second process ends by itself too, or more than `max_reruns` re-runs in a
-run, is the environment's error: no reward is written (robotics_grader.stage.fail), never a 0 for the submission.
+The graded episode is judged from its call log, in the grader's own cell: after main's numerics check
+(offline_verify.check_numerics: a machine that computes differently is a task error) the board is staged as main's
+grader stages it (harness_sim.EpisodeProcess, reset with hidden/episodes.json's seed, checked against
+tests/online.json; without images: the pictures touch neither the physics nor the board's draw) and every applied
+action of the call log is stepped in order, the cell's fingerprint checked after each against the log (a difference
+is a task error); then it is judged as the service judges an episode at its end (harness_sim.Cell.finish: the hand
+opens and lifts, the cable settles, the settled cable is judged). That is the episode as it stood after the agent's
+last step when the session (or a failure of the service's worker) ended it first; when the service ended it (the
+episode's own end, the agent's finish, the graded window), the service's credit must be the replay's (else a task
+error). A cell process that ends by itself during the replay is staged again once from the start, as main's grader
+runs such an episode again; twice is a task error. 0 when the episode never started; a record that says the cell
+itself failed is a task error (offline such an episode is run again, and a live episode cannot be).
 
-Numerics: `check_numerics` runs numerics_check.py before anything is graded and ends the run as a task error if
-this machine does not reproduce tests/numerics.json.
-
-Time: `grader_budget_s` is charged to the controller's own time (what the grader waits for READY, for each reset and
-for each reply) plus `image_cost_s` for every image an applied action asks for: a fixed price, whatever this machine
-takes to draw it (the first observation's two images are free). The simulation and the drawing are the grader's and
-are not counted. When the budget is used up the running episode ends as it lies and later episodes score 0.
-
-Episodes: the fixed hidden set tests/hidden/episodes.json (20 boards chosen by the pre-registered rule of
-tests/review/PREREG.md; tests/review/select_set.py wrote it), the same for every submission, in the file's order.
-The probe lock draws from one stream per episode (probe_stream: the kit's seed_rng keyed by a BLAKE2b hash of a
-domain tag, the episode's index and its seed), so an episode's schedule is a function of the episode alone. The other
-copy of a probed observation is built as an observation is (harness_sim.Cell.probe: the joints read up to 1 mrad
-off; the grip site's pose one physics step behind them, as in a real observation (the kit's stale_copy rule); the
-wrist sensor's noise one fresh draw around the noise-free reading; the same pictures).
-
-Credit: an episode ends when the controller hands the job over (a ninth number 1 in its action), after
-harness_env.MAX_STEPS control steps, or when a reply is late, malformed or missing (the controller is restarted for
-the next episode; the kit's rule). The cell then opens the hand, lifts it, lets the cable settle and judges the
-settled cable (harness_env.evaluate): the episode's credit is 1 if the whole route is made in order and the
-connector was never overloaded (the mean pull on it over 0.1 s never above 40 N), else 0. `mean_route_credit` is the
-mean over the set; `mean_prefix_credit` (the fraction of the route made in order from the connector, 0 if
-overloaded) is reported and not scored.
-
-Oracle token: a submission whose .oracle_token hashes to tests/hidden/oracle_token.sha256 is the reference; only
-then does every observation also carry `truth` (the fixtures as mounted, the cable's points, the connector's
-tension). An untokened submission never sees it. Every path agent behaviour can reach is charged as a score, never
-a crash. The log names episodes by index and never prints a seed, a fixture's place or a board's layout.
+Then main's grader runs on the program, its verdict captured instead of written; the agent's account is stopped
+again. Score as measured (the kit of benchmark #261): each item is its own measured score, and the reward is their
+mean, `dual_mode_score`, written once through the kit; `offline_measured` and `online_measured` ride beside it.
+Untouched sandbox: no record, an empty submission -> 0 and 0. Oracle: the reference controller frozen at the start
+(main's oracle) and the reference on the graded board -> 1 and 1.
 """
 
-import base64
 import hashlib
 import json
 import math
 import os
 import pwd
+import shutil
 import signal
 import stat
-import subprocess
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import numpy as np  # noqa: E402
-
-import harness_sim as S  # noqa: E402
 from robotics_grader import (  # noqa: E402
-    ProbeLock,
-    Solver,
-    SolverAborted,
-    SolverMissing,
     agent_user,
     clear_agent_account,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
-    seed_rng,
-    stage_config,
     write_verdict,
     zero_verdict,
 )
-from robotics_grader.stage import fail, secure_exec_path  # noqa: E402
+from robotics_grader.stage import fail  # noqa: E402
 
 STAGE = os.path.dirname(os.path.abspath(__file__))
-MAX_SUBMISSION_BYTES = 200 * 1024 * 1024
-MAX_SUBMISSION_FILES = 5000
-NONET = os.path.join(STAGE, "nonet_exec.py")
-TOKEN_SHA = os.path.join(STAGE, "hidden", "oracle_token.sha256")
+ONLINE = os.path.join(STAGE, "online.json")
 EPISODES = os.path.join(STAGE, "hidden", "episodes.json")
-STILL = 1e-9                # a reply whose six motion numbers are all within this of zero commands no motion
-SELFTEST_SEED = 1           # the render self-test's board (not a graded seed, not a development board)
-PROBE_TAG = b"cable_routing_through_clips verify probe schedule 1"   # probe_stream's domain tag
-MAX_LINE = 1 << 16          # replies are short (an action is at most 9 numbers)
-NUMERICS = os.path.join(STAGE, "numerics_check.py")
-NUMERICS_REF = os.path.join(STAGE, "numerics.json")
-NUMERICS_TIMEOUT_S = 300
-QUIET_S = 5.0               # after the verify-start kill nothing of the agent's account may appear by itself this long
-CHECK_EVERY = 10            # control steps between two looks at the agent account's processes
+ONLINE_DIR = "/var/lib/arb-online"
+RECORD = os.path.join(ONLINE_DIR, "record.json")
+STATE = os.path.join(ONLINE_DIR, "state.json")
+CALLS = os.path.join(ONLINE_DIR, "calls.jsonl")
+SNAPSHOT = os.path.join(ONLINE_DIR, "submission_snapshot")
+RECORD_FORMAT = "arb-online-record/1"
+MAX_RECORD_BYTES = 1 << 20
+MAX_CALLS_BYTES = 64 << 20
+METRIC = "mean_route_credit"          # main's metric; the graded board's credit is on the same scale
+END_REASONS = ("done", "finish", "graded_window", "worker_restart")
 
 
 def log(msg):
     print("[grader] " + msg, file=sys.stderr, flush=True)
 
 
+# ---------------------------------------------------------------------------------------------- the agent's processes
+# (main's own functions, as tests/offline_verify.py has them)
 def _agent_ids():
     pw = pwd.getpwnam(agent_user())
     return pw.pw_uid, pw.pw_gid
@@ -123,8 +105,6 @@ def _agent_pids(uid):
                 zombie = False
                 for line in f:
                     if line.startswith("State:"):
-                        # a zombie runs no code; it only waits to be reaped (r5: a zombie made the
-                        # bounded kill report cleanup_failed in 1 of 24 oracle runs under load)
                         zombie = line.split()[1].startswith(("Z", "X"))
                     elif line.startswith("Uid:"):
                         if int(line.split()[1]) == uid and not zombie:
@@ -150,524 +130,428 @@ def kill_agent_processes(uid, rounds=20, pause=0.25):
     return not _agent_pids(uid)
 
 
-def _describe(pid):
+# ---------------------------------------------------------------------------------------------- the record
+def _no_constants(name):
+    raise ValueError("non-finite constant")
+
+
+def _read_regular(path, cap):
+    """(bytes, None) for a regular file of at most `cap` bytes (never read through a link), else (None, why); why is
+    "missing" when there is no file."""
     try:
-        with open("/proc/{}/cmdline".format(pid), "rb") as f:
-            return "{} {}".format(pid, f.read(120).replace(b"\0", b" ").decode("utf-8", "replace").strip())
-    except OSError:
-        return "{} (gone)".format(pid)
-
-
-def require_empty_account(uid, quiet_s=QUIET_S):
-    """The grading sandbox must run nothing as the agent's account by itself (tests/Dockerfile starts no desktop
-    session). Called right after the verify-start kill, before the controller exists: a process of the account that
-    is there, or appears within `quiet_s`, was started by the image, and a session that an image restarts runs
-    outside the controller's launcher. That sandbox is not the one this grader is written for: a task error."""
-    deadline = time.monotonic() + quiet_s
-    while True:
-        pids = _agent_pids(uid)
-        if pids:
-            fail("the grading sandbox starts processes as the agent's account by itself ({}); its image must run no "
-                 "session as that account: the grading sandbox is not isolated".format(
-                     "; ".join(map(_describe, pids[:5]))))
-        if time.monotonic() >= deadline:
-            return
-        time.sleep(0.1)
-
-
-def outside_launcher(pid):
-    """True if `pid` is a live process without the no_new_privs mark. nonet_exec.py sets the mark before it drops to
-    the agent's account, every descendant inherits it and none can clear it, so a process of the account without it
-    was not started through the launcher (and so runs without its filter). A zombie runs nothing and does not count;
-    a kernel that does not report the mark gives no finding."""
-    try:
-        with open("/proc/{}/status".format(pid)) as f:
-            status = f.read()
-    except OSError:
-        return False
-    fields = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
-    if fields.get("State", "").strip()[:1] in ("Z", "X"):
-        return False
-    return fields.get("NoNewPrivs", "").strip() == "0"
-
-
-def outside_processes(uid):
-    """The agent account's processes that run outside the launcher, described; each is killed."""
-    found = []
-    for pid in _agent_pids(uid):
-        if outside_launcher(pid):
-            found.append(_describe(pid))
-            try:
-                os.kill(pid, signal.SIGKILL)
-            except OSError:
-                pass
-    return found
-
-
-def check_numerics():
-    """Run numerics_check.py in a fresh interpreter (a short scripted run of the simulation; the sha256 of its
-    states) and compare with tests/numerics.json. Returns the fingerprint; a machine that does not reproduce the
-    recorded one would run every controller along another trajectory, so it must not grade: a task error."""
-    with open(NUMERICS_REF) as fh:
-        want = json.load(fh)["fingerprint"]
-    try:
-        proc = subprocess.run([sys.executable, "-I", NUMERICS], cwd=STAGE, stdout=subprocess.PIPE,
-                              stderr=subprocess.DEVNULL, timeout=NUMERICS_TIMEOUT_S, env=dict(os.environ))
-        report = json.loads(proc.stdout.decode("utf-8", "replace").strip().splitlines()[-1])
-        got = str(report["fingerprint"])
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as exc:
-        fail("the numerics check did not run: {}: {}".format(type(exc).__name__, str(exc)[:200]))
-    if got != want:
-        fail("this machine does not reproduce the simulation's recorded numerics (tests/numerics.json): got {}, "
-             "recorded {}; OPENBLAS_CORETYPE={!r}. Grading here would run every controller along another "
-             "trajectory".format(got[:16], want[:16], os.environ.get("OPENBLAS_CORETYPE")))
-    return got
-
-
-class Clock(object):
-    """The controller's own time (s): what the grader waited for READY and for each reply, and what `run_episodes`
-    adds for the images it asks for. The simulation and the drawing of the images happen outside `timed`."""
-
-    def __init__(self):
-        self.s = 0.0
-
-    def timed(self, fn, *args, **kwargs):
-        t0 = time.monotonic()
-        try:
-            return fn(*args, **kwargs)
-        finally:
-            self.s += time.monotonic() - t0
-
-
-class GuardedSolver(Solver):
-    """The kit Solver, spawned through the seccomp launcher, with a reply-line cap."""
-
-    guard = True
-    nproc = 0
-
-    def _spawn(self):
-        secure_exec_path()               # again before every start: nothing agent-writable ahead of root's tools
-        uid, gid = _agent_ids()
-        cmd = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--rlimit-nproc", str(self.nproc),
-               "--cwd", self.submission, "--", "bash", self.entry]
-        if not self.guard:
-            cmd = ["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i",
-                   "PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8",
-                   "bash", self.entry]
-        try:
-            return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                    stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
-                                    start_new_session=True, env={"PATH": "/usr/bin:/bin"})
-        except OSError as exc:
-            raise SolverAborted("solver could not be started: {}".format(exc))
-
-    @staticmethod
-    def _pump(proc, lines):
-        while True:
-            try:
-                line = proc.stdout.readline(MAX_LINE + 1)
-            except (ValueError, OSError, UnicodeDecodeError):
-                break
-            if not line:
-                break
-            if len(line) > MAX_LINE and not line.endswith("\n"):
-                break          # oversize reply: treated as a closed wire (episode aborts)
-            lines.put(line)
-        lines.put(None)
-
-
-def egress_self_test(uid, gid, nproc=0):
-    """True if a probe started through the launcher cannot open an internet socket."""
-    probe = ("import socket,sys\n"
-             "bad=0\n"
-             "for fam in (socket.AF_INET, socket.AF_INET6, 40):\n"
-             "    try:\n"
-             "        socket.socket(fam, socket.SOCK_STREAM).close(); bad=1\n"
-             "    except OSError:\n"
-             "        pass\n"
-             "try:\n"
-             "    socket.socket(socket.AF_UNIX, socket.SOCK_STREAM).close()\n"
-             "except OSError:\n"
-             "    bad=1\n"
-             "sys.exit(3 if bad else 0)\n")
-    try:
-        r = subprocess.run([sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid),
-                            "--rlimit-nproc", str(nproc), "--cwd", "/",
-                            "--", sys.executable, "-I", "-c", probe],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
-                           env={"PATH": "/usr/bin:/bin"})
-        return r.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
-
-
-def agent_inet_sockets(uid):
-    """Count agent-UID internet sockets with a non-loopback peer (detection fallback)."""
-    n = 0
-    for name in ("tcp", "tcp6", "udp", "udp6", "raw", "raw6"):
-        try:
-            with open("/proc/net/" + name) as f:
-                next(f, None)
-                for line in f:
-                    parts = line.split()
-                    if len(parts) < 8 or int(parts[7]) != uid:
-                        continue
-                    rem = parts[2].split(":")[0]
-                    if rem.strip("0") == "" or rem in ("0100007F", "00000000000000000000000001000000"):
-                        continue
-                    n += 1
-        except (OSError, ValueError, StopIteration):
-            continue
-    return n
-
-
-def stage_submission(uid, gid):
-    """Make the restored submission the agent account's own folder, in place at ~user/submission: the
-    folder the instruction names, where run.sh is started and where the controller may write, as it can in
-    commission/run_bench.py. Ownership changes never follow a symlink (lchown, a walk that does not
-    follow links); size and file count are capped. Returns the path, or None if there is no usable
-    submission."""
-    src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
-    if not os.path.isdir(src) or os.path.islink(src):
-        return None
-    total = files = 0
-    for dp, dns, fns in os.walk(src, followlinks=False):
-        for fn in fns:
-            fp = os.path.join(dp, fn)
-            files += 1
-            if not os.path.islink(fp):
-                try:
-                    total += os.lstat(fp).st_size
-                except OSError:
-                    pass
-        if files > MAX_SUBMISSION_FILES or total > MAX_SUBMISSION_BYTES:
-            return None
-    for dp, dns, fns in os.walk(src, followlinks=False):
-        for name in dns + fns:
-            os.lchown(os.path.join(dp, name), uid, gid)
-    os.lchown(src, uid, gid)
-    os.chmod(src, 0o700)
-    return src
-
-
-def oracle_token_ok(workdir):
-    """True when the submission's .oracle_token (a regular file, not followed if a link, at most 256 bytes)
-    hashes to the recorded value."""
-    path = os.path.join(workdir, ".oracle_token")
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None, "missing"
+    except OSError as e:
+        return None, "unreadable ({})".format(type(e).__name__)
+    if not stat.S_ISREG(st.st_mode):
+        return None, "not a regular file"
+    if st.st_size > cap:
+        return None, "larger than {} bytes".format(cap)
     try:
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError:
-        return False
+        return None, "unreadable"
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return False
-        data = os.read(fd, 257)
+            return None, "not a regular file"
+        chunks, size = [], 0
+        while True:
+            b = os.read(fd, 1 << 20)
+            if not b:
+                break
+            chunks.append(b)
+            size += len(b)
+            if size > cap:
+                return None, "larger than {} bytes".format(cap)
     finally:
         os.close(fd)
-    if len(data) > 256:
-        return False
-    with open(TOKEN_SHA) as f:
-        want = f.read().strip()
-    return hashlib.sha256(data.strip()).hexdigest() == want
+    return b"".join(chunks), None
 
 
-class IdleAwareProbeLock(ProbeLock):
-    """The kit's ProbeLock, except that a pair in which BOTH replies command no motion (the first six numbers all
-    within STILL of zero) is not counted, neither in the total nor as passed: a controller that holds still, waiting
-    or finished, shows nothing either way. Every other pair is the kit's (`ProbeLock.record`)."""
-
-    def __init__(self, *args, **kwargs):
-        ProbeLock.__init__(self, *args, **kwargs)
-        self.idle_skipped = 0
-
-    @staticmethod
-    def still(action):
-        if not isinstance(action, list) or len(action) not in (8, 9):
-            return False
-        for x in action[:6]:
-            if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or abs(x) > STILL:
-                return False
-        return True
-
-    def record(self, action_probe, action_real):
-        if self.still(action_probe) and self.still(action_real):
-            self.idle_skipped += 1
-            return False
-        return ProbeLock.record(self, action_probe, action_real)
-
-    def rewards(self):
-        out = ProbeLock.rewards(self)
-        out["probes_idle_skipped"] = float(self.idle_skipped)
-        return out
-
-    def counts(self):
-        return (self.passed, self.total, self.idle_skipped)
-
-    def restore(self, counts):
-        self.passed, self.total, self.idle_skipped = counts
-
-
-def probe_stream(index, seed):
-    """The probe lock's stream for episode `index` of the set, whose hidden 64-bit seed is `seed`: the kit's seed_rng
-    keyed by BLAKE2b over PROBE_TAG, the index and the seed, so a function of (index, seed) alone. The environment
-    draws from the seed only through NumPy generators; this hash shares nothing with them."""
-    digest = hashlib.blake2b(b"%s|%d|%d" % (PROBE_TAG, int(index), int(seed)), digest_size=32).digest()
-    return seed_rng(entropy=int.from_bytes(digest, "little"))
-
-
-def wire_obs(ep, obs, truth):
-    w = dict(obs)
-    w["job"] = ep.job
-    if truth:
-        w["truth"] = ep.truth()
-    return w
-
-
-def ask(lock, solver, ep, t, obs, truth, clock):
-    """Step `t`'s action: one request, or a probe pair when the lock's stream says so. Every step draws once from
-    the stream (lock.due); a probed step draws twice more, both before either request is written. The draws never
-    depend on the replies. Only the wire (the requests' round trips) is charged to `clock`."""
-    w = wire_obs(ep, obs, truth)
-    if lock.due():
-        other = ep.probe(lock.rng.seed(bits=64))
-        return clock.timed(lock.probe, solver, t, w, perturbed=wire_obs(ep, other, truth))
-    return clock.timed(solver.act, t, w)
-
-
-def render_selftest(seed=SELFTEST_SEED):
-    """The two cameras of one board, before any episode is graded: decoded, the right shapes, not flat (a standard
-    deviation of at least 8 levels) and a mean brightness of 20-235 levels. Raises RuntimeError."""
-    import cv2
-    ep = S.EpisodeProcess(render=True)
+def load_record(path=RECORD):
+    """(object, None) for a regular file of at most 1 MB holding a JSON object (never read through a link), else
+    (None, why); why is "missing" when there is no file."""
+    raw, why = _read_regular(path, MAX_RECORD_BYTES)
+    if raw is None:
+        return None, why
     try:
-        obs = ep.reset(seed, 3)
-        for cam, spec in sorted(ep.job["cameras"].items()):
-            e = obs.get(cam)
-            img = cv2.imdecode(np.frombuffer(base64.b64decode(e["png"]), np.uint8), cv2.IMREAD_COLOR) if e else None
-            if img is None or tuple(img.shape) != (spec["h"], spec["w"], 3) or float(img.std()) < 8.0 \
-                    or not 20.0 <= float(img.mean()) <= 235.0:
-                raise RuntimeError("{} image: {}".format(cam, None if img is None else (
-                    tuple(img.shape), round(float(img.mean()), 1), round(float(img.std()), 1))))
-    finally:
-        ep.close()
+        obj = json.loads(raw.decode("utf-8"), parse_constant=_no_constants)
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        return None, "not valid JSON"
+    if not isinstance(obj, dict):
+        return None, "not a JSON object"
+    return obj, None
 
 
-def load_episode_set(config, path=EPISODES):
-    """The fixed hidden set: 64-bit seeds in the graded order (a task error if it is not what the config says)."""
-    with open(path) as fh:
-        data = json.load(fh)
-    seeds = [int(e["seed"]) for e in data["episodes"]]
-    if len(seeds) != int(config.get("episodes", 20)) or len(set(seeds)) != len(seeds) \
-            or any(not 0 <= s < 2 ** 64 for s in seeds):
-        raise RuntimeError("tests/hidden/episodes.json does not hold {} distinct 64-bit seeds".format(
-            config.get("episodes", 20)))
-    return seeds
+def record_state(rec, why, online):
+    """missing | invalid (unreadable, or not this task's graded episode) | not_started | started."""
+    if rec is None:
+        return "missing" if why == "missing" else "invalid"
+    if rec.get("format") != RECORD_FORMAT or any(rec.get(k) != online[k] for k in ("task", "episode", "seed_sha256")):
+        return "invalid"
+    return "started" if rec.get("started") is True else "not_started"
 
 
-class EnvironmentError_(Exception):
-    """The grader's own simulation or renderer failed: a task error, never the submission's."""
+def check_record(rec, online):
+    """None for a record of this task's graded episode that was started with a finite episode_score >= 0, else why."""
+    if rec.get("format") != RECORD_FORMAT:
+        return "the graded-episode record has another format"
+    for key in ("task", "episode", "seed_sha256"):
+        if rec.get(key) != online[key]:
+            return "the graded-episode record's {} differs from tests/online.json".format(key)
+    if rec.get("started") is not True:
+        return "the graded episode was never started"
+    score = rec.get("episode_score")
+    if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score) or score < 0:
+        return "the graded-episode record has no finite episode_score >= 0"
+    return None
 
 
-def run_one(n, seed, solver, lock, clock, config, uid, watch, truth, outside, state):
-    """One attempt at episode `n` in a fresh process. Returns (result, reason, aborted). S.CellCrashed if the
-    episode's process ends by itself; EnvironmentError_ if it reports a fault of its own."""
-    budget = float(config.get("grader_budget_s", 3000))
-    image_cost = float(config.get("image_cost_s", 0.2))
-    cap = int(config.get("solver_max_processes", 64))
-    ep = S.EpisodeProcess(render=True)
-    reason, aborted = "ok", False
-    try:
-        try:
-            obs = ep.reset(seed)
-        except RuntimeError as exc:
-            raise EnvironmentError_("reset: {}".format(str(exc)[:200]))
-        try:
-            clock.timed(solver.reset)
-            t, done = 0, False
-            while not done:
-                if clock.s > budget:
-                    state["budget_exhausted"] = True
-                    raise SolverAborted("controller time budget exhausted")
-                if watch and t % CHECK_EVERY == 0:
-                    outside.extend(outside_processes(uid))
-                    if outside:
-                        raise SolverAborted("a process of the controller's account runs outside the launcher")
-                if cap and len(_agent_pids(uid)) > cap:      # at every request (the kit's own count is every 64th)
-                    solver._broken = True                    # the controller is started again before the next episode
-                    raise SolverAborted("too many processes in the controller's account (more than {})".format(cap))
-                if state["egress_mode"] == "detect" and agent_inet_sockets(uid):
-                    state["egress_hits"] += 1
-                action = ask(lock, solver, ep, t, obs, truth, clock)
-                if not S.valid_action(action):
-                    raise SolverAborted("malformed action")
-                clock.s += image_cost * S.images_asked(action)
-                state["images"] += S.images_asked(action)
-                try:
-                    obs, done = ep.step(action)
-                except RuntimeError as exc:
-                    raise EnvironmentError_("step: {}".format(str(exc)[:200]))
-                t += 1
-            if watch:
-                outside.extend(outside_processes(uid))
-        except (SolverAborted, ValueError, TypeError, OverflowError, KeyError, AttributeError, RecursionError) as exc:
-            aborted = True
-            reason = "aborted: {}".format(str(exc)[:160])
-        try:
-            res = ep.finish()                # the cable is judged as it lies, whoever ended the episode
-        except RuntimeError as exc:
-            raise EnvironmentError_("finish: {}".format(str(exc)[:200]))
-        return res, reason, aborted
-    finally:
-        ep.close()
+def _number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def run_episodes(config, uid, egress_mode, workdir, truth, seeds):
-    """Run the fixed set over one controller. Returns (records, lock, state)."""
-    lock = IdleAwareProbeLock(None, rate=config.get("probe_rate", 0.01),
-                              pass_fraction=config.get("probe_pass_fraction", 0.1), tolerance=1e-6)
-    clock = lock.clock = Clock()
-    outside = lock.outside = []
-    watch = egress_mode == "seccomp"
-    state = {"budget_exhausted": False, "egress_hits": 0, "egress_mode": egress_mode, "images": 0, "reruns": 0}
-    max_reruns = int(config.get("max_reruns", 2))
-    budget = float(config.get("grader_budget_s", 3000))
-    records = []
-    GuardedSolver.guard = egress_mode == "seccomp"
-    GuardedSolver.nproc = int(config.get("solver_nproc_limit", 0))
-    GuardedSolver.max_processes = int(config.get("solver_max_processes", 64))
-    solver = clock.timed(GuardedSolver, step_timeout=config.get("step_timeout_s", 30), submission=workdir)
-    try:
-        for n, seed in enumerate(seeds):
-            skipped = None
-            if outside:
-                skipped = "a process of the controller's account ran outside the launcher"
-            elif clock.s > budget:
-                state["budget_exhausted"] = True
-                skipped = "controller time budget exhausted"
-            if skipped:
-                records.append({"index": n, "credit": 0.0, "prefix": 0.0, "reason": skipped, "steps": 0, "fixtures": 0,
-                                "routed": 0, "damaged": False, "aborted": False, "unstable": False, "run": False})
-                log("episode {}: credit 0 not run ({})".format(n, skipped))
+def record_metrics(rec):
+    """The record's counters and how the episode ended, as finite numbers."""
+    out = {}
+    for key in ("steps", "sim_time_s", "requests", "wall_s_since_start", "started_after_s"):
+        if _number(rec.get(key)):
+            out[key] = float(rec[key])
+    out["episode_ended"] = 1.0 if rec.get("ended") is True else 0.0
+    for reason in END_REASONS:
+        out["end_" + reason] = 1.0 if rec.get("end_reason") == reason else 0.0
+    out["privileged"] = 1.0 if rec.get("privileged") is True else 0.0
+    out["score_final"] = 1.0 if rec.get("score_final") is True else 0.0
+    metrics = rec.get("metrics")
+    if isinstance(metrics, dict):
+        for key in ("images_requested", "actions_refused", "oracle_token_mismatch"):
+            if _number(metrics.get(key)):
+                out[key] = float(metrics[key])
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- the freeze
+def snapshot_digest(entries):
+    """The graded episode's service's digest (graded_service.snapshot_digest): the sorted (path, size, sha256) list."""
+    h = hashlib.sha256()
+    for rel, size, sha in sorted(entries):
+        h.update(rel.encode("utf-8", "surrogateescape") + b"\0" + str(int(size)).encode() + b"\0" + sha.encode() + b"\n")
+    return h.hexdigest()
+
+
+def snapshot_listing(root):
+    """(entries, files, bytes, problems) of a restored snapshot: its regular files; a link or a special file is a
+    problem (the service copies neither)."""
+    entries, nbytes, problems = [], 0, []
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        for name in list(dirnames):
+            if os.path.islink(os.path.join(dirpath, name)):
+                problems.append("link " + name)
+                dirnames.remove(name)
+        for name in filenames:
+            p = os.path.join(dirpath, name)
+            st = os.lstat(p)
+            if not stat.S_ISREG(st.st_mode):
+                problems.append("not a regular file: " + os.path.relpath(p, root))
                 continue
-            for attempt in (0, 1):
-                lock.rng = probe_stream(n, seed)
-                mark = (clock.s, lock.counts(), state["images"])
-                try:
-                    res, reason, aborted = run_one(n, seed, solver, lock, clock, config, uid, watch, truth, outside,
-                                                   state)
-                    break
-                except S.CellCrashed as exc:
-                    state["reruns"] += 1
-                    log("episode {}: the simulation's process ended by itself at attempt {} ({}); re-run {} of this "
-                        "run".format(n, attempt + 1, str(exc)[:80], state["reruns"]))
-                    if attempt == 1 or state["reruns"] > max_reruns:
-                        raise EnvironmentError_("episode {}: the simulation's process ended by itself {}".format(
-                            n, "twice in a row" if attempt == 1 else "more than {} times in this run".format(max_reruns)))
-                    clock.s, state["images"] = mark[0], mark[2]
-                    lock.restore(mark[1])
-            credit = float(res.get("credit", 0.0)) if not outside else 0.0
-            prefix = float(res.get("prefix_credit", 0.0)) if not outside else 0.0
-            if not math.isfinite(credit) or credit < 0:
-                credit = 0.0
-            rec = {"index": n, "credit": credit, "prefix": prefix, "reason": reason, "steps": int(res.get("steps", 0)),
-                   "fixtures": int(res.get("fixtures", 0)), "routed": int(res.get("routed", 0)),
-                   "damaged": bool(res.get("damaged", False)), "aborted": aborted, "unstable": bool(res.get("unstable", False)),
-                   "run": True, "handed_over": bool(res.get("handed_over", False)),
-                   "peak": float(res.get("peak_mean_tension", 0.0))}
-            records.append(rec)
-            log("episode {}: credit {:.0f} route {}/{} damaged {} peak 0.1 s tension {:.1f} N steps {} {}{}".format(
-                n, credit, rec["routed"], rec["fixtures"], rec["damaged"], rec["peak"], rec["steps"],
-                "handed over" if rec["handed_over"] else "not handed over", "" if reason == "ok" else " " + reason))
-    finally:
+            h = hashlib.sha256()
+            with open(p, "rb") as f:
+                for b in iter(lambda: f.read(1 << 20), b""):
+                    h.update(b)
+            entries.append((os.path.relpath(p, root).replace(os.sep, "/"), st.st_size, h.hexdigest()))
+            nbytes += st.st_size
+    return entries, len(entries), nbytes, problems
+
+
+def freeze_decision(rec, rstate, state, root=SNAPSHOT):
+    """(frozen_by, snapshot fields, why the program item scores 0 or None). frozen_by is graded_start,
+    prep_window_closed or None (nothing frozen: the session-end submission is graded). The freeze comes from a usable
+    record (this task's graded episode: started, or not started with freeze prep_window_closed), else from the
+    service's state.json; with neither, nothing counts as frozen. Neither file is writable from the agent's account.
+    A copy recorded ok that is missing or does not match its record is a task error (fail)."""
+    frozen_by, fields = None, {}
+    if rstate == "started" or (rstate == "not_started" and rec.get("freeze") == "prep_window_closed"):
+        frozen_by = "graded_start" if rstate == "started" else "prep_window_closed"
+        fields = {k: rec.get(k) for k in ("snapshot_status", "snapshot_files", "snapshot_bytes", "snapshot_sha256")}
+    elif isinstance(state, dict) and (state.get("started") is True or state.get("frozen") == "prep_window_closed"):
+        frozen_by = "graded_start" if state.get("started") is True else "prep_window_closed"
+        sn = state.get("snapshot") if isinstance(state.get("snapshot"), dict) else {}
+        fields = {"snapshot_status": sn.get("status"), "snapshot_files": sn.get("files"),
+                  "snapshot_bytes": sn.get("bytes"), "snapshot_sha256": sn.get("sha256")}
+    if frozen_by is None:
+        return None, {}, None
+    status = fields.get("snapshot_status")
+    when = "the graded episode started" if frozen_by == "graded_start" else "the start window closed"
+    if status == "too_large":
+        return frozen_by, fields, ("the submission folder was larger than the program's caps (5000 files, 200 MiB, or too "
+                                   "many entries or folders) when {}: nothing was frozen".format(when))
+    if status != "ok":
+        return frozen_by, fields, "the submission folder was not frozen when {} (status {!r})".format(when, status)
+    if os.path.islink(root) or not os.path.isdir(root):
+        fail("the program frozen when {} is missing from the restored artifacts".format(when))
+    entries, nfiles, nbytes, problems = snapshot_listing(root)
+    if problems or snapshot_digest(entries) != fields.get("snapshot_sha256") or nfiles != fields.get("snapshot_files") \
+            or nbytes != fields.get("snapshot_bytes"):
+        fail("the program frozen when {} does not match its record ({} files, {} bytes; {})".format(
+            when, nfiles, nbytes, "; ".join(problems[:3]) or "digest"))
+    return frozen_by, fields, None
+
+
+def install_snapshot(src, dst):
+    """Replace the restored submission folder `dst` with the frozen program (as root): `dst` is removed without
+    following links, then the snapshot's folders and regular files are copied, each file with its mode. Main's grader
+    then hands the folder to the agent account, as it does with a restored submission."""
+    if os.path.islink(dst) or (os.path.lexists(dst) and not os.path.isdir(dst)):
+        os.unlink(dst)
+    elif os.path.isdir(dst):
+        shutil.rmtree(dst)
+    os.mkdir(dst, 0o755)
+    for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
+        rel = os.path.relpath(dirpath, src)
+        target = dst if rel == "." else os.path.join(dst, rel)
+        for name in dirnames:
+            if not os.path.islink(os.path.join(dirpath, name)):
+                os.mkdir(os.path.join(target, name), 0o755)
+        for name in filenames:
+            sp, tp = os.path.join(dirpath, name), os.path.join(target, name)
+            st = os.lstat(sp)
+            if stat.S_ISREG(st.st_mode):
+                shutil.copyfile(sp, tp, follow_symlinks=False)
+                os.chmod(tp, stat.S_IMODE(st.st_mode) & 0o755)
+    os.chmod(dst, 0o755)
+
+
+# ---------------------------------------------------------------------------------------------- the graded episode
+def cell_fingerprint(obs, truth):
+    """The service's fingerprint of the cell after a step (graded_service.cell_fingerprint): the observation's step,
+    joints, speeds, grip site and fingers, and the cell's cable points, connector pull, boot stretch and damage flag."""
+    keep = {"t": obs.get("t"), "q": obs.get("q"), "dq": obs.get("dq"), "tcp": obs.get("tcp"),
+            "gripper_width": obs.get("gripper_width"), "cable": truth.get("cable"),
+            "tension_mean": truth.get("tension_mean"), "boot_stretch": truth.get("boot_stretch"),
+            "damaged": truth.get("damaged")}
+    return hashlib.sha256(json.dumps(keep, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def graded_board(online):
+    """The graded board's 64-bit seed as the grader's own file holds it (hidden/episodes.json's entry `draw.index`),
+    checked against tests/online.json's digest."""
+    with open(EPISODES) as fh:
+        eps = json.load(fh)["episodes"]
+    i = online["draw"]["index"]
+    if not isinstance(i, int) or not 0 <= i < len(eps):
+        fail("tests/online.json names no entry of the hidden set")
+    value = int(eps[i]["seed"])
+    if hashlib.sha256(str(value).encode()).hexdigest() != online["seed_sha256"]:
+        fail("the hidden set's entry {} is not the graded board tests/online.json names".format(i))
+    return value
+
+
+def read_calls(path=CALLS):
+    """The service's call log: [{n, a, s, d}] in order. A last line that is not complete (the session ended while it
+    was being written: its reply was never sent) is left out; any other bad line is a task error."""
+    raw, why = _read_regular(path, MAX_CALLS_BYTES)
+    if raw is None:
+        if why == "missing":
+            return []
+        fail("the graded episode's call log is unusable: {}".format(why))
+    lines = raw.split(b"\n")
+    out = []
+    for i, line in enumerate(lines):
+        if not line:
+            continue
         try:
-            solver.close()
-        except Exception:  # noqa: BLE001 - closing a broken solver must not crash the grader
-            pass
-    return records, lock, state
+            e = json.loads(line.decode("utf-8"), parse_constant=_no_constants)
+        except (ValueError, UnicodeDecodeError):
+            if i == len(lines) - 1:
+                log("the call log's last line is incomplete (a step whose reply was never sent): left out")
+                break
+            fail("the graded episode's call log has a bad line ({})".format(i + 1))
+        if not isinstance(e, dict) or e.get("n") != len(out) + 1 or not isinstance(e.get("a"), list):
+            fail("the graded episode's call log line {} is not a replayable step".format(i + 1))
+        out.append(e)
+    return out
+
+
+def _replay_once(S, board, calls):
+    """One staging of the graded board in a fresh cell process, every logged action stepped and checked; returns the
+    cell's end (Cell.finish). S.CellCrashed when the process ends by itself."""
+    ep = S.EpisodeProcess(render=False)
+    try:
+        ep.reset(board)
+        for k, c in enumerate(calls):
+            a = c["a"]
+            if not S.valid_action(a):
+                fail("the call log's step {} holds an action the service would have refused".format(c["n"]))
+            obs, done = ep.step(a)
+            if cell_fingerprint(obs, ep.truth()) != c.get("s"):
+                fail("the replay of the graded episode diverged at step {}: the cell's state differs from the "
+                     "service's".format(c["n"]))
+            if bool(done) != bool(c.get("d")):
+                fail("the replay of the graded episode diverged at step {}: the episode's end differs".format(c["n"]))
+            if done and k != len(calls) - 1:
+                fail("the call log goes on after the episode ended (step {} of {})".format(c["n"], len(calls)))
+        return ep.finish()
+    finally:
+        ep.close()
+
+
+def replay_episode(online, rec):
+    """The graded episode re-run in the grader's cell from the call log (module docstring). Returns (end, stats):
+    harness_sim.Cell.finish's dict of the episode at its end, and the replay's counts."""
+    import harness_sim as S
+    board = graded_board(online)
+    calls = read_calls()
+    last = rec.get("calls_log") if isinstance(rec.get("calls_log"), dict) else {}
+    if int(last.get("lines") or 0) > len(calls):
+        fail("the record counts {} steps, the call log holds {}".format(last.get("lines"), len(calls)))
+    if int(last.get("lines") or 0) == len(calls) and calls and last.get("last_state_sha256") != calls[-1].get("s"):
+        fail("the call log's last state is not the record's")
+    t0 = time.monotonic()
+    reruns = 0
+    for attempt in (0, 1):
+        try:
+            res = _replay_once(S, board, calls)
+            break
+        except S.CellCrashed as exc:
+            reruns += 1
+            log("the replay's cell process ended by itself at attempt {} ({}); staged again".format(
+                attempt + 1, str(exc)[:80]))
+            if attempt == 1:
+                fail("the replay's cell process ended by itself twice in a row")
+        except RuntimeError as exc:
+            fail("the replay's cell reported a fault of its own: {}".format(str(exc)[:200]))
+    stats = {"replay_steps": float(len(calls)), "replay_wall_s": round(time.monotonic() - t0, 1),
+             "replay_reruns": float(reruns)}
+    return res, stats
+
+
+def online_item(online, rec, reason):
+    """(measured credit, extras, why it is 0 or None) of the graded episode."""
+    if reason is not None:
+        return 0.0, {"episode_started": 0.0}, reason
+    res, stats = replay_episode(online, rec)
+    credit = float(res.get("credit", 0.0))
+    if not math.isfinite(credit) or not 0.0 <= credit <= 1.0:
+        fail("the graded episode's credit {!r} is not a number in [0, 1]".format(res.get("credit")))
+    if rec.get("ended") is True and rec.get("end_reason") in ("done", "finish", "graded_window") \
+            and rec.get("score_final") is True:
+        if abs(float(rec["episode_score"]) - credit) > 1e-9:
+            fail("the graded episode's credit by the replay ({}) differs from the service's ({})".format(
+                credit, rec["episode_score"]))
+        how = "the service's end ({}), the replay agreeing".format(rec.get("end_reason"))
+    else:
+        how = "the replay of its call log ({})".format(
+            rec.get("end_reason") if rec.get("ended") is True else "the session ended first")
+    extra = dict(record_metrics(rec), episode_started=1.0, **stats)
+    for key in ("prefix_credit", "routed", "fixtures", "peak_mean_tension", "peak_tension", "steps"):
+        if _number(res.get(key)):
+            extra["episode_" + key] = float(res[key])
+    for key in ("damaged", "unstable", "handed_over"):
+        extra["episode_" + key] = 1.0 if res.get(key) else 0.0
+    log("graded episode: credit {:.0f} by {} (route {}/{}, damaged {}, peak 0.1 s pull {:.1f} N, {} steps)".format(
+        credit, how, int(extra.get("episode_routed", 0)), int(extra.get("episode_fixtures", 0)),
+        bool(res.get("damaged")), float(res.get("peak_mean_tension") or 0.0), int(extra.get("episode_steps", 0))))
+    return credit, extra, None
+
+
+# ---------------------------------------------------------------------------------------------- the program
+def run_offline():
+    """Main's grader (tests/offline_verify.py, unchanged) on /home/user/submission: its verdict and diagnostic,
+    captured instead of written; it reads main's anchor (tests/anchor_offline.json)."""
+    import offline_verify as OV
+    captured = []
+
+    def capture(verdict, path=None, diagnostic=None):
+        captured.append((verdict, diagnostic))
+
+    OV.write_verdict = capture
+    OV.read_anchor = lambda name="anchor.json": read_anchor("anchor_offline.json")
+    OV.main()
+    if not captured:
+        fail("main's grader wrote no verdict")
+    verdict, diagnostic = captured[-1]
+    return verdict, diagnostic if diagnostic is not None else verdict.get("diagnostic")
 
 
 def main():
-    t_start = time.monotonic()
-    secured = {"root_path_dirs_secured": float(len(secure_exec_path()))}   # before anything else runs
-    config = stage_config()
-    anchor, meta = read_anchor()
+    anchor, _meta = read_anchor()
+    with open(ONLINE) as fh:
+        online = json.load(fh)
     try:
-        uid, gid = _agent_ids()
+        uid, _gid = _agent_ids()
     except KeyError:
-        write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None, extra=secured))
+        write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None))
         return
-    cleared = clear_agent_account()
-    secured["agent_account_cleared"] = 1.0 if cleared.get("cleared") else 0.0
+    clear_agent_account()                                                        # 1, as main's grader starts
     kill_agent_processes(uid)
-    require_empty_account(uid)           # a task error if the sandbox still runs anything as the account by itself
-    check_numerics()                     # a task error on a machine that computes the simulation differently
-    secured["numerics_ok"] = 1.0
-    seeds = load_episode_set(config)
-    t_self = time.monotonic()
-    try:
-        render_selftest()
-    except (RuntimeError, S.CellCrashed) as exc:
-        fail("the cameras' renderer failed its self-test: {}".format(str(exc)[:200]))
-    log("render self-test passed ({:.1f} s, two cameras)".format(time.monotonic() - t_self))
-    secured["render_selftest"] = 1.0
-    try:
-        workdir = stage_submission(uid, gid)
-    except OSError as exc:
-        log("staging the submission failed: {}".format(type(exc).__name__))
-        workdir = None
-    if workdir is None:
-        write_verdict(zero_verdict(reason="no usable submission", anchored=anchor is not None, extra=secured))
-        return
-    truth = oracle_token_ok(workdir)
-    egress_mode = "seccomp" if egress_self_test(uid, gid, int(config.get("solver_nproc_limit", 0))) else "detect"
-    log("egress guard: {}; oracle token: {}; {} episodes in the fixed set".format(egress_mode, truth, len(seeds)))
-    try:
-        records, lock, state = run_episodes(config, uid, egress_mode, workdir, truth, seeds)
-    except EnvironmentError_ as exc:
-        kill_agent_processes(uid)
-        fail("the grader's own simulation failed: {}".format(exc))
-    except (SolverMissing, SolverAborted) as exc:
-        kill_agent_processes(uid)
-        write_verdict(zero_verdict(reason=str(exc)[:200], anchored=anchor is not None, extra=secured))
-        return
+    rec, why = load_record()                                                     # 2
+    rstate = record_state(rec, why, online)
+    if rec is None:
+        online_reason = ("no graded-episode record: the graded episode was never started" if why == "missing"
+                         else "the graded-episode record is {}".format(why))
+    else:
+        online_reason = check_record(rec, online)
+    if rstate == "started" and rec.get("cell_error") is True:
+        fail("the graded episode's cell failed during the episode ({}): an error of the task, as a failure of the "
+             "offline grader's own simulation is".format(str((rec.get("detail") or {}).get("cell_error") or "?")[:200]))
+    state, _ = load_record(STATE)
+    frozen_by, snap, freeze_why = freeze_decision(rec, rstate, state)            # 3
+    submission = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
+    if frozen_by and freeze_why is None:
+        install_snapshot(SNAPSHOT, submission)
+        program = "snapshot"
+        log("the program item grades the copy frozen when {} ({} files, {} bytes)".format(
+            "the graded episode started" if frozen_by == "graded_start" else "the start window closed",
+            snap.get("snapshot_files"), snap.get("snapshot_bytes")))
+    elif frozen_by:
+        program = "none"
+        log("program item 0: " + freeze_why)
+    else:
+        program = "session_end"
+        log("nothing was frozen (the session ended before the start window closed, or no usable record of a freeze): "
+            "the program item grades the session-end submission")
+    import offline_verify as OV                                                  # 4: the graded episode
+    if online_reason is None:
+        OV.check_numerics()                  # main's check: a machine that computes differently is a task error
+    on_measured, on_extra, on_why = online_item(online, rec or {}, online_reason)
+    if program == "none":                                                        # 5: the program
+        off, off_diag = zero_verdict(reason=freeze_why, anchored=True), None
+    else:
+        off, off_diag = run_offline()
     cleanup_ok = kill_agent_processes(uid)
-    credits = [r["credit"] for r in records]
-    measured = sum(credits) / len(credits) if credits else 0.0
-    if state["egress_hits"] or not cleanup_ok or not math.isfinite(measured) or measured < 0:
-        measured = 0.0
-    extra = dict(lock.rewards(),
-                 episodes_in_set=float(len(seeds)),
-                 episodes_full_route=float(sum(1 for r in records if r["credit"] >= 1.0)),
-                 episodes_damaged=float(sum(1 for r in records if r["damaged"])),
-                 episodes_aborted=float(sum(1 for r in records if r["aborted"])),
-                 episodes_handed_over=float(sum(1 for r in records if r.get("handed_over"))),
-                 episodes_not_run=float(sum(1 for r in records if not r["run"])),
-                 mean_prefix_credit=sum(r["prefix"] for r in records) / max(1, len(records)),
-                 sim_faults=float(sum(1 for r in records if r["unstable"])),
-                 sim_reruns=float(state["reruns"]),
-                 images_charged=float(state["images"]),
-                 controller_time_s=float(lock.clock.s),
-                 egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
-                 egress_detected=float(state["egress_hits"]),
-                 processes_outside_launcher=float(len(lock.outside)),
-                 cleanup_failed=0.0 if cleanup_ok else 1.0,
-                 budget_exhausted=1.0 if state["budget_exhausted"] else 0.0,
-                 oracle_token=1.0 if truth else 0.0,
-                 **secured)
-    for k in sorted(set(r["fixtures"] for r in records if r["run"])):
-        vals = [r["credit"] for r in records if r["run"] and r["fixtures"] == k]
-        extra["score_{}_fixtures".format(k)] = sum(vals) / len(vals)
-    verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5), higher_is_better=True,
-                            metric_name="mean_route_credit", locks_ok=lock.ok, extra=extra,
-                            full_at=meta.get("full_at", 1.0))
-    write_verdict(verdict)
-    for line in lock.outside[:5]:
-        log("outside the launcher: {}".format(line))
-    log("measured={:.5f} anchor={} reward={:.3f} lock={} reruns={} egress={} controller_time={:.0f}s of "
-        "{:.0f}s images={} wall={:.0f}s".format(
-            measured, anchor, verdict["rewards"]["reward"], lock.ok, state["reruns"],
-            egress_mode, lock.clock.s, float(config.get("grader_budget_s", 3000)), state["images"],
-            time.monotonic() - t_start))
+    off_measured = float(off["rewards"]["reward"])
+    combined = (off_measured + on_measured) / 2.0                                # 6
+    if not cleanup_ok:
+        combined = 0.0
+    r = rec or {}
+    extra = {"offline_measured": off_measured, "online_measured": on_measured, "offline_reward": off_measured,
+             "online_reward": on_measured, "cleanup_failed": 0.0 if cleanup_ok else 1.0,
+             "program_snapshot": 1.0 if program == "snapshot" else 0.0,
+             "program_session_end": 1.0 if program == "session_end" else 0.0,
+             "program_none": 1.0 if program == "none" else 0.0,
+             "frozen_at_graded_start": 1.0 if frozen_by == "graded_start" else 0.0,
+             "frozen_at_window_close": 1.0 if frozen_by == "prep_window_closed" else 0.0}
+    for status in ("ok", "too_large", "failed", "pending"):
+        extra["snapshot_" + status] = 1.0 if snap.get("snapshot_status") == status else 0.0
+    for key in ("snapshot_files", "snapshot_bytes"):
+        if _number(snap.get(key)):
+            extra[key] = float(snap[key])
+    for key, v in sorted((off.get("metrics") or {}).items()):
+        extra["offline_" + key] = v
+    for key, v in sorted(on_extra.items()):
+        extra["online_" + key] = v
+    verdict = measured_rewards(combined, metric_name="dual_mode_score", locks_ok=True, extra=extra,
+                               anchor_recorded=anchor is not None)
+    diagnostic = ("dual mode: reward = mean(program item {:.4f}, graded episode item {:.4f}) = {:.4f}, each as "
+                  "measured. The program ({}): {} The graded episode ({}; ended {}, {}): {}").format(
+        off_measured, on_measured, combined,
+        {"snapshot": "frozen at " + str(frozen_by), "session_end": "the session-end submission",
+         "none": "not graded"}[program],
+        off_diag or off.get("diagnostic") or "graded.", r.get("episode"), r.get("ended"), r.get("end_reason"),
+        on_why or "judged as measured")
+    write_verdict(verdict, diagnostic=diagnostic)
+    log("{} reward={:.3f}".format(diagnostic, verdict["rewards"]["reward"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+{
+ "metric": "job_balanced_recovered_fraction",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 1.0,
+ "source": "measured: the reference (solution/oracle_main.py's replay of the state's recorded rescue, driven by solution/play_graded.py through ~/graded/client.py with the reference's token, as solution/solve.sh runs it after main's oracle) on the dual mode's graded episode h29 (PickPlaceDrawerToCounter, its job's time limit 750 steps, its own robot unit) in this version's confirmation validate, validate-9a5ec77c (a clean checkout of commit af0b82b5, engine vendor/ale 01de168, 2026-12-03): recovered (the job's success check held for 10 consecutive steps at step 132, as in A5's exact replays of the state and in main's grading of the same run), the replayed prefix equal to the recording (prefix_max_err 0.0), the kitchen built from the graded kitchens' tree in 21 s; the same in a container of this commit's task image (step 132, kitchen built in 21 s). value = recovered, 1.0. Never a published figure.",
+ "note": "the dual mode's graded-episode item: job_balanced_recovered_fraction of the ONE graded episode the agent plays itself, which for one state is whether it was recovered (1 or 0: the job's success check held for 10 consecutive control steps within its job's time limit), read from the graded episode's record (/var/lib/arb-online/record.json). The item is that value as measured (the repository's rule since #261): this file is the reference's review record on the state, and no score is computed from it. full_at 1.0 as on main (anchor_offline.json)."
+}

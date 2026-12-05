@@ -1,8 +1,8 @@
 {
+ "metric": "dual_mode_score",
  "direction": "higher",
+ "value": 1.0,
  "full_at": 0.95,
- "metric": "caretaking_score",
- "note": "caretaking_score is the contract gate times the mean over the six hidden sites of the site score R x (D + U1 + H + U2 + V + K + L + E) (diagnosis 0.14, removal 0.10, docking 0.10, hold 0.14, ventilation 0.08, the sheet fixed on a holding screen 0.18, the pouches on pouch pads 0.18, economy 0.08; R = 1.0, else 0.85), already on [0, 1]; ratio = score / value, reward = clamp(ratio / full_at, 0, 1). full_at 0.95: the house value for a task that runs programs.",
- "source": "design target (the task's scoring rules; the hidden set is selected so that the privileged reference scores 1.000 on every site), written on 2026-11-17 before any verify on the hidden set and measured with one full verify of the oracle submission (solution/) in a fresh container of the task image; a different measured value reopens it",
- "value": 1.0
+ "source": "The oracle's measured combined value, (the offline item + the online item) / 2: main's privileged reference program frozen at the graded start, graded on the 6 hidden sites as main grades it (main's anchor_offline.json: caretaking_score 1.0), and the privileged reference program on the graded site hidden_l2xp_1 (anchor_online.json: site score 1.0). Confirmed by the re-sync's confirmation validate validate-36708a58 (2026-12-03, engine 01de168, a clean checkout of 0bf4b048 made with umask 022, scores as measured): the oracle measured dual_mode_score 1.0 = (offline_measured 1.0 + online_measured 1.0) / 2 (reward_exact 1.0). The offline item graded main's privileged reference program frozen at the graded start (2 files, 116 bytes) on the 6 hidden sites as main does: caretaking_score 1.0 (site score 1.0 on each of the six, no rerun; 5470 s of offline grading); the online item the graded site hidden_l2xp_1: site score 1.0. Untouched: 0.0 (the graded episode never started; the empty session-end submission breaks the contract).",
+ "note": "dual mode: reward = (offline item + online item) / 2, each item its own measured score (the offline item main's unrounded reward, its caretaking_score; the online item the graded site's score), written once through the kit as dual_mode_score; since 2026-12-03 no item and no reward is divided by an anchor, and this file is the reference's review record (anchor_offline.json is main's anchor.json, byte-identical; anchor_online.json the live item's). full_at is main's (0.95)."
 }

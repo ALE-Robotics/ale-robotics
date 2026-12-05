@@ -1,5 +1,5 @@
 {
- "given/cell/cell_api.md": "ae1d6980d97858a367325e52c76089380c551b091515470871082d587870d121",
+ "given/cell/cell_api.md": "d46bd3ba53ecad99bdcda3c3f004ddb0f234996cb4ec486e4f893f3a498e3521",
  "given/cell/cell_config.json": "afedc7a308675d769cc7b3cab055a1fb42e39abe6bc3237a846fd60b2202699e",
  "given/cell/cell_manual.md": "82d03de4ee25d04bb0ba4e5e85f0bdef28c6e8817db9435922eae076c6c189d6",
  "given/datasheets/README.md": "f7624f1b04adebc14667f9ddc84e83f9fe50e2600a679ace896560e246367e9b",
@@ -326,6 +326,7 @@
  "given/lib/arm/assembly_humanoid/__init__.py": "f1a630d08dc99a00394fbc1f5809f502aa46a0b8df378ffff9f841a3c0ca33ce",
  "given/lib/arm/assembly_humanoid/agent_render.py": "f3eec35f4f1a33b21396488d40d32061446d38982add6cd5ea94c12423f04c14",
  "given/lib/arm/assembly_humanoid/client.py": "57f184f889c5cf65a02c3977ebaef5d4807e203151df2849a5790eee78f1b29d",
+ "given/lib/arm/assembly_humanoid/graded.py": "f7deaa5608276f2f7ce3274d9564983f0318b6ab8c99cb747251ef5d6460b346",
  "given/lib/arm/assembly_info/__init__.py": "939931dbb83fc8c7831e974cdd30df35d426c81dbc875be3bf9430fdbfd1c80b",
  "given/lib/arm/assembly_info/cell_info.py": "8da379a41e1515743f9576f9d8021e9806d17fa7e81ec5a8e2a6bb521d2929ef",
  "given/lib/arm/assembly_info/cell_render.py": "df03696c92461e6a5ecc07c3e66c04fd1b14ca53d34e02d1752246911e71f613",

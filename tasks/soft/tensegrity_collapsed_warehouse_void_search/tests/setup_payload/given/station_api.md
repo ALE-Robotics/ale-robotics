@@ -225,7 +225,8 @@ limit), `run_primitive`, `set_targets`, `stop`, `report_point` and `step` raise 
 "Result" means a normal reply with `accepted` false and the code in `error`; "raised" means that the client raises
 `StationError` with the code in `.code` and an explanation in `.detail`. The client raises three codes of its own:
 `closed` (the station closed the connection), `protocol` (a reply that does not match the request) and `unreachable`
-(the practice ground's socket cannot be opened). A refused call changes nothing and takes no simulated time.
+(the practice ground's socket cannot be opened). A refused call changes nothing and takes no simulated time. The
+practice ground answers one more code once the graded episode has started (section 12): `practice_closed` (raised).
 
 ## 8. How your program is run
 
@@ -329,7 +330,8 @@ you are done.
 **Allowance.** An episode counts from its `reset`, whatever happens afterwards; a `reset` that fails uses none. The
 file `/run/voidcell/practice_status.json` (what `--list` prints) holds `practice_episodes`, `episodes_used`,
 `episodes_left`, `open_at_a_time`, the limits `program_time_s`, `silence_s`, `cpu_s`, the list `sites` (`number`,
-`name`, `about`, `time_limit_s`) and the folder `debriefs`. Every debrief is also saved in that folder,
+`name`, `about`, `time_limit_s`), the folder `debriefs` and `practice_closed` (true once the graded episode has
+started, section 12). Every debrief is also saved in that folder,
 `/run/voidcell/debriefs/`, as `episode_<number>.json` with the episode's number in three digits.
 
 **The debrief.** The last line of a practice connection is `{"event": "episode_over", "reason", "debrief"}`. The
@@ -381,3 +383,35 @@ No reply of a scored episode or of a practice episode contains the layout of the
 whether a command moved the robot, or the worth of a report. The only place where true positions and credits appear is
 the practice ground's debrief, after the episode. A scored episode has no debrief and writes nothing your program
 could read back in a later episode.
+
+## 12. The graded episode
+
+Besides the program, you play one hidden episode of the station yourself during your session (the instruction says how
+it is drawn and scored). `voidcell.graded.connect_graded()` connects to its service over a Unix socket
+(`/run/voidgrade/graded.sock`) and returns a `GradedStation`: the calls of section 1, plus `graded_status()`, `start()`
+and `close()`; a `solve(station)` runs on it unchanged (`solve(connect_graded())` after `start()`; a program that calls
+`finish()` at its end ends the graded episode there).
+
+- `start()` starts the graded episode, once per session; it is charged when it is accepted, before anything is
+  simulated, and never refunded (a second one raises `already_started`). Before it every station call raises
+  `not_started`, `mission()` included.
+- `graded_status()` answers at any time: `started`, `ended`, `end_reason`, `steps`, `sim_time`, `frames_used`,
+  `start_window_s`, `graded_window_s`, `start_window_left_s`, `graded_window_left_s` (seconds; null where a window does
+  not apply) and `program_frozen` (what the start froze: `status`, `files`, `bytes`; null before the freeze). It never
+  gives the score. `status()` is the station's own call of section 5.4, as in a program.
+- The episode lives in the service, not in your connection: closing the connection (`close()`, or the end of your
+  script) leaves it where it is, and the next `connect_graded()` resumes it. One connection at a time (another one
+  raises `busy`); a connection that sends nothing for 15 minutes is closed by the service, and the proxy connects again
+  by itself on its next call. After the episode's end every call raises `episode_over` (`finish()` answers
+  `{"done": true}`).
+- The episode keeps a scored episode's station rules: the same calls and replies, the simulated time limit, the
+  camera frames and the reports of section 8's budgets, the cable-length limits. The program's own budgets of section
+  8 (program time, silence, CPU time), its contract and the after-the-end allowance of section 6 do not apply to it,
+  although `mission()["limits"]` lists them: nothing moves between your requests (simulated time passes only inside
+  `step`).
+- An error of the service raises `StationError` with its own code (`not_started`, `already_started`,
+  `start_window_closed`, `episode_over`, `bad_request`, `line_too_long`, `bad_params`, `busy`, `unreachable`,
+  `internal_error`) and an explanation in `.detail`; the station's own errors are the ones of section 7.
+- The practice ground closes when the graded episode starts: an open practice episode ends with the reason
+  `practice_closed` (its debrief comes as at any other end), and every later practice connection's first request
+  raises `practice_closed`.

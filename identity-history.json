@@ -72,6 +72,12 @@
     "spec_hash": "sha256:b2e373ac30ce09736a30a916acb250dc84f4c2678f8c012e2dcc6e31aeda7706"
   },
   {
+    "content_digest": "sha256:23e5645632a1ac1a27f0dd48e121dce3af4180903c2b3ebca787af4cd5b15a5c",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "arm_hidden_mechanism_box",
+    "spec_hash": "sha256:1027fa26c11432e98ca7cb96f1c20b9652f3475b1c54dca2db9d641ced4bf8b4"
+  },
+  {
     "content_digest": "sha256:04f1534a459bbbd1742501da906d66bf8162c6b4b72a7d8e223cad7cabe92cd4",
     "since": "2026-12-03T05:07:18Z",
     "slug": "arm_hidden_mechanism_box",
@@ -282,6 +288,12 @@
     "spec_hash": "sha256:b29c04dc3db989c9889942a40ef020163b3fbb5268d90cdbf5cfb2f0bf26d42e"
   },
   {
+    "content_digest": "sha256:3e584192f772c6f1e53f73345ff8983d0d003b0474f3548ec46f3ef8daeb5f59",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "cabinet_door_hanging",
+    "spec_hash": "sha256:d3e70f30eae342716d461ce000681a3d4a14c96e9f61de0b1f2f90495abdd8d8"
+  },
+  {
     "content_digest": "sha256:21e88d211b888fd65493253ca8572a9c7fbdbc3d0c1cc79b602d7932329fc664",
     "since": "2026-12-03T05:07:18Z",
     "slug": "cabinet_door_hanging",
@@ -304,6 +316,12 @@
     "since": "2026-11-25T00:42:22Z",
     "slug": "cabinet_door_hanging",
     "spec_hash": "sha256:a5209933f0fdb657c20d5a095e7110e569df4350fd43a1942bbfc1f29a25ccf5"
+  },
+  {
+    "content_digest": "sha256:d1faa753d64160d9689391e208b004f324cdea13d25b652ba65e7c742b242b08",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "cable_routing_through_clips",
+    "spec_hash": "sha256:d50ad2e8bc42be2f17133d1d8d4e1d71f9ff4093a5ac001e82090a9061f38a0c"
   },
   {
     "content_digest": "sha256:cbcaeb0d34099c6d23a3ae556d7bed2f32f3a09df01a363e70c7541e723cd6d5",
@@ -498,6 +516,12 @@
     "spec_hash": "sha256:130bfee2ead2103d9b7895df63228637bfd50ac5663eb84a1458608a439e86e4"
   },
   {
+    "content_digest": "sha256:8ee36e67d56de5d1c29c1496073c4bfa30bb249ea6afb77f2d6b307242ec6773",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "dexterous_hand_full_assembly_16dof_panda",
+    "spec_hash": "sha256:3d7651e2da1a9adc277f9a4f4fbd4c25fafcaef46e2eb251773b78a8044fe7c6"
+  },
+  {
     "content_digest": "sha256:b609d7daa079a01557e55c947877a24ffa67252cb39e937ee62fde86e90b7f3a",
     "since": "2026-12-03T05:07:18Z",
     "slug": "dexterous_hand_full_assembly_16dof_panda",
@@ -634,6 +658,12 @@
     "since": "2026-11-23T08:13:04Z",
     "slug": "dual_arm_parcel_sorting_on_conveyor",
     "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
+  },
+  {
+    "content_digest": "sha256:95ba4ec204eb1b206f689fea9ec387b1c62b91988510cd065bfca95b6bb3241a",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "earthquake_search_and_rescue",
+    "spec_hash": "sha256:ba489e781989235f08ee05b9bbf15d3e614cd16270a77f8d7016d7b84a38dc35"
   },
   {
     "content_digest": "sha256:684c2878a77b85fdb135ce1ebc04e0609137d449b71c445a57981e11abb4fad6",
@@ -792,6 +822,12 @@
     "spec_hash": "sha256:1af43619a0e667ff2942262b4664c6695d82abb2dda5271471b7f8a89dbce7cb"
   },
   {
+    "content_digest": "sha256:151ea193849f951c5b3b488e220d9919e1224f3caea2c8e6b949bf6a7c3a3ed9",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "freeflyer_uncrewed_station_caretaking",
+    "spec_hash": "sha256:d66e60a1612c7634908b1cb13b8d3712a678dae7c460e4c058e186b69d96e00c"
+  },
+  {
     "content_digest": "sha256:69d8f069d767d998f54e5a4c91ccc2e825bd8610d5b1910c97ba668ab6d25b76",
     "since": "2026-12-03T05:07:18Z",
     "slug": "freeflyer_uncrewed_station_caretaking",
@@ -820,6 +856,12 @@
     "since": "2026-11-20T23:15:14Z",
     "slug": "freeflyer_uncrewed_station_caretaking",
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
+  },
+  {
+    "content_digest": "sha256:965340e5247fc0c831337ff4af7bb3abe192644f3556c8ea05d79d6a6c8281c3",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "furniture_assembly_from_drawings",
+    "spec_hash": "sha256:2d8227d1f9a1c56aeafb262e2cb396b9b38197e774e1f32e72662a86efbdb71f"
   },
   {
     "content_digest": "sha256:7a0fd81796126d9cc2f8488484b446076a32b4aff302dd3a3e40e7e60443ea83",
@@ -898,6 +940,12 @@
     "since": "2026-11-05T16:35:59Z",
     "slug": "furniture_assembly_from_drawings",
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
+  },
+  {
+    "content_digest": "sha256:1a774be3050638bc77edd349db5fd6a614b55f4309edea26402d552f7c22b426",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "grocery_shelf_restocking",
+    "spec_hash": "sha256:66495cab750ac62fa4717837a815ab47930696ead8c2fd35bb5a343eb84dc341"
   },
   {
     "content_digest": "sha256:11c83af65e08e90b1dd6aadec3c86f287c14d61d6f710a2c0acabe96e3d7ac36",
@@ -1062,6 +1110,12 @@
     "spec_hash": "sha256:4e6ee4fd9027232b7798674798dd1711adfe51b9b8cb3fdeabd297eaf248b09d"
   },
   {
+    "content_digest": "sha256:096bf3ee2d7fbd4ffefe920eec35a253243b9451e66fef4b2e01bdd1abe52ff2",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:be79dc19337fd99fa1b102c043dfd100c28f12c2174a47b31ccbeaed76ed57b8"
+  },
+  {
     "content_digest": "sha256:5ccb1a32cfe853cbf8dd1403550f2faaa9edf8f5a75fd168b7f50076da4c98f1",
     "since": "2026-12-05T08:45:31Z",
     "slug": "house_cleaning_with_tools",
@@ -1108,6 +1162,12 @@
     "since": "2026-11-16T04:44:07Z",
     "slug": "house_cleaning_with_tools",
     "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
+  },
+  {
+    "content_digest": "sha256:819840dd54888f9b0238f1ea9373f3d808b8cfd3dda4b86cb12ac84f0361a966",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "humanoid_final_assembly_25dof_ur10e",
+    "spec_hash": "sha256:6474203007f49c8612891371b344fa552b047bab4d129b994638cdda8373fb83"
   },
   {
     "content_digest": "sha256:1457fa5fb55acfac5032a727525dbd01ae9b9461d8e3273938f859f6f9e29a56",
@@ -1170,6 +1230,12 @@
     "spec_hash": "sha256:0928f90983bce23de90735bb5a0bee39785232980f4933dfdf1cc8f7318ef5e2"
   },
   {
+    "content_digest": "sha256:9734f5427aaeba98ca34e557531e9e3b093dfeb4314bff1773a8f3fa051933d0",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "keyed_nut_peg_assembly",
+    "spec_hash": "sha256:2c873c72735b67e01ee77fd0fe495b61f9c16f3ba4881c03f1f595171a9323f7"
+  },
+  {
     "content_digest": "sha256:fb5755414850dffdeb121c69f09e0e2c30361cae11d0f08bb9a831627b1bc843",
     "since": "2026-12-03T05:07:18Z",
     "slug": "keyed_nut_peg_assembly",
@@ -1216,6 +1282,12 @@
     "since": "2026-11-19T06:14:12Z",
     "slug": "keyed_nut_peg_assembly",
     "spec_hash": "sha256:26d23c84e24b475cdd969c9d458f634f8cff3a63dcf4e418ad4bccbc0599a60b"
+  },
+  {
+    "content_digest": "sha256:8ba3be96948dd3173b2612812b728ad8c6f0e8aa81e9d374274a2fd0cff50f36",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "kitchen_appliance_tending",
+    "spec_hash": "sha256:7ce6d45ab46394ccf78f474e252f5ba6e36188c57a063a979124c7a122177633"
   },
   {
     "content_digest": "sha256:2c94fde18b0aea654c3e275e920a958f0cbff3e8c0d3a7c37afc16e564a0fdf7",
@@ -1278,6 +1350,12 @@
     "spec_hash": "sha256:a7b468a63ef51fb16a67f51e6f44777636bf8a4e5e0dfdf3940c1393dffecef9"
   },
   {
+    "content_digest": "sha256:f8817c12aa5b3274a9ccb8f9de7e9c8e8a1b7bc8881ae6660637f6cd63bfde86",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "lab_sample_handling",
+    "spec_hash": "sha256:d76f4e6acf6aab3168b60bf06aebea0bf16d5778b709e171d30ee5c206a6998b"
+  },
+  {
     "content_digest": "sha256:b22f0ef635eee84dcfdcfb1f81baae69a5f2fc596847d8863df43002a62899b2",
     "since": "2026-12-03T21:52:03Z",
     "slug": "lab_sample_handling",
@@ -1330,6 +1408,12 @@
     "since": "2026-11-21T06:45:40Z",
     "slug": "lab_sample_handling",
     "spec_hash": "sha256:0d2a96af8a34aea16bcab25acd50759aae60b555106839eaa5c2f88b5d7d0159"
+  },
+  {
+    "content_digest": "sha256:2023b6ebd352bfdded6cb0917927d4ddae3d651655ebea4724d8901e56487040",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "longtail_manipulation_recovery",
+    "spec_hash": "sha256:bdf4b01fceb45a24efd4d9767bc19b7e74fd00fe9d02f994c816c11ec323a812"
   },
   {
     "content_digest": "sha256:9e94386917a5fc4214fdddaeca917f66e3980247af9b9cfbb60185ea88512709",
@@ -1458,6 +1542,12 @@
     "spec_hash": "sha256:dd933fdfbba05bd8d264fe3543728c694260fe6158069b6e2a21d6890e8c12e2"
   },
   {
+    "content_digest": "sha256:d0a91ce45e6f23b9983b3d70234e0b287e457790b0f9c6fc241d815487080768",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "object_finding_and_organizing_on_messy_desk",
+    "spec_hash": "sha256:785e4d35779b286697fffa63833b6a468b8b14251eef5c8870ab1e95ccdd17b1"
+  },
+  {
     "content_digest": "sha256:8cebde4677ce31ae223902b259b9978120662ccdcaa4b7a886af6df0019aefce",
     "since": "2026-12-03T05:07:18Z",
     "slug": "object_finding_and_organizing_on_messy_desk",
@@ -1492,6 +1582,12 @@
     "since": "2026-11-09T14:05:56Z",
     "slug": "object_finding_and_organizing_on_messy_desk",
     "spec_hash": "sha256:7a19fd2daf742a92fb74ec918545fefe6ce4ccdd6191ca5cc16e79bc6f3a7dda"
+  },
+  {
+    "content_digest": "sha256:f5b2213232b7a0bd9b0967bd4cd3ad3e0db28a4508d650670a594464150acefe",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "pantry_jar_refilling",
+    "spec_hash": "sha256:9e2be170aacf3c09e495eb34ac98e4bd2d2421cca2a91e975a5d2ecef29d8d79"
   },
   {
     "content_digest": "sha256:930751b25d0d11db98cc450686d4661e2ee5729c38f8fc59993c2e85577f39d9",
@@ -1536,6 +1632,12 @@
     "spec_hash": "sha256:a1dd144b8134ab5a5fd83bda87b795b07af29489ff0cfbd03cb74a1f1d864d6c"
   },
   {
+    "content_digest": "sha256:533ea3363ef40b19914ba19e9ef0a994c29cb0df3adf59bdf5c87f42ece68c03",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "pipe_spool_push_fit_assembly",
+    "spec_hash": "sha256:0691245bc85f944ea96d62068368661b4089a8087595fd0e90160944e5cf96b4"
+  },
+  {
     "content_digest": "sha256:887b9eef81bac2d4f1910b07ede099945ee802e5d069d4a7e9eed5e334e6a0d4",
     "since": "2026-12-04T00:42:39Z",
     "slug": "pipe_spool_push_fit_assembly",
@@ -1564,6 +1666,12 @@
     "since": "2026-11-27T00:43:46Z",
     "slug": "pipe_spool_push_fit_assembly",
     "spec_hash": "sha256:a57dda7f4ca88fda1cc00b27d558cc8bb2e6d283ca1f5219239fd5746ebea9cf"
+  },
+  {
+    "content_digest": "sha256:57a11a8da2c1de0d51c941a9229decfbe81749d0c135ebe7e628b9f2509c568e",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "pump_skid_startup_and_operation",
+    "spec_hash": "sha256:c543e75391aa55cbf24b879f37d8365859b782828b0207b814abded05ac5f837"
   },
   {
     "content_digest": "sha256:18741622e8edd22a8abb299d073efdd0e26dc92e71f5f17b31d82e7cda9f1cfe",
@@ -1692,6 +1800,12 @@
     "spec_hash": "sha256:383367afeeb29cf92ef74414cf1d140e01ae25f4de5520eefff508fbfa185515"
   },
   {
+    "content_digest": "sha256:cb8a4c0fe2c5bddfca2cdbd893c67b4c9e2854eefe4e3b951e731896de9a7773",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "quadruped_full_assembly_12dof_ur10e",
+    "spec_hash": "sha256:2b08fd0e214561be53ee77d7a1eb19e2fbc21ee40b78adf3b5f3a886be2efec1"
+  },
+  {
     "content_digest": "sha256:9557d86da33b37e878cf82fa2ae121af3bb409b73f6e0110dae7bf28a5a9a6fc",
     "since": "2026-12-03T05:07:18Z",
     "slug": "quadruped_full_assembly_12dof_ur10e",
@@ -1762,6 +1876,12 @@
     "since": "2026-11-10T12:06:44Z",
     "slug": "quadruped_full_assembly_12dof_ur10e",
     "spec_hash": "sha256:5cb77cb4f3b29c214b2cfcdb7f1fa96d95bc993ae485bc7083251c003b22281b"
+  },
+  {
+    "content_digest": "sha256:9c71f717ea5efab6369eeb568e8bf1dea638fce7fbe67f41184f23484f9e57ee",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "quadruped_hazardous_plant_inspection",
+    "spec_hash": "sha256:9d092682e140c9161deb628d38bf8e07dda66ddf6e8f9e51f330e2fbd65c07ab"
   },
   {
     "content_digest": "sha256:84151005dfdcda4fe8f06c9983426c6d1cc05994443e045f1bbb3e2c52958412",
@@ -1882,6 +2002,12 @@
     "since": "2026-11-19T17:46:38Z",
     "slug": "racecar_cad_design_from_photos",
     "spec_hash": "sha256:2d470eee75e6ecc1b0449659019bcf66c3ec00076b943f7593624c240838e851"
+  },
+  {
+    "content_digest": "sha256:6d269f01b2bc20cd5749874e93e5d621a4f0f8ba0b7db8ca30a89d5f87fe2d01",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "racecar_full_assembly_tenth_scale_ur10e",
+    "spec_hash": "sha256:dd5d492e6342fae018427c396f8bedc9fe0ae6ca79e6e254a8a38c9cf09dc6a2"
   },
   {
     "content_digest": "sha256:9a6da3e16bd7bb409c08d7cd51f861bb091ddefb93abf7febb854740a01aae09",
@@ -2244,6 +2370,12 @@
     "spec_hash": "sha256:2cdb12dced10ea1abc0cb022ef25a8ee6284edad3a3090b54a383461c29ef9af"
   },
   {
+    "content_digest": "sha256:7fa70fc6055ce6f5a291ced9fecba1c2c67497955eb8442ce6cd8e94f297a34a",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "robotic_arm_full_assembly_openarm_panda",
+    "spec_hash": "sha256:8a7a7341130a3f8d36883741287a1b8947178a965adc7edae7d0d54db75c4dc4"
+  },
+  {
     "content_digest": "sha256:407053bfe78381e0e7ad11086404347178f118e80bb3f374a7a0de133cfa498f",
     "since": "2026-12-03T05:07:18Z",
     "slug": "robotic_arm_full_assembly_openarm_panda",
@@ -2326,6 +2458,12 @@
     "since": "2026-11-04T19:28:23Z",
     "slug": "robotic_arm_full_assembly_openarm_panda",
     "spec_hash": "sha256:809b28ae4780240219598f47f9ec850600052bee3a4aeae0d4d78a5317561fa8"
+  },
+  {
+    "content_digest": "sha256:2b690d5ccef188195b7ec552607cdf323ae5cb9198d62c0998acc8c8c86d4622",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "robotic_arm_full_assembly_so101_panda",
+    "spec_hash": "sha256:3b135f7ac69f29869f46510709fe2d24ff006187e3d10677075cd292ff8f1602"
   },
   {
     "content_digest": "sha256:df611b463dab7153f32b3b2726b6bb9a2c8446fc097b50879bdafcd04db92334",
@@ -2610,6 +2748,12 @@
     "spec_hash": "sha256:b3c6df02c6687dea5949ed462e45c6709ec6e489230bd3682d38ae8b5595d1e5"
   },
   {
+    "content_digest": "sha256:7ec9e440c8356d8870f2b4d32af24cbde412bc1e80a4781c381885b33031eeb8",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "rov_final_assembly_and_trim_single_arm",
+    "spec_hash": "sha256:2c7f9a75663d717e5e4f50de402bb3199e064d5ec01946174f15efdf46e9dd48"
+  },
+  {
     "content_digest": "sha256:37fb7111a58b2657a4d96ffd4ab7db0707ef8b15b6898067f00a98b25d99f465",
     "since": "2026-12-03T05:07:18Z",
     "slug": "rov_final_assembly_and_trim_single_arm",
@@ -2730,6 +2874,12 @@
     "spec_hash": "sha256:6004fd8830f33fcc8acc35253cf9d02354d00688b61375c1c139e69c05cfcd52"
   },
   {
+    "content_digest": "sha256:886d915eec2c7132e7861cb06ab15fa47807b624d621dbc2509298cb56528518",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "shoe_lacing_and_boxing",
+    "spec_hash": "sha256:f86c4379ee8fa2c2cfabcb92faf6dc4fce3619f7d4b0df9ee79e4948a6710227"
+  },
+  {
     "content_digest": "sha256:a15fe58139137540722002b4c0a6599e8cae8ff0fd3d2ca99bfd2a16f28dda51",
     "since": "2026-12-03T08:41:12Z",
     "slug": "shoe_lacing_and_boxing",
@@ -2844,6 +2994,12 @@
     "spec_hash": "sha256:25a3ee24e0bb27390ab20bfecffa42fbeb0df6082f7f62f39f6ac460c68cde40"
   },
   {
+    "content_digest": "sha256:916dd85921f030990157927d5cdf3a486fea10cff819c858b05da28b8f2502f0",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "tensegrity_collapsed_warehouse_void_search",
+    "spec_hash": "sha256:c8f264bbf29116a8ae0cc8f3c6bcb58ff71febae414f1121f997d277f315ba13"
+  },
+  {
     "content_digest": "sha256:3d6598552e721af33d77f2490a91016387dcbd6b6f08fc3c14b0851ac222b954",
     "since": "2026-12-03T05:07:18Z",
     "slug": "tensegrity_collapsed_warehouse_void_search",
@@ -2896,6 +3052,12 @@
     "since": "2026-11-18T21:29:09Z",
     "slug": "tensegrity_requirements_replica_from_photos",
     "spec_hash": "sha256:eeeb9216cbe2ba9ce3606c71403d64d261e9bb4d5005bbc2a27d8368891013e2"
+  },
+  {
+    "content_digest": "sha256:dce168b26d72db7f4e9cff71350fd651e8dfbcd43387cac8ed24b6ba17e22232",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "tensegrity_strut_assembly_3bar_panda",
+    "spec_hash": "sha256:aac35695ac857ca3753e4c4b22f5a373350a4ea60757ee416b6b0c08ec3bc590"
   },
   {
     "content_digest": "sha256:4b8b5352fc9470b33969ee95110182354d0ac8b87a78ab58b3813319e48f2f52",
@@ -2956,6 +3118,12 @@
     "since": "2026-11-23T08:23:16Z",
     "slug": "time_limited_search_and_rescue",
     "spec_hash": "sha256:9d494a347ded2e22d05def2c28c4eceb27d7e983547e908ee96a786da8eb6eed"
+  },
+  {
+    "content_digest": "sha256:104803ab318ef3c730a0dc050bf133c9b4b8eab71cd2d0b635e8bab10e5137d3",
+    "since": "2026-12-05T15:36:44Z",
+    "slug": "uav_assembly_agipix_xarm7",
+    "spec_hash": "sha256:de38da052a607cc92178a6f9f659bea1a477d8f2e9628df94e8605c27972a84a"
   },
   {
     "content_digest": "sha256:d8dd377a30604231e762f591d8176822bf4b64f7e532550d017ab26a90b52fdf",

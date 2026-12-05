@@ -1,0 +1,8 @@
+{
+  "metric": "mean_episode_credit",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Own measurement, 2026-11-25, on the fixed hidden set of version 2 (tests/hidden/episodes.json: draw 3, 12 episodes, 2 per unit; draws 1 and 2 void in tests/hidden/episode_selection.json) with this build's grader (the controller declares an episode's end), units (each unit's cameras mounted off their nominal poses, the fixed cameras' calibration on file off their true poses) and cameras (drawn by jar_render.py, the room 0.5 mm lower): the privileged reference (solution/solve.sh, token truth) through the pinned engine (vendor/ale bfb7505), one ale validate from a clean checkout, validate-eff50ed7: mean_episode_credit 1.0, 12 of 12 episodes scored with both listed jars done and the end declared, no simulation faults, the numerics fingerprint and the render self-test passed, untouched 0.0, probe pairs 586 of 586 differing, 3501-6286 steps per episode (the same number in every episode as in the selection's three wire runs), the reference's own time 205 s of the 9000 s budget, the verify stage 4644 s. Version 1's anchor (validate-d09be24d, 4228-5830 steps on draw 1) was measured on the earlier set.",
+  "note": "Measured, not drawn. The set holds only episodes on which the reference scored credit 1.0 in three runs over the real wire when it was selected (tests/hidden/episode_selection.json, draw 3). full_at 0.98: with the kernel pinned the reference repeats step for step on every host, so there is no spread to cover; one listed jar lost (half of one episode, 0.042 of the metric) would read reward 0.98."
+}

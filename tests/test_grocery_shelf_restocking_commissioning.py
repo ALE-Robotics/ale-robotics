@@ -13,6 +13,15 @@ in two: tests/ and solution/oracle/.
 
 Standard library only (the host-side suite has no numpy): nothing of the task is imported, and the only code of the
 task that runs is the bench runner's Controller class, on a stand-in controller written in shell (RunnerStart).
+
+DUAL MODE: main's program item and one live graded episode in one session and one verify (their
+own tests: test_grocery_shelf_restocking_dual_mode.py). Main's tests/verify.py lives on byte for byte as
+tests/offline_verify.py (the dual verify.py runs it for the program item): the checks of main's grader read it there
+(MAIN_VERIFY). Of the files frozen by the hidden set's selection, the dual mode changed two (DUAL_CHANGED): the
+verifier's entry, which lives on as tests/offline_verify.py, and the oracle's entry, main's text with the play of the
+graded episode appended. The commissioning service closes when the graded episode starts (its status file gains
+`commissioning_closed`), the agent's home gains commission/run_graded.py, and the session is the 4-hour preparation
+window and the 3-hour graded window.
 """
 
 import ast
@@ -48,6 +57,14 @@ RETIRED_PRACTICE_SEEDS = {
 PIN = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
        "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
        "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "OPENCV_IPP": "avx2"}
+
+
+#: main's verifier: tests/verify.py on main; in the dual mode it lives on byte for byte as tests/offline_verify.py
+MAIN_VERIFY = TASK / "tests/offline_verify.py"
+#: the frozen files the dual mode changed: where main's file is now, and where the dual mode's own part of it begins
+#: (None: main's file is all of it; the part before the cut is main's file)
+DUAL_CHANGED = {"tests/verify.py": ("tests/offline_verify.py", None),
+                "solution/solve.sh": ("solution/solve.sh", b"# Dual mode, for both items")}
 
 
 def flat(text):
@@ -94,7 +111,15 @@ class SelectionRecord(unittest.TestCase):
     def test_the_frozen_hashes_are_the_files(self):
         rec = json.loads((TASK / "tests/hidden/episode_selection.json").read_text())
         for rel, digest in rec["frozen"].items():
+            if rel in DUAL_CHANGED:
+                where, cut = DUAL_CHANGED[rel]
+                data = (TASK / where).read_bytes()
+                if cut is not None:
+                    data = data[:data.index(cut)]
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest, rel)
+                continue
             self.assertEqual(sha256(TASK / rel), digest, rel)
+        self.assertTrue(set(DUAL_CHANGED) <= set(rec["frozen"]))
 
 
 class CommissioningService(unittest.TestCase):
@@ -151,7 +176,7 @@ class CommissioningService(unittest.TestCase):
         walk(recheck)
         walk(json.loads((hidden / "selection.json").read_text()))
         numerics = {int(json.loads((TASK / "tests/numerics.json").read_text())["seed"])}
-        selftest = {constants(TASK / "tests/verify.py", ("SELFTEST_SEED",))["SELFTEST_SEED"]}
+        selftest = {constants(MAIN_VERIFY, ("SELFTEST_SEED",))["SELFTEST_SEED"]}
         retired = set(int(s) for ss in RETIRED_PRACTICE_SEEDS.values() for s in ss)
         self.assertEqual(len(graded), 12)
         self.assertEqual(len(retired), 24)
@@ -189,7 +214,7 @@ class CommissioningService(unittest.TestCase):
                 keys |= {k.value for k in node.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
         self.assertEqual(keys, {"id", "result", "error", "detail", "obs", "unit", "episode", "steps_left", "done",
                                 "ended", "closed", "window_steps", "steps_used", "resets", "reset_steps",
-                                "max_benches", "benches_open", "units", "episodes"})
+                                "max_benches", "benches_open", "units", "episodes", "commissioning_closed"})
 
     def test_the_observation_carries_no_truth(self):
         tree = ast.parse((TASK / "tests/shelf_env.py").read_text())
@@ -198,7 +223,7 @@ class CommissioningService(unittest.TestCase):
             fn = [n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == name][0]
             called = {n.func.attr for n in ast.walk(fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
             self.assertNotIn("truth", called, "ShelfEnv.%s calls truth()" % name)
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = MAIN_VERIFY.read_text()
         self.assertIn('    if truth:\n        w["truth"] = ep.env.truth()', verify)
 
     def test_window_and_end_rules_are_the_stated_ones(self):
@@ -246,7 +271,7 @@ class CommissioningService(unittest.TestCase):
         self.assertFalse(differ([0.0] * 9, [0.0] * 10) or differ([0.0] * 9, [0.0] * 8 + [0.00005]))
         self.assertTrue(valid([0]) and valid([0.0] * 8 + [15]) and valid([0.0] * 9 + [4]) and valid([0.0] * 16))
         self.assertFalse(valid([1]) or valid([0.0] * 8 + [16]) or valid([0.0] * 8 + [1.5]) or valid([True] * 9))
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = MAIN_VERIFY.read_text()
         self.assertIn("for x in action[:6] + action[7:8]:", verify)
 
     def test_image_closes_the_service_and_the_render_bundle_to_the_agent(self):
@@ -348,8 +373,8 @@ class AgentSide(unittest.TestCase):
         files = sorted(p.relative_to(PAYLOAD).as_posix() for p in PAYLOAD.rglob("*")
                        if p.is_file() and "__pycache__" not in p.parts)
         self.assertEqual(files, ["NOTICE.md", "bench_bays.json", "commission/__init__.py", "commission/client.py",
-                                 "commission/run_bench.py", "helpers/wire_skeleton.py", "session_time.sh",
-                                 "task_card.md"])
+                                 "commission/run_bench.py", "commission/run_graded.py", "helpers/wire_skeleton.py",
+                                 "session_time.sh", "task_card.md"])
         for rel in files:
             text = (PAYLOAD / rel).read_text()
             for word in ("import mujoco", "MjSpec", "MjModel", "mj_step", "ShelfEnv", "shelf_world", "shelf_env",
@@ -399,7 +424,7 @@ class AgentSide(unittest.TestCase):
                          toml_int((TASK / "task.toml").read_text(), "agent", "timeout_sec"))
         self.assertIn("## Session time", INSTRUCTION)
         self.assertIn("bash /home/user/session_time.sh", INSTRUCTION)
-        self.assertIn("stopped 4 hours of wall-clock time", INSTRUCTION)
+        self.assertIn("stopped 7 hours of wall-clock time after it started: the 4-hour preparation window", flat(INSTRUCTION))
         self.assertNotIn("2 hours", INSTRUCTION)
         setup = (TASK / "environment/setup/setup.sh").read_text()
         self.assertIn("install -d -o root -g root -m 755 /run/session", setup)
@@ -438,7 +463,7 @@ class Budget(unittest.TestCase):
         self.assertGreaterEqual(timeout, worst * 1.3)
 
     def test_the_grader_charges_the_controllers_own_time(self):
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = MAIN_VERIFY.read_text()
         self.assertIn("if clock.s > budget:", verify)
         self.assertNotIn("time.monotonic() - t_start > budget", verify)
         self.assertIn("clock.s += image_cost * images_asked(action)", verify)
@@ -458,7 +483,7 @@ class Numerics(unittest.TestCase):
         self.assertIn("os.nice(19)", runner)
 
     def test_the_grader_checks_the_fingerprint_before_grading(self):
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = MAIN_VERIFY.read_text()
         main = verify[verify.index("def main():"):]
         self.assertLess(main.index("check_numerics()"), main.index("run_episodes("))
         ref = json.loads((TASK / "tests/numerics.json").read_text())

@@ -1,0 +1,8 @@
+{
+ "metric": "assembly_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 1.0,
+ "source": "measured 2026-11-25 by ale validate (run validate-e83915e2, from a clean checkout of the previous revision of this task, whose cell, reference and scoring this revision keeps unchanged): the oracle (privileged reference assembler, nominal layout) scored assembly_score 1.0 in each of the 6 episodes (credit 9/9, no safety violation); the same reference scored 1.0 on 24 of 24 random layouts outside the gate (tests/review/reference_random_layouts.json)",
+ "note": "assembly_score is already on [0, 1]"
+}

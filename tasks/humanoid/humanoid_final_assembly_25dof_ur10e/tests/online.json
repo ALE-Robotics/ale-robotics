@@ -1,0 +1,15 @@
+{
+ "note": "The graded episode the record must name (verify.py checks format, task, episode and seed_sha256 against the record; the seed itself lives only in environment/setup/online/graded_episode.json, root-only while the agent works). seed_sha256 = sha256 of the seed's decimal text. record / record_max_bytes: where the engine restores the record and the largest record verify.py reads; snapshot_dir: the program frozen at the graded start (or when the preparation window closed), which the program item grades.",
+ "format": "arb-online-record/1",
+ "task": "humanoid_final_assembly_25dof_ur10e",
+ "episode": "graded-01",
+ "seed_sha256": "0a793d22bf89558accfb4ac9641481edd64e00c26bb43785558d828c18919ea5",
+ "draw": {
+  "when_utc": "2026-12-03T15:46:38Z",
+  "from": "the offline grader's hidden episode set: per verify run, 3 episodes, each a 63-bit seed drawn from OS entropy (verify.py run_episode: arm.assembly_humanoid.episode.os_seed(), secrets.randbits(63)); a seed fixes the episode's layout, camera mount and lens, and the F/T bias and noise",
+  "how": "python3 -c 'import secrets; print(secrets.randbits(63))' (OS entropy), once; the plain draw: the task has no practice facility, so no unseen-instance order is needed"
+ },
+ "record": "/var/lib/arb-online/record.json",
+ "record_max_bytes": 1048576,
+ "snapshot_dir": "/var/lib/arb-online/submission_snapshot"
+}

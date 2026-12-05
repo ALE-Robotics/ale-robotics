@@ -1,0 +1,9 @@
+{
+  "metric": "mean_episode_score",
+  "direction": "higher",
+  "value": 0.8974576622658464,
+  "full_at": 0.98,
+  "source": "Own measurement, online item (scores as measured, re-sync with main's #261, 2026-12-03): the privileged reference (solution/privileged/oracle.py at sha256 7a5c88e8, unchanged, driven through solution/drive_oracle.py and the agent's own client with the reference token) on the graded episode hidden-1 (tests/online.json): episode_score 0.8974576622658464 over all 20000 steps (organization 0.8974577, request_progress 1.0, 4 of 4 requests successful), as in the online variant's validate-abe7f0f5 and the dual validates validate-207bc0e7 and validate-c32605e0 (engine bfb7505); offline the same reference scores 0.8974577 on this seed (O 0.8974577 x R 1.0, validate-afd10a26). Confirmed to the last digit by this re-sync's confirmation validate, validate-98cbdcd4 (2026-12-03, engine 01de168, a clean checkout of 72459eee made with umask 022): online item 0.8974576622658464 over all 20000 steps, end_reason done. full_at 0.98 is main's.",
+  "reference_commit": "the online variant's bootstrap validate (validate-abe7f0f5); the dual mode's re-sync with main 260dee87",
+  "note": "The reference's review record of the graded-episode item: what it measured, never a part of any score (scores as measured). The reference is the privileged controller on one fixed episode, so it is measured, not drawn: its runs repeat to the last digit, and full_at 0.98 leaves 2 % for another host."
+}

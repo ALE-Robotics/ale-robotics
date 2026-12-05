@@ -51,6 +51,9 @@ def _task_dir():
 
 TASK = _task_dir()
 TESTS = TASK / "tests"
+# main's grader: in the dual mode it is tests/offline_verify.py (main's verify.py with two
+# hooks), which the dual tests/verify.py runs as a process of its own, under test.sh's exports, for the program item
+GRADER = TESTS / "offline_verify.py" if (TESTS / "offline_verify.py").is_file() else TESTS / "verify.py"
 RUN_MISSION = TASK / "environment" / "setup" / "payload" / "training" / "run_mission.py"
 
 
@@ -83,8 +86,8 @@ def _cellkit_runner():
 def _program_env(home):
     """The environment verify.py gives the program: Runner.env's own source, bound to cellkit.runner and BLAS_PIN."""
     import textwrap
-    ns = {"runner": _cellkit_runner(), "ROOT_GIVEN": "/opt/arb/given", "BLAS_PIN": _module_dict(TESTS / "verify.py", "BLAS_PIN")}
-    exec(textwrap.dedent(_function_source(TESTS / "verify.py", "env", cls="Runner")), ns)
+    ns = {"runner": _cellkit_runner(), "ROOT_GIVEN": "/opt/arb/given", "BLAS_PIN": _module_dict(GRADER, "BLAS_PIN")}
+    exec(textwrap.dedent(_function_source(GRADER, "env", cls="Runner")), ns)
 
     class _R(object):
         threads = 2
@@ -135,7 +138,7 @@ print(json.dumps({"stats": ns["blas_pin_stats"](dict(os.environ)), "cores": core
 
 class BlasPin(unittest.TestCase):
     def test_one_constant_everywhere(self):
-        self.assertEqual(_module_dict(TESTS / "verify.py", "BLAS_PIN"), PIN)
+        self.assertEqual(_module_dict(GRADER, "BLAS_PIN"), PIN)
         self.assertEqual(_module_dict(RUN_MISSION, "NUMERICS"), PIN)
         given = TESTS / "setup_payload" / "training" / "run_mission.py"
         if given.is_file() and given.read_bytes() == RUN_MISSION.read_bytes():
@@ -153,7 +156,7 @@ class BlasPin(unittest.TestCase):
         finally:
             del os.environ["BLAS_PIN_PROBE_VARIABLE"]
         # every program process verify.py starts takes Runner.env (the import check and the episodes)
-        src = (TESTS / "verify.py").read_text(encoding="utf-8")
+        src = GRADER.read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r"env=rn\.env\(dirs", src)), 2)
 
     def test_run_mission_gives_the_practice_program_the_pin(self):
@@ -194,7 +197,7 @@ class BlasPin(unittest.TestCase):
             self.assertEqual(vals.get(k), v, k)
 
     def test_verify_imports_numpy_only_after_stdlib_modules_and_records_the_pin(self):
-        src = (TESTS / "verify.py").read_text(encoding="utf-8")
+        src = GRADER.read_text(encoding="utf-8")
         tree = ast.parse(src)
         first_np = min(n.lineno for n in ast.walk(tree) if isinstance(n, ast.Import) and any(a.name == "numpy" for a in n.names))
         before = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)) and n.lineno < first_np]
@@ -212,7 +215,7 @@ class BlasPin(unittest.TestCase):
         try:
             src = os.path.join(d, "blas_pin_stats_src.py")
             with open(src, "w") as fh:
-                fh.write(_function_source(TESTS / "verify.py", "blas_pin_stats") + "\n")
+                fh.write(_function_source(GRADER, "blas_pin_stats") + "\n")
             argv = [py, "-B", "-E", "-s", "-c", CHILD, src, json.dumps(PIN)]
             r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=300)
             self.assertEqual(r.returncode, 0, "child ended with %d: %s" % (r.returncode, r.stderr[-2000:]))

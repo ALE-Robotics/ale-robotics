@@ -6,6 +6,10 @@ The simulator, the environment and the episode logic live in three byte-identica
 environment/setup/payload/ (the agent's home) and solution/oracle/ (the reference).
 
 Standard library only (the host-side suite has no numpy): nothing of the task is imported.
+
+In the dual mode main's grader is tests/offline_verify.py (main's tests/verify.py byte for
+byte; tests/verify.py grades both items, tests/test_cabinet_door_hanging_dual_mode.py), so the grader's checks read
+that file, and the session is the 2-hour preparation window within a 5-hour session.
 """
 
 import hashlib
@@ -23,6 +27,8 @@ PIN = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256",
        "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
        "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "OPENCV_IPP": "avx2"}
 EPISODES = 12
+# main's grader: on the dual mode's branch tests/offline_verify.py (main's tests/verify.py), else tests/verify.py
+GRADER = TASK / "tests" / ("offline_verify.py" if (TASK / "tests/offline_verify.py").is_file() else "verify.py")
 
 
 def sha256(path):
@@ -57,7 +63,14 @@ class SessionTime(unittest.TestCase):
         text = (TASK / "instruction.md").read_text()
         self.assertIn("## Session time", text)
         self.assertIn("bash /home/user/session_time.sh", text)
-        self.assertIn("stopped 2 hours of wall-clock time", text)
+        service = TASK / "environment/setup/online/service.json"
+        if service.is_file():       # the dual mode: 2 h to prepare (main's budget), the session at most 5 h
+            self.assertEqual(int(re.search(r"^PREP_MIN=(\d+)", script, re.M).group(1)) * 60,
+                             json.loads(service.read_text())["prep_s"])
+            self.assertIn("You have 2 hours of wall-clock time to prepare", text)
+            self.assertIn("stopped 5 hours of wall-clock time", text)
+        else:
+            self.assertIn("stopped 2 hours of wall-clock time", text)
 
     def test_the_stamp_is_roots(self):
         setup = (TASK / "environment/setup/setup.sh").read_text()
@@ -105,7 +118,7 @@ class Budget(unittest.TestCase):
         self.assertIn("return budget is not None and clock.s > budget", grade)
         self.assertNotIn("time.monotonic() - t_start > budget", grade)
         self.assertIn("clock.s += image_cost * images_asked(action)", grade)
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = GRADER.read_text()
         self.assertIn("clock.timed(GuardedSolver", verify)
         self.assertNotIn("t_start=t_start", verify)
 
@@ -123,10 +136,10 @@ class Log(unittest.TestCase):
             if "log(" in line or '"episode {}' in line:
                 self.assertNotIn("seed", line, line)
         self.assertIn('log("episode {} ({}): credit={:.4f} steps={} {}".format(n, uid, rec["credit"]', grade)
-        verify = (TASK / "tests/verify.py").read_text()
-        for line in verify.splitlines():
-            if line.strip().startswith("log("):
-                self.assertNotIn("seed", line, line)
+        for path in sorted({GRADER, TASK / "tests/verify.py"}):
+            for line in path.read_text().splitlines():
+                if line.strip().startswith("log("):
+                    self.assertNotIn("seed", line, line)
 
 
 class Numerics(unittest.TestCase):
@@ -144,7 +157,7 @@ class Numerics(unittest.TestCase):
         self.assertIn("os.execvpe(cmd[0], cmd, controller_env())", launcher)
 
     def test_the_grader_checks_the_fingerprint_before_grading(self):
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = GRADER.read_text()
         main = verify[verify.index("def main():"):]
         self.assertLess(main.index("check_numerics()"), main.index("run_episodes("))
         ref = json.loads((TASK / "tests/numerics.json").read_text())

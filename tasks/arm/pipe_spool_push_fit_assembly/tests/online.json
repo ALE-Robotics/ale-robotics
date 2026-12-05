@@ -1,0 +1,15 @@
+{
+ "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one episode of the offline grader's fixed hidden set (hidden/episodes.json: 12 episodes in the grader's order), drawn once with OS entropy; the episode, its unit and its seed live root-only in environment/setup/online/episode.json, where the graded episode's service reads them. seed_sha256 = sha256 of the seed's decimal string.",
+ "format": "arb-online-record/1",
+ "task": "pipe_spool_push_fit_assembly",
+ "episode": "ep06",
+ "seed_sha256": "f909783cd4b732be882b6f724f2d6d187ed54319fc14d4b383218788e4b5867f",
+ "draw": {
+  "when_utc": "2026-12-03T15:45:37Z",
+  "from": "hidden/episodes.json['episodes'] (sha256 4270e1c93772ffaf68fd98e9b6de9da32a9a9b63c6dc57bdf10cb645d40260e5), the offline grader's 12 hidden episodes in order",
+  "how": "python3: secrets.randbelow(12) (OS entropy), once; index 6 -> ep06 (unit u9)"
+ },
+ "record": "/var/lib/arb-online/record.json",
+ "prep_s": 10800,
+ "graded_s": 10800
+}

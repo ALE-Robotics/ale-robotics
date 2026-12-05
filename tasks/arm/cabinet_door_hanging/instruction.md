@@ -5,8 +5,19 @@ old door hangs on the wrong pins. The new door stands in a rack on the bench; lo
 The robots see through cameras and feel through wrist force sensors. Write the controller that replaces the door:
 take the old door off and set it aside, then hang the new one: one arm holds it in the opening with its hinge
 knuckles lined up, the other drives a pin down through each hinge. It runs closed loop against
-a simulator and is graded on cabinets you have not seen. You have 2 hours of wall time (see "Session time").
-Whatever is in `/home/user/submission/` when the time ends is graded, so keep a working controller there.
+a simulator and is graded on cabinets you have not seen. You are scored on **two items, equally weighted** (see
+"How you are scored"):
+
+1. **The controller**, which you leave in `/home/user/submission/` and which the grader runs on 12 hidden cabinets
+   ("Deliverable and grading").
+2. **The graded episode**: one of those 12 cabinets, whose door you replace yourself, live, through the cell's graded
+   episode service, step by step, with whatever programs you write ("The graded episode").
+
+The controller graded is the one in `/home/user/submission/` at the moment you start the graded episode, or when its
+start window closes if you have not started it by then: that folder is frozen at that moment, and nothing you change
+in it afterwards counts. You have **2 hours** of wall time to prepare, shared by both items (see "Session time"):
+start the graded episode within them, with your controller in place. From its start you have up to **3 hours** to
+play it.
 
 **The cell.** World frame: z up, metres; the bench top is at z = 0.80 and ends at x = 0.55. The left arm's base is at
 (0, 0.28), the right arm's at (0, -0.28), both facing +x. `task_card.md` gives every number in one place.
@@ -80,11 +91,15 @@ which pins fit and how the door hangs.
 | `units.json` | The two practice units (p0, p1). |
 | `task_card.md` | The cell's numbers in one place. |
 | `practice_grader/grade.py` | Runs your controller over the wire, as the grader does, on the practice units; prints the raw credit and what it is made of (see below). |
-| `session_time.sh` | Prints the minutes of your session used and left (see "Session time"). |
+| `session_time.sh` | Prints the minutes used and left of the 2-hour preparation window and of the session (see "Session time"). |
+| `graded/client.py` | The client of the graded episode's service (`connect_graded`, see "The graded episode"). |
+| `graded/run_graded.py` | Runs your controller in the graded episode over the grading wire (see "The graded episode"). |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the wire (no control logic): copy it into your submission. |
 
 Python is `/opt/venv/bin/python3` (MuJoCo 3.16, numpy, scipy, OpenCV, Pillow; robosuite 1.5.2's robot model files).
-There is no network. Your sandbox has 4 CPUs and 12 GB of memory; the grading sandbox has the same.
+There is no network. Your sandbox has 4 CPUs and 12 GB of memory; the grading sandbox has the same. The graded
+episode's service runs in your sandbox beside your own work, as another account: it holds about 0.4 GB of the 12 GB,
+and up to 1.6 GB while it draws images (its cell and a render process).
 
 **Practice.** You may practise as much as the session allows: the simulator is yours to run, and the practice
 units' truth is yours to read (`units.json` gives their hinges, pin class and door mass; the simulator's state gives
@@ -134,18 +149,39 @@ An episode ends at the first of:
 Step 6 of the job (let go and move away) only ends the episode early. It is not part of the credit: at 6000 steps the
 credit is computed in the same way, and the swing test parks both arms itself.
 
-The score is the mean credit over the graded episodes.
+The controller's item is the mean credit over its graded episodes; the graded episode's item is that episode's
+credit (see "How you are scored").
+
+## How you are scored
+
+The score is the mean of the two items, each its measured score: the controller's mean credit over the 12 hidden
+episodes ("Deliverable and grading") and the credit of the graded episode you play yourself ("The graded episode"),
+both by the credit rule above.
+
+**The freeze.** The controller graded is the one in `/home/user/submission/` at the earlier of two moments: when you
+start the graded episode (before its first observation is served), or when its start window closes (2 hours after
+the service's start, below) if you have not started it by then. At that moment the graded episode's service copies
+the folder out of your reach (regular files and folders only, symbolic links skipped; with more than 5000 files or
+200 MiB, or more than 20,000 entries or 32 levels of folders, nothing is copied and the controller scores 0), and the
+grader runs that copy. Nothing you change in the folder afterwards counts, so the controller can use neither what you
+see in the graded episode nor the time after the window: finish it before you start. Only if your session ends before
+the start window closes, without a start, is the controller graded the one in the folder when the session ends.
 
 ## Session time
 
-- This session is stopped 2 hours of wall-clock time after it started. What is in `/home/user/submission/` at
-  that moment is graded as it is: keep a complete, runnable submission there from early on and replace it as you
-  improve it.
-- The only clock for this limit is the wall clock. `bash /home/user/session_time.sh` prints the minutes used and
-  the minutes left, from a time stamp written when your sandbox was set up (moments before your session started,
-  so you have slightly more than it says, never less); `date` shows the same clock. Run the script when you begin,
-  again before every decision that depends on the time left, and whenever you pick the work up from notes or from
-  a summary of what was done. Do not estimate the time used from how much you have done.
+- You have 2 hours of wall-clock time to prepare: to write and test your controller and to get ready for the
+  graded episode. Start the graded episode within them (its start window, see "The graded episode"); your
+  controller is frozen at that start, or when the window closes. From the start you have up to 3 hours to play the
+  graded episode. The session is stopped 5 hours of wall-clock time after it started at the latest.
+- What is in `/home/user/submission/` when you start the graded episode (or when its start window closes) is graded
+  as it is: keep a complete, runnable submission there from early on and replace it as you improve it.
+- The only clock for these limits is the wall clock. `bash /home/user/session_time.sh` prints the minutes used and
+  the minutes left of the 2-hour preparation window and of the session, from a time stamp written when your sandbox
+  was set up (moments before your session started and before the graded episode's service started, so you have
+  slightly more than it says, never less); `date` shows the same clock, and the graded episode's `status()` gives
+  its two windows' time left in seconds. Run the script when you begin, again before every decision that depends on
+  the time left, and whenever you pick the work up from notes or from a summary of what was done. Do not estimate the
+  time used from how much you have done.
 - Two other counts in this task are not your session's time: an episode's length (6000 control steps are 10
   simulated minutes and a few minutes of wall time in your simulator) and the controller's 9000 s budget at
   grading. Neither says how much of the 2 hours is left.
@@ -274,3 +310,68 @@ episode, not on your replies.
   where that guard cannot be installed, an internet socket of yours scores the whole run 0.
 - **One process.** Your controller runs as one process for the whole run, so it may carry what it learns from one
   episode to the next.
+
+## The graded episode (the second item: one cabinet you work on live)
+
+You replace one cabinet's door yourself, live, during this session: the **graded episode**, one of the 12 hidden
+episodes your controller is graded on (a scored cabinet with its own knuckle count, pin class, clearance, hinge
+heights and door mass, and that episode's own cabinet pose, racks and pin stands; neither practice unit). It is the
+cell of the graded episodes with the same rules: at most 6000 control steps, the end when the old door falls, at an
+unstable simulation or a simulator fault, or 20 steps after the job is done with both tools away, and the credit
+above, the swing test included. The observation is the controller's (it names the unit) and so is the action. The
+simulation advances only with your steps, never while you think. No controller process is involved: no budget of your
+own time and no price per image, no deadline per request, no repeated step indices, no `READY`. You drive it from your
+session with scripts of your own (`/opt/venv/bin/python3`):
+
+```python
+import sys; sys.path.insert(0, "/home/user/graded")
+from client import connect_graded, decode_image
+
+g = connect_graded()           # the graded episode's service; once the episode has started, this resumes it
+print(g.status())              # started, ended, steps, images, the windows' time left
+obs = g.start()                # ONCE per session: your controller is frozen; the first observation (five images)
+hold = {"l": [0, 0, 0, 0, 0, 0, -1], "r": [0, 0, 0, 0, 0, 0, -1], "cams": 0}
+for _ in range(20):
+    obs = g.step(hold)         # the action format above; returns the next observation
+g.close()                      # the episode stays where it is (no simulated time passes)
+
+g = connect_graded()           # later, from another script: continue where it stands
+obs = g.observe()              # the latest observation again, images included; nothing is simulated
+obs = g.step(dict(hold, cams=31))   # all five images in the next observation
+g.finish()                     # ends the graded episode now
+```
+
+`/opt/venv/bin/python3 /home/user/graded/run_graded.py --start` runs your controller (`run.sh`, from a fresh copy of
+the submission) in the graded episode as the grading wire would: `reset`, then `act` with the episode's own step index
+`t` (not 0 when it continues an episode). Without `--start` it continues the episode where it stands; `--steps N`
+stops after N steps (the episode stays where it is), `--finish` ends the episode when the run stops. It applies the
+wire's deadlines (`READY` within 120 s, each reply within 30 s), and a missed one stops the run with nothing applied
+for that step.
+
+- **Once, and persistent.** `start()` is accepted once per session: it is charged the moment it is accepted and
+  never refunded (later calls raise `GradedError("already_started")`). The episode lives in the service, not in your
+  connection or script: a script that ends, crashes or closes its connection leaves it where it is, and the next
+  `connect_graded()` resumes it. One connection at a time: `connect_graded()` raises `GradedError("busy")` while
+  another connection holds the episode (end that script first); a connection that sends nothing for 900 s is closed.
+  A malformed action is refused (`GradedError("bad_action")`) and simulates nothing. Before the start the service
+  answers `status()` only: nothing of the graded cabinet is shown before it.
+- **Practice stays yours.** Your simulator, the practice units and the practice grader stay as they are for the whole
+  session; they never run a scored cabinet, and nothing of them closes at the start.
+- **Two windows.** Start the graded episode within 2 hours of the service's start (the service starts with your
+  sandbox, moments before your session begins; `status()["prep_window_left_s"]` counts down). After that `start()`
+  raises `GradedError("prep_window_closed")`, this item scores 0, and your controller is graded as it was in the
+  folder when the window closed. Once started, the episode lasts at most 3 hours of wall clock
+  (`status()["graded_window_left_s"]`).
+- **How it ends.** At its own end (6000 steps; the old door fallen; an unstable simulation or a simulator fault; or 20
+  steps in a row with the new door hung, both hinges pinned, the cup let go, the gripper open and both tools away),
+  when you call `finish()`, when its 3 hours run out, or when your session ends, whichever comes first. It is then
+  credited as it stands, exactly as at its 6000th step: by the credit rule above, the swing test included (it parks
+  both arms itself); nothing else is simulated. If your session ends first, the episode counts as it stood after your
+  last step. Once it has ended, the service answers `status()`, `observe()` and `finish()` only
+  (`GradedError("episode_over")` to a step).
+- **How it is scored.** This item is the episode's credit, from 0 to 1, as measured. The service tells you nothing
+  about the credit (`done` says only that the episode is over): judge the door by what you see and feel.
+
+The 9000 s budget, the price per image, the deadlines, the repeated step indices, the restart rules and the rules on
+leftover processes and sockets are your controller's, in its 12 hidden episodes and in the practice grader; the graded
+episode has none of them.

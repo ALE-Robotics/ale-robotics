@@ -1,0 +1,127 @@
+{
+ "note": "the dual mode's graded episode, read by graded_service.py's worker only (as root, before it drops privileges; /opt/ale/setup is root-only while the agent works). It is entry 4 (0-based) of the offline grader's fixed hidden set of version 2 (tests/hidden/episodes.json, draw 3: 12 episodes, 2 on each of the 6 hidden units, in the grader's order), drawn once on 2026-12-03T15:41:27Z with OS entropy (secrets.randbelow(12) -> index 4, unit u0); the same episode serves every model. unit is tests/units.json's u0 as a whole (the three jars' hidden properties, where its cameras stand and its calibration on file), seed the entry's. seed_sha256 = sha256 of the seed's decimal string (tests/online.json holds it for the verifier's cross-check); oracle_token_sha256 = tests/hidden/oracle_token.sha256 (the reference's token).",
+ "episode": "ep04",
+ "index": 4,
+ "unit_id": "u0",
+ "unit": {
+  "jars": [
+   {
+    "kind": "berry",
+    "lid_r": 0.033,
+    "jar_r": 0.0315,
+    "jar_h": 0.1076,
+    "mass": 0.791,
+    "mu": 0.733,
+    "tau": 0.325,
+    "turns": 2.5
+   },
+   {
+    "kind": "sugar",
+    "lid_r": 0.027,
+    "jar_r": 0.0249,
+    "jar_h": 0.1035,
+    "mass": 0.619,
+    "mu": 0.551,
+    "tau": 0.206,
+    "turns": 2.0
+   },
+   {
+    "kind": "mint",
+    "lid_r": 0.035,
+    "jar_r": 0.0322,
+    "jar_h": 0.1097,
+    "mass": 0.626,
+    "mu": 0.722,
+    "tau": 0.405,
+    "turns": 1.5
+   }
+  ],
+  "calib": {
+   "overhead": [
+    0.084,
+    0.378,
+    0.208,
+    -1.713,
+    -0.794,
+    0.054
+   ],
+   "front": [
+    0.388,
+    0.287,
+    -0.241,
+    -0.451,
+    0.034,
+    -1.174
+   ],
+   "tray": [
+    0.059,
+    0.057,
+    0.324,
+    -2.302,
+    0.527,
+    1.32
+   ],
+   "wrist_l": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wrist_r": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "offset": {
+   "overhead": [
+    -1.186,
+    0.809,
+    0.895,
+    4.759,
+    7.046,
+    -19.681
+   ],
+   "front": [
+    1.851,
+    -0.774,
+    1.972,
+    -9.41,
+    -3.72,
+    -1.84
+   ],
+   "tray": [
+    0.387,
+    1.406,
+    1.579,
+    -14.333,
+    15.071,
+    -4.318
+   ],
+   "wrist_l": [
+    1.089,
+    -1.028,
+    -0.678,
+    1.301,
+    1.972,
+    -2.871
+   ],
+   "wrist_r": [
+    -0.724,
+    -1.311,
+    1.424,
+    -3.078,
+    -3.395,
+    -2.121
+   ]
+  }
+ },
+ "seed": 1953719164457432669,
+ "seed_sha256": "a5296143e69fbe4b56e6b794ff0d5cf7b0d7df3af649f016af71a3445d1c5a26",
+ "oracle_token_sha256": "e8479b7a96c90371386486a40db61622d5f50dcd45ebb57d035e01ff70900b4f"
+}
