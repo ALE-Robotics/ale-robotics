@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: fcd211a371c59478667513af8ed4f630ce4ead83
 # prefix: tasks/humanoid/humanoid_joint_angles_from_video/payload
 964e3af345b6ba276fbad1f22ba50f622fae708d7663e79ef4ab533de617fab4  labelled/L01/joints.csv

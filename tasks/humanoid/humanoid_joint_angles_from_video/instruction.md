@@ -55,6 +55,7 @@ side of the hand of each arm (the sites of `tools/g1_keypoints.xml`).
 2. The score of a recording is the fraction of correct points over all its frames.
 
 A missing or malformed file scores 0 for its recording. The metric, `keypoint_accuracy_5cm`, is the mean of the 24
-recording scores (higher is better; 1.0 means that every point of every frame is correct).
+recording scores (higher is better; 1.0 means that every point of every frame is correct), and the reward is this
+metric as measured.
 `python3 tools/score.py <your csv> <labelled id>` computes the same recording score for a labelled recording.
 The grader reads only the 24 CSV files; nothing you write is executed.
