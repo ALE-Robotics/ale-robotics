@@ -165,7 +165,7 @@
  },
  "grip": {
   "max_force_N": 30.0,
-  "max_torque_Nm": 5.0,
+  "max_torque_Nm": 2.5,
   "rule": "closing a hand whose grasp site straddles a board's edge (thickness along the pinch axis within 35 deg, the edge at most 45 mm inside the hand, the grasp site within 15 mm of the board's slab) holds that board until the hand opens or the hold exceeds a limit"
  },
  "items": "the bookcase's parts as unpacked: the tall boards stand upright in the panel cart's grooves, the other boards lie flat on the kitting table's battens; nothing else in the room is loose (the couch, the plant and the rug are the customer's and stay where they are)",
