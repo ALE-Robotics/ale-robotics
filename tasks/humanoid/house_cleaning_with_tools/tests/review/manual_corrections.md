@@ -374,13 +374,15 @@ Section 4, both copies (everything else of the manual is as it was):
 
 ### How the figures were measured
 
-One job in the task's image (MuJoCo 3.16.0, numpy 2.5.3, the pinned robot model, the room's decor; render off), on the
-nominal layout (`Cell(0, nominal=True)`: no graded scene was loaded) and in the task's own `Cell` throughout: an object
-put into a hand grader-side and the hand closed through the cell's `command`, loads put on grader-side
-(`xfrc_applied`), and the cell's own `_tick` and `Grips.tick` deciding every grip, slip and release. Every MuJoCo step
-was watched: no warning and no automatic reset occurred in any run. The things of each kind are the same in every
-episode (`objects.py` `LOOSE` and the builders; the layout draws only poses); in the image their masses, inertias and
-grasp features were equal in the nominal cell and in another drawn cell.
+Two jobs in the task's image (MuJoCo 3.16.0, numpy 2.5.3, the pinned robot model, the room's decor; render off; the
+second, which repeated the first one's seven slip ramps tick for tick, for the broom's ramp about a level axis by a
+corrected measure and for a bin lid's tab), on the nominal layout (`Cell(0, nominal=True)`: no graded scene was
+loaded) and in the task's own `Cell` throughout: an object put into a hand grader-side and the hand closed through the
+cell's `command`, loads put on grader-side (`xfrc_applied`), and the cell's own `_tick` and `Grips.tick` deciding
+every grip, slip and release. Every MuJoCo step was watched: no warning and no automatic reset occurred in any run.
+The things of each kind are the same in every episode (`objects.py` `LOOSE` and the builders; the layout draws only
+poses); in the image their masses, inertias and grasp features were equal in the nominal cell and in another drawn
+cell.
 
 - **At rest** (23 holds of all four feature kinds, 3 s after closing; the red book at 0.04 to 0.106 m from its centre
   of mass, a plate at 0.09 to 0.13 m, the broom at 0.04 to 0.93 m, the blue book, a glass at two points, a can, the
@@ -395,7 +397,13 @@ grasp features were equal in the nominal cell and in another drawn cell.
   (the last tick held, the first of the five releasing ticks), the broom about the approach axis and under a force on
   its head at 5.997 to 6.002 N m; the rows' couple there 2.4960 to 2.5016 and 5.9981 to 6.0028 N m; every release
   came in the fifth consecutive tick above the limit. About a level axis the broom turned with the arm (the wrist's
-  5 N m drives give way under 6 N m) at 0.5 rad/s when it slipped, with the rows' couple at 5.9975 to 6.0012 N m.
+  5 N m drives give way under 6 N m) at 0.5 rad/s when it slipped, where the static torque, which leaves out the
+  broom's own inertia, is no measure; by the torque from the broom's own motion (Newton and Euler over its two bodies,
+  its weight and the applied couple included; no constraint data) it slipped at 5.998 to 6.001 N m, the rows' couple
+  5.9975 to 6.0012 N m. That measure equals the rows' couple to 4e-6 N m in every tick of the seven ramps and the
+  static torque to 0.0012 N m in the read ticks of the other six; its first form was wrong for the broom (up to
+  0.05 N m off), because it added the transfer from a body's frame origin to its centre of mass to an acceleration
+  that MuJoCo's `mj_objectAcceleration` already gives at the centre of mass.
 - **The turn at the limit** (a couple growing 0.05 N m/s about each of the grasp site's three axes until the release;
   where the arm gave way, or the thing touched something, the run with the hand held still by the opposite couple on it
   was read): in the last tick held at or below the limit the red book had turned 1.54 deg, the blue book 2.33 deg, both
@@ -410,8 +418,9 @@ grasp features were equal in the nominal cell and in another drawn cell.
   of them turned more than 45 deg, none outside (to a relative 1e-6).
 - **Two hands; a point grip.** Both hands on the broom held a couple across the handle grown to 12 N m and one about it
   grown to 20 N m without a slip (two hands have no torque term); with the left hand opened at 12 N m the right hand's
-  hold slipped after 5 ticks. A fixture's part held at a point is a connect constraint of three rows, for which
-  `weld_wrench` returns no torque (`physics.py`).
+  hold slipped after 5 ticks. A hand that took a bin lid by its tab (a point grip: a connect constraint of three rows,
+  for which `weld_wrench` returns no torque) held it through three lifts of the lid to 0.45 rad, with three rows and a
+  torque reading of 0.0 in every one of the 920 held ticks; the hold's force was 3.0 to 4.1 N at the lifts' ends.
 
 | thing (feature) | mass kg | the model's T_max N m | the image's figure |
 |---|---|---|---|
