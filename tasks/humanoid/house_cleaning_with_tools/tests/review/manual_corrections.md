@@ -148,18 +148,19 @@ and longer moves also cover the rule alone, computed from a copy of `control.py`
   and with it `base_moving`, stays zero. Twelve posture histories (a squat to 0.48 m; standing up from 0.48, 0.60 and
   0.70 m; a waist pitch of 0.5 rad and a waist yaw of 1.5 rad; both arms and the left arm forward by joint targets; a
   bend in one command, the waist pitched 0.5 rad, the stand height 0.55 m and both arms forward, and back to the start
-  posture; the same staggered over 0.6 s, down and up): the pelvis was up to 7.76 mm from its target while or just after
+  posture; staggered over 0.6 s, down and up: both arms forward, the waist pitched 0.4 rad 0.3 s later and the stand
+  height 0.60 m 0.6 s after the start): the pelvis was up to 7.76 mm from its target while or just after
   the posture moved (the bend with 3.86 kg; 7.27 mm without), 4.10 to 4.12 mm after the stand-ups and 5.74 mm after both
   arms forward with 3.86 kg, with `base_moving` false at every tick. Goals were sent, on whole grids (36 directions by
   13 turns at 0.25, 0.5 and 1 m), after a second in which `base_moving` read false, no base command was sent and the
   stand height, the waist and the arms stood still (their commanded targets unchanged): the pelvis was at most 0.0074 mm
-  from its target, and every one of 11,232 moves stayed inside its bound (largest 10.53, 34.06, 160.53 and, without a
+  from its target, and every one of 33,696 moves stayed inside its bound (largest 10.53, 34.06, 160.53 and, without a
   turn, 135.49 mm). The rule names the stand height's rest, not only its command, because a stand-height move can
   outlast the second after its command (from 0.48 to 0.793 m it takes 2.09 s): sent in the tick a stand-up ended more
   than a second after its command, with the waist and the arms still, goals started with the pelvis 2.44 mm from its
   target (and 4.10 mm 0.2 s later), and 0.5 m goals went up to 0.31 mm over their bound. In four postures at rest (a
   squat to 0.48 m, both arms forward, the waist pitched 0.5 rad, all three), 3 s after the posture came to rest, every
-  one of 3,744 moves stayed inside its bound (largest 10.56, 34.07, 160.54 and 135.49 mm). A goal sent while the bend
+  one of 11,232 moves stayed inside its bound (largest 10.56, 34.07, 160.54 and 135.49 mm). A goal sent while the bend
   still moved, at its largest gap (3.86 kg), went 3.14 mm over the 0.25 m bound and 7.25 mm over the 0.5 m bound.
 - **Goals within the reach tolerance** (the same run). By `control.py` a goal that lies within 5 mm and 0.01 rad of the
   commanded target, sent while the commanded velocity is zero, asks for no velocity and is counted as reached in its
@@ -172,7 +173,7 @@ and longer moves also cover the rule alone, computed from a copy of `control.py`
   1.08 rad/s, with accelerations over a 10 ms tick of up to 3.2 m/s^2 and 30 rad/s^2, beyond the manual's limits (0.5
   and 0.3 m/s, 0.8 rad/s; 0.8 m/s^2, 1.5 rad/s^2). A goal sent in the tick after thirty of them (the pelvis 43.4 mm from
   its target) left its line by up to 51.3 mm on 0.25 m, 36.3 mm over the bound. After a second with no base command the
-  pelvis was at most 0.038 mm from its target, and every one of 7,488 moves stayed inside its bound (largest
+  pelvis was at most 0.038 mm from its target, and every one of 22,464 moves stayed inside its bound (largest
   9.23, 33.02, 160.27 and 135.49 mm).
 - **The posture, the load and the heading** (a fifth run, in the task's image). How far a goal's path bows depends on
   how the robot's mass is distributed and on its heading in the room: the pelvis rides servos along the room's x and y
@@ -182,8 +183,10 @@ and longer moves also cover the rule alone, computed from a copy of `control.py`
   `Grips`). So the manual states the bounds for the posture every episode starts in (`cell.py` `Cell._reset`: the stand
   height 0.793 m, the waist at 0, the arms at `ARM_HOME`; only the base pose differs between episodes), where every
   earlier run of the bounds stood. In that posture, at headings 0 to 90 deg by 7.5 deg (the robot and its base servos
-  are mirror-symmetric: at 112.5, 202.5, 247.5 and 337.5 deg the 0.5 m grid gave the figures of 67.5 and 22.5 deg to the
-  printed digit), with no load, with 3.86 kg on the wrists, with the broom's 0.52 kg in the left hand and with the broom
+  are mirror-symmetric: at 112.5, 202.5, 247.5 and 337.5 deg the 0.5 m grid gave, with no load and with 3.86 kg on both
+  wrists, the figures of 67.5 and 22.5 deg to the printed digit; for the two unequal loads below a mirrored heading is
+  the mirrored load, which was not run: at 22.5 deg those loads moved the 0.5 m class's largest departure by 0.06 and
+  0.08 mm), with no load, with 3.86 kg on the wrists, with the broom's 0.52 kg in the left hand and with the broom
   and a 0.45 kg object (0.97 kg, this cell's heaviest pair), every one of 73,008 moves stayed inside its bound (largest
   9.30, 33.06, 160.25 and, without a turn, 135.71 mm; the 0.5 m class from 29.56 mm at 90 deg to 32.74 mm at 22.5 deg
   without a load, 33.06 mm with 3.86 kg); on 2 m and 3 m, with no load and with 3.86 kg at five headings (9,360 moves,
@@ -281,6 +284,14 @@ and longer moves also cover the rule alone, computed from a copy of `control.py`
   controller compares the goal's heading with the commanded target's (`control.py`), and on a robot that something holds
   in yaw the target's heading can stand up to 0.1 rad (5.7 deg) from the pelvis's (the 0.1 rad limit); the manual's
   clause names the two headings.
+- A goal sent within the second in which an obstruction through what the robot holds ends (a hand lets go of a tool
+  that was pressed on something, or such a force leaves the arm) is outside the one-second rule's conditions: the
+  robot was obstructed in that second, and its arm springs back in it. Not measured in the task's image; a probe
+  on a host (a host figure, not of record): a steady level force of 30 N, the grip's limit, on the left wrist at the
+  grasp site, held 2 s in the start posture at rest and then taken away at once: 0.5 m goals sent 0.01 to 0.1 s
+  after the release went up to 0.97 mm over their bound (the arm's joints up to 0.35 rad off their servo targets at
+  the release, springing back for 0.26 s); sent 0.2 s or more after it, and with 10 N at any time, every goal stayed
+  inside, and on 0.25 m none went over.
 - Through goals within the reach tolerance a program can move the base outside the manual's speed and acceleration
   limits with `base_moving` false at every tick (the fourth run's figures above). That is the cell's behaviour before
   this change as well; this change, documents only, changes no score.
@@ -301,3 +312,168 @@ and longer moves also cover the rule alone, computed from a copy of `control.py`
   `base_moving` can read false in a tick in which the velocity's norm is at most 0.0001 but not yet zero: the commanded
   target then takes one last step of at most a micrometre (1e-4 times the 10 ms tick) and stands still from the next
   tick (93 of the 39,698 stops above). The manual does not mention it: a micrometre decides no plan.
+
+## 2026-12-05: a hold's torque limits are stated as the cell applies them, and a hold is not rigid
+
+`environment/setup/payload/given/cell/cell_manual.md` (section 4, the grip rule) and its byte copy changed again, and
+with them the manual's sha256 in `tests/given_hashes.json`; this section, a few corrections of the sections above and
+one known limit added there (the last part below) are this note's change. Nothing else of the task changed: not the cell
+(`tests/house_cell/`), the reference, the hidden set and its record, `grader_config.json`, `anchor.json`,
+`describe.json`, `cell_api.md`, the client, the survey photos, `instruction.md` or `task.toml`. No score can change, and
+the spec hash stays.
+
+### What was untrue
+
+Section 4 said that an object held by one hand slips when "its torque about the grasp site exceeds **5 N m** (**12 N m**
+when the hand holds it by a bar or cylinder feature: a power grasp)", and that a loose object "is then held rigidly at
+the relative pose of that instant"; `describe()` and its byte copy `describe.json` give the two thresholds as
+`grip.max_torque_Nm` 5.0 and `grip.max_torque_bar_Nm` 12.0.
+
+- **The reading.** `house_cell/physics.py`, `weld_wrench`, takes the hold's torque as the norm of the grip weld's three
+  rotation rows of `efc_force`; `Grips.tick` compares it with `GRIP_MAX_TORQUE` 5.0, or with `GRIP_MAX_TORQUE_BAR` 12.0
+  when the hand took the object by a `cyl` feature (a loose object held by one hand; a two-hand hold and a fixture's
+  part held at a point have no torque term). The grip weld is made with `torquescale` 1 (`_set_weld`: `eq_data[10] =
+  1.0`) and `GRIP_SOLREF` (0.02, 1.0).
+- **Why that norm is not newton metres.** In MuJoCo at the pinned version (`mujoco==3.16.0`;
+  `src/engine/engine_core_constraint.c`, `mj_instantiateEquality`, the weld case, lines 506 to 526: the angular residual
+  is the error quaternion's vector part times `torquescale`, and the rotational Jacobian is "0.5 * neg(q1) * (jac0-jac1)
+  * q0 * relpose", scaled by `torquescale`; `doc/XMLreference.rst`, `equality/weld/torquescale`), a weld's rotation rows
+  carry one half of the angular Jacobian. The couple they put on the held object is therefore 0.5 x rho x the norm of
+  their force, rho = sqrt(cos^2(a/2) + sin^2(a/2) sin^2(phi)), between cos(a/2) and 1 (a: the object's turn in the hand,
+  the weld's rotation error; phi: the angle between the error's axis and the rows' force; at rest rho = cos(a/2)). So
+  the reading is twice the torque in N m for an object that sits in the hand as it was taken, and more than twice for
+  one that a torque has turned: 5.0 and 12.0 mean 2.5 N m and 6 N m, and for a turned object a torque between cos(a/2)
+  times those and those.
+- **Why a held object turns, and why the light things turn far.** The weld is soft. Its rotation rows' regulariser is
+  (1 - d) / d times the two bodies' rotational inverse weights (`body_invweight0`), with d = 0.99 (the weld's `solimp`),
+  and its reference stiffness comes from `GRIP_SOLREF`; held still under a steady torque T, an object stands turned by a
+  with sin(a) = T / T_max, T_max = k d^2 / (4 (1 - d) (w_hand + w_object)), k = 1 / (d^2 x 0.02^2 x 1^2), one constant
+  per object, whatever the axis and wherever it is held. The heavy things' T_max lies far above their limit, so they
+  turn a degree or two at it; the glass's (12.4 N m) is about twice its 6 N m, so at its limit it stands turned by
+  about 28 deg; the light things' lies below their limit, and under a larger steady torque no rest exists (the weld's
+  torque falls again beyond 90 deg): the thing turns right round in the hand. Under a force a hold shifts as well (its
+  translation rows are as soft).
+
+### What the manual says now
+
+Section 4, both copies (everything else of the manual is as it was):
+
+- "A loose object is then held at the relative pose of that instant (not rigidly: see the limits below) until the hand
+  opens or the grip slips";
+- "... or its torque about the grasp site exceeds **2.5 N m** (**6 N m** when the hand holds it by a bar or cylinder
+  feature: a power grasp)";
+- after "an excess must last 50 ms.": "The two torque limits are those of an object that still sits in the hand as it
+  was taken: a torque turns the held object in the hand, and a hold whose object has turned by an angle a slips at a
+  torque between cos(a/2) times the limit and the limit. How far it turns depends on the thing. Held still under a
+  steady torque, the books, the plates, the broom and the dustpan have turned by a degree or two at their limit and a
+  glass by about 30 deg at its; a light thing turns right round in the hand well below its limit: a napkin above about
+  0.27 N m, the apple core above about 0.73 N m, the sponge above about 1.2 N m, a can above about 1.8 N m and the
+  bottle above about 2.7 N m. `describe()` and `describe.json` give the two torque limits as `grip.max_torque_Nm` 5.0
+  and `grip.max_torque_bar_Nm` 12.0: those two values are twice the limits in newton metres (`grip.max_force_N` is in
+  newtons)."
+
+### How the figures were measured
+
+Two jobs in the task's image (MuJoCo 3.16.0, numpy 2.5.3, the pinned robot model, the room's decor; render off; the
+second, which repeated the first one's seven slip ramps tick for tick, for the broom's ramp about a level axis by a
+corrected measure and for a bin lid's tab), on the nominal layout (`Cell(0, nominal=True)`: no graded scene was
+loaded) and in the task's own `Cell` throughout: an object put into a hand grader-side and the hand closed through the
+cell's `command`, loads put on grader-side (`xfrc_applied`), and the cell's own `_tick` and `Grips.tick` deciding
+every grip, slip and release. Every MuJoCo step was watched: no warning and no automatic reset occurred in any run.
+The things of each kind are the same in every episode (`objects.py` `LOOSE` and the builders; the layout draws only
+poses); in the image their masses, inertias and grasp features were equal in the nominal cell and in another drawn
+cell.
+
+- **At rest** (23 holds of all four feature kinds, 3 s after closing; the red book at 0.04 to 0.106 m from its centre
+  of mass, a plate at 0.09 to 0.13 m, the broom at 0.04 to 0.93 m, the blue book, a glass at two points, a can, the
+  bottle, the sponge, the apple core at three points, a napkin): the reading over weight x lever 1.9997 to 2.0001 in the
+  16 holds of 0.05 N m and more, and over the rotation rows' couple on the object (by the library's own Jacobian)
+  2.000000 to 2.000074 in all 23; the hold's force equal to the held thing's weight to 0.02 %, `tactile_N` its rounding.
+  One more planned hold (the red book with the grasp site exactly 5 mm from a corner, the grip rule's boundary) did not
+  engage.
+- **Slowly loaded holds** (a couple growing 0.4 N m/s, or a growing level force on the broom's head, until the cell
+  released the hold): by the static torque about the weld's point (the couple plus the weight's moment; no constraint
+  data), the red book and a plate about the hand's approach axis and about a level axis slipped at 2.496 to 2.501 N m
+  (the last tick held, the first of the five releasing ticks), the broom about the approach axis and under a force on
+  its head at 5.997 to 6.002 N m; the rows' couple there 2.4960 to 2.5016 and 5.9981 to 6.0028 N m; every release
+  came in the fifth consecutive tick above the limit. About a level axis the broom turned with the arm (the wrist's
+  5 N m drives give way under 6 N m) at 0.5 rad/s when it slipped, where the static torque, which leaves out the
+  broom's own inertia, is no measure; by the torque from the broom's own motion (Newton and Euler over its two bodies,
+  its weight and the applied couple included; no constraint data) it slipped at 5.998 to 6.001 N m, the rows' couple
+  5.9975 to 6.0012 N m. That measure equals the rows' couple to 4e-6 N m in every tick of the seven ramps and the
+  static torque to 0.0012 N m in the read ticks of the other six; its first form was wrong for the broom (up to
+  0.05 N m off), because it added the transfer from a body's frame origin to its centre of mass to an acceleration
+  that MuJoCo's `mj_objectAcceleration` already gives at the centre of mass.
+- **The turn at the limit** (a couple growing 0.05 N m/s about each of the grasp site's three axes until the release;
+  where the arm gave way, or the thing touched something, the run with the hand held still by the opposite couple on it
+  was read): in the last tick held at or below the limit the red book had turned 1.54 deg, the blue book 2.33 deg, both
+  plates 1.15 deg, the broom 1.22 deg, the dustpan 0.84 deg, and both glasses 28.07 deg (the rows' couple there
+  5.820 to 5.821 N m).
+- **The light things** (held at their centre of mass; a steady couple about each of the site's three axes, put on at
+  once and held 5 s; the largest couple under which the thing comes to rest turned less than 90 deg, to 1 %): see the
+  table; at that couple each rests turned about 86 deg. Under 1.15 times the printed figure every one of them turned
+  past 180 deg in the hand within 0.17 to 0.20 s, about each axis.
+- **The bound** reading x cos(a/2) / 2 <= the rows' couple <= reading / 2 in every tick of every run with the weld's six
+  rows (both hands of a two-hand hold included), at rest and spinning (up to about 1,000 rad/s): 497,760 ticks, 42,164
+  of them turned more than 45 deg, none outside (to a relative 1e-6).
+- **Two hands; a point grip.** Both hands on the broom held a couple across the handle grown to 12 N m and one about it
+  grown to 20 N m without a slip (two hands have no torque term); with the left hand opened at 12 N m the right hand's
+  hold slipped after 5 ticks. A hand that took a bin lid by its tab (a point grip: a connect constraint of three rows,
+  for which `weld_wrench` returns no torque) held it through three lifts of the lid to 0.45 rad, with three rows and a
+  torque reading of 0.0 in every one of the 920 held ticks; the hold's force was 3.0 to 4.1 N at the lifts' ends.
+
+| thing (feature) | mass kg | the model's T_max N m | the image's figure |
+|---|---|---|---|
+| napkin (ball), three alike | 0.012 | 0.274 | rests up to 0.2732 N m about every axis; printed "about 0.27 N m" |
+| apple core (ball) | 0.030 | 0.729 | 0.7278 N m; "about 0.73 N m" |
+| sponge (slab) | 0.022 | 1.180 | 1.1774 N m; "about 1.2 N m" |
+| can (cyl), two alike | 0.030 | 1.777 | 1.7739 N m; "about 1.8 N m" |
+| bottle (cyl) | 0.034 | 2.726 | 2.7203 N m; "about 2.7 N m" |
+| glass (cyl), two alike | 0.22 | 12.4 | turned 28.07 deg at its limit, slipping at 5.82 N m |
+| blue book (slab) | 0.34 | 61.5 | turned 2.33 deg at its limit |
+| red book (slab) | 0.45 | 93.2 | turned 1.54 deg at its limit |
+| plate (disc), two alike | 0.45 | 124.5 | turned 1.15 deg at its limit |
+| broom (cyl) | 0.52 | 281 | turned 1.22 deg at its limit |
+| dustpan (cyl) | 0.45 | 409 | turned 0.84 deg at its limit |
+
+How far a held thing shifts in the hand under 20 N through the weld's point (information): a napkin 6.8 mm, the sponge
+3.7 mm, a can and the apple core 2.8 mm, the bottle 2.4 mm, a glass 0.46 mm, the red book 0.41 mm, the broom 0.38 mm, a
+plate 0.37 mm, the dustpan 0.28 mm. Pressed off its middle on the dining table's top by public arm commands, a light
+thing turned in the hand by 19 to 98 deg (the napkin's hold released at the force limit) and slower than 1 rad/s.
+
+### What stays, and why
+
+The cell and the grader, and with them the 21 files the hidden set's record freezes (`review/hidden_set.md`: all 21
+sha256 equal). `describe()` and `describe.json` keep their two fields, 5.0 and 12.0, on the reading's scale, and the
+manual now says so; the grader-side words keep the reading's scale or the old word: `physics.py` lines 5 to 7 ("holds
+that object rigidly ... one hand: 30 N or 5 N m") and 33 to 34 (the constants and the bar's comment), and `scene.py`
+lines 589 to 590 ("a loose object rigidly (a weld)"). Those files are among the frozen 21; they move with the task's
+next change of the cell (halving the reading in `weld_wrench` and taking 2.5 and 6.0 as the constants would keep every
+slip decision bit for bit, and `describe()` would then say what its fields' names say).
+
+The task's published rows keep their values: they were measured on this cell, whose grip rule is unchanged, under a
+manual and a `describe()` that gave the two torque limits at twice their value in newton metres and that called a loose
+object's hold rigid. No agent is run again for this change.
+
+### Known limits, none changed here
+
+- The cell leaves MuJoCo's automatic reset on and reads no warning (no reader of `d.warning` in `tests/`). In a probe
+  outside the task's image (not of record), an artificial pure couple of about 1 to 1.5 N m on a held napkin spun it up
+  until MuJoCo reported an unstable simulation and reset the model while the cell's own bookkeeping went on; in the
+  task's image no run of this note's measurements, the light things spun up to about 1,000 rad/s under growing couples
+  included, gave a warning. Whether a program's own load can cause such a spin-up is not known: a contact's torque
+  reverses as the thing turns (the table presses above gave none).
+- A hold also shifts under a force (the figures above); the manual's "not rigidly" covers it, and its sentences speak of
+  turning only.
+- The turns at the limit and the light things' figures were measured with the robot standing in the posture every
+  episode starts in and the hand still; the light things' figures are the model's constants (the same about every axis
+  and wherever the thing is held, by the formula above), and a moving hand adds the thing's inertia to what the hold
+  must pass.
+
+### Corrected above on this date
+
+#274's note had three move counts of its fourth run per goal length where they are totals (now 33,696, 11,232 and
+22,464 moves: 24 states, eight postures and sixteen sequences of 1,404 moves each); said "the same staggered" of two
+histories whose waist pitch and stand height are 0.4 rad and 0.60 m; and said the mirror check covered the loads,
+where it ran with no load and with 3.86 kg on both wrists only. Its known limits gain one item: a goal sent within the
+second in which an obstruction through what the robot holds ends.
