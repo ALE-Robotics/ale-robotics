@@ -84,7 +84,7 @@ that board: the board's thickness direction within 35 deg of the pinch axis, the
 not within 5 mm of a corner along that edge). The board is then held rigidly at the relative pose of that instant
 until the hand opens or the grip slips. A closed hand that straddled nothing holds nothing (open it and close it
 again to retry). Grip limits: a board held by **one** hand slips when the hand's load exceeds **30 N** or its torque
-about the grasp site exceeds **5 N m**; a board held by **k >= 2** hands (of one or both robots) slips from all of them
+about the grasp site exceeds **2.5 N m**; a board held by **k >= 2** hands (of one or both robots) slips from all of them
 when its net load per hand (the weight plus whatever pushes on it, shared by k) exceeds **30 N**; an excess must last
 50 ms. A slipped board falls. The hand's tactile reading (`get_state()`: `tactile_N`) is its share of the held board's
 load (0 when it holds nothing).
