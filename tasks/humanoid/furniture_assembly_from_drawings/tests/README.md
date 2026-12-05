@@ -448,8 +448,9 @@ bound that applies (15, 35 and 170 mm; 140 mm on 1 m without a turn; 530 mm on 2
   both places); the other classes within their bounds. Registered: no exceedance would have left the example out, and
   one above 3.0 mm, or above 1.0 mm in another class, would have stopped it; the example prints the largest, 0.58 mm,
   rounded up to the next millimetre ("by about 1 mm"), and the state it was seen in. In that state the hands are 0.53 m
-  to the robot's left and 0.93 m above the floor, the elbows nearly straight (166.5 deg between upper arm and forearm;
-  159.8 deg in the start posture) and the wrists pitched 1.3 rad.
+  to the robot's left and 0.93 m above the floor, the elbows nearly straight (166.5 deg between the shoulder, elbow and
+  wrist-roll joint anchors, from the model's kinematics; 159.8 deg by the same measure in the start posture) and the
+  wrists pitched 1.3 rad.
 - *The half turn* ("exactly or to within a fraction of a degree"): goals at the pelvis' position with a heading 180 + o
   deg from the robot's heading, o from -0.5 to 0.5 deg by 0.1 and at 1, 1.1, 1.5, 2, 5, 10 and 30 deg either side, sent
   in the tick 18 goal moves stopped (17 of them ending with their turn), 2 s later, and after a fresh start at rest.
@@ -597,3 +598,93 @@ false. The figures depend on the MuJoCo pin like the others (the maintainers' no
 **What stays.** Every bound and figure that section 5 printed before; the cell and the lab's copy, the reference, the
 grader and the scoring: no score can change. The given documents that changed are `cell_manual.md` and its mirror
 (`tests/given_hashes.json` holds its new sha256).
+
+## 2026-12-05: a one-hand hold's torque limit, stated as the 2.5 N m the cell applies
+
+**The defect.** `furniture_cell/physics.py` (the practice lab runs a byte copy) took a hold's torque in
+`Grips.weld_wrench` as the norm of the grip weld's three rotation rows of `efc_force`, and `Grips.tick` compared it,
+for a board held by one hand, with `GRIP_MAX_TORQUE` 5.0. MuJoCo writes a weld's orientation error as the vector part
+of a quaternion, sin(theta/2) times the rotation axis, so the weld's rotation rows carry a Jacobian of one half times
+`torquescale`: in MuJoCo 3.16.0, the version the image pins, `mj_instantiateEquality`
+(`src/engine/engine_core_constraint.c`, the weld case) builds them as `0.5 * neg(q1) * (jac0-jac1) * q0 * relpose`
+and scales them by `torquescale`; the documentation's computation chapter says that the orientation residual "is
+defined as sin(theta/2) (x, y, z) ... (modulo a factor of 2)", and the XML reference that `torquescale` is "Notionally
+in units of torque/force = length". `set_weld` writes `torquescale` 1, so the norm of the three rows is twice the
+torque the weld transmits about its anchor, the grasp site. A board held by one hand therefore slipped when its torque
+about the grasp site passed 2.5 N m, while section 4 of the manual said 5 N m and `describe()` (and its given copy
+`describe.json`) gave `grip.max_torque_Nm` 5.0. The slip rule's code is the task's first version's.
+
+**Measured in the task's image** (MuJoCo 3.16.0, numpy 2.5.3, render off), with the cell's code before this change and
+this revision's in one container. MuJoCo alone (a free 2.61 kg board hanging from one weld written as `set_weld` writes
+it, the cell's solver options): the rows' norm was 2.000000 to 2.000001 times the torque MuJoCo applies to the board for
+the weld's six rows (`mj_mulJacTVec`), at rest at levers of 3 to 20 cm and while the board still moved. The task's own
+`Cell` (robot a in open floor; a board put at one hand and closed in it through `command` while weightless, its weight
+then brought on over 1 to 120 s): in 26 holds at rest (25 of the top, the bottom and the shelf at levers of 2.85 to
+10.76 cm, three of them with the board tilted, and one hanging plumb) the reading before this change was 2.0000000 to
+2.0000037 times the transmitted torque and, in the 25, 2.00000 times the board's weight times its lever; the largest
+torque held at rest was 2.4907 N m. In 17 holds whose weight came on over 30 s or more (the top in the left hand, the
+bottom in the right, the shelf in either, one of them tilted, and two side panels of 31.74 N let go while part of their
+weight was still carried, with 21.42 N and 25.89 N of it on the hand), the five ticks over the limit began at 2.5000 to
+2.5007 N m of transmitted torque (2.4989 to 2.4999 N m in the tick before), and the board was let go at the fifth, at
+2.5013 to 2.5056 N m. A side panel hanging plumb in one hand was let go by the load rule at 30.04 N. With the weight
+coming on in 1 to 3 s the torque went on rising during the five ticks, and the board went at 2.55 to 2.68 N m. A board
+held by one hand of each robot was still held at the end of its run with 7.59 N m on one hand (a reading of 15.18 before
+this change) while its net load per hand stayed half its weight: for several hands the torque is not compared.
+
+**What changed.** In both copies of `physics.py` (still byte equal): `GRIP_MAX_TORQUE` is 2.5 (N m about the grasp
+point), and `weld_wrench` divides the rows' norm by `WELD_ROT_ROWS` (2.0), so the torque it returns, and `tick`
+compares, is in N m; the module docstring and `weld_wrench`'s say so, and `Grips.tick` is not touched. Section 4 of
+the manual says 2.5 N m. `describe.json` was regenerated from the cell's own `describe()` in the task's image: one
+value changes, `grip.max_torque_Nm` 2.5. `tests/given_hashes.json` holds both files' new sha256. The repository test
+`tests/test_furniture_assembly_from_drawings_grip_torque_units.py` holds the two `physics.py` equal, the reading in
+N m, `GRIP_MAX_TORQUE` x `WELD_ROT_ROWS` at 5.0 (the figure every published row was measured with) and the manual and
+both `describe.json` to the code's two limits.
+
+**Every slip decision is the same, bit for bit.** The reading is computed as before; the cell decided `r > 5.0` and now
+decides `r / 2.0 > 2.5`, with the same `r`. 2.5 and 5.0 are exact doubles and halving a double is exact (down to
+2^-1021; below that both comparisons are false, for an infinite `r` both true, for NaN both false), so in every tick
+the two are the same test of the same number and the weld is released in the same ticks. In the task's image all 47
+one-hand cases above ended in the same state on both code trees (the sha256 of `qpos`, `qvel`, `act`, `eq_active` and
+the time), with the same series of readings (this revision's times 2) and of loads, the same grip events and the same
+slip ticks; so did the 7 cases of a board in one hand of each robot (4 in which both hands engaged); the slip rule's
+own code, fed scripted constraint rows, gave equal events and per-tick logs in 13 of 13 scenarios (one, two and three
+hands; loads and rows' norms at and next to the limits; a hand joining and one opening); and `x / 2.0 > 2.5` equalled
+`x > 5.0` for all 2,008,207 doubles tried (8,192 neighbours of 5.0, the special values, random values and random bit
+patterns).
+
+**What stays.** What the cell does and how it grades: the load limit (30 N), the five ticks, the rule for several hands
+(their net load per hand; no torque is compared), `describe()`'s other fields, the scoring, the reference solution and
+`tests/anchor.json` (1.0, `full_at` 1.0). The anchor stands because every slip decision is the same; its `source` says
+that #243's revision kept the cell, the reference and the scoring of the revision the anchor was measured on, which
+stays true of what the cell does (its code changed here only in the unit of one internal reading). A cell that held the
+stated 5 N m (the limit doubled) would have changed the physics every published row was measured on, and was not built.
+
+**Which holds the limit concerns.** Every hold of a board by one hand: hanging free that can only be the top, the
+bottom or the shelf (the others weigh more than the 30 N load limit); a board that something else partly carries can
+be in one hand too and is let go by the same rule.
+
+**The published rows.** This task has seven published rows, one per agent. All seven were measured on a cell with this
+slip rule (its code is the same from the task's first version until this change): the rule let a board held by one
+hand go above 2.5 N m, while the manual each of them was given said 5 N m. This change alters neither what the cell
+does nor the grading, so the rows keep their values and no agent is run again for this change. The row of this task's
+version (the spec hash is unchanged here) is the one episode measured for #243: GPT-6.2-Astra (Codex CLI, reasoning
+effort high), 0.82 as measured. #243's text said that a later change to any agent-visible file would need a new
+episode; this change does not need one, and no new episode of that agent is planned for it: every hold is decided
+exactly as in the measured version (the two code trees compared in the task's image, above; the gate and a re-grade of
+the saved submission are in this change's pull request); the measured program uses no torque figure, reads
+`describe.json` for the joint names and the grasp site only, and closes and opens both hands of a robot in one command;
+and the corrected figure is the limit the cell applied in that episode. The other agents' rows are of versions before
+#243 (other spec hashes).
+
+**Known limits, as the code reads; none is changed here.**
+- `tactile_N` keeps the hand's last hold's value between a close and the next tick: `Grips._engage` does not reset the
+  hand's `load`, and `Grips.tactile` returns it while the hand holds, so right after a close it reads the share of the
+  hand's previous hold until the next tick writes the new one.
+- "An excess must last 50 ms" is five readings in a row, one per 10 ms tick, each taken after the tick's last 2 ms step
+  (the first and the fifth are 40 ms apart), and the count is the hand's, not the limit's: ticks over different limits
+  count together.
+- `describe()` writes some figures as literals, not from the constants they describe: the four safety thresholds, the
+  arm and waist joint rates and the cameras' `depth_min_m`. They equal the constants today; a change of a constant
+  would not reach the reply.
+- The hold is a weld of finite stiffness: a held board turns in the hand under its load, by up to 0.22 deg (3.9e-3
+  rad) in the cases above, so the reading is the torque to the sixth digit.
