@@ -59,6 +59,7 @@ The grader holds the lost logs. For each test recording:
 3. The score of the recording is the fraction of correct frames, at the offset d that makes this fraction largest.
 
 A missing or malformed file scores 0 for its recording. The metric, `state_accuracy_5deg_3mm`, is the mean of the 24
-recording scores (higher is better; 1.0 means that every frame of every recording is correct).
+recording scores (higher is better; 1.0 means that every frame of every recording is correct), and the reward is this
+metric as measured.
 `python3 tools/score.py <your csv> <labelled id>` computes the same recording score for a labelled recording.
 The grader reads only the 24 CSV files; nothing you write is executed.

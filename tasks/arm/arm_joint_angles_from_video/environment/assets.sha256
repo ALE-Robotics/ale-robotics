@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 33e528f854e21f3bacea32b35f44b7d1cabccdc5
 # prefix: tasks/arm/arm_joint_angles_from_video/payload
 e3cca9c3c6fa442a368e6a8350cc4c089ade8e3013c05255fbeda71bb6453a75  labelled/backward_forward_01/log.csv
