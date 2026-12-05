@@ -822,6 +822,18 @@
     "spec_hash": "sha256:ac59bde69254e0de010274d919c326101d8fece9cc20e9093ccd775ac54a2dfe"
   },
   {
+    "content_digest": "sha256:7a0fd81796126d9cc2f8488484b446076a32b4aff302dd3a3e40e7e60443ea83",
+    "since": "2026-12-05T06:40:12Z",
+    "slug": "furniture_assembly_from_drawings",
+    "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
+  },
+  {
+    "content_digest": "sha256:7c93bef70b44fc5e73d531b25b76102ff00920bc4cf7d06d8daea61c5c237199",
+    "since": "2026-12-05T02:33:59Z",
+    "slug": "furniture_assembly_from_drawings",
+    "spec_hash": "sha256:77f33270116951d933338eff7a78c53247c8b3aff67760cfcd71a683d25893da"
+  },
+  {
     "content_digest": "sha256:b97ce7cfa96ecf162636df05ea80cc901f3d3e7747c210c7f8e781dd3011c0ce",
     "since": "2026-12-03T11:36:02Z",
     "slug": "furniture_assembly_from_drawings",
@@ -1048,6 +1060,18 @@
     "since": "2026-11-01T19:12:18Z",
     "slug": "hot3d_sharpa_retarget",
     "spec_hash": "sha256:4e6ee4fd9027232b7798674798dd1711adfe51b9b8cb3fdeabd297eaf248b09d"
+  },
+  {
+    "content_digest": "sha256:5ccb1a32cfe853cbf8dd1403550f2faaa9edf8f5a75fd168b7f50076da4c98f1",
+    "since": "2026-12-05T08:45:31Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
+  },
+  {
+    "content_digest": "sha256:ad04517f5e5a418b89bd1a293e42328abce6a72af93cfbcf23d66f2f02f3a07e",
+    "since": "2026-12-05T02:12:28Z",
+    "slug": "house_cleaning_with_tools",
+    "spec_hash": "sha256:843c23ff6a0675fefd52325890f73c8978cb6073fabdbddb447002d1a72bcf5d"
   },
   {
     "content_digest": "sha256:f998bbee8a6ca2e9c51419312f28919a5734db1970ba6438df8ed38055f23df6",

@@ -349,8 +349,8 @@ verdict beside the score (section 7.1 of the skill).
 
 Three limits of the `claude-code` harness and the engine lowered scores without any error
 at an earlier pin (`90a7c1c`). Re-checked in the code of `1cdbc02` (2026-11-03) and again of
-`bfb7505` (2026-11-09; the current pin, `01de168`, differs from it only in the Antigravity CLI
-adapter; paths relative to
+`bfb7505` (2026-11-09; the current pin, `43abab5`, differs from it only in the Antigravity CLI
+adapter and in the Codex CLI harness's web search switch; paths relative to
 `vendor/ale/packages/ale-run/src/ale/run/`), the stream cut-off moved from 300 s to 600 s, the
 `PATH` limit is gone, and the 30-minute request bound and the CLI's response cap hold. Check
 for each before trusting a run:
