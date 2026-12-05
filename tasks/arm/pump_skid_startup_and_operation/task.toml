@@ -17,9 +17,10 @@
 # after the shift ends at 1500 s. The hidden set is fixed: eight sites pinned in tests/hidden/seeds.json, selected by a
 # pre-registered rule (tests/hidden/selection.json) among sites the reference program completes.
 # Nothing of the skid is on the wire: valve positions, gauges, the rotameter, level gauges, sight glasses, drums, lamps
-# and the analyser's display are read from a fixed overview RGB-D camera (too coarse for tags, dials or the display) and
-# a wrist camera; valves are turned through a documented grip rule. Score = the mean over the hidden episodes of the
-# procedure's checks (startup 0.20, operation 0.25, events 0.25, shutdown 0.15, the operator log 0.15); a deadheaded
+# and the analyser's display are read from a fixed overview RGB-D camera (too coarse for tags or dials; the analyser's
+# display, the rotameter and LG-201's flap column show in it) and a wrist camera; valves are turned through a
+# documented grip rule. Score = the mean over the hidden episodes of the procedure's checks (startup 0.20, operation
+# 0.25, events 0.25, shutdown 0.15, the operator log 0.15); a deadheaded
 # pump, cavitation damage, the product tank overflowing, the emergency stop or the robot out of service (damage-level
 # contact or a sixth protective stop; a hard contact is a protective stop) voids the episode. The
 # oracle submits the reference program with a 256-bit token: it moves the robot with privileged eyes but decides only

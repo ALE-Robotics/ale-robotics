@@ -19,7 +19,11 @@ What is different:
   real run uses a fixed hidden set of 24 episodes on other towns, staged in forms practice
   does not show;
 * it reports what happened in each episode (how it ended, how far the car got,
-  collisions, red lights, harsh braking, mean speed), not a score.
+  collisions, red lights, harsh braking, mean speed), not a score;
+* an invalid action ends the practice run there; the real run scores that episode 0 and
+  drives the next;
+* an episode that ends because a pedestrian the simulator threw touched your car counts
+  here as it ends; the real run drives it again (the instruction has the rule).
 
 A repeated `t` counts as answered differently when the controls the two replies put on the
 car differ by more than 0.0001 in throttle, steer or brake, taking `[0]` as that step's
