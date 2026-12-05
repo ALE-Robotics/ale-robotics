@@ -16,9 +16,10 @@
 # Grading (tests/verify.py, in a separate verifier sandbox: [verifier] below; every number in tests/grader_config.json;
 # no agent code runs): headless FreeCAD reads the document as an unprivileged account; each tagged part is fitted
 # rigidly on its own onto the original part, then the whole strut is fitted rigidly onto the original (no base part);
-# identical parts are matched to installed positions inside their family; shape 0.25, holes 0.20, flat faces 0.15,
-# functional geometry 0.10, placement and joints 0.15, fit and clearance 0.10, mass properties 0.05, all but shape
-# times a shape floor; design_score = reward (tests/anchor.json).
+# identical parts are matched to installed positions inside their family; each part's recovery is shape x holes x
+# flat faces in its own fit, a design (one or two identical parts) counts once, design recovery 0.60; functional
+# geometry 0.10, placement and joints 0.15, fit and clearance 0.10, mass properties 0.05, those four times a floor on
+# design recovery; design_score = reward (tests/anchor.json).
 
 schema_version = "1.4+ale.1"
 artifacts = ["/home/user/submission"]

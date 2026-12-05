@@ -1,31 +1,51 @@
-# Task card: the counter, the jars, the numbers
+# Equipment sheets: the counter, the robots, the jars, the numbers
 
-`jar_sim.py` is the exact simulation the grader runs, `jar_env.py` the exact environment and `episode.py` the exact
-credit and end. Read their docstrings and constants. This card collects the numbers. Where a place is given as nominal,
-the episode draws the real one around it (`jar_sim.draw_episode`). Your controller has to find it.
+What the manuals and drawings of this counter state. A value given with a range is drawn inside that range, per unit
+or per episode as the line says; the actual value is not told, and your controller has to find it or cope with it. A
+value without a range is the same on every counter.
 
 ## Frames and the robots
 
-- World frame: z up, metres, radians, seconds; quaternions are (w, x, y, z). The counter top is at z = 0.80.
-- Two Franka Pandas (robosuite 1.5.2 model) with their bases at (0, 0.28, 0.80) (`l`, the left arm) and
-  (0, -0.28, 0.80) (`r`), both facing +x. Start posture `HOME_Q` for both.
-- Control: 10 Hz (50 physics steps of 2 ms). Each arm takes one of the three action shapes in the instruction
-  (`jar_env.py`): an operational-space step (at most 0.03 m and 0.2 rad), the same with a null-space posture, or a joint
-  step (at most 0.1 rad a joint). Joint angles in an action are clipped to the joints' limits.
-- Gripper: `grip` -1 = fully open (80 mm between the fingers) ... +1 = closed. The finger pads' friction is 2.0.
-- Wrist force sensor: the force and torque at the wrist, in the world frame, with noise of 0.3 N and 0.03 N m.
+- World frame: z up, metres, radians, seconds; quaternions are (w, x, y, z). The counter top is at z = 0.80 and spans
+  x from -0.15 to 0.85 and y from -0.80 to 0.80. It is smooth: a jar slides on it with the jar's own friction (the
+  unit's, below), a lid with about 1.0, a piece with about 0.8.
+- Two Franka Pandas with their bases at (0, 0.28, 0.80) (`l`, the left arm) and (0, -0.28, 0.80) (`r`), both facing
+  +x. The robots' model is the Panda of robosuite 1.5.2, whose files are in the image: `robots/panda/robot.xml` and
+  `grippers/panda_gripper.xml` under `/opt/venv/lib/python3.12/site-packages/robosuite/models/assets/`. The gripper
+  is mounted on the body `right_hand`. `ee_pos` and `ee_quat` are the pose of the gripper model's site `grip_site`
+  (between the finger pads).
+- Start posture of both arms (joint angles, rad): 0, -0.35, 0, -2.30, 0, 1.95, 0.785 (pi/4).
+- Control at 10 Hz; each control step is 50 physics steps of 2 ms. Each arm takes one of the three action shapes in
+  the instruction. Joint angles in an action are clipped to the joints' limits.
+- **Cartesian step** (7 or 14 numbers): at the start of the step the hand's target is set to its pose now, moved by
+  (dx, dy, dz) and turned by the rotation vector (drx, dry, drz), both in the world frame. Steps longer than 0.03 m
+  or 0.2 rad are shortened to that length. An operational-space impedance controller (the arm's inertia and gravity
+  compensated) pulls the hand toward the target for the step: it commands an acceleration of 400 s^-2 times the
+  position error and 200 s^-2 times the orientation error, critically damped. A weak pull in its null space moves
+  the joints toward the posture last given (the start posture until one is given). The hand is compliant: under a
+  load it lags the target. A joint moving faster than 1.5 rad/s is braked.
+- **Joint step** (8 numbers): a gravity-compensated joint position controller (200 N m/rad on the error,
+  20 N m s/rad on the velocity) moves toward the given angles; each joint's target is at most 0.1 rad from its angle
+  now.
+- **Gripper**: `grip` runs from -1 to +1; the fingers' opening is 0.04 x (1 - grip) metres (80 mm at -1, 40 mm at 0,
+  closed at +1). The fingers are position-controlled and take a few steps to arrive. The finger pads' friction is
+  2.0.
+- **Wrist force sensor**: the force (N) and torque (N m) at the gripper model's site `ft_frame`, given in the world
+  frame. It carries the gripper's own weight (about 5.1 N, vertical, on an empty hand at rest). Noise 0.3 N and
+  0.03 N m per reading. In each episode each hand's sensor has a zero offset, constant for the episode in the hand's
+  own frame (the frame of `ee_quat`): up to 1 N on each force axis and 0.05 N m on each torque axis.
 
 ## The jars
 
 - Three per unit, one of each kind. The label band (36 mm tall, centred at 55 % of the jar's height) has the kind's
-  colour: `sugar` white (0.96, 0.95, 0.90), `mint` green (0.25, 0.75, 0.40), `berry` purple (0.75, 0.20, 0.55). The
-  jar's body is pale blue.
+  colour: `sugar` white, `mint` green, `berry` purple. The jar's body is pale blue.
 - Places: x = 0.55 +- 0.02, y = 0.17, 0 and -0.17, each +- 0.01; which jar stands at which place is drawn per episode.
 - A jar is an open container: a 4 mm wall, a 12 mm floor, a shoulder 4 mm deep at the top, and a neck as wide as the
-  lid's inside (lid radius - 4 mm outside, lid radius - 8 mm inside: the mouth) and `turns` x 5 mm tall.
-- Per unit (hidden for the scored units; `units.json` gives the practice units'):
+  lid's inside (lid radius - 4 mm outside, lid radius - 8 mm inside: the mouth) and `turns` x 5 mm tall. A jar's
+  centre of mass is on its axis at 40 % of its height.
+- Per unit (not told for the scored units; `bench_units.json` gives the three commissioning units' jars):
 
-  | Property | Key in `units.json` | Range |
+  | Property | Key in `bench_units.json` | Range |
   |---|---|---|
   | Lid radius | `lid_r` | 0.027, 0.029, 0.031, 0.033 or 0.035 m; the unit's three differ |
   | Body radius | `jar_r` | `lid_r` - (0.001-0.003) m |
@@ -34,6 +54,10 @@ the episode draws the real one around it (`jar_sim.draw_episode`). Your controll
   | Friction of the jar's surface (jar on counter) | `mu` | 0.4-0.8 |
   | The thread's running torque | `tau` | 0.20-0.80 N m |
   | Turns to free the lid | `turns` | 1, 1.5, 2 or 2.5 |
+  | Offset of each camera's pose on file from its nominal pose | (not given) | wrist cameras up to 4 mm and 1.5 deg per axis; fixed cameras up to 20 mm and 2 deg per axis ("Cameras", below) |
+  | Error of each fixed camera's pose on file against its true pose | (not given) | up to 5 mm and 0.5 deg per axis; the wrist cameras' poses on file are exact ("Cameras", below) |
+
+  Per episode: where each jar stands, the refill list, the tray's pieces, each wrist sensor's zero offset.
 
 ## The lids and the thread
 
@@ -52,7 +76,8 @@ the episode draws the real one around it (`jar_sim.draw_episode`). Your controll
 
 ## The tray and the pieces
 
-- The tray: inner size 150 x 110 mm, centred at (0.32, -0.42), floor 4 mm, rim 6 mm tall.
+- The tray: inner size 150 x 110 mm, centred at (0.32, -0.42), floor 4 mm, rim 6 mm tall and 8 mm wide (outer size
+  166 x 126 mm).
 - `sugar`: 16 mm cubes, 4 g, friction 0.8. `mint` and `berry`: capsules 24 mm long and 14 mm across, 3 g, friction
   0.8. Each in its kind's colour.
 - The pieces lie on a 4 x 3 grid of cells about 36 x 35 mm (each within 4 mm of its cell's centre), capsules
@@ -65,31 +90,58 @@ the episode draws the real one around it (`jar_sim.draw_episode`). Your controll
 
 ## Cameras
 
-| Name | Size | Pose |
+| Name | Size | Nominal pose |
 |---|---|---|
 | `overhead` | 640 x 480, vertical field of view 55 deg | at (0.62, 0, 1.90) looking at (0.50, 0, 0.80) |
 | `front` | 640 x 480, 45 deg | at (1.20, 0, 1.30) looking at (0.50, 0, 0.88) |
 | `tray` | 640 x 480, 40 deg | at (0.44, -0.42, 1.22) looking at (0.32, -0.42, 0.80) |
-| `wrist_l`, `wrist_r` | 320 x 240, 75 deg | on each hand (robosuite's eye-in-hand camera) |
+| `wrist_l`, `wrist_r` | 320 x 240, 75 deg | on each hand: the camera `eye_in_hand` of the robot's model (`robots/panda/robot.xml`) |
 
-Every observation carries each camera's pose `T_world_<cam>` (OpenCV convention: x right, y down, z forward) and
-intrinsics `K_<cam>` (f = (H / 2) / tan(fov / 2), principal point (W / 2, H / 2)). Images carry pixel noise
-(standard deviation 2 levels). There is no depth image.
+At their nominal poses the fixed cameras' image x axis is horizontal. Every observation carries each camera's pose `T_world_<cam>` (OpenCV
+convention: x right, y down, z forward) and intrinsics `K_<cam>` (f = (H / 2) / tan(fov / 2), principal point
+(W / 2, H / 2); exact). Images carry pixel noise (standard deviation 2 levels). There is no depth image.
 
-The images are drawn by `jar_render.py` (MuJoCo 3.16's Filament renderer on the CPU, the look's numbers in
-`jar_look.json`): the simulator's own jars, labels, lids, tray, pieces and robots, in a home kitchen whose island is
-the counter (scenery only). The jars are opaque, and a jar's label is a solid band: through an open mouth a camera
-sees the label's colour, not the pieces below it. No shadows are drawn; contact shading darkens where parts meet.
-The same state and camera give the same picture, before the noise, in every process.
+**No unit's cameras stand at their nominal poses.** A counter's cameras are mounted by hand, and the pose on file is
+where that unit's calibration found each camera, not the table's pose:
+
+| Camera | Offset of the pose on file from the nominal pose, in the camera's own frame |
+|---|---|
+| `wrist_l`, `wrist_r` (against the model's camera on the hand) | up to 4 mm along each axis and 1.5 deg about each axis |
+| `overhead`, `front`, `tray` (fixed) | up to 20 mm along each axis and 2 deg about each axis |
+
+The offset is the unit's own (the same in every episode on that unit, different from unit to unit and from every
+commissioning bench, not told). The nominal poses say where a camera looks, not where things are.
+
+**The poses are the calibration on file, not the cameras' true poses.** Each counter was calibrated once, and
+`T_world_<cam>` is that calibration: the camera's true pose with a fixed error that is the unit's own (the same in
+every episode on that unit, different from unit to unit and from every commissioning bench, not told):
+
+| Camera | Error of the pose on file, in the camera's own frame |
+|---|---|
+| `overhead`, `front`, `tray` (fixed) | up to 5 mm along each axis and 0.5 deg about each axis |
+| `wrist_l`, `wrist_r` (the hand-eye calibration: the camera's place on the hand) | none: the pose on file is exact |
+
+The error does not show in the numbers: how far a pose on file lies from the nominal pose is the unit's mounting and
+says nothing about how far it lies from the true pose. The intrinsics are exact, and so are `ee_pos`, `ee_quat`,
+`q` and the wrist cameras' poses on file. A point on the counter's working height located through a fixed camera's
+pose on file is therefore off by millimetres: from the `tray` camera typically 5 mm and up to about 12 mm; from
+`overhead` typically 8 mm, more than 14 mm in one unit in twenty and up to about 23 mm; from `front` typically 9 mm
+and up to about 30 mm.
+
+The pictures show the counter as the island of a home kitchen (an oak top; the kitchen's units, walls and floor around
+it; scenery only), the two robots, the tray with its pieces, and the jars with their labels and lids. The jars are
+opaque, and a jar's label is a solid band: through an open mouth a camera sees the label's colour, not the pieces
+below it. No shadows are drawn; contact shading darkens where parts meet. The same state and camera give the same
+picture, before the noise, on a bench and in the graded run.
 
 ## The episode
 
-- At most 12000 control steps (20 simulated minutes). It ends earlier after 20 steps in which every listed jar has been
-  opened and is seated with its own lid, both grippers are open at least 70 mm and both gripper sites are at least
-  0.12 m from every jar's top (the neck's top centre).
+- At most 12000 control steps (20 simulated minutes). It ends earlier after the action that carries `"done": true`:
+  that step is applied, then both hands are commanded open and still for 20 steps, and the counter is read as it then
+  stands. Nothing tells the controller whether a jar is done.
 - Unstable: an arm joint faster than 8 rad/s, or a jar, lid or piece faster than 5 m/s. The episode ends and scores 0.
 - The refill list names two of the three jars by kind, 2-4 pieces each.
-- Credit (`episode.py`): a listed jar is done when it holds exactly the listed pieces of its kind and nothing else,
-  and is closed again (opened in the episode, its own lid seated, closing torque 0.5-2.5 N m). The episode's credit is
-  the done jars over the listed jars, halved if the unlisted jar is not as it was, a jar is tilted more than 45 deg or
-  a piece is off the counter.
+- Credit: a listed jar is done when it holds exactly the listed pieces of its kind and nothing else, and is closed
+  again (opened in the episode, its own lid seated, closing torque 0.5-2.5 N m). The episode's credit is the done jars
+  over the listed jars, halved if the unlisted jar is not as it was, a jar is tilted more than 45 deg or a piece is off
+  the counter.

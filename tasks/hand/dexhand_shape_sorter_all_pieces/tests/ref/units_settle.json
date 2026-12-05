@@ -1,0 +1,867 @@
+{
+ "note": "The units' settle check (tests/review/units_rule.txt, last paragraph; tests/review/settle_check.py), run in the task image with the pinned numerics on 2026-11-25: for each scene and unit, World({pieces, box, physics: unit, calibration}).settle() against the nominal settle World({pieces, box}).settle() that the start images show; per piece the centroid shift and the largest hull-point displacement, in metres. Stop line 0.05 mm (registered before the draw): not reached.",
+ "scenes": {
+  "inst_a": {
+   "nominal_nonfinite": false,
+   "units": [
+    {
+     "unit": 0,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 9.53318884529143e-06,
+       "hull_m": 9.649214550039122e-06
+      },
+      "triangle": {
+       "centroid_m": 5.842554268810741e-06,
+       "hull_m": 5.842565733814331e-06
+      },
+      "square": {
+       "centroid_m": 6.460861320589427e-06,
+       "hull_m": 6.460917177529038e-06
+      },
+      "trapezoid": {
+       "centroid_m": 6.737736886888029e-06,
+       "hull_m": 6.7377369099355655e-06
+      },
+      "rectangle": {
+       "centroid_m": 6.646810450410482e-06,
+       "hull_m": 6.646890779569592e-06
+      },
+      "pentagon": {
+       "centroid_m": 6.737736919077562e-06,
+       "hull_m": 6.737737138665795e-06
+      },
+      "parallelogram": {
+       "centroid_m": 7.481981799249677e-06,
+       "hull_m": 1.0921287490110894e-05
+      },
+      "octagon": {
+       "centroid_m": 7.629936953587866e-06,
+       "hull_m": 7.63534232526319e-06
+      },
+      "hexagon": {
+       "centroid_m": 6.737736908284252e-06,
+       "hull_m": 6.737738254839492e-06
+      },
+      "ellipse": {
+       "centroid_m": 6.735366536085578e-06,
+       "hull_m": 6.735574309852744e-06
+      },
+      "diamond": {
+       "centroid_m": 6.737736916589966e-06,
+       "hull_m": 6.737737042815387e-06
+      }
+     },
+     "max_centroid_m": 9.53318884529143e-06,
+     "max_hull_m": 1.0921287490110894e-05
+    },
+    {
+     "unit": 1,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 6.6969771641914525e-06,
+       "hull_m": 6.779924216450453e-06
+      },
+      "triangle": {
+       "centroid_m": 4.095289050921543e-06,
+       "hull_m": 4.095300505000952e-06
+      },
+      "square": {
+       "centroid_m": 4.528572339687572e-06,
+       "hull_m": 4.528628677900778e-06
+      },
+      "trapezoid": {
+       "centroid_m": 4.722608780548948e-06,
+       "hull_m": 4.722608801008277e-06
+      },
+      "rectangle": {
+       "centroid_m": 4.6589129833871455e-06,
+       "hull_m": 4.659004026635834e-06
+      },
+      "pentagon": {
+       "centroid_m": 4.722608803242605e-06,
+       "hull_m": 4.7226089982116584e-06
+      },
+      "parallelogram": {
+       "centroid_m": 5.2435027434252005e-06,
+       "hull_m": 7.650994053299325e-06
+      },
+      "octagon": {
+       "centroid_m": 5.347901170711412e-06,
+       "hull_m": 5.349501350073282e-06
+      },
+      "hexagon": {
+       "centroid_m": 4.722608795686391e-06,
+       "hull_m": 4.7226102666701785e-06
+      },
+      "ellipse": {
+       "centroid_m": 4.72096658550687e-06,
+       "hull_m": 4.720978608793763e-06
+      },
+      "diamond": {
+       "centroid_m": 4.722608801289302e-06,
+       "hull_m": 4.722608861758293e-06
+      }
+     },
+     "max_centroid_m": 6.6969771641914525e-06,
+     "max_hull_m": 7.650994053299325e-06
+    },
+    {
+     "unit": 2,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.8080441236566246e-05,
+       "hull_m": 1.8309768925608888e-05
+      },
+      "triangle": {
+       "centroid_m": 1.103917198506978e-05,
+       "hull_m": 1.103918345134094e-05
+      },
+      "square": {
+       "centroid_m": 1.2206845168812118e-05,
+       "hull_m": 1.2206901722143354e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.2729748244223044e-05,
+       "hull_m": 1.2729748261379459e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.2558071115049878e-05,
+       "hull_m": 1.2558150180439034e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.2729748305264495e-05,
+       "hull_m": 1.2729748504927703e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.413242396665394e-05,
+       "hull_m": 2.0616162278954597e-05
+      },
+      "octagon": {
+       "centroid_m": 1.4415114483599142e-05,
+       "hull_m": 1.4420754847985173e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.2729748284864223e-05,
+       "hull_m": 1.272974965128879e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.2725303865157706e-05,
+       "hull_m": 1.2725426095710494e-05
+      },
+      "diamond": {
+       "centroid_m": 1.272974830013665e-05,
+       "hull_m": 1.2729748313226874e-05
+      }
+     },
+     "max_centroid_m": 1.8080441236566246e-05,
+     "max_hull_m": 2.0616162278954597e-05
+    },
+    {
+     "unit": 3,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 2.3417015785261508e-05,
+       "hull_m": 2.369943265592456e-05
+      },
+      "triangle": {
+       "centroid_m": 1.437826904622327e-05,
+       "hull_m": 1.4378280511824601e-05
+      },
+      "square": {
+       "centroid_m": 1.5900182536782747e-05,
+       "hull_m": 1.590023870876983e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.6581793479505946e-05,
+       "hull_m": 1.65817935224577e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.635800216442857e-05,
+       "hull_m": 1.6358080023756388e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.6581793558876484e-05,
+       "hull_m": 1.658179381114691e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.8416001901216073e-05,
+       "hull_m": 2.6889954746566165e-05
+      },
+      "octagon": {
+       "centroid_m": 1.877768860428987e-05,
+       "hull_m": 1.8794993876730193e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.6581793532310993e-05,
+       "hull_m": 1.6581794952036635e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.657601984840194e-05,
+       "hull_m": 1.657633917206568e-05
+      },
+      "diamond": {
+       "centroid_m": 1.6581793552551682e-05,
+       "hull_m": 1.65817937544735e-05
+      }
+     },
+     "max_centroid_m": 2.3417015785261508e-05,
+     "max_hull_m": 2.6889954746566165e-05
+    }
+   ],
+   "wall_s": 11.3
+  },
+  "inst_b": {
+   "nominal_nonfinite": false,
+   "units": [
+    {
+     "unit": 0,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 8.249750463010723e-06,
+       "hull_m": 8.35267684271228e-06
+      },
+      "triangle": {
+       "centroid_m": 5.043764375102109e-06,
+       "hull_m": 5.043773263681968e-06
+      },
+      "square": {
+       "centroid_m": 5.816343724096562e-06,
+       "hull_m": 5.816343724811268e-06
+      },
+      "trapezoid": {
+       "centroid_m": 5.625927416289414e-06,
+       "hull_m": 6.3925599808029285e-06
+      },
+      "rectangle": {
+       "centroid_m": 5.7378955026519745e-06,
+       "hull_m": 5.737989015541358e-06
+      },
+      "pentagon": {
+       "centroid_m": 5.93389472265846e-06,
+       "hull_m": 5.934041490332369e-06
+      },
+      "parallelogram": {
+       "centroid_m": 5.816352989506978e-06,
+       "hull_m": 5.816446997402985e-06
+      },
+      "octagon": {
+       "centroid_m": 6.586440016030396e-06,
+       "hull_m": 6.5906708312733486e-06
+      },
+      "hexagon": {
+       "centroid_m": 5.816343721595091e-06,
+       "hull_m": 5.816343722001016e-06
+      },
+      "ellipse": {
+       "centroid_m": 5.814318675131155e-06,
+       "hull_m": 5.81432910230287e-06
+      },
+      "diamond": {
+       "centroid_m": 5.816343728832357e-06,
+       "hull_m": 5.816343782494294e-06
+      }
+     },
+     "max_centroid_m": 8.249750463010723e-06,
+     "max_hull_m": 8.35267684271228e-06
+    },
+    {
+     "unit": 1,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 6.364631426997286e-06,
+       "hull_m": 6.441849022129571e-06
+      },
+      "triangle": {
+       "centroid_m": 3.898975697514737e-06,
+       "hull_m": 3.898984821913699e-06
+      },
+      "square": {
+       "centroid_m": 4.496370237472291e-06,
+       "hull_m": 4.496370238263325e-06
+      },
+      "trapezoid": {
+       "centroid_m": 4.349133187176625e-06,
+       "hull_m": 4.942253720364728e-06
+      },
+      "rectangle": {
+       "centroid_m": 4.435695337711777e-06,
+       "hull_m": 4.435780199042639e-06
+      },
+      "pentagon": {
+       "centroid_m": 4.587271684855301e-06,
+       "hull_m": 4.5874204621617285e-06
+      },
+      "parallelogram": {
+       "centroid_m": 4.496374404324842e-06,
+       "hull_m": 4.496444237701542e-06
+      },
+      "octagon": {
+       "centroid_m": 5.091742326759587e-06,
+       "hull_m": 5.0940436166949716e-06
+      },
+      "hexagon": {
+       "centroid_m": 4.496370235630015e-06,
+       "hull_m": 4.49637023578614e-06
+      },
+      "ellipse": {
+       "centroid_m": 4.494805474568989e-06,
+       "hull_m": 4.4949727886756385e-06
+      },
+      "diamond": {
+       "centroid_m": 4.496370240900106e-06,
+       "hull_m": 4.496370348130302e-06
+      }
+     },
+     "max_centroid_m": 6.364631426997286e-06,
+     "max_hull_m": 6.441849022129571e-06
+    },
+    {
+     "unit": 2,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 2.515369799050238e-05,
+       "hull_m": 2.5456989479626952e-05
+      },
+      "triangle": {
+       "centroid_m": 1.5448185898890504e-05,
+       "hull_m": 1.5448195335922288e-05
+      },
+      "square": {
+       "centroid_m": 1.781582319201891e-05,
+       "hull_m": 1.7815823192247893e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.7232241754866204e-05,
+       "hull_m": 1.95836932714607e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.7575323435018026e-05,
+       "hull_m": 1.7575403516417014e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.8176059544992008e-05,
+       "hull_m": 1.817621579601844e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.7815752998639768e-05,
+       "hull_m": 1.7815833300893255e-05
+      },
+      "octagon": {
+       "centroid_m": 2.017508917223642e-05,
+       "hull_m": 2.01943522829527e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.78158231846047e-05,
+       "hull_m": 1.7815823184823276e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.780957194256456e-05,
+       "hull_m": 1.780990872601861e-05
+      },
+      "diamond": {
+       "centroid_m": 1.7815823206080578e-05,
+       "hull_m": 1.781582341190205e-05
+      }
+     },
+     "max_centroid_m": 2.515369799050238e-05,
+     "max_hull_m": 2.5456989479626952e-05
+    },
+    {
+     "unit": 3,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.7630586777152968e-05,
+       "hull_m": 1.7854004579232195e-05
+      },
+      "triangle": {
+       "centroid_m": 1.0765177982707327e-05,
+       "hull_m": 1.076518671610377e-05
+      },
+      "square": {
+       "centroid_m": 1.2413806570354957e-05,
+       "hull_m": 1.2413806570472918e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.2007561171777604e-05,
+       "hull_m": 1.3643248575555918e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.2246389277873555e-05,
+       "hull_m": 1.2246470717677928e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.2664627216748605e-05,
+       "hull_m": 1.2664769883457712e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.2413815602350164e-05,
+       "hull_m": 1.2413905390716778e-05
+      },
+      "octagon": {
+       "centroid_m": 1.4057351309446878e-05,
+       "hull_m": 1.4063901766774247e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.241380656519589e-05,
+       "hull_m": 1.2413806565261809e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.2409472692630807e-05,
+       "hull_m": 1.240959158378741e-05
+      },
+      "diamond": {
+       "centroid_m": 1.2413806580322678e-05,
+       "hull_m": 1.2413806595022725e-05
+      }
+     },
+     "max_centroid_m": 1.7630586777152968e-05,
+     "max_hull_m": 1.7854004579232195e-05
+    }
+   ],
+   "wall_s": 10.8
+  },
+  "inst_c": {
+   "nominal_nonfinite": false,
+   "units": [
+    {
+     "unit": 0,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.240761509279598e-05,
+       "hull_m": 1.2412742959285174e-05
+      },
+      "triangle": {
+       "centroid_m": 1.076005531333059e-05,
+       "hull_m": 1.0760055606386099e-05
+      },
+      "square": {
+       "centroid_m": 1.1898242790405605e-05,
+       "hull_m": 1.1898242790547853e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.125863655248969e-05,
+       "hull_m": 1.1258638047177694e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.1491699759494031e-05,
+       "hull_m": 1.149169975965536e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.2658632436936271e-05,
+       "hull_m": 1.2658698112499866e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.1728354790748072e-05,
+       "hull_m": 1.382439889554571e-05
+      },
+      "octagon": {
+       "centroid_m": 1.4050696418853423e-05,
+       "hull_m": 1.4055221614805112e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.3179415969352601e-05,
+       "hull_m": 1.3179489207774873e-05
+      },
+      "ellipse": {
+       "centroid_m": 2.0963676976744095e-05,
+       "hull_m": 3.613693699165638e-05
+      },
+      "diamond": {
+       "centroid_m": 1.218633997432765e-05,
+       "hull_m": 1.4825526852814315e-05
+      }
+     },
+     "max_centroid_m": 2.0963676976744095e-05,
+     "max_hull_m": 3.613693699165638e-05
+    },
+    {
+     "unit": 1,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 5.419519858424747e-07,
+       "hull_m": 5.421761358411455e-07
+      },
+      "triangle": {
+       "centroid_m": 4.699702494184722e-07,
+       "hull_m": 4.69970262505226e-07
+      },
+      "square": {
+       "centroid_m": 5.196969551368724e-07,
+       "hull_m": 5.196969552825892e-07
+      },
+      "trapezoid": {
+       "centroid_m": 4.917821148185237e-07,
+       "hull_m": 4.917836034963597e-07
+      },
+      "rectangle": {
+       "centroid_m": 5.019288629119073e-07,
+       "hull_m": 5.019288632605867e-07
+      },
+      "pentagon": {
+       "centroid_m": 5.529220435308008e-07,
+       "hull_m": 5.529689229782028e-07
+      },
+      "parallelogram": {
+       "centroid_m": 5.122708158644295e-07,
+       "hull_m": 6.038910704577736e-07
+      },
+      "octagon": {
+       "centroid_m": 6.137298606840293e-07,
+       "hull_m": 6.141383321112901e-07
+      },
+      "hexagon": {
+       "centroid_m": 5.756561213717939e-07,
+       "hull_m": 5.758770493439503e-07
+      },
+      "ellipse": {
+       "centroid_m": 1.180322424882272e-06,
+       "hull_m": 2.301084942698164e-06
+      },
+      "diamond": {
+       "centroid_m": 5.323080598613082e-07,
+       "hull_m": 6.478566349170681e-07
+      }
+     },
+     "max_centroid_m": 1.180322424882272e-06,
+     "max_hull_m": 2.301084942698164e-06
+    },
+    {
+     "unit": 2,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.0126764330901374e-05,
+       "hull_m": 1.0130955597625787e-05
+      },
+      "triangle": {
+       "centroid_m": 8.781430596911666e-06,
+       "hull_m": 8.781430835280019e-06
+      },
+      "square": {
+       "centroid_m": 9.710809195314501e-06,
+       "hull_m": 9.710809195408177e-06
+      },
+      "trapezoid": {
+       "centroid_m": 9.188532912859985e-06,
+       "hull_m": 9.188534388008054e-06
+      },
+      "rectangle": {
+       "centroid_m": 9.378837370935603e-06,
+       "hull_m": 9.37883737161388e-06
+      },
+      "pentagon": {
+       "centroid_m": 1.0331747151620896e-05,
+       "hull_m": 1.0331799822758688e-05
+      },
+      "parallelogram": {
+       "centroid_m": 9.571896459287857e-06,
+       "hull_m": 1.128430794289992e-05
+      },
+      "octagon": {
+       "centroid_m": 1.1468080518357606e-05,
+       "hull_m": 1.1476991499119403e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.0757033736205832e-05,
+       "hull_m": 1.0757099087652309e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.4473495077361383e-05,
+       "hull_m": 1.615310051596032e-05
+      },
+      "diamond": {
+       "centroid_m": 9.946040153311448e-06,
+       "hull_m": 1.2102964100717524e-05
+      }
+     },
+     "max_centroid_m": 1.4473495077361383e-05,
+     "max_hull_m": 1.615310051596032e-05
+    },
+    {
+     "unit": 3,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 2.127628026588062e-05,
+       "hull_m": 2.1285092393059573e-05
+      },
+      "triangle": {
+       "centroid_m": 1.8449074569383897e-05,
+       "hull_m": 1.844907507056806e-05
+      },
+      "square": {
+       "centroid_m": 2.0402132304142562e-05,
+       "hull_m": 2.0402132304482568e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.9304551935045807e-05,
+       "hull_m": 1.9304553405158006e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.97045171158889e-05,
+       "hull_m": 1.9704517116206355e-05
+      },
+      "pentagon": {
+       "centroid_m": 2.1707101611124077e-05,
+       "hull_m": 2.17071485601423e-05
+      },
+      "parallelogram": {
+       "centroid_m": 2.0109902077878826e-05,
+       "hull_m": 2.3709053848426938e-05
+      },
+      "octagon": {
+       "centroid_m": 2.4094448579860598e-05,
+       "hull_m": 2.4120452334897084e-05
+      },
+      "hexagon": {
+       "centroid_m": 2.2600942774076255e-05,
+       "hull_m": 2.260102822330728e-05
+      },
+      "ellipse": {
+       "centroid_m": 3.259781485494995e-05,
+       "hull_m": 4.9063223191706376e-05
+      },
+      "diamond": {
+       "centroid_m": 2.0896328949476214e-05,
+       "hull_m": 2.5430893929949356e-05
+      }
+     },
+     "max_centroid_m": 3.259781485494995e-05,
+     "max_hull_m": 4.9063223191706376e-05
+    }
+   ],
+   "wall_s": 11.3
+  },
+  "inst_d": {
+   "nominal_nonfinite": false,
+   "units": [
+    {
+     "unit": 0,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 6.598095515752873e-06,
+       "hull_m": 6.6007089114361805e-06
+      },
+      "triangle": {
+       "centroid_m": 5.721629491440262e-06,
+       "hull_m": 5.721645233735455e-06
+      },
+      "square": {
+       "centroid_m": 6.327137317250312e-06,
+       "hull_m": 6.327200721642173e-06
+      },
+      "trapezoid": {
+       "centroid_m": 6.598291258354261e-06,
+       "hull_m": 6.598291282661206e-06
+      },
+      "rectangle": {
+       "centroid_m": 6.598291282165669e-06,
+       "hull_m": 6.598293428895785e-06
+      },
+      "pentagon": {
+       "centroid_m": 6.7316559679273794e-06,
+       "hull_m": 6.731883384367657e-06
+      },
+      "parallelogram": {
+       "centroid_m": 6.236605971895796e-06,
+       "hull_m": 7.352138796284522e-06
+      },
+      "octagon": {
+       "centroid_m": 7.472013762942069e-06,
+       "hull_m": 7.476761105424094e-06
+      },
+      "hexagon": {
+       "centroid_m": 7.008712555957881e-06,
+       "hull_m": 7.009128707178464e-06
+      },
+      "ellipse": {
+       "centroid_m": 6.595959991665326e-06,
+       "hull_m": 6.596171715181239e-06
+      },
+      "diamond": {
+       "centroid_m": 6.598291287272102e-06,
+       "hull_m": 6.598291379583678e-06
+      }
+     },
+     "max_centroid_m": 7.472013762942069e-06,
+     "max_hull_m": 7.476761105424094e-06
+    },
+    {
+     "unit": 1,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.9757882113256328e-05,
+       "hull_m": 1.9765945960040874e-05
+      },
+      "triangle": {
+       "centroid_m": 1.7132503538081207e-05,
+       "hull_m": 1.7132519277604638e-05
+      },
+      "square": {
+       "centroid_m": 1.8946109464573403e-05,
+       "hull_m": 1.8946173075103628e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.9758417586054206e-05,
+       "hull_m": 1.9758417636871195e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.9758417657413936e-05,
+       "hull_m": 1.9758419552082826e-05
+      },
+      "pentagon": {
+       "centroid_m": 2.0157943288370856e-05,
+       "hull_m": 2.0158160612637996e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.8674867313236805e-05,
+       "hull_m": 2.2017030449116965e-05
+      },
+      "octagon": {
+       "centroid_m": 2.2374928162082243e-05,
+       "hull_m": 2.2397859281690116e-05
+      },
+      "hexagon": {
+       "centroid_m": 2.0987967835819016e-05,
+       "hull_m": 2.0988391913900634e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.975147590588351e-05,
+       "hull_m": 1.975185010386553e-05
+      },
+      "diamond": {
+       "centroid_m": 1.975841767296385e-05,
+       "hull_m": 1.9758417854828795e-05
+      }
+     },
+     "max_centroid_m": 2.2374928162082243e-05,
+     "max_hull_m": 2.2397859281690116e-05
+    },
+    {
+     "unit": 2,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 4.532464742991868e-06,
+       "hull_m": 4.534489164384393e-06
+      },
+      "triangle": {
+       "centroid_m": 3.930523875242801e-06,
+       "hull_m": 3.9305396072593455e-06
+      },
+      "square": {
+       "centroid_m": 4.346376565563303e-06,
+       "hull_m": 4.3464404367210005e-06
+      },
+      "trapezoid": {
+       "centroid_m": 4.532597025971863e-06,
+       "hull_m": 4.532597049383691e-06
+      },
+      "rectangle": {
+       "centroid_m": 4.532597042372777e-06,
+       "hull_m": 4.5325991724249e-06
+      },
+      "pentagon": {
+       "centroid_m": 4.624217494913731e-06,
+       "hull_m": 4.6244266236354855e-06
+      },
+      "parallelogram": {
+       "centroid_m": 4.284268566946512e-06,
+       "hull_m": 5.050286853318351e-06
+      },
+      "octagon": {
+       "centroid_m": 5.132745008875934e-06,
+       "hull_m": 5.135961422702528e-06
+      },
+      "hexagon": {
+       "centroid_m": 4.814514754478666e-06,
+       "hull_m": 4.814957491279313e-06
+      },
+      "ellipse": {
+       "centroid_m": 4.5310310825896054e-06,
+       "hull_m": 4.531052059429339e-06
+      },
+      "diamond": {
+       "centroid_m": 4.53259704612935e-06,
+       "hull_m": 4.532597074832084e-06
+      }
+     },
+     "max_centroid_m": 5.132745008875934e-06,
+     "max_hull_m": 5.135961422702528e-06
+    },
+    {
+     "unit": 3,
+     "nonfinite": false,
+     "pieces": {
+      "cross": {
+       "centroid_m": 1.2224009300047417e-05,
+       "hull_m": 1.2229179606498005e-05
+      },
+      "triangle": {
+       "centroid_m": 1.0600849804544381e-05,
+       "hull_m": 1.0600865547805128e-05
+      },
+      "square": {
+       "centroid_m": 1.1722172657621714e-05,
+       "hull_m": 1.1722236704432887e-05
+      },
+      "trapezoid": {
+       "centroid_m": 1.2224309888096002e-05,
+       "hull_m": 1.2224309908104303e-05
+      },
+      "rectangle": {
+       "centroid_m": 1.2224309932081952e-05,
+       "hull_m": 1.2224312026230624e-05
+      },
+      "pentagon": {
+       "centroid_m": 1.247133342342109e-05,
+       "hull_m": 1.2471535608801092e-05
+      },
+      "parallelogram": {
+       "centroid_m": 1.1554803068414893e-05,
+       "hull_m": 1.361982661398787e-05
+      },
+      "octagon": {
+       "centroid_m": 1.3842780764942284e-05,
+       "hull_m": 1.3847731060582164e-05
+      },
+      "hexagon": {
+       "centroid_m": 1.2984393171086469e-05,
+       "hull_m": 1.2984835445945361e-05
+      },
+      "ellipse": {
+       "centroid_m": 1.222005211256509e-05,
+       "hull_m": 1.2220159651517695e-05
+      },
+      "diamond": {
+       "centroid_m": 1.2224309941959166e-05,
+       "hull_m": 1.222430995975396e-05
+      }
+     },
+     "max_centroid_m": 1.3842780764942284e-05,
+     "max_hull_m": 1.3847731060582164e-05
+    }
+   ],
+   "wall_s": 14.0
+  }
+ },
+ "worst": {
+  "centroid_m": 3.259781485494995e-05,
+  "hull_m": 4.9063223191706376e-05
+ },
+ "stop_line_m": 5e-05,
+ "stop": false
+}

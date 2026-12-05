@@ -17,7 +17,7 @@ Order (lockdown as in the published requirements tasks):
      Part B labels and the delivery bands are recomputed and checked against the world files -- any difference is a
      TASK ERROR, never a zero;
   4. G0 (grade.load_submission: strict JSON, schemas, the id rules; structure only) and the score (grade.grade); the verdict through
-     the kit (reward = min(1, score / full_at)), every metric whitelisted.
+     the kit (the reward is the score itself), every metric whitelisted.
 The grader executes nothing of the submission: the three files are static JSON.
 """
 import json

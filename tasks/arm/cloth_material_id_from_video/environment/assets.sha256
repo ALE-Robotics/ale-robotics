@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 837da94338dc0882892603abf1a3d2aae63dcaf2
 # prefix: tasks/arm/cloth_material_id_from_video/payload
 584fa987cbcacf7fe5440b07909fa1e45a8b5cfe194a09fec8ad0cbe45a084ae  data/cameras.json

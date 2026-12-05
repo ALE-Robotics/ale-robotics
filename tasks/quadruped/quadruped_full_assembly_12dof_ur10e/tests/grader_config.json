@@ -181,7 +181,7 @@
  "socket_sample_s": 0.5,
  "wall_cap_s": 2400.0,
  "hidden_gt": {
-  "url": "https://huggingface.co/datasets/grounded-intelligence-initiative/ale-robotics-assets/resolve/027d190b6f6771f08ee69f9c31faf3302d02bf3a/tasks/quadruped/quadruped_full_assembly_12dof_ur10e/verifier/gt.tar.xz",
+  "url": "https://huggingface.co/datasets/ale-robo/ale-robotics-assets/resolve/027d190b6f6771f08ee69f9c31faf3302d02bf3a/tasks/quadruped/quadruped_full_assembly_12dof_ur10e/verifier/gt.tar.xz",
   "sha256": "5ea5d9c8c34e4cca8f28b8b01c0cf71df35ffe63fc7937dc698355485f8ff66d",
   "files": 3265,
   "note": "the cell's kit (gt/: kit.json + meshes/), not in the repository: verify.py fetch_hidden_gt downloads this tarball of the benchmark's asset dataset at verify start, checks its sha256 and file count and unpacks it into the root-only stage folder"

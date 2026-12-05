@@ -7,8 +7,9 @@
 #
 # Two jobs: (1) produce whatever the real method produces — for a learning task, TRAIN
 # here, inside the agent's budget, and save a checkpoint; (2) leave a self-contained
-# /home/user/submission/ that the verify stage can drive without this folder. Its real
-# measured score becomes the anchor.
+# /home/user/submission/ that the verify stage can drive without this folder. What it
+# scores in a real run is recorded in tests/anchor.json: the task's review record of its
+# reference solution, which shows that the task can be solved and is no part of any score.
 set -euo pipefail
 
 SUB="${ALE_HOME:-/home/user}/submission"

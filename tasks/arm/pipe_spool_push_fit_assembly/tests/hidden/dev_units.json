@@ -1,0 +1,4739 @@
+{
+ "format": "pipe_spool_push_fit_assembly development units 1",
+ "rule": "tests/review/dev_units.py (module docstring)",
+ "drawn_utc": "2026-11-29T05:32:20Z",
+ "key": "c5d80d718de187c42c2da5bfe0631d09a6f291373a6f264cd5bc01162049adec",
+ "source": "os.urandom(32)",
+ "round": 0,
+ "rounds": [
+  {
+   "round": 0,
+   "checked_utc": "2026-11-29T05:56:47Z",
+   "units": {
+    "d0": {
+     "f_ins": 23.62,
+     "stop": 0.02542,
+     "torque": 0.732,
+     "clear": 0.00022,
+     "elbow_mass": 0.141,
+     "pipe_kg_m": 0.711
+    },
+    "d1": {
+     "f_ins": 15.67,
+     "stop": 0.02323,
+     "torque": 0.917,
+     "clear": 0.00035,
+     "elbow_mass": 0.11,
+     "pipe_kg_m": 0.507
+    },
+    "d2": {
+     "f_ins": 11.57,
+     "stop": 0.02264,
+     "torque": 1.023,
+     "clear": 0.00028,
+     "elbow_mass": 0.094,
+     "pipe_kg_m": 0.603
+    }
+   },
+   "episode_steps": 6000,
+   "complete": {
+    "d0": 2,
+    "d1": 8,
+    "d2": 7
+   },
+   "status": "passed",
+   "runs": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 1005,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 12,
+     "probes_passed": 12,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 2.28,
+     "wall_s": 49.5,
+     "controller_s": 5.39,
+     "ref_failed": false,
+     "ref_declared": 984,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       19
+      ],
+      [
+       "up0:above",
+       30
+      ],
+      [
+       "up0:down",
+       50
+      ],
+      [
+       "up0:push",
+       59
+      ],
+      [
+       "up0:up",
+       64
+      ],
+      [
+       "up1:rise",
+       79
+      ],
+      [
+       "up1:over",
+       92
+      ],
+      [
+       "up1:above",
+       103
+      ],
+      [
+       "up1:down",
+       123
+      ],
+      [
+       "up1:push",
+       132
+      ],
+      [
+       "up1:up",
+       137
+      ],
+      [
+       "take_e1:rise",
+       161
+      ],
+      [
+       "take_e1:over",
+       165
+      ],
+      [
+       "take_e1:above",
+       177
+      ],
+      [
+       "take_e1:down",
+       198
+      ],
+      [
+       "take_e1:lift",
+       220
+      ],
+      [
+       "e1:station",
+       228
+      ],
+      [
+       "take_b:rise",
+       237
+      ],
+      [
+       "take_b:over",
+       247
+      ],
+      [
+       "take_b:above",
+       259
+      ],
+      [
+       "take_b:down",
+       279
+      ],
+      [
+       "take_b:lift",
+       300
+      ],
+      [
+       "b:bring",
+       324
+      ],
+      [
+       "b:fit",
+       504
+      ],
+      [
+       "l:let_go",
+       521
+      ],
+      [
+       "take_a:rise",
+       531
+      ],
+      [
+       "take_a:over",
+       558
+      ],
+      [
+       "take_a:above",
+       570
+      ],
+      [
+       "take_a:down",
+       592
+      ],
+      [
+       "take_a:lift",
+       614
+      ],
+      [
+       "a:bring",
+       623
+      ],
+      [
+       "a:fit",
+       673
+      ],
+      [
+       "l:let_go",
+       690
+      ],
+      [
+       "e2:carry",
+       705
+      ],
+      [
+       "take_e2:rise",
+       709
+      ],
+      [
+       "take_e2:over",
+       755
+      ],
+      [
+       "take_e2:above",
+       767
+      ],
+      [
+       "take_e2:down",
+       786
+      ],
+      [
+       "take_e2:lift",
+       807
+      ],
+      [
+       "e2:bring",
+       834
+      ],
+      [
+       "e2:fit",
+       919
+      ],
+      [
+       "l:let_go",
+       936
+      ],
+      [
+       "l:away",
+       954
+      ],
+      [
+       "down:lower",
+       969
+      ],
+      [
+       "done",
+       984
+      ]
+     ],
+     "unit": "d0",
+     "episode": 0
+    },
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 6000,
+     "end": "limit",
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "joints_home": 1,
+     "joints_counted": 0,
+     "shape_ok": false,
+     "twist_err_deg": 0.74,
+     "wall_s": 178.7,
+     "controller_s": 12.33,
+     "ref_failed": false,
+     "ref_declared": null,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       8
+      ],
+      [
+       "up0:above",
+       19
+      ],
+      [
+       "up0:down",
+       39
+      ],
+      [
+       "up0:push",
+       48
+      ],
+      [
+       "up0:up",
+       53
+      ],
+      [
+       "up1:rise",
+       68
+      ],
+      [
+       "up1:over",
+       83
+      ],
+      [
+       "up1:above",
+       94
+      ],
+      [
+       "up1:down",
+       113
+      ],
+      [
+       "up1:push",
+       122
+      ],
+      [
+       "up1:up",
+       127
+      ],
+      [
+       "take_e1:rise",
+       151
+      ],
+      [
+       "take_e1:over",
+       170
+      ],
+      [
+       "take_e1:above",
+       182
+      ],
+      [
+       "take_e1:down",
+       202
+      ],
+      [
+       "take_e1:lift",
+       223
+      ],
+      [
+       "e1:station",
+       235
+      ],
+      [
+       "take_b:rise",
+       244
+      ],
+      [
+       "take_b:over",
+       273
+      ],
+      [
+       "take_b:above",
+       285
+      ],
+      [
+       "take_b:down",
+       305
+      ],
+      [
+       "take_b:lift",
+       326
+      ],
+      [
+       "b:bring",
+       349
+      ],
+      [
+       "b:fit",
+       558
+      ],
+      [
+       "l:let_go",
+       575
+      ],
+      [
+       "take_a:rise",
+       588
+      ],
+      [
+       "take_a:over",
+       607
+      ],
+      [
+       "take_a:above",
+       619
+      ],
+      [
+       "take_a:down",
+       639
+      ],
+      [
+       "take_a:lift",
+       661
+      ],
+      [
+       "a:bring",
+       698
+      ],
+      [
+       "a:fit",
+       740
+      ],
+      [
+       "l:let_go",
+       757
+      ],
+      [
+       "e2:carry",
+       772
+      ],
+      [
+       "take_e2:rise",
+       776
+      ],
+      [
+       "take_e2:over",
+       793
+      ],
+      [
+       "take_e2:above",
+       805
+      ],
+      [
+       "take_e2:down",
+       825
+      ],
+      [
+       "take_e2:lift",
+       847
+      ],
+      [
+       "e2:bring",
+       876
+      ],
+      [
+       "e2:fit",
+       971
+      ],
+      [
+       "l:let_go",
+       989
+      ],
+      [
+       "l:away",
+       1011
+      ],
+      [
+       "down:lower",
+       1011
+      ],
+      [
+       "down:up",
+       1031
+      ]
+     ],
+     "unit": "d0",
+     "episode": 1
+    },
+    {
+     "credit": 0.2,
+     "reason": "ok",
+     "steps": 917,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 7,
+     "probes_passed": 7,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 1,
+     "shape_ok": false,
+     "twist_err_deg": 1.55,
+     "wall_s": 48.4,
+     "controller_s": 5.39,
+     "ref_failed": false,
+     "ref_declared": 896,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       15
+      ],
+      [
+       "up0:above",
+       26
+      ],
+      [
+       "up0:down",
+       46
+      ],
+      [
+       "up0:push",
+       55
+      ],
+      [
+       "up0:up",
+       60
+      ],
+      [
+       "take_e1:rise",
+       84
+      ],
+      [
+       "take_e1:over",
+       89
+      ],
+      [
+       "take_e1:above",
+       101
+      ],
+      [
+       "take_e1:down",
+       123
+      ],
+      [
+       "take_e1:lift",
+       146
+      ],
+      [
+       "e1:station",
+       156
+      ],
+      [
+       "take_b:rise",
+       156
+      ],
+      [
+       "take_b:over",
+       174
+      ],
+      [
+       "take_b:above",
+       187
+      ],
+      [
+       "take_b:down",
+       207
+      ],
+      [
+       "take_b:lift",
+       228
+      ],
+      [
+       "b:bring",
+       246
+      ],
+      [
+       "b:fit",
+       448
+      ],
+      [
+       "l:let_go",
+       465
+      ],
+      [
+       "take_a:rise",
+       481
+      ],
+      [
+       "take_a:over",
+       507
+      ],
+      [
+       "take_a:above",
+       519
+      ],
+      [
+       "take_a:down",
+       541
+      ],
+      [
+       "take_a:lift",
+       563
+      ],
+      [
+       "a:bring",
+       571
+      ],
+      [
+       "a:fit",
+       622
+      ],
+      [
+       "l:let_go",
+       639
+      ],
+      [
+       "e2:carry",
+       655
+      ],
+      [
+       "take_e2:rise",
+       659
+      ],
+      [
+       "take_e2:over",
+       693
+      ],
+      [
+       "take_e2:above",
+       705
+      ],
+      [
+       "take_e2:down",
+       724
+      ],
+      [
+       "take_e2:lift",
+       745
+      ],
+      [
+       "e2:bring",
+       760
+      ],
+      [
+       "e2:fit",
+       849
+      ],
+      [
+       "l:let_go",
+       866
+      ],
+      [
+       "l:away",
+       884
+      ],
+      [
+       "down:lower",
+       889
+      ],
+      [
+       "done",
+       896
+      ]
+     ],
+     "unit": "d0",
+     "episode": 2
+    },
+    {
+     "credit": 0.4,
+     "reason": "ok",
+     "steps": 1110,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 5,
+     "probes_passed": 5,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 2,
+     "shape_ok": false,
+     "twist_err_deg": 0.11,
+     "wall_s": 56.0,
+     "controller_s": 6.01,
+     "ref_failed": false,
+     "ref_declared": 1089,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       6
+      ],
+      [
+       "up0:above",
+       17
+      ],
+      [
+       "up0:down",
+       37
+      ],
+      [
+       "up0:push",
+       46
+      ],
+      [
+       "up0:up",
+       51
+      ],
+      [
+       "take_e1:rise",
+       75
+      ],
+      [
+       "take_e1:over",
+       79
+      ],
+      [
+       "take_e1:above",
+       91
+      ],
+      [
+       "take_e1:down",
+       112
+      ],
+      [
+       "take_e1:lift",
+       133
+      ],
+      [
+       "e1:station",
+       148
+      ],
+      [
+       "take_b:rise",
+       148
+      ],
+      [
+       "take_b:over",
+       164
+      ],
+      [
+       "take_b:above",
+       177
+      ],
+      [
+       "take_b:down",
+       197
+      ],
+      [
+       "take_b:lift",
+       218
+      ],
+      [
+       "b:bring",
+       235
+      ],
+      [
+       "b:fit",
+       531
+      ],
+      [
+       "l:let_go",
+       548
+      ],
+      [
+       "take_a:rise",
+       560
+      ],
+      [
+       "take_a:over",
+       584
+      ],
+      [
+       "take_a:above",
+       596
+      ],
+      [
+       "take_a:down",
+       616
+      ],
+      [
+       "take_a:lift",
+       638
+      ],
+      [
+       "a:bring",
+       677
+      ],
+      [
+       "a:fit",
+       728
+      ],
+      [
+       "l:let_go",
+       745
+      ],
+      [
+       "e2:carry",
+       761
+      ],
+      [
+       "take_e2:rise",
+       765
+      ],
+      [
+       "take_e2:over",
+       787
+      ],
+      [
+       "take_e2:above",
+       799
+      ],
+      [
+       "take_e2:down",
+       819
+      ],
+      [
+       "take_e2:lift",
+       841
+      ],
+      [
+       "e2:bring",
+       877
+      ],
+      [
+       "e2:fit",
+       962
+      ],
+      [
+       "l:let_go",
+       979
+      ],
+      [
+       "l:away",
+       997
+      ],
+      [
+       "down:lower",
+       1001
+      ],
+      [
+       "down:up",
+       1021
+      ],
+      [
+       "done",
+       1089
+      ]
+     ],
+     "unit": "d0",
+     "episode": 3
+    },
+    {
+     "credit": 0.2,
+     "reason": "ok",
+     "steps": 6000,
+     "end": "limit",
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 1,
+     "shape_ok": false,
+     "twist_err_deg": 0.3,
+     "wall_s": 185.5,
+     "controller_s": 15.97,
+     "ref_failed": true,
+     "ref_declared": null,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       6
+      ],
+      [
+       "up0:above",
+       17
+      ],
+      [
+       "up0:down",
+       37
+      ],
+      [
+       "up0:push",
+       46
+      ],
+      [
+       "up0:up",
+       51
+      ],
+      [
+       "up1:rise",
+       66
+      ],
+      [
+       "up1:over",
+       77
+      ],
+      [
+       "up1:above",
+       88
+      ],
+      [
+       "up1:down",
+       108
+      ],
+      [
+       "up1:push",
+       117
+      ],
+      [
+       "up1:up",
+       122
+      ],
+      [
+       "take_e1:rise",
+       146
+      ],
+      [
+       "take_e1:over",
+       164
+      ],
+      [
+       "take_e1:above",
+       176
+      ],
+      [
+       "take_e1:down",
+       197
+      ],
+      [
+       "take_e1:lift",
+       220
+      ],
+      [
+       "e1:station",
+       232
+      ],
+      [
+       "take_b:rise",
+       241
+      ],
+      [
+       "take_b:over",
+       260
+      ],
+      [
+       "take_b:above",
+       272
+      ],
+      [
+       "take_b:down",
+       292
+      ],
+      [
+       "take_b:lift",
+       313
+      ],
+      [
+       "b:bring",
+       337
+      ],
+      [
+       "b:fit",
+       652
+      ],
+      [
+       "l:let_go",
+       669
+      ],
+      [
+       "take_a:rise",
+       683
+      ],
+      [
+       "take_a:over",
+       720
+      ],
+      [
+       "take_a:above",
+       732
+      ],
+      [
+       "take_a:down",
+       752
+      ],
+      [
+       "take_a:lift",
+       774
+      ],
+      [
+       "a:bring",
+       814
+      ],
+      [
+       "a:fit",
+       858
+      ],
+      [
+       "l:let_go",
+       875
+      ],
+      [
+       "e2:carry",
+       890
+      ],
+      [
+       "take_e2:rise",
+       895
+      ],
+      [
+       "take_e2:over",
+       919
+      ],
+      [
+       "take_e2:above",
+       931
+      ],
+      [
+       "take_e2:down",
+       951
+      ],
+      [
+       "take_e2:lift",
+       973
+      ],
+      [
+       "e2:bring",
+       987
+      ],
+      [
+       "e2:fit",
+       1069
+      ],
+      [
+       "l:let_go",
+       1087
+      ],
+      [
+       "failed",
+       1207,
+       "l:away did not finish in 120 steps"
+      ]
+     ],
+     "unit": "d0",
+     "episode": 4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 3271,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 35,
+     "probes_passed": 35,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.5,
+     "wall_s": 96.4,
+     "controller_s": 7.34,
+     "ref_failed": false,
+     "ref_declared": 3250,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       18
+      ],
+      [
+       "up0:above",
+       29
+      ],
+      [
+       "up0:down",
+       49
+      ],
+      [
+       "up0:push",
+       59
+      ],
+      [
+       "up0:up",
+       64
+      ],
+      [
+       "take_e1:rise",
+       89
+      ],
+      [
+       "take_e1:over",
+       94
+      ],
+      [
+       "take_e1:above",
+       106
+      ],
+      [
+       "take_e1:down",
+       129
+      ],
+      [
+       "take_e1:lift",
+       152
+      ],
+      [
+       "e1:station",
+       162
+      ],
+      [
+       "take_b:rise",
+       162
+      ],
+      [
+       "take_b:over",
+       177
+      ],
+      [
+       "take_b:above",
+       191
+      ],
+      [
+       "take_b:down",
+       210
+      ],
+      [
+       "take_b:lift",
+       231
+      ],
+      [
+       "b:bring",
+       253
+      ],
+      [
+       "b:fit",
+       345
+      ],
+      [
+       "l:let_go",
+       362
+      ],
+      [
+       "take_a:rise",
+       369
+      ],
+      [
+       "take_a:over",
+       395
+      ],
+      [
+       "take_a:above",
+       407
+      ],
+      [
+       "take_a:down",
+       428
+      ],
+      [
+       "take_a:lift",
+       450
+      ],
+      [
+       "a:bring",
+       459
+      ],
+      [
+       "a:fit",
+       510
+      ],
+      [
+       "l:let_go",
+       527
+      ],
+      [
+       "e2:carry",
+       542
+      ],
+      [
+       "take_e2:rise",
+       546
+      ],
+      [
+       "take_e2:over",
+       567
+      ],
+      [
+       "take_e2:above",
+       579
+      ],
+      [
+       "take_e2:down",
+       599
+      ],
+      [
+       "take_e2:lift",
+       620
+      ],
+      [
+       "e2:bring",
+       632
+      ],
+      [
+       "e2:fit",
+       701
+      ],
+      [
+       "l:let_go",
+       718
+      ],
+      [
+       "l:away",
+       736
+      ],
+      [
+       "down:lower",
+       762
+      ],
+      [
+       "down:up",
+       782
+      ],
+      [
+       "done",
+       3250
+      ]
+     ],
+     "unit": "d0",
+     "episode": 5
+    },
+    {
+     "credit": 0.2,
+     "reason": "ok",
+     "steps": 973,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 8,
+     "probes_passed": 8,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 1,
+     "shape_ok": false,
+     "twist_err_deg": 2.51,
+     "wall_s": 39.0,
+     "controller_s": 2.62,
+     "ref_failed": false,
+     "ref_declared": 952,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       8
+      ],
+      [
+       "up0:above",
+       19
+      ],
+      [
+       "up0:down",
+       39
+      ],
+      [
+       "up0:push",
+       48
+      ],
+      [
+       "up0:up",
+       53
+      ],
+      [
+       "up1:rise",
+       68
+      ],
+      [
+       "up1:over",
+       84
+      ],
+      [
+       "up1:above",
+       95
+      ],
+      [
+       "up1:down",
+       114
+      ],
+      [
+       "up1:push",
+       123
+      ],
+      [
+       "up1:up",
+       128
+      ],
+      [
+       "take_e1:rise",
+       152
+      ],
+      [
+       "take_e1:over",
+       156
+      ],
+      [
+       "take_e1:above",
+       168
+      ],
+      [
+       "take_e1:down",
+       189
+      ],
+      [
+       "take_e1:lift",
+       210
+      ],
+      [
+       "e1:station",
+       223
+      ],
+      [
+       "take_b:rise",
+       232
+      ],
+      [
+       "take_b:over",
+       243
+      ],
+      [
+       "take_b:above",
+       255
+      ],
+      [
+       "take_b:down",
+       275
+      ],
+      [
+       "take_b:lift",
+       296
+      ],
+      [
+       "b:bring",
+       318
+      ],
+      [
+       "b:fit",
+       487
+      ],
+      [
+       "l:let_go",
+       504
+      ],
+      [
+       "take_a:rise",
+       517
+      ],
+      [
+       "take_a:over",
+       533
+      ],
+      [
+       "take_a:above",
+       545
+      ],
+      [
+       "take_a:down",
+       566
+      ],
+      [
+       "take_a:lift",
+       588
+      ],
+      [
+       "a:bring",
+       625
+      ],
+      [
+       "a:fit",
+       672
+      ],
+      [
+       "l:let_go",
+       689
+      ],
+      [
+       "e2:carry",
+       705
+      ],
+      [
+       "take_e2:rise",
+       709
+      ],
+      [
+       "take_e2:over",
+       745
+      ],
+      [
+       "take_e2:above",
+       757
+      ],
+      [
+       "take_e2:down",
+       777
+      ],
+      [
+       "take_e2:lift",
+       798
+      ],
+      [
+       "e2:bring",
+       815
+      ],
+      [
+       "e2:fit",
+       904
+      ],
+      [
+       "l:let_go",
+       921
+      ],
+      [
+       "l:away",
+       940
+      ],
+      [
+       "down:lower",
+       945
+      ],
+      [
+       "done",
+       952
+      ]
+     ],
+     "unit": "d0",
+     "episode": 6
+    },
+    {
+     "credit": 0.4,
+     "reason": "ok",
+     "steps": 1267,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 16,
+     "probes_passed": 16,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 2,
+     "shape_ok": false,
+     "twist_err_deg": 0.8,
+     "wall_s": 50.8,
+     "controller_s": 3.55,
+     "ref_failed": false,
+     "ref_declared": 1246,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       3
+      ],
+      [
+       "up0:above",
+       15
+      ],
+      [
+       "up0:down",
+       35
+      ],
+      [
+       "up0:push",
+       44
+      ],
+      [
+       "up0:up",
+       49
+      ],
+      [
+       "up1:rise",
+       64
+      ],
+      [
+       "up1:over",
+       80
+      ],
+      [
+       "up1:above",
+       91
+      ],
+      [
+       "up1:down",
+       111
+      ],
+      [
+       "up1:push",
+       119
+      ],
+      [
+       "up1:up",
+       124
+      ],
+      [
+       "take_e1:rise",
+       148
+      ],
+      [
+       "take_e1:over",
+       167
+      ],
+      [
+       "take_e1:above",
+       179
+      ],
+      [
+       "take_e1:down",
+       200
+      ],
+      [
+       "take_e1:lift",
+       222
+      ],
+      [
+       "e1:station",
+       259
+      ],
+      [
+       "take_b:rise",
+       268
+      ],
+      [
+       "take_b:over",
+       284
+      ],
+      [
+       "take_b:above",
+       296
+      ],
+      [
+       "take_b:down",
+       316
+      ],
+      [
+       "take_b:lift",
+       337
+      ],
+      [
+       "b:bring",
+       355
+      ],
+      [
+       "b:fit",
+       784
+      ],
+      [
+       "l:let_go",
+       801
+      ],
+      [
+       "take_a:rise",
+       813
+      ],
+      [
+       "take_a:over",
+       829
+      ],
+      [
+       "take_a:above",
+       841
+      ],
+      [
+       "take_a:down",
+       862
+      ],
+      [
+       "take_a:lift",
+       884
+      ],
+      [
+       "a:bring",
+       921
+      ],
+      [
+       "a:fit",
+       970
+      ],
+      [
+       "l:let_go",
+       987
+      ],
+      [
+       "e2:carry",
+       1003
+      ],
+      [
+       "take_e2:rise",
+       1007
+      ],
+      [
+       "take_e2:over",
+       1038
+      ],
+      [
+       "take_e2:above",
+       1050
+      ],
+      [
+       "take_e2:down",
+       1070
+      ],
+      [
+       "take_e2:lift",
+       1091
+      ],
+      [
+       "e2:bring",
+       1104
+      ],
+      [
+       "e2:fit",
+       1197
+      ],
+      [
+       "l:let_go",
+       1214
+      ],
+      [
+       "l:away",
+       1235
+      ],
+      [
+       "down:lower",
+       1239
+      ],
+      [
+       "done",
+       1246
+      ]
+     ],
+     "unit": "d0",
+     "episode": 7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 936,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 10,
+     "probes_passed": 10,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.57,
+     "wall_s": 37.0,
+     "controller_s": 3.18,
+     "ref_failed": false,
+     "ref_declared": 915,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       15
+      ],
+      [
+       "up0:above",
+       26
+      ],
+      [
+       "up0:down",
+       46
+      ],
+      [
+       "up0:push",
+       55
+      ],
+      [
+       "up0:up",
+       60
+      ],
+      [
+       "up1:rise",
+       75
+      ],
+      [
+       "up1:over",
+       88
+      ],
+      [
+       "up1:above",
+       99
+      ],
+      [
+       "up1:down",
+       119
+      ],
+      [
+       "up1:push",
+       128
+      ],
+      [
+       "up1:up",
+       133
+      ],
+      [
+       "take_e1:rise",
+       157
+      ],
+      [
+       "take_e1:over",
+       183
+      ],
+      [
+       "take_e1:above",
+       195
+      ],
+      [
+       "take_e1:down",
+       215
+      ],
+      [
+       "take_e1:lift",
+       236
+      ],
+      [
+       "e1:station",
+       247
+      ],
+      [
+       "take_b:rise",
+       256
+      ],
+      [
+       "take_b:over",
+       274
+      ],
+      [
+       "take_b:above",
+       286
+      ],
+      [
+       "take_b:down",
+       306
+      ],
+      [
+       "take_b:lift",
+       327
+      ],
+      [
+       "b:bring",
+       343
+      ],
+      [
+       "b:fit",
+       434
+      ],
+      [
+       "l:let_go",
+       451
+      ],
+      [
+       "take_a:rise",
+       457
+      ],
+      [
+       "take_a:over",
+       511
+      ],
+      [
+       "take_a:above",
+       523
+      ],
+      [
+       "take_a:down",
+       543
+      ],
+      [
+       "take_a:lift",
+       564
+      ],
+      [
+       "a:bring",
+       599
+      ],
+      [
+       "a:fit",
+       644
+      ],
+      [
+       "l:let_go",
+       661
+      ],
+      [
+       "e2:carry",
+       676
+      ],
+      [
+       "take_e2:rise",
+       680
+      ],
+      [
+       "take_e2:over",
+       703
+      ],
+      [
+       "take_e2:above",
+       715
+      ],
+      [
+       "take_e2:down",
+       735
+      ],
+      [
+       "take_e2:lift",
+       756
+      ],
+      [
+       "e2:bring",
+       769
+      ],
+      [
+       "e2:fit",
+       821
+      ],
+      [
+       "l:let_go",
+       838
+      ],
+      [
+       "l:away",
+       859
+      ],
+      [
+       "down:lower",
+       895
+      ],
+      [
+       "down:up",
+       915
+      ],
+      [
+       "done",
+       915
+      ]
+     ],
+     "unit": "d1",
+     "episode": 0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 990,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 18,
+     "probes_passed": 18,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.31,
+     "wall_s": 40.6,
+     "controller_s": 3.42,
+     "ref_failed": false,
+     "ref_declared": 969,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       10
+      ],
+      [
+       "up0:above",
+       21
+      ],
+      [
+       "up0:down",
+       41
+      ],
+      [
+       "up0:push",
+       50
+      ],
+      [
+       "up0:up",
+       55
+      ],
+      [
+       "up1:rise",
+       70
+      ],
+      [
+       "up1:over",
+       85
+      ],
+      [
+       "up1:above",
+       96
+      ],
+      [
+       "up1:down",
+       115
+      ],
+      [
+       "up1:push",
+       124
+      ],
+      [
+       "up1:up",
+       129
+      ],
+      [
+       "take_e1:rise",
+       153
+      ],
+      [
+       "take_e1:over",
+       158
+      ],
+      [
+       "take_e1:above",
+       170
+      ],
+      [
+       "take_e1:down",
+       192
+      ],
+      [
+       "take_e1:lift",
+       214
+      ],
+      [
+       "e1:station",
+       226
+      ],
+      [
+       "take_b:rise",
+       235
+      ],
+      [
+       "take_b:over",
+       252
+      ],
+      [
+       "take_b:above",
+       264
+      ],
+      [
+       "take_b:down",
+       284
+      ],
+      [
+       "take_b:lift",
+       305
+      ],
+      [
+       "b:bring",
+       322
+      ],
+      [
+       "b:fit",
+       371
+      ],
+      [
+       "l:let_go",
+       388
+      ],
+      [
+       "take_a:rise",
+       392
+      ],
+      [
+       "take_a:over",
+       416
+      ],
+      [
+       "take_a:above",
+       428
+      ],
+      [
+       "take_a:down",
+       449
+      ],
+      [
+       "take_a:lift",
+       471
+      ],
+      [
+       "a:bring",
+       481
+      ],
+      [
+       "a:fit",
+       515
+      ],
+      [
+       "l:let_go",
+       532
+      ],
+      [
+       "e2:carry",
+       547
+      ],
+      [
+       "take_e2:rise",
+       551
+      ],
+      [
+       "take_e2:over",
+       572
+      ],
+      [
+       "take_e2:above",
+       584
+      ],
+      [
+       "take_e2:down",
+       604
+      ],
+      [
+       "take_e2:lift",
+       625
+      ],
+      [
+       "e2:bring",
+       650
+      ],
+      [
+       "e2:fit",
+       704
+      ],
+      [
+       "l:let_go",
+       721
+      ],
+      [
+       "l:away",
+       742
+      ],
+      [
+       "down:lower",
+       788
+      ],
+      [
+       "down:up",
+       808
+      ],
+      [
+       "done",
+       969
+      ]
+     ],
+     "unit": "d1",
+     "episode": 1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 931,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 12,
+     "probes_passed": 12,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.22,
+     "wall_s": 38.1,
+     "controller_s": 3.73,
+     "ref_failed": false,
+     "ref_declared": 910,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       8
+      ],
+      [
+       "up0:above",
+       19
+      ],
+      [
+       "up0:down",
+       39
+      ],
+      [
+       "up0:push",
+       48
+      ],
+      [
+       "up0:up",
+       53
+      ],
+      [
+       "take_e1:rise",
+       77
+      ],
+      [
+       "take_e1:over",
+       81
+      ],
+      [
+       "take_e1:above",
+       93
+      ],
+      [
+       "take_e1:down",
+       114
+      ],
+      [
+       "take_e1:lift",
+       135
+      ],
+      [
+       "e1:station",
+       147
+      ],
+      [
+       "take_b:rise",
+       147
+      ],
+      [
+       "take_b:over",
+       165
+      ],
+      [
+       "take_b:above",
+       179
+      ],
+      [
+       "take_b:down",
+       198
+      ],
+      [
+       "take_b:lift",
+       219
+      ],
+      [
+       "b:bring",
+       241
+      ],
+      [
+       "b:fit",
+       287
+      ],
+      [
+       "l:let_go",
+       304
+      ],
+      [
+       "take_a:rise",
+       308
+      ],
+      [
+       "take_a:over",
+       323
+      ],
+      [
+       "take_a:above",
+       335
+      ],
+      [
+       "take_a:down",
+       355
+      ],
+      [
+       "take_a:lift",
+       376
+      ],
+      [
+       "a:bring",
+       411
+      ],
+      [
+       "a:fit",
+       455
+      ],
+      [
+       "l:let_go",
+       472
+      ],
+      [
+       "e2:carry",
+       487
+      ],
+      [
+       "take_e2:rise",
+       491
+      ],
+      [
+       "take_e2:over",
+       511
+      ],
+      [
+       "take_e2:above",
+       523
+      ],
+      [
+       "take_e2:down",
+       542
+      ],
+      [
+       "take_e2:lift",
+       563
+      ],
+      [
+       "e2:bring",
+       596
+      ],
+      [
+       "e2:fit",
+       646
+      ],
+      [
+       "l:let_go",
+       663
+      ],
+      [
+       "l:away",
+       683
+      ],
+      [
+       "down:lower",
+       729
+      ],
+      [
+       "down:up",
+       749
+      ],
+      [
+       "done",
+       910
+      ]
+     ],
+     "unit": "d1",
+     "episode": 2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 867,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 10,
+     "probes_passed": 10,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.21,
+     "wall_s": 40.3,
+     "controller_s": 3.52,
+     "ref_failed": false,
+     "ref_declared": 846,
+     "ref_events": [
+      [
+       "up1:rise",
+       0
+      ],
+      [
+       "up1:over",
+       17
+      ],
+      [
+       "up1:above",
+       28
+      ],
+      [
+       "up1:down",
+       47
+      ],
+      [
+       "up1:push",
+       56
+      ],
+      [
+       "up1:up",
+       61
+      ],
+      [
+       "take_e1:rise",
+       76
+      ],
+      [
+       "take_e1:over",
+       79
+      ],
+      [
+       "take_e1:above",
+       92
+      ],
+      [
+       "take_e1:down",
+       113
+      ],
+      [
+       "take_e1:lift",
+       134
+      ],
+      [
+       "e1:station",
+       153
+      ],
+      [
+       "take_b:rise",
+       162
+      ],
+      [
+       "take_b:over",
+       178
+      ],
+      [
+       "take_b:above",
+       190
+      ],
+      [
+       "take_b:down",
+       210
+      ],
+      [
+       "take_b:lift",
+       231
+      ],
+      [
+       "b:bring",
+       250
+      ],
+      [
+       "b:fit",
+       376
+      ],
+      [
+       "l:let_go",
+       393
+      ],
+      [
+       "take_a:rise",
+       399
+      ],
+      [
+       "take_a:over",
+       416
+      ],
+      [
+       "take_a:above",
+       428
+      ],
+      [
+       "take_a:down",
+       449
+      ],
+      [
+       "take_a:lift",
+       471
+      ],
+      [
+       "a:bring",
+       507
+      ],
+      [
+       "a:fit",
+       551
+      ],
+      [
+       "l:let_go",
+       568
+      ],
+      [
+       "e2:carry",
+       583
+      ],
+      [
+       "take_e2:rise",
+       587
+      ],
+      [
+       "take_e2:over",
+       628
+      ],
+      [
+       "take_e2:above",
+       640
+      ],
+      [
+       "take_e2:down",
+       659
+      ],
+      [
+       "take_e2:lift",
+       680
+      ],
+      [
+       "e2:bring",
+       702
+      ],
+      [
+       "e2:fit",
+       755
+      ],
+      [
+       "l:let_go",
+       772
+      ],
+      [
+       "l:away",
+       792
+      ],
+      [
+       "down:lower",
+       827
+      ],
+      [
+       "done",
+       846
+      ]
+     ],
+     "unit": "d1",
+     "episode": 3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 960,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 12,
+     "probes_passed": 12,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.12,
+     "wall_s": 40.1,
+     "controller_s": 3.42,
+     "ref_failed": false,
+     "ref_declared": 939,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       7
+      ],
+      [
+       "up0:above",
+       18
+      ],
+      [
+       "up0:down",
+       38
+      ],
+      [
+       "up0:push",
+       47
+      ],
+      [
+       "up0:up",
+       52
+      ],
+      [
+       "up1:rise",
+       67
+      ],
+      [
+       "up1:over",
+       81
+      ],
+      [
+       "up1:above",
+       92
+      ],
+      [
+       "up1:down",
+       111
+      ],
+      [
+       "up1:push",
+       120
+      ],
+      [
+       "up1:up",
+       125
+      ],
+      [
+       "take_e1:rise",
+       149
+      ],
+      [
+       "take_e1:over",
+       168
+      ],
+      [
+       "take_e1:above",
+       180
+      ],
+      [
+       "take_e1:down",
+       201
+      ],
+      [
+       "take_e1:lift",
+       222
+      ],
+      [
+       "e1:station",
+       255
+      ],
+      [
+       "take_b:rise",
+       264
+      ],
+      [
+       "take_b:over",
+       273
+      ],
+      [
+       "take_b:above",
+       285
+      ],
+      [
+       "take_b:down",
+       305
+      ],
+      [
+       "take_b:lift",
+       326
+      ],
+      [
+       "b:bring",
+       349
+      ],
+      [
+       "b:fit",
+       394
+      ],
+      [
+       "l:let_go",
+       411
+      ],
+      [
+       "take_a:rise",
+       415
+      ],
+      [
+       "take_a:over",
+       430
+      ],
+      [
+       "take_a:above",
+       442
+      ],
+      [
+       "take_a:down",
+       462
+      ],
+      [
+       "take_a:lift",
+       483
+      ],
+      [
+       "a:bring",
+       517
+      ],
+      [
+       "a:fit",
+       561
+      ],
+      [
+       "l:let_go",
+       578
+      ],
+      [
+       "e2:carry",
+       593
+      ],
+      [
+       "take_e2:rise",
+       597
+      ],
+      [
+       "take_e2:over",
+       615
+      ],
+      [
+       "take_e2:above",
+       627
+      ],
+      [
+       "take_e2:down",
+       647
+      ],
+      [
+       "take_e2:lift",
+       668
+      ],
+      [
+       "e2:bring",
+       684
+      ],
+      [
+       "e2:fit",
+       728
+      ],
+      [
+       "l:let_go",
+       745
+      ],
+      [
+       "l:away",
+       764
+      ],
+      [
+       "down:lower",
+       810
+      ],
+      [
+       "down:up",
+       830
+      ],
+      [
+       "done",
+       939
+      ]
+     ],
+     "unit": "d1",
+     "episode": 4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 1007,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 10,
+     "probes_passed": 10,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.19,
+     "wall_s": 44.2,
+     "controller_s": 3.79,
+     "ref_failed": false,
+     "ref_declared": 986,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       6
+      ],
+      [
+       "up0:above",
+       17
+      ],
+      [
+       "up0:down",
+       37
+      ],
+      [
+       "up0:push",
+       46
+      ],
+      [
+       "up0:up",
+       51
+      ],
+      [
+       "up1:rise",
+       66
+      ],
+      [
+       "up1:over",
+       80
+      ],
+      [
+       "up1:above",
+       91
+      ],
+      [
+       "up1:down",
+       110
+      ],
+      [
+       "up1:push",
+       119
+      ],
+      [
+       "up1:up",
+       124
+      ],
+      [
+       "take_e1:rise",
+       148
+      ],
+      [
+       "take_e1:over",
+       161
+      ],
+      [
+       "take_e1:above",
+       173
+      ],
+      [
+       "take_e1:down",
+       194
+      ],
+      [
+       "take_e1:lift",
+       216
+      ],
+      [
+       "e1:station",
+       228
+      ],
+      [
+       "take_b:rise",
+       237
+      ],
+      [
+       "take_b:over",
+       254
+      ],
+      [
+       "take_b:above",
+       266
+      ],
+      [
+       "take_b:down",
+       286
+      ],
+      [
+       "take_b:lift",
+       307
+      ],
+      [
+       "b:bring",
+       325
+      ],
+      [
+       "b:fit",
+       535
+      ],
+      [
+       "l:let_go",
+       552
+      ],
+      [
+       "take_a:rise",
+       559
+      ],
+      [
+       "take_a:over",
+       583
+      ],
+      [
+       "take_a:above",
+       595
+      ],
+      [
+       "take_a:down",
+       617
+      ],
+      [
+       "take_a:lift",
+       639
+      ],
+      [
+       "a:bring",
+       675
+      ],
+      [
+       "a:fit",
+       716
+      ],
+      [
+       "l:let_go",
+       733
+      ],
+      [
+       "e2:carry",
+       748
+      ],
+      [
+       "take_e2:rise",
+       752
+      ],
+      [
+       "take_e2:over",
+       779
+      ],
+      [
+       "take_e2:above",
+       791
+      ],
+      [
+       "take_e2:down",
+       811
+      ],
+      [
+       "take_e2:lift",
+       832
+      ],
+      [
+       "e2:bring",
+       845
+      ],
+      [
+       "e2:fit",
+       904
+      ],
+      [
+       "l:let_go",
+       921
+      ],
+      [
+       "l:away",
+       941
+      ],
+      [
+       "down:lower",
+       968
+      ],
+      [
+       "done",
+       986
+      ]
+     ],
+     "unit": "d1",
+     "episode": 5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 825,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 8,
+     "probes_passed": 8,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.41,
+     "wall_s": 37.7,
+     "controller_s": 3.49,
+     "ref_failed": false,
+     "ref_declared": 804,
+     "ref_events": [
+      [
+       "up1:rise",
+       0
+      ],
+      [
+       "up1:over",
+       19
+      ],
+      [
+       "up1:above",
+       30
+      ],
+      [
+       "up1:down",
+       49
+      ],
+      [
+       "up1:push",
+       58
+      ],
+      [
+       "up1:up",
+       63
+      ],
+      [
+       "take_e1:rise",
+       78
+      ],
+      [
+       "take_e1:over",
+       85
+      ],
+      [
+       "take_e1:above",
+       99
+      ],
+      [
+       "take_e1:down",
+       119
+      ],
+      [
+       "take_e1:lift",
+       140
+      ],
+      [
+       "e1:station",
+       169
+      ],
+      [
+       "take_b:rise",
+       178
+      ],
+      [
+       "take_b:over",
+       212
+      ],
+      [
+       "take_b:above",
+       224
+      ],
+      [
+       "take_b:down",
+       244
+      ],
+      [
+       "take_b:lift",
+       265
+      ],
+      [
+       "b:bring",
+       287
+      ],
+      [
+       "b:fit",
+       374
+      ],
+      [
+       "l:let_go",
+       391
+      ],
+      [
+       "take_a:rise",
+       396
+      ],
+      [
+       "take_a:over",
+       423
+      ],
+      [
+       "take_a:above",
+       435
+      ],
+      [
+       "take_a:down",
+       457
+      ],
+      [
+       "take_a:lift",
+       479
+      ],
+      [
+       "a:bring",
+       487
+      ],
+      [
+       "a:fit",
+       534
+      ],
+      [
+       "l:let_go",
+       551
+      ],
+      [
+       "e2:carry",
+       566
+      ],
+      [
+       "take_e2:rise",
+       570
+      ],
+      [
+       "take_e2:over",
+       595
+      ],
+      [
+       "take_e2:above",
+       607
+      ],
+      [
+       "take_e2:down",
+       627
+      ],
+      [
+       "take_e2:lift",
+       648
+      ],
+      [
+       "e2:bring",
+       656
+      ],
+      [
+       "e2:fit",
+       709
+      ],
+      [
+       "l:let_go",
+       726
+      ],
+      [
+       "l:away",
+       746
+      ],
+      [
+       "down:lower",
+       784
+      ],
+      [
+       "down:up",
+       804
+      ],
+      [
+       "done",
+       804
+      ]
+     ],
+     "unit": "d1",
+     "episode": 6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 977,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 10,
+     "probes_passed": 10,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.07,
+     "wall_s": 44.7,
+     "controller_s": 3.94,
+     "ref_failed": false,
+     "ref_declared": 956,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       13
+      ],
+      [
+       "up0:above",
+       24
+      ],
+      [
+       "up0:down",
+       44
+      ],
+      [
+       "up0:push",
+       53
+      ],
+      [
+       "up0:up",
+       58
+      ],
+      [
+       "up1:rise",
+       73
+      ],
+      [
+       "up1:over",
+       89
+      ],
+      [
+       "up1:above",
+       100
+      ],
+      [
+       "up1:down",
+       119
+      ],
+      [
+       "up1:push",
+       128
+      ],
+      [
+       "up1:up",
+       133
+      ],
+      [
+       "take_e1:rise",
+       157
+      ],
+      [
+       "take_e1:over",
+       176
+      ],
+      [
+       "take_e1:above",
+       188
+      ],
+      [
+       "take_e1:down",
+       209
+      ],
+      [
+       "take_e1:lift",
+       230
+      ],
+      [
+       "e1:station",
+       257
+      ],
+      [
+       "take_b:rise",
+       266
+      ],
+      [
+       "take_b:over",
+       276
+      ],
+      [
+       "take_b:above",
+       288
+      ],
+      [
+       "take_b:down",
+       308
+      ],
+      [
+       "take_b:lift",
+       329
+      ],
+      [
+       "b:bring",
+       352
+      ],
+      [
+       "b:fit",
+       557
+      ],
+      [
+       "l:let_go",
+       574
+      ],
+      [
+       "take_a:rise",
+       581
+      ],
+      [
+       "take_a:over",
+       605
+      ],
+      [
+       "take_a:above",
+       617
+      ],
+      [
+       "take_a:down",
+       637
+      ],
+      [
+       "take_a:lift",
+       658
+      ],
+      [
+       "a:bring",
+       668
+      ],
+      [
+       "a:fit",
+       703
+      ],
+      [
+       "l:let_go",
+       720
+      ],
+      [
+       "e2:carry",
+       735
+      ],
+      [
+       "take_e2:rise",
+       739
+      ],
+      [
+       "take_e2:over",
+       760
+      ],
+      [
+       "take_e2:above",
+       772
+      ],
+      [
+       "take_e2:down",
+       791
+      ],
+      [
+       "take_e2:lift",
+       813
+      ],
+      [
+       "e2:bring",
+       825
+      ],
+      [
+       "e2:fit",
+       866
+      ],
+      [
+       "l:let_go",
+       883
+      ],
+      [
+       "l:away",
+       905
+      ],
+      [
+       "down:lower",
+       937
+      ],
+      [
+       "done",
+       956
+      ]
+     ],
+     "unit": "d1",
+     "episode": 7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 903,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 17,
+     "probes_passed": 17,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.23,
+     "wall_s": 37.6,
+     "controller_s": 2.98,
+     "ref_failed": false,
+     "ref_declared": 882,
+     "ref_events": [
+      [
+       "up1:rise",
+       0
+      ],
+      [
+       "up1:over",
+       14
+      ],
+      [
+       "up1:above",
+       25
+      ],
+      [
+       "up1:down",
+       44
+      ],
+      [
+       "up1:push",
+       52
+      ],
+      [
+       "up1:up",
+       57
+      ],
+      [
+       "take_e1:rise",
+       72
+      ],
+      [
+       "take_e1:over",
+       76
+      ],
+      [
+       "take_e1:above",
+       90
+      ],
+      [
+       "take_e1:down",
+       110
+      ],
+      [
+       "take_e1:lift",
+       131
+      ],
+      [
+       "e1:station",
+       153
+      ],
+      [
+       "take_b:rise",
+       162
+      ],
+      [
+       "take_b:over",
+       172
+      ],
+      [
+       "take_b:above",
+       184
+      ],
+      [
+       "take_b:down",
+       204
+      ],
+      [
+       "take_b:lift",
+       225
+      ],
+      [
+       "b:bring",
+       247
+      ],
+      [
+       "b:fit",
+       286
+      ],
+      [
+       "l:let_go",
+       303
+      ],
+      [
+       "take_a:rise",
+       307
+      ],
+      [
+       "take_a:over",
+       325
+      ],
+      [
+       "take_a:above",
+       337
+      ],
+      [
+       "take_a:down",
+       357
+      ],
+      [
+       "take_a:lift",
+       379
+      ],
+      [
+       "a:bring",
+       418
+      ],
+      [
+       "a:fit",
+       461
+      ],
+      [
+       "l:let_go",
+       478
+      ],
+      [
+       "e2:carry",
+       492
+      ],
+      [
+       "take_e2:rise",
+       496
+      ],
+      [
+       "take_e2:over",
+       519
+      ],
+      [
+       "take_e2:above",
+       531
+      ],
+      [
+       "take_e2:down",
+       551
+      ],
+      [
+       "take_e2:lift",
+       572
+      ],
+      [
+       "e2:bring",
+       585
+      ],
+      [
+       "e2:fit",
+       622
+      ],
+      [
+       "l:let_go",
+       639
+      ],
+      [
+       "l:away",
+       659
+      ],
+      [
+       "down:lower",
+       704
+      ],
+      [
+       "down:up",
+       724
+      ],
+      [
+       "done",
+       882
+      ]
+     ],
+     "unit": "d2",
+     "episode": 0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 979,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 10,
+     "probes_passed": 10,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.3,
+     "wall_s": 40.4,
+     "controller_s": 3.47,
+     "ref_failed": false,
+     "ref_declared": 958,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       12
+      ],
+      [
+       "up0:above",
+       23
+      ],
+      [
+       "up0:down",
+       43
+      ],
+      [
+       "up0:push",
+       52
+      ],
+      [
+       "up0:up",
+       57
+      ],
+      [
+       "up1:rise",
+       72
+      ],
+      [
+       "up1:over",
+       90
+      ],
+      [
+       "up1:above",
+       101
+      ],
+      [
+       "up1:down",
+       120
+      ],
+      [
+       "up1:push",
+       129
+      ],
+      [
+       "up1:up",
+       134
+      ],
+      [
+       "take_e1:rise",
+       158
+      ],
+      [
+       "take_e1:over",
+       172
+      ],
+      [
+       "take_e1:above",
+       184
+      ],
+      [
+       "take_e1:down",
+       205
+      ],
+      [
+       "take_e1:lift",
+       226
+      ],
+      [
+       "e1:station",
+       249
+      ],
+      [
+       "take_b:rise",
+       258
+      ],
+      [
+       "take_b:over",
+       274
+      ],
+      [
+       "take_b:above",
+       286
+      ],
+      [
+       "take_b:down",
+       306
+      ],
+      [
+       "take_b:lift",
+       327
+      ],
+      [
+       "b:bring",
+       342
+      ],
+      [
+       "b:fit",
+       388
+      ],
+      [
+       "l:let_go",
+       405
+      ],
+      [
+       "take_a:rise",
+       409
+      ],
+      [
+       "take_a:over",
+       435
+      ],
+      [
+       "take_a:above",
+       447
+      ],
+      [
+       "take_a:down",
+       468
+      ],
+      [
+       "take_a:lift",
+       490
+      ],
+      [
+       "a:bring",
+       498
+      ],
+      [
+       "a:fit",
+       541
+      ],
+      [
+       "l:let_go",
+       558
+      ],
+      [
+       "e2:carry",
+       573
+      ],
+      [
+       "take_e2:rise",
+       577
+      ],
+      [
+       "take_e2:over",
+       628
+      ],
+      [
+       "take_e2:above",
+       640
+      ],
+      [
+       "take_e2:down",
+       659
+      ],
+      [
+       "take_e2:lift",
+       680
+      ],
+      [
+       "e2:bring",
+       713
+      ],
+      [
+       "e2:fit",
+       750
+      ],
+      [
+       "l:let_go",
+       767
+      ],
+      [
+       "l:away",
+       785
+      ],
+      [
+       "down:lower",
+       830
+      ],
+      [
+       "down:up",
+       850
+      ],
+      [
+       "done",
+       958
+      ]
+     ],
+     "unit": "d2",
+     "episode": 1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 865,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 8,
+     "probes_passed": 8,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.13,
+     "wall_s": 40.1,
+     "controller_s": 4.14,
+     "ref_failed": false,
+     "ref_declared": 844,
+     "ref_events": [
+      [
+       "up1:rise",
+       0
+      ],
+      [
+       "up1:over",
+       16
+      ],
+      [
+       "up1:above",
+       27
+      ],
+      [
+       "up1:down",
+       46
+      ],
+      [
+       "up1:push",
+       55
+      ],
+      [
+       "up1:up",
+       60
+      ],
+      [
+       "take_e1:rise",
+       75
+      ],
+      [
+       "take_e1:over",
+       85
+      ],
+      [
+       "take_e1:above",
+       99
+      ],
+      [
+       "take_e1:down",
+       119
+      ],
+      [
+       "take_e1:lift",
+       140
+      ],
+      [
+       "e1:station",
+       151
+      ],
+      [
+       "take_b:rise",
+       160
+      ],
+      [
+       "take_b:over",
+       178
+      ],
+      [
+       "take_b:above",
+       190
+      ],
+      [
+       "take_b:down",
+       210
+      ],
+      [
+       "take_b:lift",
+       231
+      ],
+      [
+       "b:bring",
+       247
+      ],
+      [
+       "b:fit",
+       297
+      ],
+      [
+       "l:let_go",
+       314
+      ],
+      [
+       "take_a:rise",
+       318
+      ],
+      [
+       "take_a:over",
+       345
+      ],
+      [
+       "take_a:above",
+       357
+      ],
+      [
+       "take_a:down",
+       379
+      ],
+      [
+       "take_a:lift",
+       401
+      ],
+      [
+       "a:bring",
+       409
+      ],
+      [
+       "a:fit",
+       451
+      ],
+      [
+       "l:let_go",
+       468
+      ],
+      [
+       "e2:carry",
+       483
+      ],
+      [
+       "take_e2:rise",
+       487
+      ],
+      [
+       "take_e2:over",
+       508
+      ],
+      [
+       "take_e2:above",
+       520
+      ],
+      [
+       "take_e2:down",
+       540
+      ],
+      [
+       "take_e2:lift",
+       561
+      ],
+      [
+       "e2:bring",
+       599
+      ],
+      [
+       "e2:fit",
+       634
+      ],
+      [
+       "l:let_go",
+       651
+      ],
+      [
+       "l:away",
+       668
+      ],
+      [
+       "down:lower",
+       713
+      ],
+      [
+       "down:up",
+       733
+      ],
+      [
+       "done",
+       844
+      ]
+     ],
+     "unit": "d2",
+     "episode": 2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 862,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 4,
+     "probes_passed": 4,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.2,
+     "wall_s": 40.4,
+     "controller_s": 3.77,
+     "ref_failed": false,
+     "ref_declared": 841,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       9
+      ],
+      [
+       "up0:above",
+       20
+      ],
+      [
+       "up0:down",
+       40
+      ],
+      [
+       "up0:push",
+       49
+      ],
+      [
+       "up0:up",
+       54
+      ],
+      [
+       "take_e1:rise",
+       78
+      ],
+      [
+       "take_e1:over",
+       84
+      ],
+      [
+       "take_e1:above",
+       96
+      ],
+      [
+       "take_e1:down",
+       117
+      ],
+      [
+       "take_e1:lift",
+       138
+      ],
+      [
+       "e1:station",
+       157
+      ],
+      [
+       "take_b:rise",
+       157
+      ],
+      [
+       "take_b:over",
+       176
+      ],
+      [
+       "take_b:above",
+       189
+      ],
+      [
+       "take_b:down",
+       209
+      ],
+      [
+       "take_b:lift",
+       230
+      ],
+      [
+       "b:bring",
+       250
+      ],
+      [
+       "b:fit",
+       300
+      ],
+      [
+       "l:let_go",
+       317
+      ],
+      [
+       "take_a:rise",
+       321
+      ],
+      [
+       "take_a:over",
+       337
+      ],
+      [
+       "take_a:above",
+       349
+      ],
+      [
+       "take_a:down",
+       369
+      ],
+      [
+       "take_a:lift",
+       391
+      ],
+      [
+       "a:bring",
+       428
+      ],
+      [
+       "a:fit",
+       472
+      ],
+      [
+       "l:let_go",
+       489
+      ],
+      [
+       "e2:carry",
+       504
+      ],
+      [
+       "take_e2:rise",
+       508
+      ],
+      [
+       "take_e2:over",
+       529
+      ],
+      [
+       "take_e2:above",
+       541
+      ],
+      [
+       "take_e2:down",
+       561
+      ],
+      [
+       "take_e2:lift",
+       582
+      ],
+      [
+       "e2:bring",
+       593
+      ],
+      [
+       "e2:fit",
+       631
+      ],
+      [
+       "l:let_go",
+       648
+      ],
+      [
+       "l:away",
+       668
+      ],
+      [
+       "down:lower",
+       713
+      ],
+      [
+       "down:up",
+       733
+      ],
+      [
+       "done",
+       841
+      ]
+     ],
+     "unit": "d2",
+     "episode": 3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 964,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 7,
+     "probes_passed": 7,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.07,
+     "wall_s": 42.5,
+     "controller_s": 3.31,
+     "ref_failed": false,
+     "ref_declared": 943,
+     "ref_events": [
+      [
+       "up1:rise",
+       0
+      ],
+      [
+       "up1:over",
+       14
+      ],
+      [
+       "up1:above",
+       25
+      ],
+      [
+       "up1:down",
+       45
+      ],
+      [
+       "up1:push",
+       54
+      ],
+      [
+       "up1:up",
+       59
+      ],
+      [
+       "take_e1:rise",
+       74
+      ],
+      [
+       "take_e1:over",
+       82
+      ],
+      [
+       "take_e1:above",
+       96
+      ],
+      [
+       "take_e1:down",
+       116
+      ],
+      [
+       "take_e1:lift",
+       137
+      ],
+      [
+       "e1:station",
+       166
+      ],
+      [
+       "take_b:rise",
+       175
+      ],
+      [
+       "take_b:over",
+       193
+      ],
+      [
+       "take_b:above",
+       205
+      ],
+      [
+       "take_b:down",
+       225
+      ],
+      [
+       "take_b:lift",
+       246
+      ],
+      [
+       "b:bring",
+       263
+      ],
+      [
+       "b:fit",
+       372
+      ],
+      [
+       "l:let_go",
+       389
+      ],
+      [
+       "take_a:rise",
+       393
+      ],
+      [
+       "take_a:over",
+       419
+      ],
+      [
+       "take_a:above",
+       431
+      ],
+      [
+       "take_a:down",
+       451
+      ],
+      [
+       "take_a:lift",
+       473
+      ],
+      [
+       "a:bring",
+       482
+      ],
+      [
+       "a:fit",
+       524
+      ],
+      [
+       "l:let_go",
+       541
+      ],
+      [
+       "e2:carry",
+       556
+      ],
+      [
+       "take_e2:rise",
+       560
+      ],
+      [
+       "take_e2:over",
+       577
+      ],
+      [
+       "take_e2:above",
+       589
+      ],
+      [
+       "take_e2:down",
+       609
+      ],
+      [
+       "take_e2:lift",
+       630
+      ],
+      [
+       "e2:bring",
+       647
+      ],
+      [
+       "e2:fit",
+       683
+      ],
+      [
+       "l:let_go",
+       700
+      ],
+      [
+       "l:away",
+       717
+      ],
+      [
+       "down:lower",
+       762
+      ],
+      [
+       "down:up",
+       782
+      ],
+      [
+       "done",
+       943
+      ]
+     ],
+     "unit": "d2",
+     "episode": 4
+    },
+    {
+     "credit": 0.4,
+     "reason": "ok",
+     "steps": 6000,
+     "end": "limit",
+     "sim_fault": false,
+     "probes": 65,
+     "probes_passed": 65,
+     "probes_idle_skipped": 0,
+     "joints_home": 2,
+     "joints_counted": 2,
+     "shape_ok": false,
+     "twist_err_deg": null,
+     "wall_s": 136.1,
+     "controller_s": 10.51,
+     "ref_failed": true,
+     "ref_declared": null,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       1
+      ],
+      [
+       "up0:above",
+       12
+      ],
+      [
+       "up0:down",
+       32
+      ],
+      [
+       "up0:push",
+       41
+      ],
+      [
+       "up0:up",
+       46
+      ],
+      [
+       "take_e1:rise",
+       70
+      ],
+      [
+       "take_e1:over",
+       84
+      ],
+      [
+       "take_e1:above",
+       96
+      ],
+      [
+       "take_e1:down",
+       117
+      ],
+      [
+       "take_e1:lift",
+       138
+      ],
+      [
+       "e1:station",
+       172
+      ],
+      [
+       "take_b:rise",
+       172
+      ],
+      [
+       "take_b:over",
+       189
+      ],
+      [
+       "take_b:above",
+       202
+      ],
+      [
+       "take_b:down",
+       222
+      ],
+      [
+       "take_b:lift",
+       243
+      ],
+      [
+       "b:bring",
+       261
+      ],
+      [
+       "b:fit",
+       307
+      ],
+      [
+       "l:let_go",
+       324
+      ],
+      [
+       "take_a:rise",
+       328
+      ],
+      [
+       "take_a:over",
+       346
+      ],
+      [
+       "take_a:above",
+       358
+      ],
+      [
+       "take_a:down",
+       380
+      ],
+      [
+       "take_a:lift",
+       402
+      ],
+      [
+       "a:bring",
+       437
+      ],
+      [
+       "a:fit",
+       474
+      ],
+      [
+       "l:let_go",
+       491
+      ],
+      [
+       "e2:carry",
+       506
+      ],
+      [
+       "take_e2:rise",
+       510
+      ],
+      [
+       "failed",
+       633,
+       "take_e2:over did not finish in 100 steps"
+      ]
+     ],
+     "unit": "d2",
+     "episode": 5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 948,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 6,
+     "probes_passed": 6,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.15,
+     "wall_s": 39.3,
+     "controller_s": 3.11,
+     "ref_failed": false,
+     "ref_declared": 927,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       18
+      ],
+      [
+       "up0:above",
+       29
+      ],
+      [
+       "up0:down",
+       49
+      ],
+      [
+       "up0:push",
+       59
+      ],
+      [
+       "up0:up",
+       64
+      ],
+      [
+       "up1:rise",
+       79
+      ],
+      [
+       "up1:over",
+       93
+      ],
+      [
+       "up1:above",
+       104
+      ],
+      [
+       "up1:down",
+       123
+      ],
+      [
+       "up1:push",
+       132
+      ],
+      [
+       "up1:up",
+       137
+      ],
+      [
+       "take_e1:rise",
+       161
+      ],
+      [
+       "take_e1:over",
+       192
+      ],
+      [
+       "take_e1:above",
+       204
+      ],
+      [
+       "take_e1:down",
+       225
+      ],
+      [
+       "take_e1:lift",
+       247
+      ],
+      [
+       "e1:station",
+       255
+      ],
+      [
+       "take_b:rise",
+       264
+      ],
+      [
+       "take_b:over",
+       280
+      ],
+      [
+       "take_b:above",
+       292
+      ],
+      [
+       "take_b:down",
+       312
+      ],
+      [
+       "take_b:lift",
+       333
+      ],
+      [
+       "b:bring",
+       348
+      ],
+      [
+       "b:fit",
+       394
+      ],
+      [
+       "l:let_go",
+       411
+      ],
+      [
+       "take_a:rise",
+       415
+      ],
+      [
+       "take_a:over",
+       440
+      ],
+      [
+       "take_a:above",
+       452
+      ],
+      [
+       "take_a:down",
+       472
+      ],
+      [
+       "take_a:lift",
+       494
+      ],
+      [
+       "a:bring",
+       503
+      ],
+      [
+       "a:fit",
+       550
+      ],
+      [
+       "l:let_go",
+       567
+      ],
+      [
+       "e2:carry",
+       582
+      ],
+      [
+       "take_e2:rise",
+       586
+      ],
+      [
+       "take_e2:over",
+       604
+      ],
+      [
+       "take_e2:above",
+       616
+      ],
+      [
+       "take_e2:down",
+       636
+      ],
+      [
+       "take_e2:lift",
+       657
+      ],
+      [
+       "e2:bring",
+       684
+      ],
+      [
+       "e2:fit",
+       720
+      ],
+      [
+       "l:let_go",
+       737
+      ],
+      [
+       "l:away",
+       754
+      ],
+      [
+       "down:lower",
+       799
+      ],
+      [
+       "down:up",
+       819
+      ],
+      [
+       "done",
+       927
+      ]
+     ],
+     "unit": "d2",
+     "episode": 6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 900,
+     "end": "done",
+     "sim_fault": false,
+     "probes": 14,
+     "probes_passed": 14,
+     "probes_idle_skipped": 0,
+     "joints_home": 3,
+     "joints_counted": 3,
+     "shape_ok": true,
+     "twist_err_deg": 0.28,
+     "wall_s": 30.0,
+     "controller_s": 2.49,
+     "ref_failed": false,
+     "ref_declared": 879,
+     "ref_events": [
+      [
+       "up0:rise",
+       0
+      ],
+      [
+       "up0:over",
+       11
+      ],
+      [
+       "up0:above",
+       22
+      ],
+      [
+       "up0:down",
+       42
+      ],
+      [
+       "up0:push",
+       51
+      ],
+      [
+       "up0:up",
+       56
+      ],
+      [
+       "take_e1:rise",
+       80
+      ],
+      [
+       "take_e1:over",
+       92
+      ],
+      [
+       "take_e1:above",
+       104
+      ],
+      [
+       "take_e1:down",
+       125
+      ],
+      [
+       "take_e1:lift",
+       146
+      ],
+      [
+       "e1:station",
+       168
+      ],
+      [
+       "take_b:rise",
+       168
+      ],
+      [
+       "take_b:over",
+       182
+      ],
+      [
+       "take_b:above",
+       196
+      ],
+      [
+       "take_b:down",
+       215
+      ],
+      [
+       "take_b:lift",
+       236
+      ],
+      [
+       "b:bring",
+       258
+      ],
+      [
+       "b:fit",
+       307
+      ],
+      [
+       "l:let_go",
+       324
+      ],
+      [
+       "take_a:rise",
+       328
+      ],
+      [
+       "take_a:over",
+       354
+      ],
+      [
+       "take_a:above",
+       366
+      ],
+      [
+       "take_a:down",
+       387
+      ],
+      [
+       "take_a:lift",
+       409
+      ],
+      [
+       "a:bring",
+       417
+      ],
+      [
+       "a:fit",
+       460
+      ],
+      [
+       "l:let_go",
+       477
+      ],
+      [
+       "e2:carry",
+       492
+      ],
+      [
+       "take_e2:rise",
+       496
+      ],
+      [
+       "take_e2:over",
+       549
+      ],
+      [
+       "take_e2:above",
+       561
+      ],
+      [
+       "take_e2:down",
+       580
+      ],
+      [
+       "take_e2:lift",
+       601
+      ],
+      [
+       "e2:bring",
+       635
+      ],
+      [
+       "e2:fit",
+       671
+      ],
+      [
+       "l:let_go",
+       688
+      ],
+      [
+       "l:away",
+       706
+      ],
+      [
+       "down:lower",
+       751
+      ],
+      [
+       "down:up",
+       771
+      ],
+      [
+       "done",
+       879
+      ]
+     ],
+     "unit": "d2",
+     "episode": 7
+    }
+   ],
+   "window": {
+    "run_per_unit": {
+     "d0": 2438.0,
+     "d1": 1236.6,
+     "d2": 1217.3
+    },
+    "run": 2438.0,
+    "phase_mean_cost": {
+     "b:fit": 683.6,
+     "a:fit": 848.3,
+     "e2:fit": 1033.2
+    },
+    "phase": 1033.2,
+    "cycle_steps": 2400,
+    "need": 20663.5,
+    "window_steps": 21600,
+    "whole_runs_in_window": 8.86,
+    "phase_tries_in_half": 10.45
+   },
+   "written_utc": "2026-11-29T06:04:42Z"
+  }
+ ]
+}
