@@ -365,7 +365,7 @@ protective stop), `full_at` 0.98.
 
 ## 7. The online variant (experiment, 2026-11-17; never merged into main)
 
-On the experiment branch `exp/online-graded-episode` the agent no longer leaves a program for this grader: it plays
+In the online variant (draft pull request #106) the agent no longer leaves a program for this grader: it plays
 ONE graded episode itself, during its session, and `verify.py` scores the record of that episode. Everything above
 (the cell, the hidden set, the reference program, the givens) is unchanged, and so is the commissioning service until
 the graded episode starts (it then closes, O13 below); the offline grader is `verify.py` on main.

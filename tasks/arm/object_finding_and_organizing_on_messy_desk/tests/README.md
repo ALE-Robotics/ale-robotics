@@ -52,9 +52,9 @@ rules below).
 - **The reference** (`solution/solve.sh`): main's installation of the privileged controller into the submission
   first, then the online variant's drive of the graded episode, so the snapshot holds the reference program.
 
-## Online variant (experimental branch `exp/online-graded-episode`, 2026-11-17)
+## Online variant (draft pull request #106, 2026-11-17, not merged)
 
-On this branch the agent plays ONE hidden episode itself, during its session, and the verifier scores
+In that variant the agent plays ONE hidden episode itself, during its session, and the verifier scores
 the record of that episode; no program of the agent runs after the session.
 
 - **The graded episode** is `hidden-1`, the second of the three seeds in `episodes.json` (the offline
