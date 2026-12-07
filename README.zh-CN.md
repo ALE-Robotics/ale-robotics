@@ -205,7 +205,10 @@ uv run pytest -q
 本仓库于 2026-09-07 随项目从 "ALE Robotics" 更名为 Agentic Robotics Benchmark 而以全新历史创建，
 取代两个已归档的仓库：`ale-robotics-benchmark-private`（维护者的任务仓库；ALE 之前的任务形态及其
 harness 在其 tag `legacy-harness-final`）与 `ale-robotics-benchmark`（公开镜像，tag
-`legacy-v0.5-final`）。这里不复活其中任何一个。
+`legacy-v0.5-final`）。
+
+自 2026-12-07 起，尚未发布的任务在私有的工作区里开发（一题一个），发布时进入本仓库；本仓库里的任务保持完整、公开
+（[`docs/unreleased-tasks.md`](docs/unreleased-tasks.md)）。
 
 2026-11-03 起，任务改用引擎的 Harbor 格式（`vendor/ale` 钉在 `1cdbc02`）：`task.yaml` 改为
 `task.toml`，`image/` 改为 `environment/`，`setup/` 改为 `environment/setup/`，`verify/` 改为
