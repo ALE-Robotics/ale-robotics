@@ -150,6 +150,8 @@ task to confirm the new location serves the files.
 - a verifier-side URL in its `tests/grader_config.json` (a URL under the task's own folder of a Hub dataset) names
   another endpoint or dataset than `task-assets.toml`.
 
+A list or URL that names an unreleased address (section 7) is such a disagreement: it fails here.
+
 CI does not download anything; the downloads happen in the image build that `ale validate` runs.
 
 ## 6. This flow and the engine's `ale assets`
@@ -162,3 +164,11 @@ repository keeps the flow above: one dataset, named in `task-assets.toml`, whose
 pinned per task by a dataset commit and a sha256 per file. Moving to the engine's mechanism would mean a new dataset
 for this repository (`ale-robo/ale-robotics`) holding every task's files.
 `.gitignore` lists the engine's asset roots and `environment/setup/assets/`, so that nothing placed there reaches git.
+
+## 7. A task that is not released yet
+
+A task that is still developed outside this repository keeps its files outside the public dataset. Its lists have the
+same form with another `endpoint` and a `repo` of the form `unreleased/u<40 hex>`, and they are no part of this
+repository: `check` fails them here, and `sync` would rewrite them. Where such tasks are kept, both commands take
+`--unreleased-config FILE`; `release` rewrites a task's lists and verifier-side URLs to the dataset when the task is
+released, and `seal` is the reverse. [`unreleased-tasks.md`](unreleased-tasks.md) section 5 has the details.

@@ -134,6 +134,9 @@ instructions and the results of both.
 
 `.github/workflows/pr-checks.yml`, no secrets needed, so it runs on forks too:
 
+- first, a search of `tasks/` and `tests/` for material of an unreleased task (its marker, an
+  unreleased asset address): such a task enters this repository when it is released, not
+  before ([`docs/unreleased-tasks.md`](docs/unreleased-tasks.md));
 - the pinned engine's `ale lint` over `tasks/` and `templates/`;
 - the domain lint (`scripts/lint_domain.py`): a hardware-invariant metric that is a score
   (`metric` in `tests/anchor.json`; a `direction` other than `higher` is refused), a record

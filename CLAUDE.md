@@ -38,8 +38,12 @@
 - Two repositories are **archived, not maintained**: `ale-robotics-benchmark-private` (the
   maintainers' repository this one grew out of; the pre-ALE task form and its harness sit at
   its tag `legacy-harness-final`) and `ale-robotics-benchmark` (the public mirror, tag
-  `legacy-v0.5-final`). Do not revive them, do not cite their paths (`ale-domain/`,
-  `contrib-staging/`), and do not re-introduce their vocabulary (promote, publish, mirror).
+  `legacy-v0.5-final`). Do not cite their paths (`ale-domain/`, `contrib-staging/`) and do
+  not re-introduce their vocabulary (promote, publish, mirror).
+- **Unreleased tasks** (owner decision, 2026-12-07): a new task is developed and validated
+  in a private per-task workspace and enters this repository when it is released. Tasks in
+  this repository stay whole and public. What an unreleased task carries and the tools here
+  that work on one: `docs/unreleased-tasks.md`.
 
 ## Workflow rules (every session)
 
@@ -163,11 +167,21 @@ tasks/<platform>/<slug>/
   or grader; the practice grader prints the raw metric only), image hygiene, anchor
   provenance (never a published figure), `task.toml` completeness, the organization
   `grounded-intelligence-initiative` in `[task].name`, a `[metadata].platform` from
-  `tasks/platforms.json` and placement at `tasks/<platform>/<slug>/`.
+  `tasks/platforms.json`, placement at `tasks/<platform>/<slug>/`, and no material of an
+  unreleased task (its marker, a marker comment, an unreleased asset address);
+  `--unreleased` is the mode for unreleased tasks.
 - `scripts/task_assets.py check`: every task's `environment/assets.sha256` names the dataset
   in `task-assets.toml`, its `environment/fetch_assets.py` is byte-identical to
   `shared/task_assets/fetch_assets.py`, and a verifier-side archive's URL in its
-  `tests/grader_config.json` names the same dataset.
+  `tests/grader_config.json` names the same dataset. An unreleased asset list fails it
+  unless `--unreleased-config` is given, which this repository never does.
+- **Unreleased tasks** (`docs/unreleased-tasks.md`): `scripts/unreleased.py` owns the marker
+  and the form of an unreleased asset address; `scripts/compose_overlay.py` lays such a task
+  over a commit of this repository as one commit, in a clone that cannot push; the gate
+  refuses to write the run records of a task kept outside this repository (`--repo`) into
+  this checkout; CI's first step fails on a marker or an unreleased asset address in
+  `tasks/` or `tests/`. No test here spells the marker prefix or such an address out: they
+  are built from `scripts/unreleased.py` at run time.
 - The worked example (`tasks/space/fault_adaptive_spacecraft_docking`) validates in well
   under a minute once its image is built (`validate-44ad164a` on 1cdbc02); the template has
   the same machinery and stops at `needs_anchor` until its reference solution is recorded.
@@ -234,7 +248,9 @@ task after it lands, so the copy a maintainer validated is the copy that scores.
   push a branch (here or on a fork) adding
   `tasks/<platform>/<name>/`, and open the pull request; CI
   (`.github/workflows/pr-checks.yml`: no secrets, so fork pull requests run it) is the same
-  for everyone. No staging area, no promote step, no public mirror: the repository is public.
+  for everyone. No staging area and no promote step: a task in this repository is whole and
+  public. An unreleased task is developed in a private per-task workspace and enters this
+  repository when it is released (`docs/unreleased-tasks.md`).
 - Before the pull request a contributor runs the gate
   (`uv run ale-onboard --gate-only tasks/<platform>/<slug> --json`, which runs `ale lint`
   over `tasks/` and `templates/` and `ale validate` on the folder) until it answers `built`,
@@ -283,6 +299,9 @@ uv run ale-onboard <spec>.yaml --json
 uv run ale-onboard --gate-only tasks/<platform>/<slug> --json     # the benchmark's gate: built | needs_anchor | ...
 uv run python scripts/lint_domain.py .
 python3 scripts/task_assets.py check     # every task's asset list vs task-assets.toml (sync to fix)
+uv run python scripts/lint_domain.py --unreleased <workspace>     # an unreleased task (docs/unreleased-tasks.md)
+python3 scripts/compose_overlay.py compose --base <commit> --workspace <clone> --commit <sha> --json
+#   an unreleased task over a commit of this repository, in a clone whose push URL is disabled
 cd shared && python3 -m robotics_grader.selftest
 cd vendor/ale && VIRTUAL_ENV= uv run python ../../scripts/export_registry.py --tasks ../../tasks \
     --history ../../identity-history.json --out registry.json
