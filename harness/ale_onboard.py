@@ -709,6 +709,22 @@ def onboard(spec: dict[str, Any] | Path, *, repo: Path | None = None, force: boo
                      validate_timeout=validate_timeout)
 
 
+def runs_dir_refusal(repo: Path, runs_dir: Path) -> str | None:
+    """Why the gate does not run with this repository root and this runs folder, or None.
+
+    A `--repo` outside this repository is a task kept elsewhere: one that is not released
+    here (docs/unreleased-tasks.md). Its run records hold the task (the instruction, the
+    grader's output, the reference solution's run), so they must not be written into this
+    checkout, which can push to the public repository. Both paths are compared resolved."""
+    here = REPO_ROOT.resolve()
+    repo, runs_dir = repo.resolve(), runs_dir.resolve()
+    if repo != here and here not in repo.parents and (runs_dir == here or here in runs_dir.parents):
+        return (f"--repo {repo} is outside this repository and the runs folder {runs_dir} is "
+                f"inside it: the run records of a task kept elsewhere must not land in this "
+                f"checkout. Pass --runs-dir with a folder outside {here}.")
+    return None
+
+
 def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
               validate_timeout: int = 14400) -> OnboardResult:
     """Lint, validate — and classify the honest outcome.
@@ -745,7 +761,14 @@ def run_gates(*, task: str, task_dir: Path, repo: Path, runs_dir: Path,
     value is not recorded (the grader's verdict says `anchor_recorded` 0, or
     tests/anchor.json holds no `value`). It comes before the other classifications, as it
     always did: the first thing such a task needs is the number.
+
+    Nothing runs when `repo` lies outside this repository and `runs_dir` inside it
+    (`runs_dir_refusal`): that is an `error`. `runs_dir` is made absolute first, because
+    the engine runs in vendor/ale and would read a relative path from there.
     """
+    runs_dir = runs_dir.resolve()
+    if refusal := runs_dir_refusal(repo, runs_dir):
+        return OnboardResult(status="error", task=task, task_dir=str(task_dir), detail=refusal)
     linted = lint(repo)
     if linted.returncode != 0:
         return OnboardResult(
@@ -1189,7 +1212,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=DOMAIN_ROOT,
                         help="the repository root holding tasks/ and templates/ "
                              "(default: this repository)")
-    parser.add_argument("--runs-dir", type=Path, default=None)
+    parser.add_argument("--runs-dir", type=Path, default=None,
+                        help="where `ale validate` writes its run records (default: runs/ in "
+                             "this repository); made absolute. With a --repo outside this "
+                             "repository it must lie outside it too")
     parser.add_argument("--force", action="store_true",
                         help="overwrite an existing task folder")
     parser.add_argument("--no-gate", action="store_true",
@@ -1198,7 +1224,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print the result as JSON")
     args = parser.parse_args(argv)
 
-    runs_dir = args.runs_dir or (REPO_ROOT / "runs")
+    # Absolute, from the caller's directory: the engine runs in vendor/ale, where a relative
+    # path would put the run records inside this checkout and the gate would not find them.
+    runs_dir = (args.runs_dir or (REPO_ROOT / "runs")).resolve()
     if args.gate_only:
         task_dir = args.gate_only.resolve()
         result = run_gates(task=task_dir.name, task_dir=task_dir, repo=args.repo.resolve(),
