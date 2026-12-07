@@ -483,6 +483,8 @@ def test_a_bad_unreleased_configuration_is_refused(tmp_path, text, needle):
     assert needle in str(refused.value)
     with pytest.raises(SystemExit):
         TA.load_unreleased_config(tmp_path / "no-such-file.toml")
+    path.write_text(f'endpoint = "{STORE}"\nrepo = "{UN.UNRELEASED_REPO_PATTERN}"\n')      # `repo` names the pattern too
+    assert TA.load_unreleased_config(path) == {"endpoint": STORE}
 
 
 def test_this_repository_has_no_unreleased_list_and_these_tests_write_no_address():

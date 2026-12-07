@@ -115,16 +115,17 @@ def load_unreleased_config(path: Path) -> dict[str, str]:
         endpoint = "https://assets.example.org"
         repo_pattern = "^unreleased/u[0-9a-f]{40}$"
 
-    (the two keys at the top level, or in a table `[unreleased]`). The pattern is stated in the file and is not a
-    setting: it must be the one this repository's guards search for (scripts/unreleased.py), so that a list which
-    passes with this file is always one that the default mode refuses."""
+    (the two keys at the top level, or in a table `[unreleased]`; `repo` is read as another name of `repo_pattern`).
+    The pattern is stated in the file and is not a setting: it must be the one this repository's guards search for
+    (scripts/unreleased.py), so that a list which passes with this file is always one that the default mode
+    refuses."""
     try:
         cfg = _read_toml(path)
     except OSError as exc:
         raise SystemExit(f"--unreleased-config {path}: {exc.strerror or exc}")
     table = cfg.get("unreleased") if isinstance(cfg.get("unreleased"), dict) else cfg
     endpoint = str(table.get("endpoint", "")).strip().rstrip("/")
-    pattern = str(table.get("repo_pattern", "")).strip()
+    pattern = str(table.get("repo_pattern", table.get("repo", ""))).strip()
     if not endpoint.startswith(("https://", "http://")):
         raise SystemExit(f"{path.name}: endpoint must be an http(s) URL, got {endpoint!r}")
     if pattern != unreleased.UNRELEASED_REPO_PATTERN:
