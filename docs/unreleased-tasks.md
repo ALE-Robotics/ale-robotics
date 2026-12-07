@@ -86,6 +86,7 @@ python3 scripts/compose_overlay.py compose --base <commit of this repository> \
     [--into <a clone of this repository>] --json
 ```
 
+- The tool needs Python 3.11 or newer; in a checkout, `uv run python scripts/compose_overlay.py` has it.
 - The commit's parent is `--base`. Its tree is the base's tree plus the task folder (a folder of the same name in
   the base is replaced whole), the companion tests, and the card in `tasks/cards.toml`: under its marker comment,
   among the cards of its platform in slug order, or in place of a card of the same name.
