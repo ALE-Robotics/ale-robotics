@@ -13,6 +13,8 @@
 # anchor.json, grader_config.json, the vendored robotics_grader/) and solution/solve.sh.
 #
 # What is gated:
+#   - no material of an unreleased task in tasks/ or tests/ (its marker, its asset address;
+#     docs/unreleased-tasks.md): the first step, a plain search;
 #   - the pinned engine's `ale lint` over tasks/ and templates/;
 #   - the registry identity cross-check for every task the committed history knows
 #     (a new slug is a notice: the maintainer exports the registry after the merge);
@@ -121,6 +123,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # A task that is not released yet is developed outside this repository and enters it
+      # when it is released (docs/unreleased-tasks.md). Until then its folder, its companion
+      # tests and its card carry a marker, and its asset lists name an address that is not the
+      # public dataset. Neither may be in tasks/ or in the root tests/. The two search strings
+      # are written in two parts each, so that this file holds neither of them; the tools' own
+      # tests build theirs at run time from scripts/unreleased.py. Only file names are printed:
+      # a matching line can hold an address that is all it takes to download the files. The
+      # step runs on what was already pushed, so it is an alarm, not a lock.
+      - name: No unreleased task material in tasks/ or tests/
+        run: |
+          marker="ale-robotics-unrel""eased-v1"
+          address="unrel""eased/u[0-9a-f]{40}"
+          status=0
+          found=$(git grep -l -E -e "$marker" -e "$address" -- tasks tests) || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "$found"
+            echo "::error::the files listed above carry the marker or an asset address of an unreleased task; such a task must not be pushed to this repository before it is released (docs/unreleased-tasks.md)"
+            exit 1
+          fi
+          if [ "$status" -ne 1 ]; then
+            echo "::error::the search for unreleased task material did not run (git grep exited with $status)"
+            exit 1
+          fi
+          echo "no marker and no asset address of an unreleased task in tasks/ or tests/"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
