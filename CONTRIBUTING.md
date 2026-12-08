@@ -32,7 +32,7 @@ submodule (upstream `main` moves on; a task is gated on the pinned commit). Clon
 submodule (or run `git submodule update --init vendor/ale` in an existing clone):
 
 ```bash
-git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git
+git clone --recurse-submodules https://github.com/ALE-Robotics/ale-robotics.git
 cd ale-robotics/vendor/ale              # the pinned engine; run every `ale` command from here
 uv sync --frozen --all-groups           # the engine's venv (upstream's `just bootstrap`; needs uv)
 uv run ale --help
