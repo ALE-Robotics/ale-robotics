@@ -26,7 +26,7 @@ def test_zero_completion_scores_zero(score):
     assert verdict["metrics"]["anchor_recorded"] == 1
 
 
-@pytest.mark.parametrize("episodes", [8, 32])
+@pytest.mark.parametrize("episodes", [8, 64])
 @pytest.mark.parametrize("left,right", [(31, 31), (32, 32), (42, 38), (48, 56)])
 def test_completion_scores_as_measured(score, left, right, episodes):
     verdict = score(left, right, episodes, 0, {"match_lock_ok": 1})

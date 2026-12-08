@@ -3,5 +3,5 @@
   "direction": "higher",
   "value": null,
   "full_at": 1.0,
-  "source": "Round-three calibration pending: four independent 32-layout reference episodes; see tests/review/round3-calibration-protocol.md."
+  "source": "Round-three 64-layout recalibration pending under tests/review/round3-calibration-protocol.md; the preceding 32-layout batch exceeded the predeclared spread limit."
 }

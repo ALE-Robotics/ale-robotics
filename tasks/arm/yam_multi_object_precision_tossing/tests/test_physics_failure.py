@@ -12,7 +12,7 @@ from workcell import ArenaRound, NumericalPhysicsError
 
 
 @pytest.mark.parametrize('privileged', [False, True])
-@pytest.mark.parametrize('failed', [{3}, set(range(32))])
+@pytest.mark.parametrize('failed', [{3}, set(range(64))])
 def test_verifier_preserves_other_layouts(monkeypatch, privileged, failed):
     monkeypatch.setenv('ALE_STAGE_DIR', str(Path(__file__).parent))
     monkeypatch.setattr(verify, 'verify_numerics', lambda: None)
@@ -46,17 +46,17 @@ def test_verifier_preserves_other_layouts(monkeypatch, privileged, failed):
     verify.main()
     verdict, extra = verdicts[0]
     metrics = verdict['metrics']
-    assert len(layouts) == len(resets) == 32
-    assert metrics['episodes'] == 32
+    assert len(layouts) == len(resets) == 64
+    assert metrics['episodes'] == 64
     assert metrics['episodes_aborted'] == len(failed)
-    assert metrics['completion_fraction'] == pytest.approx(3 * (32-len(failed)) / 416)
+    assert metrics['completion_fraction'] == pytest.approx(3 * (64-len(failed)) / 832)
     assert metrics['privileged_reference'] == int(privileged)
     diagnostics = json.loads(extra['diagnostic'])
     for index in failed:
         assert diagnostics[index]['aborted'] == 'NumericalPhysicsError'
         assert diagnostics[index]['seed'] == layouts[index]
         assert 'injected bad acceleration' in diagnostics[index]['message']
-    if len(failed) == 32:
+    if len(failed) == 64:
         assert verdict['rewards']['reward'] == 0
 
 
