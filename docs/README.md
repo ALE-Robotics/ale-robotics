@@ -20,8 +20,8 @@ cover everything around it.
   dataset they live in, named once in [`task-assets.toml`](../task-assets.toml); wiring a task, uploading, and
   redirecting every task to a renamed dataset or a mirror.
 - [`unreleased-tasks.md`](unreleased-tasks.md) — a task that is not released into this repository yet: the marker
-  it carries, the layout of its workspace, running the gate and the lint on it, the overlay tool, and unreleased
-  asset lists.
+  it carries, the layout of its workspace, running the gate and the lint on it, the overlay tool, unreleased
+  asset lists, and the cards of such tasks in [`tasks/held-out.toml`](../tasks/held-out.toml).
 - [`evidence/`](evidence/) — real `ale validate` records and the isolation audit, made on the
   engine before the Harbor migration; [`evidence/README.md`](evidence/README.md) lists them
   and says what was re-checked in the code of the current engine on 2026-11-03.

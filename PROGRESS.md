@@ -7,7 +7,9 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-07 (§25: unreleased tasks: the marker, the domain lint's battery 8,
+> Last updated: 2026-12-08 (§26: held-out cards, the cards of tasks that are not released, in
+> `tasks/held-out.toml`; `scripts/task_cards.py check` checks them). Before that: 2026-12-07
+> (§25: unreleased tasks: the marker, the domain lint's battery 8,
 > unreleased asset lists in `scripts/task_assets.py`, `scripts/compose_overlay.py`, the gate's
 > runs folder, CI's first step). Before that: 2026-12-05 (the platform `swarm` is labelled "Multi robot" in
 > `tasks/platforms.json`: the field speaks of multi-robot systems far more than of swarms, and
@@ -1609,6 +1611,54 @@ default modes failed on exactly the unreleased material.
 - `scripts/export_registry.py` and `scripts/trajectories.py` do not look at the marker.
 
 **State.** Branch `feat/unreleased-task-tools`, local commits, no pull request yet.
+
+## 26. 2026-12-08 — held-out cards: `tasks/held-out.toml`
+
+The project's owner decided that a task of the benchmark that is not released still has a
+card on the website, so that people know the task exists: a title, a one-sentence summary,
+its platform and stage, and credits. Nothing else of such a task is public: not its folder
+name, not its brief, not its files. Page: `docs/unreleased-tasks.md`, section 7.
+
+- **`tasks/held-out.toml`** (new, a header and no table yet): one table per task that is not
+  released, named by the task's number (`T` and four digits), in ascending order. `title`,
+  `summary`, `platforms` and `stages` follow the rules of a card and are all required;
+  `credits` is a list of GitHub logins, each once; no other key. The project's release
+  tooling adds and removes the tables through pull requests, and a task's table is removed
+  in the pull request that releases the task.
+- **`scripts/task_cards.py`**: `check` (the function and the command) also checks that file
+  and reports its problems after the cards', in the same form and with the same exit status.
+  New: `load_held_out`, `held_out_problems`, `check_held_out`. The rules of the four shared
+  fields are now one helper, `_field_problems`, that both kinds of card go through. Neither
+  a table's name nor a title may be the name of a task folder on the tree (a title is
+  compared in lower case, with every run of other characters as one underscore). The
+  command's last line names the held-out cards only when there are some.
+- **Documents**: `docs/unreleased-tasks.md` section 7 (the form, what a held-out card may and
+  must not say, who changes the file), a paragraph in `docs/task-cards.md`, a line in the
+  layout of `README.md` and in `docs/README.md`. `tasks/README.md` stays the note on the
+  worked example.
+
+**Run** (2026-12-08, no docker, no engine venv): the test files of the card check, of CI's
+search step, of the marker and of the overlay tool, and the whole-tree tests that walk
+`tasks/` (the domain lint, the asset check, the GPU models, the numerics pins, the template,
+the registry export): 464 passed, 3 skipped (the engine). `task_cards.py check --strict`,
+`lint_domain.py .` and `task_assets.py check` pass on the tree. What `check` says about
+`tasks/cards.toml` was compared with the script as it was: the same problems in the same
+order for 200,000 random cards, and the same result and output for 400 random trees and for
+this tree; `tests/test_task_cards.py` pins the wording for three broken cards.
+
+**Gotchas.**
+- On `main` the folder of a task that is not released is not on the tree, so the check
+  cannot tell that a title or a summary gives the task away. It holds a title against the
+  folders it sees; a task's own folder is among them only on a checkout of an overlay.
+- A held-out card and a card may share a title: on an overlay a task's card stands beside
+  its held-out card. Titles are unique within each file.
+- `tasks/held-out.toml` carries no marker comment and must not: CI's first step searches
+  `tasks/`.
+- No schema describes the file (the cards have `schemas/task-cards.schema.json`), and
+  `scripts/task_cards.py` now imports `scripts/unreleased.py` for the form of a task's
+  number.
+
+**State.** Branch `feat/held-out-cards`, one commit, in a pull request to `main`.
 
 ## Open items
 

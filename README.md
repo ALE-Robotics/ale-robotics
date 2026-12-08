@@ -132,6 +132,7 @@ vendor/ale/                     upstream engine (submodule, pinned commit) — d
 tasks/<platform>/<slug>/        the tasks, one folder each
 tasks/platforms.json            the platform vocabulary: the `[metadata].platform` keys, with labels
 tasks/cards.toml                each task's card: title, summary, platforms, stages (docs/task-cards.md)
+tasks/held-out.toml             the cards of tasks that are not released (docs/unreleased-tasks.md, section 7)
 tasks/README.md                 a note: which task is the worked example
 templates/task/                 ONE template, runs as shipped (its reference solution is not
                                 recorded yet, by design)
