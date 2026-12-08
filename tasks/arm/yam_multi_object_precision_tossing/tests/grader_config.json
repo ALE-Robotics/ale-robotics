@@ -1,5 +1,5 @@
 {
-  "episodes": 8,
+  "episodes": 32,
   "probe_pass_fraction": 0.5,
   "step_timeout_s": 15
 }

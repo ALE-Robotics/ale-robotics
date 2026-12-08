@@ -17,7 +17,7 @@ network_mode = "no-network"
 
 [verifier]
 env = { YAM_EVALUATION_PROFILE = "${YAM_EVALUATION_PROFILE:-full}" }
-timeout_sec = 7500
+timeout_sec = 30000
 environment_mode = "separate"
 
 [verifier.environment]
