@@ -19,6 +19,9 @@ cover everything around it.
 - [`task-assets.md`](task-assets.md) — large agent-visible files (photo sets, scans, meshes): the Hugging Face
   dataset they live in, named once in [`task-assets.toml`](../task-assets.toml); wiring a task, uploading, and
   redirecting every task to a renamed dataset or a mirror.
+- [`unreleased-tasks.md`](unreleased-tasks.md) — a task that is not released into this repository yet: the marker
+  it carries, the layout of its workspace, running the gate and the lint on it, the overlay tool, and unreleased
+  asset lists.
 - [`evidence/`](evidence/) — real `ale validate` records and the isolation audit, made on the
   engine before the Harbor migration; [`evidence/README.md`](evidence/README.md) lists them
   and says what was re-checked in the code of the current engine on 2026-11-03.
@@ -30,4 +33,4 @@ cover everything around it.
   [`dev/registry-export.md`](dev/registry-export.md) documents `scripts/export_registry.py`.
   The pre-ALE task form and the pre-rebrand repositories are archived on GitHub
   (`ale-robotics-benchmark-private`, tag `legacy-harness-final`; `ale-robotics-benchmark`,
-  tag `legacy-v0.5-final`); nothing here revives them.
+  tag `legacy-v0.5-final`).

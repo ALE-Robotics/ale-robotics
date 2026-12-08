@@ -149,6 +149,8 @@ scripts/
   export_registry.py            registry v2 from the engine's own loader (task identity)
   lint_domain.py                domain lint (what `ale lint` cannot know), placement included
   task_assets.py                every task's asset list against task-assets.toml (check / sync)
+  unreleased.py                 the marker of an unreleased task and the form of its asset address
+  compose_overlay.py            an unreleased task laid over a commit of this repository, as one commit
   trajectories.py               model runs' trajectories: inventory, curate, export, scan, upload, sample
 schemas/task-registry.schema.json   the registry's contract (owned here; the export is tested against it)
 skills/onboard-*/SKILL.md       agent-facing onboarding skills (router + one per verify pattern)
@@ -230,6 +232,8 @@ maintainer re-runs it before merging.
   tested agent, and what a verdict can and cannot prove.
 - [`docs/contributing-a-task.md`](docs/contributing-a-task.md) — the contributor's path from
   the template to a merged task.
+- [`docs/unreleased-tasks.md`](docs/unreleased-tasks.md) — a task that is not released yet:
+  its marker, its workspace's layout, and the tools here that work on one.
 - [`docs/dev/`](docs/dev/) — dated design records; their 2026-10-15 notes say what no longer
   holds (the website upload channel and the leaderboard bridge are retired), and the task
   form they describe predates the 2026-11-03 move to `task.toml`.
@@ -240,7 +244,11 @@ This repository was created on 2026-09-07 with a fresh history when the project 
 from "ALE Robotics" to the Agentic Robotics Benchmark. It replaces two archived repositories:
 `ale-robotics-benchmark-private` (the maintainers' task repository; the pre-ALE task form and
 its harness are at its tag `legacy-harness-final`) and `ale-robotics-benchmark` (the public
-mirror, tag `legacy-v0.5-final`). Nothing here revives either.
+mirror, tag `legacy-v0.5-final`).
+
+Since 2026-12-07 unreleased tasks are developed in private per-task workspaces and enter this
+repository when they are released; tasks in this repository stay whole and public
+([`docs/unreleased-tasks.md`](docs/unreleased-tasks.md)).
 
 On 2026-11-03 the tasks moved to the engine's Harbor-based format (`vendor/ale` at
 `1cdbc02`): `task.yaml` became `task.toml`, `image/` became `environment/`, `setup/` became

@@ -7,7 +7,9 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-05 (the platform `swarm` is labelled "Multi robot" in
+> Last updated: 2026-12-07 (§25: unreleased tasks: the marker, the domain lint's battery 8,
+> unreleased asset lists in `scripts/task_assets.py`, `scripts/compose_overlay.py`, the gate's
+> runs folder, CI's first step). Before that: 2026-12-05 (the platform `swarm` is labelled "Multi robot" in
 > `tasks/platforms.json`: the field speaks of multi-robot systems far more than of swarms, and
 > the platform holds teams and fleets as well; the key and the task folders under
 > `tasks/swarm/` stay as they are). Before that: 2026-12-03 (§24: `vendor/ale` @ `43abab5`, the Codex CLI harness switches
@@ -1552,6 +1554,61 @@ and also when the run's configuration said `web_search = false`.
   one of the 73 tasks the same `spec_hash` and `content_digest` under both pins, so
   `identity-history.json` needs no re-export. What this file, `CLAUDE.md` and
   `docs/contributing-a-task.md` §7 say about `01de168` holds at `43abab5`.
+
+## 25. 2026-12-07 — unreleased tasks: the marker, the lint, the asset lists, the overlay tool
+
+Owner decision, 2026-12-07: a new task is developed and validated in a private per-task
+workspace and enters this repository when it is released. Tasks in this repository stay whole
+and public. The sentences that said the two archived repositories are not to be revived
+(`CLAUDE.md`, the History part of `README.md`, `docs/README.md`) are rewritten to say that.
+This repository holds the tools such a workspace calls, and the checks that keep an
+unreleased task out of it. Contributor page: `docs/unreleased-tasks.md`.
+
+- **`scripts/unreleased.py`** (new) owns the marker (`solution/UNRELEASED`, one line: the
+  prefix, the task's number, a 32-hex id; the same line as a first-line comment in the
+  companion tests and the card) and the form of an unreleased asset address
+  (`unreleased/u` and 40 hex digits). The other tools import it.
+- **`scripts/lint_domain.py`, battery 8.** Default mode: a marker file, a marker comment in
+  `tests/` or in the cards, or an unreleased asset address is a finding. `--unreleased`: a
+  task folder (or every task of a folder of task folders) must carry a well-formed marker;
+  a root (a workspace, a checkout of an overlay) must hold at least one marked task, lints
+  its other tasks as released ones, and holds every marker comment to a task of the tree.
+- **`scripts/task_assets.py`.** `check` and `sync` take `--unreleased-config FILE`
+  (`endpoint`, `repo_pattern`): with it an unreleased list or verifier-side URL passes
+  `check`, a verifier side that shares its address with `environment/assets.sha256` fails,
+  and `sync` leaves such lists alone. Without it nothing changed. New: `release TASK_DIR
+  --revision COMMIT` (to the dataset of `task-assets.toml`; refuses if a sha256 line would
+  change; prints what it rewrote as JSON) and `seal` (the reverse, one side per call).
+- **`scripts/compose_overlay.py`** (new): `compose` lays a task from its workspace, or from
+  a repository that holds several unreleased tasks, over a commit of this repository as one
+  deterministic commit under `refs/overlays/`, with git plumbing and a temporary index;
+  `verify` composes again and compares the tree. It refuses a clone that can push.
+- **`harness/ale_onboard.py`**: `--runs-dir` is made absolute (the engine runs in
+  `vendor/ale`, where a relative path landed inside this checkout), and the gate answers
+  `error` when `--repo` is outside this repository and the runs folder inside it.
+- **CI**: the first step of `static-checks` searches `tasks/` and `tests/` for the marker
+  prefix and for an unreleased asset address (the strings are written in two parts).
+
+**Run** (2026-12-07, no docker, no engine venv): `uv run --with pytest-xdist pytest -n 4`:
+1531 passed, 46 skipped (the engine, numpy and task-image tests, as before). One end-to-end
+pass in a scratch clone with its push URL disabled: the worked example with a marker and a
+sealed asset list composed onto this branch (0.3 s); on the checkout of that overlay
+`lint_domain.py --unreleased .`, `task_assets.py check --unreleased-config`, `task_cards.py
+check --strict` and the test suite with `ARB_UNRELEASED_CONFIG` set all passed, and the
+default modes failed on exactly the unreleased material.
+
+**Gotchas.**
+- No file under `tasks/` or `tests/` may spell out the marker prefix or an unreleased
+  address: CI's first step would fail. Tests build both from `scripts/unreleased.py` at run
+  time; `tests/test_pr_checks_unreleased_guard.py` holds every test file to that.
+- The test suite on a checkout of an overlay needs `ARB_UNRELEASED_CONFIG=<file>`: the
+  whole-tree tests (the domain lint, the asset check) then run in the unreleased mode and
+  the two tests of CI's search step are skipped. Unset, five tests fail there by design.
+- `ale lint` accepts `solution/UNRELEASED` by its code (only a task's top-level names are
+  restricted); that was read, not run.
+- `scripts/export_registry.py` and `scripts/trajectories.py` do not look at the marker.
+
+**State.** Branch `feat/unreleased-task-tools`, local commits, no pull request yet.
 
 ## Open items
 

@@ -46,7 +46,10 @@ def test_repository_config_and_lists_agree():
     assert all(lst.parent.name in TA.CONTEXT_DIRS for lst in lists), lists
     urls = [url for config in TA.grader_configs(ROOT) for url, _, _ in TA.verifier_urls(config, ROOT)]
     assert urls, "no verifier-side URL is read under tasks/: that part of the check would pass on nothing"
-    assert TA.check(ROOT) == []
+    # As CI runs it: an unreleased list is a problem. A checkout of an overlay, which holds an unreleased task by
+    # design, names its unreleased configuration through the environment (scripts/unreleased.py, OVERLAY_TEST_ENV).
+    overlay = TA.unreleased.overlay_test_config()
+    assert TA.check(ROOT, TA.load_unreleased_config(overlay) if overlay else None) == []
 
 
 def test_list_writes_header_from_config(tmp_path):
@@ -211,3 +214,281 @@ def test_fetcher_downloads_from_the_configured_endpoint(tmp_path):
         assert res.returncode != 0 and "sha256 mismatch" in res.stderr
     finally:
         server.shutdown()
+
+
+# --------------------------------------------------------------------------- unreleased tasks (2026-12-07)
+# A task that is not released keeps its files elsewhere: its lists name an unreleased address. The addresses below are
+# built from scripts/unreleased.py at run time, so this file never holds what this repository's guards search for.
+UN = TA.unreleased
+STORE = "https://assets.example.org"
+RANDOM_P, RANDOM_V = "ab" * 20, "cd" * 20                      # the payload's random string, the verifier side's
+REPO_P, REPO_V = UN.unreleased_repo(RANDOM_P), UN.unreleased_repo(RANDOM_V)
+PUBLIC_REV = "fedcba9876543210fedcba9876543210fedcba98"
+
+
+def unreleased_config(tmp: Path, endpoint: str = STORE, table: bool = False) -> Path:
+    path = tmp / "unreleased-assets.toml"
+    path.write_text(("[unreleased]\n" if table else "") +
+                    f'endpoint = "{endpoint}"\nrepo_pattern = "{UN.UNRELEASED_REPO_PATTERN}"\n')
+    return path
+
+
+def move_list(lst: Path, endpoint: str, repo: str) -> None:
+    head, files, _ = TA.parse(lst)
+    lst.write_text(TA.render(dict(head, endpoint=endpoint, repo=repo), files))
+
+
+def archive_url(endpoint: str, repo: str, revision: str = REV) -> str:
+    return f"{endpoint}/datasets/{repo}/resolve/{revision}/tasks/arm/demo_task/verifier/gt.tar.xz"
+
+
+def unreleased_task(root: Path) -> Path:
+    """A task with the payload's list in environment/, a list in tests/ and a verifier-side archive, all unreleased."""
+    task, payload = add_task(root, {"photos/a.jpg": b"A", "docs/b.pdf": b"B"})
+    (task / "tests").mkdir()
+    TA.write_list(task, payload, REV, root, context="tests")
+    move_list(task / "environment" / TA.LIST_NAME, STORE, REPO_P)
+    move_list(task / "tests" / TA.LIST_NAME, STORE, REPO_V)
+    (task / TA.GRADER_CONFIG).write_text(
+        '{\n  "timeout_s": 10,\n  "hidden_gt": {"url": "%s", "sha256": "%s"}\n}\n' % (archive_url(STORE, REPO_V), "0" * 64))
+    return task
+
+
+def test_an_unreleased_list_passes_check_only_with_the_unreleased_configuration(tmp_path):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    cfg = TA.load_unreleased_config(unreleased_config(tmp_path))
+    assert cfg == {"endpoint": STORE}
+    assert TA.check(root, cfg) == []
+    # without the configuration, which is how this repository's CI runs it: every one of them is a problem
+    problems = TA.check(root)
+    assert len(problems) == 3 and all("unreleased asset address" in p for p in problems), problems
+    assert not any(RANDOM_P in p or RANDOM_V in p for p in problems)        # a message never repeats a random string
+    assert not any("task_assets.py sync" in p for p in problems)            # sync would not be the fix
+    assert TA.main(["--root", str(root), "check"]) == 1
+    assert TA.main(["--root", str(root), "check", "--unreleased-config", str(unreleased_config(tmp_path))]) == 0
+    # a released task beside it is checked as ever, with and without the configuration
+    other, _ = add_task(root, {"a.bin": b"1"}, "released_task")
+    assert TA.check(root, cfg) == []
+    move_list(other / "environment" / TA.LIST_NAME, "https://huggingface.co", "org-b/other")
+    assert [p for p in TA.check(root, cfg) if "released_task" in p] == [p for p in TA.check(root) if "released_task" in p]
+    assert len(TA.check(root, cfg)) == 1 and "differs from task-assets.toml" in TA.check(root, cfg)[0]
+
+
+def test_an_unreleased_list_at_another_endpoint_is_a_problem(tmp_path):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    cfg = TA.load_unreleased_config(unreleased_config(tmp_path, "https://other.example.org/", table=True))
+    assert cfg == {"endpoint": "https://other.example.org"}
+    problems = TA.check(root, cfg)
+    assert len(problems) == 3 and all("unreleased configuration" in p for p in problems), problems
+    assert not any(RANDOM_P in p or RANDOM_V in p for p in problems)
+    # the rest of the list's rules hold for an unreleased list too
+    cfg = TA.load_unreleased_config(unreleased_config(tmp_path))
+    lst = task / "environment" / TA.LIST_NAME
+    lst.write_text(lst.read_text().replace(REV, "main").replace("tasks/arm/demo_task/payload", "tasks/arm/other/payload"))
+    (task / "environment" / TA.FETCHER_NAME).write_text("# edited\n")
+    problems = TA.check(root, cfg)
+    assert len(problems) == 3, problems
+    assert any("must be a 40-hex" in p for p in problems) and any("should be 'tasks/arm/demo_task/payload'" in p for p in problems)
+    assert any("differs from shared/task_assets/fetch_assets.py" in p for p in problems)
+
+
+def test_the_verifier_side_takes_a_random_string_of_its_own(tmp_path):
+    """environment/assets.sha256 is copied into the image, where the agent reads it; an address is all it takes to
+    download what lies under it. So the verifier side must not name the same one."""
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    cfg = TA.load_unreleased_config(unreleased_config(tmp_path))
+    assert TA.check(root, cfg) == [] == TA.shared_random_strings(root)
+    move_list(task / "tests" / TA.LIST_NAME, STORE, REPO_P)
+    problems = TA.check(root, cfg)
+    assert len(problems) == 1 and problems[0].startswith("tasks/arm/demo_task/tests/assets.sha256: names the same")
+    config = task / TA.GRADER_CONFIG
+    config.write_text(config.read_text().replace(REPO_V, REPO_P))
+    problems = TA.check(root, cfg)
+    assert sorted(p.split(": ")[0] for p in problems) == ["tasks/arm/demo_task/tests/assets.sha256",
+                                                          "tasks/arm/demo_task/tests/grader_config.json"]
+    assert not any(RANDOM_P in p for p in problems)
+    # released tasks share the one public dataset on both sides: the rule is for unreleased addresses only
+    TA.sync(root)
+    assert TA.check(root, cfg) == [] == TA.check(root)
+
+
+def test_sync_leaves_an_unreleased_list_alone_only_with_the_unreleased_configuration(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    other, _ = add_task(root, {"a.bin": b"1"}, "released_task")
+    move_list(other / "environment" / TA.LIST_NAME, "https://huggingface.co", "org-old/assets")
+    (task / "environment" / TA.FETCHER_NAME).write_text("# edited\n")
+    kept = {p: p.read_text() for p in (task / "environment" / TA.LIST_NAME, task / "tests" / TA.LIST_NAME,
+                                       task / TA.GRADER_CONFIG)}
+    cfg = TA.load_unreleased_config(unreleased_config(tmp_path))
+    changed = TA.sync(root, cfg)
+    assert sorted(changed) == ["tasks/arm/demo_task/environment/fetch_assets.py",        # the fetcher is canonical
+                               "tasks/arm/released_task/environment/assets.sha256"]       # the released task follows
+    assert all(path.read_text() == text for path, text in kept.items())
+    assert TA.check(root, cfg) == [] and TA.sync(root, cfg) == []
+    assert TA.unreleased_files(root) == ["tasks/arm/demo_task/environment/assets.sha256",
+                                         "tasks/arm/demo_task/tests/assets.sha256",
+                                         "tasks/arm/demo_task/tests/grader_config.json"]
+    capsys.readouterr()
+    assert TA.main(["--root", str(root), "sync", "--unreleased-config", str(unreleased_config(tmp_path))]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("nothing to change\n") and out.count("left alone (an unreleased address): ") == 3
+    assert RANDOM_P not in out and RANDOM_V not in out
+    # without the configuration sync does what it always did: everything follows task-assets.toml
+    assert sorted(TA.sync(root)) == sorted(path.relative_to(root).as_posix() for path in kept)
+    assert TA.check(root) == [] and TA.unreleased_files(root) == []
+    assert TA.parse(task / "environment" / TA.LIST_NAME)[0]["repo"] == "org-a/assets"
+
+
+def test_release_points_an_unreleased_task_at_the_dataset_and_changes_nothing_else(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    before = {name: (task / name).read_text() for name in ("environment/assets.sha256", "tests/assets.sha256",
+                                                           "tests/grader_config.json")}
+    assert TA.main(["--root", str(root), "release", str(task), "--revision", PUBLIC_REV]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert (result["task"], result["endpoint"], result["repo"], result["revision"]) == (
+        "tasks/arm/demo_task", "https://huggingface.co", "org-a/assets", PUBLIC_REV)
+    assert result["files"] == list(before)
+    assert TA.check(root) == []                                    # what this repository's CI runs
+    for name in ("environment/assets.sha256", "tests/assets.sha256"):
+        head, files, _ = TA.parse(task / name)
+        assert head == {"endpoint": "https://huggingface.co", "repo": "org-a/assets", "revision": PUBLIC_REV,
+                        "prefix": "tasks/arm/demo_task/payload"}
+        old = [line for line in before[name].splitlines() if not line.startswith("#")]
+        assert [line for line in (task / name).read_text().splitlines() if not line.startswith("#")] == old
+    url = archive_url("https://huggingface.co", "org-a/assets", PUBLIC_REV)
+    assert (task / "tests" / "grader_config.json").read_text() == before["tests/grader_config.json"].replace(
+        archive_url(STORE, REPO_V), url)
+    # the rewrite list: every string that changed, with what it was
+    rewrites = {(r["file"], r["field"]): (r["old"], r["new"]) for r in result["rewrites"]}
+    assert rewrites == {
+        ("environment/assets.sha256", "endpoint"): (STORE, "https://huggingface.co"),
+        ("environment/assets.sha256", "repo"): (REPO_P, "org-a/assets"),
+        ("environment/assets.sha256", "revision"): (REV, PUBLIC_REV),
+        ("tests/assets.sha256", "endpoint"): (STORE, "https://huggingface.co"),
+        ("tests/assets.sha256", "repo"): (REPO_V, "org-a/assets"),
+        ("tests/assets.sha256", "revision"): (REV, PUBLIC_REV),
+        ("tests/grader_config.json", "url"): (archive_url(STORE, REPO_V), url),
+    }
+    text = "".join((task / name).read_text() for name in before)
+    assert not UN.has_unreleased_address(text) and STORE not in text
+    with pytest.raises(SystemExit, match="nothing to release"):   # a released task is not released again
+        TA.release(task, PUBLIC_REV, root)
+
+
+def test_release_refuses_when_a_sha256_line_would_change(tmp_path):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    lst = task / "tests" / TA.LIST_NAME
+    digest = hashlib.sha256(b"A").hexdigest()
+    lst.write_text(lst.read_text().replace(digest, digest.upper()))        # valid, and not how this tool writes it
+    before = {path: path.read_text() for path in task.rglob("*") if path.is_file()}
+    with pytest.raises(SystemExit) as refused:
+        TA.release(task, PUBLIC_REV, root)
+    assert "tests/assets.sha256: sha256 line" in str(refused.value) and "nothing was rewritten" in str(refused.value)
+    assert {path: path.read_text() for path in task.rglob("*") if path.is_file()} == before      # not even environment/
+    lst.write_text(lst.read_text().replace(digest.upper(), "not-a-digest"))
+    with pytest.raises(SystemExit, match="not '<sha256>  <relative path>'"):
+        TA.release(task, PUBLIC_REV, root)
+    with pytest.raises(SystemExit, match="40-hex"):
+        TA.release(task, "main", root)
+    with pytest.raises(SystemExit, match="not a task folder"):
+        TA.release(task / "environment", PUBLIC_REV, root)
+    assert {path: path.read_text() for path in task.rglob("*") if path.is_file()} == {
+        **before, lst: before[lst].replace(digest.upper(), "not-a-digest")}
+
+
+def test_seal_is_the_reverse_of_release(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    task = unreleased_task(root)
+    sealed = {name: (task / name).read_text() for name in ("environment/assets.sha256", "tests/assets.sha256",
+                                                           "tests/grader_config.json")}
+    TA.release(task, PUBLIC_REV, root)
+    assert TA.check(root) == []
+    # each side is sealed by its own call, with its own random string
+    assert TA.main(["seal", str(task), "--endpoint", STORE + "/", "--random", RANDOM_P, "--revision", REV]) == 0
+    first = json.loads(capsys.readouterr().out)
+    assert (first["side"], first["repo"], first["files"]) == ("environment", REPO_P, ["environment/assets.sha256"])
+    assert (task / "environment" / TA.LIST_NAME).read_text() == sealed["environment/assets.sha256"]
+    assert (task / "tests" / TA.LIST_NAME).read_text() != sealed["tests/assets.sha256"]         # still the dataset
+    with pytest.raises(SystemExit, match="different random strings"):
+        TA.seal(task, STORE, RANDOM_P, REV, side="tests")
+    second = TA.seal(task, STORE, RANDOM_V, REV, side="tests")
+    assert second["files"] == ["tests/assets.sha256", "tests/grader_config.json"]
+    assert {name: (task / name).read_text() for name in sealed} == sealed
+    assert TA.check(root, TA.load_unreleased_config(unreleased_config(tmp_path))) == []
+    with pytest.raises(SystemExit, match="different random strings"):
+        TA.seal(task, STORE, RANDOM_V, REV)                                  # the other way round as well
+    # sealed again with a new random string, as after a new upload
+    again = TA.seal(task, STORE, "ef" * 20, REV)
+    assert [(r["field"], r["old"], r["new"]) for r in again["rewrites"]] == [("repo", REPO_P, UN.unreleased_repo("ef" * 20))]
+
+
+def test_seal_derives_the_revision_from_the_list_when_none_is_given(tmp_path):
+    root = make_repo(tmp_path)
+    task, _ = add_task(root, {"photos/a.jpg": b"A", "docs/b.pdf": b"B"})
+    lst = task / "environment" / TA.LIST_NAME
+    files = TA.parse(lst)[1]
+    body = "".join(f"{digest}  {rel}\n" for digest, rel in sorted(files, key=lambda item: item[1]))
+    derived = hashlib.sha256(body.encode()).hexdigest()[:40]
+    assert TA.content_revision(files) == derived == TA.content_revision(list(reversed(files)))
+    assert TA.content_revision(files[:1]) != derived
+    result = TA.seal(task, STORE, RANDOM_P)
+    assert result["revision"] == derived and TA.parse(lst)[0]["revision"] == derived
+    assert TA.parse(lst)[1] == files
+    # a verifier side that has only an archive URL has no list to derive it from
+    (task / "tests").mkdir()
+    (task / TA.GRADER_CONFIG).write_text(json.dumps({"hidden_gt": {"url": archive_url("https://huggingface.co", "org-a/assets")}}))
+    with pytest.raises(SystemExit, match="--revision is needed"):
+        TA.seal(task, STORE, RANDOM_V, side="tests")
+    moved = TA.seal(task, STORE, RANDOM_V, PUBLIC_REV, side="tests")
+    assert moved["files"] == ["tests/grader_config.json"]
+    assert json.loads((task / TA.GRADER_CONFIG).read_text())["hidden_gt"]["url"] == archive_url(STORE, REPO_V, PUBLIC_REV)
+
+
+@pytest.mark.parametrize("kwargs, needle", [
+    (dict(endpoint="assets.example.org"), "http"),
+    (dict(random_string="AB" * 20), "40 lowercase hex"),
+    (dict(random_string="ab" * 19), "40 lowercase hex"),
+    (dict(revision="main"), "40 hex"),
+    (dict(side="solution"), "--side"),
+    (dict(side="tests"), "nothing to seal"),
+])
+def test_seal_refuses_bad_arguments(tmp_path, kwargs, needle):
+    root = make_repo(tmp_path)
+    task, _ = add_task(root, {"a.bin": b"1"})
+    before = (task / "environment" / TA.LIST_NAME).read_text()
+    arguments = dict(endpoint=STORE, random_string=RANDOM_P, revision=REV, side="environment")
+    with pytest.raises(SystemExit) as refused:
+        TA.seal(task, **dict(arguments, **kwargs))
+    assert needle in str(refused.value)
+    assert (task / "environment" / TA.LIST_NAME).read_text() == before
+
+
+@pytest.mark.parametrize("text, needle", [
+    ('endpoint = "assets.example.org"\nrepo_pattern = "PATTERN"\n', "http"),
+    ('endpoint = "https://assets.example.org"\n', "repo_pattern must be"),
+    ('endpoint = "https://assets.example.org"\nrepo_pattern = ".*"\n', "repo_pattern must be"),
+    ('repo_pattern = "PATTERN"\n', "http"),
+])
+def test_a_bad_unreleased_configuration_is_refused(tmp_path, text, needle):
+    path = tmp_path / "unreleased-assets.toml"
+    path.write_text(text.replace("PATTERN", UN.UNRELEASED_REPO_PATTERN))
+    with pytest.raises(SystemExit) as refused:
+        TA.load_unreleased_config(path)
+    assert needle in str(refused.value)
+    with pytest.raises(SystemExit):
+        TA.load_unreleased_config(tmp_path / "no-such-file.toml")
+    path.write_text(f'endpoint = "{STORE}"\nrepo = "{UN.UNRELEASED_REPO_PATTERN}"\n')      # `repo` names the pattern too
+    assert TA.load_unreleased_config(path) == {"endpoint": STORE}
+
+
+def test_this_repository_has_no_unreleased_list_and_these_tests_write_no_address():
+    if UN.overlay_test_config() is None:                           # a checkout of an overlay may hold some
+        assert TA.unreleased_files(ROOT) == []
+    text = Path(__file__).read_text(encoding="utf-8")
+    assert UN.MARKER_PREFIX not in text and not UN.has_unreleased_address(text)
