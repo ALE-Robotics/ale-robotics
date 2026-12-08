@@ -2,7 +2,8 @@
 
 A new task is developed and validated in a private workspace of its own, one repository per task, and enters this
 repository when it is released. Until then the task is *unreleased*. Tasks in this repository are whole and public;
-an unreleased task is never pushed here, to a branch or a fork either.
+an unreleased task is never pushed here, to a branch or a fork either. The one thing this repository holds about
+such a task is its held-out card (section 7).
 
 This page says what an unreleased task carries and which tools of this repository work on one. You run them from a
 checkout of this repository, set up as [`CONTRIBUTING.md`](../CONTRIBUTING.md) describes, against the workspace next
@@ -176,3 +177,49 @@ so in the same four header lines:
   that can push.
 
 None of these replaces care: do not push an unreleased task, its run records or its files anywhere public.
+
+## 7. Cards of tasks that are not released
+
+[`tasks/held-out.toml`](../tasks/held-out.toml) holds one card for each task of the benchmark that is not released:
+a held-out card. It says that the task exists and what it is about. The website shows these cards with the cards of
+the released tasks, marked as held out. Nothing else of such a task is public.
+
+```toml
+[T0042]
+title = "Sort parts that a camera cannot see"
+summary = "One sentence about what the robot has to do."
+platforms = ["arm"]
+stages = ["behavior"]
+credits = ["some-login", "another-login"]
+```
+
+- The table is named by the task's number, `T` and four digits, never by the task's folder. The tables stand in
+  ascending order of their number.
+- `title`, `summary`, `platforms` and `stages` follow the rules of a released task's card
+  ([`task-cards.md`](task-cards.md)). All four are required here: there is no brief on the tree for a display to
+  fall back on. No two held-out cards share a title.
+- `credits` is required: the GitHub logins of the people the task is credited to, each once.
+- A table has no other key.
+
+A held-out card is not the task's card of section 2. That card is named by the folder, carries the marker comment
+and stays in the workspace until the task is released. A held-out card carries no marker.
+
+A held-out card may say what kind of robot the task is about and, in general words, what the robot has to do. It
+must not say:
+
+- the task's folder name, as written or in words;
+- the title or the summary of a released task's card (for a variant of a released task that would say which one);
+- text of the brief;
+- the success criteria;
+- numbers or parameters of the task;
+- names of assets or of files.
+
+The project's release tooling adds and removes the tables, through pull requests. A task's table is removed in the
+pull request that releases the task, the one that adds its folder and its card in `tasks/cards.toml`. Other pull
+requests leave the file as it is.
+
+`uv run python scripts/task_cards.py check`, which CI runs, checks the file together with `tasks/cards.toml`: the
+form above, the order of the tables, and that neither a table's name nor a title is the name of a task folder on
+the tree. The check cannot tell whether a sentence gives a task away: whoever writes or reviews a card holds it to
+the list above. On a checkout of an overlay (section 4) the unreleased task's folder is on the tree, so there the
+check also holds the title of its held-out card against its folder name.
