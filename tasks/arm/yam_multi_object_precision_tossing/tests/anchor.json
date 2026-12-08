@@ -1,0 +1,8 @@
+{
+  "metric": "completion_fraction",
+  "direction": "higher",
+  "value": 0.625,
+  "full_at": 0.968,
+  "source": "Round-three calibration at ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba, pinned ALE 43abab5015d6ff9ac67635d590f7e2d2dd68d73c: four independent 64-layout oracle episodes completed [520, 534, 530, 543] / 832 in provision-start order. Protocol declared before measurements in tests/review/round3-calibration-protocol.md. First fraction sets value; the review line is the minimum fraction minus 0.02, and full_at is review line / value. Observed spread 0.027644231. All results, locks, counts, probe and abort metrics are retained in tests/review/round3-calibration.json. This record does not rescale agent rewards.",
+  "reference_commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba"
+}
