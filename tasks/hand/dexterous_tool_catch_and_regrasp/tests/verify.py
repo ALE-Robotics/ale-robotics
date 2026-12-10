@@ -56,13 +56,15 @@ from robotics_grader import (  # noqa: E402
     SolverMissing,
     agent_user,
     fail,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     seed_rng,
     stage_config,
     write_verdict,
     zero_verdict,
 )
+from robotics_grader.account import clear_agent_account  # noqa: E402
+from robotics_grader.stage import secure_exec_path  # noqa: E402
 
 
 NONET = os.path.join(HERE, "nonet_exec.py")
@@ -114,7 +116,8 @@ class GuardedSolver(Solver):
     and owns the wire and the process group)."""
 
     def _spawn(self):
-        uid, gid = agent_ids()
+        secure_exec_path()               # before every start, as the kit's own launcher did: nothing agent-writable
+        uid, gid = agent_ids()           # ahead of root's tools on root's PATH
         try:
             return subprocess.Popen(nonet_command(uid, gid, self.submission, ["bash", self.entry]), cwd=self.submission,
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -265,8 +268,15 @@ def main():
     t0 = time.monotonic()
     config = stage_config()
     rng = seed_rng()
-    anchor, meta = read_anchor()
+    anchor, _meta = read_anchor()
     deadline = Deadline(float(config.get("deadline_margin_s", 180)))
+    # The kit's clearing of the agent's account (its supervisord programs off, its processes killed until none comes
+    # back), before anything runs as the agent; outside the verify stage it is skipped, inside it must say `cleared`.
+    cleared = clear_agent_account()
+    if not cleared.get("cleared") and not cleared.get("skipped"):
+        fail("the agent's account could not be cleared before grading ({} process(es) keep coming back: {}); the "
+             "controller's confinement cannot be relied on in this sandbox".format(
+                 len(cleared.get("left", [])), "; ".join(cleared.get("left", []))[:300] or "?"))
     uid, gid = agent_ids()
     if not egress_self_test(uid, gid):
         fail("the no-network launcher failed its self-test (tests/nonet_exec.py); the controller is not started with "
@@ -289,11 +299,9 @@ def main():
                  replies_late=float(stats["late"]), replies_missed=float(stats["missed"]),
                  runs_aborted=float(stats["aborted_runs"]),
                  reply_p50_s=float(np.percentile(rt, 50)), reply_p99_s=float(np.percentile(rt, 99)),
-                 egress_guard_seccomp=1.0)
-    verdict = ratio_rewards(
-        measured, anchor, cap=config.get("scoring_cap", 1.5),
-        higher_is_better=meta.get("direction", "higher") == "higher",
-        metric_name="mean_throw_credit", locks_ok=lock.ok, extra=extra, full_at=meta.get("full_at", 1.0))
+                 egress_guard_seccomp=1.0, agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
+    verdict = measured_rewards(measured, metric_name="mean_throw_credit", locks_ok=lock.ok, extra=extra,
+                               anchor_recorded=anchor is not None)
     text = ("mean throw credit {:.3f} over {} throws; caught {}; functional {}; per tool {}; late replies {} "
             "(+{} steps), missed {}, aborted runs {}; reply time p50 {:.1f} ms p99 {:.1f} ms max {:.1f} ms; "
             "lock {} ({}/{}); {:.0f}s").format(

@@ -70,5 +70,4 @@ Your controller runs **36 hidden runs of 12 throws** (432 throws; every run brin
 another, with the same `run.sh` process unless it had to be restarted. Each throw earns the credit described in
 `interface.md` (0 for a drop; 0.1 for a tool caught and held; up to 1.0 with a steady functional grasp in the
 announced grip zone, working end up, across the palm). The graded quantity is the **mean throw credit** over the 432
-throws, compared with what a reference controller built from the same material (these documents, the calibration
-and the practice runs) earns.
+throws, and that number, as measured and rounded to two decimals, is your reward.
