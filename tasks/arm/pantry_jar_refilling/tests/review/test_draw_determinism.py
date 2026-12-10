@@ -1,13 +1,15 @@
-"""Is a camera image a function of the state alone, and do the grader's and the agent's copies of the simulator
-draw the same bytes? (jar_render; a review tool, run in the task image; the grader never runs it)
+"""Is a camera image a function of the state alone, and do the grader's and the commissioning service's copies of
+the simulator draw the same bytes? (jar_render; a review tool, run in the task image; the grader never runs it)
 
     python3 -B test_draw_determinism.py [--tests DIR] [--payload DIR] [--seeds 9001,9002] [--steps 6] [--reloads 12]
-        [--processes 12] [--dump FILE] [--expect FILE]
+        [--processes 12] [--units FILE[,FILE]] [--dump FILE] [--expect FILE]
 
 DIR defaults: --tests the task's tests/ (this file's parent directory when it sits in tests/review/, else
-/task/tests); --payload the agent's copy (the task's environment/setup/payload/ in a checkout, else /home/user).
-Two child processes run the same episodes on two maintainer's units (drawn by jar_sim.draw_unit from fixed seeds:
-inside the documented ranges, neither a graded unit nor a practice unit), both arms moving. Child A imports jar_env,
+/task/tests); --payload the commissioning service's copy (the task's environment/commission_service/ in a checkout,
+else /opt/jarbench-commission). Two child processes run the same episodes on two maintainer's units (drawn by
+jar_sim.draw_unit from fixed seeds: inside the documented ranges, neither a graded unit nor a commissioning unit,
+with the nominal cameras), both arms moving; with --units the i-th seed runs on the i-th unit of the given files'
+"units" (in file order, then sorted by name), with that unit's cameras as mounted. Child A imports jar_env,
 jar_sim and jar_render from --tests and draws the five cameras once per step (without the sensor noise). Child B
 imports them from --payload, draws one extra image before the episode, each camera 10 times at the first step, then
 per step another order with repeats. Child R (from --tests) keeps two episodes of two different units open (other
@@ -41,8 +43,16 @@ def default_tests():
 
 
 def default_payload(tests):
-    p = os.path.join(os.path.dirname(tests), "environment", "setup", "payload")
-    return p if os.path.isfile(os.path.join(p, "jar_render.py")) else "/home/user"
+    p = os.path.join(os.path.dirname(tests), "environment", "commission_service")
+    return p if os.path.isfile(os.path.join(p, "jar_render.py")) else "/opt/jarbench-commission"
+
+
+def given_units(spec):
+    out = []
+    for path in [x for x in (spec or "").split(",") if x]:
+        with open(path) as fh:
+            out += [v for _k, v in sorted(json.load(fh)["units"].items())]
+    return out
 
 
 class NoNoise(object):
@@ -64,8 +74,11 @@ def child(args):
     def h(img):
         return hashlib.sha256(np.ascontiguousarray(img).tobytes()).hexdigest()[:16]
 
+    units = given_units(args.units)
+
     def episode(i, k):
-        env = E.JarEnv(S.draw_unit(UNIT_SEEDS[i % len(UNIT_SEEDS)]), "maintainer", render=False)
+        unit = units[i % len(units)] if units else S.draw_unit(UNIT_SEEDS[i % len(UNIT_SEEDS)])
+        env = E.JarEnv(unit, "maintainer", render=False)
         env.reset(k)
         return env
 
@@ -98,7 +111,7 @@ def child(args):
             draw("wrist_l")                         # an extra image before the episode's first
         for step in range(args.steps):
             env.step(ACTION)
-            if args.child in ("A", "S"):                # S: A's draws, from the agent's copy
+            if args.child in ("A", "S"):                # S: A's draws, from the service's copy
                 seq = list(CAMS)
             elif step == 0:
                 seq = [c for c in CAMS for _ in range(10)]
@@ -122,6 +135,7 @@ def main():
     ap.add_argument("--steps", type=int, default=6)
     ap.add_argument("--reloads", type=int, default=12)
     ap.add_argument("--processes", type=int, default=12)
+    ap.add_argument("--units", default="")
     ap.add_argument("--dump", default="")
     ap.add_argument("--expect", default="")
     ap.add_argument("--child", default=None)
@@ -134,7 +148,8 @@ def main():
 
     def run_child(name, steps):
         cmd = [sys.executable, "-B", os.path.abspath(__file__), "--child", name, "--tests", args.tests,
-               "--payload", args.payload, "--seeds", args.seeds, "--steps", str(steps), "--reloads", str(args.reloads)]
+               "--payload", args.payload, "--seeds", args.seeds, "--steps", str(steps), "--reloads", str(args.reloads),
+               "--units", args.units]
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         lines = [l for l in p.stdout.splitlines() if l.startswith("RESULT ")]
         if p.returncode != 0 or not lines:

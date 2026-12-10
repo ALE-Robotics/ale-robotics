@@ -1,6 +1,6 @@
 """The shelf cell's cameras: MuJoCo 3.16's Filament renderer (physically based) on Vulkan; in the task's image Vulkan
-is Mesa's lavapipe on the CPU (no GPU). shelf_env.render draws every image through this module, in the agent's copy
-of the simulator and in the grader's alike.
+is Mesa's lavapipe on the CPU (no GPU). shelf_env.render draws every image through this module, in the commissioning
+service's copy of the simulator and in the grader's alike.
 
 What is drawn: shelf_scene.py's items (the demonstration video's own meshes: the gondola bay, cart, tray tote, products
 with their print and code label, the Panda with soft finger pads, the telescopic lift, the store aisle round the
@@ -96,7 +96,7 @@ CODE_SCALE = 0.1               # a code label: the look's 60000 px/m map scaled 
 
 
 class RenderError(RuntimeError):
-    """The renderer failed: an error of the environment (the practice simulator or the grader), not of a
+    """The renderer failed: an error of the environment (a commissioning bench or the grader), not of a
     controller."""
 
 

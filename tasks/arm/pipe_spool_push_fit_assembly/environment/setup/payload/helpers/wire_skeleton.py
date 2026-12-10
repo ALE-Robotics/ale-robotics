@@ -13,9 +13,12 @@ Copy this file INTO your submission folder and import it from there: at grading 
         def reset(self):            # called at the start of every episode
             ...
         def act(self, obs):         # obs: the observation dict; return {"l": [...], "r": [...], "cams": mask}
-            return {...}
+            return {...}            # (add "done": True to the action that declares the job finished)
 
     serve(MyController)            # prints READY, then answers reset / act / close
+
+`serve` writes `"done": true` on the wire whenever the action's "done" is true in Python's sense (True, a NumPy
+boolean such as the result of `err < tol`, 1), and leaves it out otherwise.
 
 Repeated step indices: the grader may query the same `t` more than once with different
 observations and applies only one reply (it does not say which). `serve` keeps a copy of the
@@ -76,6 +79,8 @@ def serve(controller_factory):
                 candidates.append((obs, work))
                 act = {"l": [float(a) for a in action["l"]], "r": [float(a) for a in action["r"]],
                        "cams": int(action.get("cams", 0))}
+                if bool(action.get("done", False)):
+                    act["done"] = True
                 print(json.dumps({"action": act}), file=out, flush=True)
             elif kind == "close":
                 print(json.dumps({"ok": True}), file=out, flush=True)

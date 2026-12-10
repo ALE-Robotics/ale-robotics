@@ -5,6 +5,12 @@
 > `verify/` files). A task's `slug` is the part of its `[task] name` after
 > `grounded-intelligence-initiative/`, and there are no variants. Where this page and
 > `scripts/export_registry.py` disagree, the script wins.
+>
+> **2026-12-03 note.** A task's score is its metric as measured, a number in [0, 1]. The
+> `anchor*` fields are the task's review record of its reference solution, no longer a
+> denominator; `score_cap` is 1.0 for every task and `tests/grader_config.json`'s
+> `scoring_cap` is not read; `metric_direction` is always `higher_is_better`. The field
+> names, the document's layout and its `schema_version` are unchanged.
 
 `scripts/export_registry.py` turns the committed `tasks/` tree into `registry.json`, the
 document this repository publishes and the website displays. Its contract is
@@ -49,15 +55,25 @@ verbatim and there are no directions.
   `timeouts`: `task.toml` via the engine's loader. `timeouts.setup` is the engine's fixed
   setup bound (1800 s; `task.toml` has no setup field), `agent` and `verify` are
   `[agent].timeout_sec` and `[verifier].timeout_sec`.
-- `metric_name`, `metric_direction`, `metric_label`: `tests/anchor.json` keys `metric` and
-  `direction` (`higher|lower` becomes `higher_is_better|lower_is_better`; the label is the
-  metric name with underscores as spaces).
+- `metric_name`, `metric_label`: `tests/anchor.json` key `metric` (the label is the metric
+  name with underscores as spaces). The metric is the task's score, a number in [0, 1] where
+  1 is a perfect result; the reward of a run is its value as measured.
+- `metric_direction`: always `higher_is_better`. A `direction` in `tests/anchor.json` must
+  say `higher` (or be left out); the export refuses anything else, a null included, as the
+  kit refuses to grade a lower-is-better quantity. The field stays for readers of the
+  document.
 - `platforms` (top level): `tasks/platforms.json`, `[{key, label}]` in file order.
 - `title`: first `# ` heading of `instruction.md`, else the title-cased slug.
-- `anchor`, `anchor_full_at` (default 1.0, must lie in `(0, score_cap]`), `anchor_source`,
-  `anchor_image_identity`: `tests/anchor.json` keys `value`, `full_at`, `source`,
-  `image_identity`. A `null` value is the authoring state and is passed through.
-- `score_cap`: `tests/grader_config.json` `scoring_cap`, default 1.5.
+- `anchor`, `anchor_full_at`, `anchor_source`, `anchor_image_identity`: `tests/anchor.json`
+  keys `value`, `full_at`, `source`, `image_identity`: the task's review record of its
+  reference solution. `anchor` is what the reference solution measured on the metric when
+  the task was reviewed, in `(0, 1]`; `anchor_full_at` (in `(0, 1]`; `full_at` is required,
+  as the domain lint requires it) is the fraction of it a later re-validation must still
+  reach, so the benchmark's gate accepts the task at `anchor` x `anchor_full_at`. No score
+  is computed from either. A `null` value is the authoring state and is passed through.
+- `score_cap`: 1.0 for every task, the most a score can be (before 2026-12-03 it was the cap
+  of a ratio to the reference solution, 1.5 by default). The field stays for readers of the
+  document, and so does `release.aggregation_policy.score_cap`, 1.0 as well.
 - `identities`: newest first; `[0]` is the loader's current pair (`spec_hash` of the
   `TaskSpec`, `content_digest` of the folder without the asset roots and `.ale-cache`), older
   entries come from the history file.
@@ -75,7 +91,7 @@ folder on purpose: inside one it would feed the very digest it records. On each 
 either hash of a task differs from its newest record, the new pair is prepended with
 `since = generated_at`; a pair appears at most once (a revert drops the older duplicate so the
 current identity is always `[0]`), and nothing else is removed automatically. When a change is
-genuinely breaking (new grader semantics, a new anchor), prune the stale records by hand so that
+genuinely breaking (new grader semantics, a new metric), prune the stale records by hand so that
 results recorded against the old task no longer match a registered identity. The file is
 validated on load (a JSON list of objects with string `slug`, `spec_hash`, `content_digest`,
 `since`, the hashes `sha256:<64 hex>` and `since` an ISO-8601 UTC timestamp, as the schema

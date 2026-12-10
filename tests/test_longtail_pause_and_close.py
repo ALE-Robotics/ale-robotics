@@ -285,7 +285,7 @@ class MetricTest(unittest.TestCase):
         state = {"id": "x", "task": "t", "seed": 0, "split": "s", "prefix": "p", "qpos": "q"}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(V, "SimWorker", Sim):
             with self.assertRaises(V.SolverAborted):
-                V.run_state({"step_budget": 5}, state, Solver(), {"_logdir": tmp}, False, stats)
+                V.run_state({"step_budget": {"t": 5}}, state, Solver(), {"_logdir": tmp}, False, stats)
         self.assertAlmostEqual(stats["controller_s"], 1.5)
 
 

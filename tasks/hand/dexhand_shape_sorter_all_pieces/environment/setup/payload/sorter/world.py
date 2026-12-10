@@ -80,9 +80,9 @@ def _contact(mu, prefab=True):
 
 
 def physics_params(layout):
-    """Per-scene physics of a start state: {"physics": {...}} with any of the keys of C.PHYSICS_NOMINAL; missing keys
-    (and a missing "physics" entry) take the nominal values. The shipped scenes have no "physics" entry, so the
-    simulator you get is the nominal one; the graded hidden scenes use values inside C.PHYSICS_BOUNDS."""
+    """Physics of one run, from a start state: {"physics": {...}} with any of the keys of C.PHYSICS_NOMINAL; missing
+    keys (and a missing "physics" entry) take the nominal values. The shipped scenes have no "physics" entry, so the
+    simulator you get is the nominal one; every unit of a graded scene uses values inside C.PHYSICS_BOUNDS."""
     out = dict(C.PHYSICS_NOMINAL)
     for k, v in (layout.get("physics", {}) or {}).items():
         if k not in out:
@@ -373,7 +373,7 @@ class World:
 
 def run_plan(layout, waypoints, progress=None):
     """Grader entry: settle, execute every waypoint, hold, score. `waypoints` = validated list (plan.py).
-    The grader runs each scene in its own fresh process with one World."""
+    The grader runs each run (one scene on one unit) in its own fresh process with one World."""
     w = World(layout)
     w.settle()
     for k, wp in enumerate(waypoints):
