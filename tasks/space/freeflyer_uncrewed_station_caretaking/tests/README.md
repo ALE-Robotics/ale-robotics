@@ -35,7 +35,7 @@ clear for a continuous stretch; H: docked at the end with charge above the line 
 U2: inlet clear and the sheet under control through the final window; V: all fans running, no flight-rule violation;
 K: the sheet fixed on a holding screen; L: the pouches on pouch pads (own footprint fraction); E: the energy against the
 reference's on the same site, the fan-stop seconds against fixed limits. R = 0.85 after hard collisions or keep-out time, else 1. caretaking_score =
-contract_ok x the mean over the six sites; reward = clamp(score / anchor / 0.95, 0, 1).
+contract_ok x the mean over the six sites; the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
 ## The verify stage
 

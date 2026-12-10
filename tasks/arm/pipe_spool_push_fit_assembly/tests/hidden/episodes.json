@@ -2,53 +2,65 @@
  "format": "pipe_spool_push_fit_assembly fixed set 1",
  "episodes": [
   {
-   "unit": "u0",
-   "seed": 6830851633029051493
-  },
-  {
-   "unit": "u3",
-   "seed": 15874054359496688188
-  },
-  {
-   "unit": "u9",
-   "seed": 15502903135837650631
+   "unit": "u10",
+   "seed": 12821158444938451988,
+   "label": "sc5a1d6"
   },
   {
    "unit": "u6",
-   "seed": 16753386440915303490
-  },
-  {
-   "unit": "u7",
-   "seed": 11856841300821972039
-  },
-  {
-   "unit": "u1",
-   "seed": 3857181923050223082
-  },
-  {
-   "unit": "u8",
-   "seed": 17176158671188065583
-  },
-  {
-   "unit": "u10",
-   "seed": 15880665772413667671
-  },
-  {
-   "unit": "u11",
-   "seed": 14310619414193006096
+   "seed": 15391404779916715445,
+   "label": "s5c894d"
   },
   {
    "unit": "u5",
-   "seed": 11375600415879268977
+   "seed": 16743775147697374016,
+   "label": "sb024b7"
   },
   {
-   "unit": "u4",
-   "seed": 13680172148743812427
+   "unit": "u0",
+   "seed": 12950793952538626176,
+   "label": "s526ed7"
   },
   {
    "unit": "u2",
-   "seed": 1182578521774447316
+   "seed": 4874681982956082093,
+   "label": "s0f85e7"
+  },
+  {
+   "unit": "u8",
+   "seed": 13659827164284954144,
+   "label": "sc03747"
+  },
+  {
+   "unit": "u9",
+   "seed": 10185857659545010765,
+   "label": "s7f05aa"
+  },
+  {
+   "unit": "u1",
+   "seed": 8016167902902582742,
+   "label": "s529a0f"
+  },
+  {
+   "unit": "u7",
+   "seed": 17979763315879115280,
+   "label": "sca2ddb"
+  },
+  {
+   "unit": "u3",
+   "seed": 2252982214680006146,
+   "label": "sf05f05"
+  },
+  {
+   "unit": "u4",
+   "seed": 11321803290244874862,
+   "label": "s68dea7"
+  },
+  {
+   "unit": "u11",
+   "seed": 11308896329681237858,
+   "label": "s99656c"
   }
  ],
- "source": "Selected 2026-11-26 by tests/review/select_set.py (the rule in its docstring), draw 4 of 4 (3 voided); key os.urandom(32), drawn 2026-11-26T09:17:34Z, written to tests/hidden/episode_selection.json before any candidate ran. Frozen at the draw (sha256 in the record): tests/spool_grade.py, tests/episode.py, tests/spool_env.py, tests/spool_sim.py, tests/units.json, tests/grader_config.json, tests/nonet_exec.py, tests/numerics_check.py, tests/numerics.json, tests/spool_render.py, tests/spool_scene.py, tests/spool_parts.py, tests/spool_geom.py, tests/spool_looks.py, tests/spool_look.json, environment/assets.sha256, solution/oracle/spool_env.py, solution/oracle/spool_sim.py, solution/oracle/episode.py, solution/oracle/oracle_main.py, solution/oracle/reference.py, solution/oracle/wire_world.py, solution/oracle/spool_render.py, solution/oracle/spool_scene.py, solution/oracle/spool_parts.py, solution/oracle/spool_geom.py, solution/oracle/spool_looks.py, solution/oracle/spool_look.json, solution/solve.sh. Per unit, candidate seeds from the key in a fixed order; kept: the reference scored credit 1.0 in 3 runs over the real wire (spool_grade.run_episodes, the oracle submission, the probe lock); the first 1 kept per unit. Tried 28, rejected 8: u0#0 (wire [0.4]); u0#1 (wire [0.4]); u0#2 (wire [0.0]); u4#0 (wire [0.4]); u5#0 (wire [0.2]); u6#0 (wire [0.2]); u6#1 (wire [0.0]); u8#0 (wire [0.4]). Graded order: a Fisher-Yates keyed by the same key."
+ "source": "Selected 2026-11-29 by tests/review/select_set.py (the rule in its docstring), draw 7 of 7 (6 voided); key os.urandom(32), drawn 2026-11-29T19:28:27Z, written to tests/hidden/episode_selection.json before any candidate ran. Frozen at the draw (sha256 in the record): tests/spool_grade.py, tests/episode.py, tests/spool_env.py, tests/spool_sim.py, tests/units.json, tests/grader_config.json, tests/nonet_exec.py, tests/numerics_check.py, tests/numerics.json, tests/spool_render.py, tests/spool_scene.py, tests/spool_parts.py, tests/spool_geom.py, tests/spool_looks.py, tests/spool_look.json, environment/assets.sha256, solution/oracle/spool_env.py, solution/oracle/spool_sim.py, solution/oracle/episode.py, solution/oracle/oracle_main.py, solution/oracle/reference.py, solution/oracle/wire_world.py, solution/oracle/spool_render.py, solution/oracle/spool_scene.py, solution/oracle/spool_parts.py, solution/oracle/spool_geom.py, solution/oracle/spool_looks.py, solution/oracle/spool_look.json, solution/solve.sh. Per unit, candidate seeds from the key in a fixed order; kept: the reference scored credit 1.0 in 3 runs over the real wire (spool_grade.run_episodes, the oracle submission, the probe lock), each ended by its own done within 1540 steps; the first 1 kept per unit. Tried 30, rejected 9 (credit/steps/end of each run): u0#0 (wire ['0.0/2400/limit']); u0#1 (wire ['0.0/2400/limit']); u2#1 (wire ['0.4/1251/done']); u5#0 (wire ['0.2/1188/done']); u6#0 (wire ['0.4/1129/done']); u6#1 (wire ['0.4/1122/done']); u6#2 (wire ['0.0/2400/limit']); u6#3 (wire ['0.4/2400/limit']); u6#4 (wire ['0.4/1071/done']). Graded order: a Fisher-Yates keyed by the same key; labels keyed by it too."
 }

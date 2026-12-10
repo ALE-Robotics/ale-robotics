@@ -6,7 +6,7 @@ dropped short of its receptacle, a utensil pushed around a drawer. When that hap
 your controller takes over. Finish the job from there, seeing only what the robot sees.
 
 Deliver a controller: an executable `/home/user/submission/run.sh` plus any files beside it. It speaks the wire protocol
-below on stdin/stdout. The grader runs it on **27 hidden failure states**, recorded from real failed rollouts
+below on stdin/stdout. The grader runs it on **21 hidden failure states**, recorded from real failed rollouts
 of the policy in kitchens that are not in your sandbox. You have **8 hours** of wall time, **4 CPU cores and 12 GB of
 memory, no GPU and no network**. One kitchen simulator process needs about 6 GB, so run at most one at a time.
 
@@ -14,10 +14,10 @@ memory, no GPU and no network**. One kitchen simulator process needs about 6 GB,
 
 | Path | What it is |
 |---|---|
-| `kitchen_sim.py` | The simulator wrapper the grader itself uses: builds a kitchen from `(task, seed, split)`, restores a failure state by replaying its recorded action prefix, steps it, renders cameras on request, builds the wire observation. `Kitchen.raw` is the RoboCasa environment, so on practice kitchens you have the full simulator state for development and debugging. |
+| `kitchen_sim.py` | The simulator wrapper the grader itself uses: builds a kitchen from `(task, seed, split)`, restores a failure state by replaying its recorded action prefix, steps it, renders cameras on request, builds the wire observation. `Kitchen.raw` is the RoboCasa environment, so on practice kitchens you have the full simulator state for development and debugging. The file also holds the robot's sensor layer (see "The robot's sensors"): `Kitchen(..., sensor_seed=N)` gives the wire the readings of one robot unit; without a seed the wire carries the simulator's exact values, which no graded run does (a pixel that sees no surface then reads 65000). |
 | `sim_worker.py` | The child process that serves one kitchen to a grader; the practice grader uses it. |
-| `practice_states/` | 14 practice failure states (`index.json`, action prefixes, recorded physical states, cards), real failures of the same policy on five of its jobs (every job of the hidden set among them), in other kitchens (RoboCasa's `pretrain` split). They were not filtered by the hidden set's rule below, so some are easier or harder than graded states. |
-| `practice_grader/grade.py` | Runs your `run.sh` over the wire on the practice states and prints what happened (`/opt/venv/bin/python3 practice_grader/grade.py --submission ~/submission [--states p00,p03] [--max-steps N]`). It imports `wire_rules.py`, the same file the grader imports, so deadlines, the action check, line and queue caps, restarts, the image cap, pausing between requests and the score are the grader's; only the account-wide process count, the check that every process descends from the grader's launcher and the asset checks are the grader's alone. |
+| `practice_states/` | 14 practice failure states (`index.json`, action prefixes, recorded physical states, cards), real failures of the same policy on five of its jobs (every job of the hidden set among them), in other kitchens (RoboCasa's `pretrain` split). `index.json` gives each state its job's time limit (`step_budget`) and one robot unit (`sensor_seed`). They were not filtered by the hidden set's rule below and no rescue was recorded for them, so some are easier or harder than graded states and some may not be finishable within the time limit. |
+| `practice_grader/grade.py` | Runs your `run.sh` over the wire on the practice states and prints what happened (`/opt/venv/bin/python3 practice_grader/grade.py --submission ~/submission [--states p00,p03] [--max-steps N] [--sensor-seed N]`). It imports `wire_rules.py`, the same file the grader imports, and runs `kitchen_sim.py` as the grader does, so the time limits, the sensor layer, deadlines, the action check, line and queue caps, restarts, the image cap, pausing between requests and the score are the grader's; only the account-wide process count, the check that every process descends from the grader's launcher and the asset checks are the grader's alone. |
 | `wire_rules.py` | The grader's wire limits, action check and score, byte for byte. |
 | `helpers/wire_skeleton.py` | Minimal controller on the wire, to copy and extend. |
 
@@ -35,21 +35,25 @@ kept only if all of these hold:
 - the failure physically changed the problem: the target object moved at least 5 cm horizontally from where it started,
   or its orientation turned by at least 30 degrees (about any axis), and its origin is at least 0.35 m high (not on the
   floor);
-- it is recoverable: a recorded rescue from exactly that state finished the job. A rescue is the same learned policy run
+- it is recoverable in time: a recorded rescue from exactly that state finished the job within the job's time limit
+  (below). A rescue is the same learned policy run
   again from the state with a new noise seed, in some cases after a short scripted prefix (open the gripper and pull the
   hand 12 cm up and 15 cm back, and possibly return the hand to its starting pose). Replaying that rescue finished the
-  job in 3 of 3 runs, and also in 2 of 2 runs with a 1e-9 perturbation of the restored joint positions;
-- it is not solved, over the full step budget, by standing still with the gripper open, by opening the gripper and
+  job within the limit in 3 of 3 runs, and also in 2 of 2 runs with a 1e-9 perturbation of the restored joint positions;
+- it is not solved, within the time limit, by standing still with the gripper open, by opening the gripper and
   backing away to the hand pose the rollout started from, or by blindly retrying the grasp at the failed hand pose.
 
-A job is done when its success check holds for **10 consecutive control steps** within the step budget. The checks are
+A job is done when its success check holds for **10 consecutive control steps** within the job's time limit. The limit
+is the job's own, the number of control steps the policy's rollout had before it handed over: **600 (30 s) for
+CoffeeSetupMug and PickPlaceCounterToStove, 750 (37.5 s) for PickPlaceDrawerToCounter**. The takeover gets the job's
+time once more. The checks are
 RoboCasa's own for each job, used unchanged; the mug job also requires RoboCasa's upright check, because a mug lying
 or leaning under a dispenser is not a finished coffee setup (`gripper site` is the point between the fingertips;
 `origin` is the object body's reference point):
 
-- **CoffeeSetupMug** (6 of the 27 states): the mug's origin is within 0.04 m horizontally and within 0.10 m vertically of the coffee machine's receptacle site under the dispenser, the mug is upright (RoboCasa's `check_obj_upright`: the roll and the pitch of its body are each below 15 degrees), and the gripper site is more than 0.25 m from the mug's origin.
-- **PickPlaceDrawerToCounter** (11 of the 27 states): the object touches any counter, and the gripper site is more than 0.25 m from the object's origin.
-- **PickPlaceCounterToStove** (10 of the 27 states): the object touches the pan, its origin is within 0.07 m horizontally of the pan's origin, and the gripper site is more than 0.25 m from the object's origin.
+- **CoffeeSetupMug** (3 of the 21 states): the mug's origin is within 0.04 m horizontally and within 0.10 m vertically of the coffee machine's receptacle site under the dispenser, the mug is upright (RoboCasa's `check_obj_upright`: the roll and the pitch of its body are each below 15 degrees), and the gripper site is more than 0.25 m from the mug's origin.
+- **PickPlaceDrawerToCounter** (10 of the 21 states): the object touches any counter, and the gripper site is more than 0.25 m from the object's origin.
+- **PickPlaceCounterToStove** (8 of the 21 states): the object touches the pan, its origin is within 0.07 m horizontally of the pan's origin, and the gripper site is more than 0.25 m from the object's origin.
 
 Note what the checks do not ask for, so you neither rely on it nor over-deliver: the mug may face any way round (its
 handle may point anywhere; only its tilt counts); for the drawer job, contact with any geometry of any counter counts (its
@@ -95,22 +99,39 @@ rendered per episode (each camera counts one); beyond that, images come back emp
 **Observation.** A JSON object:
 
 - `t`: the step.
-- `proprio`: `ee_pos_base` (gripper site position, base frame, m), `ee_rotvec_base` (axis-angle, base frame), `gripper_qpos` (the two finger joint positions), `base_pos_world`, `base_rotvec_world` (world pose of the base, the frame of the two `*_base` fields), `arm_q` (7 joints).
-- `wrist_ft`: the wrist force/torque sensor (N, N m), 6 numbers.
-- `camera_pose_world`: for `robot0_agentview_left`, `robot0_agentview_right`, `robot0_eye_in_hand`, the 4 x 4 world pose of the camera in the OpenCV convention (x right, y down, z forward).
-- `images`: per requested camera `{"rgb": {...}, "depth_mm": {...}}`, each `{"dtype", "shape", "b64"}` with raw row-major bytes (`uint8` H x W x 3, row 0 at the top, 256 x 256; `uint16` millimetres along the optical axis, clipped to 65000; a pixel that sees no surface reads 65000, since the far
-plane lies beyond 65 m).
-- `card` (only at `t = 0`): `task_family`; `instruction` (the sentence the robot was given); `success_rule` (the exact check for this job, as above); `object` and, where the job has a movable receptacle, `receptacle`, each `{"name", "image_png_b64" (a 128 x 128 rendered catalogue picture of that object on grey), "size_m" (bounding box, m)}`; `camera_intrinsics` (3 x 3 pixel matrix per camera, fixed); `kitchen_map` (list of `{"type", "center", "box_center", "size_xyz", "yaw_rad"}` per fixture in world coordinates: `center` is the fixture body's origin (RoboCasa's `pos`), which need not be the middle of its box; `box_center` is the centre of its bounding box; `size_xyz` is the box's full extent along the fixture's own x, y and z (width, depth, height; not half sizes); `yaw_rad` turns the fixture's x and y about the world z axis. `"role": "target"` marks the fixture the job names, where there is one, and `"support"` the counter it starts from: outlines only, no handles, knobs or object poses); `step_budget`.
+- `proprio`: `ee_pos_base` (gripper site position, base frame, m), `ee_rotvec_base` (axis-angle, base frame), `gripper_qpos` (the two finger joint positions), `arm_q` (7 joints): the arm's encoders and its kinematics, exact. `base_pos_world`, `base_rotvec_world`: the base's pose in the kitchen map as the robot estimates it (see "The robot's sensors"); the frame of the two `*_base` fields is the base itself.
+- `wrist_ft`: the wrist force/torque sensor (N, N m), 6 numbers, with noise of 0.3 N and 0.03 N m (one sigma).
+- `camera_pose_world`: for `robot0_agentview_left`, `robot0_agentview_right`, `robot0_eye_in_hand`, the 4 x 4 pose of the camera in the kitchen map in the OpenCV convention (x right, y down, z forward), as on file: the base's estimated pose, the arm's kinematics for the wrist camera, and each camera's mount as drawn.
+- `images`: per requested camera `{"rgb": {...}, "depth_mm": {...}}`, each `{"dtype", "shape", "b64"}` with raw row-major bytes (`uint8` H x W x 3, row 0 at the top, 256 x 256; `uint16` millimetres along the optical axis; **0 means no reading**).
+- `card` (only at `t = 0`): `task_family`; `instruction` (the sentence the robot was given); `success_rule` (the exact check for this job, as above); `object` and, where the job has a movable receptacle, `receptacle`, each `{"name", "image_png_b64" (a 128 x 128 rendered catalogue picture of that object on grey), "size_m" (bounding box, m)}`; `camera_intrinsics` (3 x 3 pixel matrix per camera, fixed and exact); `kitchen_map` (list of `{"type", "center", "box_center", "size_xyz", "yaw_rad"}` per fixture in the map's own coordinates, in which the survey is exact: `center` is the fixture body's origin (RoboCasa's `pos`), which need not be the middle of its box; `box_center` is the centre of its bounding box; `size_xyz` is the box's full extent along the fixture's own x, y and z (width, depth, height; not half sizes); `yaw_rad` turns the fixture's x and y about the world z axis. `"role": "target"` marks the fixture the job names, where there is one, and `"support"` the counter it starts from: outlines only, no handles, knobs or object poses); `step_budget` (the job's time limit in control steps).
 
-There is no object pose, no fixture joint state, no success flag and no seed on the wire. Calibration and the map are
-exact. Use `practice_states` and `kitchen_sim.py` to develop perception; the practice kitchens use different layouts,
+There is no object pose, no fixture joint state, no success flag and no seed on the wire.
+
+**The robot's sensors.** The wire carries what this robot's sensors report, not the simulator's values:
+
+- *Depth* is an active-stereo sensor's. A reading has noise of 0.5 % of the distance (one sigma, each pixel and
+  frame on its own). About 1 % of a frame's pixels have no reading. A pixel on an object's outline, where the
+  depth steps against what lies behind it, has no reading about half the time. Nothing is read outside a camera's
+  range: 0.20 to 4.0 m for the two agent cameras, 0.07 to 0.60 m for the wrist camera.
+- *Colour* has noise of 2 levels (one sigma) per channel, each pixel and frame on its own.
+- *Camera mounts.* Every robot's cameras sit a little off their drawings: each agent camera by up to 10 mm along
+  each axis and 1.5 degrees about each axis, the wrist camera by up to 3 mm and 1 degree. The offset is constant
+  through an episode and different on every graded robot. `camera_pose_world` is the pose on file and does not
+  know it; the images are taken from where the camera really is.
+- *The base.* At takeover the base's estimate of its pose in the kitchen map is within 5 cm along each map axis
+  and 2 degrees of the truth, and it does not know that offset. From then on the estimate follows the wheels'
+  odometry, which is off by up to about 2 % of the distance driven and of the angle turned.
+- Every graded state has a robot unit of its own, the same in every grading run. The practice states each have
+  one too, and `kitchen_sim.py` lets you draw others.
+
+Use `practice_states` and `kitchen_sim.py` to develop perception; the practice kitchens use different layouts,
 styles and object instances from the graded ones.
 
 ## Grading
 
-Each of the 27 hidden states is one episode of at most **1500 control steps**. An episode ends when the job's
-success check has held for 10 consecutive steps (it counts as recovered) or at the step budget. The score is the mean
-over the jobs of each job's recovered fraction (CoffeeSetupMug: 6 states, PickPlaceDrawerToCounter: 11 states, PickPlaceCounterToStove: 10 states), so every job weighs the same whatever its number of
+Each of the 21 hidden states is one episode of at most its job's time limit (**600 or 750 control steps**; the card's
+`step_budget`). An episode ends when the job's success check has held for 10 consecutive steps (it counts as
+recovered) or at the limit. The score is the mean over the jobs of each job's recovered fraction (CoffeeSetupMug: 3 states, PickPlaceDrawerToCounter: 10 states, PickPlaceCounterToStove: 8 states), so every job weighs the same whatever its number of
 states. There is no partial credit within an episode.
 
 Limits, all enforced by the grader:
@@ -157,11 +178,12 @@ episode. Your controller's processes run at the lowest scheduling priority (nice
 only `run.sh`'s process group, where the grader pauses every process of your account, and it does not check that the
 pause holds, look again before the next request or apply the 5 s rule).
 
-The whole grading run has an outer limit of 8 hours (28,800 s), which these caps keep out of reach: on the author's
-machine a controller that requested every camera with depth at every step took about 156 s per state for simulation,
-rendering and the wire, its own time included (4,993 s for the 32 states of an earlier form of the set, measured while
-other grading runs shared the machine); adding your controller's at most 400 s and a 40 s restart per state gives about
-16,100 s for the 27 states. Reaching the outer limit would be a grading failure, not your score.
+The whole grading run has an outer limit of 8 hours (28,800 s), which these caps keep out of reach: on the
+maintainers' machine (AMD Threadripper PRO 5975WX, the sandbox's 4 CPUs) a controller that requested every camera with
+depth at every step took about 204 s per state for simulation, rendering, the sensor layer and the wire, its own time
+included (4,493 s for the 22 states of the set before its last amendment, measured while other grading runs shared the
+machine); adding your controller's at most 400 s and a 40 s restart per state gives about 13,500 s for the 21 states.
+Reaching the outer limit would be a grading failure, not your score.
 
-The graded states are the same every time, in the same order. Nothing but your controller's replies influences the
-simulation.
+The graded states are the same every time, in the same order. Each graded state has its own robot unit, the same
+every time. Nothing but your controller's replies influences the simulation.

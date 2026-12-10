@@ -46,7 +46,7 @@ stages = ["behavior"]
   scale on a road or a track (autonomous driving, racecars), an AMR, AGV or UGV, a rover. A task
   that uses several kinds of robot is filed under the one its
   scored work is about: a robot's own assembly by an industrial arm under that robot's platform,
-  a mixed fleet under `swarm`, a mobile manipulator whose scored work is manipulation under
+  a mixed fleet under `swarm` ("Multi robot"), a mobile manipulator whose scored work is manipulation under
   `arm`.
 
 ## Before a merge
@@ -68,3 +68,7 @@ tasks without a card and the cards without a task; `task_cards.py context <task>
 naming a task needs (its `task.toml` facts, its brief's title, headings, first paragraph and
 deliverables, and the cards of its family). [`schemas/task-cards.schema.json`](../schemas/task-cards.schema.json)
 describes the parsed file.
+
+`check` also checks [`tasks/held-out.toml`](../tasks/held-out.toml), the cards of tasks of the benchmark that are
+not released. Such a card is a table named by the task's number, with the four fields above, all required, and
+`credits`: [`unreleased-tasks.md`](unreleased-tasks.md), section 7.

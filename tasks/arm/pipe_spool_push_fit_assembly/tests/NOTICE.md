@@ -11,15 +11,22 @@
   Poly Haven's `aerodynamics_workshop`, CC0). The drawn camera rig has contact boxes in the model
   (`spool_parts.contact_shapes`).
 - **The units**: `units.json` holds the twelve hidden units (u0-u11), each `spool_sim.draw_unit(seed)` for a 64-bit
-  seed keyed by the key in `hidden/units_selection.json` (os.urandom, drawn before any hidden episode was chosen);
-  `environment/setup/payload/units.json` holds the two practice units (p0 = `draw_unit(1)`, p1 = `draw_unit(9)`).
-  Practice and hidden units are drawn from the same ranges (`spool_sim.UNIT_RANGES`).
-- **The hidden episodes** (`hidden/episodes.json`) were chosen by `review/select_set.py` under the rule in its
-  docstring; `hidden/episode_selection.json` is its record (the key, the frozen files' sha256, every candidate run).
-- **The code**: `spool_sim.py`, `spool_env.py` and `episode.py` are byte-identical in tests/,
-  environment/setup/payload/ and solution/oracle/ (the grader, the agent and the reference run the same simulator); a
-  change to one is a change to all three, and to the frozen hashes of the episode selection. `spool_grade.py` is the
-  grader's episode loop; `robotics_grader/` is the repository's kit, byte-identical to `shared/robotics_grader/`.
+  seed keyed by the key in `hidden/units_selection.json` (os.urandom, drawn before any hidden episode was chosen).
+  The commissioning service's three development units (d0-d2, `environment/commission_service/bench.json`, told to
+  the agent in `environment/setup/payload/bench_units.json`) were drawn by `review/dev_units.py` from the key in
+  `hidden/dev_units.json` as a Latin hypercube over the same ranges (`spool_sim.UNIT_RANGES`). Version 1's practice
+  units (p0, p1) are retired.
+- **The hidden episodes** (`hidden/episodes.json`, each with the opaque label the observation gives its unit) were
+  chosen by `review/select_set.py` under the rule in its docstring; `hidden/episode_selection.json` is its record (the
+  key, the frozen files' sha256, every candidate run). The cycle time (`episode.EPISODE_STEPS`) and the admission's
+  pace bound come from `review/twins.py`'s registered procedure; its record is `hidden/cycle_time.json`. `README.md`
+  says how the window, the cycle time and the set were made.
+- **The code**: `spool_sim.py`, `spool_env.py` and what the cameras draw are byte-identical in tests/,
+  environment/commission_service/ and solution/oracle/ (the grader, the commissioning service and the reference run
+  the same simulator); `episode.py` (the end and the credit) is in tests/ and solution/oracle/ only, never in the
+  agent's sandbox. A change to one copy is a change to all, and to the frozen hashes of the episode selection.
+  `spool_grade.py` is the grader's episode loop; `robotics_grader/` is the repository's kit, byte-identical to
+  `shared/robotics_grader/`.
 - **The numerics**: `numerics_check.py` and `numerics.json` are the fingerprint the grader checks before grading (the
   image's numerics pin, environment/Dockerfile); `numerics.json` was written by `numerics_check.py --write` in the
   task image.
