@@ -14,8 +14,8 @@ for the episode runs out, or when the controller aborts (crash, missed deadline,
                     passes the roll test)
 
 The roll test sets whatever latched on the stand onto a clean table and pushes it (toycar_env.roll_test). The
-metric `assembly_score` is the mean over the episodes; the reward is the kit's ratio against the reference
-controller's own measured value (tests/anchor.json).
+metric `assembly_score` is the mean over the episodes, and the reward is that number as measured (the kit's
+measured_rewards); tests/anchor.json records what the reference controller measures, for review.
 
 Before anything is graded:
   * numerics: tests/numerics_check.py (a short scripted run of the cell and a set of NumPy and SciPy results from a
@@ -58,13 +58,14 @@ from robotics_grader import (  # noqa: E402
     SolverAborted,
     SolverMissing,
     VerifierDeadline,
-    ratio_rewards,
+    measured_rewards,
     read_anchor,
     seed_rng,
     stage_config,
     write_verdict,
     zero_verdict,
 )
+from robotics_grader.account import clear_agent_account  # noqa: E402
 from robotics_grader.stage import agent_user, fail, secure_exec_path  # noqa: E402
 
 import toycar_env as E  # noqa: E402
@@ -144,9 +145,9 @@ class Grader(object):
                 while True:
                     self.current["t"] = t
                     wire = E.to_wire(obs)
-                    t0 = time.monotonic()
-                    if self.lock.due():
-                        pert = E.to_wire(env.perturbed_observation(obs, prng))
+                    pert = E.to_wire(env.perturbed_observation(obs, prng)) if self.lock.due() else None
+                    t0 = time.monotonic()        # the controller's time starts once the request is ready
+                    if pert is not None:
                         action = self.lock.probe(solver, t, wire, perturbed=pert)
                     else:
                         action = solver.act(t, wire)
@@ -262,14 +263,21 @@ def main():
     t_start = time.monotonic()
     config = stage_config()
     rng = seed_rng()
-    anchor, meta = read_anchor()
+    anchor, _meta = read_anchor()
     episodes = int(config.get("episodes", 6))
-    cap = config.get("scoring_cap", 1.5)
-    full_at = meta.get("full_at", 1.0)
     wall_cap = float(config.get("wall_cap_s", 9000))
     hard_cap = float(config.get("hard_cap_s", 10200))
     grader = Grader(config, rng)
 
+    # The kit's clearing of the agent's account (its supervisord programs off, its processes killed until none comes
+    # back), called here before anything runs as the agent, and its report read: outside the engine's verify stage it
+    # is skipped (a maintainer's tool), inside it must say `cleared`, or the no-network promise cannot be relied on.
+    # Solver.__init__ calls it again and gets this report back at once.
+    cleared = clear_agent_account()
+    if not cleared.get("cleared") and not cleared.get("skipped"):
+        fail("the agent's account could not be cleared before grading ({} process(es) keep coming back: {}); the "
+             "controller's confinement cannot be relied on in this sandbox".format(
+                 len(cleared.get("left", [])), "; ".join(cleared.get("left", []))[:300] or "?"))
     check_numerics()                     # a task error on a machine that computes differently
     uid, gid = agent_ids()
     if not egress_self_test(uid, gid):   # fail closed: the instruction promises the controller no network
@@ -284,9 +292,10 @@ def main():
                      cars_that_roll=sum(1 for r in grader.results if r["rolls"]),
                      parts_damaged=sum(r.get("damaged", 0) for r in grader.results),
                      wall_cap_reached=1.0 if grader.cut is not None else 0.0,
-                     hard_deadline_reached=1.0 if hard else 0.0, numerics_ok=1.0, egress_guard_seccomp=1.0)
-        v = ratio_rewards(measured, anchor, cap=cap, higher_is_better=True, metric_name="assembly_score",
-                          locks_ok=grader.lock.ok, extra=extra, full_at=full_at)
+                     hard_deadline_reached=1.0 if hard else 0.0, numerics_ok=1.0, egress_guard_seccomp=1.0,
+                     agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
+        v = measured_rewards(measured, metric_name="assembly_score", locks_ok=grader.lock.ok, extra=extra,
+                             anchor_recorded=anchor is not None)
         lines = ["episode {}: {}".format(i, r) for i, r in enumerate(grader.results)]
         pending = grader.in_progress() if hard else None
         if pending:

@@ -231,9 +231,8 @@ For all mates:
   - A wheel turns on its axle unless it binds against the chassis, which happens on an axle too short for the
     chassis.
 - **Six episodes.** The metric `assembly_score` is the mean of six episodes.
-- **Reward.** Your reward is `min(1, assembly_score / (0.85 × R))`, where R is a reference controller's measured
-  `assembly_score` on the same protocol (R = 1.0). It saturates: an `assembly_score` of 0.85 × R already earns 1.
-  Any reward needs the probe lock to pass (see "The wire").
+- **Reward.** Your reward is `assembly_score` as measured, rounded to two decimals. It is 0 unless the probe lock
+  passes (see "The wire").
 - **Wall-clock cap.** The whole graded run (six episodes, with the grader's own simulation, rendering and roll tests)
   has a wall-clock cap of 9000 s. A controller that keeps within its 600 s per episode never reaches it on a
   grading machine of normal speed: the grader's own work for six full-length episodes takes about 12 minutes.
