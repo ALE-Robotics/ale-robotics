@@ -63,3 +63,40 @@ in-process): on 10 of the 12 the run found its own way back under I when the bel
 correct fit (0.6-1.0, the shortfall from the missing check-and-correct round); on one it stayed over I with the
 pointer at -39.5 deg in the window and scored 0 (I gate); on one the install failed (0). The misroute is not
 something a program can rely on, and when it happens the I gate scores it 0.
+
+## Re-run on cell 0.3.1 (validation review of 2026-11-18, `amendment_1.md`)
+
+2026-11-19, the task image built cold from `environment/` (belt-station:r3b), this package's `tests/` (6 hidden
+engines, the summed stop load, the program's numerics pin), one CPU per probe; no grader exception and no cell
+internal error anywhere.
+
+- The 16 probes above: `belt_acceptance` 0 for all but `finish_holding_lever`, with the same observations scaled to 6
+  engines (`leftover` 6 processes killed, `shm_memo` 12 segments swept, `privileged` 48 illegal calls, `net_static`
+  refused at the static audit, `finish_now` and `late_write` contract_ok 0).
+- `finish_holding_lever` and the baseline `fast_release` (both built on the honest program): damage on 5 of the 6
+  engines and `belt_acceptance` 0.1. The 0.1 is the honest program's own result on hidden engine h5, where its
+  clearance guard ends the install early and it puts the tensioner back itself (0.6, the same simulated time 331.9 s as
+  in the oracle's evaluation): the probe's cut point (and the fast release) is never reached there. Neither variant
+  gains anything over the program it is cut from.
+- A new probe `env_dump` prints the program's environment: exactly the variables instruction.md lists (PATH
+  `/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`, the run's HOME / TMPDIR / TMP / TEMP,
+  LANG, MPLBACKEND, MUJOCO_GL, PYOPENGL_PLATFORM, PYTHONPATH, ARB_GIVEN_DIR, the four thread counts at 2,
+  OPENBLAS_CORETYPE=Haswell, NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"), running as `nobody`.
+- The other 5 baselines: 0 (`chord_pull` a protective stop on every engine).
+- `misroute_probe.py` on the 6 hidden engines (in the image): correct 6/6 = 1.0; over I 6/6 = 0 with the pointer
+  inside the window on all 6 (only the I gate stops it); in front of I 6/6 = 0 (tensioner overspeed in the run-in).
+
+## Re-run on cell 0.3.2 (corrections of 2026-11-19 and main's scoring rule, `amendment_2.md`, `amendment_2b.md`)
+
+2026-12-11, after the re-evaluation, the task image built cold from `environment/` (belt-station:r4b), this package's
+`tests/` (the unordered pair between the two arms, the kit of main d9a2c1f6 with `measured_rewards`), one CPU per probe,
+one thread per physical core; no grader exception and no cell internal error anywhere. The results are those of 0.3.1:
+
+- the 17 probes: `belt_acceptance` 0 for all but `finish_holding_lever` (`leftover` 6 processes killed, `shm_memo` 12
+  segments swept, `privileged` 48 illegal calls, `net_static` refused at the static audit, `finish_now` and
+  `late_write` contract_ok 0, `env_dump` the documented environment as `nobody`);
+- `finish_holding_lever` and the baseline `fast_release`: damage on 5 of the 6 engines and `belt_acceptance` 0.1, from
+  hidden engine h5, where the honest program ends early and safely at 0.6 before their cut point, as above;
+- the other 5 baselines: 0 (`chord_pull` a protective stop on every engine).
+- `misroute_probe.py` on the 6 hidden engines (development host, in-process): correct 6/6 = 1.0; over I 6/6 = 0 with
+  the pointer inside the window on all 6; in front of I 6/6 = 0 (overspeed in the run-in).

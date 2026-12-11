@@ -6,15 +6,18 @@ this task executes agent code DURING verify, so the grader itself must
 
   * chmod 0700 the stage root and every hidden file for the duration of the runs (`lock_stage`, restored in
     `finally`; stat `stage_locked`),
-  * run the program as a dedicated account (`nobody` via `runuser`, fallback the agent account;
-    `runner_account`) from a fresh per-run directory that holds a root-owned READ-ONLY copy of the submission
+  * run the program as a dedicated account (`nobody` via `runuser`; `runner_account`: as root, no such account is the
+    grader's task error, never a fallback to the agent account) from a fresh per-run directory that holds a root-owned READ-ONLY copy of the submission
     (regular files only, symbolic links and __pycache__ dropped), a root-owned copy of the cell's client code
     (`lib/`) and an empty writable HOME / TMPDIR (`prepare_run_dir`),
-  * give it a minimal environment (`child_env`: PATH, HOME, TMPDIR, LANG, MUJOCO_GL, PYTHONPATH=lib,
-    ARB_GIVEN_DIR = the root-owned copy of the givens, BLAS threads pinned; nothing of the framework's
-    ALE_* variables or secrets),
+  * give it a minimal environment (`child_env`: PATH, HOME, TMPDIR / TMP / TEMP, LANG, MPLBACKEND, MUJOCO_GL,
+    PYOPENGL_PLATFORM, PYTHONPATH=lib, ARB_GIVEN_DIR = the root-owned copy of the givens, the thread counts
+    (OMP / OPENBLAS / MKL_NUM_THREADS) and the numerics pin `NUMERICS_PIN`, the same values the grader's own process
+    runs with (tests/test.sh); nothing of the framework's ALE_* variables or secrets),
   * start the interpreter with `-B -E -s` (`launcher_argv`: no bytecode, PYTHON* variables ignored, no user
     site) through a bootstrap that puts `lib/` on sys.path, optionally under `prlimit --cpu`,
+  * start the root-run helpers (`prlimit`, `runuser`, `ipcrm`, `rm`) by absolute paths resolved against the fixed
+    system PATH `SYSTEM_PATH` (`system_tool`), never against the inherited PATH,
   * kill every process of the runner account after each run (`kill_uid_processes`; stats
     `runner_processes_killed`, `stray_processes`) and sweep what it wrote under the watched roots
     (`snapshot_tree`, `tree_changes`, `sweep_new_entries`).
@@ -31,11 +34,22 @@ import signal
 import stat
 import time
 
-__all__ = ["PYTHON_FLAGS", "BOOTSTRAP", "launcher_argv", "wrap_limits", "child_env", "runner_account",
+__all__ = ["PYTHON_FLAGS", "NUMERICS_PIN", "SYSTEM_PATH", "system_tool", "BOOTSTRAP", "launcher_argv", "wrap_limits", "child_env", "runner_account",
            "prepare_run_dir", "copy_regular_files", "chmod_tree", "lock_stage", "unlock_stage",
            "uid_processes", "kill_uid_processes", "snapshot_tree", "tree_changes", "sweep_new_entries"]
 
 PYTHON_FLAGS = ["-B", "-E", "-s"]
+# The numerics pin: OpenBLAS's kernels and numpy's SIMD paths fixed to the same choice on every x86-64 CPU (OpenBLAS
+# otherwise picks its kernels per CPU and numpy its AVX-512 paths where present). tests/test.sh exports the same values
+# for the grader's own process; child_env gives them to the program.
+NUMERICS_PIN = {"OPENBLAS_CORETYPE": "Haswell", "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"}
+# Root-run helpers are resolved against this fixed PATH only (root-owned system directories), not the inherited one.
+SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
+
+
+def system_tool(name):
+    """The absolute path of a system tool on SYSTEM_PATH, or None."""
+    return shutil.which(name, path=SYSTEM_PATH)
 # the default launcher: put the (root-owned) client library first on sys.path, then run the client's main,
 # which imports `<module>` from the current directory (the read-only copy of the submission).
 BOOTSTRAP = ("import sys; sys.path.insert(0, sys.argv[1]); from beltcell.client import main; "
@@ -62,13 +76,16 @@ def wrap_limits(argv, cpu_s=None, user=None, nonet=False):
     if nonet:
         from .nonet import nonet_argv
         wrapped = nonet_argv(wrapped)
-    if cpu_s is not None and shutil.which("prlimit"):
+    prlimit, runuser = system_tool("prlimit"), system_tool("runuser")
+    if cpu_s is not None and prlimit:
         # CPU seconds, no core files, and every file the program writes (its stderr included) at most FSIZE bytes
-        wrapped = ["prlimit", "--cpu={}".format(int(cpu_s)), "--core=0", "--fsize={}".format(FSIZE), "--"] + wrapped
-    if user and os.getuid() == 0 and shutil.which("runuser"):
+        wrapped = [prlimit, "--cpu={}".format(int(cpu_s)), "--core=0", "--fsize={}".format(FSIZE), "--"] + wrapped
+    if user and os.getuid() == 0:
+        if not runuser:
+            raise RuntimeError("runuser is missing from %s: the program cannot be run as %s" % (SYSTEM_PATH, user))
         # -p keeps the (minimal) environment the caller built: without it runuser resets HOME to the account's
         # home (/nonexistent for nobody) and the promised writable per-run HOME is lost
-        wrapped = ["runuser", "-p", "-u", user, "--"] + wrapped
+        wrapped = [runuser, "-p", "-u", user, "--"] + wrapped
     return wrapped
 
 
@@ -111,12 +128,13 @@ def sweep_ipc(uid):
         ids = _ipc_ids(kind, uid)
         if not ids:
             continue
-        if not shutil.which("ipcrm"):
+        ipcrm, runuser = system_tool("ipcrm"), system_tool("runuser")
+        if not ipcrm:
             raise RuntimeError("ipcrm is missing: %d %s object(s) of uid %d cannot be removed" % (len(ids), kind, uid))
         for i in ids:
-            cmd = ["ipcrm", flag, i]
-            if name and os.getuid() == 0 and os.getuid() != int(uid) and shutil.which("runuser"):
-                cmd = ["runuser", "-u", name, "--"] + cmd
+            cmd = [ipcrm, flag, i]
+            if name and os.getuid() == 0 and os.getuid() != int(uid) and runuser:
+                cmd = [runuser, "-u", name, "--"] + cmd
             subprocess.run(cmd, capture_output=True, timeout=30)
         left = _ipc_ids(kind, uid)
         n += len(ids) - len(left)
@@ -135,8 +153,9 @@ def sweep_ipc(uid):
             try:
                 os.unlink(p)
             except OSError:
-                if name and os.getuid() == 0 and shutil.which("runuser"):
-                    subprocess.run(["runuser", "-u", name, "--", "rm", "-f", p], capture_output=True, timeout=30)
+                runuser, rm = system_tool("runuser"), system_tool("rm")
+                if name and os.getuid() == 0 and runuser and rm:
+                    subprocess.run([runuser, "-u", name, "--", rm, "-f", p], capture_output=True, timeout=30)
             if os.path.lexists(p):
                 left += 1
             else:
@@ -148,20 +167,23 @@ def sweep_ipc(uid):
 
 def child_env(home, tmpdir, lib_dir, given_dir, threads=2, mujoco_gl=None, extra=None):
     """A minimal environment: fresh HOME / TMPDIR, PYTHONPATH = the client library, ARB_GIVEN_DIR = the read-only
-    copy of the givens, BLAS threads pinned; nothing of the caller's environment except PATH."""
+    copy of the givens, BLAS threads and the numerics (NUMERICS_PIN) pinned; nothing of the caller's environment
+    except PATH."""
     env = {"PATH": os.environ.get("PATH", "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin"),
            "HOME": home, "TMPDIR": tmpdir, "TMP": tmpdir, "TEMP": tmpdir, "LANG": "C.UTF-8", "MPLBACKEND": "Agg",
            "PYTHONPATH": lib_dir, "ARB_GIVEN_DIR": given_dir,
            "MUJOCO_GL": mujoco_gl or os.environ.get("MUJOCO_GL", "osmesa"), "PYOPENGL_PLATFORM": "osmesa",
            "OMP_NUM_THREADS": str(int(threads)), "OPENBLAS_NUM_THREADS": str(int(threads)), "MKL_NUM_THREADS": str(int(threads))}
+    env.update(NUMERICS_PIN)
     if extra:
         env.update(extra)
     return env
 
 
 def runner_account(preferred="nobody", fallback=None):
-    """(name, uid, gid) of the account the program runs as: `preferred` when it exists and the caller is root,
-    else `fallback` (the agent account); None when not root (authoring runs: run as self)."""
+    """(name, uid, gid) of the account the program runs as: `preferred` when it exists and the caller is root, else
+    `fallback` when one is given (the grader gives none: no `preferred` account is its task error); None when not root
+    (authoring runs: run as self) or when neither account exists."""
     if os.getuid() != 0:
         return None
     for name in [n for n in (preferred, fallback) if n]:

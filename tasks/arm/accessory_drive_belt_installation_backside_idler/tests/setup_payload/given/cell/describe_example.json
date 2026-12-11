@@ -1,5 +1,5 @@
 {
- "cell_version": "belt-station/0.3.0",
+ "cell_version": "belt-station/0.3.2",
  "units": {
   "length": "m",
   "angle": "rad",
@@ -220,8 +220,8 @@
    12.0
   ]
  },
- "grip_rule": "A closing gripper (commanded width more than 2 mm below its current width, or 1 mm or less, while its fingers close towards it: until they reach the commanded width or stop on what they hold) holds what lies between its finger pads at the pose of closing: a belt link whose centre is within the pads (hand-frame |x| <= 8.5 mm (+3 mm), z 94.4-111.4 mm (+-3 mm), |y| within the opening) and whose thickness lies across the closing axis within 30 deg (the link is welded to the hand), or the round service lever whose axis passes between the pads within 30 deg of square to the closing axis (two point constraints on the lever's axis 5 mm either side of the pads' middle, so the lever may turn between the pads); the lever can be held by one hand at a time: a second hand closing on it while the other holds it holds nothing. Opening the fingers (commanded width above the current width by more than 2 mm) lets go. The hold slips (lets go) when the held thing pulls with more than 30 N, or when the moment about the grip on a held belt exceeds 1.0 N m about any axis (bending it flatwise or edgewise, or twisting it), for 50 ms. Open fingers and the backs of closed fingers otherwise touch the belt without friction, so a span can be pushed. The belt meets a finger pad on its flat face (the pads' small ridges do not touch the belt).",
- "safety": "Any Panda link or hand surface pressing on anything (the engine, the drive and its lever, the belt, the peg, the base plate and the pallet, the other arm) with more than 30 N for 30 ms, and any part of one arm, its finger pads included, pressing on the other arm with more than 30 N for 30 ms, stops both arms: the episode ends (stopped) and the engine scores 0. The finger pads are excepted against everything except the other arm. The force is judged per pair of bodies (the largest contact force between them, not a sum).",
+ "grip_rule": "A closing gripper (commanded width more than 2 mm below its current width, or 1 mm or less, while its fingers close towards it: until they reach the commanded width or stop on what they hold) holds what lies between its finger pads at the pose of closing: a belt link whose centre is within the pads (hand-frame |x| <= 8.5 mm (+3 mm), z 94.4-111.4 mm (+-3 mm), |y| within the opening) and whose thickness lies across the closing axis within 30 deg (the link is welded to the hand), or the round service lever whose axis passes between the pads within 30 deg of square to the closing axis (two point constraints on the lever's axis 5 mm either side of the pads' middle, so the lever may turn between the pads); the lever can be held by one hand at a time: a second hand closing on it while the other holds it holds nothing. Opening the fingers (commanded width above the current width by more than 2 mm) lets go. The hold slips (lets go) when the held thing pulls with more than 30 N, or when the moment about the grip on a held belt exceeds 1.0 N m about any axis (bending it flatwise or edgewise, or twisting it), for 50 ms. Open fingers and the backs of closed fingers otherwise touch the belt without friction, so a span can be pushed. The belt meets a finger pad on its flat face (the pads' small ridges do not touch the belt). A held belt link or the held lever touches no part of the arm that holds it (links, hand, fingers, pads); it still touches the engine, the drive, the peg, the plate, the pallet and the other arm.",
+ "safety": "Any Panda link or hand surface pressing on anything (the engine, the drive and its lever, the belt, the peg, the base plate and the pallet, the other arm) with more than 30 N for 30 ms, and any part of one arm, its finger pads included, pressing on the other arm with more than 30 N for 30 ms, stops both arms: the episode ends (stopped) and the engine scores 0. The finger pads are excepted against everything except the other arm. The force is judged per pair of bodies (the normal forces of all contact points between the two bodies summed).",
  "damage": "The tensioner's damper is rated for 60 deg/s of arm speed: faster (a snap-back, a violent swing) damages it and the engine is rejected. A belt that touches the base plate (an element joint lower than 4 mm above it) is scrap. Damage is not reported during the episode; it is judged through the episode, the switch-off, the settle and the run-in.",
  "ft_sensor": {
   "frame": "the hand frame at the flange (each arm)",
@@ -423,6 +423,7 @@
   },
   "route": "C, ALT, I, WP, T (counter-clockwise as drawn): ribs on C, ALT, WP; back on I and T",
   "crank_rotation": "clockwise as drawn (the belt runs C, T, WP, I, ALT)",
+  "bearings": "C is held by the engine (5 N m of holding friction: a belt pulled round it does not turn it); ALT, WP and T run free on bearings with 0.01 N m of friction each, I with 0.005-0.02 N m, and 0.002 N m s/rad of viscous drag each; the accessories' run-in drag applies only during the run-in",
   "groove": {
    "back_shoulder_d": [
     0.01,
@@ -467,7 +468,7 @@
    "angle": "theta = the pulley arm's direction from the pivot, counter-clockwise from E +x in the drawing; the tensioner opens clockwise (theta decreasing)",
    "closed_stop_deg": -24.000000000000004,
    "install_stop_deg": -114.00000000000001,
-   "install_stop_clearance": "at the install stop the pulley face stands 13.5 mm (its flanges 9.5 mm) clear of the straight belt line from WP to C",
+   "install_stop_clearance": "at the install stop the pulley face stands 13.9 mm (its flanges 9.9 mm) clear of the back of the straight belt line from WP to C",
    "window_marks_deg": [
     -47.0,
     -28.0
@@ -494,6 +495,11 @@
     0.0,
     0.1
    ]
+  },
+  "engine_body": {
+   "face_plate": "20 mm thick behind the face plane, E x -0.27..0.37 m, z -0.18..0.42 m",
+   "block": "behind the face plate (E y 0.02..0.32 m), E x -0.25..0.35 m, z -0.10..0.10 m",
+   "pallet": "a box on the base plate, top at world z 0.10 m, square to the world axes: world x from x0 - 0.08 to x0 + 0.42 m, y from y0 - 0.37 to y0 + 0.47 m, (x0, y0) = the engine frame's origin in the world (it follows the engine's position, not its yaw or roll)"
   }
  },
  "belt": {
@@ -509,10 +515,11 @@
   "droop_class": "a 200 mm free end held level droops 32-71 mm",
   "install_slack": "with the tensioner at its install stop the belt is longer than the four-pulley path (C, ALT, I, WP with the back on I; 1.1665 m at the joint line) by about 37-50 mm",
   "print": "white part-number print every 50 mm on the back; the back is black",
-  "friction": "belt on the pulleys' grooves and faces: mu 0.6-0.9; on everything else: frictionless"
+  "friction": "belt on the pulleys' grooves and faces: mu 0.6-0.9; on everything else: frictionless",
+  "self_contact": "none: the belt does not collide with itself (one part of the loop passes through another)"
  },
  "tensioner": {
-  "spring": "torsion spring towards closing: torque = preload at the closed stop + rate x (theta - closed stop)",
+  "spring": "torsion spring towards closing (counter-clockwise as drawn): torque = preload at the closed stop + rate x (closed stop - theta), theta in rad (the arm opens clockwise, theta decreasing)",
   "rate_Nm_per_rad": 0.83,
   "preload_at_closed_stop_Nm": 1.84,
   "spread": "rate and preload each +-15 % per engine",

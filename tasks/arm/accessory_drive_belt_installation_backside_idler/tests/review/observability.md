@@ -134,3 +134,15 @@ The belt is never brighter than 23 while the surfaces next to it are never darke
 threshold is 40); the pointer and the window marks clip to white but are separated from the steel pulleys by shape and
 position (a thin blade 30-46 mm from the pivot; marks 40-52 mm). The peg's post overlaps the belt's dark range only in
 the darkest corner; the honest program masks it by its drawn position.
+
+## Validation review of 2026-11-18: what changed for the evidence above
+
+- The protective stop judges the summed normal force of all contact points between two bodies (it kept the largest
+  single point). Over the honest program's episodes of the re-evaluation (`oracle_record.md`, last section) and 24
+  development engines, no episode came near 30 N for 3 ticks except the one stop that both rules make; the simulated
+  times of the re-evaluated engines equal the earlier evaluations' where the earlier evaluation covered them.
+- The hidden set has 6 engines (the first 6 kept candidates of the same draw). The sensor audit above covers the first
+  4 of them (the same engines); the two added engines passed the same start-state check
+  (`tests/hidden/selection.json`, last amendment).
+- The program runs with the grader's numerics pin (OPENBLAS_CORETYPE, NPY_DISABLE_CPU_FEATURES); on the contributor's
+  workstation (Zen 3, no AVX-512) this changes no simulated time.

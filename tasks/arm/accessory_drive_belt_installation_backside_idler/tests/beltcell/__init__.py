@@ -13,4 +13,4 @@ Modules
     server      the cell API served over the wire (public calls only)
 """
 
-CELL_VERSION = "belt-station/0.3.0"
+CELL_VERSION = "belt-station/0.3.2"

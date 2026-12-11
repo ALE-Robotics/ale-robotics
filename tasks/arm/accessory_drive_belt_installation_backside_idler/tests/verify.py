@@ -9,8 +9,10 @@ station's two arms and leaves it tensioned by the engine's tensioner). This grad
   0. FIRST, stdlib only (`_early_lockdown`): records the upload time, freezes and kills every process of the agent
      account until the verdict is written (cellkit.verify_freeze), locks the stage, snapshots the submission
      root-owned, gates late writes;
-  1. checks the root-owned copy of the givens at /opt/arb against given_hashes.json (the client library and the robot
-     model the grader compiles come from it; a mismatch is a task error);
+  1. checks the root-owned copy of the givens at /opt/arb against given_hashes.json (every staged given file but the
+     robot model: the client library, the documents, the survey; a mismatch is a task error). The robot model the
+     grader compiles (/opt/arb/given/panda) is the image's /opt/task-assets/panda, checked file by file against
+     environment/panda_converted.sha256 when the image is built;
   2. gates: contract_ok = belt.py is a regular file that parses and defines solve, the route gate (no weight files, no
      training calls, size cap), the network audit (static and runtime: every process of the program runs under the
      no-network seccomp filter), the module imports under the run regime (120 s, 120 CPU-s), >= 1 step call, no late
@@ -33,6 +35,7 @@ Records: out/episodes.json and logs/<tag>.log under the root-only /opt/arb-verif
 
 import ast
 import json
+import math
 import os
 import pwd
 import shutil
@@ -258,7 +261,11 @@ def library_digests():
 
 class Runner(object):
     def __init__(self, cfg):
-        self.acct = runner.runner_account(cfg.get("runner_account", "nobody"), AGENT_USER)
+        # as root the program runs as the runner account (`nobody`) or not at all: no fallback to the agent account
+        self.acct = runner.runner_account(cfg.get("runner_account", "nobody"))
+        if self.acct is None and os.getuid() == 0:
+            fail("the runner account %r does not exist in this image: the program is not run as any other account"
+                 % cfg.get("runner_account", "nobody"))
         self.name, self.uid, self.gid = self.acct if self.acct else (None, None, None)
         self.lib_dirs = {"beltcell": os.path.join(ROOT_GIVEN, "lib", "beltcell")}
         self.cpu_s = float(cfg.get("cpu_cap_factor", 4.0)) * float(cfg["program_time_cap_s"])
@@ -494,19 +501,22 @@ def _event_hist(events):
 
 
 def write_verdict(rewards, metrics):
-    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards against the recorded reference
-    value); the gate, the criterion and every statistic go to `metrics`. In the engine (`ALE_VERIFY_PYTHON` set) the kit
+    """One gated `reward` in the benchmark kit's envelope (robotics_grader.measured_rewards: the reward is
+    belt_acceptance itself; tests/anchor.json is the record of what the reference solution measured); the gate, the
+    criterion and every statistic go to `metrics`. In the engine (`ALE_VERIFY_PYTHON` set) the kit
     writes reward.json and verification.json, the criteria text as the `diagnostic`; the metrics keep the names and the
     filter of this grader's records on the earlier engine API (finite numbers only, '.' and '/' in a name replaced by
     '_'). Elsewhere the envelope goes to verdict.local.json in the stage folder."""
-    from robotics_grader import ratio_rewards, read_anchor
+    from robotics_grader import measured_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     overall = float(rewards["belt_acceptance"])
     anchor, meta = read_anchor()
     extra = {k: float(v) for k, v in metrics.items()}
     extra.update({k: float(rewards[k]) for k in GATES + CRITERIA})
-    verdict = ratio_rewards(overall, anchor, higher_is_better=meta.get("direction", "higher") == "higher",
-                            metric_name=meta.get("metric", "belt_acceptance"), extra=extra, full_at=meta.get("full_at", 1.0))
+    if meta.get("direction", "higher") != "higher":
+        fail("tests/anchor.json: direction %r (belt_acceptance is a score, higher is better)" % meta.get("direction"))
+    verdict = measured_rewards(overall, metric_name=meta.get("metric", "belt_acceptance"), extra=extra,
+                               anchor_recorded=anchor is not None)
     text = ("contract_ok %.0f (the program imports, exposes solve, passes the route gate and the network audit and steps the "
             "cell; no late write, no surviving process); belt_acceptance %.4f (the mean over the hidden engines of g x q after "
             "the run-in: g = no damage, no protective stop, the tensioner at rest in its window, the idler I on the belt's back; "
@@ -577,8 +587,8 @@ def _main_locked(cfg, rewards, metrics):
         fail("the root-owned copy of the givens at %s is unusable: %s" % (ROOT_PAYLOAD, "; ".join(problems[:5])))
     rn = Runner(cfg)
     if FREEZER[0] is not None and rn.acct and rn.uid == FREEZER[0].uid:
-        FREEZER[0].stop()        # no `nobody` in the image: the runner fell back to the agent account, whose programs must run
-        log("[grader] runner account = the agent account: the verify-stage freezer is stopped")
+        fail("the runner account is the agent account")
+    _clear_agent_account(metrics)
     metrics["runner_uid"] = float(rn.uid) if rn.acct else -1.0
     metrics["agent_deprivileged"] = 1.0 if rn.acct else 0.0
     ok, why, suspicious, net = contract_check(cfg, rn)
@@ -609,6 +619,9 @@ def _main_locked(cfg, rewards, metrics):
     if settle_s > 0.0:
         log("[grader] the frozen desktop settled in %.1f s (%d outbound counter increments meanwhile, before any episode)" % (
             settle_s, settle_seen))
+    pin_diff = {k: os.environ.get(k) for k, v in runner.NUMERICS_PIN.items() if os.environ.get(k) != v}
+    if pin_diff:
+        fail("the grader's numerics pin (tests/test.sh) differs from the program's (cellkit.runner.NUMERICS_PIN): %s" % pin_diff)
     nn_ok, nn_why = nonet.selftest(wrap=lambda a: runner.wrap_limits(a, cpu_s=60, user=rn.name),
                                    env=runner.child_env("/tmp", "/tmp", "/nonexistent", ROOT_GIVEN))
     metrics["nonet_selftest_ok"] = 1.0 if nn_ok else 0.0
@@ -648,7 +661,10 @@ def _main_locked(cfg, rewards, metrics):
     elif metrics["net_outbound_events"] > 0:
         log("[grader] note: %d namespace-wide outbound counter increments during the episodes (statistic only: loopback and "
             "other accounts count too; the program runs under the no-network filter)" % metrics["net_outbound_events"])
-    rewards["belt_acceptance"] = float(max(0.0, min(1.0, gate * float(np.mean(vals)))))
+    acc = gate * float(np.mean(vals))
+    if not math.isfinite(acc):
+        fail("belt_acceptance is not a finite number (%r): a grader defect" % acc)
+    rewards["belt_acceptance"] = float(max(0.0, min(1.0, acc)))
     metrics["stop_rate"] = float(np.mean([1.0 if s["stopped"] else 0.0 for s in agent]))
     metrics["damage_rate"] = float(np.mean([1.0 if s.get("damage") else 0.0 for s in agent]))
     for kind in ("C", "WP", "ALT", "T", "I", "slip", "in_window"):
@@ -674,6 +690,27 @@ def _main_locked(cfg, rewards, metrics):
     _finish_stats(rn, metrics, t_start)
     overall = write_verdict(rewards, metrics)
     log("[grader] rewards %s overall %.4f (verify wall %.0f s)" % ({k: round(v, 4) for k, v in rewards.items()}, overall, metrics["verify_wall_s"]))
+
+
+def _clear_agent_account(metrics):
+    """Before the first program starts: root's PATH directories reclaimed and the agent account cleared by the kit
+    (robotics_grader: supervisord's programs switched off, every process of the account killed until none comes back;
+    it acts only as root in the engine's verify stage). The program itself runs as the runner account, never as the
+    agent account; this closes what the image's own session of the agent account could start meanwhile."""
+    from robotics_grader import clear_agent_account
+    from robotics_grader.stage import secure_exec_path
+    try:
+        metrics["root_path_dirs_secured"] = float(len(secure_exec_path()))
+        rep = clear_agent_account(AGENT_USER)
+    except Exception:  # noqa: BLE001 - the kit reports instead of raising; a defect here is logged, the freezer still holds
+        log("[grader] clearing the agent account failed\n" + traceback.format_exc())
+        metrics["agent_account_cleared"] = 0.0
+        return
+    metrics["agent_account_cleared"] = 1.0 if rep.get("cleared") else 0.0
+    metrics["agent_account_clear_killed"] = float(rep.get("killed", 0))
+    log("[grader] agent account: %s" % ("cleared (%d killed, programs disabled: %s)" % (
+        rep.get("killed", 0), ", ".join(rep.get("programs_disabled") or []) or "none") if rep.get("cleared")
+        else "not cleared (%s)" % (rep.get("skipped") or "; ".join(rep.get("left") or []) or "?")))
 
 
 def _finish_stats(rn, metrics, t_start):

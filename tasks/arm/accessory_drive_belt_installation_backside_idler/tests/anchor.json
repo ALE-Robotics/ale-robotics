@@ -1,8 +1,8 @@
 {
  "direction": "higher",
  "metric": "belt_acceptance",
- "value": 1.0,
- "full_at": 0.83,
- "note": "Set by the pre-registered rule tests/review/full_at_rule.md (sha256 157b66d2..., registered 2026-11-12 18:33Z): the evaluation of the honest program on the sealed fresh set (16 engines, tests/review/fresh_seeds.json) + the 4 hidden engines gave p = 19/20 on the development host and p = 18/20 = 0.90 in the task image (rule 6: the lower stands); full_at = floor_to_0.01(0.90 - 1/16) = 0.83. ratio = score / value, reward = clamp(ratio / full_at, 0, 1).",
- "source": "the oracle (solution/honest/: the honest program, public API, the given documents and the given Panda model only; graded like any submission) on cell belt-station/0.3.0, one single-episode verify per engine in the task image (cold build belt-station:b1): belt_acceptance 1.0 on all 4 hidden engines (value 1.0), 14/16 fresh engines at 1.0 (tests/review/oracle_record.md)."
+ "value": 0.9333333333333332,
+ "full_at": 0.8,
+ "note": "Set by the pre-registered rule tests/review/full_at_rule.md (sha256 157b66d2..., registered 2026-11-12 18:33Z), applied again to cell belt-station/0.3.2 as registered in tests/review/amendment_2.md and amendment_2b.md (2026-12-11, before the evaluation): the honest program on the sealed fresh set (16 engines) + the 6 hidden engines, one episode per engine, gave p = 20/22 on the development host and p = 19/22 = 0.864 in the task image (rule 6: the lower stands); full_at = floor_to_0.01(0.864 - 1/16) = 0.80. The value is the honest program's mean on the 6 hidden engines in that evaluation (5 x 1.0 + 0.6) / 6. Under the repository's scoring rule since main d9a2c1f6 (#261) the reward is belt_acceptance itself; this file records what the reference solution measured (value) and the share of it a later validation must reach (full_at): review line = value x full_at = 0.7467.",
+ "source": "the oracle (solution/honest/: the honest program, public API, the given documents and the given Panda model only; graded like any submission; unchanged since cell 0.3.0) on cell belt-station/0.3.2, one single-episode verify per engine in the task image (cold build belt-station:r4b, 1 CPU per episode), 2026-12-11: 1.0 on 5 of the 6 hidden engines and 0.6 on the sixth (the program's own clearance guard aborted a move and it put the tensioner back; ALT and slip passed), 14/16 fresh engines at 1.0; every engine with the same score and simulated time as on cell 0.3.1 (tests/review/oracle_record.md)."
 }

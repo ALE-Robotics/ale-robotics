@@ -19,6 +19,15 @@ of that pose: measure it before you work on the drive.
   backside idler I at the top between ALT and WP, water pump WP at the top left, the automatic tensioner T to the left
   (below WP) with its service lever, the pointer and the window marks.
 * The new belt hangs as a loop on a padded peg right of the drive (`describe()["drive"]["peg"]`).
+* The belt does not collide with itself: one part of the loop passes through another without touching it (a held
+  belt element, too, touches no other part of the belt).
+* Around the drive (what an arm can run into): the engine's face plate, 20 mm thick behind the face plane, spans
+  E x = -0.27 to 0.37 m and z = -0.18 to 0.42 m, the block behind it x = -0.25 to 0.35 m and z = -0.10 to 0.10 m. The
+  pallet is a box 0.10 m high on the base plate (its top at world z = 0.10), square to the world axes (it follows the
+  engine's position, not its yaw or roll): world x from x0 - 0.08 to x0 + 0.42 m and y from y0 - 0.37 to y0 + 0.47 m,
+  where (x0, y0) is the engine frame's origin in the world (nominally (0.55, 0)), so its front edge stands 80 mm in
+  front of the accessory face, under the drive, and it reaches 0.37 m to the right (as seen from the robots) and 0.47 m
+  to the left of the crank's axis.
 * Two Franka Pandas stand on the base plate 0.70 m apart (bases at world y = +0.35, left, and -0.35, right), both
   facing the engine.
 * What the cameras see (base colours, sRGB; the lit appearance varies): base plate grey-beige (140, 135, 128); pallet
@@ -77,7 +86,8 @@ held thing pulls with more than 30 N, or when the moment about the grip on a hel
 (bending it flatwise or edgewise, or twisting it), for 50 ms. Open fingers and the backs
 of closed fingers otherwise touch the belt without friction, so a span can be pushed with them. The belt meets a
 finger pad on its flat face (the pads' small ridges do not touch the belt). A held belt link or lever no longer touches
-the hand that holds it; it touches everything else.
+any part of the arm that holds it (its links, hand, fingers and pads alike); it still touches the engine, the drive, the
+peg, the plate, the pallet and the other arm.
 
 **Force/torque sensor** (each arm): at the flange, in the hand frame: the force (N) and torque (N m) the arm exerts on
 the hand and everything it holds, the hand's own weight included (about 7.5 N), mean over the 10 ms tick, with 0.3 N /
@@ -104,8 +114,10 @@ episode a channel gain within 0.94-1.06 and a brightness within 0.92-1.08, then 
 * A protective stop: any robot link or hand surface pressing on anything (the engine, the drive and its lever, the
   belt, the peg, the base plate and the pallet, the other arm) with more than 30 N for 30 ms (3 ticks running), and
   any part of one arm, finger pads included, pressing on the other arm with more than 30 N for 30 ms. The finger pads
-  are excepted against everything except the other arm. The force is judged per pair of bodies (the largest contact
-  force between them, not a sum). Both arms stop, the episode ends at once (`get_state()["stopped"]` and every later
+  are excepted against everything except the other arm. The force is judged per pair of bodies (a link, the hand or a
+  finger against one body of the station, the belt's elements or the other arm): the normal forces of all the contact
+  points between the two bodies are summed (two points of 20 N between a finger and the engine are a 40 N press).
+  Both arms stop, the episode ends at once (`get_state()["stopped"]` and every later
   `step` say so; no reason is given) and the engine scores 0.
 * The tensioner's damper is rated for 60 deg/s of arm speed. Faster (a snap-back when the lever is let go off the
   belt, a violent swing) damages it, and the engine is rejected (scores 0). A belt that touches the base plate (any

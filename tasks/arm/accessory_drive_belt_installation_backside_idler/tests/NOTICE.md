@@ -11,7 +11,9 @@ b7b55acb98cfbda73e4b19fe7d6bbcc09b34763c). The cell builds both arms from that f
 hand, the grip weld and the lever pins). The agent gets the converted folder in `~/given/panda/`.
 
 **Shared station.** The station is shared with `tasks/arm/accessory_drive_belt_installation` (benchmark pull request
-#77, the same contributor; its cell lineage 0.2.x, this package's cell belt-station/0.3.0): the arm controller, the
+#77, the same contributor; its cell lineage 0.2.x, this package's cell belt-station/0.3.x; the fixes of the validation
+review of 2026-11-18 and of its corrections of 2026-11-19 are applied to both packages alike: 0.2.4 there, 0.3.2
+here): the arm controller, the
 cameras and sensor model, the grip, safety and damage rules, the wire and the client, the belt chain model, the
 tensioner mechanism type, the run-in, the verify kit (`cellkit/`, `robotics_grader/`, `test.sh`, `verify.py`'s
 structure) and most of the agent documents' station text. Byte-identical to that package: `beltcell/{control,cameras,

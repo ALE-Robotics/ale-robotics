@@ -32,16 +32,22 @@ face (d = 12 to 15 and 40 to 43). The belt's back runs on the face. I turns on a
 with the belt fitted it wraps about 34 deg of I's underside. A belt laid over I (its ribs on I) or left in front of I's
 front flange is misrouted, even though the tensioner may still come to rest in its window.
 
+**Bearings during the episode** (the engine is not running). The crank C is held by the engine: it turns only against
+5 N m of holding friction, so a belt pulled round it does not turn it. ALT, WP and the tensioner pulley T run free on
+their bearings: 0.01 N m of friction each, I 0.005-0.02 N m (above), and each pulley 0.002 N m s/rad of viscous drag,
+so a belt pulled over them turns them. The accessories' run-in load (below) applies only during the run-in test, when
+the crank is driven.
+
 ## Automatic tensioner TA-2
 
 | | |
 |---|---|
 | pivot | (-140, 160), axis along the pulley axes |
 | arm | 70 from the pivot to the pulley's centre; its angle theta is measured counter-clockwise from E +x as drawn |
-| travel | closed stop theta = -24 deg (no belt) to the install stop theta = -114 deg: the arm opens clockwise as drawn (theta decreasing); at the install stop the pulley's face stands 13.5 clear (its flanges 9.5) of the straight belt line from WP to C |
+| travel | closed stop theta = -24 deg (no belt) to the install stop theta = -114 deg: the arm opens clockwise as drawn (theta decreasing); at the install stop the pulley's face stands 13.9 clear (its flanges 9.9) of the back of the straight belt line from WP to C |
 | window marks | theta = -47 deg to -28 deg: two white lines on the face 40-52 from the pivot at theta + 180 deg; a correctly fitted new belt of any length within its tolerance comes to rest between them |
 | pointer | a white blade on the arm's boss pointing away from the pulley (theta + 180 deg), 30-46 from the pivot, 8.5 in front of the face |
-| spring | torsion spring towards closing: torque = preload 1.84 N m at the closed stop + rate 0.83 N m/rad x (theta - closed stop); preload and rate each within +-15 % of these values per engine |
+| spring | torsion spring towards closing (counter-clockwise as drawn): torque = preload 1.84 N m at the closed stop + rate 0.83 N m/rad x (closed stop - theta), theta in radians (the arm opens clockwise, theta decreasing, so the torque grows as it opens: 1.84 N m at -24 deg, about 2.0 N m in the window, 3.14 N m at the install stop -114 deg); preload and rate each within +-15 % of these values per engine |
 | damper | viscous, 0.7-1.3 N m s/rad; rated for 60 deg/s of arm speed: a faster arm (the lever let go while the arm is off the belt: a snap-back) damages it |
 | pivot friction | 0.04-0.12 N m |
 | service lever | a round bar of diameter 16, parallel to the pulley axes from d = 4 to 89, on a branch of the arm 157 from the pivot at 230 deg from the pulley arm (it swings with the arm on a 157 radius circle about the pivot: from about (-281, 91) at the closed stop up the left of WP to about (-209, 301) at the install stop); lever force = spring torque / 0.157 m: about 13 N with the arm in the window, 20 N at the install stop (up to about 23 N on a stiff tensioner) |
@@ -60,7 +66,7 @@ never let it go while it is off the belt.
 | mass | 0.22-0.26 kg/m |
 | stiffness | droop class: a 200 free end held level droops 32-71 |
 | friction | on the pulleys' grooves and faces mu 0.6-0.9; everything else (the hands, the arms, the peg, the engine) touches it without friction |
-| install slack | with the tensioner at its install stop the belt is 37-50 longer than the four-pulley path C-ALT-I-WP with its back on I (1166.5 at the belt's middle line): this is all the slack there is to get the last section over a rim; a belt left off I (in front of it) would have about 10 more |
+| install slack | with the tensioner at its install stop the belt is 37-50 longer than the four-pulley path C-ALT-I-WP with its back on I (1166.5 at the belt's joint line, the circle through the chain's joint points; 1164.7 at its middle line): this is all the slack there is to get the last section over a rim; a belt left off I (in front of it) would have about 10 more |
 
 ## Run-in test (the grader's, after `finish`)
 
