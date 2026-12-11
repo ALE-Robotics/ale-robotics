@@ -42,16 +42,17 @@ memory_mb = 12288
 # [agent] timeout_sec: 6 h. [verifier] timeout_sec, at the bounds: an episode may use 2400 s of program time + 1500 s
 # simulated + 600 frames. Measured in the task image (one CPU per episode): the cell's wall 0.72-0.85 s per simulated
 # second, 0.25-0.27 s per rendered frame, build + settle + run-in under 15 s, so an episode at every bound takes about
-# 2400 + 1275 + 160 + 15 = 3850 s; 4 episodes + one possible re-run + the import check and the desktop settle come to
-# about 19500 s; with ~30 % margin 25200 s. Each episode is also cut at a 4800 s wall (grader_config.json
-# episode_wall_cap_s, a safety net above the bounds), so 5 x 4800 s + start stays inside it. (The oracle's own episodes
-# take 345-812 s.)
+# 2400 + 1275 + 160 + 15 = 3850 s; 6 episodes (6 hidden engines since cell 0.2.3, tests/hidden/selection.json) + one
+# possible re-run + the import check and the desktop settle come to about 27300 s; with ~30 % margin 36000 s. Each
+# episode is also cut at a 4800 s wall (grader_config.json episode_wall_cap_s, a safety net above the bounds,
+# unreachable inside the documented budgets without heavy CPU contention: the CPU cap cuts first), so 7 x 4800 s + start
+# (about 33750 s, the pathological case) stays inside it. (The oracle's own episodes take 345-812 s.)
 [agent]
 timeout_sec = 21600
 network_mode = "no-network"
 
 [verifier]
-timeout_sec = 25200
+timeout_sec = 36000
 environment_mode = "separate"
 
 [verifier.environment]

@@ -20,11 +20,12 @@ if [ "$PARENT" != "/" ] && [ "$PARENT" != "${ALE_HOME:-/home/user}" ]; then
   export ARB_STAGE_PARENT_MODE="$(stat -c %a "$PARENT")"
   chmod 700 "$PARENT"
 fi
-# The grader's root-owned, read-only copy of the givens (/opt/arb): verify.py checks it file by file against
-# given_hashes.json, compiles its physics (the cell library, the Panda) from it and hands it to the programs as
-# ARB_GIVEN_DIR, so nothing the agent wrote is an input of the grader. It holds what environment/setup/setup.sh stages
-# into the agent home: setup_payload/, this folder's byte copy of environment/setup/payload/ (which never reaches the
-# verifier; change both together, then given_hashes.json), and the image's Panda (/opt/task-assets/panda).
+# The grader's root-owned, read-only copy of the givens (/opt/arb): verify.py compiles its physics (the cell library,
+# the Panda) from it and hands it to the programs as ARB_GIVEN_DIR, so nothing the agent wrote is an input of the
+# grader. It holds what environment/setup/setup.sh stages into the agent home: setup_payload/, this folder's byte copy
+# of environment/setup/payload/ (which never reaches the verifier; change both together, then given_hashes.json, which
+# verify.py checks it against file by file), and the image's Panda (/opt/task-assets/panda: not in given_hashes.json;
+# the image build checks it file by file against environment/panda_converted.sha256).
 ROOT_PAYLOAD="${ARB_ROOT_PAYLOAD:-/opt/arb}"
 [ -d /opt/task-assets/panda ] || { echo "[verify] /opt/task-assets/panda missing: the image was built without its robot model" >&2; exit 1; }
 rm -rf "$ROOT_PAYLOAD"
@@ -37,7 +38,7 @@ export HOME=/root PYTHONNOUSERSITE=1 XDG_CONFIG_HOME=/root/.config XDG_CACHE_HOM
   MPLCONFIGDIR=/root/.config/matplotlib
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 # the cell's numerics the same on every x86-64 CPU: OpenBLAS otherwise picks its
-# kernels per CPU (Haswell, SkylakeX, Zen ...) and numpy its SIMD paths; the program under test keeps its own minimal
-# environment (cellkit.runner.child_env)
+# kernels per CPU (Haswell, SkylakeX, Zen ...) and numpy its SIMD paths; the program under test gets the same two values
+# in its own minimal environment (cellkit.runner.NUMERICS_PIN, child_env; verify.py checks that they agree)
 export OPENBLAS_CORETYPE=Haswell NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
 exec "${ALE_VERIFY_PYTHON:-python3}" -s verify.py

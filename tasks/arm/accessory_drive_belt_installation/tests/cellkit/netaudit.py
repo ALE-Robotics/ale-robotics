@@ -1,21 +1,22 @@
-"""The T10 network audit of a program executed at verify (PLAN.md T10, E-ASM-5; grader side, stdlib only).
+"""The network audit of a program executed at verify (grader side, stdlib only).
 
-Verify runs with open egress (engine), so a program the grader executes could download the public arm or fetch material a
-background process pushed out before the lock. Three checks, all feeding the contract gate:
-  * static (`scan_imports`): the submission's own .py files (files byte-identical to a shipped library file exempt,
-    `allow_digests`) import no networking module (`NETWORK_MODULES`, incl. `multiprocessing.connection`, `logging.handlers`,
-    `xmlrpc`, `ctypes`), load no module under a computed name (`__import__` / `importlib.import_module` /
-    `importlib.util.find_spec` with a non-literal argument), execute no computed code (`exec` / `eval` / `compile` with a
-    non-literal argument) and start no other program (`subprocess`, `os.system`, `os.popen`, `os.exec*`, `os.spawn*`,
-    `os.posix_spawn*`, `pty`); every hit is listed
-  * runtime, namespace-wide (`NetCounters`): the container network namespace's counters of outbound activity (TCP active
-    opens, UDP / UDP-Lite datagrams sent, ICMP echo requests sent; v4 and v6: /proc/net/snmp, /proc/net/snmp6) read before
-    and after every agent episode; the grader opens no socket while the program runs (the wire is a pipe pair), so any
-    increase is the program's (or a process it started): stat `net_*`, gate 0. This catches a connect / close shorter than
-    any sampling period, a `curl` launched from run.sh and DNS lookups.
-  * runtime, per process (`SocketSampler`): the remote inet sockets (tcp / udp, v4 / v6, neither loopback nor unspecified)
-    of every process of the runner account, sampled every `period_s`; any sample > 0 zeroes the gate (stat
-    `remote_sockets_seen`)
+Verify runs with open egress (engine), so a program the grader executes could download material or reach a process
+that pushed something out before the lock. Every process of the program runs under the no-network seccomp filter
+(cellkit.nonet: socket() refused for every family but AF_UNIX). On top of it, as verify.py uses them:
+  * static (`scan_imports`), part of the contract gate (contract_ok 0 on any hit; verify.py `contract_check`): the
+    submission's own .py files (files byte-identical to a shipped library file exempt, `allow_digests`) import no
+    module named in `NETWORK_MODULES` or below one (an `import a.b.c` / `from a.b import c` hits when `a`, `a.b` or
+    `a.b.c` is in the list), load no module under a computed name (`__import__` / `import_module` / `find_spec` with a
+    non-literal argument), execute no computed code (a plain `exec` / `eval` / `compile` call with a non-literal
+    argument) and start no other program (a plain or `os.` / `posix.` / `_posixsubprocess.` call named in
+    `PROCESS_CALLS`); every hit is listed. instruction.md lists the same sets.
+  * runtime, per process (`SocketSampler`), part of the contract gate: the remote inet sockets (tcp / udp, v4 / v6,
+    neither loopback nor unspecified) of every process of the runner account, sampled every `period_s` during each
+    episode; any sample > 0 sets contract_ok to 0 (stat `remote_sockets_seen`).
+  * runtime, namespace-wide (`NetCounters`), a statistic only (not a gate): the container network namespace's
+    counters of outbound activity (TCP active opens, UDP / UDP-Lite datagrams sent, ICMP echo requests sent; v4 and
+    v6: /proc/net/snmp, /proc/net/snmp6) before and after every episode (stats `net_*`, `net_outbound_events`); every
+    account in the namespace counts there, so they are recorded, not held against the program.
 """
 
 import ast

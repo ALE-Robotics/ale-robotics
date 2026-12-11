@@ -26,6 +26,11 @@ it lies in the groove zone on the groove floor; a section on a shoulder's top or
 **Tensioner pulley (T).** A smooth face of radius 45 from d = 15 to 40 between two flanges 4 proud of the face (d = 12 to
 15 and 40 to 43). The belt's back runs on the face.
 
+**Bearings during the episode** (the engine is not running). The crank C is held by the engine: it turns only against
+5 N m of holding friction, so a belt pulled round it does not turn it. WP, ALT and the tensioner pulley T run free on
+their bearings: 0.01 N m of friction each (and 0.002 N m s/rad of viscous drag), so a belt pulled over them turns them.
+The accessories' run-in load (below) applies only during the run-in test, when the crank is driven.
+
 ## Automatic tensioner TA-1
 
 | | |
@@ -35,7 +40,7 @@ it lies in the groove zone on the groove floor; a section on a shoulder's top or
 | travel | closed stop theta = -152 deg (no belt) to the install stop theta = -72 deg; at the install stop the pulley and its flanges stand 10 clear of the straight belt line from C to ALT |
 | window marks | theta = -149 deg to -133 deg: two white lines on the face 40-52 from the pivot at theta + 180 deg; a correctly fitted new belt of any length within its tolerance comes to rest between them |
 | pointer | a white blade on the arm's boss pointing away from the pulley (theta + 180 deg), 30-46 from the pivot, 8.5 in front of the face |
-| spring | torsion spring towards closing: torque = preload 1.84 N m at the closed stop + rate 0.83 N m/rad x (theta - closed stop); preload and rate each within +-15 % of these values per engine |
+| spring | torsion spring towards closing: torque = preload 1.84 N m at the closed stop + rate 0.83 N m/rad x (theta - closed stop), theta in radians (the arm opens counter-clockwise, theta increasing); preload and rate each within +-15 % of these values per engine |
 | damper | viscous, 0.7-1.3 N m s/rad; rated for 60 deg/s of arm speed: a faster arm (the lever let go while the arm is off the belt: a snap-back) damages it |
 | pivot friction | 0.04-0.12 N m |
 | service lever | a round bar of diameter 16, parallel to the pulley axes from d = 4 to 89, on a branch of the arm 150 from the pivot at 123 deg from the pulley arm (it swings with the arm on a 150 radius circle about the pivot); lever force = spring torque / 0.150 m: about 13 N with the arm in the window, 20 N at the install stop (up to about 23 N on a stiff tensioner) |
@@ -54,7 +59,7 @@ never let it go while it is off the belt.
 | mass | 0.22-0.26 kg/m |
 | stiffness | droop class: a 200 free end held level droops 32-71 |
 | friction | on the pulleys' grooves and faces mu 0.6-0.9; everything else (the hands, the arms, the peg, the engine) touches it without friction |
-| install slack | with the tensioner at its install stop the belt is 35-45 longer than the three-pulley path C-ALT-WP (1009.9 at the belt's middle line): this is all the slack there is to get the last section over a rim |
+| install slack | with the tensioner at its install stop the belt is 35-45 longer than the three-pulley path C-ALT-WP (1009.9 at the belt's joint line, the circle through the chain's joint points; 1008.5 at its middle line): this is all the slack there is to get the last section over a rim |
 
 ## Run-in test (the grader's, after `finish`)
 

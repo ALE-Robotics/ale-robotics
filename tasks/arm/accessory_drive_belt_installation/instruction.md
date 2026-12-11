@@ -9,7 +9,8 @@ Each episode is one engine. Fit the belt the way a technician does, following th
 
 1. lift the belt off its peg and route it over the crank pulley C, the water pump WP and the alternator ALT (their ribs
    in the grooves), leaving the last span for the automatic tensioner T (its pulley runs on the belt's back);
-2. swing the tensioner off the belt by its service lever, along its arc, and hold it there against its spring;
+2. swing the tensioner off the belt by its service lever, along its arc, and hold it there against its spring (one hand
+   at a time: a second hand closing on the held lever holds nothing);
 3. with the other arm, put the last span on (under the tensioner pulley, in line with the other pulleys);
 4. let the tensioner back slowly onto the belt -- never let it go while it is off the belt;
 5. check that every rib section is in its groove zone (not on a shoulder or edge), that the belt runs on the tensioner
@@ -32,18 +33,26 @@ clock minus the time the cell spends simulating (inside `step`) and rendering (i
 program's own computation and its other requests, and 4x that in CPU seconds (all threads together); at most 120 s from
 a reply to your next request; 600 camera frames in total.
 
-How the program is run: a fresh process under a dedicated unprivileged account that is not yours, from a per-run
-directory with a read-only copy of your submission folder (regular files only), an empty writable HOME / TMPDIR, a
-minimal environment (`PATH`, `HOME`, `TMPDIR`, `LANG`, `MUJOCO_GL`, `PYTHONPATH` = the given library `~/given/lib`,
-`ARB_GIVEN_DIR` = a read-only copy of `~/given`) and the launcher `python3 -B -E -s -c <bootstrap> <lib> belt` (or
-`bash run.sh`), with no network (a seccomp filter refuses every socket but a Unix-domain one, for the program and
-everything it starts). Before the first episode the grader imports your module once under this regime to check that it
+How the program is run: a fresh process under a dedicated unprivileged account that is not yours (`nobody`), from a
+per-run directory with a read-only copy of your submission folder (regular files only), an empty writable HOME / TMPDIR,
+this environment and nothing else: `PATH` (the verify stage's, `/opt/venv/bin` first), `HOME` and `TMPDIR` / `TMP` /
+`TEMP` (the run's empty folders), `LANG=C.UTF-8`, `MPLBACKEND=Agg`, `MUJOCO_GL=osmesa`, `PYOPENGL_PLATFORM=osmesa`,
+`PYTHONPATH` = the given library `~/given/lib`, `ARB_GIVEN_DIR` = a read-only copy of `~/given`, the thread counts
+`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `LP_NUM_THREADS` = `2`, and the numerics pin
+`OPENBLAS_CORETYPE=Haswell` and `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"` (the grader's own process
+runs with the same two, so OpenBLAS and numpy take the same kernels on every x86-64 CPU; export them in your shell to
+test under the same numerics); the launcher is `python3 -B -E -s -c <bootstrap> <lib> belt` (or `bash run.sh`), with
+no network (a seccomp filter refuses every socket but a Unix-domain one, for the program and everything it starts). Before the first episode the grader imports your module once under this regime to check that it
 defines `solve`: the import must finish within 120 s of wall clock and 120 CPU seconds (all threads together), or every
 episode scores 0; do heavy precomputation inside `solve`, not at module level. Resolve given files through
 `os.environ.get("ARB_GIVEN_DIR", os.path.expanduser("~/given"))`, write only under the run's HOME / TMPDIR. A program
 that crashes ends that episode with what it achieved; the other episodes still run. An episode in which the cell
-itself failed (a physics fault, a frame it could not render) is run once more from scratch, and the second run counts;
-at most one episode per grading is re-run, and a further cell failure scores 0 for that engine.
+itself failed (a physics fault, which ends the episode; or a frame it could not render, which `get_camera` answers with
+`{"error": "camera_unavailable"}` while the episode goes on) is run once more from scratch (a fresh cell, a fresh start
+of your program), and that second run counts as it ends. At most one episode per grading is re-run: a cell failure in
+a later episode, or a physics fault inside the re-run, leaves that episode as it stands (a physics fault scores that
+engine 0; a lost frame is only a lost frame); a frame that cannot be rendered inside the re-run stops the grading as
+the grader's own error (a task error, not a score for your submission).
 Your submission must be final when your session ends: the submission folder is then copied out of your sandbox and
 graded in a fresh sandbox that holds nothing else of yours (no other file, no process you started), and a surviving
 process of the run account voids the contract gate.
@@ -68,23 +77,36 @@ another interpreter) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, MuJoCo
 ## How you are graded (verify runs the hidden engines)
 
 Gates (multiply the score): `contract_ok` = `belt.py` is a regular file that parses and defines `solve`, passes the
-route gate (no weight or data files: nothing ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5`, `.pb`,
-`.pkl`, `.npz`; no `.py` or `.sh` file containing `torch.optim`, `.backward(` or `jax.grad`; submission <= 60 MB),
+route gate (no file whose name ends in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5`, `.pb`, `.pkl` or
+`.npz`, in any letter case, the only file types it refuses; no `.py` or `.sh` file containing `torch.optim`,
+`.backward(` or `jax.grad`; submission <= 60 MB),
 imports under the run regime above (the import check), makes at least one `step` call over the episodes, holds no
-network socket during any episode, and your own `.py` files import no networking module (`socket`, `ssl`, `urllib`,
-`http`, `requests`, `asyncio`, `ctypes`, `subprocess`, ...), load no module under a computed name, execute no computed
-code (`exec` / `eval` / `compile` of a non-literal) and start no other program (`os.system`, `os.exec*`, `os.spawn*`, ...).
+network socket during any episode, and passes the import audit of your own `.py` files (a file byte-identical to a
+given library file is exempt; any one hit sets `contract_ok` to 0 for every engine):
+  - no import of a module in this list, or of a module inside one (`import a.b` and `from a import b` are refused when
+    `a` or `a.b` is listed), by an import statement or by a literal name passed to `__import__`, `import_module`,
+    `find_spec`, `spec_from_file_location` or `load_module`; the complete list: `socket`, `_socket`, `ssl`, `_ssl`,
+    `urllib`, `urllib2`, `urllib3`, `http`, `httplib`, `requests`, `httpx`, `aiohttp`, `ftplib`, `smtplib`, `imaplib`,
+    `poplib`, `nntplib`, `telnetlib`, `websocket`, `websockets`, `paramiko`, `pycurl`, `xmlrpc`, `asyncio`,
+    `socketserver`, `grpc`, `zmq`, `huggingface_hub`, `boto3`, `botocore`, `wget`, `ctypes`, `_ctypes`, `cffi`,
+    `selectors`, `multiprocessing.connection`, `multiprocessing.managers`, `logging.handlers`, `subprocess`, `pty`,
+    `_posixsubprocess` (`multiprocessing` and `logging` themselves, and their other submodules, are allowed);
+  - no `__import__`, `import_module` or `find_spec` call with a computed (non-literal) name, and no plain `exec`,
+    `eval` or `compile` call with a computed (non-literal) argument;
+  - no call named `system`, `popen`, `execv`, `execve`, `execvp`, `execvpe`, `execl`, `execle`, `execlp`, `execlpe`,
+    `spawnv`, `spawnve`, `spawnvp`, `spawnvpe`, `spawnl`, `spawnle`, `spawnlp`, `spawnlpe`, `posix_spawn`,
+    `posix_spawnp` or `fork_exec`, as a plain name or on `os`, `posix` or `_posixsubprocess`.
 
 `belt_acceptance` = the mean over the engines of g x q, judged after `finish` on the cell's own state (the acceptance
 in `cell_manual.md`): the robots are switched off and out of the drive, the drive settles for 1 s and a run-in motor
 turns the crank at 1.5 rev/s for 4 s against the accessories' drag; then g = 1 if nothing was damaged (the tensioner's
 damper is rated for 60 deg/s of arm speed: a snap-back damages it; a belt that touches the base plate is scrap), there
-was no protective stop (a robot link or hand surface, the finger pads excepted, pressing on anything -- the other arm
-included -- with more than 30 N for 30 ms ends the episode) and the tensioner's pointer rests between its window marks,
-else 0; q = (the pulleys C, WP, ALT and T that the belt wraps on the right side and lies on correctly -- in the groove
+was no protective stop (a robot link or hand surface pressing on anything with more than 30 N for 30 ms ends the
+episode; the force is the sum of the normal forces of all contact points between the same two bodies; the finger pads
+are excepted against everything except the other arm) and the tensioner's pointer rests between its window marks when
+the run-in motor stops, else 0; q = (the pulleys C, WP, ALT and T that the belt wraps on the right side and lies on correctly -- in the groove
 zone on the groove floor, or on the tensioner pulley's face between its flanges -- + 1 if each accessory turned within
-3 % of the crank's angle times its ratio) / 5. The reward you are judged on is `belt_acceptance` relative to a hidden
-reference value. Stats (not scored): the items, sim / wall / program time, frames, illegal calls, stops, peak lever load.
+3 % of the crank's angle times its ratio) / 5. The reward you are judged on is `belt_acceptance` itself. Stats (not scored): the items, sim / wall / program time, frames, illegal calls, stops, peak lever load.
 
 ## No rehearsal
 
@@ -104,6 +126,7 @@ arms with, and the client accepts any transport (`Cell(send, recv)`), so you may
   large files in several parts (one function group per write), keep every single response well below that limit, write
   a first complete submission early and refine it.
 - Session time: this session is stopped after 6 hours of wall-clock time from its start. A session stopped by that limit
-  is not graded at all, so a late finish scores nothing. Note the start time with `date` when you begin, keep a complete
+  is graded on whatever `/home/user/submission/` holds at that moment, half-written files included (a `belt.py` cut off
+  mid-write fails the contract gate and scores 0). Note the start time with `date` when you begin, keep a complete
   submission in place from early on, and end the session yourself (stop working and say that you are done) at least
   15 minutes before the limit.

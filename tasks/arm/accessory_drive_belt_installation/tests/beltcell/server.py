@@ -452,25 +452,30 @@ CONTROL_DATA = {
     "torque_limit_Nm": list(IMP["tau_max"]),
 }
 GRIP_RULE_TEXT = (
-    "A closing gripper (commanded width below its current width, while its fingers close towards it: until they reach "
+    "A closing gripper (commanded width more than 2 mm below its current width, or 1 mm or less, while its fingers close towards it: until they reach "
     "the commanded width or stop on what they hold) holds what lies between its finger pads at the pose of "
     "closing: a belt link whose centre is within the pads (hand-frame |x| <= 8.5 mm (+3 mm), z 94.4-111.4 mm (+-3 mm), "
     "|y| within the opening) and whose thickness lies across the closing axis within 30 deg (the link is welded to the "
     "hand), or the round service lever whose axis passes between the pads within 30 deg of square to the closing axis "
     "(two point constraints on the lever's axis 5 mm either side of the pads' middle, so the lever may turn between "
-    "the pads). Opening the fingers (commanded width above the current width by more than 2 mm) lets go. The hold slips "
+    "the pads); the lever can be held by one hand at a time: a second hand closing on it while the other holds it holds nothing. Opening the fingers (commanded width above the current width by more than 2 mm) lets go. The hold slips "
     "(lets go) when the held thing pulls with more than 30 N, or when the moment about the grip on a held belt exceeds 1.0 N m about any axis (bending it flatwise or edgewise, or twisting it), for 50 ms. "
-    "Open fingers and the backs of closed fingers otherwise touch the belt without friction, so a span can be pushed. The belt meets a finger pad on its flat face (the pads' small ridges do not touch the belt).")
-SAFETY_TEXT = ("Any Panda link or hand surface, the finger pads excepted, pressing on anything (the engine, the drive, the belt, "
-               "the other arm) with more than 30 N for 30 ms stops both arms: the episode ends (stopped) and the engine scores 0.")
+    "Open fingers and the backs of closed fingers otherwise touch the belt without friction, so a span can be pushed. The belt meets a finger pad on its flat face (the pads' small ridges do not touch the belt). "
+    "A held belt link or the held lever touches no part of the arm that holds it (links, hand, fingers, pads); it still touches the engine, the drive, the peg, the plate, the pallet and the other arm.")
+SAFETY_TEXT = ("Any Panda link or hand surface pressing on anything (the engine, the drive and its lever, the belt, the peg, the base "
+               "plate and the pallet, the other arm) with more than 30 N for 30 ms, and any part of one arm, its finger pads included, "
+               "pressing on the other arm with more than 30 N for 30 ms, stops both arms: the episode ends (stopped) and the engine "
+               "scores 0. The finger pads are excepted against everything except the other arm. The force is judged "
+               "per pair of bodies (the normal forces of all contact points between the two bodies summed).")
 DAMAGE_TEXT = ("The tensioner's damper is rated for 60 deg/s of arm speed: faster (a snap-back, a violent swing) damages it and "
-               "the engine is rejected. A belt that touches the base plate is scrap. Damage is not reported during the episode.")
+               "the engine is rejected. A belt that touches the base plate (an element joint lower than 4 mm above it) is scrap. "
+               "Damage is not reported during the episode; it is judged through the episode, the switch-off, the settle and the run-in.")
 ACCEPTANCE_TEXT = (
     "After finish the robots are switched off and out of the drive; the drive settles for 1 s; a run-in motor turns the "
     "crank at 1.5 rev/s for 4 s against the accessories' drag. Then: every grooved pulley (C, WP, ALT) wrapped on its rib "
     "side with the belt in the groove zone on the groove floor (not on a shoulder or edge), the tensioner pulley wrapped on "
     "the belt's back with the belt on its face between the flanges, each accessory turned within 3 % of the crank's angle "
-    "times its ratio (slip), the tensioner at rest inside its window marks. Score = g x q per engine: g = 1 if no damage, "
+    "times its ratio (slip), the tensioner at rest inside its window marks, all judged the moment the run-in motor stops. Score = g x q per engine: g = 1 if no damage, "
     "no protective stop and the pointer inside the window, else 0; q = (pulleys passing + 1 if the slip is within spec) / 5.")
 
 
@@ -483,6 +488,7 @@ def drive_drawing():
         "variant": "A", "frame": "engine frame E (x, z in the face plane; depth d in front of the face)",
         "pulleys": {k: {"centre_xz": list(P["c"]), "groove_floor_radius": P["r"], "kind": P["kind"]} for k, P in V["pulleys"].items()},
         "route": "C, T, ALT, WP (counter-clockwise as drawn): ribs on C, WP, ALT; back on T",
+        "bearings": "C is held by the engine (5 N m of holding friction: a belt pulled round it does not turn it); WP, ALT and T run free on bearings with 0.01 N m of friction and 0.002 N m s/rad of viscous drag each; the accessories' run-in drag applies only during the run-in",
         "groove": {"back_shoulder_d": [g["d_back"], g["d_zone0"]], "groove_zone_d": [g["d_zone0"], g["d_zone1"]],
                    "front_shoulder_d": [g["d_zone1"], g["d_front1"]], "front_chamfer": "45 deg, %.1f mm, from the shoulder top down to the floor radius in front" % (1000 * g["chamfer"]),
                    "shoulder_height_above_floor": g["shoulder_h"]},
@@ -498,6 +504,9 @@ def drive_drawing():
                                         "diameter": 2 * T["lever_radius"], "d_range": [T["lever_d0"], T["lever_d0"] + T["lever_len"]],
                                         "note": "a round bar parallel to the pulley axes on a branch of the arm; it swings with the arm on a circle about the pivot"}},
         "peg": {"axis_xz": list(LAYOUT["peg"]), "radius": LAYOUT["peg_r"], "d_range": [0.0, LAYOUT["peg_len"]]},
+        "engine_body": {"face_plate": "20 mm thick behind the face plane, E x -0.27..0.37 m, z -0.18..0.42 m",
+                        "block": "behind the face plate (E y 0.02..0.32 m), E x -0.25..0.35 m, z -0.10..0.10 m",
+                        "pallet": "a box on the base plate, top at world z 0.10 m, square to the world axes: world x from x0 - 0.08 to x0 + 0.42 m, y from y0 - 0.37 to y0 + 0.47 m, (x0, y0) = the engine frame's origin in the world (it follows the engine's position, not its yaw or roll)"},
     }
 
 
@@ -510,6 +519,7 @@ BELT_DATA = {
     "install_slack": "with the tensioner at its install stop the belt is longer than the three-pulley path (C, WP, ALT; 1.0099 m at the joint line) by the nominal length's excess, about 35-45 mm",
     "print": "white part-number print every 50 mm on the back; the back is black",
     "friction": "belt on the pulleys' grooves and faces: mu 0.6-0.9; on everything else: frictionless",
+    "self_contact": "none: the belt does not collide with itself (one part of the loop passes through another)",
 }
 TENSIONER_DATA = {
     "spring": "torsion spring towards closing: torque = preload at the closed stop + rate x (theta - closed stop)",

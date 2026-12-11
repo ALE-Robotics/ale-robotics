@@ -8,13 +8,15 @@
   Open fingers and the backs of closed fingers otherwise touch the belt without friction (a span can be pushed).
   The belt meets a finger pad on its flat face (the pads' small ridges do not touch the belt or a held part).
 * Safety: any Panda link or hand, finger pads excepted, pressing on anything (the other arm included) with more than
-  30 N for 30 ms stops both arms: the episode ends and the engine scores 0.
+  30 N for 30 ms stops both arms: the episode ends and the engine scores 0; any part of one arm, its finger pads
+  included, pressing on the other arm likewise. The load is judged per pair of bodies: the normal forces of all the
+  contact points between the same two bodies in a tick are summed (since the review of 2026-11-18; before, the largest single point counted).
 * Damage: the tensioner arm moving faster than its damper's rated 60 deg/s (a snap-back, or a violent opening); the
   belt touching the base plate (dropped: scrap).
 
-Contact bits (contype, conaffinity): world/drive (1, 62); free belt (2, 13); left arm (4, 43); right arm (8, 23); a belt
-link or the lever held by the left hand (16, 9), by the right hand (32, 5): a held part never touches the hand that
-holds it, and keeps touching everything else.
+Contact bits (contype, conaffinity): `BITS` below. The free belt does not touch itself (2 & 13 == 0). A belt link or the
+lever held by the left hand (16, 9) or the right hand (32, 5) touches no part of the arm that holds it (its links, hand,
+fingers and pads alike), nor the free belt; it keeps touching the world/drive and the other arm.
 """
 
 import math
@@ -267,7 +269,13 @@ class Rules(object):
                 continue
             mujoco.mj_contactForce(m, d, i, f6)
             key = (int(m.geom_bodyid[link]), int(m.geom_bodyid[other]))
-            now[key] = max(now.get(key, 0.0), abs(float(f6[0])))
+            if arm_a and arm_b:
+                # between the two arms the pair is unordered: a finger carries a link mesh and box pads, and MuJoCo
+                # puts the box first in a box-mesh contact, so one press would otherwise land under both orders
+                key = tuple(sorted(key))
+            # the load between two bodies: the normal forces of all their contact points summed (MuJoCo splits one
+            # surface contact into several points; two 20 N points are a 40 N press)
+            now[key] = now.get(key, 0.0) + abs(float(f6[0]))
         press = {}
         for key, fn in now.items():
             if fn > SAFETY["link_N"]:

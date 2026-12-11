@@ -8,12 +8,19 @@
     python3 select_set.py amend <note>          # a grader-side amendment: the previous and the new frozen hashes and the
                                                 #    files that changed, recorded; every candidate is re-run after it
                                                 #    and the rule re-applied (the hidden seeds must not change)
+    python3 select_set.py amend --n-keep N <note>   # an amendment that also sets the size of the hidden set to N (the
+                                                #    first N kept candidates of the same draw; the earlier hidden seeds
+                                                #    must stay its first ones; seeds.json is rewritten by `select`)
 
 Rule (written by `register` before any draw): candidates are taken in draw order; a candidate is kept when its start
 state is sound (no contact deeper than 0.5 mm when the episode starts, the belt on its peg, no belt link moving more
 than 5 mm over 1 s idle with the arms at home); the first 4 kept form the hidden set. No candidate is skipped or
 re-drawn for any other reason: not for the belt's or the tensioner's physics (length, stiffness, friction, spring),
 not for any program's result. The records go to tests/hidden/selection.json.
+
+Amendment of 2026-11-19 (review round 3): the hidden set grows from the first 4 kept candidates to the first 6 kept
+candidates of the same draw, by the same start-state rule (`amend --n-keep 6`), decided before any program had been run
+on candidates beyond the first 4; the 4 earlier hidden seeds stay the first 4.
 """
 import datetime
 import hashlib
@@ -68,6 +75,14 @@ def load():
 
 def save(rec):
     json.dump(rec, open(SEL, "w"), indent=1)
+
+
+def n_keep(rec):
+    """the size of the hidden set: N_KEEP as registered, or the latest amendment's n_keep"""
+    n = N_KEEP
+    for am in rec.get("amendments") or []:
+        n = int(am.get("n_keep", n))
+    return n
 
 
 def runs_dir(rec):
@@ -169,18 +184,27 @@ def cmd_select():
             sys.exit("candidate %d: run before the amendment" % i)
         if r["start_ok"]:
             kept.append(seed)
-        if len(kept) == N_KEEP:
+        if len(kept) == n_keep(rec):
             break
-    if len(kept) < N_KEEP:
-        sys.exit("fewer than %d candidates kept" % N_KEEP)
+    if len(kept) < n_keep(rec):
+        sys.exit("fewer than %d candidates kept" % n_keep(rec))
     if rec.get("amendments"):
         am = rec["amendments"][-1]
         am["runs"] = [runs[i] for i in sorted(runs)]
         am["kept"] = kept
-        am["kept_unchanged"] = kept == rec["kept"]
+        prev = list(rec["kept"])
+        for a in rec["amendments"][:-1]:
+            prev = list(a.get("kept") or prev)
+        am["kept_unchanged"] = kept[:len(prev)] == prev[:len(kept)] and len(kept) >= len(prev)
         am["selected_utc"] = now()
+        if len(kept) != len(json.load(open(SEEDS))["seeds"]):
+            if not am["kept_unchanged"]:
+                sys.exit("the earlier hidden seeds are not the first of the new set: nothing written")
+            json.dump({"seeds": kept, "rule": RULE.replace("the first 4 kept", "the first %d kept" % len(kept)),
+                       "selection": "tests/hidden/selection.json", "amended_utc": am["utc"]}, open(SEEDS, "w"), indent=1)
+            am["seeds_written"] = len(kept)
         save(rec)
-        print("amendment re-selection: kept", kept, "unchanged" if kept == rec["kept"] else "CHANGED")
+        print("amendment re-selection: kept", kept, "unchanged" if am["kept_unchanged"] else "CHANGED")
         return
     rec["runs"] = [runs[i] for i in sorted(runs)]
     rec["kept"] = kept
@@ -190,13 +214,16 @@ def cmd_select():
     print("kept", kept)
 
 
-def cmd_amend(note):
+def cmd_amend(note, n_new=None):
     rec = load()
     prev, new = rec["frozen"], hashes()
     am = {"utc": now(), "note": note, "cell_version": cell_version(),
           "previous_frozen_sha256": hashlib.sha256(json.dumps(prev, sort_keys=True).encode()).hexdigest(),
           "previous_frozen": prev, "changed": sorted(k for k in set(prev) | set(new) if prev.get(k) != new.get(k)),
           "tool_sha256": tool_sha()}
+    if n_new is not None:
+        am["n_keep"] = int(n_new)
+        am["rule"] = RULE.replace("the first 4 kept", "the first %d kept" % int(n_new))
     rec.setdefault("amendments", []).append(am)
     rec["frozen"] = new
     save(rec)
@@ -214,6 +241,10 @@ if __name__ == "__main__":
     elif c == "select":
         cmd_select()
     elif c == "amend":
-        cmd_amend(" ".join(sys.argv[2:]))
+        args = sys.argv[2:]
+        n_new = None
+        if args[:1] == ["--n-keep"]:
+            n_new, args = int(args[1]), args[2:]
+        cmd_amend(" ".join(args), n_new)
     else:
         sys.exit(__doc__)

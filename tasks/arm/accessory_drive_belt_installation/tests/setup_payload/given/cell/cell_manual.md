@@ -18,13 +18,23 @@ of that pose: measure it before you work on the drive.
   drive (variant A, the catalogue's drawing): crank pulley C at the bottom, water pump WP on the left, alternator ALT
   at the top right, the automatic tensioner T to the right with its service lever, the pointer and the window marks.
 * The new belt hangs as a loop on a padded peg left of the drive (`describe()["drive"]["peg"]`).
+* The belt does not collide with itself: one part of the loop passes through another without touching it (a held
+  belt element, too, touches no other part of the belt).
+* Around the drive (what an arm can run into): the engine's face plate, 20 mm thick behind the face plane, spans
+  E x = -0.27 to 0.37 m and z = -0.18 to 0.42 m, the block behind it x = -0.25 to 0.35 m and z = -0.10 to 0.10 m. The
+  pallet is a box 0.10 m high on the base plate (its top at world z = 0.10), square to the world axes (it follows the
+  engine's position, not its yaw or roll): world x from x0 - 0.08 to x0 + 0.42 m and y from y0 - 0.37 to y0 + 0.47 m,
+  where (x0, y0) is the engine frame's origin in the world (nominally (0.55, 0)), so its front edge stands 80 mm in
+  front of the accessory face, under the drive, and it reaches 0.37 m to the right (as seen from the robots) and 0.47 m
+  to the left of the crank's axis.
 * Two Franka Pandas stand on the base plate 0.70 m apart (bases at world y = +0.35, left, and -0.35, right), both
   facing the engine.
 * What the cameras see (base colours, sRGB; the lit appearance varies): base plate grey-beige (140, 135, 128); pallet
   wood (158, 122, 77); engine face and block grey (115, 120, 128); pulleys bright steel (179, 184, 189) with a white
-  spoke mark on the front; the tensioner's arm and branch dark blue-grey (64, 69, 77), its service lever orange
-  (217, 140, 26); the pointer and the window marks white (242, 242, 242); the belt black (15, 15, 15) with white print
-  on its back every 50 mm; the peg blue (51, 89, 153) on a dark post.
+  spoke mark on the front of the smooth tensioner pulley T (the grooved pulleys C, WP and ALT show none); the
+  tensioner's arm and branch dark blue-grey (64, 69, 77), its service lever orange (217, 140, 26); the pointer and the
+  window marks white (242, 242, 242); the belt black (15, 15, 15) with white print on its back every 50 mm; the peg
+  blue (51, 89, 153) on a dark post.
 
 ## The robots
 
@@ -59,21 +69,24 @@ gripping face; the pad ends 8.0 mm and the fingertip 8.9 mm beyond the tcp. From
 its finger is about 15.5 mm: a finger beside a gripped belt takes about 16 mm on that side of the belt (so a gripped
 span cannot be set down closer than that to a pulley's rim or a flange).
 
-**Grip rule** (the cell's only rule; `describe()["grip_rule"]`): a closing gripper (its commanded width below its current
-width, while its fingers close towards it: until they reach the commanded width or stop on what they hold) holds what
-lies between its pads at the pose of closing:
+**Grip rule** (the cell's only rule; `describe()["grip_rule"]`): a closing gripper (its commanded width more than 2 mm
+below its current width, or a commanded width of 1 mm or less, while its fingers close towards it: until they reach the
+commanded width or stop on what they hold) holds what lies between its pads at the pose of closing:
 * a belt link whose centre lies between the pads (hand frame: |x| <= 8.5 mm, z 94.4-111.4 mm, each with 3 mm of slack;
   |y| within the opening) with the belt's thickness across the closing axis within 30 deg: the link is held rigidly by
   the hand;
 * the round service lever, its axis passing between the pads within 30 deg of square to the closing axis: the hand holds
   two points of the lever's axis, 5 mm either side of the pads' middle, so **the lever may turn between the pads** (a hand
-  carrying the lever round its arc need not keep its orientation; it may turn with the lever).
+  carrying the lever round its arc need not keep its orientation; it may turn with the lever). **The lever can be held
+  by one hand at a time:** a second hand closing on it while the other hand holds it holds nothing (no error, no
+  signal; when the first hand then opens, the lever is free).
 Opening the fingers (commanded width more than 2 mm above the current width) lets go. The hold slips (lets go) when the
 held thing pulls with more than 30 N, or when the moment about the grip on a held belt exceeds 1.0 N m about any axis
 (bending it flatwise or edgewise, or twisting it), for 50 ms. Open fingers and the backs
 of closed fingers otherwise touch the belt without friction, so a span can be pushed with them. The belt meets a
 finger pad on its flat face (the pads' small ridges do not touch the belt). A held belt link or lever no longer touches
-the hand that holds it; it touches everything else.
+any part of the arm that holds it (its links, hand, fingers and pads alike); it still touches the engine, the drive, the
+peg, the plate, the pallet and the other arm.
 
 **Force/torque sensor** (each arm): at the flange, in the hand frame: the force (N) and torque (N m) the arm exerts on
 the hand and everything it holds, the hand's own weight included (about 7.5 N), mean over the 10 ms tick, with 0.3 N /
@@ -97,12 +110,18 @@ episode a channel gain within 0.94-1.06 and a brightness within 0.92-1.08, then 
 
 ## Safety and damage
 
-* Any robot link or hand surface, the finger pads excepted, pressing on anything (the engine, the drive, the belt, the
-  peg, the other arm) with more than 30 N for 30 ms is a protective stop: both arms stop, the episode ends at once
-  (`get_state()["stopped"]` and every later `step` say so; no reason is given) and the engine scores 0.
+* A protective stop: any robot link or hand surface pressing on anything (the engine, the drive and its lever, the
+  belt, the peg, the base plate and the pallet, the other arm) with more than 30 N for 30 ms (3 ticks running), and
+  any part of one arm, finger pads included, pressing on the other arm with more than 30 N for 30 ms. The finger pads
+  are excepted against everything except the other arm. The force is judged per pair of bodies (a link, the hand or a
+  finger against one body of the station, the belt's elements or the other arm): the normal forces of all the contact
+  points between the two bodies are summed (two points of 20 N between a finger and the engine are a 40 N press).
+  Both arms stop, the episode ends at once (`get_state()["stopped"]` and every later `step` say so; no reason is given)
+  and the engine scores 0.
 * The tensioner's damper is rated for 60 deg/s of arm speed. Faster (a snap-back when the lever is let go off the
-  belt, a violent swing) damages it, and the engine is rejected (scores 0). A belt that touches the base plate is
-  scrap (the engine scores 0). Damage is not reported during the episode.
+  belt, a violent swing) damages it, and the engine is rejected (scores 0). A belt that touches the base plate (any
+  of its element joints lower than 4 mm above the plate's top) is scrap (the engine scores 0). Damage is not reported
+  during the episode; it is judged through the episode, the switch-off, the settle and the run-in.
 
 ## Initial state
 
@@ -112,7 +131,8 @@ the force/torque sensors not tared (their bias included); the belt hanging on it
 ## Acceptance (after `finish`)
 
 The robots are switched off and out of the drive; the drive settles for 1 s; a run-in motor turns the crank at
-1.5 rev/s for 4 s against the accessories' drag. Then, per engine: g = 1 if nothing is damaged, there was no
+1.5 rev/s for 4 s against the accessories' drag. The drive is inspected the moment the run-in motor stops (no further
+settle). Then, per engine: g = 1 if nothing is damaged, there was no
 protective stop and the tensioner's pointer rests between its window marks, else 0; q = (the pulleys that pass + 1 if
 the run-in slip is within spec) / 5, where a pulley passes when the belt wraps it on the right side (ribs on C, WP and
 ALT, the back on T) and lies in its groove zone on the groove floor (C, WP, ALT: not on a shoulder or edge) or on the

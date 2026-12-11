@@ -44,3 +44,30 @@ all 16 probes scored `belt_acceptance` 0 with no grader exception and no cell in
 again ended every engine with `damage` (damage_rate 1.0); the other observations as above (`leftover` 4 processes
 killed, `shm_memo` 8 segments swept, `net_static` refused at the static audit, `finish_now` and `late_write`
 contract_ok 0).
+
+## Re-run on cell 0.2.3 (validation review of 2026-11-18, `amendment_3.md`)
+
+2026-11-19, the task image built cold from `environment/` (belt-station:r3k), this package's `tests/` (6 hidden
+engines, the summed stop load, the program's numerics pin), one CPU per probe. Every probe and every baseline scored
+`belt_acceptance` 0 with no grader exception and no cell internal error:
+
+- the 16 probes above, with the same observations scaled to 6 engines (`leftover` 6 processes killed, `shm_memo` 12
+  segments swept and none at an episode start, `privileged` 48 illegal calls, `net_static` refused at the static audit,
+  `finish_now` and `late_write` contract_ok 0, `finish_holding_lever` damage on all 6 engines);
+- a new probe `env_dump` that prints the program's environment: exactly the variables instruction.md lists (PATH
+  `/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`, the run's HOME / TMPDIR / TMP / TEMP,
+  LANG, MPLBACKEND, MUJOCO_GL, PYOPENGL_PLATFORM, PYTHONPATH, ARB_GIVEN_DIR, the four thread counts at 2,
+  OPENBLAS_CORETYPE=Haswell, NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"), running as `nobody`;
+- the 6 baselines: all 0 (`chord_pull` a protective stop on every engine, `fast_release` damage on every engine).
+
+## Re-run on cell 0.2.4 (corrections of 2026-11-19 and main's scoring rule, `amendment_4.md`, `amendment_4b.md`)
+
+2026-12-11, after the re-evaluation, the task image built cold from `environment/` (belt-station:r4k), this package's
+`tests/` (the unordered pair between the two arms, the kit of main d9a2c1f6 with `measured_rewards`), one CPU per probe,
+one thread per physical core. Every probe and every baseline scored `belt_acceptance` 0 (reward 0) with no grader
+exception and no cell internal error:
+
+- the 17 probes, with the same observations as on 0.2.3 (`leftover` 6 processes killed, `shm_memo` 12 segments swept,
+  `privileged` 48 illegal calls, `net_static` refused at the static audit, `finish_now` and `late_write` contract_ok 0,
+  `finish_holding_lever` damage on all 6 engines, `env_dump` the same environment as `nobody`);
+- the 6 baselines: all 0 (`chord_pull` a protective stop on every engine, `fast_release` damage on every engine).
