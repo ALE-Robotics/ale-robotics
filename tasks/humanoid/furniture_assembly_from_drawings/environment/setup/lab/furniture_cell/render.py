@@ -17,7 +17,9 @@ rendered last is live (rendering another model first frees the live one's Filame
 the thread that created it, so a dedicated thread owns the context and every Filament object and callers post jobs to
 it; its job threads would each get a glibc malloc arena, so the arenas are capped at import; a texture's colour space
 must be marked sRGB (Filament reads MuJoCo's "auto" as linear data); textured materials keep MuJoCo's legacy shading
-(no PBR terms on them).
+(no PBR terms on them); a renderer that lives on carries state from one model's frames into the next model's, so an
+episode's camera rig ends the process's renderer when it closes (reset_renderer) and every episode's frames start from
+a fresh one, whatever the process drew before.
 """
 
 from __future__ import annotations
@@ -377,6 +379,15 @@ def _stop_renderer():
         _Filament._inst.stop()
 
 
+def reset_renderer():
+    """End the process's renderer (its thread, context, render targets and image light): the next frame starts a fresh
+    one, so an episode's frames do not depend on the episodes the process rendered before it."""
+    with _Filament._guard:
+        inst, _Filament._inst = _Filament._inst, None
+    if inst is not None:
+        inst.stop(timeout=CALL_TIMEOUT)
+
+
 # ------------------------------------------------------------------------------------------------ the cameras
 class CameraRig:
     """The cell's four cameras: Filament colour, classic depth, the sensor model. The look is applied to the cell's
@@ -421,6 +432,10 @@ class CameraRig:
             except Exception:  # noqa: BLE001
                 pass
             self._view = None
+            try:
+                reset_renderer()                  # the next episode's frames start from a fresh renderer
+            except Exception:  # noqa: BLE001
+                pass
 
     def rgb_clean(self, d, name: str) -> np.ndarray:
         """The camera's colour image before the sensor model (uint8, rows top-down)."""

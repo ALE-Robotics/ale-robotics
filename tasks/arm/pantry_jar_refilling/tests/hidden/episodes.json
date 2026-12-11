@@ -1,0 +1,54 @@
+{
+ "format": "pantry_jar_refilling fixed set 1",
+ "episodes": [
+  {
+   "unit": "u3",
+   "seed": 13369396970637572298
+  },
+  {
+   "unit": "u1",
+   "seed": 273459892985160106
+  },
+  {
+   "unit": "u5",
+   "seed": 5782449554774837353
+  },
+  {
+   "unit": "u3",
+   "seed": 1975255193108843661
+  },
+  {
+   "unit": "u0",
+   "seed": 1953719164457432669
+  },
+  {
+   "unit": "u4",
+   "seed": 7221542376918261973
+  },
+  {
+   "unit": "u5",
+   "seed": 7417078556489744820
+  },
+  {
+   "unit": "u1",
+   "seed": 14652857538812723275
+  },
+  {
+   "unit": "u0",
+   "seed": 15000929035074883274
+  },
+  {
+   "unit": "u2",
+   "seed": 1636529735854436995
+  },
+  {
+   "unit": "u4",
+   "seed": 17577819541744830824
+  },
+  {
+   "unit": "u2",
+   "seed": 8951574317677599018
+  }
+ ],
+ "source": "Selected 2026-11-25 by tests/review/select_set.py (the rule in its docstring), draw 3 of 3 (2 voided); key os.urandom(32), drawn 2026-11-25T11:43:02Z, written to tests/hidden/episode_selection.json before any candidate ran. Frozen at the draw (sha256 in the record): tests/jar_grade.py, tests/episode.py, tests/jar_env.py, tests/jar_sim.py, tests/jar_render.py, tests/jar_look.json, tests/units.json, tests/grader_config.json, solution/oracle/episode.py, solution/oracle/jar_env.py, solution/oracle/jar_sim.py, solution/oracle/jar_render.py, solution/oracle/jar_look.json, solution/oracle/oracle_main.py, solution/oracle/reference.py, solution/oracle/wire_world.py, solution/solve.sh. Per unit, candidate seeds from the key in a fixed order; kept: the reference scored credit 1.0 in 3 runs over the real wire (jar_grade.run_episodes, the oracle submission, the probe lock); the first 2 kept per unit. Tried 24, rejected 3: u1#0 (wire [0.5]); u2#1 (wire [0.5]); u4#0 (wire [0.5]). Listed jars by place (left, middle, right): [9, 5, 10]. Graded order: a Fisher-Yates keyed by the same key."
+}

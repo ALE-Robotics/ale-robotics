@@ -1,7 +1,8 @@
 # PR checks: the CHEAP layer only (no image builds, no GPU).
 #
 # Deliberately does NOT build task images or run tasks: those need docker, GPUs and
-# minutes-to-hours, so real builds and `ale validate` stay a maintainer step before merge.
+# minutes-to-hours, so real builds and the gate (`ale-onboard`, which runs `ale validate`)
+# stay a contributor's and a maintainer's step before merge.
 # CI here is fast, static, needs no secret, and runs on every pull request, including pull
 # requests from forks. A contribution lands its task folder directly at
 # tasks/<platform>/<slug>/, so every check below runs over that final path; there is no
@@ -12,25 +13,31 @@
 # anchor.json, grader_config.json, the vendored robotics_grader/) and solution/solve.sh.
 #
 # What is gated:
+#   - no material of an unreleased task in tasks/ or tests/ (its marker, its asset address;
+#     docs/unreleased-tasks.md): the first step, a plain search;
 #   - the pinned engine's `ale lint` over tasks/ and templates/;
 #   - the registry identity cross-check for every task the committed history knows
 #     (a new slug is a notice: the maintainer exports the registry after the merge);
-#   - the domain lint (hardware-invariant + positive-scale metrics in tests/anchor.json,
-#     isolation of the agent-visible environment/setup/payload/, image hygiene, anchor
-#     provenance, a [metadata].platform from tasks/platforms.json and placement at
-#     tasks/<platform>/<slug>/);
+#   - the domain lint (a hardware-invariant metric that is a score, and the record of the
+#     reference solution, in tests/anchor.json; isolation of the agent-visible
+#     environment/setup/payload/, image hygiene, anchor provenance, a [metadata].platform
+#     from tasks/platforms.json and placement at tasks/<platform>/<slug>/);
 #   - the shared verify-stage kit: robotics_grader selftest + canonical-vs-vendored byte
 #     equality of every tests/robotics_grader/ (a task that ships a modified kit fails here;
 #     nothing re-vendors it later);
-#   - every task's asset list (environment/assets.sha256) against task-assets.toml and its
-#     vendored fetcher (environment/fetch_assets.py) against
-#     shared/task_assets/fetch_assets.py (scripts/task_assets.py check);
+#   - every task's asset list (environment/assets.sha256) and verifier-side archive URLs
+#     (tests/grader_config.json) against task-assets.toml, and its vendored fetcher
+#     (environment/fetch_assets.py) against shared/task_assets/fetch_assets.py
+#     (scripts/task_assets.py check);
 #   - the pytest suite (onboarding gate, registry export and its schema, skills, template,
 #     domain lint, task assets).
 name: pr-checks
 
+# `labeled` / `unlabeled` re-run the checks when a maintainer sets or lifts `ready-to-merge`:
+# with that label the task-card check is strict (the merge gate, docs/task-cards.md).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -57,6 +64,14 @@ jobs:
           cd vendor/ale
           uv run ale lint ../../tasks
           uv run ale lint ../../templates
+
+      # Every `gpu_types` name a GPU task lists accepts a known GPU model, by the engine's own
+      # rule (a mistyped name would make the engine refuse the task on every host). A GPU task
+      # without the key is a notice: it accepts every model (templates/README.md).
+      - name: GPU models (gpu_types)
+        run: |
+          cd vendor/ale
+          VIRTUAL_ENV= uv run python ../../scripts/gpu_types.py check
 
       # The committed identity history must describe THIS tree for every task it knows:
       # re-export with the engine's loader into throwaway paths (--allow-dirty never writes
@@ -109,6 +124,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A task that is not released yet is developed outside this repository and enters it
+      # when it is released (docs/unreleased-tasks.md). Until then its folder, its companion
+      # tests and its card carry a marker, and its asset lists name an address that is not the
+      # public dataset. Neither may be in tasks/ or in the root tests/. The two search strings
+      # are written in two parts each, so that this file holds neither of them; the tools' own
+      # tests build theirs at run time from scripts/unreleased.py. Only file names are printed:
+      # a matching line can hold an address that is all it takes to download the files. The
+      # step runs on what was already pushed, so it is an alarm, not a lock.
+      - name: No unreleased task material in tasks/ or tests/
+        run: |
+          marker="ale-robotics-unrel""eased-v1"
+          address="unrel""eased/u[0-9a-f]{40}"
+          status=0
+          found=$(git grep -l -E -e "$marker" -e "$address" -- tasks tests) || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "$found"
+            echo "::error::the files listed above carry the marker or an asset address of an unreleased task; such a task must not be pushed to this repository before it is released (docs/unreleased-tasks.md)"
+            exit 1
+          fi
+          if [ "$status" -ne 1 ]; then
+            echo "::error::the search for unreleased task material did not run (git grep exited with $status)"
+            exit 1
+          fi
+          echo "no marker and no asset address of an unreleased task in tasks/ or tests/"
+
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
@@ -135,7 +175,7 @@ jobs:
 
       # A task that ships a MODIFIED kit is a job FAILURE, not a warning: the kit computes
       # every future score, and nothing re-vendors it after merge any more. The fix is one
-      # copy and a re-run of `ale validate` on the contribution branch.
+      # copy and a re-run of the gate (`ale-onboard --gate-only`) on the contribution branch.
       - name: robotics_grader vendored copies match the canonical byte-for-byte
         run: |
           status=0
@@ -150,7 +190,7 @@ jobs:
             echo "--- $vendored"
             if ! diff -r --exclude=__pycache__ shared/robotics_grader "$vendored"; then
               status=1
-              echo "::error file=$vendored::vendored kit differs from shared/robotics_grader. Every task carries the canonical kit at tests/robotics_grader/: run 'cp -r shared/robotics_grader/. $vendored/' and re-run ale validate before merging"
+              echo "::error file=$vendored::vendored kit differs from shared/robotics_grader. Every task carries the canonical kit at tests/robotics_grader/: run 'cp -r shared/robotics_grader/. $vendored/' and re-run the gate (uv run ale-onboard --gate-only <task folder>) before merging"
             fi
           done
           exit $status
@@ -159,18 +199,34 @@ jobs:
       # (docs/task-assets.md). Each task copies that name into its environment/assets.sha256
       # (the image is built from environment/ alone, so it cannot read the repository root) and
       # vendors shared/task_assets/fetch_assets.py as environment/fetch_assets.py; a task that
-      # disagrees with either is a failure: run 'python3 scripts/task_assets.py sync'.
+      # disagrees with either is a failure: run 'python3 scripts/task_assets.py sync'. A grader
+      # that downloads a verifier-side archive pins it by a full URL in tests/grader_config.json:
+      # the dataset in that URL is checked (and synced) the same way.
       - name: Task assets match task-assets.toml and the canonical fetcher
         run: /usr/bin/python3 scripts/task_assets.py check
+
+      # Every card in tasks/cards.toml (how displays name and file a task) is well formed and
+      # names a task on the tree. A task without a card is a warning while a pull request is
+      # under review, so a contributor's checks stay green. It is an error on main, and on a pull
+      # request a maintainer has labelled `ready-to-merge`: the merge gate (docs/task-cards.md).
+      - name: Task cards
+        env:
+          STRICT: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ready-to-merge') }}
+        run: |
+          if [ "$STRICT" = "true" ]; then
+            uv run python scripts/task_cards.py check --strict
+          else
+            uv run python scripts/task_cards.py check
+          fi
 
       - name: Pytest
         run: uv run pytest -q
 
       # The domain's own policy lints over tasks/ and templates/: metrics that measure the
-      # machine, non-positive anchors (which invert the ratio silently), agent-visible
-      # material (environment/setup/payload/) that reaches the grader in tests/, image
-      # hygiene, unattributed anchors, platforms outside tasks/platforms.json, and the
-      # placement of every landed task at tasks/<platform>/<slug>/. `ale lint` is generic
-      # and knows none of it.
+      # machine, metrics that are not a score (a reference record outside (0, 1], a direction
+      # other than higher), agent-visible material (environment/setup/payload/) that reaches
+      # the grader in tests/, image hygiene, unattributed anchors, platforms outside
+      # tasks/platforms.json, and the placement of every landed task at
+      # tasks/<platform>/<slug>/. `ale lint` is generic and knows none of it.
       - name: Domain lint (tasks/ and templates/, placement included)
         run: uv run python scripts/lint_domain.py .

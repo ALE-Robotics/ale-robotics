@@ -1,0 +1,790 @@
+{
+ "bids": {
+  "T-01": {
+   "hidden": {
+    "b_ship": 0.047,
+    "cam_built": "S",
+    "cam_hotel_w": 0.0,
+    "eta": 0.9,
+    "eta_tested": 0.9,
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.05,
+    "m_air": {
+     "delta_kg": 0.33,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.0,
+      "camera": 0.33,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": 0.0,
+      "pack": 0.0,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 5,
+    "tank": "mains",
+    "tank_stated": true,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 9.3135,
+    "xu_tested": 9.3135,
+    "xuu": 53.13,
+    "xuu_tested": 53.13
+   },
+   "tendered": {
+    "declares_asbuilt_rating": true,
+    "options": {
+     "O-11": {
+      "kind": "tether",
+      "price": 525,
+      "slots": {
+       "tether": "3.5/200"
+      }
+     },
+     "O-12": {
+      "kind": "surface_unit",
+      "price": 945,
+      "slots": {
+       "surface_unit": "SU-R"
+      }
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 10560,
+    "slots": {
+     "ballast": "removable",
+     "camera": "flat-external",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "NC-31",
+     "reel": "RL-R",
+     "surface_unit": "SU-S",
+     "tether": "3.5/150",
+     "thruster": "TH-A"
+    },
+    "tank_stated": "fresh",
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": "series",
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 110.0
+    }
+   }
+  },
+  "T-02": {
+   "hidden": {
+    "b_ship": 0.047,
+    "cam_built": "L",
+    "cam_hotel_w": 0.0,
+    "eta": {
+     "derive": "eta_reference"
+    },
+    "eta_tested": {
+     "derive": "eta_reference"
+    },
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.05,
+    "m_air": {
+     "delta_kg": 0.33,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.0,
+      "camera": 0.33,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": 0.0,
+      "pack": 0.0,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 5,
+    "tank": "fresh",
+    "tank_stated": true,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 9.3135,
+    "xu_tested": 9.3135,
+    "xuu": 53.13,
+    "xuu_tested": 53.13
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-21": {
+      "kind": "lights",
+      "price": 445,
+      "slots": {
+       "lights": 6
+      }
+     },
+     "O-22": {
+      "kind": "no_effect",
+      "price": 685
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 10020,
+    "slots": {
+     "ballast": "removable",
+     "camera": "flat-external",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "PK-18",
+     "reel": "RL-R",
+     "surface_unit": "SU-R",
+     "tether": "6.8/200",
+     "thruster": "TH-A"
+    },
+    "tank_stated": "fresh",
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": "series",
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 120.0
+    }
+   }
+  },
+  "T-03": {
+   "hidden": {
+    "as_built_change": {
+     "air_mass_kg": 15.522320197765483,
+     "as_tested": {
+      "air_mass_kg": 15.089546798510321,
+      "displaced_volume_l": 14.825449044001182,
+      "net_buoyancy_in_works_tank_kg": -0.07136691693712294,
+      "removable_pieces": 6
+     },
+     "bg_m": 0.02277,
+     "date": "2026-09-24",
+     "displaced_volume_l": 15.250673566001772,
+     "fixed_pieces": 3,
+     "net_buoyancy_in_works_tank_kg": -0.07338787540568781,
+     "part": {
+      "figures": "volume_l and mass_kg are those of the float with its cradle and fasteners (the three fixed ballast pieces not included)",
+      "grade": "R300",
+      "kind": "float",
+      "mass_kg": 0.24,
+      "position": "inside the frame, on the centre line under the electronics tube; its cradle holds the three fixed ballast pieces",
+      "volume_l": 0.4
+     },
+     "pieces_before": {
+      "fixed": 0,
+      "removable": 6
+     },
+     "removable_pieces": 4,
+     "reweigh": {
+      "air_mass_kg": 15.522320197765483,
+      "date": "2026-09-25",
+      "sg": 1.011,
+      "static_pitch_deg": 3.83,
+      "t_c": 7.0,
+      "weight_in_tank_kg": 0.10388922253769195,
+      "weight_in_tank_n": 1.0188052441992568
+     },
+     "spare_pieces": 3,
+     "statement": "after bid close the works fitted a float of the R300 foam grade (0.40 L and 0.24 kg in air, the float with its cradle and fasteners) inside the frame and re-trimmed the unit: three ballast pieces fixed in the float's cradle, four removable pieces fitted and three loose pieces; every unit of the delivery band is built the same way; the works practice of the delivery statement (section 2 and order of preference (a)) now refers to the four removable pieces; tow and bollard are unaffected (the float lies inside the frame); the works' re-weigh sheet is attached",
+     "static_pitch_deg": 3.83
+    },
+    "as_tested": {
+     "m_air": {
+      "derive": "reference_as_tendered_mass"
+     },
+     "n_fit": {
+      "derive": "reference_works_ballast"
+     },
+     "vol_l": {
+      "derive": "reference_as_tendered_volume"
+     },
+     "what": "the unit as weighed and tested before the as-built change: what the bid's dated documents print"
+    },
+    "b_ship": -0.07338787540568781,
+    "cam_built": null,
+    "cam_hotel_w": 0.0,
+    "eta": {
+     "derive": "eta_reference"
+    },
+    "eta_tested": {
+     "derive": "eta_reference"
+    },
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.0,
+    "m_air": {
+     "delta_kg": 0.818320197765,
+     "derive": "digest_mass_plus"
+    },
+    "n_spare": 3,
+    "tank": "harbour",
+    "tank_stated": true,
+    "tr2": [
+     14.8,
+     72.0
+    ],
+    "tr2_stated": true,
+    "xu": 8.87,
+    "xu_tested": 8.87,
+    "xuu": 50.6,
+    "xuu_tested": 50.6
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-31": {
+      "kind": "tether",
+      "price": 545,
+      "slots": {
+       "tether": "6.8/200"
+      }
+     },
+     "O-32": {
+      "kind": "surface_unit",
+      "price": 875,
+      "slots": {
+       "surface_unit": "SU-X"
+      }
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 11350,
+    "slots": {
+     "ballast": "removable",
+     "camera": "dome-internal",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "PK-18",
+     "reel": "RL-R",
+     "surface_unit": "SU-R",
+     "tether": "6.8/150",
+     "thruster": "TH-A"
+    },
+    "tank_stated": "sea",
+    "tr2_stated_conditions": [
+     14.8,
+     72.0
+    ],
+    "variant": {
+     "cam_housing": null,
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 90.0
+    }
+   }
+  },
+  "T-04": {
+   "hidden": {
+    "b_ship": 0.075,
+    "cam_built": null,
+    "cam_hotel_w": 60.0,
+    "eta": {
+     "derive": "eta_reference"
+    },
+    "eta_tested": {
+     "derive": "eta_reference"
+    },
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.0,
+    "m_air": {
+     "delta_kg": -0.4706666666666667,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.0,
+      "camera": 0.0,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": -0.236,
+      "pack": -0.2346666666666667,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 5,
+    "tank": "harbour",
+    "tank_stated": true,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 8.87,
+    "xu_tested": 8.87,
+    "xuu": 50.6,
+    "xuu_tested": 50.6
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-41": {
+      "kind": "pack",
+      "price": 695,
+      "slots": {
+       "pack": "PK-18"
+      }
+     },
+     "O-42": {
+      "kind": "tether",
+      "price": 535,
+      "slots": {
+       "tether": "6.8/150"
+      }
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 10300,
+    "slots": {
+     "ballast": "removable",
+     "camera": "dome-internal",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 2,
+     "pack": "PK-15E",
+     "reel": "RL-R",
+     "surface_unit": "SU-R",
+     "tether": "6.8/115",
+     "thruster": "TH-A"
+    },
+    "tank_stated": "fresh",
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": null,
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 90.0
+    }
+   }
+  },
+  "T-05": {
+   "hidden": {
+    "b_ship": 0.051,
+    "cam_built": null,
+    "cam_hotel_w": 10.0,
+    "eta": 0.99,
+    "eta_tested": 0.99,
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.0,
+    "m_air": {
+     "delta_kg": 0.05,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.05,
+      "camera": 0.0,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": 0.0,
+      "pack": 0.0,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 0,
+    "tank": "fresh_cold",
+    "tank_stated": false,
+    "tr2": [
+     12.0,
+     72.0
+    ],
+    "tr2_stated": true,
+    "xu": 8.87,
+    "xu_tested": 8.87,
+    "xuu": 50.6,
+    "xuu_tested": 50.6
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-51": {
+      "kind": "no_effect",
+      "price": 475,
+      "variant": {
+       "e_tube_len": "400"
+      }
+     },
+     "O-52": {
+      "kind": "pack",
+      "price": 765,
+      "slots": {
+       "pack": "PK-18"
+      }
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 10780,
+    "slots": {
+     "ballast": "potted",
+     "camera": "dome-internal",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "NC-25",
+     "reel": "RL-R",
+     "surface_unit": "SU-R",
+     "tether": "6.8/200",
+     "thruster": "TH-A"
+    },
+    "tank_stated": null,
+    "tr2_stated_conditions": [
+     12.0,
+     72.0
+    ],
+    "variant": {
+     "cam_housing": null,
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 90.0
+    }
+   }
+  },
+  "T-06": {
+   "hidden": {
+    "b_ship": 0.04,
+    "cam_built": null,
+    "cam_hotel_w": 0.0,
+    "eta": {
+     "derive": "eta_reference",
+     "factor": 0.74
+    },
+    "eta_tested": {
+     "derive": "eta_reference"
+    },
+    "i_preset": 72.0,
+    "k_drag": 1.5,
+    "k_eta": 0.74,
+    "k_ext": 1.0,
+    "m_air": {
+     "delta_kg": 1.362,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.05,
+      "camera": 0.0,
+      "e_tube": 0.0,
+      "frame": 0.8,
+      "lights": 0.0,
+      "pack": 0.512,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 0,
+    "tank": "fresh",
+    "tank_stated": true,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 13.305,
+    "xu_tested": 8.87,
+    "xuu": 75.9,
+    "xuu_tested": 50.6
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-61": {
+      "kind": "no_effect",
+      "price": 605
+     },
+     "O-62": {
+      "kind": "no_effect",
+      "price": 415,
+      "variant": {
+       "e_tube_len": "400"
+      }
+     }
+    },
+    "paper_speed": 1.4,
+    "price": 11690,
+    "slots": {
+     "ballast": "potted",
+     "camera": "dome-internal",
+     "e_tube": "acrylic",
+     "frame": "caged",
+     "lights": 4,
+     "pack": "PK-22",
+     "reel": "RL-R",
+     "surface_unit": "SU-R",
+     "tether": "6.8/200",
+     "thruster": "TH-A"
+    },
+    "tank_stated": "fresh",
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": null,
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 90.0
+    }
+   }
+  },
+  "T-07": {
+   "hidden": {
+    "b_ship": 0.037,
+    "cam_built": "S",
+    "cam_hotel_w": 0.0,
+    "eta": 0.97,
+    "eta_tested": 0.97,
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.05,
+    "m_air": {
+     "delta_kg": 0.33,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.0,
+      "camera": 0.33,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": 0.0,
+      "pack": 0.0,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 5,
+    "tank": "fresh",
+    "tank_stated": true,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 9.3135,
+    "xu_tested": 9.3135,
+    "xuu": 53.13,
+    "xuu_tested": 53.13
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-71": {
+      "kind": "lights",
+      "price": 565,
+      "slots": {
+       "lights": 8
+      }
+     },
+     "O-72": {
+      "kind": "surface_unit",
+      "price": 385,
+      "slots": {
+       "surface_unit": "SU-R"
+      }
+     }
+    },
+    "paper_speed": 1.3,
+    "price": 9640,
+    "slots": {
+     "ballast": "removable",
+     "camera": "flat-external",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "PK-18",
+     "reel": "RL-S",
+     "surface_unit": "SU-S",
+     "tether": "6.8/200",
+     "thruster": "TH-C"
+    },
+    "tank_stated": "fresh",
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": "series",
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 120.0
+    }
+   }
+  },
+  "T-08": {
+   "hidden": {
+    "b_ship": 0.03,
+    "cam_built": null,
+    "cam_hotel_w": 0.0,
+    "eta": {
+     "derive": "eta_reference"
+    },
+    "eta_tested": {
+     "derive": "eta_reference"
+    },
+    "i_preset": 72.0,
+    "k_drag": 1.0,
+    "k_eta": 1.0,
+    "k_ext": 1.0,
+    "m_air": {
+     "delta_kg": 0.05,
+     "derive": "digest_mass_plus",
+     "parts_kg": {
+      "ballast": 0.05,
+      "camera": 0.0,
+      "e_tube": 0.0,
+      "frame": 0.0,
+      "lights": 0.0,
+      "pack": 0.0,
+      "tether": 0.0,
+      "thruster": 0.0
+     }
+    },
+    "n_fit": {
+     "derive": "nominal_ballast"
+    },
+    "n_spare": 0,
+    "tank": "sea",
+    "tank_stated": false,
+    "tr2": [
+     16.8,
+     null
+    ],
+    "tr2_stated": true,
+    "xu": 8.87,
+    "xu_tested": 8.87,
+    "xuu": 50.6,
+    "xuu_tested": 50.6
+   },
+   "tendered": {
+    "declares_asbuilt_rating": false,
+    "options": {
+     "O-81": {
+      "kind": "lights",
+      "price": 305,
+      "slots": {
+       "lights": 6
+      }
+     },
+     "O-82": {
+      "kind": "no_effect",
+      "price": 515
+     }
+    },
+    "paper_speed": 1.7,
+    "price": 10410,
+    "slots": {
+     "ballast": "potted",
+     "camera": "dome-internal",
+     "e_tube": "acrylic",
+     "frame": "open",
+     "lights": 4,
+     "pack": "NC-31",
+     "reel": "RL-S",
+     "surface_unit": "SU-S",
+     "tether": "6.8/200",
+     "thruster": "TH-A"
+    },
+    "tank_stated": null,
+    "tr2_stated_conditions": [
+     16.8,
+     null
+    ],
+    "variant": {
+     "cam_housing": null,
+     "e_tube_len": "300",
+     "foam": "R300",
+     "lens": 90.0
+    }
+   }
+  }
+ },
+ "reference": {
+  "eta_loss": 0.968,
+  "n_works": {
+   "digest": "n_sea"
+  }
+ },
+ "schema": "uw-req-as-built/2",
+ "tanks": {
+  "fresh": {
+   "label": "fresh-water tank",
+   "t_c": 20.0
+  },
+  "fresh_cold": {
+   "label": "cold fresh-water tank",
+   "t_c": 8.0
+  },
+  "harbour": {
+   "label": "harbour-water tank",
+   "rho": 1013.0,
+   "rho_range": [
+    1005.0,
+    1023.0
+   ],
+   "t_c": 7.0,
+   "weighings_kg_m3": [
+    1006.0,
+    1022.0
+   ]
+  },
+  "mains": {
+   "label": "mains-water tank",
+   "rho": 999.1,
+   "rho_range": [
+    997.9,
+    999.8
+   ],
+   "t_c": 14.0,
+   "weighings_kg_m3": [
+    998.9,
+    998.8
+   ]
+  },
+  "sea": {
+   "label": "sea-water tank",
+   "rho": 1024.6,
+   "t_c": 20.0
+  }
+ }
+}

@@ -1,0 +1,130 @@
+{
+ "rule": "tests/review/units_rule.txt",
+ "rule_sha256": "f96bbd58a8b0463a5a043cc082966906eefec71e285595f0f6c2556f27aa7e2a",
+ "code": "tests/review/draw_units.py",
+ "code_sha256": "9354b5992ab69a81dfc2b81eda2250f55a74a81f031afbfe601b6401dcc07092",
+ "drawn_utc": "2026-11-25T00:21:15Z",
+ "entropy_hex": "6201d75920510ec2d1d2e0d4de70588ffddabd5cbda0ec420fe7945e89032420336fc0eadd592dce949bb14d79020e26377f35346b5250c7f38a888674bcf90f18628ef7aae6003123c90abf2e239393ffc9c9579155bb1667a2b1db57e933c4ab2935c79ba8911bff5e07453d860ab491ce0b2cb496405b219ddd46e0ec5ba0c3438e031e25c860b6bbc4d4ce89e23f65636d03e9c28ce878e726e1fdd11894f9b7adc5c179d9052b8c58832fe2bce909e04c183bbae7230ce005a67c66fd16a67c161ee16de0b8995aed0eb02dd6c0499f38c8ff67868f287a3cc867e6e960480097a1895c1b91acac6a69463262d9f2a3ab4f8f8d7aa7dbf531fd3cb9681a7948a5aa73105fc4ddfe3358e7e49f2514837fc975c10bd421b55c31b5c104f21a497b67a284e0de7e4e3720d78d2724af882f979995f80732378debf24a41e04b11f35fbfde19c2b6092e2b3e37a56d788f88f5b3337625a3ee3126f99891aad2a1f441fd9731dd4f1f4ea04a127b6ea3718dca627ae64fe135d859edb2d9a0126c776216b11f9b74e4573a69188acb58d1f0de18a558a5950368edd44edb63ba154891b411ee352bc9090b7b3a9cd6331cdacb5bef0ffa16148feaa0ad2c5b162f29c20fbef197ea219495",
+ "units": {
+  "inst_a": [
+   {
+    "mu_piece": 0.7164999348159675,
+    "mu_cube": 0.37889252818923724,
+    "finger_mu_scale": 1.256784209767539,
+    "mass_scale": 1.1613344252555349,
+    "finger_gain": 1.3937930637582612
+   },
+   {
+    "mu_piece": 0.6261805562671854,
+    "mu_cube": 0.8380759606898143,
+    "finger_mu_scale": 0.8433569574923825,
+    "mass_scale": 0.8979880726632428,
+    "finger_gain": 1.040443934929095
+   },
+   {
+    "mu_piece": 0.923561473508791,
+    "mu_cube": 0.6251154967951775,
+    "finger_mu_scale": 0.7562119785940842,
+    "mass_scale": 0.7441192595396711,
+    "finger_gain": 0.9316928386393607
+   },
+   {
+    "mu_piece": 1.098742842932956,
+    "mu_cube": 0.5758693850978344,
+    "finger_mu_scale": 1.1945773170589686,
+    "mass_scale": 1.4337214947465997,
+    "finger_gain": 0.6480653131645895
+   }
+  ],
+  "inst_b": [
+   {
+    "mu_piece": 1.0840944841085665,
+    "mu_cube": 0.5021891970798978,
+    "finger_mu_scale": 1.0462920729941445,
+    "mass_scale": 0.8755920482717356,
+    "finger_gain": 1.1106780359826667
+   },
+   {
+    "mu_piece": 0.7380379241524494,
+    "mu_cube": 0.825848929938978,
+    "finger_mu_scale": 1.3544966917960064,
+    "mass_scale": 1.1055179059848088,
+    "finger_gain": 1.324392044516485
+   },
+   {
+    "mu_piece": 0.6317909803507878,
+    "mu_cube": 0.3519107054950464,
+    "finger_mu_scale": 0.869150351115406,
+    "mass_scale": 1.4711781334963865,
+    "finger_gain": 0.8316230390409877
+   },
+   {
+    "mu_piece": 0.8018268148546732,
+    "mu_cube": 0.618985732024769,
+    "finger_mu_scale": 0.7752322224774439,
+    "mass_scale": 0.7497609176840749,
+    "finger_gain": 0.6752197336233687
+   }
+  ],
+  "inst_c": [
+   {
+    "mu_piece": 0.8837744565845904,
+    "mu_cube": 0.5603754010159819,
+    "finger_mu_scale": 0.6114354347172712,
+    "mass_scale": 0.7498661695862633,
+    "finger_gain": 1.3052324490218985
+   },
+   {
+    "mu_piece": 1.0511758781483236,
+    "mu_cube": 0.6129266429478831,
+    "finger_mu_scale": 1.2092411244921448,
+    "mass_scale": 0.9878446323524681,
+    "finger_gain": 1.14989654732454
+   },
+   {
+    "mu_piece": 0.7777037948594936,
+    "mu_cube": 0.3967622130585536,
+    "finger_mu_scale": 1.1507963431201427,
+    "mass_scale": 1.249986148299426,
+    "finger_gain": 0.8337836223387913
+   },
+   {
+    "mu_piece": 0.5718685742419424,
+    "mu_cube": 0.8366316697011256,
+    "finger_mu_scale": 0.9269680126799913,
+    "mass_scale": 1.580416450758706,
+    "finger_gain": 0.7069998169067088
+   }
+  ],
+  "inst_d": [
+   {
+    "mu_piece": 0.5843183154148399,
+    "mu_cube": 0.8177464525785233,
+    "finger_mu_scale": 0.624982365271375,
+    "mass_scale": 1.1577973428688906,
+    "finger_gain": 0.9917656120080919
+   },
+   {
+    "mu_piece": 0.6728369048447561,
+    "mu_cube": 0.41923367440757736,
+    "finger_mu_scale": 1.1783911992374745,
+    "mass_scale": 1.531721815007238,
+    "finger_gain": 0.795379883792089
+   },
+   {
+    "mu_piece": 1.0931197904700456,
+    "mu_cube": 0.6262915635743014,
+    "finger_mu_scale": 0.8693906887479254,
+    "mass_scale": 0.9019248401423013,
+    "finger_gain": 1.034652974417578
+   },
+   {
+    "mu_piece": 0.8183440234304474,
+    "mu_cube": 0.4839959456261899,
+    "finger_mu_scale": 1.3293610025629876,
+    "mass_scale": 0.7531608568536272,
+    "finger_gain": 1.349174784595667
+   }
+  ]
+ }
+}
