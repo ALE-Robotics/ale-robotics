@@ -97,7 +97,7 @@ skid harder than the safety limits (more than 40 N for 30 ms on anything but a h
 handle or a button), the cell makes a protective stop: the arm halts for 5 s, then moves again when commanded. A
 contact above 400 N for 30 ms, or a sixth protective stop in the shift, takes the robot out of service. T-101
 overflowing (to the drain) costs the start-up's line-up credit. The reward you are judged on is `operation_score`
-relative to a hidden reference value. Stats (not scored): the parts' means, event credits, frames per camera, sim /
+itself. Stats (not scored): the parts' means, event credits, frames per camera, sim /
 wall / program time, illegal calls, protective stops, safety events.
 
 ## Rules of the cell (details in `cell_manual.md` / `cell_api.md`)

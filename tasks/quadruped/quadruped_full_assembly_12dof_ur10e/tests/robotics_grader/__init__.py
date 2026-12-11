@@ -3,13 +3,13 @@
 A verify script's job is to compute one honest number under the task's own physics. The
 parts that are the *same* for every robotics task — talking to an agent-built solver
 across a privilege boundary, sampling per-run seeds that never touch disk, proving the
-solver actually reacts to its input, and turning a raw metric into a bounded reward —
+solver actually reacts to its input, and turning the task's measurement into the reward —
 live here so a task author writes only the physics.
 
 Three authoring patterns, one verify stage:
 
 * **open_loop** — the task hands out problems and scores returned answers under its own
-  dynamics. Use `seed_rng`, `require`, and `ratio_rewards`; no solver process at all if
+  dynamics. Use `seed_rng`, `require`, and `measured_rewards`; no solver process at all if
   the agent's `run.sh` already produced its answers during the agent phase.
 * **closed_loop** — the grader owns the simulator and drives the agent's policy step by
   step. Use `Solver` (spawns at agent UID, JSON-lines wire keyed by the grader-owned step
@@ -19,6 +19,16 @@ Three authoring patterns, one verify stage:
   Use `deprivileged` to deserialize it: `torch.load` as root is grader compromise, and
   the structural absence of a wire is what makes this pattern lock-free.
 
+The reward is what the task measures, a number in [0, 1] where 1 is a perfect result
+(`measured_rewards`; `scoring` says what that asks of a task's metric). `ratio_rewards` is the
+same function under the name and signature of the earlier kit.
+
+Whenever the kit starts agent code (`Solver`, `deprivileged`) it first clears the agent's
+account (`clear_agent_account`): the image's desktop session, which runs as that account and
+is restarted by a supervisor, is taken down for good, so that the only processes of the
+account are the ones the grader starts. A grader with a launcher of its own calls
+`clear_agent_account()` before it starts anything as the agent.
+
 Everything here is stdlib-only, and deliberately stays syntax-compatible with old
 interpreters even though the engine now demands more: at verify time ALE stages its own
 `ale_verify` package into the sandbox's `python3` and refuses anything below 3.12, so the
@@ -27,9 +37,13 @@ anyway — it costs nothing, and agent-side copies of the wire (a practice grade
 template) may still run on whatever interpreter a legacy stack carries.
 """
 
-from .scoring import ratio_rewards, read_anchor, stage_config, zero_verdict
+from .account import clear_agent_account
+from .scoring import measured_rewards, ratio_rewards, read_anchor, stage_config, zero_verdict
 from .seeds import seed_rng
-from .solver import READY_TIMEOUT_FACTOR, ProbeLock, Solver, SolverAborted, SolverMissing
+from .deadline import VerifierDeadline
+from .probe import stale_copy
+from .solver import (LOWEST_NICE, READY_TIMEOUT_FACTOR, ProbeLock, Solver, SolverAborted, SolverMissing,
+                     agent_process_count, replies_differ)
 from .stage import agent_user, deprivileged, fail, require, stage_dir, verdict_path, write_verdict
 
 __all__ = [
@@ -39,8 +53,10 @@ __all__ = [
     "SolverAborted",
     "SolverMissing",
     "agent_user",
+    "clear_agent_account",
     "deprivileged",
     "fail",
+    "measured_rewards",
     "ratio_rewards",
     "read_anchor",
     "require",
