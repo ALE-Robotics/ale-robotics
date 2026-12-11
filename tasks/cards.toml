@@ -11,6 +11,12 @@
 #
 # scripts/task_cards.py checks every card (CI); docs/task-cards.md has the rules.
 
+[accessory_drive_belt_installation]
+title = "Fit an engine's accessory belt with two Pandas"
+summary = "Two Franka Pandas must route a poly-V belt round an engine's accessory drive and its automatic tensioner, by camera and force, on engines they meet for the first time."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [arm_hidden_mechanism_box]
 title = "Open puzzle boxes with hidden interlocks"
 summary = "A Franka Panda must open four wooden puzzle boxes whose lids are held by hidden interlocks, learning each mechanism through a limited number of lab trials."
