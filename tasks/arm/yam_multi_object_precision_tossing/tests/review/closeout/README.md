@@ -4,7 +4,7 @@ Runtime evaluated at **fd03462255b3612292184dac4d5c4c165bd32908**, pinned ALE **
 
 | Review item | Implemented behavior | Evidence |
 |---|---|---|
-| Current anchor and full_at | Four independent eight-layout reference runs gave 69,64,75,65/104 in provision-start order. Predeclared first-run anchor 69/104; minimum observed ratio full_at64/69. Full reward now needs 64/104. | anchor-calibration.json; parent ../anchor-calibration.json |
+| Eight-layout anchor and full_at (superseded) | Four runs scored 69, 64, 75 and 65 out of 104 in provision-start order. The first run set the anchor at 69/104. With full_at set to 64/69, full reward required 64/104. The [64-layout calibration](../round3-calibration.json) superseded this threshold. | anchor-calibration.json and ../anchor-calibration.json |
 | Numerical pins and public arithmetic | OPENCV_IPP=avx2 in both .pth files and scrubbed launcher; NumPy, SciPy, OpenCV probes executed via nonet_exec as the controller UID using public Python. Independent private physics fingerprint retained. Instruction lists all pins. | tests/numerics.json; runtime-check.log; test_numerics.py |
 | Unknown ATIF schema | A protected, valid JSON trajectory with an unknown schema declines reference authorization and uses the ordinary path. Malformed or unsafe files still fail closed. | test_reference.py |
 | Restart policy | Instruction states timeout/crash/protocol/no-action behavior, three restarts maximum, failed/fourth-restart handling and invalid-action distinction. | test_isolation.py four-process crash regression |
