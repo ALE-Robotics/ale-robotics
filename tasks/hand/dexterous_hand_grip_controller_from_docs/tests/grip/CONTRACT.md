@@ -222,6 +222,13 @@ it is a task error (no score).
   Controller; size within the cap; the static import audit; setup answers with a valid reply on every unit; at least
   90 % of each unit's cycles on time (in a privileged run no cycle is late); no late write; no process left behind;
   no network (seccomp, failing closed). A non-finite number anywhere is a task error, never a score.
+- Note of 2026-12-17: the reward line above is the scoring rule under which this task was built and measured. Since
+  2026-12-03 the benchmark's grading kit scores as measured: robotics_grader.ratio_rewards, which
+  grader/verify_main.py calls, returns reward = raw when every pass condition holds and 0 otherwise (raw lies in
+  [0, 1]), divides by nothing and reports no `ratio` among the verdict's metrics; tests/anchor.json is the record
+  of the reference's review (value 1.0, full_at 1.0). With anchor = 1.0 the reward is the same number under both
+  rules. The modules and data listed in SHIPPED.json keep their earlier wording byte for byte: the hidden set pins
+  their digest.
 - The verifier publishes aggregates only (names.METRIC_KEYS); per-job records stay with the grader.
 
 ## 12. Privileged runs (the reference only)
