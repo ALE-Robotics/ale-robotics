@@ -1,4 +1,6 @@
 {
- "grading_budget_s": 4800,
- "scoring_cap": 1.5
+ "grading_budget_s": 27600,
+ "scoring_cap": 1.5,
+ "unit_rule": "every",
+ "unit_rule_note": "every = a piece counts when it passed on all four units of its scene (the rule the instruction states). mean = the registered alternative (scene score = the mean over the four units of passed / 11); switching it needs the instruction's two prepared sentences (tests/README.md, section 'Switch: the unit rule')."
 }

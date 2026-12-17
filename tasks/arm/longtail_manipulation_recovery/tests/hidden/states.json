@@ -1,33 +1,11 @@
 {
- "format": "longtail_manipulation_recovery hidden set 1",
- "step_budget": 1500,
+ "format": "longtail_manipulation_recovery hidden set 2",
+ "step_budget": {
+  "CoffeeSetupMug": 600,
+  "PickPlaceCounterToStove": 600,
+  "PickPlaceDrawerToCounter": 750
+ },
  "states": [
-  {
-   "id": "h04",
-   "task": "CoffeeSetupMug",
-   "seed": 211968027,
-   "split": "target",
-   "prefix": "h04_prefix.npz",
-   "qpos": "h04_state.npz",
-   "card": "h04_card.json",
-   "roles": {
-    "coffee_machine_left_group": "target",
-    "counter_1_left_left_group": "support"
-   }
-  },
-  {
-   "id": "h05",
-   "task": "CoffeeSetupMug",
-   "seed": 852531254,
-   "split": "target",
-   "prefix": "h05_prefix.npz",
-   "qpos": "h05_state.npz",
-   "card": "h05_card.json",
-   "roles": {
-    "coffee_machine_main_group": "target",
-    "counter_main_main_group": "support"
-   }
-  },
   {
    "id": "h06",
    "task": "CoffeeSetupMug",
@@ -39,7 +17,8 @@
    "roles": {
     "coffee_machine_left_group": "target",
     "counter_1_left_group": "support"
-   }
+   },
+   "sensor_seed": 14945033085693784453
   },
   {
    "id": "h07",
@@ -52,7 +31,8 @@
    "roles": {
     "counter_1_main_group": "support",
     "stovetop_main_group": "target"
-   }
+   },
+   "sensor_seed": 13630765803820923710
   },
   {
    "id": "h08",
@@ -65,7 +45,8 @@
    "roles": {
     "counter_1_right_group": "support",
     "stove_right_group": "target"
-   }
+   },
+   "sensor_seed": 12475384713145139652
   },
   {
    "id": "h09",
@@ -77,19 +58,8 @@
    "card": "h09_card.json",
    "roles": {
     "counter_main_main_group": "support"
-   }
-  },
-  {
-   "id": "h10",
-   "task": "PickPlaceDrawerToCounter",
-   "seed": 242540673,
-   "split": "target",
-   "prefix": "h10_prefix.npz",
-   "qpos": "h10_state.npz",
-   "card": "h10_card.json",
-   "roles": {
-    "counter_main_main_group": "support"
-   }
+   },
+   "sensor_seed": 1040088241687766263
   },
   {
    "id": "h11",
@@ -102,20 +72,8 @@
    "roles": {
     "coffee_machine_main_group": "target",
     "counter_main_main_group": "support"
-   }
-  },
-  {
-   "id": "h13",
-   "task": "CoffeeSetupMug",
-   "seed": 218924925,
-   "split": "target",
-   "prefix": "h13_prefix.npz",
-   "qpos": "h13_state.npz",
-   "card": "h13_card.json",
-   "roles": {
-    "coffee_machine_left_group": "target",
-    "counter_1_left_group": "support"
-   }
+   },
+   "sensor_seed": 11396804217744122701
   },
   {
    "id": "h14",
@@ -128,7 +86,8 @@
    "roles": {
     "coffee_machine_left_group": "target",
     "counter_1_left_left_group": "support"
-   }
+   },
+   "sensor_seed": 13215243326319511247
   },
   {
    "id": "h15",
@@ -141,7 +100,8 @@
    "roles": {
     "counter_1_right_group": "support",
     "stove_right_group": "target"
-   }
+   },
+   "sensor_seed": 6906203256069899879
   },
   {
    "id": "h16",
@@ -154,20 +114,8 @@
    "roles": {
     "counter_2_left_group": "support",
     "stove_left_group": "target"
-   }
-  },
-  {
-   "id": "h17",
-   "task": "PickPlaceCounterToStove",
-   "seed": 1268043166,
-   "split": "target",
-   "prefix": "h17_prefix.npz",
-   "qpos": "h17_state.npz",
-   "card": "h17_card.json",
-   "roles": {
-    "counter_main_main_group": "support",
-    "stovetop_main_group": "target"
-   }
+   },
+   "sensor_seed": 12349022251346367302
   },
   {
    "id": "h18",
@@ -180,20 +128,8 @@
    "roles": {
     "counter_2_left_group": "support",
     "stove_left_group": "target"
-   }
-  },
-  {
-   "id": "h19",
-   "task": "PickPlaceCounterToStove",
-   "seed": 330710508,
-   "split": "target",
-   "prefix": "h19_prefix.npz",
-   "qpos": "h19_state.npz",
-   "card": "h19_card.json",
-   "roles": {
-    "counter_1_main_group": "support",
-    "stovetop_main_group": "target"
-   }
+   },
+   "sensor_seed": 15400603234542736109
   },
   {
    "id": "h20",
@@ -206,7 +142,8 @@
    "roles": {
     "counter_right_main_group": "support",
     "stove_main_group": "target"
-   }
+   },
+   "sensor_seed": 13708741537783580468
   },
   {
    "id": "h21",
@@ -219,7 +156,8 @@
    "roles": {
     "counter_1_main_group": "support",
     "stove_main_group": "target"
-   }
+   },
+   "sensor_seed": 4965030752548947641
   },
   {
    "id": "h22",
@@ -232,7 +170,8 @@
    "roles": {
     "counter_2_left_group": "support",
     "stove_left_group": "target"
-   }
+   },
+   "sensor_seed": 15519927376710549470
   },
   {
    "id": "h23",
@@ -244,7 +183,8 @@
    "card": "h23_card.json",
    "roles": {
     "counter_main_main_group": "support"
-   }
+   },
+   "sensor_seed": 10880232556918594681
   },
   {
    "id": "h24",
@@ -256,7 +196,8 @@
    "card": "h24_card.json",
    "roles": {
     "counter_1_front_group": "support"
-   }
+   },
+   "sensor_seed": 3274931803708266887
   },
   {
    "id": "h25",
@@ -268,7 +209,8 @@
    "card": "h25_card.json",
    "roles": {
     "counter_main_main_group": "support"
-   }
+   },
+   "sensor_seed": 3287154273255611177
   },
   {
    "id": "h26",
@@ -280,7 +222,8 @@
    "card": "h26_card.json",
    "roles": {
     "counter_1_front_group": "support"
-   }
+   },
+   "sensor_seed": 1780317198309760670
   },
   {
    "id": "h27",
@@ -292,7 +235,8 @@
    "card": "h27_card.json",
    "roles": {
     "counter_1_right_group": "support"
-   }
+   },
+   "sensor_seed": 9716289053015398821
   },
   {
    "id": "h28",
@@ -304,7 +248,8 @@
    "card": "h28_card.json",
    "roles": {
     "counter_1_main_group": "support"
-   }
+   },
+   "sensor_seed": 5018115182007839533
   },
   {
    "id": "h29",
@@ -316,7 +261,8 @@
    "card": "h29_card.json",
    "roles": {
     "counter_main_main_group": "support"
-   }
+   },
+   "sensor_seed": 13979105774116920993
   },
   {
    "id": "h30",
@@ -328,7 +274,8 @@
    "card": "h30_card.json",
    "roles": {
     "counter_1_left_group": "support"
-   }
+   },
+   "sensor_seed": 846182391564742994
   },
   {
    "id": "h31",
@@ -340,7 +287,8 @@
    "card": "h31_card.json",
    "roles": {
     "counter_1_left_left_group": "support"
-   }
+   },
+   "sensor_seed": 15224373216724834319
   }
  ]
 }

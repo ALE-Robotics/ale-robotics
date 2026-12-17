@@ -23,7 +23,9 @@ The server
     connection;
   * counts the episodes in a persisted counter (<state>/episodes_used.json) and refuses new ones once
     `practice_episodes_max` are used: {"error": "practice_budget"};
-  * runs every episode in a forked child: a crash or a hang of an episode costs that episode, never the server. The
+  * runs every episode in a forked child: a crash or a hang of an episode costs that episode, never the server (an
+    episode whose cell could not be built, or whose request hung before its first `step`, is refunded; one that hung
+    after it is not). The
     parent imports everything (numpy, mujoco, the cell) once at start-up, so the lab keeps working whatever happens
     to files later, and never renders (no GL context crosses a fork).
 
@@ -37,6 +39,7 @@ import argparse
 import collections
 import importlib
 import json
+import mmap
 import os
 import pkgutil
 import pwd
@@ -324,8 +327,9 @@ def parse_request(line):
     return obj.get("id"), str(obj.get("method")), params if isinstance(params, dict) else {}
 
 
-def run_episode(conn, pending, seed, number, cfg, status, CellServer):
-    """Serve one episode on `conn` (blocking). Returns the child's exit code."""
+def run_episode(conn, pending, seed, number, cfg, status, CellServer, stepped_flag=None):
+    """Serve one episode on `conn` (blocking). Returns the child's exit code. `stepped_flag` (one byte shared with the
+    parent) is set at the episode's first `step`: the parent refunds a hung episode only while it is still 0."""
     silence = float(cfg["silence_s"])
     program_cap = float(cfg["program_time_cap_s"])
     reader = LineReader(conn, pending)
@@ -367,7 +371,7 @@ def run_episode(conn, pending, seed, number, cfg, status, CellServer):
     def program_time():                                 # the grader's wire: the wall clock minus the cell's own work
         return (time.monotonic() - t0) - float(getattr(srv, "work_wall", 0.0))
 
-    n_req, reason = 0, None
+    n_req, reason, stepped = 0, None, False
     while True:
         remaining = program_cap - program_time()
         if remaining <= 0:
@@ -410,6 +414,13 @@ def run_episode(conn, pending, seed, number, cfg, status, CellServer):
                 result = {"error": "internal_error"}
             finally:
                 signal.alarm(0)
+            if method == "step" and not stepped:
+                # from the episode's first step on, a hung request still ends the episode (the kernel's SIGALRM kill
+                # stays the watchdog) but is not refunded: only an episode that never advanced the simulation is given
+                # back
+                stepped = True
+                if stepped_flag is not None:
+                    stepped_flag[0] = 1
             if is_error(result):
                 reply = {"id": rid, "error": result["error"]}
                 if "detail" in result:
@@ -638,15 +649,17 @@ class Lab(object):
                 continue
             self.budget.take()
             number, seed, status = self.budget.used, new_seed(), self.budget.status()
+            stepped_flag = mmap.mmap(-1, 1)                # shared with the child: set at its first step
             pid = os.fork()
             if pid == 0:
-                self._child(c, seed, number, status)       # never returns
+                self._child(c, seed, number, status, stepped_flag)       # never returns
             c.sock.close()
-            self.active = {"pid": pid, "t0": time.monotonic(), "number": number, "conn": c.number}
+            self.active = {"pid": pid, "t0": time.monotonic(), "number": number, "conn": c.number,
+                           "stepped": stepped_flag}
             LOG("episode %d (connection %d, uid %s): pid %d, seed %d; %d/%d used" % (
                 number, c.number, c.uid, pid, seed, self.budget.used, self.budget.max))
 
-    def _child(self, c, seed, number, status):
+    def _child(self, c, seed, number, status, stepped_flag):
         code = EXIT_ERROR
         try:
             for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -659,7 +672,7 @@ class Lab(object):
                     pass
             self.sel.close()
             c.sock.setblocking(True)
-            code = run_episode(c.sock, c.pending, seed, number, self.cfg, status, self.CellServer)
+            code = run_episode(c.sock, c.pending, seed, number, self.cfg, status, self.CellServer, stepped_flag)
         except BaseException:  # noqa: BLE001
             LOG("episode %d: the episode process failed\n%s" % (number, traceback.format_exc()))
         finally:
@@ -683,12 +696,16 @@ class Lab(object):
                 a["killed"] = True
             return
         code = os.waitstatus_to_exitcode(status)
-        refund = code == EXIT_BUILD_FAILED or code == -signal.SIGALRM
+        stepped = bool(a["stepped"][0])
+        a["stepped"].close()
+        hung = code == -signal.SIGALRM
+        refund = code == EXIT_BUILD_FAILED or (hung and not stepped)
         if refund:
             self.budget.refund()
         LOG("episode %d: process exit %d after %.0f s%s" % (
             a["number"], code, time.monotonic() - a["t0"],
-            " (a request hung)" if code == -signal.SIGALRM else "") + ("; refunded" if refund else ""))
+            (" (a request hung after the first step)" if stepped else " (a request hung)") if hung else "")
+            + ("; refunded" if refund else ""))
         self.active = None
 
     def expire_idle(self):
