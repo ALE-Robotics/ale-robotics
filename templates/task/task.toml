@@ -1,5 +1,6 @@
-# TEMPLATE — a complete robotics task that scores green as shipped. Change it into yours
-# one field at a time; `ale validate` after each change tells you if you broke it.
+# TEMPLATE — a complete robotics task that runs and scores as shipped. Change it into yours
+# one field at a time; the benchmark's gate (docs/contributing-a-task.md) after each change
+# tells you if you broke it.
 #
 # task.toml is strict: an unknown key fails `ale lint`, and a key left out takes the
 # engine's default. Upstream's task-authoring spec annotates every key
@@ -16,7 +17,7 @@ schema_version = "1.4+ale.1"
 artifacts = ["/home/user/submission"]
 
 # The task's stable identity, "<org>/<slug>". The org is grounded-intelligence-initiative,
-# the GitHub and Hugging Face organization that owns the benchmark, for every task here.
+# the GitHub organization that owns the benchmark, in lower case, for every task here.
 # The slug, the part after the "/", is yours: collection-unique, ^[a-z0-9][a-z0-9_-]*$,
 # preferably snake_case. Pick it before anything else: it is the Task Name registered in
 # the project's sheet, and once the task lands at tasks/<platform>/<slug>/ the folder must
@@ -31,10 +32,10 @@ name = "grounded-intelligence-initiative/template_reach"
 #   soft | surgical | swarm
 # It also names the tasks/<platform>/ folder the task lands in. A platform that is not on
 # the list needs a maintainer to add it to tasks/platforms.json first.
-# The metric and its direction live in tests/anchor.json (`metric`, `direction`): an
-# OUTCOME on a positive scale (success_rate, reward, SPL, ATE, collision_rate, or a cost
-# with direction lower), never a wall-clock time, throughput, FPS or frequency, which
-# measure the machine, not the method.
+# The metric is named in tests/anchor.json (`metric`). It is the task's score: an OUTCOME
+# as a number in [0, 1] where 1 is a perfect result (a success rate, the fraction of the
+# work done, an error turned into a score in tests/verify.py), never a wall-clock time,
+# throughput, FPS or frequency, which measure the machine, not the method.
 [metadata]
 platform = "TODO"
 
@@ -79,11 +80,12 @@ network_mode = "no-network"
 # tests/config.json either: the engine writes its own file under that name at verify time.
 #
 # There is no admission bar in this file. `ale validate` runs the task twice: an untouched
-# sandbox must score reward 0.0, and the oracle, run in place of the agent, must score 1.0,
-# both after the engine rounds `reward` to two decimals. Either miss fails validation
-# (`untouched_nonzero`, `oracle_not_full`). The tolerance that lets an honest oracle land on
-# 1.0 under fresh hidden seeds is `full_at` in tests/anchor.json, sized from the metric's
-# measured seed-to-seed spread. See that file.
+# sandbox, which must score reward 0.0, and the reference solution in place of the agent.
+# The reward is the task's metric itself, so a reference solution that measures below 0.995
+# gets a reward below 1.00, and the engine, which asks for 1.00, reports `oracle_not_full`
+# for it. The benchmark's gate reads the same run and accepts the task when the reference
+# solution reaches the line recorded in tests/anchor.json, `value` x `full_at`: what it
+# measured at review, times the tolerance for a re-validation. See that file.
 [verifier]
 timeout_sec = 900
 environment_mode = "separate"

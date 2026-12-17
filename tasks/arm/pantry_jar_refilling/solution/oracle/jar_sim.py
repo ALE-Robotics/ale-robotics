@@ -15,7 +15,8 @@ lid does not catch on another jar's thread (the lids' diameters differ by 4 mm o
 catches again only after it has left the neck (more than 3 mm off its axis or 4 mm above it).
 
 `draw_unit(seed)` draws a unit (three jars' hidden properties and the label kinds), `draw_episode(seed, unit)` an
-episode of it (the jars' order and places, the refill list, the tray's pieces), `World(unit, episode)` builds it.
+episode of it (the jars' order and places, the refill list, the tray's pieces), `World(unit, episode)` builds it. A
+unit may also carry where its cameras stand ("offset", "calib": CALIB, OFFSET below); `build` mounts them.
 """
 
 import math
@@ -68,7 +69,7 @@ KINDS = {                           # the refill pieces; a jar's label has its k
 }
 KIND_NAMES = ("sugar", "mint", "berry")
 
-# hidden properties: every unit, practice or scored, is drawn from UNIT_RANGES
+# hidden properties: every unit, commissioning or scored, is drawn from UNIT_RANGES
 LID_RADII = (0.027, 0.029, 0.031, 0.033, 0.035)     # m; a unit's three lids are three different ones
 UNIT_RANGES = {"jar_h": (0.10, 0.14), "mass": (0.25, 0.90), "mu": (0.4, 0.8), "tau": (0.20, 0.80),
                "inset": (0.001, 0.003)}             # jar radius = lid radius - inset: the lid overhangs the body (with a
@@ -87,6 +88,25 @@ HIDDEN_GROUP = 4                    # geom group no camera shows: the robots' co
 LOOK_MATERIALS = ("look_hand", "look_finger")
 MJ_CAMERA = {"overhead": "overhead", "front": "front", "tray": "tray", "wrist_l": "l_eye_in_hand",
              "wrist_r": "r_eye_in_hand"}
+# Where a unit's cameras stand and what its calibration on file says. CAMERAS and the robot model's eye-in-hand camera
+# are the nominal poses (the equipment sheets'); no unit's camera is mounted exactly there. Per unit and camera the
+# pose on file (the observation's T_world_<cam>) is the nominal pose times an offset, and the camera's true pose (the
+# one the images are drawn from) is the pose on file times the inverse of the unit's calibration error. Offset and
+# error are each six numbers in the camera's own (OpenCV) frame, a rotation vector (deg) and a translation (mm), each
+# component within +-(deg, mm) of their bound below ("wrist": the hand-eye calibration; "fixed": overhead, front,
+# tray). They come from two separate keys (tests/review/unit_cams.py), so the pose on file against the nominal pose,
+# which a controller can compute, is the mounting offset and says nothing about the error. A unit without them is
+# the nominal counter, bit for bit.
+CALIB = {"wrist": (0.0, 0.0), "fixed": (5.0, 0.5)}       # (mm, deg): the error of the pose on file. The wrist
+                                                         # cameras' (hand-eye) calibration on file is exact: an error
+                                                         # of 2 mm / 0.5 deg could not be shown to be recoverable on
+                                                         # site (tests/review/observability.py), so it has none
+OFFSET = {"wrist": (4.0, 1.5), "fixed": (20.0, 2.0)}     # (mm, deg): the pose on file off the nominal pose
+CALIB_CAMS = ("overhead", "front", "tray", "wrist_l", "wrist_r")
+# Each wrist force sensor's zero offset, drawn per episode and arm (jar_env.JarEnv.reset): constant for the episode in
+# the hand's own frame (the frame of ee_quat), each force component within +-WRENCH_BIAS[0] N, each torque component
+# within +-WRENCH_BIAS[1] N m.
+WRENCH_BIAS = (1.0, 0.05)
 
 
 class RenderError(RuntimeError):
@@ -137,6 +157,35 @@ def cam_pose(d, cid):
     """World pose of a MuJoCo camera in the OpenCV convention (x right, y down, z forward)."""
     R = d.cam_xmat[cid].reshape(3, 3) @ np.diag([1.0, -1.0, -1.0])
     return R, d.cam_xpos[cid].copy()
+
+
+def calib_matrix(err):
+    """A camera's offset or calibration error as a 4 x 4 transform in the camera's OpenCV frame: `err` = [rx, ry, rz
+    (deg, a rotation vector), tx, ty, tz (mm)]; None is the identity."""
+    T = np.eye(4)
+    if err is None:
+        return T
+    e = np.asarray(err, float)
+    T[:3, :3] = axis_angle_mat(np.radians(e[:3]))
+    T[:3, 3] = e[3:] * 1e-3
+    return T
+
+
+def place_camera(model, cid, offset, error):
+    """Mount camera `cid` of a compiled model for a unit: its pose becomes nominal @ offset @ inv(error), with `offset`
+    and `error` 4 x 4 in the camera's OpenCV frame (calib_matrix). The model's camera frame is MuJoCo's (it looks
+    along -z): the OpenCV frame is that frame turned by diag(1, -1, -1). A camera on a hand moves in the hand's frame."""
+    flip = np.diag([1.0, -1.0, -1.0, 1.0])
+    X = flip @ offset @ np.linalg.inv(error) @ flip
+    R = np.empty(9)
+    mujoco.mju_quat2Mat(R, model.cam_quat[cid])
+    T = np.eye(4)
+    T[:3, :3], T[:3, 3] = R.reshape(3, 3), model.cam_pos[cid]
+    T = T @ X
+    q = np.empty(4)
+    mujoco.mju_mat2Quat(q, np.ascontiguousarray(T[:3, :3]).flatten())
+    model.cam_pos[cid] = T[:3, 3]
+    model.cam_quat[cid] = q
 
 
 # ----------------------------------------------------------------------------------------------
@@ -338,6 +387,11 @@ def build(unit, episode):
     for g in range(m.ngeom):
         if m.geom_group[g] == 0 and m.body(m.geom_bodyid[g]).name.startswith(tuple(f"{side}_" for side in BASES)):
             m.geom_group[g] = HIDDEN_GROUP
+    # where this unit's cameras stand (CALIB, OFFSET above); a unit without the values keeps the nominal cameras
+    calib, offset = unit.get("calib") or {}, unit.get("offset") or {}
+    if calib or offset:
+        for cam in CALIB_CAMS:
+            place_camera(m, m.camera(MJ_CAMERA[cam]).id, calib_matrix(offset.get(cam)), calib_matrix(calib.get(cam)))
     return m
 
 

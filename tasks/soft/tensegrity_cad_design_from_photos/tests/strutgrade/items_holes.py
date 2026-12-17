@@ -1,5 +1,6 @@
-"""Scoring item H, holes (weight 0.20; every hole step counts once), and the feature
-preference among a part's candidate poses.
+"""Scoring item H, holes (every hole step counts once; the holes factor of each part's design recovery under
+aggregate.mode "recovery", weight 0.20 under the first version's mode "sum"), and the feature preference among a
+part's candidate poses.
 
 Reference side: the hole steps of features.json (concave cylinder patches of the authors' mesh found by
 primitives.find_cylinders; 64 per strut), each with axis, radius and two ends in its design's frame; graded = position
@@ -34,6 +35,47 @@ min(angle / zero_angle, clip). A matched step scores band(offset) x band(dr) x b
 radius is gradable: its mouth is seen without an insert in it, seen.json); an unmatched step 0.
 H = mean over all graded steps of the strut (all 13 Bodies); the steps of a missing or unfitted Body score 0.
 
+Two rules on surplus submitted cylinders (holes.structure_read, holes.extras_charge; the rules of
+tasks/hand/dexterous_hand_cad_design_from_photos/tests/grade.py [holes] and [extras], adapted to this matcher):
+  structure  the submitted holes of a part: its concave cylinders spanning >= holes.structure_min_span_deg about
+             their axis, joined (transitively) when their axis lines lie within the zero ends of the offset and angle
+             bands of each other (the distance of each one's middle from the other's line) and their extents along
+             the axis touch (a gap of at most holes.structure_touch_mm), as the original's steps form its holes
+             (features.json rules.hole: coaxial and touching along the axis). A submitted hole is read
+             against a hole of the original when one of its cylinders is admissible (as above) for one of that hole's
+             graded steps with offset and angle inside their zero ends; when more of its cylinders are admissible for
+             that hole than the hole has graded steps, as many as it has steps are read, chosen by structure and never
+             by their score: the longest first (lengths within holes.structure_tie_mm a tie), ties to the larger
+             radius, then the finder's order; the others are not read against that hole (statistic
+             holes_steps_unread)
+  extras     a submitted cylinder spanning >= holes.extras_min_span_deg, at least holes.extras_min_length_mm long,
+             of a radius within holes.extras_radius_mm, that is neither credited (assigned with a score above 0 to a
+             graded step) nor matched one to one (axis line within the zero ends of the offset and angle bands of the
+             step's middle and axis, the radius free) to a step of the original that is not credited, is an extra; a
+             cylinder not read by the structural choice and credited nowhere is an extra. Every extra adds one step to
+             its part's divisor (statistic holes_steps_extra): the part's holes score is the sum of its step scores
+             over its graded steps plus its extras, and H is the sum over the strut over the same sums of divisors.
+Four more rules on what may stand for a step (the item only, rules=True):
+  arc        (holes.arc_full_deg > 0) a submitted cylinder stands for a step that goes all round (features.json
+             full_turn) only when it spans >= holes.arc_full_deg, for a part-round step only when it spans >=
+             holes.arc_share x that step's span_deg; so a slot through two candidate places, or a copy closer than
+             one diameter, which leave two part-round walls, stands for no full-turn step
+  length     (holes.match_min_length_mm > 0) a submitted cylinder shorter than holes.match_min_length_mm along its
+             axis stands for no step (the 0.4 mm part of the hand task's eligibility floor; equal to
+             holes.extras_min_length_mm, so every cylinder that can score can also be charged): short rings at
+             several radii, kept apart along the axis so that they are separate holes, cannot be read by score
+  depth      (holes.beyond_not_read) a submitted cylinder whose extent along its axis overlaps the graded extent of
+             an original hole (the union of the hole's graded steps, projected on the cylinder's axis) by at most
+             holes.structure_touch_mm lies beyond that hole: it is not read against it (depth is not graded)
+  seen       (holes.extras_seen_only) an extra candidate that stands within the graded extent of no original hole
+             (axis line within the zero ends of the offset and angle bands of a step, and not beyond its hole) is
+             an extra only when a point of one of its two end circles lies within the offset band's zero point of
+             the original's surface marked seen; an unread cylinder stays an extra. With
+             holes.extras_free_steps_any_radius, a cylinder below extras_radius_mm whose axis line lies within those
+             zero ends of a step whose radius is not graded is an extra candidate too.
+The radius band holes.radius_mm is one pair, or a pair per size class ({"small": [..], "large": [..]}).
+The fit's feature preference (pose_preference) reads the steps without these rules.
+
 pose_preference(ctx, solid, design_key, T) -> the mean of the part's step scores and flat-face scores (the
 plane scores on items_planes' ranking subset) at T, or None when the design has no graded feature: the fit's
 feature preference among candidate poses (fit.feature_tie).
@@ -67,7 +109,56 @@ HOLES_DEFAULTS = {
     "merge_axis_mm": 0.02,
     "merge_radius_mm": 0.02,
     "merge_gap_mm": 0.2,
+    "structure_read": False,
+    "structure_min_span_deg": 300.0,
+    "structure_tie_mm": 0.01,
+    "structure_touch_mm": 0.2,
+    "extras_charge": False,
+    "extras_min_span_deg": 300.0,
+    "extras_min_length_mm": 0.4,
+    "extras_radius_mm": [0.40, 7.35],
+    "arc_full_deg": 0.0,
+    "arc_share": 0.75,
+    "match_min_length_mm": 0.0,
+    "extras_seen_only": False,
+    "extras_free_steps_any_radius": False,
+    "beyond_not_read": False,
 }
+
+
+def radius_band(C, size_class):
+    """The radius band of a size class: holes.radius_mm is one pair for every part or a pair per size class."""
+    rb = C["radius_mm"]
+    return rb[size_class] if isinstance(rb, dict) else rb
+
+
+def _seen_tree(ctx, key):
+    """KD-tree of the design's dense samples marked seen (cached), or None."""
+    from scipy.spatial import cKDTree
+    from .items_shape import marks
+    st = ctx.cache.setdefault("holes_seen_trees", {})
+    if key not in st:
+        D = ctx.ref.designs[key]["geo"].dense()[0]
+        m = marks(ctx, key)["dense"]
+        st[key] = cKDTree(D[m]) if int(m.sum()) else None
+    return st[key]
+
+
+def _end_circles_seen(ctx, key, p, d, t_range, r, zero, n=24):
+    """[extras] True when a point of one of the wall's two end circles (design frame) lies within `zero` of the
+    original's surface marked seen."""
+    tree = _seen_tree(ctx, key)
+    if tree is None:
+        return False
+    a = np.array([1.0, 0.0, 0.0]) if abs(float(d[0])) < 0.9 else np.array([0.0, 1.0, 0.0])
+    u = np.cross(d, a)
+    u /= np.linalg.norm(u)
+    v = np.cross(d, u)
+    th = np.linspace(0.0, 2.0 * math.pi, n, endpoint=False)
+    ring = r * (np.outer(np.cos(th), u) + np.outer(np.sin(th), v))
+    pts = np.vstack([p + d * float(t) + ring for t in t_range])
+    dist, _i = tree.query(pts, distance_upper_bound=float(zero) + 1e-9)
+    return bool(np.isfinite(dist).any())
 
 
 # ============================================================================ submitted cylinders
@@ -290,20 +381,126 @@ def submitted_cylinders(ctx, s):
 
 
 # ============================================================================ matching
-def step_scores(ctx, s, key, T):
-    """[(step id, score, detail)] of every graded step of design `key` for part s at pose T (module docstring)."""
+def _hole_groups(cyl, sp, sd, C, ob, ab):
+    """[structure] The submitted holes of a part: index lists (finder order) of its cylinders spanning >=
+    structure_min_span_deg, joined when their axis lines lie within the zero ends of the offset and angle bands of each
+    other and their extents along the axis touch (gap <= structure_touch_mm), transitively. Built from the submission
+    alone (at pose T)."""
+    idx = [j for j, c in enumerate(cyl) if c["span_deg"] >= float(C["structure_min_span_deg"])]
+    off_max, ang_max = float(ob[1]), float(ab[1])
+    root = {j: j for j in idx}
+
+    def find(j):
+        while root[j] != j:
+            j = root[j]
+        return j
+
+    def dist(a, b):
+        v = sp[a] - sp[b]
+        return float(np.linalg.norm(v - sd[b] * float(v @ sd[b])))
+    for x in range(len(idx)):
+        for y in range(x + 1, len(idx)):
+            a, b = idx[x], idx[y]
+            if math.degrees(math.acos(min(1.0, abs(float(sd[a] @ sd[b]))))) >= ang_max:
+                continue
+            if max(dist(a, b), dist(b, a)) >= off_max:
+                continue
+            gap = abs(float((sp[a] - sp[b]) @ sd[b])) - 0.5 * (cyl[a]["length"] + cyl[b]["length"])
+            if gap > float(C["structure_touch_mm"]):
+                continue
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                root[max(ra, rb)] = min(ra, rb)
+    groups = {}
+    for j in idx:
+        groups.setdefault(find(j), []).append(j)
+    return [groups[k] for k in sorted(groups)]
+
+
+def _read_by_structure(steps, cyl, sp, sd, cost, near, big, C, ob, ab):
+    """[structure] Sets cost[rows of a hole, j] = big for the cylinders a submitted hole holds beyond the original
+    hole's graded steps (module docstring); returns the set of cylinders not read against some hole."""
+    tie = float(C["structure_tie_mm"])
+    rows = {}
+    for i, (st, _rg) in enumerate(steps):
+        rows.setdefault(st.get("hole", st["id"]), []).append(i)
+    unread = set()
+    elig = cost < big
+    for g in _hole_groups(cyl, sp, sd, C, ob, ab):
+        for h in sorted(rows, key=lambda h: rows[h][0]):
+            rs = rows[h]
+            if not near[np.ix_(rs, g)].any():
+                continue
+            el = [j for j in g if elig[rs, j].any()]
+            if len(el) <= len(rs):
+                continue
+            keep, left = [], list(el)
+            while len(keep) < len(rs):
+                deep = max(cyl[j]["length"] for j in left)
+                cand = [j for j in left if cyl[j]["length"] >= deep - tie]
+                j = sorted(cand, key=lambda j: (-cyl[j]["radius"], j))[0]
+                keep.append(j)
+                left.remove(j)
+            for j in left:
+                cost[rs, j] = big
+                unread.add(j)
+    return unread
+
+
+def _extras(ctx, key, steps, cyl, sp, sd, credited, cred_rows, unread, C, ob, ab, radial, ang, beyond):
+    """[extras] The number of extra cylinders of one part (module docstring): the unread ones credited nowhere and the
+    candidates matched neither to a credited step nor, one to one, to a step that is not credited; with
+    holes.extras_seen_only, a candidate that stands within the graded extent of no hole of the original is charged
+    only when one of its end circles lies within the offset band's zero point of the original's seen surface."""
+    lo, hi = float(C["extras_radius_mm"][0]), float(C["extras_radius_mm"][1])
+    zero_off, zero_ang = float(ob[1]), float(ab[1])
+    at = (radial < zero_off) & (ang < zero_ang)
+    near_free = np.zeros(len(cyl), bool)
+    if bool(C["extras_free_steps_any_radius"]):
+        free = [i for i, (_st, rg) in enumerate(steps) if not rg]
+        if free:
+            near_free = at[free].any(axis=0)
+    cand = [j for j, c in enumerate(cyl) if c["span_deg"] >= float(C["extras_min_span_deg"])
+            and c["length"] >= float(C["extras_min_length_mm"]) - 1e-9
+            and (lo <= c["radius"] <= hi or (c["radius"] < lo and near_free[j]))]
+    left = [j for j in cand if j not in credited and j not in unread]
+    refs = [i for i in range(len(steps)) if i not in cred_rows]
+    matched = set()
+    if refs and left:
+        N = np.zeros((len(refs), len(left)))
+        for a, i in enumerate(refs):
+            for b, j in enumerate(left):
+                N[a, b] = 1.0 if (at[i, j] and not beyond[i, j]) else 0.0
+        for a, b in hungarian(-N):
+            if N[a, b] > 0:
+                matched.add(left[b])
+    extra = (set(unread) - set(credited)) | (set(left) - matched)
+    if bool(C["extras_seen_only"]):
+        keep = set()
+        for j in sorted(extra):
+            if j in unread or (at[:, j] & ~beyond[:, j]).any() or _end_circles_seen(
+                    ctx, key, sp[j], sd[j], cyl[j]["t_range"], cyl[j]["radius"], zero_off):
+                keep.add(j)
+        extra = keep
+    return len(extra)
+
+
+def step_scores(ctx, s, key, T, rules=False):
+    """[(step id, score, detail)] of every graded step of design `key` for part s at pose T (module docstring).
+    rules=True applies the structure and extras rules (as configured) and returns (rows, extras, unread)."""
     C = section(ctx, "holes", HOLES_DEFAULTS)
     steps = graded_steps(ctx, key)
     if not steps:
-        return []
+        return ([], 0, 0) if rules else []
     T = np.asarray(T, float)
     ob = C["offset_mm"][ctx.ref.designs[key]["size_class"]]
-    rb, ab = C["radius_mm"], C["angle_deg"]
+    rb, ab = radius_band(C, ctx.ref.designs[key]["size_class"]), C["angle_deg"]
     cap = float(C["match_cap_factor"]) * float(ob[1])
     clip = float(C["cost_clip"])
     cyl = submitted_cylinders(ctx, s) if s is not None else []
     if not cyl:
-        return [(st["id"], 0.0, {"matched": False}) for st, _r in steps]
+        rows = [(st["id"], 0.0, {"matched": False}) for st, _r in steps]
+        return (rows, 0, 0) if rules else rows
     sd = apply_dir(T, np.array([c["dir"] for c in cyl]))
     sd /= np.linalg.norm(sd, axis=1, keepdims=True)
     sp = apply(T, np.array([c["point"] for c in cyl]))
@@ -314,6 +511,9 @@ def step_scores(ctx, s, key, T):
     off = np.zeros((ns, nc))
     ang = np.zeros((ns, nc))
     dr = np.zeros((ns, nc))
+    radial_m = np.zeros((ns, nc))
+    lo_m = np.zeros((ns, nc))
+    hi_m = np.zeros((ns, nc))
     for i, (st, _rg) in enumerate(steps):
         a, b = np.asarray(st["ends_mm"][0], float), np.asarray(st["ends_mm"][1], float)
         dref = np.asarray(st["axis_dir"], float)
@@ -328,11 +528,40 @@ def step_scores(ctx, s, key, T):
         lo, hi = np.minimum(ta, tb), np.maximum(ta, tb)
         gap = np.maximum(0.0, np.maximum(lo, s_lo) - np.minimum(hi, s_hi))
         off[i] = np.sqrt(radial ** 2 + gap ** 2)
+        radial_m[i], lo_m[i], hi_m[i] = radial, lo, hi
         dr[i] = np.abs(s_r - float(st["radius_mm"]))
     cost = (np.minimum(off / float(ob[1]), clip) + np.minimum(dr / float(rb[1]), clip) +
             np.minimum(ang / float(ab[1]), clip))
     big = 1e6
     cost = np.where(off <= cap, cost, big)
+    unread = set()
+    beyond = np.zeros((ns, nc), bool)
+    if rules and float(C["arc_full_deg"]) > 0:
+        # [arc] a wall stands for a full-turn step only when it spans arc_full_deg, for a part-round step only when
+        # it spans arc_share of that step's arc
+        s_span = np.array([c["span_deg"] for c in cyl])
+        for i, (st, _rg) in enumerate(steps):
+            need = (float(C["arc_full_deg"]) if st.get("full_turn", True) else
+                    float(C["arc_share"]) * float(st["span_deg"]))
+            cost[i, s_span < need - 1e-9] = big
+    if rules and float(C["match_min_length_mm"]) > 0:
+        # [length] a wall shorter than match_min_length_mm along its axis stands for no step
+        s_len = np.array([c["length"] for c in cyl])
+        cost[:, s_len < float(C["match_min_length_mm"]) - 1e-9] = big
+    if rules and bool(C["beyond_not_read"]):
+        # [depth] a wall whose extent along its axis overlaps the graded extent of an original hole (the union of the
+        # hole's graded steps) by at most structure_touch_mm lies beyond that hole: it is not read against it
+        rows_of = {}
+        for i, (st, _rg) in enumerate(steps):
+            rows_of.setdefault(st.get("hole", st["id"]), []).append(i)
+        touch = float(C["structure_touch_mm"])
+        for rs in rows_of.values():
+            ov = np.minimum(hi_m[rs].max(axis=0), s_hi) - np.maximum(lo_m[rs].min(axis=0), s_lo)
+            beyond[np.ix_(rs, np.nonzero(ov <= touch)[0])] = True
+        cost = np.where(beyond, big, cost)
+    if rules and bool(C["structure_read"]):
+        near = (cost < big) & (off < float(ob[1])) & (ang < float(ab[1]))
+        unread = _read_by_structure(steps, cyl, sp, sd, cost, near, big, C, ob, ab)
     match = {i: j for i, j in hungarian(cost) if cost[i, j] < big}
     out = []
     for i, (st, rg) in enumerate(steps):
@@ -344,7 +573,15 @@ def step_scores(ctx, s, key, T):
         out.append((st["id"], float(sc), {"matched": True, "offset_mm": float(off[i, j]), "dr_mm": float(dr[i, j]),
                                           "angle_deg": float(ang[i, j]), "radius_graded": bool(rg),
                                           "pass": cyl[j]["pass"]}))
-    return out
+    if not rules:
+        return out
+    n_extra = 0
+    if bool(C["extras_charge"]):
+        credited = {j for i, j in match.items() if out[i][1] > 0.0}
+        cred_rows = {i for i, j in match.items() if out[i][1] > 0.0}
+        n_extra = _extras(ctx, key, steps, cyl, sp, sd, credited, cred_rows, unread, C, ob, ab, radial_m, ang,
+                          beyond)
+    return out, n_extra, len(unread)
 
 
 def pose_preference(ctx, s, key, T):
@@ -364,6 +601,8 @@ def item(ctx):
     """Scoring item H (module docstring): {"score", "per_part", "diagnostics"}."""
     per, tot, n, diags = {}, 0.0, 0, []
     misses = []
+    n_extra = n_unread = 0
+    extra_parts, unread_parts = [], []
     for tag in ctx.ref.tags:
         key = ctx.ref.family_of[tag]
         steps = graded_steps(ctx, key)
@@ -376,18 +615,34 @@ def item(ctx):
             per[tag] = {"score": 0.0, "steps": len(steps), "design": key,
                         "why": "missing" if s is None else "not fitted"}
             continue
-        rows = step_scores(ctx, s, key, T)
+        rows, nx, nu = step_scores(ctx, s, key, T, rules=True)
         tot += sum(r[1] for r in rows)
-        per[tag] = {"score": float(np.mean([r[1] for r in rows])), "steps": len(steps), "design": key,
-                    "found_cylinders": len(submitted_cylinders(ctx, s)),
+        n += nx
+        n_extra += nx
+        n_unread += nu
+        per[tag] = {"score": float(sum(r[1] for r in rows)) / float(len(rows) + nx), "steps": len(steps), "design": key,
+                    "found_cylinders": len(submitted_cylinders(ctx, s)), "extra_steps": nx, "unread_steps": nu,
                     "per_step": {r[0]: dict(r[2], score=r[1]) for r in rows}}
+        if nx:
+            extra_parts.append("%s (%d)" % (tag, nx))
+        if nu:
+            unread_parts.append("%s (%d)" % (tag, nu))
         misses.extend((tag, r[0]) for r in rows if not r[2]["matched"])
     H = tot / n if n else 0.0
     if misses:
         diags.append("Holes: %d of %d graded hole steps have no matching bore (%s)." % (
             len(misses), n, ", ".join("%s %s" % m for m in misses[:6])))
-    ctx.stats["holes_graded_steps"] = float(n)
+    if extra_parts:
+        diags.append("Holes: extra hole steps (matched to no step of the original; each counts in its part's holes "
+                     "score): %s." % ", ".join(extra_parts[:13]))
+    if unread_parts:
+        diags.append("Holes: hole steps not read (a hole with more steps than the original's: the longest read, ties "
+                     "to the larger radius): %s." % ", ".join(unread_parts[:13]))
+    ctx.stats["holes_graded_steps"] = float(n - n_extra)
     ctx.stats["holes_unmatched_steps"] = float(len(misses))
+    ctx.stats["holes_steps_extra"] = float(n_extra)
+    ctx.stats["holes_steps_unread"] = float(n_unread)
+    ctx.stats["holes_found_cylinders"] = float(sum(v.get("found_cylinders", 0) for v in per.values()))
     return {"score": float(H), "per_part": per, "diagnostics": diags}
 
 
