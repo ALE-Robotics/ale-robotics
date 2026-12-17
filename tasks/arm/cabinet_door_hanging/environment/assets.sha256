@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 52318c6ebd8458f01b59af2c46ef14670432f929
 # prefix: tasks/arm/cabinet_door_hanging/payload
 9b896ee32e0a900c303844cd2149a72dece12409b26f37d8982a34aa8e0ca008  render/ibl.ktx

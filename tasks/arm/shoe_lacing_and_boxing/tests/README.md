@@ -204,10 +204,11 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   out as the separate verifier (`tests/review/regrade.sh`: tests/ root-only at /opt/ale/tests, only the submission
   restored, `bash test.sh` as root, no network, 8 CPUs; from the committed tests/ of `8f876cc`): all six episodes 1.0,
   work_score 1.0, reward 1.0, no violation, no internal error, no network event. `value` 1.0 and `full_at` 0.98 (every
-  episode equal to its selection run; the margin for a last-bit difference on another host). A
-  submission needs work_score 0.9751 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
-  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.57; one shoe lost by the reference in one episode
-  (mean 0.927) would read 0.95. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
+  episode equal to its selection run; the margin for a last-bit difference on another host). The reward is work_score
+  itself since 2026-12-03 (until then work_score over the anchor and over `full_at`, full from 0.9751): a
+  submission needs work_score 0.995 for reward 1.0 (two decimals); boxing every pair without lacing (0.12 per episode)
+  reads reward 0.12, lacing one shoe per pair and boxing it (0.56) 0.56; one shoe lost by the reference in one episode
+  (mean 0.927) would read 0.93. The repository test `tests/test_shoe_lacing_and_boxing_hidden_set.py` pins the set to
   the selection, the start state of every candidate, the frozen files to their sha256, the cell's three copies to each
   other and to `given_hashes.json`, the lid spot's worst case, and the anchor to the lowest recorded verify.
 * The renderer amendment (2026-11-07, `amendments` in `tests/hidden/selection.json`): after the set was selected the
@@ -272,6 +273,18 @@ anchor is the oracle's full or near-full score with `full_at` near 1. Here:
   amendment's, with its pinned numerics: the reference's full verify on the same image (run `netgate-shoe-verify-1`)
   repeated every kept selection run, the same score, simulated time, ticks and per-pair detail in all six (each 1.00;
   verify wall 4467 s). The anchor keeps all six verifies; value and full_at are unchanged.
+* The docstring amendment (2026-12-03, the fifth in `amendments`, kind `docstring`): one sentence of the practice
+  grader's module docstring alone. The reward is work_score itself since that day, and the docstring of
+  `practice/grade.py`, which the agent can read, still said that the hidden grader "relates the score to a hidden
+  reference value"; it now says that "its work_score is the reward itself". The file's two copies
+  (`environment/setup/payload/`, `tests/setup_payload/`) and its pin in `tests/given_hashes.json` changed, the pin
+  file being the only frozen file among them (the repository test allows only that file for this kind). Nothing was
+  built, run or measured for it: the grader never imports or runs the file (it compares its root-owned copy with
+  `given_hashes.json`), no statement of the file changed, and an image holds no copy of it (`environment/setup/` is
+  outside the build context). In place of a verify the repository test rebuilds the earlier file from the present one
+  and the recorded sentence, and the earlier `given_hashes.json` from the recorded pin, holds both to their earlier
+  sha256, and compares the two syntax trees, which are the same but for the docstring. The anchor keeps its six
+  verifies; value and full_at are unchanged.
 * What the agent sees: `instruction.md` says the hidden episodes use other seeds and that the cell builds their scenes
   with the same code (it said "fresh seeds of the same distribution" before; a selected set is neither). Nothing
   agent-visible names the set, its selection or the token (the repository test); the cell library's own mentions of
