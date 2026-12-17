@@ -251,9 +251,9 @@ def main():
     )
     write_verdict(verdict)
     log("geolocation_score={:.4f} target_credit={:.3f} collisions={:.3f} anchor={} "
-        "ratio={:.3f} reward={:.3f} lock={} ({}/{}) aborted={}".format(
+        "reward={:.3f} lock={} ({}/{}) aborted={}".format(
             measured, metrics["target_credit"], metrics["collision_rate"], anchor,
-            verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok,
+            verdict["rewards"]["reward"], lock.ok,
             lock.passed, lock.total, aborted))
 
 
