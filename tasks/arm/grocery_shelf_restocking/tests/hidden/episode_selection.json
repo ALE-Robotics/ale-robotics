@@ -2,7 +2,7 @@
  "format": "grocery_shelf_restocking episode selection 1",
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
-  "tests/verify.py": "3b6ffb828db7022e39bb513c42261856a867790ef193d29ebdfb7dbbbbc11911",
+  "tests/verify.py": "68ba48ab963701796bf761b52007ec24962c418b01eaa96120790314314ab95b",
   "tests/episode.py": "6ee8bebc639062ec37060935405e05755577126648743a8a34abe06295959921",
   "tests/shelf_env.py": "958d602798ee94108394799cc0cac3bcb98e478f16dcfdd8f29379c94eb3a1d9",
   "tests/shelf_world.py": "c76a7b446a770b904bd24850fa41e504c10dda4716ff23e2fb7fc14879088ee2",
@@ -14,21 +14,21 @@
   "tests/nonet_exec.py": "12d7d3ce6b61cd053c89218265f2214e1cc437d8ab7aa995b0dd8beee8afe3e0",
   "tests/numerics_check.py": "d6537622f079d96954599fd9f1280c46059b2e0339f21e0f22e06b12da6926eb",
   "tests/numerics.json": "2abfe98c2e03f5a8d552bff4331e969fa6bcba07b2043a6fb5039eeacdae42eb",
-  "tests/shelf_render.py": "20f792d4000665904898b84f111dac78d8a66dd668eac44f916cba6c24c6763b",
+  "tests/shelf_render.py": "681df26211673a8295935f1aaf31543ca38a6a7c92465a2ee30394e34d08c9a2",
   "tests/shelf_scene.py": "0439ec3b2808148e410565e69f969e6c88e52517417d8baf92ccb469ae9b1c71",
   "tests/shelf_parts.py": "66af1eb249d9f789abf8e5be9bf5aece62ea05c203e0f4bd261f0f942e849080",
   "tests/shelf_geom.py": "0fc0bf2a52aee345234294a70593fff64960fa2f9aaa802a34c9f366a2d28acd",
   "tests/shelf_tex.py": "2ef882a666e0c1ebdacfa8c7e9f8d93f59ad4f03d655aab4d164675d9f5d3070",
   "tests/shelf_looks.py": "051cd912bdbd711637acbf4effd767f3bf7a84828306992c3de5f2a22854f4d2",
   "tests/shelf_look.json": "ea90e58e4b268ec2a1cdc06f9a13139bcd205d40fa28ebd8288e5b6e079a8749",
-  "environment/assets.sha256": "5ff15e858c66c9d7403b27636888d212b3454dc1d82c6b616dda675abfaa6465",
+  "environment/assets.sha256": "834117e287ccb9849d9dcb882d9a8e4580dd3c5038a86dbcffd4f8365a484966",
   "solution/oracle/box_transport_env.py": "ef0b7c1406d30db50c99fc8cb1f466c3e5dffc9462a5bcd12ec7a2b4aafaffed",
   "solution/oracle/episode.py": "6ee8bebc639062ec37060935405e05755577126648743a8a34abe06295959921",
   "solution/oracle/oracle_main.py": "427f50f62218dc53d6870570252c57a77569f7d855f264c90e2ab9cb9684c198",
   "solution/oracle/reference.py": "44ba18731462e5366e77bff4dc249a519095ed93ccb6fc012b21f8787a8ae161",
   "solution/oracle/shelf_ctl.py": "1de7c017cad885a85672dce5fac2c9ddb5a391cb5a3ec8cc0dc3987149164ba8",
   "solution/oracle/shelf_env.py": "958d602798ee94108394799cc0cac3bcb98e478f16dcfdd8f29379c94eb3a1d9",
-  "solution/oracle/shelf_render.py": "20f792d4000665904898b84f111dac78d8a66dd668eac44f916cba6c24c6763b",
+  "solution/oracle/shelf_render.py": "681df26211673a8295935f1aaf31543ca38a6a7c92465a2ee30394e34d08c9a2",
   "solution/oracle/shelf_scene.py": "0439ec3b2808148e410565e69f969e6c88e52517417d8baf92ccb469ae9b1c71",
   "solution/oracle/shelf_parts.py": "66af1eb249d9f789abf8e5be9bf5aece62ea05c203e0f4bd261f0f942e849080",
   "solution/oracle/shelf_geom.py": "0fc0bf2a52aee345234294a70593fff64960fa2f9aaa802a34c9f366a2d28acd",
@@ -41,6 +41,49 @@
   "solution/oracle/wire_world.py": "85d902475d53ff247b7e23f0bf62a3997270a215da4d88f435abe4c8102ed22a",
   "solution/solve.sh": "9ccaeea25a472282ee1e3f44a80f8a9bf0dc933405bebaffc1a7b658238522f0"
  },
+ "frozen_notes": [
+  {
+   "utc": "2026-12-03T08:23:50Z",
+   "path": "tests/verify.py",
+   "sha256_at_draw_10": "3b6ffb828db7022e39bb513c42261856a867790ef193d29ebdfb7dbbbbc11911",
+   "sha256": "25f1b654cfdcc12219cc7d3455fb71cf82dee7a5f2c982a9de6a430855825932",
+   "what": "The benchmark's grading kit no longer writes `ratio` into a verdict's metrics (2026-12-03: a reward is the task's own measurement and is no longer divided by the reference solution's). The last statement of verify.py's main(), a log line printed after the verdict has been written, read verdict[\"metrics\"][\"ratio\"], a key the kit no longer writes, and would have raised a KeyError in every verify that reaches the end of main(), that is every one that scores episodes and writes their verdict; it no longer reads it. The file's syntax tree differs from draw 10's in that one statement and nowhere else.",
+   "draw": "Draw 10 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to this change: the rule's runs (step 3) call verify.run_episodes with one episode and never call main(), so nothing that stages, drives or scores an episode differs; no candidate was run again and no key was drawn. A full verify does run main() to its end, and the changed statement is the last thing it does, after the verdict is written. `frozen` holds this file's sha256 as it is now; every other frozen entry is draw 10's. That includes the entry of environment/assets.sha256, which this note does not touch: the list's `# repo:` line changed on 2026-12-02 with the name of the asset dataset, the record still holds the list's sha256 of draw 10, and `run` and `make` go on refusing for that file until its change is recorded as well. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  },
+  {
+   "utc": "2026-12-03T21:43:18Z",
+   "path": "environment/assets.sha256",
+   "sha256_at_draw_10": "5ff15e858c66c9d7403b27636888d212b3454dc1d82c6b616dda675abfaa6465",
+   "sha256": "834117e287ccb9849d9dcb882d9a8e4580dd3c5038a86dbcffd4f8365a484966",
+   "what": "The Hugging Face organisation that owns the benchmark's asset dataset was renamed on 2026-12-02 (grounded-intelligence-initiative -> ale-robo). The benchmark's scripts/task_assets.py sync rewrote this list's `# repo:` line to ale-robo/ale-robotics-assets on main that day, and nothing else of the list changed. The pinned dataset commit, the prefix and every `<sha256>  <path>` line are draw 10's, and the fetcher keeps a file only when its sha256 is the listed one, so the image build fetches the render bundle of draw 10 byte for byte, from the dataset's new address.",
+   "draw": "Draw 10 stays in force. Rule step 5 (a frozen file that changes after a draw voids it) was not applied to this change: no file the image fetches and no file the grader or the reference reads differs, no candidate was run again and no key was drawn. What differs in the image is this list's `# repo:` line, from which the fetcher builds its download addresses, and one docstring line of the fetcher; both files are copied into /opt/task-assets/. This is the change that the note of 2026-12-03T08:23:50Z names as not yet recorded. `frozen` holds this file's sha256 as it is now, so that `run` and `make` compare the record with the files again: on draw 10, which is made, both now answer that the latest draw is made. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  },
+  {
+   "utc": "2026-12-03T21:43:18Z",
+   "path": "tests/verify.py",
+   "sha256_at_draw_10": "3b6ffb828db7022e39bb513c42261856a867790ef193d29ebdfb7dbbbbc11911",
+   "sha256_before": "25f1b654cfdcc12219cc7d3455fb71cf82dee7a5f2c982a9de6a430855825932",
+   "sha256": "68ba48ab963701796bf761b52007ec24962c418b01eaa96120790314314ab95b",
+   "what": "Docstrings only. The module docstring said that the environment files are byte-identical to the agent's copies and that the images are drawn exactly as the agent's copy draws them, and stage_submission's docstring named the practice grader. Since version 2 (tests/NOTICE.md, v10) the agent has no copy of the simulator and no practice grader: the copies are the commissioning service's and the reference's. Three passages are reworded. The file's syntax tree with the docstrings left out is the one recorded on 2026-12-03T08:23:50Z, and the file has the same number of lines.",
+   "draw": "Draw 10 stays in force. Rule step 5 was not applied to this change: a docstring is not executed and no code of the task reads this file's, so no selection run can come out differently; no candidate was run again and no key was drawn. `frozen` holds this file's sha256 as it is now. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  },
+  {
+   "utc": "2026-12-03T21:43:18Z",
+   "path": "tests/shelf_render.py",
+   "sha256_at_draw_10": "20f792d4000665904898b84f111dac78d8a66dd668eac44f916cba6c24c6763b",
+   "sha256": "681df26211673a8295935f1aaf31543ca38a6a7c92465a2ee30394e34d08c9a2",
+   "what": "Docstrings only. The module docstring said that every image is drawn in the agent's copy of the simulator and in the grader's alike, and RenderError's docstring named the practice simulator. Since version 2 (tests/NOTICE.md, v10) the simulator runs in the commissioning service's copy and in the grader's. Two passages are reworded, the same in the three byte copies (tests/, environment/commission_service/, solution/oracle/). The file's syntax tree with the docstrings left out is draw 10's, and the file has the same number of lines.",
+   "draw": "Draw 10 stays in force. Rule step 5 was not applied to this change: a docstring is not executed and no code of the task reads this file's, so no selection run can come out differently; no candidate was run again and no key was drawn. `frozen` holds this file's sha256 as it is now. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  },
+  {
+   "utc": "2026-12-03T21:43:18Z",
+   "path": "solution/oracle/shelf_render.py",
+   "sha256_at_draw_10": "20f792d4000665904898b84f111dac78d8a66dd668eac44f916cba6c24c6763b",
+   "sha256": "681df26211673a8295935f1aaf31543ca38a6a7c92465a2ee30394e34d08c9a2",
+   "what": "Docstrings only. The module docstring said that every image is drawn in the agent's copy of the simulator and in the grader's alike, and RenderError's docstring named the practice simulator. Since version 2 (tests/NOTICE.md, v10) the simulator runs in the commissioning service's copy and in the grader's. Two passages are reworded, the same in the three byte copies (tests/, environment/commission_service/, solution/oracle/). The file's syntax tree with the docstrings left out is draw 10's, and the file has the same number of lines.",
+   "draw": "Draw 10 stays in force. Rule step 5 was not applied to this change: a docstring is not executed and no code of the task reads this file's, so no selection run can come out differently; no candidate was run again and no key was drawn. `frozen` holds this file's sha256 as it is now. A later `draw --void REASON --refreeze` files `frozen` under draw 10 and must put `sha256_at_draw_10` back there for this file."
+  }
+ ],
  "draws": [
   {
    "draw": 1,

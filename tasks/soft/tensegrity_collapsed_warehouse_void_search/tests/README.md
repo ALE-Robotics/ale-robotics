@@ -131,8 +131,8 @@ version 2): S = F x (0.05 c1 + 0.15 c2 + 0.80 c3).
   executing; otherwise 0.85.
 * No negative marks; the robot cannot be damaged; touching rubble or a heap costs nothing.
 
-`void_search_score` = `contract_ok` x the mean of S over the ten sites; reward = clamp(score / `value` / `full_at`,
-0, 1) with the two numbers of `anchor.json`. The two visible points and the retrieval alone give 0.20; all three
+`void_search_score` = `contract_ok` x the mean of S over the ten sites, and the reward is that score itself (until
+2026-12-03: clamp(score / `value` / `full_at`, 0, 1) with the two numbers of `anchor.json`). The two visible points and the retrieval alone give 0.20; all three
 points without the retrieval 0.85. On every selected site no pose that touches a wall or a block and no pose the
 camera sees earns anything of point 3 (predicate G8a, one of the admission's G rows): point 3 stands at least 0.62 m
 from every solid and every site edge by rule.
@@ -519,7 +519,7 @@ files that decide a score, with their sha256:
 | `tests/given_hashes.json` | `fd4c09d1e86ba5ad25e0d2427d34e971299ab5bd20098ae1501297719dbd55a2` |
 | `environment/practice_ground/sites.json` | `65a4dd272421d688e690cb8e86c865a3f9b538936621eac830291029720fa7ca` |
 | `environment/practice_ground/cal/cal.tar.xz` | `4d430654a65a6fd922fe93849ed34fc31b1deee28b44d6beb464ef2e62aac9f3` |
-| `instruction.md` | `38118f8fc72d71b94469c492371b44beb3e9c5944cb5047ff2d90d0ea2c2e4fd` |
+| `instruction.md` | `485b45258a003a6043636fe03ff9cba0e684fff657064dadf274a7f2bf02b803` |
 | `task.toml` | `2bc399dee936d67669fb6c521f7fa91afff9e14054dd4270babc7d8207f03fab` |
 | `tests/reference/` (tree) | `2c50629f70d7218e11e8aee693bd7d7d4476ba393da8de6e5b8f5a0e6630630c` |
 | `tests/voidcell/` (tree) | `5ddb6656e80e59978db66570766e94086eea63dc41c5a24fdb61917d90f4227a` |
