@@ -21,7 +21,7 @@ zero. In the verifier, the agent account's processes are the image's own desktop
   3. grade.py, a child process with a time limit and a CPU limit (ARB_GRADER_CPUS), grades the extraction against
      reference/ (every number in grader_config.json): the three whole-document zeros (unreadable, no solid, fewer than
      three fittable pieces), the local rules, purchased recognition, per-part fit, whole-strut alignment, the seven
-     criteria and the shape floor (grade.py's docstring). A grading item that fails scores 0 (grader_item_errors); a
+     criteria, the design recovery and its floor (grade.py's docstring). A grading item that fails scores 0 (grader_item_errors); a
      failure of the grader itself (reference, vendor files, an exception outside every item, a crash or a time-out of the
      child) fails the run as a task error, never as a silent 0.
   4. public_model_reuse: a file of the submission whose sha256 is a public file of this robot (public_blocklist.json:
@@ -43,7 +43,7 @@ import time
 import lockdown_runtime as runtime
 
 CHECKS = ["cad_valid", "public_model_reuse"]
-CRITERIA = ["shape", "holes", "planes", "functional", "placement", "fit", "mass"]
+CRITERIA = ["recovery", "shape", "holes", "planes", "functional", "placement", "fit", "mass"]
 DIAGNOSTIC_MAX = 2000
 
 
@@ -88,6 +88,18 @@ def diagnostic_text(rewards, details):
     if details.get("grade"):
         text += "; " + " | ".join(str(d) for d in details["grade"])[:900]
     return text[:DIAGNOSTIC_MAX]
+
+
+def least_recovered(rec, n=3):
+    """The recovery's note: the n least-recovered designs (named by their first tag) with each Body's three factors."""
+    designs, factors, tags = rec.get("designs") or {}, rec.get("factors") or {}, rec.get("design_tags") or {}
+    out = []
+    for first, v in sorted(designs.items(), key=lambda kv: (kv[1], kv[0]))[:n]:
+        fs = [factors.get(t) or {} for t in tags.get(first, [first])]
+        m = {k: sum(float(f.get(k, 0.0)) for f in fs) / max(1, len(fs)) for k in ("shape", "holes", "planes")}
+        out.append("%s %.2f (shape %.2f, holes %.2f, flat faces %.2f)" % (
+            "/".join(tags.get(first, [first])), v, m["shape"], m["holes"], m["planes"]))
+    return ["least recovered designs: " + "; ".join(out)] if out else []
 
 
 def write_verdict(overall, rewards, stats, details):
@@ -165,10 +177,13 @@ def main():
                 missing = sorted(t for t, p in parts.items() if not p.get("present"))
                 purchased_rec = res.get("purchased") or {}
                 absent = sorted(p for p, r in purchased_rec.items() if not r.get("present"))
+                floor_name = "recovery floor" if cfg["aggregate"].get("mode", "sum") == "recovery" else "shape floor"
                 details["grade"] = ["parts missing: %s" % (", ".join(missing) or "none"),
                                     "purchased instances not found: %s" % (", ".join(absent) or "none"),
-                                    "alignment residual %.4f mm, shape floor %.3f" % (
-                                        stats.get("alignment_residual_mm", float("nan")), stats.get("shape_floor", 0.0))]
+                                    "alignment residual %.4f mm, %s %.3f" % (
+                                        stats.get("alignment_residual_mm", float("nan")), floor_name,
+                                        stats.get("shape_floor", 0.0))]
+                details["recovery"] = least_recovered(res.get("recovery") or {})
                 if res.get("placeholders"):
                     details["grade"].append("provisional grader: placeholder criteria %s" % ", ".join(res["placeholders"]))
             with open(os.path.join(runtime.STAGE_DIR, "public_blocklist.json")) as fh:
