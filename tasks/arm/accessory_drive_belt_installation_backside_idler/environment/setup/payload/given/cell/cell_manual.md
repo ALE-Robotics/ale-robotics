@@ -117,6 +117,10 @@ episode a channel gain within 0.94-1.06 and a brightness within 0.92-1.08, then 
   are excepted against everything except the other arm. The force is judged per pair of bodies (a link, the hand or a
   finger against one body of the station, the belt's elements or the other arm): the normal forces of all the contact
   points between the two bodies are summed (two points of 20 N between a finger and the engine are a 40 N press).
+  The bodies of the station: the base plate with the pallet; the engine with its face plate, block, peg and peg post;
+  each pulley; the tensioner's arm with its boss, branch and service lever; each belt element. (A finger pressing the
+  peg and the face plate at once presses one body: the engine.) The peg post is a dark box 40 mm wide under the peg's
+  axis, from 20 mm above it down 400 mm, standing 10 mm proud of the face plane.
   Both arms stop, the episode ends at once (`get_state()["stopped"]` and every later
   `step` say so; no reason is given) and the engine scores 0.
 * The tensioner's damper is rated for 60 deg/s of arm speed. Faster (a snap-back when the lever is let go off the
