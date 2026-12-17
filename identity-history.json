@@ -528,6 +528,12 @@
     "spec_hash": "sha256:fedb403f8cc264040ce0e936390e2ce988f81611126d199cb1f97ddd3ec1b1b7"
   },
   {
+    "content_digest": "sha256:f386a2dd715fa26c67177ace28d1c88e683ff944ac2be9d38b6ae7e889a14a19",
+    "since": "2026-12-17T11:07:59Z",
+    "slug": "dexterous_hand_grip_controller_from_docs",
+    "spec_hash": "sha256:51dc8fa4ce9bbd805b46092d72c24b8dcdef587c4f81d436c66fb143f4c9d061"
+  },
+  {
     "content_digest": "sha256:f00bdc25f5c9ac17ff27747804f4b603dfedf3268b4b8fe8bc6c782d5d54773b",
     "since": "2026-12-03T05:07:18Z",
     "slug": "dexterous_hand_robot_description_from_photos",
