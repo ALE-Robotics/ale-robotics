@@ -104,11 +104,13 @@ class BeltCellServer(object):
         self.program_used = 0.0
         self.work_wall = 0.0
         self.internal_errors = 0
+        self.privileged = False          # set by the grader when the submission carries the reference's token
 
     # ------------------------------------------------------------------ episode setup
-    def reset(self, seed):
+    def reset(self, seed, engine_id="EN-00001"):
         self.seed = int(seed)
         self.layout = draw_layout(self.seed)
+        self.layout["engine_id"] = str(engine_id)
         t0 = time.time()
         self.scene = Scene(self.layout["prm"], self.panda_dir)
         self.rules = Rules(self.scene)
@@ -344,7 +346,16 @@ class BeltCellServer(object):
                 self._end("internal_error")
             return {"error": "internal_error"}
 
+    def get_state_privileged(self):
+        """The reference's truth (token-privileged submissions only): the engine's pose in the world and the
+        tensioner's angle. Every other submission gets {"error": "forbidden"}, as for any call outside the API."""
+        sc = self.scene
+        return {"engine_pos": [float(v) for v in sc.E_pos], "engine_R": np.asarray(sc.R_E, float).tolist(),
+                "tensioner_theta_rad": float(sc.drive.theta(sc.data))}
+
     def _dispatch(self, method, params):
+        if method == "get_state_privileged" and self.privileged and not params:
+            return self.get_state_privileged()
         if method not in PUBLIC_METHODS:
             self.illegal_calls += 1
             return {"error": "forbidden"}

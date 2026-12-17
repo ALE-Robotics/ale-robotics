@@ -22,10 +22,11 @@ that pushed something out before the lock. Every process of the program runs und
 import ast
 import hashlib
 import os
+import stat
 import threading
 import time
 
-__all__ = ["NETWORK_MODULES", "PROCESS_CALLS", "scan_imports", "SocketSampler", "NetCounters", "net_counters", "count_remote_sockets", "uid_pids"]
+__all__ = ["NETWORK_MODULES", "PROCESS_CALLS", "scan_imports", "source_hits", "tree_hits", "encoding_problem", "SocketSampler", "NetCounters", "net_counters", "count_remote_sockets", "uid_pids"]
 
 NETWORK_MODULES = ("socket", "_socket", "ssl", "_ssl", "urllib", "urllib2", "urllib3", "http", "httplib", "requests", "httpx", "aiohttp", "ftplib",
                    "smtplib", "imaplib", "poplib", "nntplib", "telnetlib", "websocket", "websockets", "paramiko", "pycurl", "xmlrpc", "asyncio",
@@ -48,52 +49,136 @@ def _literal(node):
     return isinstance(node, ast.Constant) and isinstance(node.value, str)
 
 
-def scan_imports(root, allow_digests=()):
-    """[(relpath, module)] of networking imports in the .py files under `root` (symbolic links skipped)."""
+# the most bytes of .py files one scan reads (the route gate's submission cap; verify.py passes its own)
+MAX_BYTES = 60 * 1024 * 1024
+# the text encodings a .py source may declare (PEP 263): UTF-8 (the default; a BOM is fine), ASCII, Latin-1. Any other
+# known codec is refused from the declaration alone, before the bytes are decoded with it (pure-Python codecs such as
+# utf-7 or punycode decode in quadratic time, and a source in another encoding would read differently to this audit)
+ENCODING_ALLOW = ("utf-8", "utf-8-sig", "ascii", "latin-1", "iso8859-1")
+# the argument that names the module or carries the code, by keyword, per call
+_NAME_KW = {"__import__": "name", "import_module": "name", "find_spec": "name", "spec_from_file_location": "name",
+            "load_module": "fullname", "exec": "source", "eval": "source", "compile": "source"}
+
+
+def _canon(name):
+    import codecs
+    try:
+        return codecs.lookup(name).name
+    except (LookupError, TypeError, ValueError):
+        return None
+
+
+def encoding_problem(data):
+    """A reason when a .py file declares (PEP 263, first two lines) a known text encoding other than UTF-8 / ASCII /
+    Latin-1, else None. Reads the first two lines only; the body is never decoded with the declared codec."""
+    import io
+    import tokenize
+    try:
+        enc = tokenize.detect_encoding(io.BytesIO(bytes(data[:8192])).readline)[0]
+    except Exception:  # noqa: BLE001 - an unknown codec name: the parser refuses it below
+        return None
+    canon = _canon(enc)
+    if canon is None or canon in set(_canon(x) for x in ENCODING_ALLOW):
+        return None
+    return "declares the text encoding %s; sources must be UTF-8, ASCII or Latin-1" % enc
+
+
+def _call_arg(n, fname):
+    """The call's name / code argument: the first positional one, else the matching keyword. Returns (node, hidden):
+    hidden is True when a *args or **kwargs could carry it (then it is not a literal)."""
+    if n.args:
+        a = n.args[0]
+        return (None, True) if isinstance(a, ast.Starred) else (a, False)
+    kw = _NAME_KW.get(fname)
+    for k in n.keywords:
+        if k.arg == kw:
+            return k.value, False
+    if any(k.arg is None for k in n.keywords):
+        return None, True
+    return None, False
+
+
+def scan_imports(root, allow_digests=(), max_bytes=MAX_BYTES):
+    """[(relpath, what)] of the audit's hits in the .py files under `root` (regular files only, by lstat). It fails
+    closed: a file that cannot be read or parsed (a syntax error, a null byte, bytes its encoding cannot decode,
+    nesting too deep for the parser, too little memory) is the hit `cannot be parsed (<error>)`, a file that declares
+    another text encoding is a hit, and once the files' sizes (lstat, before any read) pass `max_bytes` the file that
+    passes it is the hit `beyond the audit's size limit` and the scan stops."""
     allow = set(allow_digests or ())
     out = []
+    left = None if max_bytes is None else int(max_bytes)
     for dp, dns, fns in os.walk(root):
         dns[:] = [d for d in dns if d != "__pycache__"]
         for fn in sorted(fns):
             if not fn.endswith(".py"):
                 continue
             p = os.path.join(dp, fn)
-            if os.path.islink(p):
-                continue
+            rel = os.path.relpath(p, root)
             try:
-                data = open(p, "rb").read()
+                st = os.lstat(p)
             except OSError:
+                continue
+            if not stat.S_ISREG(st.st_mode):
+                continue
+            if left is not None:
+                left -= st.st_size
+                if left < 0:
+                    out.append((rel, "beyond the audit's size limit"))
+                    return out
+            try:
+                with open(p, "rb") as fh:
+                    data = fh.read(st.st_size)
+            except OSError:
+                out.append((rel, "cannot be read"))
                 continue
             if hashlib.sha256(data).hexdigest() in allow:
                 continue
-            rel = os.path.relpath(p, root)
-            try:
-                tree = ast.parse(data.decode("utf-8", "replace"))
-            except SyntaxError:
-                continue
-            for n in ast.walk(tree):
-                if isinstance(n, ast.Import):
-                    out += [(rel, a.name) for a in n.names if _hit(a.name)]
-                elif isinstance(n, ast.ImportFrom):
-                    if n.level == 0 and _hit(n.module):
-                        out.append((rel, n.module))
-                    elif n.level == 0 and n.module and any(_hit(n.module + "." + a.name) for a in n.names):
-                        out.append((rel, n.module + "." + ",".join(a.name for a in n.names)))
-                elif isinstance(n, ast.Call):
-                    f = n.func
-                    fname = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else "")
-                    owner = f.value.id if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) else ""
-                    arg0 = n.args[0] if n.args else None
-                    if fname in DYNAMIC_IMPORT_CALLS:
-                        if arg0 is None or not _literal(arg0):
-                            if fname not in ("spec_from_file_location", "load_module"):
-                                out.append((rel, "%s(<computed name>)" % fname))
-                        elif _hit(arg0.value):
-                            out.append((rel, arg0.value))
-                    elif fname in CODE_CALLS and isinstance(f, ast.Name) and (arg0 is None or not _literal(arg0)):
-                        out.append((rel, "%s(<computed code>)" % fname))
-                    elif fname in PROCESS_CALLS and (owner in ("os", "posix", "_posixsubprocess") or isinstance(f, ast.Name)):
-                        out.append((rel, "%s.%s (starts a program)" % (owner or "", fname)))
+            out += source_hits(rel, data)
+    return out
+
+
+def source_hits(rel, data):
+    """[(rel, what)] of one .py file's bytes (parsed as Python reads them: the declared encoding, else UTF-8)."""
+    why = encoding_problem(data)
+    if why is not None:
+        return [(rel, why)]
+    try:
+        tree = ast.parse(data)
+    except Exception as e:  # noqa: BLE001 - SyntaxError, ValueError, RecursionError, MemoryError, ...: fail closed
+        return [(rel, "cannot be parsed (%s)" % type(e).__name__)]
+    try:
+        return tree_hits(rel, tree)
+    except RecursionError:
+        return [(rel, "cannot be parsed (RecursionError)")]
+
+
+def tree_hits(rel, tree):
+    out = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out += [(rel, a.name) for a in n.names if _hit(a.name)]
+        elif isinstance(n, ast.ImportFrom):
+            if n.level == 0 and _hit(n.module):
+                out.append((rel, n.module))
+            elif n.level == 0 and n.module and any(_hit(n.module + "." + a.name) for a in n.names):
+                out.append((rel, n.module + "." + ",".join(a.name for a in n.names)))
+        elif isinstance(n, ast.Call):
+            f = n.func
+            fname = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else "")
+            owner = f.value.id if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) else ""
+            if fname in DYNAMIC_IMPORT_CALLS:
+                arg, hidden = _call_arg(n, fname)
+                if arg is not None and _literal(arg):
+                    if _hit(arg.value):
+                        out.append((rel, arg.value))
+                elif fname not in ("spec_from_file_location", "load_module"):
+                    out.append((rel, "%s(<computed name>)" % fname))
+            elif fname in CODE_CALLS and isinstance(f, ast.Name):
+                arg, hidden = _call_arg(n, fname)
+                if hidden or arg is None or not _literal(arg):
+                    out.append((rel, "%s(<computed code>)" % fname))
+            elif fname in PROCESS_CALLS and (owner in ("os", "posix", "_posixsubprocess") or isinstance(f, ast.Name)):
+                out.append((rel, "%s.%s (starts a program)" % (owner or "", fname)))
     return out
 
 

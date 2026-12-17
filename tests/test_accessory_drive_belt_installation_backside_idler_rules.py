@@ -150,5 +150,54 @@ class Documents(unittest.TestCase):
         self.assertIn("env.update(NUMERICS_PIN)", ast.unparse(fn))
 
 
+class FrozenSet(unittest.TestCase):
+    """The fixed hidden set, the givens the grader pins, the reference's token and what the agent may read."""
+
+    def test_the_hidden_seeds_are_the_selection_records_kept_ones(self):
+        import json
+        sel = json.loads((TASK / "tests/hidden/selection.json").read_text())
+        seeds = json.loads((TASK / "tests/hidden/seeds.json").read_text())["seeds"]
+        kept = sel["kept"]
+        for am in sel.get("amendments") or []:
+            kept = am.get("kept") or kept
+        self.assertEqual(list(seeds), list(kept))
+        self.assertEqual(len(set(seeds)), len(seeds))
+
+    def test_the_payload_copies_and_the_graders_pins_agree(self):
+        import hashlib
+        import json
+        a, b = TASK / "environment/setup/payload", TASK / "tests/setup_payload"
+        files_a = sorted(str(p.relative_to(a)) for p in a.rglob("*") if p.is_file())
+        files_b = sorted(str(p.relative_to(b)) for p in b.rglob("*") if p.is_file())
+        self.assertEqual(files_a, files_b)
+        pins = json.loads((TASK / "tests/given_hashes.json").read_text())
+        for rel in files_a:
+            self.assertEqual((a / rel).read_bytes(), (b / rel).read_bytes(), rel)
+            self.assertEqual(pins.get(rel), hashlib.sha256((a / rel).read_bytes()).hexdigest(), rel)
+
+    def test_the_reference_token_matches_the_graders_digest(self):
+        import hashlib
+        tok = (TASK / "solution/oracle_token").read_text().strip()
+        self.assertEqual(len(tok), 64)
+        want = (TASK / "tests/hidden/oracle_token.sha256").read_text().strip()
+        self.assertEqual(hashlib.sha256(tok.encode()).hexdigest(), want)
+
+    def test_nothing_the_agent_reads_names_a_seed_or_the_token(self):
+        import json
+        seeds = json.loads((TASK / "tests/hidden/seeds.json").read_text())["seeds"]
+        tok = (TASK / "solution/oracle_token").read_text().strip()
+        needles = [str(s).encode() for s in seeds] + [tok.encode(), b"oracle_token", b"get_state_privileged"]
+        for p in [TASK / "instruction.md"] + sorted((TASK / "environment").rglob("*")):
+            if p.is_file():
+                data = p.read_bytes()
+                for n in needles:
+                    self.assertNotIn(n, data, str(p))
+
+    def test_the_instruction_states_the_sandbox(self):
+        text = re.sub(r"\s+", " ", INSTRUCTION.read_text())
+        for s in ("4 CPUs", "12 GB", "256 MiB", "4 MiB", "4800 s", "OPENBLAS_L2_SIZE=256"):
+            self.assertIn(s, text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -67,5 +67,5 @@ def draw_layout(seed):
                                                           srng.uniform(-FT_BIAS["torque_Nm"], FT_BIAS["torque_Nm"], 3)])]
                     for s in ("L", "R")}
     L["noise_seed"] = int(srng.integers(0, 2 ** 31 - 1))
-    L["engine_id"] = "EN-%05d" % (seed % 100000)
+    L["engine_id"] = None                  # set by the grader per episode (an opaque label, never derived from the seed)
     return L

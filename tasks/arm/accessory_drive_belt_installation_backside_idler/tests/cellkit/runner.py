@@ -42,7 +42,7 @@ PYTHON_FLAGS = ["-B", "-E", "-s"]
 # The numerics pin: OpenBLAS's kernels and numpy's SIMD paths fixed to the same choice on every x86-64 CPU (OpenBLAS
 # otherwise picks its kernels per CPU and numpy its AVX-512 paths where present). tests/test.sh exports the same values
 # for the grader's own process; child_env gives them to the program.
-NUMERICS_PIN = {"OPENBLAS_CORETYPE": "Haswell", "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"}
+NUMERICS_PIN = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256", "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR"}
 # Root-run helpers are resolved against this fixed PATH only (root-owned system directories), not the inherited one.
 SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
 

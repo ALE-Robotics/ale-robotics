@@ -118,8 +118,12 @@ def decode_frame(reply):
 
 
 def connect_stdio():
-    """Bind the wire to the original stdin/stdout and send prints to stderr."""
+    """Bind the wire to the original stdin/stdout and send prints to stderr.
+
+    The wire writes to a duplicate of file descriptor 1. Descriptor 1 itself then points at stderr, so native code
+    writing to it (MuJoCo, OpenCV, a helper process) cannot reach the wire."""
     out = os.fdopen(os.dup(1), "w", buffering=1)
+    os.dup2(2, 1)
     inp = os.fdopen(os.dup(0), "r", buffering=1)
     sys.stdout = sys.stderr
 
