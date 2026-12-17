@@ -40,5 +40,5 @@ export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa
 # the cell's numerics the same on every x86-64 CPU: OpenBLAS otherwise picks its
 # kernels per CPU (Haswell, SkylakeX, Zen ...) and numpy its SIMD paths; the program under test gets the same two values
 # in its own minimal environment (cellkit.runner.NUMERICS_PIN, child_env; verify.py checks that they agree)
-export OPENBLAS_CORETYPE=Haswell NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
+export OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
 exec "${ALE_VERIFY_PYTHON:-python3}" -s verify.py

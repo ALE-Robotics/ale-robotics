@@ -131,8 +131,15 @@ class Seq(object):
     def st_look(self):
         """the engine's pose from the front camera (both arms at home: out of its view)"""
         r = self.r
-        fr = self.y.frame("front")
-        E = self.y.engine_pose_calibrated(fr, self.given)
+        truth = getattr(self, "truth", None)
+        if truth is not None:
+            # the reference: the engine's true pose (token-privileged)
+            import numpy as _np
+            E = (_np.asarray(truth["engine_pos"], float), _np.asarray(truth["engine_R"], float))
+            self.y.survey_bias = None
+        else:
+            fr = self.y.frame("front")
+            E = self.y.engine_pose_calibrated(fr, self.given)
         r.set_engine(*E)
         self.log.append(("engine", [round(float(v), 4) for v in E[0]], None if self.y.survey_bias is None else
                          [round(1000 * float(v), 2) for v in self.y.survey_bias]))

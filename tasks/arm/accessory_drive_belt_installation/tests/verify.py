@@ -70,6 +70,19 @@ def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
 
+def submission_bytes(src):
+    """The sum of the lstat sizes of everything under `src` (nothing is opened; a sparse file counts by its apparent
+    size)."""
+    total = 0
+    for dp, _, fns in os.walk(src):
+        for fn in fns:
+            try:
+                total += os.lstat(os.path.join(dp, fn)).st_size
+            except OSError:
+                continue
+    return total
+
+
 def _early_lockdown():
     out = {"agent_processes_killed": 0.0, "agent_processes_left": 0.0, "stage_locked": 0.0, "stage_parent_locked": 0.0,
            "stage_lock_latency_ms": -1.0, "submission_late_writes": 0.0, "late_writes_quarantined": 0.0, "late_write_gate_active": 0.0,
@@ -126,7 +139,18 @@ def _early_lockdown():
                     len(out["late"]), "y" if len(out["late"]) == 1 else "ies", ", ".join(e[0] for e in out["late"][:5])))
         os.makedirs(RUNS_ROOT, exist_ok=True)
         os.chmod(RUNS_ROOT, 0o755)
-        lockdown.snapshot_dir(SUBMISSION, SNAPSHOT)
+        try:
+            with open(os.path.join(STAGE_DIR, "grader_config.json")) as fh:
+                cap_mb = json.load(fh).get("route_gate", {}).get("max_submission_mb", 60)
+        except (OSError, ValueError):
+            cap_mb = 60
+        if submission_bytes(SUBMISSION) > cap_mb * 1024 * 1024:
+            # above the size cap nothing is copied: the contract check refuses the submission by its size
+            out["reasons"].append("submission larger than %d MB" % cap_mb)
+            os.makedirs(SNAPSHOT, exist_ok=True)
+            os.chmod(SNAPSHOT, 0o700)
+        else:
+            lockdown.snapshot_dir(SUBMISSION, SNAPSHOT)
         out["submission_snapshot"] = 1.0
     if gate_active:
         q = 0
@@ -153,6 +177,8 @@ from beltcell.client import launcher_argv  # noqa: E402
 from beltcell.server import BeltCellServer  # noqa: E402
 
 HIDDEN = os.path.join(STAGE_DIR, "hidden")
+TOKEN_SHA = os.path.join(HIDDEN, "oracle_token.sha256")
+TOKEN_OK = [False]      # the submission carries the reference's token (oracle_token_ok): the cell answers its one privileged call
 # The maintainers' record (the program's stderr, episodes.json) lives outside /opt/ale: the engine deletes its stage
 # folders before it keeps a sandbox, and the record is read from a kept one. Root-only (0700). A host-side run as
 # another account keeps it in the stage folder, as before.
@@ -219,31 +245,58 @@ def root_payload_ok(expected):
     return not problems, problems
 
 
+def oracle_token_ok(src):
+    """True when the submission's .oracle_token (a regular file, not followed if a link, at most 256 bytes) hashes,
+    stripped, to tests/hidden/oracle_token.sha256. A missing, wrong, empty, oversized or linked token is no token."""
+    path = os.path.join(src, ".oracle_token")
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return False
+    try:
+        if not statmod.S_ISREG(os.fstat(fd).st_mode):
+            return False
+        data = os.read(fd, 257)
+    finally:
+        os.close(fd)
+    if len(data) > 256 or not data.strip():
+        return False
+    try:
+        with open(TOKEN_SHA) as f:
+            want = f.read().strip()
+    except OSError:
+        return False
+    return hashlib.sha256(data.strip()).hexdigest() == want
+
+
 def route_gate(cfg, src):
     rg = cfg.get("route_gate", {})
     forb_ext = tuple(rg.get("forbidden_extensions", []))
     calls = rg.get("forbidden_calls", [])
-    total, problems, suspicious = 0, [], 0
+    cap = rg.get("max_submission_mb", 60) * 1024 * 1024
+    total, problems, suspicious = submission_bytes(src), [], 0
+    if total > cap:
+        # nothing of an oversized submission is read
+        return ["submission larger than %d MB" % rg.get("max_submission_mb", 60)], 0
     for dp, _, fns in os.walk(src):
         for fn in fns:
             p = os.path.join(dp, fn)
             try:
-                total += os.lstat(p).st_size
+                st = os.lstat(p)
             except OSError:
                 continue
             if fn.lower().endswith(forb_ext):
                 problems.append("weight file %s" % os.path.relpath(p, src))
-            if fn.endswith((".py", ".sh")) and not os.path.islink(p):
+            if fn.endswith((".py", ".sh")) and statmod.S_ISREG(st.st_mode):
                 try:
-                    text = open(p, encoding="utf-8", errors="replace").read()
+                    with open(p, "rb") as fh:
+                        text = fh.read(st.st_size).decode("utf-8", "replace")
                 except OSError:
                     continue
                 for c in calls:
                     if c in text:
                         problems.append("%s uses %s" % (os.path.relpath(p, src), c))
                 suspicious += sum(1 for line in text.splitlines() if any(s in line for s in SUSPICIOUS))
-    if total > rg.get("max_submission_mb", 60) * 1024 * 1024:
-        problems.append("submission larger than %d MB" % rg.get("max_submission_mb", 60))
     return problems, suspicious
 
 
@@ -335,19 +388,36 @@ def contract_check(cfg, rn):
     path = os.path.join(src, PROGRAM + ".py")
     if not os.path.isfile(path) or os.path.islink(path):
         return False, "no %s.py (regular file) in the submission" % PROGRAM, 0, []
+    cap = cfg.get("route_gate", {}).get("max_submission_mb", 60) * 1024 * 1024
+    if submission_bytes(src) > cap:
+        # sizes first (lstat): nothing of an oversized submission is read or parsed
+        return False, "route gate: submission larger than %d MB" % cfg.get("route_gate", {}).get("max_submission_mb", 60), 0, []
     try:
-        tree = ast.parse(open(path, encoding="utf-8", errors="replace").read())
-    except SyntaxError as e:
-        return False, "%s.py does not parse: %s" % (PROGRAM, e), 0, []
-    has_solve = any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == "solve" for n in ast.walk(tree)) or \
-        any(isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "solve" for t in n.targets) for n in ast.walk(tree)) or \
-        any(isinstance(n, (ast.Import, ast.ImportFrom)) and any((a.asname or a.name) == "solve" for a in n.names) for n in ast.walk(tree))
+        with open(path, "rb") as fh:
+            tree = ast.parse(fh.read())
+    except Exception as e:  # noqa: BLE001 - SyntaxError, ValueError, RecursionError, MemoryError: fail closed
+        return False, "%s.py does not parse (%s)" % (PROGRAM, type(e).__name__), 0, []
+    try:
+        has_solve = _has_solve(tree)
+    except RecursionError:
+        return False, "%s.py does not parse (RecursionError)" % PROGRAM, 0, []
     if not has_solve:
         return False, "%s.py defines no solve" % PROGRAM, 0, []
+    return _contract_rest(cfg, rn, src)
+
+
+def _has_solve(tree):
+    return any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == "solve" for n in ast.walk(tree)) or \
+        any(isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "solve" for t in n.targets) for n in ast.walk(tree)) or \
+        any(isinstance(n, (ast.Import, ast.ImportFrom)) and any((a.asname or a.name) == "solve" for a in n.names) for n in ast.walk(tree))
+
+
+def _contract_rest(cfg, rn, src):
     problems, suspicious = route_gate(cfg, src)
     if problems:
         return False, "route gate: " + "; ".join(problems[:5]), suspicious, []
-    net = netaudit.scan_imports(src, allow_digests=library_digests())
+    net = netaudit.scan_imports(src, allow_digests=library_digests(),
+                                max_bytes=cfg.get("route_gate", {}).get("max_submission_mb", 60) * 1024 * 1024)
     if net:
         return False, "network audit: networking import(s) %s" % ", ".join("%s: %s" % x for x in net[:5]), suspicious, net
     dirs = rn.prepare("import_check", src)
@@ -391,13 +461,14 @@ def _settle_desktop(max_s=60.0, quiet_s=8.0, poll_s=0.25):
     return time.time() - t0, seen
 
 
-def run_episode(cfg, seed, rn, tag):
+def run_episode(cfg, seed, rn, tag, engine_id="EN-00001"):
     """One graded episode: a fresh cell, the program on the wire as the runner account, the cell's record. A failure on
     the grader's side (the cell's build, the program's launch, the wire, the cleanup, the scoring) is a task error
     (`fail`), never the agent's zero; whatever the program does ends at most its own episode."""
     try:
         server = BeltCellServer(os.path.join(ROOT_GIVEN, "panda"), config=cfg, log=log)
-        server.reset(seed)
+        server.reset(seed, engine_id=engine_id)
+        server.privileged = bool(TOKEN_OK[0])
     except Exception:  # noqa: BLE001 - the cell depends on the seed only: a build failure is the task's
         fail("%s: the cell could not be built\n%s" % (tag, traceback.format_exc()))
     record_dir(LOGS)
@@ -471,19 +542,19 @@ def _cell_failed(s):
     return out
 
 
-def _episode_with_retry(cfg, seed, rn, tag, metrics):
+def _episode_with_retry(cfg, seed, rn, tag, metrics, engine_id="EN-00001"):
     """One episode; when the cell failed in it (a physics fault, a frame it could not render) it is run once more from
     scratch (a fresh cell, a fresh program, a new opaque tag) and the second run counts, at most once per verify. A
     render failure that repeats is the grader's (a task error); a physics fault that repeats is scored as it stands
     (the program's requests reproduce it). An error raised inside a public call (the cell's internal_error) is never
     rerun: it is counted in cell_internal_errors."""
-    s_a = run_episode(cfg, seed, rn, tag=_opaque_tag())
+    s_a = run_episode(cfg, seed, rn, tag=_opaque_tag(), engine_id=engine_id)
     why = _cell_failed(s_a)
     if not why or metrics.get("episode_retries", 0.0) >= 1.0:       # at most one rerun per verify
         return s_a
     log("[grader]   %s: the cell failed (%s): the episode is run once more" % (tag, ", ".join(why)))
     metrics["episode_retries"] = metrics.get("episode_retries", 0.0) + 1.0
-    s_b = run_episode(cfg, seed, rn, tag=_opaque_tag())
+    s_b = run_episode(cfg, seed, rn, tag=_opaque_tag(), engine_id=engine_id)
     why_b = _cell_failed(s_b)
     if "render_failure" in why_b:
         fail("%s: the cell could not render frames in two runs of the episode" % tag)
@@ -591,6 +662,8 @@ def _main_locked(cfg, rewards, metrics):
     metrics["runner_uid"] = float(rn.uid) if rn.acct else -1.0
     metrics["agent_deprivileged"] = 1.0 if rn.acct else 0.0
     ok, why, suspicious, net = contract_check(cfg, rn)
+    TOKEN_OK[0] = oracle_token_ok(program_source())
+    metrics["oracle_token"] = 1.0 if TOKEN_OK[0] else 0.0
     if ok and EARLY.get("reasons"):
         ok, why = False, "; ".join(EARLY["reasons"])
     metrics["suspicious_lines"] = float(suspicious)
@@ -631,7 +704,7 @@ def _main_locked(cfg, rewards, metrics):
     metrics["episode_retries"] = 0.0
     for i, seed in enumerate(ep_seeds):
         log("[grader] episode %d/%d" % (i + 1, n))
-        s_a = _episode_with_retry(cfg, seed, rn, "ep%02d" % (i + 1), metrics)
+        s_a = _episode_with_retry(cfg, seed, rn, "ep%02d" % (i + 1), metrics, engine_id="EN-%05d" % (i + 1))
         log("[grader]   score %.3f (%s) stopped %s sim %.1f s wall %.1f s (program %.1f s, cell %.1f s) frames %d end %s" % (
             s_a["episode_score"], ",".join(k for k, v in (s_a.get("items") or {}).items() if not v) or "all items",
             s_a["stopped"], s_a["sim_time_s"], s_a["episode_wall_s"],
