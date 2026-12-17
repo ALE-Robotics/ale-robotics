@@ -101,8 +101,8 @@ holding an object inside a container is not "placed", so it earns no organizatio
 the first target hold can still earn request credit, but only a real grasp (both fingers, lifted)
 counts, never a brush of a finger; a guessed mark loses on average; knocking an object
 off the table is as bad as misfiling it and cannot be undone; an aborted episode (protocol
-error, step deadline, malformed action) scores 0 and stays in the mean. The grader scales the
-measured mean by the oracle's anchor and `full_at` (see `tests/anchor.json`); nothing the
+error, step deadline, malformed action) scores 0 and stays in the mean. The measured mean is the
+reward as it is (`tests/anchor.json` records the reference's own mean and is no part of it); nothing the
 controller prints is a scoring input.
 
 ## Hidden episodes, the privileged reference and the anchor (2026-11-04)
@@ -173,8 +173,10 @@ used 185-276 s of controller time an episode. On fresh random seeds with the old
 (validate-7aa73977), the old anchor.
 
 **The anchor** is the privileged reference's measured mean on the set; see `anchor.json`. Value 0.9080 under
-$S = O \cdot R$ (0.8265 / 0.8975 / 1.0000 on the three episodes), full_at 0.98: the reference earns 1.0, and a
-submission earns full reward from mean_episode_score 0.890. Before: 0.9528 under $\frac{1}{2} O + \frac{1}{2} R$
+$S = O \cdot R$ (0.8265 / 0.8975 / 1.0000 on the three episodes), full_at 0.98: a later validation of the reference
+has to reach 0.890. Since 2026-12-03 the reward is mean_episode_score itself (the reference's reads 0.91); until then
+it was that mean over the anchor and over full_at, so the reference earned 1.0 and a submission earned full reward
+from mean_episode_score 0.890. Before: 0.9528 under $\frac{1}{2} O + \frac{1}{2} R$
 with full_at 0.95 (2026-11-05 to 11-08), and 0.4877 with full_at 0.5 (until 2026-11-05, full reward from 0.244).
 
 **What remains infeasible even with the truth** (and why drawn episodes were dropped): an object lying against a
