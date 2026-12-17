@@ -39,10 +39,14 @@ this environment and nothing else: `PATH` (the verify stage's, `/opt/venv/bin` f
 `TEMP` (the run's empty folders), `LANG=C.UTF-8`, `MPLBACKEND=Agg`, `MUJOCO_GL=osmesa`, `PYOPENGL_PLATFORM=osmesa`,
 `PYTHONPATH` = the given library `~/given/lib`, `ARB_GIVEN_DIR` = a read-only copy of `~/given`, the thread counts
 `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `LP_NUM_THREADS` = `2`, and the numerics pin
-`OPENBLAS_CORETYPE=Haswell` and `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"` (the grader's own process
-runs with the same two, so OpenBLAS and numpy take the same kernels on every x86-64 CPU; export them in your shell to
+`OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256` and `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"` (the
+grader's own process runs with the same three, so OpenBLAS and numpy take the same kernels on every x86-64 CPU; export them in your shell to
 test under the same numerics); the launcher is `python3 -B -E -s -c <bootstrap> <lib> belt` (or `bash run.sh`), with
-no network (a seccomp filter refuses every socket but a Unix-domain one, for the program and everything it starts). Before the first episode the grader imports your module once under this regime to check that it
+no network (a seccomp filter refuses every socket but a Unix-domain one, for the program and everything it starts),
+and every file the program writes, its stderr included, limited to 256 MiB (a larger write kills the process). A
+request line on the wire may be at most 4 MiB, and at most two requests may wait ahead of their replies; a longer line,
+or a third request sent ahead, ends the episode as a protocol error. Each episode is also cut at 4800 s of wall clock
+(a safety net above the budgets, which a program inside them does not reach) and then ends as it stands. Before the first episode the grader imports your module once under this regime to check that it
 defines `solve`: the import must finish within 120 s of wall clock and 120 CPU seconds (all threads together), or every
 episode scores 0; do heavy precomputation inside `solve`, not at module level. Resolve given files through
 `os.environ.get("ARB_GIVEN_DIR", os.path.expanduser("~/given"))`, write only under the run's HOME / TMPDIR. A program
@@ -73,6 +77,10 @@ process of the run account voids the contract gate.
 
 Tools: Python 3.12 (`/opt/venv/bin/python3`; call it by that path, the bare `python3` on your shell's `PATH` may be
 another interpreter) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, MuJoCo 3.16. No network in your session.
+Your sandbox has 4 CPUs and 12 GB of memory, no GPU (system tools inside it, such as `nproc` or `/proc/meminfo`, may
+show the host's larger totals); the grader's sandbox has the same, shared at verify between the grader, the cell and
+your program. The numerics pin above (`OPENBLAS_CORETYPE`, `OPENBLAS_L2_SIZE`, `NPY_DISABLE_CPU_FEATURES`) is also
+set in your session's environment.
 
 ## How you are graded (verify runs the hidden engines)
 

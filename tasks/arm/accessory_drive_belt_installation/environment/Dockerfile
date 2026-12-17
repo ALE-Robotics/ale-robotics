@@ -27,7 +27,7 @@ RUN export HOME=/root UV_CACHE_DIR=/tmp/uv-cache \
     && uv venv /opt/venv --python 3.12 \
     && uv pip install --no-cache --python /opt/venv -r /tmp/requirements.txt \
     && find /opt/venv -name '__pycache__' -type d -prune -exec rm -rf {} + \
-    && chmod -R a+rX /opt/venv \
+    && chmod -R u+rwX,go+rX,go-w /opt/venv \
     && { [ ! -d /opt/uv-python ] || chmod -R a+rX /opt/uv-python; } \
     && rm -rf /tmp/uv-cache /tmp/requirements.txt
 
@@ -84,6 +84,9 @@ ENV MPLBACKEND=Agg
 ENV MUJOCO_GL=osmesa
 ENV PYOPENGL_PLATFORM=osmesa
 ENV OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 LP_NUM_THREADS=2
+# the grader's numerics pin (cellkit.runner.NUMERICS_PIN), so the agent's shell computes as the graded program does;
+# OPENBLAS_CORETYPE never without OPENBLAS_L2_SIZE (numpy 2.5.x on Zen 4 / Zen 5)
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
 
 # Fail the build early if the toolchain is broken, prove the AGENT account can use the venv, prove an offscreen OSMesa
 # render works and that the robot model compiles; finally, nothing in the agent home is root-owned. One import line

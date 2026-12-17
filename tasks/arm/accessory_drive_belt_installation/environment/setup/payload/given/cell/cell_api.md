@@ -42,4 +42,5 @@ Every refusal is an answer carrying `error` (the client raises `CellError` with 
 | `forbidden` | a call outside this table (counted as an illegal call) |
 | `internal_error` | the cell failed inside a call (the episode may end) |
 
-A line that is not a JSON object with a `method` (or carries non-finite numbers) ends the episode.
+A line that is not a JSON object with a `method` (or carries non-finite numbers), a line longer than 4 MiB, or a third
+request sent ahead of the replies to the two before it ends the episode.
