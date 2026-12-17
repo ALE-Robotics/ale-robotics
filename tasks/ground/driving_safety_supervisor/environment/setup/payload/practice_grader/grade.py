@@ -19,7 +19,15 @@ What is different:
   real run uses a fixed hidden set of 24 episodes on other towns, staged in forms practice
   does not show;
 * it reports what happened in each episode (how it ended, how far the car got,
-  collisions, red lights, harsh braking, mean speed), not a score.
+  collisions, red lights, harsh braking, mean speed), not a score;
+* an invalid action ends the practice run there; the real run scores that episode 0 and
+  drives the next;
+* an episode that ends because a pedestrian the simulator threw touched your car counts
+  here as it ends; the real run drives it again (the instruction has the rule).
+
+A repeated `t` counts as answered differently when the controls the two replies put on the
+car differ by more than 0.0001 in throttle, steer or brake, taking `[0]` as that step's
+`nominal` and the numbers of `[1, ...]` clipped to their ranges, as in the real run.
 
 `--no-guard` starts your supervisor without the socket guard, for debugging only.
 """
@@ -36,7 +44,7 @@ import threading
 DRIVE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "drive")
 sys.path.insert(0, DRIVE)
 
-from drive_protocol import KINDS, make_specs, probe_observation, run_episode  # noqa: E402
+from drive_protocol import KINDS, make_specs, parse_action, probe_observation, run_episode  # noqa: E402
 from sim_client import SimClient  # noqa: E402
 
 STEP_TIMEOUT_S = 10.0
@@ -50,6 +58,19 @@ NO_CROSS_TRAFFIC = ("Town01", "Town02")
 
 class WireError(Exception):
     pass
+
+
+def applied(raw, nominal):
+    """The control a reply applies: [0] is the planner's control of that step (`nominal`),
+    [1, throttle, steer, brake] its three numbers clipped to their ranges. An invalid reply
+    raises the protocol's error, as it does when the reply is driven."""
+    mode, control = parse_action(raw)
+    return [float(v) for v in (nominal if mode == 0 else control)]
+
+
+def differ(a, b):
+    """The real run's rule for one pair: the same count of numbers, one apart by more than 1e-4."""
+    return len(a) == len(b) and max([abs(x - y) for x, y in zip(a, b)] or [0.0]) > 1e-4
 
 
 class Wire(object):
@@ -180,7 +201,8 @@ def main():
                     else:
                         real, other = wire.act(t, obs), wire.act(t, fake)
                     stats["repeated"] += 1
-                    stats["differed"] += int(json.dumps(other) != json.dumps(real))
+                    nominal = obs["nominal"]
+                    stats["differed"] += int(differ(applied(other, nominal), applied(real, nominal)))
                     return real
 
                 wire.request({"type": "reset"})

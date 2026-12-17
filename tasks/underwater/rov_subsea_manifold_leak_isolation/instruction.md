@@ -200,8 +200,7 @@ Critical error and totals:
   single failure cancels the rest: a disabled vehicle, a dive that runs out of time or an automatic ascent only end
   the dive.
 - Your result is the mean of the six site results, and zero when the contract above is broken. The reward is this
-  result compared with the measured value of a reference program on the same sites: that value is not disclosed, and
-  the full reward is reached slightly below it. The reference program steers by the true positions of the vehicle and
+  result itself. The task's reference program steers by the true positions of the vehicle and
   of the structure, which yours does not have; what it decides, it decides from its own sonar scans, camera frames and
   vehicle state, as yours must.
 

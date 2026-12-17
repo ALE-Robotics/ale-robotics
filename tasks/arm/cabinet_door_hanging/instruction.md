@@ -14,7 +14,7 @@ Whatever is in `/home/user/submission/` when the time ends is graded, so keep a 
 - **The right arm** has a vacuum cup on an L-shaped bracket: with the hand pointing down, the cup (radius 30 mm)
   faces forward. With vacuum on, the cup seals on the door when its face touches the door's front face square (within
   3 mm and 10 deg, the whole cup on the leaf), and then holds the door. The seal breaks, and the door is let go, when
-  vacuum is switched off or when the held load stays above 150 N or 15 N m (the moment about the cup's face centre)
+  vacuum is switched off or when the held load stays above 150 N or 7.5 N m (the moment about the cup's face centre)
   for 20 ms.
 - **The cabinet** hangs on the wall beyond the bench; nothing is below its door. Its one opening has two hinges on
   its left (+y) side, the bottom one 0.05-0.07 m and the top one 0.38-0.40 m above the hung door's bottom edge. Each
