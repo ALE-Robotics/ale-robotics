@@ -595,9 +595,9 @@ def main():
             write_verdict(verdict, diagnostic=note + "mean_pack_credit {:.5f}; probes {}/{} (lock {}); ".format(
                 measured, lock.passed if lock is not None else 0, lock.total if lock is not None else 0,
                 "ok" if lock is None or lock.ok else "FAILED") + "; ".join(lines))
-            log("measured={:.5f} anchor={} ratio={:.3f} reward={:.3f} lock={} ({}/{}, {} idle) egress={} "
+            log("measured={:.5f} anchor={} reward={:.3f} lock={} ({}/{}, {} idle) egress={} "
                 "controller_time={:.0f}s wall={:.0f}s{}".format(
-                    measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock is None or lock.ok,
+                    measured, anchor, verdict["rewards"]["reward"], lock is None or lock.ok,
                     getattr(lock, "passed", 0), getattr(lock, "total", 0), getattr(lock, "idle_skipped", 0),
                     run["egress_mode"], run["clock"].s, time.monotonic() - t_start, " " + note if note else ""))
             return True
