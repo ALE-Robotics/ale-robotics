@@ -49,8 +49,8 @@ not change). A void (the site scores 0): a prop or its slab moved > 5 cm after t
 debris touched either (secondary collapse: the mission ends). A protective stop: the robot, the kit or debris
 pressing on the survivor with > 60 N for 3 ticks stops the robot for good and ends the mission, which keeps located
 and kit as they stand, gets no return and at most 0.45 (`safety.stop_score_cap`). The robot is lost when tilted
-> 70 deg for 2 s or below z = -0.8 m (a floor gap): the mission ends. rescue_score = the mean over the sites; reward
-via the anchor (`full_at` 0.98).
+> 70 deg for 2 s or below z = -0.8 m (a floor gap): the mission ends. rescue_score = the mean over the sites; the reward
+is rescue_score itself (`anchor.json`: the reference's 1.0, and `full_at` 0.98 for its re-validation).
 
 ## 4. Realism audit (the owner's rule: the agent gets what a real team's robotics engineer would have)
 
