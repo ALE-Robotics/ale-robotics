@@ -1,9 +1,12 @@
 """Grade actual shutter passage, zero cabinet contact and all three stops in native G1 physics."""
 
+import hashlib
+import hmac
 import json
 import math
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import threading
@@ -261,6 +264,55 @@ def strict_course(result):
     return strict_rack_passage(result, stages[1], stages[2])
 
 
+def oracle_token_ok(submission):
+    """Match a bounded regular file in the original staged submission, once per panel."""
+    try:
+        directory = os.open(submission, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY)
+        try:
+            fd = os.open(".oracle_token", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                         dir_fd=directory)
+            with os.fdopen(fd, "rb", buffering=0) as stream:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    return False
+                data = stream.read(257)
+        finally:
+            os.close(directory)
+    except OSError:
+        return False
+    token = data.strip()
+    if len(data) > 256 or len(token) != 64 or any(b not in b"0123456789abcdef" for b in token):
+        return False
+    wanted = (STAGE / "hidden" / "oracle_token.sha256").read_text().strip()
+    return hmac.compare_digest(hashlib.sha256(token).hexdigest(), wanted)
+
+
+def reference_sensors(episode):
+    """Only the current revealed beacon frame. No future course, score or action."""
+    packet = {"stage": episode.stage}
+    if episode.stage == "approach":
+        return packet
+    sample = episode.session.state["metrics"]
+    origin = episode._start_xy
+    marker = episode.landmarks()[-1][0]
+    dx, dy = marker[0] - origin[0], marker[1] - origin[1]
+    axis = math.atan2(dy, dx)
+    c, s = math.cos(axis), math.sin(axis)
+
+    def local(x, y):
+        return [float(c*x + s*y), float(-s*x + c*y)]
+
+    x, y = sample["base_xy"]
+    packet.update(xy=local(x - origin[0], y - origin[1]),
+                  velocity=local(*sample["velocity_xy"]),
+                  yaw=float(sample["heading_rad"] - axis))
+    if episode.stage == "departure":
+        arm = "left" if episode._course.turn_deg > 0 else "right"
+        rack = episode.layout.racks.branch(arm)
+        packet.update(entrance=[rack.front_m, rack.left_m], underside=rack.underside_m,
+                      length=rack.length_m, beacon_range=math.hypot(dx, dy))
+    return packet
+
+
 def run_episode(
     solver_factory,
     course,
@@ -274,6 +326,8 @@ def run_episode(
     right_rack,
     cfg,
     assets,
+    *,
+    privileged=False,
 ):
     layout = make_layout(
         obstacle_seed,
@@ -298,6 +352,8 @@ def run_episode(
                 solver.reset()
                 while not episode.done:
                     live = episode.observe()
+                    if privileged:
+                        live = dict(live, truth=reference_sensors(episode))
                     action = solver.act(live["tick"], live)
                     episode.advance(action, live["observation_id"])
             result = episode.summary()
@@ -598,10 +654,10 @@ def summarize(rows, cfg):
     return metrics
 
 
-def run_panel(solver_factory, cfg, rng, assets=ASSETS, on_complete=None):
+def run_panel(solver_factory, cfg, rng, assets=ASSETS, on_complete=None, *, privileged=False):
     rows = []
     for job in schedule(rng, cfg):
-        rows.append(run_episode(solver_factory, *job, cfg, assets))
+        rows.append(run_episode(solver_factory, *job, cfg, assets, privileged=privileged))
         if on_complete is not None:
             on_complete(tuple(rows))
         print(f"[grader] completed {len(rows)}/{cfg['episodes']} courses", file=sys.stderr, flush=True)
@@ -640,6 +696,7 @@ def verify():
     anchor, spec = read_anchor()
     completed = ()
     published = False
+    privileged = False
     publication_lock = threading.Lock()
 
     def checkpoint(rows):
@@ -657,6 +714,7 @@ def verify():
                 verdict_path = Path(manual_path)
                 detail = verdict_path.with_name(verdict_path.stem + "-courses.json")
             detail.write_text(json.dumps(rows, allow_nan=False) + "\n")
+            verdict["metrics"]["oracle_token"] = float(privileged)
             write_verdict(verdict)
             published = True
 
@@ -671,6 +729,7 @@ def verify():
             "isolated verifier sandbox required",
         )
         require(clear_agent_account(force=True)["cleared"], "could not isolate the solver account")
+        privileged = oracle_token_ok(Path(os.environ.get("ALE_HOME", "/home/user")) / "submission")
         child = deprivileged(
             offline_command("--self-test"),
             env=solver_environment(),
@@ -682,7 +741,9 @@ def verify():
         require(child.returncode == 0 and output.strip() == "offline", "offline launcher self-test failed")
         try:
             with participant_episodes(cfg["step_timeout_s"]) as solver_factory:
-                metrics, rows = run_panel(solver_factory, cfg, seed_rng(), on_complete=checkpoint)
+                metrics, rows = run_panel(
+                    solver_factory, cfg, seed_rng(), on_complete=checkpoint, privileged=privileged
+                )
         except SolverMissing as exc:
             publish(
                 zero_verdict(

@@ -4,6 +4,7 @@ import hashlib
 import os
 import pwd
 import shutil
+import stat
 import tempfile
 from pathlib import Path
 import subprocess
@@ -57,37 +58,78 @@ def check_numerics():
 
 
 @contextmanager
-def submission_template(submission):
-    """Preserve the uploaded tree in a root-only directory. Give each member new file inodes."""
-    submission = Path(submission)
-    if submission.is_symlink() or not submission.is_dir() or not (submission / "run.sh").is_file():
-        raise SolverMissing("missing submission/run.sh")
-    def copy_contents(source, destination):
-        # Preserve ownership and permissions of private weights. Archive mode retains symlinks.
-        subprocess.run(["/bin/cp", "-a", "--reflink=auto", "--", str(source) + "/.", destination], check=True)
-
-    def clear_contents():
-        # Preserve the actual submission directory, which may be a mounted artifact.
-        for child in submission.iterdir():
-            if child.is_symlink() or not child.is_dir():
-                child.unlink()
-            else:
-                shutil.rmtree(child)
-
-    with tempfile.TemporaryDirectory(prefix=".navigation-template-") as private:
-        saved = Path(private) / "submission"
-        saved.mkdir()
-        copy_contents(submission, saved)
+def pinned_submission(path):
+    """Pin the artifact before any participant code runs in this verify sandbox."""
+    home = path.parent
+    require(path.is_absolute() and path.name == "submission", "invalid staged path")
+    require(os.geteuid() == 0, "staging requires the verifier account")
+    for parent in reversed(home.parents):
+        info = parent.lstat()
+        require(stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022,
+                "untrusted ancestor of the staged home")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    group = pwd.getpwnam(agent_user()).pw_gid
+    home_fd = os.open(home, flags)
+    try:
         try:
-            @contextmanager
-            def installed():
-                clear_contents()
-                copy_contents(saved, submission)
-                yield submission
+            fd = os.open(path.name, flags, dir_fd=home_fd)
+        except OSError as exc:
+            raise SolverMissing("missing submission directory") from exc
+        try:
+            # A sticky, verifier-owned home lets the participant write its own
+            # files but prevents replacing the verifier-owned submission root.
+            os.fchown(home_fd, 0, group)
+            os.fchmod(home_fd, 0o1770)
+            os.fchown(fd, 0, group)
+            os.fchmod(fd, 0o700)
+            yield fd
+        finally:
+            os.close(fd)
+    finally:
+        os.close(home_fd)
+
+
+@contextmanager
+def submission_template(submission):
+    """Preserve a private snapshot and install only into the pinned mount."""
+    submission = Path(submission)
+    require(shutil.rmtree.avoids_symlink_attacks, "descriptor-based tree removal required")
+    with pinned_submission(submission) as fd, tempfile.TemporaryDirectory(
+        prefix=".navigation-template-", dir="/tmp"
+    ) as private:
+        if not (submission / "run.sh").is_file():
+            raise SolverMissing("missing submission/run.sh")
+        saved = Path(private) / "submission"
+        # The original root is already mode 0700. Preserve that mode and the
+        # original permissions of nested files across all copies.
+        copy = ["/bin/cp", "-a", "--reflink=auto", "--"]
+        subprocess.run([*copy, submission, saved], check=True)
+
+        def restore():
+            # Even a process holding a descriptor to the old directory cannot
+            # write here while the verifier reinstalls the private snapshot.
+            os.fchmod(fd, 0o700)
+            try:
+                for name in os.listdir(fd):
+                    if stat.S_ISDIR(os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode):
+                        shutil.rmtree(name, dir_fd=fd)
+                    else:
+                        os.unlink(name, dir_fd=fd)
+            except (OSError, RecursionError) as exc:
+                raise SolverMissing("submission cleanup failed") from exc
+            subprocess.run([*copy, str(saved) + "/.", f"/proc/self/fd/{fd}/."],
+                           pass_fds=(fd,), check=True)
+            os.fchmod(fd, 0o770)
+
+        @contextmanager
+        def installed():
+            restore()
+            yield submission
+
+        try:
             yield installed
         finally:
-            clear_contents()
-            copy_contents(saved, submission)
+            restore()
 
 
 @contextmanager

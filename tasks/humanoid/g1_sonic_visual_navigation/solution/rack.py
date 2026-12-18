@@ -29,7 +29,7 @@ class RackPolicy:
     def command(self, obs, s, green, gait):
         local_tick = s.tick - s.entered
         nominal = (1 if s.turn_sign > 0 else -1) * math.pi / 2
-        if self.phase in ("survey", "align") and (
+        if "truth" not in obs and self.phase in ("survey", "align") and (
             self.entrance is None or local_tick % 4 == 0
         ):
             m = rack_from_rgbd(

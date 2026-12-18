@@ -8,7 +8,7 @@ import numpy as np
 
 from perception import shutters_from_rgbd
 from rack import RackPolicy
-from route import RoutePolicy, wrap
+from route import Estimate, RoutePolicy, rotation, wrap
 from vision import beacons, camera_arrays, gate_openings
 
 
@@ -72,20 +72,13 @@ class TemporalPolicy:
             raise ValueError(
                 "expected the next physically committed public observation"
             )
-        if self.stage == "cleared" and self.pose.leg not in ("pivot", "departure"):
-            s, action = self.after.compute(obs, self.pose)
+        truth = obs.get("truth")
+        if not truth:
+            raise ValueError("reference requires the verifier sensor channel")
+        if truth["stage"] != "approach":
+            s, action = self.revealed_stage(obs, truth)
         elif self.stage == "cleared":
-            s = self.after.integrate(obs, self.pose)
-            sight = beacons(obs["camera"], obs["observation"]["gravity_body"])
-            if self.pose.leg == "departure" or (
-                self.pose.leg == "pivot" and "green" in sight
-            ):
-                if s.leg != "departure":
-                    s = replace(s, leg="departure", entered=s.tick)
-                action = self.rack.command(obs, s, sight.get("green"), self.gait)
-                self.debug = self.rack.debug
-            else:
-                s, action = self.after.compute(obs, self.pose)
+            s, action = self.after.compute(obs, self.pose)
         else:
             s = self.after.integrate(obs, self.pose)
             gravity = obs["observation"]["gravity_body"]
@@ -200,3 +193,37 @@ class TemporalPolicy:
         self.pose = s
         self.cache = (query, action)
         return action
+
+    def revealed_stage(self, obs, truth):
+        """After the blue stop, express motion in the current beacon frame."""
+        stage = truth["stage"]
+        tick = obs["tick"]
+        first = self.pose is None or self.pose.leg != stage
+        entered = tick if first else self.pose.entered
+        s = Estimate(
+            tick, np.asarray(truth["xy"]), wrap(truth["yaw"]),
+            np.asarray(truth["velocity"]), obs["observation"]["yaw_rate_rad_s"],
+            leg=stage, entered=entered,
+        )
+        if stage == "pivot":
+            # Preserve the gait's original horizontal correction, with the pivot
+            # at the origin and the yellow beacon on the positive x axis.
+            body = rotation(s.yaw).T
+            f, y = body @ (-s.xy)
+            speed, lateral = body @ s.velocity
+            codes = self.gait.codes(
+                tick - entered, "pivot", f, y, wrap(-s.yaw), speed, s.yaw_rate, lateral
+            )
+            return s, {"rows": [{"codes": codes.tolist()}]}
+        if stage != "departure":
+            raise ValueError("unknown reference stage")
+        if first:
+            self.rack.entrance = np.asarray(truth["entrance"])
+            self.rack.heading = 0.0
+            self.rack.height = truth["underside"]
+            self.rack.length = truth["length"]
+            self.rack.goal = np.array([truth["beacon_range"] - 1.50, 0.0])
+            self.rack.phase = "align"
+        action = self.rack.command(obs, s, None, self.gait)
+        self.debug = self.rack.debug
+        return s, action
