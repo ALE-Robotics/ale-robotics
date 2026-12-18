@@ -19,8 +19,7 @@ What keeps the number honest:
 * the controller has no network while it is graded either: `run.sh` is started through
   nonet_exec.py (a seccomp filter under which only AF_UNIX sockets can be made, at the
   agent's UID, with PATH, HOME and LANG only), after a self-test that a probe started the
-  same way cannot open an internet socket. Where the filter cannot be installed, the grader
-  watches the agent account's sockets instead and scores 0 if one reaches past loopback;
+  same way cannot open an internet socket. Failure of this check is a task error;
 * a probed step is asked twice with the same `t` (the real observation and a copy whose
   joint and cart readings are shifted, in a hidden order) and only the real reply is applied;
   a step whose observation carries a picture is never probed;
@@ -97,15 +96,20 @@ def canonical(action):
     finite joint targets, the cart's three velocities (zero when left out), the latch and
     the look commands. Anything else is a protocol error."""
     try:
-        q = [float(v) for v in action["q"]]
-        base = [float(v) for v in action.get("base", [0.0, 0.0, 0.0])]
-        latch = int(action.get("latch", 0))
-        look = int(action.get("look", 0))
+        q = action["q"]
+        base = action.get("base", [0.0, 0.0, 0.0])
+        latch = action["latch"]
+        look = action.get("look", 0)
+        if not isinstance(q, list) or not isinstance(base, list) or len(q) != N_JOINTS or len(base) != 3:
+            raise ValueError
+        if any(type(v) not in (int, float) or not math.isfinite(v) for v in q + base + [latch, look]):
+            raise ValueError
+        if latch not in (0, 1) or look not in (0, 1):
+            raise ValueError
+        q = [float(v) for v in q]
+        base = [float(v) for v in base]
     except (TypeError, ValueError, KeyError, OverflowError, AttributeError):
-        raise SolverAborted("malformed action: {!r}".format(action)[:160])
-    if len(q) != N_JOINTS or len(base) != 3 or not all(math.isfinite(v) for v in q + base) \
-            or latch not in (0, 1) or look not in (0, 1):
-        raise SolverAborted("malformed action: {!r}".format(action)[:160])
+        raise SolverAborted("malformed action")
     return q + base + [float(latch), float(look)]
 
 
@@ -276,7 +280,7 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
     started = time.monotonic()
     try:
         for episode in range(run.episodes):
-            if clock.s > budget:
+            if clock.s >= budget:
                 run.budget_spent = True
                 run.outcomes.append("not run")
                 continue
@@ -285,7 +289,7 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
                 solver.reset()
                 done, t = False, 0
                 while not done:
-                    if clock.s > budget:
+                    if clock.s >= budget:
                         run.budget_spent = True
                         raise SolverAborted("the controller's time budget was spent")
                     if egress_mode == "detect" and t % SOCKET_CHECK_EVERY == 0 and agent_inet_sockets(uid):
@@ -303,8 +307,16 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
                     if obs["camera"] is not None:
                         clock.s += price
                         run.pictures += 1
+                    # A terminal reply or its picture can exhaust the budget too.
+                    if clock.s >= budget:
+                        run.budget_spent = True
+                        raise SolverAborted("the controller's time budget was spent")
                     t += 1
             except SolverAborted as exc:
+                # Protocol validation happens outside Solver.request.
+                solver._broken = True
+                if clock.s >= budget:
+                    run.budget_spent = True
                 if run.budget_spent:
                     run.outcomes.append("budget spent")
                 else:
@@ -382,7 +394,9 @@ def main():
         return
     if os.path.isdir(submission):
         hand_over(submission, uid, gid)
-    egress["mode"] = "seccomp" if egress_self_test(uid, gid) else "detect"
+    if not egress_self_test(uid, gid):
+        deadline.disarm()
+        fail("the controller network filter failed its self-test")
     log("egress guard: {}".format(egress["mode"]))
     try:
         run_episodes(config, rng, run, clock, egress["mode"], uid)

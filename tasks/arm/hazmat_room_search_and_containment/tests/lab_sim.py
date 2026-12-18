@@ -1183,7 +1183,7 @@ class LabEnv(object):
             if self.ep["hidden"]["vessel_class"][v] != cls:
                 continue                              # only the vessel of its own class
             if max(abs(p[0] - stand[0]), abs(p[1] - stand[1])) < VESSEL_INNER \
-                    and p[2] < STAND_H + VESSEL_FLOOR + BOX_HALF[2] + 0.004:
+                    and p[2] <= STAND_H + VESSEL_FLOOR + BOX_HALF[2] + 0.004:
                 if self.held is not None and self.held["name"] in ("package{}".format(k), "lid{}".format(v)):
                     return False
                 return bool(d.qpos[self.lid_adr[v]] <= LID_SHUT and float(np.linalg.norm(self._v_prev[k])) < 0.01)

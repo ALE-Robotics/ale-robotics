@@ -342,8 +342,9 @@ joint readings `q` are shifted by up to 0.02 rad and whose cart pose `base` by u
 m, rad), in either order; only the reply to the real one is applied. Answer each from the
 observation it carries, and advance whatever your controller remembers once per `t`, not once
 per request. A step whose observation carries a picture is never asked twice. A controller
-whose replies to more than half of these pairs do not differ is treated as not reading its
-input and scores zero.
+must give different replies on at least half of these pairs or it scores zero. A difference
+counts when at least one action component differs by more than 0.0001 after filling in
+the optional defaults.
 
 `READY` must arrive within 20 s of launch and every reply within 5 s. A missed deadline, a
 crash or a malformed action aborts the episode, which then counts as not contained; the
@@ -355,8 +356,7 @@ After your session the grader runs your controller on 24 hidden live episodes, e
 lab and set of packages drawn as described above. The score is the
 **containment rate**: the fraction of the 24 episodes that are won (every package secured in
 the shut vessel of its class and the lab left as it was), and the reward is that fraction
-itself. A careful reference controller wins nearly all of them, in about 1100 s of an
-episode each (at most 1430 s).
+itself.
 
 An episode lasts up to 75,000 control steps (60,000 with two packages). Your controller has a
 **time budget of 10,800 s** for the whole grading run, and it counts the controller's own time
@@ -367,8 +367,7 @@ machine takes to draw it. The simulation, the drawing of the pictures and the gr
 work are not counted, so how fast the grading machine simulates does not change your score;
 your controller's own computing does (the sandbox has 2 CPUs, which the grader shares). The
 episode under way when the budget is spent, and every episode after it, count as not won.
-The reference spends 4,700 to 5,800 s of it in 24 episodes: 1,100 to 3,200 pictures an
-episode (110 to 320 s) and 30 to 80 s of replies. A picture at every chance (every 10 steps) through a
+A picture at every chance (every 10 steps) through a
 whole 75,000-step episode would cost 750 s. The grading stage has a time
 limit of its own, set far above what the budget lets a run take; if it were ever reached, the
 episodes not finished would count as not won.

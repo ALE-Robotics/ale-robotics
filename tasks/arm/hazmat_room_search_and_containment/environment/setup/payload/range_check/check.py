@@ -24,6 +24,7 @@ comparing your own model of the cart with the range's.
 
 import argparse
 import json
+import math
 import os
 import queue
 import random
@@ -161,14 +162,21 @@ class Wire(object):
 
 
 def _numbers(action):
-    q = [float(v) for v in action["q"]]
-    base = [float(v) for v in action.get("base", [0.0, 0.0, 0.0])]
-    if len(q) != N_JOINTS or len(base) != 3:
-        raise WireError("an action needs {} joint targets and, if it has a base command, three "
-                        "velocities".format(N_JOINTS))
-    latch, look = int(action.get("latch", 0)), int(action.get("look", 0))
-    if latch not in (0, 1) or look not in (0, 1):
-        raise WireError("latch and look are 0 or 1")
+    try:
+        q = action["q"]
+        base = action.get("base", [0.0, 0.0, 0.0])
+        latch = action["latch"]
+        look = action.get("look", 0)
+        if not isinstance(q, list) or not isinstance(base, list) or len(q) != N_JOINTS or len(base) != 3:
+            raise ValueError
+        if any(type(v) not in (int, float) or not math.isfinite(v) for v in q + base + [latch, look]):
+            raise ValueError
+        if latch not in (0, 1) or look not in (0, 1):
+            raise ValueError
+        q = [float(v) for v in q]
+        base = [float(v) for v in base]
+    except (TypeError, ValueError, KeyError, OverflowError, AttributeError):
+        raise WireError("malformed action")
     return q + base + [float(latch), float(look)]
 
 
