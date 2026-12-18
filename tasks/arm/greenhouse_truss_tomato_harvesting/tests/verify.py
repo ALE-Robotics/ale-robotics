@@ -136,8 +136,6 @@ class GuardedSolver(Solver):
     counts before every request). Outside the engine (a maintainer's run as an ordinary account) `run.sh` is started
     directly, with the caller's environment."""
 
-    guard = True
-
     def request(self, message):
         if self.max_processes > 0 and not self._dead:
             self._check_processes()          # more than the cap: the row ends, run.sh is started again for the next
@@ -152,10 +150,6 @@ class GuardedSolver(Solver):
         uid, gid = _agent_ids()
         cmd = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--cwd", self.submission,
                "--", "bash", self.entry]
-        if not self.guard:
-            cmd = ["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i",
-                   "PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8",
-                   "bash", self.entry]
         try:
             return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
@@ -167,13 +161,12 @@ class GuardedSolver(Solver):
     def _pump(proc, lines):
         while True:
             try:
-                line = proc.stdout.readline(MAX_REPLY + 1)
+                raw = proc.stdout.buffer.readline(MAX_REPLY + 1)
+                if not raw or len(raw) > MAX_REPLY:
+                    break
+                line = raw.decode("utf-8")
             except (ValueError, OSError, UnicodeDecodeError):
                 break
-            if not line:
-                break
-            if len(line) > MAX_REPLY and not line.endswith("\n"):
-                break          # an oversize reply: a closed wire (the row ends there)
             lines.put(line)
         lines.put(None)
 
@@ -200,26 +193,6 @@ def egress_self_test(uid, gid):
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
-
-
-def agent_inet_sockets(uid):
-    """Count agent-UID internet sockets with a non-loopback peer (the fallback when the filter cannot be installed)."""
-    n = 0
-    for name in ("tcp", "tcp6", "udp", "udp6", "raw", "raw6"):
-        try:
-            with open("/proc/net/" + name) as f:
-                next(f, None)
-                for line in f:
-                    parts = line.split()
-                    if len(parts) < 8 or int(parts[7]) != uid:
-                        continue
-                    rem = parts[2].split(":")[0]
-                    if rem.strip("0") == "" or rem in ("0100007F", "00000000000000000000000001000000"):
-                        continue
-                    n += 1
-        except (OSError, ValueError, StopIteration):
-            continue
-    return n
 
 
 SKIP_TOPS = ("/proc", "/sys")
@@ -301,21 +274,18 @@ def snapshot_submission(workdir):
 
 def restore_submission(workdir, snap, uid, gid):
     """The submission folder as it was staged, the account's own again."""
-    for name in os.listdir(workdir):
-        fp = os.path.join(workdir, name)
-        if os.path.isdir(fp) and not os.path.islink(fp):
-            shutil.rmtree(fp, ignore_errors=True)
-        else:
-            try:
-                os.unlink(fp)
-            except OSError:
-                pass
-    for name in os.listdir(snap):
-        src, dst = os.path.join(snap, name), os.path.join(workdir, name)
-        if os.path.isdir(src) and not os.path.islink(src):
-            shutil.copytree(src, dst, symlinks=True)
-        else:
-            shutil.copy2(src, dst, follow_symlinks=False)
+    if not snap:
+        raise OSError("missing submission snapshot")
+    # Keep the staged directory in place and fail on any incomplete cleanup.
+    if os.path.lexists(workdir):
+        if not stat.S_ISDIR(os.lstat(workdir).st_mode):
+            raise OSError("submission path is no longer a directory")
+        for item in os.scandir(workdir):
+            if item.is_dir(follow_symlinks=False):
+                shutil.rmtree(item.path)
+            else:
+                os.unlink(item.path)
+    shutil.copytree(snap, workdir, symlinks=True, dirs_exist_ok=True)
     for dp, dns, fns in os.walk(workdir, followlinks=False):
         for name in dns + fns:
             os.lchown(os.path.join(dp, name), uid, gid)
@@ -325,12 +295,11 @@ def restore_submission(workdir, snap, uid, gid):
 
 def scrub_account(uid, gid, workdir, snap):
     """After the controller's processes are gone (a cell failure): nothing of the submission stays but the
-    submission itself, as it was staged (without a copy, `snap` None, the submission folder is left as it is).
+    submission itself, as it was staged.
     Returns (files removed, IPC objects removed)."""
     removed = scrub_files(uid, workdir, skip=(STAGE,))
     ipc = remove_sysv(sysv_objects(uid))
-    if snap is not None:
-        restore_submission(workdir, snap, uid, gid)
+    restore_submission(workdir, snap, uid, gid)
     return removed, ipc
 
 
@@ -549,7 +518,7 @@ def main():
     config = stage_config()
     anchor, meta = read_anchor()
     run = {"records": [], "lock": None, "rows": [], "solver": None, "egress_mode": "none", "truth": False,
-           "egress": {"hits": 0}, "clock": G.Clock()}
+           "clock": G.Clock()}
     written = []
     verdict_lock = threading.Lock()
 
@@ -562,7 +531,7 @@ def main():
             records, lock = list(run["records"]), run["lock"]
             credits = [r["credit"] for r in records]
             measured = sum(credits) / max(len(run["rows"]), len(credits), 1)
-            if zero or run["egress"]["hits"] or not math.isfinite(measured) or measured < 0:
+            if zero or not math.isfinite(measured) or measured < 0:
                 measured = 0.0
             extra = dict(lock.rewards() if lock is not None else {},
                          rows_in_set=float(len(run["rows"])),
@@ -587,7 +556,6 @@ def main():
                          steps=float(sum(r["steps"] for r in records)),
                          sim_seconds_max=float(max([r.get("sim_s", 0.0) for r in records] or [0.0])),
                          egress_guard_seccomp=1.0 if run["egress_mode"] == "seccomp" else 0.0,
-                         egress_detected=float(run["egress"]["hits"]),
                          controller_seconds=round(float(run["clock"].s), 1),
                          controller_restarts=float(getattr(run["solver"], "restarts", 0) - getattr(run["solver"], "grader_restarts", 0)),
                          grader_restarts=float(getattr(run["solver"], "grader_restarts", 0)),
@@ -637,6 +605,8 @@ def main():
             write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None, extra=secured))
             return
         uid, gid = os.getuid(), os.getgid()
+    if ROOT and uid <= 0:
+        fail("a non-root agent account is required")
     cleared = clear_agent_account()
     if not cleared.get("cleared") and not cleared.get("skipped"):
         fail("the agent's account could not be cleared before grading ({} process(es) keep coming back: {}); the "
@@ -664,16 +634,14 @@ def main():
         try:
             snap = snapshot_submission(workdir)
         except OSError as exc:
-            log("the submission could not be copied ({}): after a cell failure it is not restored".format(type(exc).__name__))
-    egress_mode = "none"
-    if ROOT:
-        egress_mode = "seccomp" if egress_self_test(uid, gid) else "detect"
-    GuardedSolver.guard = egress_mode == "seccomp"
+            fail("the verifier could not preserve the staged submission ({})".format(type(exc).__name__))
+        if not egress_self_test(uid, gid):
+            fail("the verifier could not enforce the controller socket filter")
+    egress_mode = "seccomp" if ROOT else "none"
     GuardedSolver.max_processes = int(config.get("max_processes", 64))
     run.update(rows=rows, truth=truth, egress_mode=egress_mode)
     log("egress guard: {}; oracle token: {}; {} rows in the fixed set".format(egress_mode, truth, len(rows)))
     host = CellHost(str(config.get("cell_account", "rowcell")))
-    egress = run["egress"]
     clock = run["clock"]
 
     def stop_account():
@@ -684,11 +652,9 @@ def main():
             try:
                 removed, ipc = scrub_account(uid, gid, workdir, snap)
                 log("the controller's account emptied before the retry: {} file(s) or folder(s), {} IPC object(s) "
-                    "removed; the submission {}".format(removed, ipc, "restored as staged" if snap else "left as it is"))
+                    "removed; the submission restored as staged".format(removed, ipc))
             except OSError as exc:
-                log("emptying the controller's account failed ({}): the row's retry counts as the controller's".format(
-                    type(exc).__name__))
-                return False
+                fail("the verifier could not restore the staged submission ({})".format(type(exc).__name__))
         return stopped
 
     try:
@@ -697,17 +663,13 @@ def main():
             " on a second, fresh cell" if run["canary_retries"] else "", start_s, reset_s))
         secured["cell_canary"] = 1.0
 
-        def watch(_index):
-            if egress_mode == "detect" and agent_inet_sockets(uid):
-                egress["hits"] += 1
-
         try:
             solver = clock.timed(GuardedSolver, step_timeout=float(config.get("step_timeout_s", 30)), submission=workdir)
             run["solver"] = solver
             try:
                 G.run_rows(solver, rows, truth, config,
                            lambda: host.start(float(config.get("cell_start_timeout_s", 900))),
-                           log=log, clock=clock, on_row=watch, stop_account=stop_account, progress=run)
+                           log=log, clock=clock, stop_account=stop_account, progress=run)
             finally:
                 try:
                     solver.close()
@@ -726,7 +688,6 @@ def main():
                     written.append(True)
                     write_verdict(zero_verdict(reason=str(exc)[:200], anchored=anchor is not None, extra=secured))
             return
-        watch(len(rows))
     finally:
         host.cleanup()
     cleanup_ok = kill_processes(uid) if ROOT else True

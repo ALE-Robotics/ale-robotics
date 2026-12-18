@@ -186,27 +186,36 @@ def run_rows(solver, rows, truth, config, start_cell, log=None, clock=None, on_r
     records = []
     if progress is not None:
         progress.update(lock=lock, records=records)
+
+    def record_stop_failure(index, entry):
+        records.append({"index": index, "cultivar": entry.get("cultivar"), "credit": 0.0, "ended": "cell_failed",
+                        "aborted": "the controller could not be stopped completely", "steps": 0})
+
+    cleanup_pending = False
     for index, entry in enumerate(rows):
+        if cleanup_pending:
+            cleanup_pending = not stop_account()
+            if cleanup_pending:
+                record_stop_failure(index, entry)
+                continue
         if on_row is not None:
             on_row(index)
         try:
             rec = run_row(solver, lock, clock, index, entry, truth, cfg, start_cell, log)
         except cellproc.CellError as exc:
-            stopped = stop_for_cell(solver, stop_account)
+            cleanup_pending = not stop_for_cell(solver, stop_account)
+            if cleanup_pending:
+                record_stop_failure(index, entry)
+                continue
             if log:
-                log("row {}: the cell failed ({}); the controller is stopped{} and the row runs once more".format(
-                    index, str(exc)[:300], "" if stopped else " (not completely)"))
+                log("row {}: the cell failed ({}); retrying after cleanup".format(index, str(exc)[:300]))
             try:
                 rec = run_row(solver, lock, clock, index, entry, truth, cfg, start_cell, log)
             except cellproc.CellError as again:
-                cause = None
-                if getattr(again, "controller_ran", True):
-                    cause = "the cell failed again while the controller ran beside it"
-                elif not stopped:
-                    cause = "the cell failed again; the controller's processes could not all be stopped"
-                if cause is None:
-                    raise                      # nothing of the submission was left: the grading environment's failure
-                stop_for_cell(solver, stop_account)
+                if not getattr(again, "controller_ran", True):
+                    raise  # the isolated cell failed before the controller restarted
+                cause = "the cell failed again while the controller ran beside it"
+                cleanup_pending = not stop_for_cell(solver, stop_account)
                 if log:
                     log("row {}: yield=0.0000 ended=cell_failed: {} ({})".format(index, cause, str(again)[:300]))
                 rec = {"index": index, "cultivar": entry.get("cultivar"), "credit": 0.0, "ended": "cell_failed",
