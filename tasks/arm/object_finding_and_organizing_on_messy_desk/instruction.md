@@ -217,7 +217,7 @@ used up its time budget is scored on the state it reached, scaled by the fractio
 horizon that ran; an aborted episode (protocol error, step deadline, malformed action) scores 0.
 
 The task's reported metric is `mean_episode_score`, the mean of `S` over the hidden seeds. The
-reward you are judged on is that mean relative to a hidden reference value.
+reward you are judged on is that mean itself.
 
 ## Your sandbox
 

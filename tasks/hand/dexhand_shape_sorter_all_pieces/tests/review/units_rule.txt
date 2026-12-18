@@ -1,0 +1,37 @@
+THE REGISTERED RULE OF THE FOUR UNITS PER GRADED SCENE (written and committed before the draw; drawn once)
+
+What is drawn. Each graded scene (inst_a, inst_b, inst_c, inst_d) is graded on four units: four sets of the five
+physical parameters of config.PHYSICS_BOUNDS (mu_piece, mu_cube, finger_mu_scale, mass_scale, finger_gain). The
+start state (pieces, box) and the hand-eye calibration error of a scene are the same on its four units; only the
+physical parameters differ.
+
+Unit 0. Unit 0 of every scene is the scene's existing hidden physics (tests/ref/layouts.json, entry "physics"), bit
+for bit. It was drawn once, uniformly within the bounds, when the scenes were made.
+
+Units 1, 2, 3. For every scene (in sorted order) and every parameter (in the order of config.PHYSICS_BOUNDS) the
+range [lo, hi] is cut into four equal quarters, numbered 0 to 3 from the low end. Unit 0's value v0 lies in quarter
+b0 = min(3, floor((v0 - lo) / ((hi - lo) / 4))). The three other quarters, in increasing order, are put in a random
+order by a Fisher-Yates shuffle (for i = 2, then i = 1: j uniform in 0..i, swap positions i and j; each j an unbiased
+integer by rejection from single random bytes: a byte b is accepted when b < 256 - (256 mod (i + 1)), and j = b mod
+(i + 1)) and given to units 1, 2, 3 in that order. Each of these units' values is lo + (quarter + f) * (hi - lo) / 4,
+with f uniform in [0, 1) from 53 random bits (7 random bytes read as a big-endian integer, shifted right by 3, divided
+by 2^53). So for every scene and parameter the four units' values lie one in each quarter of the range.
+
+Entropy. os.urandom, consumed in exactly this order: scene by scene, parameter by parameter, first the shuffle's bytes,
+then the 7 bytes of f for unit 1, unit 2, unit 3. Every consumed byte is recorded as hex in tests/ref/units_draw.json.
+
+The code. tests/review/draw_units.py implements this rule (its `selftest` checks the logic on a fixed byte stream;
+`draw` makes the real draw and refuses to run when tests/ref/units_draw.json exists). The draw record names the sha256
+of this file and of draw_units.py at the draw.
+
+Nothing is admitted or rejected by any plan's outcome: no plan, the reference's included, is run on a unit before the
+units are frozen. There is no redraw.
+
+The one check after the draw (a measurement, not a selection). For each of the 16 units, the scene is built with the
+unit's physics and the scene's calibration error and settled for 0.5 s exactly as the grader does
+(World(layout).settle()); each piece's settled pose is compared with the nominal settle (World({pieces, box}).settle(),
+nominal physics, no calibration error), the state the agent's start images show. Recorded per unit and piece: the
+centroid shift and the largest displacement of a hull point (sorter/geometry.json). The largest value over the 16 units
+is printed in the instruction (rounded up to 0.01 mm). Stop line, registered before the draw: if any piece of any unit
+moves by more than 0.05 mm (largest hull-point displacement), the units are NOT drawn again; the build stops and the
+case goes to the task's lead.

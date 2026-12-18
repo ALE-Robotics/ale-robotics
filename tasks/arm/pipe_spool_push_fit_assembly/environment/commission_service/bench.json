@@ -1,0 +1,66 @@
+{
+ "units": {
+  "d0": {
+   "f_ins": 23.62,
+   "stop": 0.02542,
+   "torque": 0.732,
+   "clear": 0.00022,
+   "elbow_mass": 0.141,
+   "pipe_kg_m": 0.711
+  },
+  "d1": {
+   "f_ins": 15.67,
+   "stop": 0.02323,
+   "torque": 0.917,
+   "clear": 0.00035,
+   "elbow_mass": 0.11,
+   "pipe_kg_m": 0.507
+  },
+  "d2": {
+   "f_ins": 11.57,
+   "stop": 0.02264,
+   "torque": 1.023,
+   "clear": 0.00028,
+   "elbow_mass": 0.094,
+   "pipe_kg_m": 0.603
+  }
+ },
+ "window_steps": 21600,
+ "cycle_steps": 2400,
+ "reset_steps": 300,
+ "max_benches": 2,
+ "episodes": 5000,
+ "hold": 20,
+ "silence_s": 120,
+ "draw": {
+  "rule": "tests/review/dev_units.py (module docstring)",
+  "drawn_utc": "2026-11-29T05:32:20Z",
+  "round": 0,
+  "ranges": {
+   "f_ins": [
+    10.0,
+    25.0
+   ],
+   "stop": [
+    0.02,
+    0.028
+   ],
+   "torque": [
+    0.5,
+    1.2
+   ],
+   "clear": [
+    0.0002,
+    0.0004
+   ],
+   "elbow_mass": [
+    0.08,
+    0.16
+   ],
+   "pipe_kg_m": [
+    0.45,
+    0.75
+   ]
+  }
+ }
+}
