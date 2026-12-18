@@ -33,7 +33,7 @@ record is the development tree's `DESIGN.md`; this folder is generated (see "Ass
 Per station, eleven items in integer percentage points (M1 3, M2 12, H 12, I1 8, I2 22, I3 8, D1 7, D2 5, S1 4, S2 14,
 R 5); a critical error zeroes I1-I3, S1-S2 and H of its station; station score in [0, 1], no carry-over between
 stations. `intervention_score` = contract gate x the mean of the six station scores (exact rational arithmetic);
-`reward` = clamp(intervention_score / anchor / full_at, 0, 1). The verdict's metrics are deterministic (no wall-clock
+`reward` = `intervention_score` itself (until 2026-12-03: clamp(intervention_score / anchor / full_at, 0, 1)). The verdict's metrics are deterministic (no wall-clock
 statistic); wall clock, slot layout and timelines are in the record (`/opt/arb-verify/out/plan.json`).
 
 ## Verify by hand (inside the task image, as root)
