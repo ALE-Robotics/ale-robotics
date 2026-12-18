@@ -100,7 +100,8 @@ unacknowledged (`get_state()["horn"]`).
 * **LG-101, LG-201**, magnetic level indicators: a column of orange flaps rises with the liquid on a 0 ... 100 % scale
   plate (1.1 m tall) beside it.
 * **AI-201**, residual chlorine analyser: a small red 7-segment display (16 mm digits) showing `d.dd` mg/L (Cl2); legible
-  from close up only.
+  from close up (the wrist camera) and, in an enlarged crop, in the overview camera's frame (`cell/cell_manual.md`
+  section 5).
 * **VS-102, VS-112**, sight glasses on the vent lines of the pump casing and of strainer chamber B: clear with air in
   the line, blue once liquid stands in it.
 * **Dosing drums** T-301 (drum A, duty) and T-302 (drum B, standby): translucent 20 L drums behind the dosing pump; the
