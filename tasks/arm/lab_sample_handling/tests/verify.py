@@ -554,6 +554,9 @@ def run_episodes(config, uid, egress_mode, t_start, units, workdir, truth, episo
                     if ep.env.unstable():
                         faults += 1
                         raise SolverAborted("simulation unstable")
+                if clock.s > budget:           # the step that ended the episode ran over the budget
+                    budget_exhausted = True
+                    raise SolverAborted("controller time budget exhausted")
                 if watch:
                     outside.extend(outside_processes(uid))
                     if outside:
@@ -665,9 +668,9 @@ def main():
     write_verdict(verdict)
     for line in lock.outside[:5]:
         log("outside the launcher: {}".format(line))
-    log("measured={:.5f} anchor={} ratio={:.3f} reward={:.3f} lock={} aborted={} faults={} egress={} "
+    log("measured={:.5f} anchor={} reward={:.3f} lock={} aborted={} faults={} egress={} "
         "controller_time={:.0f}s of {:.0f}s wall={:.0f}s".format(
-            measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, aborted, faults,
+            measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, faults,
             egress_mode, lock.clock.s, float(config.get("grader_budget_s", 9000)), time.monotonic() - t_start))
 
 

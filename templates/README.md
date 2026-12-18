@@ -1,9 +1,10 @@
 # The task template
 
-`task/` is a complete robotics task. It passes `ale lint` and `ale validate` as shipped,
-except that its anchor is null, so the oracle scores 0 until a measured value is recorded.
-Copy it from a checkout of this repository, rename it, and change one thing at a time from
-a state you know is green.
+`task/` is a complete robotics task. It passes `ale lint` and runs under `ale validate` as
+shipped. What its reference solution measures is not recorded yet (`tests/anchor.json`
+`value` is null), so the benchmark's gate answers `needs_anchor` with the measured value
+until it is. Copy it from a checkout of this repository, rename it, and change one thing at
+a time from a state you know is green.
 
 The folder contract is upstream's, in Harbor's task format (`task.toml`, `environment/`,
 `tests/`, `solution/`):
@@ -33,14 +34,17 @@ task/
 │       └── payload/
 │           ├── template_env.py   the agent's own copy of the environment (byte-identical
 │           │                     to tests/env.py; a test holds the two together)
-│           └── practice_grader/  a self-test on visible seeds; prints the raw metric, never a score
+│           └── practice_grader/  a self-test on visible seeds; prints the metric it measured
+│                                 there, nothing else
 ├── tests/               the grader. Absent while the agent works; uploaded root-only to
 │   │                    /opt/ale/tests at verify time
 │   ├── test.sh            `exec "${ALE_VERIFY_PYTHON:-python3}" verify.py`
 │   ├── verify.py          computes the metric under the grader's own physics, writes the verdict
 │   ├── env.py             the authoritative environment copy the grader imports
-│   ├── anchor.json        the metric and its direction, the hidden denominator, the saturation point
-│   ├── grader_config.json grader knobs: episodes, probe_rate, step_timeout_s, scoring_cap
+│   ├── anchor.json        the metric's name, and the task's record of its reference solution:
+│   │                      what it measured at review (`value`) and the tolerance of a
+│   │                      re-validation (`full_at`)
+│   ├── grader_config.json grader knobs: episodes, probe_rate, step_timeout_s
 │   └── robotics_grader/   the vendored kit (canonical copy: ../shared/; byte-equality in CI)
 └── solution/            the reference solution. `ale validate` uploads it to ~/.ale-solution and
     │                    runs it in place of the agent: same unprivileged user, timeout and network
@@ -106,8 +110,9 @@ was written: the episode then has no score, which is not the same as a zero.
 
 Everything else the grader needs travels inside `tests/`. The vendored `robotics_grader`
 package is the shared machinery: the solver wire and agent-UID spawn (`Solver`), hidden
-seeds (`seed_rng`), the probe lock (`ProbeLock`), ratio scoring (`ratio_rewards`), the
-honest zero (`zero_verdict`) and the verdict (`write_verdict`). In the engine,
+seeds (`seed_rng`), the probe lock (`ProbeLock`), the reward from what the task measured
+(`measured_rewards`), the honest zero (`zero_verdict`) and the verdict (`write_verdict`). In
+the engine,
 `write_verdict(verdict, diagnostic=text)` hands the verdict to `ale_verify.write`, which
 writes both files: `reward` at the top, the verdict's `metrics` beside it (with the
 unrounded reward as `reward_exact`), and the diagnostic text when there is one.
@@ -152,95 +157,193 @@ is compared). The instruction tells the
 agent exactly this, so an honest solver needs no special case. The lock catches a policy
 that ignores its input; it is not a proof of honesty (a solver can notice a repeated `t`
 and vary its answer on purpose), and isolation, not the lock, keeps the score honest. The
-practice grader speaks the same wire, deadlines and repeated-`t` queries included.
+practice grader speaks the same wire, deadlines and repeated-`t` queries included, and it
+counts a repeated-`t` pair with the lock's own rule (`replies_differ`: two replies with a
+different count of numbers show nothing), so its count is the one the grader will find.
+
+A probe copy must be built the way the real observation is. A simulator that steps and then
+reports reads its bodies' poses from the last step's kinematics, i.e. from the joint positions
+*before* that step, and reports the joint positions *after* it; a copy whose poses are the
+exact kinematics of its offset joints is told from the real observation by a zero residual.
+`robotics_grader.probe.stale_copy(kinematics, stale, observed, copy)` gives the copy's poses
+from the older positions plus the copy's offsets; a task whose environment file is also the
+agent's copy writes the same two lines in that file (see `arm_hidden_mechanism_box`).
+
+The solver and everything it starts run at nice 19 from their first instruction: the grader's
+own simulation and rendering share the sandbox's CPUs and are not charged to the solver, so a
+solver that keeps the CPUs busy must not be able to slow them. The kit starts the solver from
+a thread that lowers itself first and then ends; the grader's own threads are never lowered,
+because root in the sandbox cannot raise a priority back (no `CAP_SYS_NICE`). A grader must
+not lower itself either. `Solver.idle_class = True` adds the kernel's idle class. `Solver.max_processes` (0 = off) ends an episode when the
+solver's account holds more processes than that; a task that sets it says the number in its
+instruction. `robotics_grader.deadline.VerifierDeadline` gives a grader a last deadline inside
+the engine's own, so that a run that would outlive the verifier's limit ends with a verdict.
 
 After an aborted episode (a missed deadline, a crash, a malformed or missing action) the
 next `reset` stops the solver's whole process group and launches `run.sh` again, which must
 print `READY` again: a late reply left on the wire must not answer the next request. After
 `max_restarts` (3) restarts, or a restart that fails, every remaining episode aborts at
-once, and the solver is stopped first. Say so in the instruction, and charge an aborted episode a real cost (the template
-charges what standing still would cost), never drop it: a dropped episode lets a weak
-policy abort its bad starts and average only its good ones.
+once, and the solver is stopped first. Say so in the instruction, and score an aborted
+episode as what doing nothing scores (the template: 0), never drop it: a dropped episode
+lets a weak policy abort its bad starts and average only its good ones.
 
-## How validation gates
+## Scoring
 
-`ale validate` runs the task twice, each time in a fresh sandbox.
+```
+reward = clamp(measured, 0, 1)     # the task's own metric, as measured; 0 when a match lock fails
+```
+
+A task's reward is what the task itself measures: one number in [0, 1], where 0 is the worst
+outcome and 1 a perfect result. Nothing divides it. In particular it is not divided by what
+the reference solution measures, so a submission that does half of what the task asks scores
+0.5 whether the reference solution reaches 0.6 or 1.0. The grader computes the metric and
+hands it to the kit: `measured_rewards(measured, metric_name=..., locks_ok=...,
+extra=..., anchor_recorded=...)`. (`ratio_rewards(measured, anchor, ...)`, the call of the
+earlier kit, is the same function now: it still takes the reference's value, a cap and
+`full_at`, and no score depends on them.)
+
+That puts one obligation on the task: **the metric has to be the score**, a quantity in
+[0, 1] where 1 is a perfect result and higher is better. A cost (a distance, an error in
+metres), a count, a gain in percentage points or anything where lower is better is not a
+score as it is. The task redefines it in its own grader: a success rate, the fraction of
+the work done, one minus an error over the error of doing nothing. The template shows one
+such redefinition: its environment's own quantity is the distance to the goal, and its
+metric, `mean_goal_progress`, is the fraction of the starting distance that is closed,
+averaged over the steps (standing still scores 0, sitting on the goal from the first step
+would score 1). The kit does not guess a scale and does not clamp one into [0, 1]: a
+measured value outside [0, 1] (by more than 1e-6) or a call with `higher_is_better=False` is
+a task error, and the domain lint refuses a `direction` other than `higher`.
+
+Everything that is not the reward goes in the verdict's `metrics`, which `write_verdict`
+records in `verification.json` and nothing gates on: the measured value under the metric's
+name, `anchor_recorded`, probe and abort counts, and the unrounded reward as `reward_exact`.
+
+## The record of the reference solution (`tests/anchor.json`)
+
+The reference solution is review material: it shows that the task can be solved. Once a
+task is accepted it is not part of any score. `tests/anchor.json` holds the task's record
+of it:
+
+| key | what it is |
+|---|---|
+| `metric` | the name the grader reports its metric under (`metric_name=`); the registry publishes it |
+| `value` | what the reference solution measured on that metric when the task was reviewed: from a real run of the gate, never a published number. In (0, 1]; null while the task is being authored |
+| `full_at` | the fraction of `value` that a later re-validation must still reach: the tolerance for another machine or fresh hidden seeds. In (0, 1]; 1.0 when the reference solution measures the same value every time |
+| `source` | where the number came from (which run, which commit of the reference solution) |
+| `direction` | `higher`, or left out: a metric is a score |
+
+The record never appears on an agent-readable path: `tests/` is absent from the sandbox
+while the agent works, nothing under `environment/setup/payload/` may read it, and the
+instruction tells the agent what is measured, not what the reference solution measured.
+
+Size `full_at` from a measured spread, not from hope: run the gate several times and look at
+how far the reference solution's value moves between runs. This template's reference
+controller measured a `mean_goal_progress` between 0.893 and 0.898 in 100 independent runs
+of 60 episodes (mean 0.896), so the lowest run is 0.994 of the highest and `full_at: 0.98`
+leaves room for another machine; a slower controller measures 0.79 and stays far below the
+line. A metric that moves more between runs needs more episodes before it needs a lower
+`full_at` (the mean distance this template scored before spread 1.16x over 12 runs of 60
+episodes, and 1.43x at 10 episodes). Too high and a sound reference solution misses its own
+record by luck; too low and a reference solution that has stopped solving the task still
+passes.
+
+## How a task is validated: the gate
+
+A task is validated with the benchmark's gate, from the repository root:
+
+```bash
+uv run ale-onboard --gate-only tasks/<platform>/<slug> --json
+```
+
+It runs the pinned engine's `ale lint` on the repository's collections (`tasks/` and
+`templates/`; a task folder kept outside them is not linted by the gate, so lint that one
+yourself, from `vendor/ale`: `uv run ale lint <folder>`) and then `ale validate` on the
+task, reads the records of that run, and answers with one status. `ale validate` runs the
+task twice, each time in a fresh sandbox:
 
 1. Untouched: nobody touches the sandbox. `tests/` must write a real result with `reward`
-   0.0; `untouched_nonzero` fails the run otherwise. A crash fails it too
-   (`untouched_not_completed`), which is why the grader catches `SolverMissing` and writes
+   0.0. A crash is not a zero, which is why the grader catches `SolverMissing` and writes
    `zero_verdict(...)`.
-2. Oracle: `solution/solve.sh` runs in place of the agent. `tests/` must then score
-   `reward` 1.0; `oracle_not_full` fails the run otherwise.
+2. Oracle: `solution/solve.sh` runs in place of the agent, and `tests/` scores what it left.
 
-Both passes compare `reward` after the engine's two-decimal rounding and ignore every other
-value in the result. There is no per-task bar to declare. Seed-to-seed variance is absorbed
-in scoring:
+| status | meaning | what to do |
+|---|---|---|
+| `built` | the untouched pass completed with `reward` 0.0, the oracle pass completed, and the reference solution scored at or above the task's review line, `value` x `full_at` (compared with the unrounded reward, `metrics.reward_exact`), or its reward is 1.00 after rounding | the task is accepted as valid; measure its difficulty next |
+| `needs_anchor` | `value` is still null; the answer carries the measured value | write it into `tests/anchor.json` with its `source`, set `full_at`, run the gate again |
+| `needs_input` | lint refused the task, the run exceeded its deadline, no verdict came back, the sandbox side failed (`env_error`), the untouched pass did not score 0.0, the oracle pass did not complete, the reference solution is below its review line, or a grader that uses the kit does not report the metric `tests/anchor.json` declares (a grader that writes its own verdict, reporting metrics but not that name, is accepted only at a reward of 1.00); `detail` says which | fix what `detail` names |
+| `gave_up`, `error` | the spec cannot become a fair task (a hardware-dependent metric, a metric that is not a score); the tool itself failed | |
 
-```
-ratio  = clamp(measured / anchor, 0, cap)     # inverted for lower-is-better; cap = 1.5
-reward = clamp(ratio / full_at, 0, 1)         # the single gated reward key
-```
+**The engine's own gate asks for more, and is not the verdict.** `ale validate` compares
+`reward` after rounding it half-up to two decimals and asks for exactly 0.00 untouched and
+1.00 for the reference solution. Since the reward is the metric itself, a reference solution
+that measures below 0.995 gets a reward below 1.00, and `ale validate` prints `FAIL`, names
+`oracle_not_full` in the run's `validation.json` and exits with status 2. That is expected,
+and it is not a failure of the task when the gate answers `built`: the gate reads the same
+run and holds the reference solution to what it measured at review. (`untouched_nonzero`,
+`untouched_not_completed` and `oracle_not_completed` are real failures for both.)
 
-`anchor` (`tests/anchor.json` `value`) is the reference implementation's own measured
-value from a real `ale validate` run, never a published number, and never on an
-agent-readable path. It starts null: the first run measures, reports the value in the
-oracle episode's `verification.json` (`metrics`), scores 0 and fails with
-`oracle_not_full`. That is the bootstrap, not a broken task.
+An example, with this template. Its reference controller measures about 0.896, a reward of
+0.90:
 
-`full_at` (same file) is where the reward saturates to 1.0, in ratio units: the worst ratio
-an honest on-reference run lands on under fresh hidden seeds. Size it from a measured
-spread. This template measured a 1.16x spread over 12 independent 60-episode runs (1.43x at
-10 episodes, which made the gate a coin flip), so the worst honest ratio is about 0.86 and
-`full_at: 0.8` clears it with margin. Too high and an honest oracle fails its own gate by
-luck; too low and a mediocre solution reads as perfect.
+- First run, `value` null: `ale validate` prints
+  `FAIL  ...: untouched={'reward': 0.0}, oracle={'reward': 0.9}` (`oracle_not_full`). The
+  gate answers `needs_anchor` and reports `mean_goal_progress = 0.8961`.
+- Record `"value": 0.8961, "full_at": 0.98` and the `source`. The review line is
+  0.8961 x 0.98 = 0.8782.
+- Next run, on fresh hidden seeds: the reference solution measures 0.8934. `ale validate`
+  prints `FAIL` again (`oracle={'reward': 0.89}`, `oracle_not_full`); the gate answers
+  `built`, because 0.8934 is at or above 0.8782.
+- Had the run measured 0.86, or had a slower controller been put in `solution/` (it
+  measures 0.79), the gate would answer `needs_input`: below the review line. Either the
+  reference solution no longer solves the task as it did when `value` was recorded, or the
+  record came from another setup, or `full_at` leaves no room for the metric's spread.
 
-Everything that is not the gated reward (the raw metric, the capped `ratio`, probe and
-abort counts) goes in the verdict's `metrics`, which `write_verdict` records in
-`verification.json` and the engine never gates on.
+A task whose reference solution measures 1.0 passes both gates:
+`ok  ...: untouched={'reward': 0.0}, oracle={'reward': 1.0}`, and `built`.
 
 ## What a task can be
 
 The agent leaves any artifact in `/home/user/submission/`; `tests/` scores it however the
 author decides, on hidden seeds, after the agent is gone; `solution/` produces the
-reference artifact that scores full. Four shapes that fit:
+reference artifact, which shows that the task can be solved. Four shapes that fit:
 
 - a controller or agent process queried over the stdio wire (what this template ships);
-- a plan or planner that the grader executes in a simulator (success rate, path cost);
+- a plan or planner that the grader executes in a simulator (a success rate, a path cost
+  turned into a score);
 - a design artifact (URDF, mesh, parameters, generated code) that the grader loads and
   measures;
 - any program or produced file with a deterministic check.
 
-Two minimal `verify.py` skeletons for the non-wire shapes. `ratio_rewards` turns one
-measured value into the verdict, `zero_verdict` is the honest zero an absent or unusable
-submission earns, `write_verdict` hands the verdict to the engine. A planner program runs
-through `deprivileged([...])`, never as root.
+Two minimal `verify.py` skeletons for the non-wire shapes. `measured_rewards` turns the
+task's measurement, a number in [0, 1], into the verdict; `zero_verdict` is the honest zero
+an absent or unusable submission earns; `write_verdict` hands the verdict to the engine.
+`read_anchor` is there only to say whether the reference solution's value is recorded. A
+planner program runs through `deprivileged([...])`, never as root.
 
 ```python
 # read a file and score: a design artifact, or any produced file with a deterministic check
 import os
-from robotics_grader import ratio_rewards, read_anchor, stage_config, write_verdict, zero_verdict
-config, (anchor, meta) = stage_config(), read_anchor()          # grader_config.json, anchor.json
+from robotics_grader import measured_rewards, read_anchor, write_verdict, zero_verdict
+anchor, _ = read_anchor()                                        # the record of the reference solution
 path = os.path.join(os.environ.get("ALE_HOME", "/home/user"), "submission", "arm.urdf")
 if not os.path.isfile(path):                                     # absent or unusable: an honest 0
     write_verdict(zero_verdict(reason="no arm.urdf", anchored=anchor is not None)); raise SystemExit
-measured = reachable_volume(path)                                # your check, in your simulator
-write_verdict(ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5), metric_name="reachable_volume",
-                            higher_is_better=meta.get("direction", "higher") == "higher", full_at=meta.get("full_at", 1.0)))
+covered = reachable_fraction(path)                               # your check, in your simulator: the share of
+                                                                 # the required workspace the arm reaches, 0 to 1
+write_verdict(measured_rewards(covered, metric_name="workspace_coverage", anchor_recorded=anchor is not None))
 ```
 
 ```python
 # run a plan on hidden seeds and score
 import json, os
-from robotics_grader import ratio_rewards, read_anchor, seed_rng, stage_config, write_verdict, zero_verdict
-config, rng, (anchor, meta) = stage_config(), seed_rng(), read_anchor()
+from robotics_grader import measured_rewards, read_anchor, seed_rng, stage_config, write_verdict, zero_verdict
+config, rng, (anchor, _) = stage_config(), seed_rng(), read_anchor()
 path = os.path.join(os.environ.get("ALE_HOME", "/home/user"), "submission", "plan.json")
 if not os.path.isfile(path):
     write_verdict(zero_verdict(reason="no plan.json", anchored=anchor is not None)); raise SystemExit
 episodes = int(config.get("episodes", 20))
 succeeded = sum(execute(json.load(open(path)), seed=rng.seed()) for _ in range(episodes))  # your simulator
-write_verdict(ratio_rewards(succeeded / episodes, anchor, cap=config.get("scoring_cap", 1.5), higher_is_better=True,
-                            metric_name="success_rate", full_at=meta.get("full_at", 1.0)))
+write_verdict(measured_rewards(succeeded / episodes, metric_name="success_rate", anchor_recorded=anchor is not None))
 ```
 
 ## The three verify patterns
@@ -295,26 +398,35 @@ field.
    without naming it, so renames need no script edit.
 5. Solution. `solution/solve.sh` leaves the reference artifact in `/home/user/submission/`:
    run the real reference method (train here if the method trains, inside the agent-phase
-   budget), or copy in a hand-made file. Whatever scores full under your `tests/`.
+   budget), or copy in a hand-made file. Whatever solves the task under your `tests/`; what
+   it scores is recorded in step 8, and it need not be 1.0.
 6. Grader. Make `tests/verify.py` score your artifact (`tests/test.sh` stays as it is).
    The shipped `verify.py` drives a controller over the wire (adapt `run_episodes` to your
    physics);
-   for a design file, read it and measure; for a plan, execute it on hidden seeds. Keep
-   what must not vary: an absent or unusable submission is `zero_verdict`, never a crash;
-   the abort handling and the probe lock when there is a wire; the kit's scoring. Leave
-   the vendored `robotics_grader/` untouched. CI diffs it against the canonical copy and
-   fails the pull request on a difference.
+   for a design file, read it and measure; for a plan, execute it on hidden seeds. Make the
+   metric the task's score, a number in [0, 1] where 1 is a perfect result ("Scoring"
+   above). Keep what must not vary: an absent or unusable submission is `zero_verdict`,
+   never a crash; the abort handling and the probe lock when there is a wire; the verdict
+   through the kit (`measured_rewards`, `write_verdict`). Leave the vendored
+   `robotics_grader/` untouched. CI diffs it against the canonical copy and fails the pull
+   request on a difference.
 7. Instruction. Describe the deliverable (what to leave in `/home/user/submission/`) and the
-   grading protocol. The anchor is what stays hidden, not the protocol.
-8. Anchor. Set `metric` (the metric key your grader reports) and `direction` (`higher` or
-   `lower`) in `tests/anchor.json`. Leave `value` null and run `ale validate`. It fails
-   (`validation.json` says `oracle_not_full`); read the measured value off the oracle
-   episode (`<runs>/validate-*/grounded-intelligence-initiative.<slug>-oracle-*/verification.json`,
-   key `metrics`), write it in, run several more times to see the spread, set `full_at`,
-   and repeat until validate prints
-   `ok  ... untouched={'reward': 0.0}, oracle={'reward': 1.0}`.
+   grading protocol: what is measured, and that this number, between 0 and 1, is the
+   reward. The grader, the hidden seeds and the record of the reference solution stay
+   hidden, not the protocol. Do not tell the agent that its result is compared with a
+   reference solution's: it is not.
+8. Reference record. Set `metric` (the metric key your grader reports) in
+   `tests/anchor.json`, leave `value` null and run the gate
+   (`uv run ale-onboard --gate-only <task_dir> --json`). It answers `needs_anchor` with the
+   measured value (also in the oracle episode's
+   `<runs>/validate-*/grounded-intelligence-initiative.<slug>-oracle-*/verification.json`,
+   key `metrics`). Write it in as `value` with its `source`, run the gate a few more times
+   to see the spread, set `full_at`, and repeat until the gate answers `built`. `ale
+   validate` alone prints `FAIL` (`oracle_not_full`) for a reference solution that measures
+   below 0.995; the gate decides ("How a task is validated" above).
 
 The domain lint (`scripts/lint_domain.py`) enforces what the engine cannot know:
-hardware-invariant metrics, a positive metric scale, `full_at` presence, agent-visible-surface
-isolation, image hygiene, anchor provenance, a registered platform with its
-`tasks/<platform>/` placement, and the cheap static manifest checks.
+hardware-invariant metrics, a metric that is a score (`value` and `full_at` in (0, 1], no
+`direction` but `higher`), agent-visible-surface isolation, image hygiene, anchor
+provenance, a registered platform with its `tasks/<platform>/` placement, and the cheap
+static manifest checks.
