@@ -202,18 +202,35 @@ def check_numerics():
 class GuardedSolver(Solver):
     """The kit Solver, spawned through the seccomp launcher, with a reply-line cap."""
 
-    guard = True
     nproc = 0
+
+    def _exchange(self, message):
+        reply = super()._exchange(message)
+        if message["type"] == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("reset requires a true acknowledgment")
+        return reply
+
+    def act(self, t, obs):
+        # Validate both replies before the probe lock compares them. A malformed
+        # action loses the episode, but leaves the wire synchronized for reset.
+        action = super().act(t, obs)
+        if not isinstance(action, dict) or type(action.get("cams", 0)) is not int:
+            raise SolverAborted("malformed action")
+        for side in ("l", "r"):
+            values = action.get(side)
+            if not isinstance(values, list) or any(type(x) not in (int, float) for x in values):
+                raise SolverAborted("each arm requires a list of numbers")
+        try:
+            E.check_action(action)
+        except (ValueError, OverflowError) as exc:
+            raise SolverAborted("malformed action") from exc
+        return action
 
     def _spawn(self):
         secure_exec_path()               # again before every start: nothing agent-writable ahead of root's tools
         uid, gid = _agent_ids()
         cmd = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--rlimit-nproc", str(self.nproc),
                "--cwd", self.submission, "--", "bash", self.entry]
-        if not self.guard:
-            cmd = ["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i",
-                   "PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8",
-                   "bash", self.entry]
         try:
             return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
@@ -230,7 +247,7 @@ class GuardedSolver(Solver):
                 break
             if not line:
                 break
-            if len(line) > MAX_LINE and not line.endswith("\n"):
+            if len(line) > MAX_LINE or len(line.encode("utf-8")) > MAX_LINE:
                 break          # an oversize reply: a closed wire (the episode aborts)
             lines.put(line)
         lines.put(None)
@@ -259,26 +276,6 @@ def egress_self_test(uid, gid, nproc=0):
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
-
-
-def agent_inet_sockets(uid):
-    """Count agent-UID internet sockets with a non-loopback peer (detection fallback)."""
-    n = 0
-    for name in ("tcp", "tcp6", "udp", "udp6", "raw", "raw6"):
-        try:
-            with open("/proc/net/" + name) as f:
-                next(f, None)
-                for line in f:
-                    parts = line.split()
-                    if len(parts) < 8 or int(parts[7]) != uid:
-                        continue
-                    rem = parts[2].split(":")[0]
-                    if rem.strip("0") == "" or rem in ("0100007F", "00000000000000000000000001000000"):
-                        continue
-                    n += 1
-        except (OSError, ValueError, StopIteration):
-            continue
-    return n
 
 
 def stage_submission(uid, gid):
@@ -400,23 +397,17 @@ def main():
         write_verdict(zero_verdict(reason="no usable submission", anchored=anchor is not None, extra=secured))
         return
     truth = oracle_token_ok(workdir)
-    egress_mode = "seccomp" if egress_self_test(uid, gid, int(config.get("solver_nproc_limit", 0))) else "detect"
-    log("egress guard: {}; oracle token: {}; {} episodes in the fixed set".format(egress_mode, truth, len(episodes)))
-    GuardedSolver.guard = egress_mode == "seccomp"
     GuardedSolver.nproc = int(config.get("solver_nproc_limit", 0))
-    egress = {"hits": 0}
-
-    def watch():
-        if egress_mode == "detect" and agent_inet_sockets(uid):
-            egress["hits"] += 1
-
+    if not egress_self_test(uid, gid, GuardedSolver.nproc):
+        fail("the AF_UNIX-only launcher failed its self-test")
+    log("egress guard: seccomp; oracle token: {}; {} episodes in the fixed set".format(truth, len(episodes)))
     gconfig = grader_config(config)
     clock = G.Clock()                    # the controller's own time: READY, every reply, the images' fixed price
     try:
         solver = clock.timed(GuardedSolver, step_timeout=gconfig["step_timeout_s"], submission=workdir)
         try:
             records, lock = G.run_episodes(solver, episodes, units, truth, log=log, config=gconfig,
-                                           clock=clock, on_step=watch)
+                                           clock=clock)
         finally:
             try:
                 solver.close()
@@ -431,17 +422,19 @@ def main():
         return
     cleanup_ok = stop_agent_processes(uid)
     scores = [r["credit"] for r in records]
-    measured = sum(scores) / len(scores) if scores else 0.0
-    if egress["hits"] or not cleanup_ok or not math.isfinite(measured) or measured < 0:
-        measured = 0.0
+    if not episodes or len(scores) != len(episodes):
+        fail("missing records for the assigned episode set")
+    if not all(math.isfinite(x) and 0.0 <= x <= 1.0 for x in scores):
+        fail("invalid episode credit")
+    measured = sum(scores) / len(episodes) if cleanup_ok else 0.0
     extra = dict(lock.rewards(),
                  episodes_in_set=float(len(episodes)),
                  episodes_scored=float(sum(1 for r in records if r["scored"])),
                  episodes_aborted=float(sum(1 for r in records if r["reason"].startswith("aborted"))),
                  episodes_not_run=float(sum(1 for r in records if r["reason"].startswith("not run"))),
                  sim_faults=float(sum(1 for r in records if r["sim_fault"])),
-                 egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
-                 egress_detected=float(egress["hits"]),
+                 egress_guard_seccomp=1.0,
+                 egress_detected=0.0,
                  cleanup_failed=0.0 if cleanup_ok else 1.0,
                  budget_exhausted=1.0 if any("budget" in r["reason"] for r in records) else 0.0,
                  controller_seconds=round(float(clock.s), 1),
@@ -462,7 +455,7 @@ def main():
     log("measured={:.5f} anchor={} reward={:.3f} lock={} scored={} faults={} egress={} "
         "controller_time={:.0f}s of {:.0f}s wall={:.0f}s".format(
             measured, anchor, verdict["rewards"]["reward"], lock.ok,
-            extra["episodes_scored"], extra["sim_faults"], egress_mode, clock.s,
+            extra["episodes_scored"], extra["sim_faults"], "seccomp", clock.s,
             float(gconfig["grader_budget_s"] or 0), time.monotonic() - t_start))
 
 
