@@ -9,7 +9,8 @@ start temperatures (job_warm_temp). The result
 is the predicted tool tip for every condition and the predicted datum-frame position of every
 camera point for every condition (metres).
 
-What the solution may know (and uses):
+The deployed reference receives the plate pose on its first authorized
+image. The calibration fit still uses only the following public inputs:
   * arm_model.py: the manufacturer's first-order model, its nominal values, joint limits;
   * cell_data.py: the survey, radii, tool certificates, Q_HOME, the budget, speeds, timings, the
     tolerances of the first-order parameters, the camera's figures (resolution, nominal focal
@@ -54,8 +55,8 @@ and averaged with their posterior weights for the predictions.
 
 The job (plate_job.py): the probing keeps the stylus clear of the region the gauge plate may occupy
 (it is never touched); before the spheres' views, N_PLATE_VIEWS views of the plate from several
-directions; after the final fit, the plate located in 6 degrees of freedom from all its views with
-the most probable model's camera poses and intrinsics, and the two job programs planned with that model
+directions; after the final fit, the plate registered by the lab for the reference
+(or located from those views for offline studies), and the two job programs planned with the fitted model
 (`job_program`): the cold one from every link at T_AMBIENT, the warm one from the published warm start
 temperatures, the link temperatures along each predicted with the cell's heating (own joint and neighbours)
 and cooling time constant fitted to every temperature reading of the session (`thermal_fit`: the session
@@ -3018,7 +3019,7 @@ def finish(info, conditions, select=True):
     info.setdefault("timing", {})["final"] = _time.time() - t0
     t1 = _time.time()
     info["thermal"] = thermal_fit(info.get("thermal_history") or [])
-    info["job"], info["plate_pose"] = job_program(info)
+    info["job"], info["plate_pose"] = job_program(info, plate=info.get("reference_plate"))
     info["job_warm"] = None
     warm = conditions.get("job_warm_temp")
     if info["plate_pose"] is not None and warm is not None:

@@ -190,6 +190,7 @@ virtual time each command takes, how a probe stops, what a move may touch and ho
 | `time_s`, `time_left_s` | the session's virtual time used and left (s), rounded to 1 ms; `time_left_s` is negative after a command that ran past the end |
 | `probes_used`, `probes_left` | probes used and left of the session's (120; 12 in a re-qualification session) |
 | `images_used`, `images_left` | images used and left of the session's (51; 0 in a re-qualification session) |
+| `registration` | reserved field in step replies, always an empty list for your program |
 | `damaged` | true once a move has touched something, or a probe the gauge plate: the probe is broken |
 | `triggered` | true when this probe stopped on a trigger (a touch or a false trigger) |
 | `collided` | true when this move touched something, or this probe the gauge plate |

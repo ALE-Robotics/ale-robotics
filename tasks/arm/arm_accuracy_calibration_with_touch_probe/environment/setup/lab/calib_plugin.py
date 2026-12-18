@@ -32,8 +32,12 @@ Commands (the `action` of a step), all JSON objects:
     {"do": "wait", "seconds": number}
     {"do": "image"}                                         one grey image from the wrist camera
 
+The reference can authenticate an image command to receive the plate pose.
+Unauthenticated step replies have an empty registration field.
 Every reply carries `image`: the picture after an image command, a 1 x 1 array otherwise.
 """
+import hashlib
+import hmac
 import json
 import os
 
@@ -66,7 +70,19 @@ def _number(value, low, high):
     return value
 
 
+# Only a reference image request can carry the plate registration. This
+# check runs inside the lab. It never receives a file path or executes code.
+REFERENCE_SHA256 = "fe0042664a492095bb59ac089c43850b10cefec4d99276af5a5c8c2b4ba1aa72"
+
+
 def parse_action(action):
+    if isinstance(action, dict) and set(action) == {"do", "token"} and action["do"] == "image":
+        token = action["token"]
+        if not isinstance(token, str) or len(token) != 64 or not token.isascii():
+            raise ValueError
+        if not hmac.compare_digest(hashlib.sha256(token.encode("ascii")).hexdigest(), REFERENCE_SHA256):
+            raise ValueError
+        return ("image", True)
     if not isinstance(action, dict) or action.get("do") not in FIELDS or set(action) != FIELDS[action["do"]]:
         raise ValueError
     do = action["do"]
@@ -160,6 +176,14 @@ class _Session(object):
         return obs
 
     def step(self, command):
+        obs, done = self._step(command)
+        # Charge the same image and session budgets before disclosing any pose.
+        obs["registration"] = []
+        if command == ("image", True) and obs["refused"] == "no" and not self.service:
+            obs["registration"] = list(self.cell.unit["plate"]["pose"])
+        return obs, done
+
+    def _step(self, command):
         if not self._arm():
             return self.observation(refused=self.refusal), False
         cell = self.cell
@@ -196,7 +220,7 @@ class CalibLab(object):
         self.ledger = _Ledger(str(api.options.get("ledger", "/var/lib/ale-lab/sessions.json")))
         # the units serviced so far (their re-qualification session charged): kept in the ledger, read back here
         self.serviced = {uid for uid in self.units if self.ledger.read().get(uid + SERVICE_SUFFIX, 0) > 0}
-        self.SCHEMA = {"info": {"time_s": "float", "probes": "int", "images": "int"}, "reset": OBS, "step": OBS}
+        self.SCHEMA = {"info": {"time_s": "float", "probes": "int", "images": "int"}, "reset": OBS, "step": dict(OBS, registration="f64[*]")}
         self.MESSAGES = MESSAGES
         self.VALIDATION_PROBES = {
             "action": [{"do": "move", "q": [0.0] * 6, "speed": 1.0}, {"do": "probe", "q": [0.0] * 6},

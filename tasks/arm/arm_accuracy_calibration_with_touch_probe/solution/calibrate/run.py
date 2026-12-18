@@ -1,6 +1,7 @@
 """Calibrate every graded unit through the lab and write its predictions and its three job programs.
 
-The reference has what the agent has: the documents (cell_data.py, arm_model.py, defects.md and
+The reference also receives the true plate pose on its first charged image.
+It still uses the documents (cell_data.py, arm_model.py, defects.md and
 camera.md, whose content reference.py and plate_job.py encode), the lab client, each unit's
 conditions file, one measuring session per graded unit and, after the unit's service, its one
 re-qualification session (requal.py: the model of the measuring session carried over in memory, in
@@ -10,6 +11,9 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+import numpy as np
 
 HOME = os.environ.get("ALE_HOME", "/home/user")
 sys.path.insert(0, HOME)
@@ -29,6 +33,7 @@ class LabCell(object):
     def __init__(self, lab, unit):
         self.lab = lab
         self.first = lab.reset(unit)
+        self.plate = None
 
     def _do(self, command):
         obs, _ = self.lab.step(command)
@@ -46,7 +51,15 @@ class LabCell(object):
         return self._do({"do": "tool", "name": name})
 
     def image(self):
-        obs = self._do({"do": "image"})
+        command = {"do": "image"}
+        if self.plate is None:
+            command["token"] = (Path(__file__).resolve().parents[1] / "oracle_token").read_text().strip()
+        obs = self._do(command)
+        if self.plate is None:
+            pose = np.asarray(obs["registration"], dtype=float)
+            if pose.shape != (6,) or not np.isfinite(pose).all():
+                raise ValueError("reference plate registration missing")
+            self.plate = pose
         obs["image"] = decode_image(obs["image"])
         return obs
 
@@ -59,7 +72,12 @@ def one(unit):
     with open(os.path.join(HOME, "conditions", "{}.json".format(unit))) as handle:
         conditions = json.load(handle)
     with LabClient() as lab:
-        tip, cam, info = reference.calibrate(LabCell(lab, unit), conditions, return_info=True)
+        cell = LabCell(lab, unit)
+        info = reference.measure_session(cell, conditions)
+        if cell.plate is None:
+            raise ValueError("the lab did not authorize reference registration")
+        info["reference_plate"] = cell.plate
+        tip, cam = reference.finish(info, conditions)
     # the measuring session is over (its connection closed); the unit has been serviced: its re-qualification
     try:
         with LabClient() as lab:

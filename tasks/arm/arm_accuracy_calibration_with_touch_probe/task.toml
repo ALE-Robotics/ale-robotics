@@ -27,9 +27,9 @@
 # predictions are read strictly (submission_format.py) and compared with the true unit: the tool tip (95th
 # percentile 0.20 mm, largest 0.40 mm over 400 conditions) and the camera points (0.40 mm, 0.60 mm over 2000
 # errors); each of its three job programs is simulated once (calib_cell.run_job: cold and from the unit's warm start
-# on the unit as measured, cold on the serviced unit) and must do every bore without a contact. The metric is the fraction of units accepted; reward = clamp(metric / anchor / full_at, 0, 1)
-# (tests/anchor.json). The reference is not privileged: it measures the units through the same lab, with the same
-# budget and the same documents.
+# on the unit as measured, cold on the serviced unit) and must do every bore without a contact. The metric is the fraction of units accepted.
+# The reference receives the true plate pose on its first authorized image.
+# The verifier reads the same predictions and executes the same jobs for every submission.
 
 schema_version = "1.4+ale.1"
 artifacts = ["/home/user/submission"]
