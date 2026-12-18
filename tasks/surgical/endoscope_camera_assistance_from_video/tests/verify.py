@@ -74,7 +74,7 @@ RENDER_ROOT = "/opt/endosim-verify"       # the renderer account's own folder (0
 KIT_SHARED = "/opt/venv/lib/python3.12/site-packages/isaacsim/kit"   # Kit's cache / logs / data folders
 RENDER_FILES = ("__init__.py", "model.py", "tissue.py", "looks.py", "scene.py", "post.py", "render_server.py")
 NONET = os.path.join(HERE, "nonet_exec.py")   # tasks/swarm/hazard_bay_build's launcher, byte for byte (run as root)
-LIVE = {"records": [], "session": None, "lock": None, "steps": 0}   # what the deadline's verdict is made of
+LIVE = {"progress": ((), None), "lock": None, "steps": 0}   # what the deadline's verdict is made of
 
 
 def log(*parts):
@@ -89,9 +89,7 @@ class TimedSolver(Solver):
     """The kit's Solver with one budget of reply time for the whole evaluation, its program started through
     `nonet_exec.py`: no_new_privs, a seccomp filter under which socket() and socketpair() work for AF_UNIX only (no
     network, as the instruction promises), then the agent's account and a fixed environment (PATH
-    /opt/venv/bin:/usr/local/bin:/usr/bin:/bin, HOME /home/user, LANG C.UTF-8). Where the filter cannot be installed
-    (the self-test before the first start fails) the program starts through the kit's own launcher, and the metrics
-    say so (`network_filter` 0)."""
+    /opt/venv/bin:/usr/local/bin:/usr/bin:/bin, HOME /home/user, LANG C.UTF-8). A failed filter self-test is a task error."""
 
     budget_s = float("inf")
     used_s = 0.0
@@ -105,11 +103,13 @@ class TimedSolver(Solver):
             cls.filtered = egress_self_test()
             log("the controller's network filter: {}".format("on" if cls.filtered else "could not be installed"))
         if not cls.filtered:
-            return super()._spawn()
+            fail("the verifier could not enforce the controller socket filter")
         secure_exec_path()
         if self.clear_account:
             clear_agent_account()
         pw = pwd.getpwnam(agent_user())
+        if pw.pw_uid <= 0:
+            fail("a non-root agent account is required")
         cmd = [sys.executable, "-I", NONET, "--uid", str(pw.pw_uid), "--gid", str(pw.pw_gid), "--cwd", self.submission, "--",
                "bash", self.entry]
         try:
@@ -296,7 +296,7 @@ def run_procedure(index, item, steps, solver, renderer, lock, config, privileged
     """One hidden procedure. Returns its record; never raises for anything the controller does."""
     proc = procedure.generate(item["seed"], item.get("factors"), steps=steps, pool=pool)
     session = Session(proc, renderer, privileged=privileged)          # the procedure's own video latency (its rig)
-    LIVE["session"] = session
+    LIVE["progress"] = (LIVE["progress"][0], session)
     rng = lock.rng
     reason = None
     try:
@@ -335,7 +335,6 @@ def run_procedure(index, item, steps, solver, renderer, lock, config, privileged
             index, at, session.episode.takeover, steps - at))
     rec = session.episode.summary()
     rec.update(index=index, aborted=reason is not None, abort_reason=reason, facts=proc.facts())
-    LIVE["session"] = None
     log("procedure {} ({} scope {}): useful_view_fraction {:.4f} | failed: lens {:.3f} zone {:.3f} zoom {:.3f} horizon {:.3f} motion {:.3f} | "
         "lens contacts {} cleanings {} | takeover {} at {} | critical actions {} (least seen {})".format(
             index, proc.kind, proc.scope, rec["useful_view_fraction"], rec["failed_lens"], rec["failed_zone"], rec["failed_zoom"],
@@ -381,10 +380,12 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
         solver = make_solver(float(config.get("step_timeout_s", 10)))          # raises SolverMissing / SolverAborted
         state = {"budget_exhausted": False}
         records = []
-        LIVE.update(records=records, lock=lock, steps=steps * len(items))
+        LIVE.update(progress=((), None), lock=lock, steps=steps * len(items))
         try:
             for i, item in enumerate(items):
                 records.append(run_procedure(i, item, steps, solver, renderer, lock, config, privileged, state, pool))
+                # Publish the record and retire its active session in one assignment.
+                LIVE["progress"] = (tuple(records), None)
         finally:
             solver.close()
         info = {}
@@ -457,10 +458,10 @@ def deadline_verdict(config, anchor, meta):
     """The verdict when grading runs out of time ([verifier] timeout_sec): the steps judged so far count as judged,
     every step not reached counts as unusable, and the lock is judged on the pairs it has seen."""
     def write(elapsed):
-        done = list(LIVE["records"])
+        done, active = LIVE["progress"]
         usable = sum(r["usable_steps"] for r in done)
-        if LIVE["session"] is not None:
-            usable += LIVE["session"].episode.usable
+        if active is not None:
+            usable += active.episode.summary()["usable_steps"]
         lock = LIVE["lock"]
         measured = usable / max(1, LIVE["steps"])
         verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5),
