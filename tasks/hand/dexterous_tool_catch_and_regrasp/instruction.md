@@ -47,7 +47,7 @@ without you. The observation's own `throw`, `step` and `t` keys say where the ce
 observation is written to your program until your reply has been read; a reply within 20 ms is on time, a slower one
 takes effect only at the step at which it arrived (the cell runs on with your previous action meanwhile, and you do
 not see the observations in between), and one later than 100 ms is discarded. On top of that every action takes
-effect 4 steps (80 ms) after the observation it answers. Grading runs on a machine with **4 CPUs**; the cell's own
+effect 4 steps (80 ms) after the observation it answers. Grading runs on a machine with **4 CPUs and 12 GiB of memory**; the cell's own
 simulation and rendering are not charged to you, but they share those CPUs. Your program runs at the lowest CPU
 priority. Plan for a per-step reply time of a few milliseconds and check it with the practice tool. Every reply must
 in any case come within 10 s, or that run of throws ends.
@@ -56,8 +56,9 @@ Now and then the grader asks the same step `t` a second time with a slightly dif
 reported pose and finger angles a little off, the touch and force/torque readings perturbed by sensor-noise-sized
 amounts, both images shifted by a pixel or two); only the reply to the real
 observation is applied, and only that reply's time is charged; a controller whose replies never depend on its
-observation scores nothing. A controller that reads its observation needs no special case for this; do not treat a
-repeated `t` as an error.
+observation scores nothing. If any pairs are tested, at least 3% must differ in at least one submitted
+component by more than 0.0001 or the entire score is zero. Both replies must be valid actions. A repeated
+`t` is a normal request.
 
 If your controller crashes, misses the 10 s deadline or answers something that is not a well-formed action of finite
 numbers, that run of throws ends: it keeps the throws finished before that and earns nothing for the rest, and
@@ -70,4 +71,5 @@ Your controller runs **36 hidden runs of 12 throws** (432 throws; every run brin
 another, with the same `run.sh` process unless it had to be restarted. Each throw earns the credit described in
 `interface.md` (0 for a drop; 0.1 for a tool caught and held; up to 1.0 with a steady functional grasp in the
 announced grip zone, working end up, across the palm). The graded quantity is the **mean throw credit** over the 432
-throws, and that number, as measured and rounded to two decimals, is your reward.
+throws. The grader computes the unrounded mean and applies the response check described above.
+When the verifier reaches its time limit, completed throws keep their credit and unfinished throws earn zero.

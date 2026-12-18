@@ -115,6 +115,17 @@ class GuardedSolver(Solver):
     unchanged; it still clears the agent's account before the first start, sets the lowest priority around this spawn
     and owns the wire and the process group)."""
 
+    def _send(self, text, deadline, budget, what="step"):
+        if what == "step":
+            self.write_started = time.monotonic()
+        return super()._send(text, deadline, budget, what)
+
+    def _readline(self, deadline, budget, what="step"):
+        line = super()._readline(deadline, budget, what)
+        if what == "step":
+            self.reply_read = time.monotonic()
+        return line
+
     def _spawn(self):
         secure_exec_path()               # before every start, as the kit's own launcher did: nothing agent-writable
         uid, gid = agent_ids()           # ahead of root's tools on root's PATH
@@ -128,12 +139,12 @@ class GuardedSolver(Solver):
 
 
 class Deadline(object):
-    """The verify phase's own deadline (ALE_VERIFY_DEADLINE_SECONDS, when the engine sets one) less a margin, so that
+    """The verify phase's own deadline (falling back to task.toml) less a margin, so that
     a run that would outlive the verifier ends its current run of throws as aborted and still writes a verdict."""
 
     def __init__(self, margin_s):
         secs = os.environ.get("ALE_VERIFY_DEADLINE_SECONDS")
-        self.end = time.monotonic() + float(secs) - margin_s if secs else None
+        self.end = time.monotonic() + float(secs or 10800) - margin_s
 
     def expired(self):
         return self.end is not None and time.monotonic() > self.end
@@ -150,15 +161,8 @@ def checked(action):
 
 def canonical(action):
     """The numbers the probe lock compares: wrist position, wrist rotation vector, finger targets."""
-    if not isinstance(action, dict):
-        raise SolverAborted("action is not an object")
-    out = []
-    for key, n in (("wrist_pos", 3), ("wrist_rotvec", 3), ("fingers", 16)):
-        vals = action.get(key)
-        if not isinstance(vals, list) or len(vals) != n:
-            raise SolverAborted("action[{!r}] must be a list of {} numbers".format(key, n))
-        out.extend(vals)
-    return out
+    checked(action)
+    return action["wrist_pos"] + action["wrist_rotvec"] + action["fingers"]
 
 
 def perturbed_copy(wire_obs, rng):
@@ -183,9 +187,8 @@ def perturbed_copy(wire_obs, rng):
 
 
 def timed_act(solver, t, wire_obs):
-    t0 = time.monotonic()
     action = solver.act(t, wire_obs)
-    return action, time.monotonic() - t0
+    return action, solver.reply_read - solver.write_started
 
 
 def run_all(config, rng, deadline):
@@ -201,6 +204,11 @@ def run_all(config, rng, deadline):
     solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 10))
     try:
         for ep in range(episodes):
+            if deadline.expired():
+                stats["aborted_runs"] += episodes - ep
+                results.extend({"score": 0.0, "caught": False, "tool": "unthrown", "zone": None}
+                               for _ in range((episodes - ep) * throws))
+                break
             seed = rng.seed(bits=63)
             env = C.Episode(seed, n_throws=throws, render=True)
             reason = "ok"
@@ -247,10 +255,9 @@ def run_all(config, rng, deadline):
                             done_throws.append(info["throw_result"])
                         if done:
                             break
-            except SolverAborted as exc:
-                stats["aborted_runs"] += 1
-                reason = "aborted: {}".format(exc)
-            except C.ActionError as exc:
+            except (SolverAborted, C.ActionError) as exc:
+                # Validation failures outside Solver.request also require a restart.
+                solver._broken = True
                 stats["aborted_runs"] += 1
                 reason = "aborted: {}".format(exc)
             env.close()

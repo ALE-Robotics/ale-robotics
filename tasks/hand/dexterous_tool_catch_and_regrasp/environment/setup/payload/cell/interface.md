@@ -78,8 +78,9 @@ whose length is a multiple of four brings every tool equally often, in random or
 release point and the toss, the spin, the tool's exact size (a few percent), how its mass is spread between handle
 and metal parts (the head of a hammer is heavier on some), and the friction between tool and fingers. The
 observation names the tool from the start of the throw; **the grip zone wanted for this throw (`zone`) is announced
-2.0 s after the throw starts** (after any catch). The job always wants the other grip: if the hand holds the tool at
-that moment, the zone announced is the one whose centre is farther from where the hand holds it.
+2.0 s after the throw starts** (after any catch). If at least two distinct hand links touch the tool at that moment,
+the zone announced is the one whose centre is farther from the power-grasp point projected
+onto the tool axis. Otherwise the cell uses the zone drawn at the start of the throw.
 
 ## Observation
 
@@ -96,7 +97,7 @@ One JSON object per step:
 | `arm_q`, `arm_qd` | the arm's 7 joint positions (rad) and velocities (rad/s), joint 1 (base) to joint 7 (flange) |
 | `finger_q`, `finger_qd`, `finger_tau` | the 16 joint angles, velocities and actuator torques |
 | `touch` | 21 numbers: total normal contact force (N) on each link, in this order: palm; ff base, proximal, medial, distal, tip; mf (same five); rf (same five); th (same five) |
-| `ft_force`, `ft_torque` | the wrist force/torque sensor between the flange adapter and the palm: the force and moment the arm applies to the hand (palm, fingers and anything they hold), at the origin of H, in the H frame (N, N m). **It is not tared**: at rest it carries the hand's own weight (0.645 kg, centre of mass above) and that weight's moment, which shift with the finger posture and the hand's orientation. Measured at the home pose (fingers down), open hand: force (0.00, 0.00, -6.32) N, torque (-0.05, -0.03, 0.00) N m; closed fist: force (0.00, 0.00, -6.32) N, torque (0.01, 0.05, 0.00) N m. A held tool adds its weight and the moment of its weight about H's origin, plus contact and inertial loads |
+| `ft_force`, `ft_torque` | the wrist force/torque sensor between the flange adapter and the palm: the force and moment the arm applies to the hand (palm, fingers and anything they hold), at the origin of H, in the H frame (N, N m). **It is not tared**: at rest it carries the hand's own weight (0.645 kg, centre of mass above) and that weight's moment, which shift with the finger posture and the hand's orientation. The first reading can include a startup transient. Measured after settling at the home pose (fingers down), open hand: force (0.00, 0.00, -6.32) N, torque (-0.05, -0.03, 0.00) N m; closed fist: force (0.00, 0.00, -6.32) N, torque (0.01, 0.05, 0.00) N m. A held tool adds its weight and the moment of its weight about H's origin, plus contact and inertial loads |
 | `img_side`, `img_head` | the two camera images, 192 x 144 RGB (see below) |
 
 On the wire each image is `{"dtype": "uint8", "shape": [144, 192, 3], "b64": <base64 of the raw RGB bytes,
@@ -111,7 +112,7 @@ row-major, top row first>}`; decode with
 
 `wrist_pos` and `wrist_rotvec` are the target pose of the hand frame H in the world: its origin and its orientation
 as a rotation vector (axis times angle, rad) taking world axes to H's axes. The arm's limits above apply.
-`fingers` are the 16 joint position targets. Every number must be finite.
+`fingers` are the 16 joint position targets. Use flat JSON arrays of finite numbers, each with absolute value at most 1,000,000.
 
 ## Cameras
 
@@ -136,13 +137,14 @@ three links of the hand for at least 90 % of that time). A held tool earns a cat
 throw (t from 7.0 s to 9.0 s): the grip zone and the two orientation factors are measured on its final frame, the
 steadiness over the whole window:
 
-1. **Grip zone**: the power-grasp point of the hand, H = (0.03, 0, -0.01), lies on the tool's axis within the
-   requested zone of the handle (`tools.md`); the credit falls linearly to 0 over 2 cm outside it.
+1. **Grip zone**: the power-grasp point of the hand, H = (0.03, 0, -0.01), projects onto the tool's axis within the
+   requested zone of the handle (`tools.md`). The credit falls linearly to 0 over 2 cm outside it in nominal tool units.
 2. **Working end up**: the tool's axis from butt to working end points up: full credit within 20° of vertical,
    none beyond 45°.
 3. **Across the palm**: the tool's axis lies along the hand's Y axis (a power grasp across the palm, not a pinch
    along the fingers): full credit within 30°, none beyond 55°.
-4. **Steady**: over the hold window neither the tool moves in the hand nor the hand moves in the world by more
-   than 1 cm (full credit), falling to none at 3 cm.
+4. **Steady**: measure the largest displacement from the first hold frame of the tool origin in the hand
+   and of the hand origin in the world. Use the larger of the two distances. Credit is full up to 1 cm
+   and falls linearly to zero at 3 cm.
 
 Where the hand is in the workspace during the hold, and how it got the tool there, is up to you.

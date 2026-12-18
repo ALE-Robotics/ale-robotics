@@ -65,15 +65,19 @@ def main():
     proc = subprocess.Popen(["bash", "run.sh"], cwd=a.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             text=True, bufsize=1)
 
-    def ask(msg):
-        proc.stdin.write(json.dumps(msg) + "\n")
+    def ask(msg, timed=False):
+        text = json.dumps(msg) + "\n"
+        started = time.monotonic()
+        proc.stdin.write(text)
         proc.stdin.flush()
         while True:
             line = proc.stdout.readline()
             if not line:
                 raise RuntimeError("your controller exited")
+            elapsed = time.monotonic() - started
             if line.strip():
-                return json.loads(line)
+                reply = json.loads(line)
+                return (reply, elapsed) if timed else reply
 
     t0 = time.time()
     while True:
@@ -94,9 +98,7 @@ def main():
     while not done:
         if a.video:
             frames.append(np.concatenate([decode(obs["img_side"]), decode(obs["img_head"])], 1))
-        s = time.monotonic()
-        rep = ask({"type": "act", "t": k, "obs": obs})
-        el = time.monotonic() - s
+        rep, el = ask({"type": "act", "t": k, "obs": obs}, timed=True)
         times.append(el)
         action = rep["action"]
         n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)

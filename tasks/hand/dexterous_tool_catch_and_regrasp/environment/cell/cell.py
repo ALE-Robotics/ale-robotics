@@ -630,6 +630,12 @@ ACTION_ABS_MAX = 1e6      # a finite value larger than this ends the run as a ma
 
 def parse_action(a, nu=16):
     """action = {"wrist_pos": [3], "wrist_rotvec": [3], "fingers": [16]} (world frame; radians)."""
+    if not isinstance(a, dict):
+        raise ActionError("action must be a JSON object")
+    for key, n in (("wrist_pos", 3), ("wrist_rotvec", 3), ("fingers", nu)):
+        values = a.get(key)
+        if not isinstance(values, list) or len(values) != n or any(type(v) not in (int, float) for v in values):
+            raise ActionError(f"{key} must be a flat list of {n} numbers")
     try:
         pos = np.asarray(a["wrist_pos"], float).reshape(3)
         rv = np.asarray(a["wrist_rotvec"], float).reshape(3)
