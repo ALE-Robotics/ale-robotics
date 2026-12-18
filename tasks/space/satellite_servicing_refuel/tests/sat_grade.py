@@ -22,7 +22,6 @@
 import hashlib
 import math
 import time
-import zlib
 
 import mujoco
 import numpy as np
@@ -39,23 +38,15 @@ SELFTEST_SEED = 1           # the render self-test's episode (not a graded seed)
 
 
 def flat_action(action):
-    """An action as one list of numbers for the kit's comparison (joint targets, rates, thrust, roll torque, the
-    switches)."""
-    if not isinstance(action, dict):
-        return action
-    out = []
-    for k in ("q", "qd", "thrust", "tau_ff"):
-        v = action.get(k)
-        if isinstance(v, list):
-            out += [x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0.0 for x in v]
-    rt = action.get("roll_torque")
-    out.append(rt if isinstance(rt, (int, float)) and not isinstance(rt, bool) else 0.0)
-    for k in ("grip", "engage", "release", "tool_change", "gains"):
-        out.append(float(zlib.crc32(str(action.get(k)).encode()) % 997))
-    for k in ("berth", "heat", "done"):
-        out.append(1.0 if action.get(k) is True else 0.0)
-    c = action.get("cams", 0)
-    out.append(c if isinstance(c, int) and not isinstance(c, bool) else 0)
+    """Compare validated commands in fixed slots, using the simulator's defaults."""
+    a = E.check_action(action)
+    out = a["q"] + a["qd"] + a["thrust"] + a["tau_ff"]
+    torque = a["roll_torque"]
+    out.extend([float(torque is not None), 0.0 if torque is None else torque])
+    for key, choices in (("grip", ("open", "close")), ("engage", tuple(E.MATES)),
+                         ("release", tuple(E.MATES)), ("tool_change", E.TOOLS), ("gains", E.GAINS)):
+        out.append(float(((None,) + choices).index(a[key])))
+    out.extend(float(a[k]) for k in ("berth", "heat", "done", "cams"))
     return out
 
 

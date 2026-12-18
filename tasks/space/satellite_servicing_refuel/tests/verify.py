@@ -194,7 +194,7 @@ class GuardedSolver(Solver):
                 break
             if not line:
                 break
-            if len(line) > MAX_LINE and not line.endswith("\n"):
+            if len(line.removesuffix("\n").encode("utf-8")) > MAX_LINE:
                 break          # an oversize reply: a closed wire (the episode aborts)
             lines.put(line)
         lines.put(None)
@@ -321,7 +321,9 @@ def load_episode_set(config, units, path=EPISODES):
     with it (a task error otherwise, never the agent's)."""
     with open(path) as fh:
         data = json.load(fh)
-    eps = [(str(e["unit"]), int(e["seed"])) for e in data["episodes"]]
+    eps = [(e["unit"], e["seed"]) for e in data["episodes"]]
+    if not eps or any(not isinstance(u, str) or type(s) is not int for u, s in eps):
+        raise RuntimeError("expected nonempty episodes with string client names and integer seeds")
     reps = int(config.get("episodes_per_unit", 1))
     counts = Counter(u for u, _s in eps)
     if set(counts) != set(units) or any(n != reps for n in counts.values()):
@@ -377,6 +379,8 @@ def main():
         return
     truth = oracle_token_ok(workdir)
     egress_mode = "seccomp" if egress_self_test(uid, gid, int(config.get("solver_nproc_limit", 0))) else "detect"
+    if egress_mode != "seccomp":
+        fail("the socket restriction self-test failed")
     log("egress guard: {}; oracle token: {}; {} episodes in the fixed set".format(egress_mode, truth, len(episodes)))
     GuardedSolver.guard = egress_mode == "seccomp"
     GuardedSolver.nproc = int(config.get("solver_nproc_limit", 0))

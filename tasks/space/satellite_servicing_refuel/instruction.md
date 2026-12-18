@@ -94,17 +94,20 @@ Stdout carries only these messages; log to stderr. `~/helpers/wire_skeleton.py` 
 
 **Repeated steps.** About 1 % of steps are asked twice with the same `t`, in a hidden order: once with the real
 observation, once with a copy whose joint angles are moved by up to 1 mrad, joint rates by up to 1 mrad/s, joint
-torques by up to 0.05 N m, the servicer's position by up to 2 mm, velocity by up to 1 mm/s, attitude by up to
-0.5 mrad, body rates by up to 0.5 mrad/s and the tool temperature by up to 0.3 deg (frames unchanged). Only the reply
-to the real one is applied. If fewer than 10 % of the pairs get replies that differ (by more than 1e-4 in some
-number), the whole run scores 0. A controller whose replies depend on its readings (joint targets from the measured
-joints, thrust from the navigation) passes; a replayed action stream, a cache keyed by `t`, or motions computed from
-images alone do not.
+torques by up to 0.05 N m, the servicer's position by up to 2 mm, velocity by up to 1 mm/s, attitude by a random
+rotation (0.5 mrad noise scale, no hard angular bound), body rates by up to 0.5 mrad/s and the tool
+temperature by up to 0.3 deg (frames unchanged). Only the reply to the real one is applied.
+If fewer than 10 % of the pairs get replies that differ (by more than 1e-4 in some
+number), the whole run scores 0. Both replies must be valid. Omitted fields take their defaults before
+comparison. A different switch, mode or camera mask also counts as a difference. A controller that responds
+to small changes in measured joints or navigation can pass this check. Replaying the same actions, caching
+by `t` or relying on images alone can fail it.
 
 **Failures and budgets.** A crash, a late or oversize reply or a malformed action scores that episode 0 and grading
 goes on (after a crash or a late reply the next episode restarts the controller; after 3 restarts the rest score 0).
 Your controller has 9000 s of its own time over the run (the waits for READY, resets and replies, plus 0.1 s per
-frame asked for); when it runs out, the rest score 0. The simulation's own time is not counted. Your controller runs
+frame requested by the applied action, with no additional frame charge for the perturbed reply).
+When it runs out, the rest score 0. The simulation's own time is not counted. Your controller runs
 as one process for the whole run. It cannot open internet sockets; leftover processes the grader cannot stop score
 the run 0.
 
