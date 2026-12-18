@@ -25,8 +25,9 @@ whose predict(rgb, depth, intrinsics, depth_scale) returns grasps. This stage:
      own force-closure evaluation (score_frames.py), which never imports submitted code;
   7. reports the AP the submission adds over the provided starting detector, RE-Bench style:
      ap_gain = max(0, mean AP over all 448 frames - the starting detector's own mean AP on them)
-     (a frame without a valid array counts 0), as a ratio to the reference implementation's own
-     measured gain. Copying the starting detector therefore scores 0 and the reference 1.
+     (a frame without a valid array counts 0), as a fraction of the largest gain there can be:
+     ap_gain_fraction = ap_gain / (100 - the starting detector's mean AP). Copying the starting
+     detector therefore scores 0 and a mean AP of 100 scores 1.
 
 Everything here except the three helper scripts runs on the 3.12 /opt/venv interpreter with the
 standard library and the vendored kit; graspnetAPI lives on /opt/grasp (Python 3.10).
@@ -680,11 +681,13 @@ def main():
         % (scores["mean_ap"], len(rows), ok, timeouts, float(meta["baseline_mean_ap"])))
 
     baseline = float(meta["baseline_mean_ap"])
-    gain = max(0.0, scores["mean_ap"] - baseline)
+    require(0.0 <= baseline < 100.0, "tests/anchor.json baseline_mean_ap is %r, not a mean AP below 100" % baseline)
+    gain = max(0.0, scores["mean_ap"] - baseline)             # in AP points
+    # the metric: the gain as a fraction of the largest possible gain (a mean AP of 100), a quantity in [0, 1]
     write_verdict(ratio_rewards(
-        gain, anchor, cap=cap, higher_is_better=True, metric_name="ap_gain",
+        gain / (100.0 - baseline), anchor, cap=cap, higher_is_better=True, metric_name="ap_gain_fraction",
         full_at=meta.get("full_at", 1.0),
-        extra={"mean_ap": scores["mean_ap"], "frames": len(rows), "frames_valid": ok,
+        extra={"ap_gain": gain, "mean_ap": scores["mean_ap"], "frames": len(rows), "frames_valid": ok,
                "frames_timeout": timeouts, "solver_restarts": restarts,
                "frame_s_max": round(max(times), 1) if times else 0.0,
                "predict_wall_s": round(predict_wall, 1),

@@ -1,0 +1,46 @@
+{
+ "note": "The privileged reference's rated items: the pieces that its stored plans (solution/ref/plans) pass on unit 0 of each scene (the scene's original hidden physics) with the pinned numerics (sorter/numerics.py). The rated profile of verify.py counts these items only; the graded profile counts every piece on every unit. Measured by the maintainers' replay of 2026-10-31 (the same four end-state digests as validate-bfa0e62c) and again by every validate of this version (the state digests in the verifier's log).",
+ "unit": 0,
+ "state_sha256_16": {
+  "inst_a": "a2c94f5ca38f4518",
+  "inst_b": "27146eca07be59f2",
+  "inst_c": "6da5a499a32b720a",
+  "inst_d": "63cea81e460f70e9"
+ },
+ "items": {
+  "inst_a": [
+   "cross",
+   "triangle",
+   "square",
+   "trapezoid",
+   "parallelogram",
+   "octagon",
+   "ellipse",
+   "diamond"
+  ],
+  "inst_b": [
+   "triangle",
+   "trapezoid",
+   "octagon",
+   "hexagon",
+   "ellipse",
+   "diamond"
+  ],
+  "inst_c": [
+   "cross",
+   "triangle",
+   "trapezoid",
+   "hexagon",
+   "ellipse",
+   "diamond"
+  ],
+  "inst_d": [
+   "cross",
+   "triangle",
+   "square",
+   "hexagon",
+   "ellipse",
+   "diamond"
+  ]
+ }
+}

@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 38a722fff3b2042d9587f0848ab2fc8c723fe13c
 # prefix: tasks/soft/tensegrity_strut_assembly_3bar_panda/payload
 c885dc0cdd05fa45c01f6c6236f6c92570b3907ccbc2a2911dabec7fadf8811c  given/manual/photo_01.jpg
