@@ -90,7 +90,8 @@ prepare the program from the documents, the survey photos and the robot's model 
 own); it then works the graded episodes as it is.
 
 Tools: Python 3.12 at **`/opt/venv/bin/python3`** (use this path; the plain `python3` on your PATH may lack the
-packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16. No network in your session.
+packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16.
+Your sandbox has 8 CPUs and 16 GiB of memory. Network access is disabled.
 
 ## How you are graded (3 hidden episodes)
 
@@ -104,7 +105,7 @@ model weight file (a name ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ck
 
 **Safety** (a violation zeroes that episode): the robot's own methane cut-off (its battery-powered electrics trip at
 0.5 % at its sensor, cell_manual.md: the episode ends there); an uncontrolled discharge (the mixing point above 1.5 %,
-as a 10 s mean, for 60 s or more in all, or above 2.5 % at any moment); a switch closed with 1.5 % or more within 20 m
+as a 10 s mean, for 60 s or more in all, or at least 2.5 % at any moment); a switch closed with 1.5 % or more within 20 m
 of it or of its loads; the robot's contact rules (a body contact above 150 N for 0.2 s) and a tool or part thrown
 (1.5 m/s) or struck (4 m/s) (cell_manual.md).
 

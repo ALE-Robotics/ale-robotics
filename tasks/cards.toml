@@ -257,6 +257,12 @@ summary = "Turn clips of people moving objects with both hands into joint target
 platforms = ["hand"]
 stages = ["behavior"]
 
+[coal_heading_gas_discharge_and_power_restoration]
+title = "Restore ventilation and power in a mine"
+summary = "Program a Unitree G1 to investigate a stopped fan, restore ventilation, survey gas levels and bring a simulated mine heading back into service."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
 [furniture_assembly_from_drawings]
 title = "Assemble a bookcase with two humanoids"
 summary = "Program two Unitree G1 humanoids to build a flat-pack bookcase exactly as its drawings show and stand it where the floor plan says."
