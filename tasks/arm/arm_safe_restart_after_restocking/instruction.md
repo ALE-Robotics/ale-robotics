@@ -33,12 +33,14 @@ cwd `/home/user/submission`, under your account.
 {"type": "close"}                 -> {"ok": true}, then exit
 ```
 
-Print `READY` within 120 s and answer every request within the deadline in
+Print `READY` within 8 s and answer every request within the deadline in
 `docs/spec.md`. Keep stdout clean — diagnostics go to stderr. The same `t` may
 be queried more than once with a different `depth` frame (the grader probes
 that your answer actually depends on what you saw); answer each request from
 its own observation and use `t` as the step index — a policy that ignores its
-input, replays a recorded sequence or returns a constant scores zero. After an
+input, replays a recorded sequence or returns a constant scores zero.
+If any pairs are tested, at least 31% of them must differ in speed override
+by more than 0.0001 or the entire run scores zero. After an
 abort the grader restarts `run.sh` for the next episode (3 restarts max), so
 it must start cleanly a second time.
 
@@ -54,8 +56,9 @@ path. There is no network access.
 - `docs/kinematics.py` — the public kinematics, capsule model and camera
   model of the nominal arm.
 - `practice/run_practice.py` — runs your submission over the same wire,
-  deadlines and probes against a compiled practice simulator on generated
-  practice episodes, and prints raw outcomes per episode; `--trace` dumps the
+  reply deadlines and probes against a compiled practice simulator on generated
+  practice episodes. Practice allows 120 s for `READY`. Grading allows only
+  8 s. The runner prints raw outcomes per episode. `--trace` dumps the
   ground truth of a practice episode for debugging
   (`/opt/venv/bin/python3 /home/user/practice/run_practice.py --help`).
 - `examples/passthrough/` — the smallest valid wire skeleton.

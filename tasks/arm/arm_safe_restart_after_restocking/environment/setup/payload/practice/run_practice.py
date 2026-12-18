@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Practice runner: drives a submission folder's run.sh over the same wire,
-deadlines, restarts and probe generator as the grader, on episodes drawn from
+reply deadlines, restarts and probe generator as the grader. Practice allows
+120 s to print READY. Grading allows 8 s. Practice episodes come from
 the public practice scene stream (salt "practice"), stratified across the
 scene families.
 

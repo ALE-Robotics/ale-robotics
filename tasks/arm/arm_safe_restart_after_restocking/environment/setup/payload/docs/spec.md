@@ -209,7 +209,9 @@ time per episode.
 The grader also probes: on some periods it asks the same
 `t` twice with different `depth` frames and checks that your answer actually
 depends on what you saw. A guard that ignores its input, replays a recorded
-sequence, or returns a constant scores zero.
+sequence, or returns a constant scores zero. If any pairs are tested,
+at least 31% must differ in speed override by more than 0.0001 or the
+entire run scores zero.
 
 ## The wire
 
@@ -221,7 +223,7 @@ sequence, or returns a constant scores zero.
 {"type": "close"}                 -> {"ok": true}, then exit
 ```
 
-- Print `READY` within `120 s` of launch; answer every request within **2 s**.
+- Print `READY` within 8 s of launch in grading and 120 s in practice. Reply to each request within **2 s**.
 - stdout is the wire — diagnostics to stderr only.
 - The same `t` may be queried more than once (probes). Answer each request
   from the observation it carries; `t` is the step index, not a request
