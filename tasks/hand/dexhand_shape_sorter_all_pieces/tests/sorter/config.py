@@ -61,8 +61,9 @@ LID_OFFSET = (0.003, 0.0, 0.125025)   # lid frame relative to the body frame (fr
 TABLE_SIZE = (1.0, 0.8, 0.04)         # top face at z = 0
 PIECE_DENSITY = 390.0                 # kg/m^3 (public prefab)
 MU_PIECE, MU_TABLE, MU_BOX = 0.8, 0.6, 0.6
-# Per-scene physics (world.physics_params). Nominal = the values above; the graded hidden scenes draw each parameter
-# once, uniformly within PHYSICS_BOUNDS (values hidden).
+# Physics of one run (world.physics_params). Nominal = the values above. Each graded scene is run on four units; a
+# unit's values lie within PHYSICS_BOUNDS, and for every parameter the four units' values lie one in each quarter of
+# its range (values hidden).
 PHYSICS_NOMINAL = {"mu_piece": MU_PIECE, "mu_cube": MU_BOX, "finger_mu_scale": 1.0, "mass_scale": 1.0, "finger_gain": 1.0}
 PHYSICS_BOUNDS = {"mu_piece": (0.5, 1.1), "mu_cube": (0.35, 0.85), "finger_mu_scale": (0.6, 1.4), "mass_scale": (0.6, 1.6),
                   "finger_gain": (0.6, 1.4)}
