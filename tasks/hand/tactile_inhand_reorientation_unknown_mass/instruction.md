@@ -101,8 +101,7 @@ Two events end an episode early:
 
 `episode_score` is the mean of the four credits. Your result, **`reorientation_score`**, is the mean of the
 episode scores over the **12 graded episodes** (6 shapes x 2 parts, each with its own parameters, starting
-pose and targets, in a fixed hidden order). It is on [0, 1]; your reward is that score relative to a
-reference controller that is told the true state of the part.
+pose and targets, in a fixed hidden order). Your reward is the reorientation score on [0, 1].
 
 ## Deliverable and grading
 
@@ -124,8 +123,8 @@ Deadlines: print `READY` within 120 s of launch, and answer every request within
 single budget per request, timed from when the request is sent: blank or partial lines count against the
 same 30 s and do not buy more time, so emit nothing but your one JSON reply. A missed deadline, a reply
 that is not one JSON object with an `action` as above (16 finite numbers), a reply line longer than
-64 KiB, or a crash **aborts** the episode: it ends there, the credits already earned stand and the rest
-score 0.
+64 KiB, or a crash **aborts** the episode. The entire episode scores 0, including any targets
+already completed. Running out of the separate controller budget follows the rule below.
 
 **Controller budget.** Every episode has a budget of 600 s of controller time: the time the grader
 waits for your controller, from its launch to `READY` and the `reset` reply, then every reply, each timed
