@@ -224,6 +224,12 @@ class ResidualProcesses(RuntimeError):
 
 def as_commands(raw, n):
     """An N x 3 finite float array, or None."""
+    # JSON strings and booleans are not numeric motor commands. NumPy would coerce both.
+    if not isinstance(raw, list) or len(raw) != n:
+        return None
+    if any(not isinstance(row, list) or len(row) != 3
+           or any(type(v) not in (int, float) for v in row) for row in raw):
+        return None
     try:
         arr = np.asarray(raw, dtype=float)
     except (TypeError, ValueError, OverflowError):

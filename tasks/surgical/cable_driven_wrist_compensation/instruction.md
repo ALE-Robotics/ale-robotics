@@ -70,9 +70,11 @@ Each episode's `desired` is N rows (N = 4000 for a 20 s episode) of the wrist po
 ```
 
 One entry per requested episode with the same `id`, and exactly N rows of three finite motor
-commands in radians. Row k is the command the drive sends at `t_k` and holds until `t_{k+1}`.
-The episodes are run on the instrument right after its calibration recording, back to back
-in the request's order; the drive does not settle the wrist in between (see the datasheet).
+commands in radians. Use JSON numbers for all three values. The drive sends row k at `t_k`.
+It holds each command for 5 ms except the final command of a recording or episode, which
+it holds for 0.500 s in total. Episodes follow the calibration recording in request order.
+The motor and cable states carry over after each final hold. The drive never repeats the
+initial dither.
 
 ## How it is graded
 
@@ -86,8 +88,8 @@ reaches, holds, small fast corrections, grasps and suturing arcs across the wris
 range. It must finish within 10 minutes per instrument on 2 CPU cores and 4 GB of memory.
 
 Each episode's commands are then played on its instrument. From run to run the cables and the
-servos behave slightly differently, by a few percent. At every command instant after the
-first 0.25 s the positions of both jaw tips are compared with the positions the requested
+servos behave slightly differently, by a few percent. At every command instant starting at
+`t = 0.25 s` in each episode the positions of both jaw tips are compared with the positions the requested
 pose puts them at (the datasheet's kinematics with that instrument's true dimensions). Over
 all instruments, episodes, both jaws and all those instants this gives the
 **root-mean-square jaw-tip position error `e`** in millimetres, and the score is
@@ -95,7 +97,7 @@ all instruments, episodes, both jaws and all those instants this gives the
 of 0.3 mm or more. The reward is that score.
 
 An episode that is missing from the response, has the wrong number of rows or contains a
-non-finite value is played with the stock firmware's commands for that trajectory instead
+non-numeric or non-finite value is played with the stock firmware's commands for that trajectory instead
 (the datasheet's nominal relations). The grader reads the response left at exit or timeout.
 Keep it in a regular JSON file of at most 200 MiB. An absent or unreadable response uses
 stock commands for that instrument. Processes must exit with your program. Surviving processes

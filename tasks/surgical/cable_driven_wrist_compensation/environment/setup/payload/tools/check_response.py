@@ -9,11 +9,25 @@ import math
 import sys
 
 
+def finite_number(v):
+    try:
+        return type(v) in (int, float) and math.isfinite(v)
+    except OverflowError:
+        return False
+
+
 def main():
     req = json.load(open(sys.argv[1]))
-    resp = json.load(open(sys.argv[2]))
+    try:
+        with open(sys.argv[2], "rb") as f:
+            resp = json.load(f)
+        if not isinstance(resp, dict) or not isinstance(resp.get("episodes"), list):
+            raise ValueError("expected an episodes list")
+    except (OSError, ValueError, RecursionError):
+        print("unreadable response or missing episodes list")
+        return
     answers = {e.get("id"): e.get("motor_cmd") for e in resp.get("episodes", [])
-               if isinstance(e, dict)}
+               if isinstance(e, dict) and isinstance(e.get("id"), str)}
     problems = 0
     for ep in req["episodes"]:
         n = len(ep["desired"])
@@ -22,12 +36,13 @@ def main():
             print("{}: missing".format(ep["id"]))
             problems += 1
             continue
-        if len(cmd) != n or any(len(row) != 3 for row in cmd):
+        if (not isinstance(cmd, list) or len(cmd) != n
+                or any(not isinstance(row, list) or len(row) != 3 for row in cmd)):
             print("{}: expected {} rows of 3 numbers".format(ep["id"], n))
             problems += 1
             continue
         flat = [v for row in cmd for v in row]
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in flat):
+        if not all(finite_number(v) for v in flat):
             print("{}: non-finite or non-numeric values".format(ep["id"]))
             problems += 1
             continue

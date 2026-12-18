@@ -55,9 +55,9 @@ clipped by the drive.
 
 **Settling.** Right after an instrument is mounted the drive dithers its wrist at the first
 command of the calibration recording, so the recording starts from a settled state. The drive
-does not dither again: after the recording it holds the recording's last command, and every
-later run starts in whatever state the run before left the cables in, the drive stepping to
-the new run's first command.
+does not dither again. It holds the final command of the calibration recording and each
+episode for 0.500 s in total (100 command periods). Each subsequent run starts with the
+motor and cable states at the end of that hold.
 
 ## The calibration recording
 
@@ -71,7 +71,7 @@ degrees apart, jaw 1 at the larger angle. Its folder:
 
 `motors.csv` (200 Hz, drive clock, starting at 0):
 `t_s, cmd_pitch, cmd_jaw1, cmd_jaw2, enc_pitch, enc_jaw1, enc_jaw2`. A row's command is the one
-sent at `t_s` and held for 5 ms; its encoder values are the motor angles read at `t_s`.
+sent at `t_s`. Its encoder values are the motor angles read at `t_s` before applying that command.
 
 `endoscope/`: the robot's stereo endoscope filming the wrist, about 15 frames per second, on
 the endoscope's own clock, which is not synchronised with the drive's and carries an unknown
