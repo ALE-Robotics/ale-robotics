@@ -586,8 +586,8 @@ class Mine:
         loads = []
         mp = S.motor_positions(self.site)
         for ld in S.SWITCH_LOADS.get(name, ()):
-            if ld in mp:
-                loads.append(self._max_within(mp[ld], 20.0))
+            point = mp[ld] if ld in mp else self.switch_xy(ld)
+            loads.append(self._max_within(point, 20.0))
         out["ch4_loads"] = max(loads) if loads else 0.0
         return out
 

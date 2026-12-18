@@ -372,7 +372,8 @@ class Reference:
     # ------------------------------------------------------------------------------------------------ power
     def need_points(self, sw):
         mp = S.motor_positions(self.site)
-        pts = [tuple(self.mine.switch_xy(sw))] + [tuple(mp[ld]) for ld in S.SWITCH_LOADS[sw] if ld in mp]
+        pts = [tuple(self.mine.switch_xy(sw))] + [tuple(mp[ld] if ld in mp else self.mine.switch_xy(ld))
+                                                    for ld in S.SWITCH_LOADS[sw]]
         return pts
 
     def fresh(self, xy, max_age=1500.0):

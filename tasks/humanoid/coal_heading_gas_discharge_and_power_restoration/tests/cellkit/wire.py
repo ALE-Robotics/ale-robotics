@@ -4,7 +4,7 @@ One JSON object per line. The agent process writes requests on ITS stdout and re
 stdin:  {"id": n, "method": "step", "params": {"n_ticks": 10}}  ->  {"id": n, "result": {...}} or
 {"id": n, "error": "forbidden"} (an error may carry a human-readable "detail": {"id": n, "error": "bad_params",
 "detail": "n_ticks must be ..."}). A server answer that is a dict whose only keys are "error" (and "detail") is sent
-as an error, anything else as the result. The grader spawns the program with `runuser -u <runner account>` (F2),
+as an error, anything else as the result. The grader spawns the program with the filtered runner launcher (F2),
 keeps a per-request silence deadline, a cap on the program's time for the whole episode, and never trusts
 anything on the wire as a scoring input (F1). The child's stderr goes to a log file.
 
@@ -61,7 +61,7 @@ class SolverMissing(Exception):
 
 class AgentProcess(object):
     def __init__(self, argv, cwd, user=None, env=None, stderr_path=None, cpu_s=None):
-        """`argv` as given; `user` -> `runuser -u <user> --` (root only), `cpu_s` -> `prlimit --cpu` (see runner.wrap_limits).
+        """`argv` as given; `user` -> filtered runner account (root only), `cpu_s` -> `prlimit --cpu` (see runner.wrap_limits).
         The child starts its own session so the whole process group can be killed at the end of the episode.
 
         Replies are written to the program's stdin through a NON-BLOCKING descriptor with a deadline (`reply`): a camera

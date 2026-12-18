@@ -72,6 +72,9 @@ class Cell:
         self.spec, self.meta = build(scene_cfg)
         self.site = self.meta["site"]
         self.m = self.spec.compile()
+        # MuJoCo stores clip planes in units of model extent. Filament uses metres.
+        self.m.vis.map.znear = LK.CAM_NEAR / self.m.stat.extent
+        self.m.vis.map.zfar = LK.CAM_FAR / self.m.stat.extent
         self.d = mujoco.MjData(self.m)
         self.build_s = time.time() - t0
         self.mine = Mine(self.seed, self.site, cfg.get("scenario"))
@@ -611,7 +614,16 @@ class Cell:
         elif method == "request":
             out = self.mine.request(str(params.get("kind", "")), t)
         elif method == "report":
-            out = self.mine.report(str(params.get("kind", "")), params.get("fields", {}), t)
+            fields = params.get("fields", {})
+            if not isinstance(fields, dict):
+                return {"error": "bad_params", "detail": "report fields must be an object"}
+            kind = str(params.get("kind", ""))
+            out = self.mine.report(kind, fields, t)
+            if kind == "final" and fields.get("ready_for_production") is True:
+                # Later work must not retroactively qualify an earlier readiness claim.
+                parts = SC.score(self.final_report())["parts"]
+                self.mine.log["reports"][-1]["ready_complete"] = all(
+                    parts[k] >= weight for k, weight in SC.W.items() if k != "time")
         else:
             return {"error": "bad_params", "detail": "unknown method"}
         self.step(int(round(SERVICE_COST.get(method, 1.0) / TICK)))
@@ -622,7 +634,7 @@ class Cell:
         sc = self.mine.sc
         hist = self.mine.kj_history()
         peak = {k: max(r[k] for r in hist) for k in ("T1", "T2", "T_R")}
-        return {"order_id": "DD-1128-%04d" % (self.seed % 10000), "heading": "the 3105 heading (a return gate road being driven)",
+        return {"order_id": "DD-1128-3105", "heading": "the 3105 heading (a return gate road being driven)",
                 "event": "the auxiliary fan stopped", "stopped_minutes_ago": round(sc["stop_min"], 1),
                 "kj_peaks_pct_since_stop": peak, "power": "the heading's non-intrinsically-safe power is off (the interlocks tripped)",
                 "people": "the heading's crew has withdrawn to the through-ventilated intake",

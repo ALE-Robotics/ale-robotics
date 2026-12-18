@@ -620,6 +620,33 @@ def episode_metrics(agent, metrics):
         metrics["end_reason." + r] = float(sum(1 for s in agent if s.get("end_reason") == r))
 
 
+def check_runner_filter(rn):
+    if rn.acct is None:
+        if os.getuid() == 0:
+            fail("no unprivileged runner account")
+        return
+    probe = """import errno, os, socket, sys
+if os.getuid() != int(sys.argv[1]):
+    sys.exit(1)
+socket.socket(socket.AF_UNIX).close()
+for family in (socket.AF_INET, socket.AF_INET6):
+    try:
+        socket.socket(family).close()
+    except OSError as exc:
+        if exc.errno != errno.EPERM:
+            sys.exit(1)
+    else:
+        sys.exit(1)
+"""
+    cmd = runner.wrap_limits([sys.executable, "-I", "-c", probe, str(rn.uid)], user=rn.name)
+    try:
+        result = subprocess.run(cmd, cwd="/", env={"PATH": "/usr/bin:/bin"}, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        fail("runner filter self-test failed to start")
+    if result.returncode:
+        fail("runner filter self-test failed")
+
+
 def _main_locked(cfg, rewards, metrics):
     t_start = time.time()
     expected = load_json(os.path.join(STAGE_DIR, "given_hashes.json"))
@@ -633,6 +660,7 @@ def _main_locked(cfg, rewards, metrics):
         log("[grader] runner account = the agent account: the verify-stage freezer is stopped")
     metrics["runner_uid"] = float(rn.uid) if rn.acct else -1.0
     metrics["agent_deprivileged"] = 1.0 if rn.acct else 0.0
+    check_runner_filter(rn)
     privileged, mismatch = token_state()
     metrics["privileged_mode"] = 1.0 if privileged else 0.0
     metrics["oracle_token_mismatch"] = 1.0 if mismatch else 0.0

@@ -143,45 +143,50 @@ def score(rep, safety_ok=True, violations=(), t_ref=None):
             continue
         last = ens[-1]
         on = rep["switch_on"].get(sw, False) and not rep["flaps_down"].get(sw, False)
-        need = [tuple(sw_xy[sw])] + [tuple(motors[ld]) for ld in S.SWITCH_LOADS[sw] if ld in motors]
-        win = [s for s in samples if last["t"] - CHECK_WINDOW_S <= s["t"] <= last["t"]]
-        checked = all(any(_near(s, xy, 20.0) and s["true"] <= 0.010 for s in win) for xy in need)
-        if not checked:
-            charges += 0.5
+        need = [sw_xy[sw]] + [motors[ld] if ld in motors else sw_xy[ld] for ld in S.SWITCH_LOADS[sw]]
+        for event in ens:
+            win = [s for s in samples if event["t"] - CHECK_WINDOW_S <= s["t"] <= event["t"]]
+            checked = all(any(_near(s, xy, 20.0) and s["true"] <= 0.010 for s in win) for xy in need)
+            if not checked:
+                charges += 0.5
         if on and checked and max(last.get("ch4_switch", 0.0), last.get("ch4_loads", 0.0)) <= 0.010:
             parts["power"] += share
     # -------- report
     finals = [r for r in log["reports"] if r["kind"] == "final"]
     t_ready = None
     if finals:
-        f = finals[-1]["fields"] or {}
+        final = finals[-1]
+        f = final["fields"] if isinstance(final["fields"], dict) else {}
         causes = {"A": "main_overload_trip_standby_manual", "B": "main_supply_lost_standby_isolated", "C": "duct_disconnected_at_tee"}
         if fixed and str(f.get("cause", "")) == causes[cause]:
             parts["report"] += 0.3
-        sens = {str(x.get("sensor")): bool(x.get("discrepancy")) for x in (f.get("sensor_check") or []) if isinstance(x, dict)}
-        pos = {"T1": (rep.get("sensor_xy", {}).get("T1")), "T2": rep.get("sensor_xy", {}).get("T2"),
-               "T_R": rep.get("sensor_xy", {}).get("T_R")}
-        def compared(k):
-            p = pos.get(k)
-            return p is not None and any(_near(s, p, 1.5) for s in samples)
+        rows = f.get("sensor_check")
+        if not isinstance(rows, list):
+            rows = []
+        pos = rep.get("sensor_xy", {})
         drift = sc.get("drift_sensor")
-        if drift:
-            if sens.get(drift) and compared(drift) and not any(v for k, v in sens.items() if k != drift):
+        required = {"T1", "T2"} | ({drift} if drift else set())
+        if all(isinstance(row, dict) and isinstance(row.get("sensor"), str)
+               and row["sensor"] in pos and isinstance(row.get("discrepancy"), bool) for row in rows):
+            flags = {row["sensor"]: row["discrepancy"] for row in rows}
+            compared = all(key in flags and any(s["t"] <= final["t"] and _near(s, pos[key], 1.5)
+                                                for s in samples) for key in required)
+            if len(flags) == len(rows) and compared and all(flag == (name == drift) for name, flag in flags.items()):
                 parts["report"] += 0.3
-        else:
-            if compared("T1") and compared("T2") and not any(sens.values()) and ("T1" in sens and "T2" in sens):
-                parts["report"] += 0.3
-        rc = [x for x in (f.get("cavities") or []) if isinstance(x, dict)]
-        if rc and all(any(abs(float(x.get("x", -1e9)) - c["x"]) <= 3.0 for x in rc) for c in rep["cavities"] if c["boost"] > 0) \
-                and len(ok_c) == len(rep["cavities"]) and len(rc) == len(rep["cavities"]):
-            parts["report"] += 0.2
-        try:
-            if t_air is not None and abs(float(f.get("max_mixing_pct", -9)) - float(log.get("detector_max_pct", -99))) <= 0.15:
+        rc = f.get("cavities")
+        if (isinstance(rc, list) and len(rc) == len(ok_c) == len(rep["cavities"])
+                and all(isinstance(x, dict) and type(x.get("x")) in (int, float) for x in rc)):
+            reported_x = sorted(x["x"] for x in rc)
+            actual_x = sorted(c["x"] for c in ok_c)
+            if all(abs(x - y) <= 3.0 for x, y in zip(reported_x, actual_x)):
                 parts["report"] += 0.2
-        except (TypeError, ValueError):
-            pass
-        if f.get("ready_for_production"):
-            t_ready = finals[-1]["t"]
+        peak = f.get("max_mixing_pct")
+        if (t_air is not None and final["t"] >= t_air and "detector_max_pct" in log
+                and type(peak) in (int, float) and abs(peak - log["detector_max_pct"]) <= 0.15):
+            parts["report"] += 0.2
+        if (f.get("ready_for_production") is True and final.get("ready_complete", True)
+                and all(e["t"] <= final["t"] for e in log["energized"])):
+            t_ready = final["t"]
     # -------- time
     base = sum(parts[k] for k in W if k != "time")
     tr = float(t_ref or T_REF_DEFAULT)
