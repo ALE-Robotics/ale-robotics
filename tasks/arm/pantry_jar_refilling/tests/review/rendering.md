@@ -85,3 +85,19 @@ first episode, and an episode writes only its shapes and colours into them, so t
 are drawn never changes. `test_draw_determinism.py` (two copies of the simulator, other draw orders and repeats,
 twelve reloads of two episodes of two different units, twelve fresh processes): 60 of 60 images equal, on a Zen 3
 and on a Zen 5 host, and the two hosts' images are byte-identical to each other.
+
+## Version 2: each unit's cameras, and the room 0.5 mm lower
+
+Since version 2 the cameras stand where each unit's mounting puts them (`jar_sim.place_camera`: the nominal pose
+times the unit's offset, times the inverse of its calibration error for a fixed camera); the images are drawn from
+those true poses. The render bundle is readable by root and the commissioning service's account only.
+
+With the cameras moved, one image of the determinism test differed between fresh processes: ten pixels along the
+contact of a jar's floor with the counter top in a front view, by up to 41 levels, in 2 of 8 processes (the same
+scene with the nominal cameras: identical in 8 of 8). The jar's floor and the bundle's island top were a coplanar
+pair of separate renderables, and Filament does not fix their draw order between processes (`mujoco._render_filament`
+exposes no draw priority). `jar_render.ROOM_DROP` draws the room 0.5 mm lower than the bundle has it, so nothing
+standing on the counter is coplanar with the drawn top (0.2-0.4 pixel at the fixed cameras' distances). After it:
+the scene identical in 8 of 8 fresh processes, and `test_draw_determinism.py --units tests/units.json,
+../environment/commission_service/bench.json` (the nine units with their cameras, 8 fresh processes, 180 images)
+passes.

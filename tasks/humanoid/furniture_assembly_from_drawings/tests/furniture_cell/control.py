@@ -2,7 +2,8 @@
 
 Per robot, each 10 ms control tick:
   * locomotion: a velocity command (vx, vy forward / left in the robot's heading frame, wz) or a goal pose (x, y, yaw in
-    the room, straight-line approach, no obstacle avoidance) moves the pelvis targets with speed and acceleration
+    the room; a proportional approach on the remaining offset in the heading frame, each axis limited on its own, so
+    not in general a straight line; no obstacle avoidance) moves the pelvis targets with speed and acceleration
     limits; the stand height moves the base_z target and the leg posture;
   * waist: joint targets (yaw, roll, pitch), rate-limited;
   * arms: per arm either joint targets or a grasp-site pose target (room frame); a pose target goes through the cell's

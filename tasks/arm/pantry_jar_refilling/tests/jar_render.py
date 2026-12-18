@@ -15,7 +15,10 @@ What is drawn
   * the room around the counter (room.npz / room.json of the render bundle in JAR_RENDER_DIR, default
     /opt/task-assets/payload/render): a home kitchen, and the counter itself as its island (an oak top, lacquered
     fronts). Drawn only: nothing of it is in the simulated model. The model's floor plane and counter block are not
-    drawn: the bundle's floor and island top stand exactly where they are.
+    drawn: the bundle's floor and island top stand where they are, lowered by ROOM_DROP (0.5 mm), so that nothing
+    standing on the counter (a jar's floor, the tray, a lid or a piece put down) is coplanar with the drawn top: a
+    coplanar pair of separate renderables is drawn in an order that is not the same in every process, and the
+    pixels along its contact then differ between processes.
 Light: an image light (ibl.ktx of the bundle: a path-traced probe of the kitchen over the counter, with the room's
 lights painted in) and the look's lamps, if it names any (jar_look.json; none casts a shadow: an image has a fixed
 price, and shadow maps are most of an image's time on a CPU); ambient occlusion shades what the image light cannot
@@ -119,6 +122,7 @@ LOOK_FILE = os.path.join(HERE, "jar_look.json")
 BUNDLE_FILES = ("room.npz", "room.json", "ibl.ktx")
 CALL_TIMEOUT = float(os.environ.get("JAR_RENDER_TIMEOUT", "300"))
 CAM_FAR = 40.0                 # the room's far corner; the near plane is the simulated camera's own
+ROOM_DROP = 0.0005             # m: the room is drawn this much lower than the bundle has it (the module's docstring)
 # What is drawn of the episode's model. The process makes the renderables of every part once, at its first episode,
 # in this order: the robots (MuJoCo's own renderables of a robot-only copy of that episode's model, in the model's
 # geom order), then per jar its body, its label and its lid, then the tray, then PIECE_SLOTS boxes and PIECE_SLOTS
@@ -763,6 +767,8 @@ class _Filament(object):
             meta = json.load(fh)
         z = np.load(os.path.join(RENDER_DIR, "room.npz"))
         V, N, U, I, tex = z["V"], z["N"], z["UV"], z["I"], z["tex"]
+        V = np.array(V, copy=True)
+        V[:, 2] -= ROOM_DROP
         tex_ofs, tw, th = z["tex_ofs"], z["tex_w"], z["tex_h"]
         rl = self.look["room"]
         classes = rl["classes"]
