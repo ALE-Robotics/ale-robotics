@@ -6,6 +6,8 @@ workers, wait for all of them within the main session, merge their results,
 and check that each empty patch is your assessment of that site. A progress
 update that ends the main session also triggers final collection.
 
+You have 90 minutes, four CPUs and 6 GiB of memory. Network access is disabled.
+
 Update the supplied directed lane maps for 15 independently surveyed sites.
 Each site shows one construction state. The approach clip, downstream clip,
 two roadside oblique clips and the outward and return low-altitude inspection views show that same
@@ -100,6 +102,15 @@ this schema. Coordinates here only illustrate the format.
   }
 }
 ```
+
+Submit a regular UTF-8 JSON file of at most 16 MiB. An unreadable or malformed
+document, any top-level schema error or an unknown case ID gives zero for the
+whole submission. The only top-level field is `patches`, an object.
+Each site accepts at most N × (N − 1) new lanes for N map nodes. Only edit
+movements from a road's `_in` node to a road's `_out` node. The planner snaps
+each accepted endpoint to its declared node before checking clearance.
+Consecutive snapped points must be at least 0.000001 m apart. Forward travel
+requires nondecreasing y, allowing 0.000001 m of numerical tolerance.
 
 Use the manifest's case IDs. Close only existing lane IDs. Each added lane
 ID must be unique and must differ from all old IDs. Use 2 to 128 ordered

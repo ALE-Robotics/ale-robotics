@@ -2,8 +2,8 @@
 
 import json
 import os
+import stat
 from collections import Counter
-from pathlib import Path
 
 from independent import build_episode
 from score import score_case
@@ -35,17 +35,37 @@ def evaluate(patches, episode):
     return score, diagnostic
 
 
+MAX_BYTES = 16 * 1024 * 1024
+
+
+def read_document(home):
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    home_fd = os.open(home, flags | os.O_DIRECTORY)
+    try:
+        directory = os.open("submission", flags | os.O_DIRECTORY, dir_fd=home_fd)
+        try:
+            fd = os.open("submission.json", flags | os.O_NONBLOCK, dir_fd=directory)
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES:
+                    raise ValueError("Expected a regular submission.json up to 16 MiB")
+                data = stream.read(MAX_BYTES + 1)
+                if len(data) > MAX_BYTES:
+                    raise ValueError("Submission exceeds 16 MiB")
+                return json.loads(data.decode("utf-8"))
+        finally:
+            os.close(directory)
+    finally:
+        os.close(home_fd)
+
+
 def verify():
     from robotics_grader import ratio_rewards, read_anchor, stage_config, write_verdict, zero_verdict
 
     config = stage_config()
     anchor, meta = read_anchor()
-    path = Path(os.environ.get("ALE_HOME", "/home/user")) / "submission/submission.json"
     try:
-        if not path.is_file() or path.is_symlink():
-            raise ValueError("No regular submission.json")
-        with path.open(encoding="utf-8") as stream:
-            document = json.load(stream)
+        document = read_document(os.environ.get("ALE_HOME", "/home/user"))
         if not isinstance(document, dict) or set(document) != {"patches"} or not isinstance(document["patches"], dict):
             raise ValueError("Expected a JSON object with a patches object")
     except (OSError, ValueError, RecursionError) as exc:

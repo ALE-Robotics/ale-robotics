@@ -145,18 +145,41 @@ def footprint_fit(candidate, site, vehicle_width):
         signed = distances(poly,points) * np.where(inside,-1,1)
         limit[signed < margin] = fixture["kind"]
         margin = np.minimum(margin,signed)
+    # Samples include every submitted vertex. A crossing is always within
+    # .075 m of a sample, well inside the .90 m radius. For disjoint edges
+    # the closest pair includes an endpoint on one of the two polylines.
+    # Check the opposite direction too, including every fixture corner.
+    exact = None
+    if margin.min() >= vehicle_width/2 - 1e-6:
+        path = np.asarray(candidate["centerline"], dtype=float)
+        vertices = np.vstack([left, right, *(f["poly"] for f in site["fixtures"])])
+        labels = (["paint"] * (len(left) + len(right))
+                  + [f["kind"] for f in site["fixtures"] for _ in f["poly"]])
+        start = path[:-1]
+        delta = np.diff(path, axis=0)
+        rel = vertices[:, None, :] - start
+        weight = np.clip((rel * delta).sum(axis=2) / np.maximum((delta * delta).sum(axis=1), 1e-20), 0, 1)
+        sq = ((rel - weight[:, :, None] * delta) ** 2).sum(axis=2)
+        i, j = np.unravel_index(sq.argmin(), sq.shape)
+        gap = float(np.sqrt(sq[i, j]))
+        if gap < margin.min():
+            exact = (gap - vehicle_width/2, start[j] + weight[i, j] * delta[j], labels[i])
     margin -= vehicle_width/2
     minimum = float(np.min(margin))
     # Equivalent minima on a straight section can differ by a few floating-point ulps.
     worst = int(np.flatnonzero(margin <= minimum + 1e-10)[0])
-    reversed_path = bool(np.any(y < np.maximum.accumulate(y)-.20))
+    worst_point = points[worst]
+    boundary = limit[worst]
+    if exact is not None:
+        minimum, worst_point, boundary = exact
+    reversed_path = bool(np.any(y < np.maximum.accumulate(y)-1e-6))
     result={"passed": bool(minimum >= -1e-6 and not reversed_path),
-            "min_margin_m": round(minimum,4), "station_m": round(float(y[worst]),2),
-            "limiting_boundary": limit[worst], "reversed": reversed_path}
+            "min_margin_m": round(minimum,4), "station_m": round(float(worst_point[1]),2),
+            "limiting_boundary": boundary, "reversed": reversed_path}
     if "narrowing_zones" in site:
         divider=np.asarray(site["divider"])
-        bank="left" if x[worst]<np.interp(y[worst],divider[:,1],divider[:,0]) else "right"
-        result["at_narrowing"]=any(abs(y[worst]-peak)<=span for peak,span in site["narrowing_zones"][bank])
+        bank="left" if worst_point[0]<np.interp(worst_point[1],divider[:,1],divider[:,0]) else "right"
+        result["at_narrowing"]=any(abs(float(worst_point[1])-peak)<=span for peak,span in site["narrowing_zones"][bank])
         result["bank_at_minimum"]=bank
     return result,points
 
@@ -262,6 +285,13 @@ def score_case(prior, truth, patch):
     except ValueError as exc:
         return {"passed": False, "error": str(exc)}
 
+    if "work_bay" in truth.get("access", {}):
+        protected = {l["id"] for l in prior["lanes"]
+                     if not (l["from"].endswith("_in") and l["to"].endswith("_out"))}
+        if protected.intersection(patch["close"]):
+            return {"passed": False, "error": "Keep the approach and downstream links"}
+        if any(not (l["from"].endswith("_in") and l["to"].endswith("_out")) for l in added):
+            return {"passed": False, "error": "Only the four direct movements may be edited"}
     graph = defaultdict(list)
     legal = defaultdict(list)
     for lane in lanes:
