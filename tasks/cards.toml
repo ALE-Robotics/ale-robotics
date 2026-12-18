@@ -263,6 +263,12 @@ summary = "Program two Unitree G1 humanoids to build a flat-pack bookcase exactl
 platforms = ["humanoid"]
 stages = ["behavior"]
 
+[gpu_cluster_break_fix_shift]
+title = "Repair GPU servers on a night shift"
+summary = "Program a Unitree G1 to diagnose faults, repair servers and optical links, and document its work while a training cluster stays online."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
 [house_cleaning_with_tools]
 title = "Clean a studio apartment with a humanoid"
 summary = "Program a Unitree G1 humanoid to clean a studio apartment after a dinner: sort the trash, wash up, wipe a spill and sweep, from its cameras alone."

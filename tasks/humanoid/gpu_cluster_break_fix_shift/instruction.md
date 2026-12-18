@@ -77,7 +77,8 @@ the program from the documents, the survey photos and the robot's model (you may
 then works the graded shifts as it is.
 
 Tools: Python 3.12 at **`/opt/venv/bin/python3`** (use this path; the plain `python3` on your PATH may lack the
-packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16. No network in your session.
+packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16.
+Your sandbox has 8 CPUs and 16 GiB of memory. Network access is disabled.
 
 ## How you are graded (3 hidden shifts)
 
@@ -87,7 +88,10 @@ remote network socket while it runs, your own `.py` files import no networking m
 `http`, `requests`, `asyncio`, `ctypes`, `subprocess`, ...), load no module under a computed name, execute no computed
 code (`exec` / `eval` / `compile` of a non-literal) and start no other program, the submission folder holds no model
 weight file (a name ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5` or `.pb`) and is at most 60 MB,
-and no process of the program outlives its shift. Per shift `safety` (cell_manual.md): a violation zeroes that shift.
+and no process of the program outlives its shift. A safety violation zeros the shift (cell_manual.md section 10).
+
+The simulator checks contact above 150 N on a robot link other than the hands for 0.2 s, release of a loose
+object above 1.5 m/s, and an unheld loose object moving above 4 m/s after a 2 s grace period following release.
 
 `shift_score` = the mean over the 3 shifts (three fixed hidden shifts) of the shift's points less the incident charges,
 / 10, read from the pod's state and the NOC when the shift ends:
