@@ -447,8 +447,8 @@ def score(records, lock, extra, diagnostic, config, anchor, meta, path=None):
     if not lock.ok:
         diagnostic += "\nmatch lock failed: {} of {} probes changed the action".format(lock.passed, lock.total)
     write_verdict(verdict, path=path, diagnostic=diagnostic)
-    log("useful_view_fraction {:.4f} anchor {} ratio {:.3f} reward {:.3f} lock {} ({}/{}) aborted {}".format(
-        measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, lock.passed, lock.total,
+    log("useful_view_fraction {:.4f} anchor {} reward {:.3f} lock {} ({}/{}) aborted {}".format(
+        measured, anchor, verdict["rewards"]["reward"], lock.ok, lock.passed, lock.total,
         int(extra["episodes_aborted"])))
     return verdict
 
