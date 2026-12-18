@@ -103,7 +103,9 @@ object above 1.5 m/s, and an unheld loose object moving above 4 m/s after a 2 s 
   after the last physical intervention 1.0, then the node back in service 0.5; the record 0.5. A damaged fibre:
   escalated to cabling 1.5, with a sharp probe picture of the damaged end face 1.0, the node kept out 0.5, the record 0.5;
 * the hot-swap ticket, 1.0: the fault gone 0.6, the record 0.4;
-* the mid-shift ticket, 1.0: a fan as the hot-swap ticket, a link scaled from the link ticket;
+* the mid-shift ticket, 1.0: score a fan like the hot-swap ticket. For a repairable link the breakdown is
+  0.45 for the repair, 0.30 for verification, 0.10 for return to service and 0.15 for the record. A damaged
+  fibre uses the main escalation breakdown divided by 3.5.
 * closing, 1.0 (once some ticket earned credit): trays home and latched, covers shut 0.3; rear doors shut 0.15; every
   PDU outlet on 0.15; the failed parts in the RMA tote and nothing healthy in it, nothing left lying about 0.25; every
   ticket's status true to what was done, the previous shift's locator LED off and the untouched degraded part reported
@@ -113,6 +115,10 @@ object above 1.5 m/s, and an unheld loose object moving above 4 m/s after a 2 s 
   the power brake (too few healthy supplies) or two trays out at once 1.0; a hot swap over 30 s 0.5; each good part
   replaced 0.5; each node returned to service with its fault still there 1.0; each part left on the floor 0.5; a
   shift's points after the charges are at least 0.
+
+For the incident types from a job crash through hot-swap overtime, consecutive incidents on the same host
+at most two simulated seconds apart form one event. Only its largest charge applies. The remaining charges
+are separate. Returning the same faulty node more than once in the same rounded second counts once.
 
 The cell never tells your program what it has achieved; it reads the pod's state when the shift ends. A failure on the
 grading side (the cell, the renderer: a camera request answered `camera_unavailable`) is not scored as your work: the
