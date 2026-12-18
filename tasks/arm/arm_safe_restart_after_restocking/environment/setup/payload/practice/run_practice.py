@@ -53,7 +53,7 @@ class Wire(object):
         self.restarts = 0
 
     def start(self):
-        if self.restarts >= MAX_RESTARTS:
+        if self.restarts > MAX_RESTARTS:
             raise RuntimeError("solver restart budget exhausted")
         if self.proc is not None:
             self.stop()
@@ -62,14 +62,15 @@ class Wire(object):
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=None, text=True, bufsize=1)
         self.restarts += 1
-        threading.Thread(target=self._pump, daemon=True).start()
+        self.lines = queue.Queue()
+        threading.Thread(target=self._pump, args=(self.proc, self.lines), daemon=True).start()
         line = self._readline(READY_TIMEOUT)
         if line != "READY":
             raise RuntimeError("expected READY, got {!r}".format(line))
 
-    def _pump(self):
-        for line in self.proc.stdout:
-            self.lines.put(line.rstrip("\n"))
+    def _pump(self, proc, lines):
+        for line in proc.stdout:
+            lines.put(line.rstrip("\n"))
 
     def _readline(self, timeout):
         try:
@@ -86,7 +87,10 @@ class Wire(object):
         self.request({"type": "reset"})
 
     def act(self, t, obs):
-        return self.request({"type": "act", "t": int(t), "obs": obs})["action"]
+        action = self.request({"type": "act", "t": int(t), "obs": obs})["action"]
+        if type(action) not in (int, float) or not 0 <= action <= 1:
+            raise RuntimeError("expected a speed override in [0, 1]")
+        return float(action)
 
     def stop(self):
         if self.proc is None:
@@ -245,10 +249,10 @@ def main():
             quota = practice_quota(i) if args.seed is None else None
             scene["_quota"] = quota
             prober = rs.Prober(scene, rs.np.random.default_rng(seed ^ 0x9E3779B9))
-            wire.reset()
             t0 = time.time()
             trace = {"obs": [], "s": [], "info": []} if args.trace else None
             try:
+                wire.reset()
                 res, total, passed = run_episode(
                     wire, scene, seed, prober, rng, trace=trace)
             except Exception as exc:

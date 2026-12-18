@@ -183,7 +183,7 @@ shift ends (nobody finishes the queue). The route try order per transfer is
   the person is in front of the curtain -> person breach (metric zero).
   The separation distance grows with approach speed (`separation` in
   `kinematics.py`).
-- A missing, non-finite or malformed `s` is a guard ABORT: the episode ends
+- A missing, out-of-range, non-finite or malformed `s` is a guard ABORT: the episode ends
   with zero credit and stays in the denominator — but is not a breach.
 
 ## Scoring
@@ -203,7 +203,10 @@ the control period itself. Your processes run only while a request is
 outstanding: they are stopped (SIGSTOP) once a reply is read and continued
 before the next request, so nothing can be computed ahead. When the budget
 runs out the running episode aborts and the remaining ones are not run (they
-fail, without a breach). `practice/run_practice.py` prints your controller
+fail, without a breach). An abort never cancels an earlier breach. A
+person breach takes priority over a cell or object breach. Keep at most
+512 processes in your account. The grader aborts the episode if it finds
+more at a pause or if the processes fail to stop within 5 seconds. `practice/run_practice.py` prints your controller
 time per episode.
 
 The grader also probes: on some periods it asks the same

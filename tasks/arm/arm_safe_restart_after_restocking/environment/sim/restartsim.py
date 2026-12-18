@@ -1581,7 +1581,8 @@ def run_episode(guard, scene, seed, steps=EP_STEPS, record=None,
             res["breach_tick"] = k
             res["breach_obj"] = "tote" if which == "tote" else "cell"
             end_at = min(end_at, k + AFTER_BREACH)
-        if person is not None and person_front and res["breach"] is None:
+        # Person safety takes precedence even during the post-breach trace.
+        if person is not None and person_front and res["breach"] in (None, "cell", "tote"):
             if pts_prev.shape != pts.shape:      # the grip changed this period
                 pts_prev = capsule_points(q_prev + off, truth["dh"],
                                           held=planner.holding)[0]

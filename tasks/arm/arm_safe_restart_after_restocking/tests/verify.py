@@ -36,6 +36,7 @@ import json
 import os
 import pwd
 import signal
+import subprocess
 import sys
 import time
 
@@ -191,6 +192,49 @@ class Pauser(object):
             raise SolverAborted("more than {} processes in the controller's account".format(MAX_PROCESSES))
 
 
+NONET = os.path.join(TASK_DIR, "nonet_exec.py")
+
+
+class GuardedSolver(Solver):
+    """Run the controller through the same filter tested before grading."""
+
+    def _spawn(self):
+        user = pwd.getpwnam(agent_user())
+        cmd = [sys.executable, "-I", NONET, "--uid", str(user.pw_uid), "--gid", str(user.pw_gid),
+               "--cwd", self.submission, "--", "bash", self.entry]
+        try:
+            return subprocess.Popen(cmd, cwd="/", stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
+                                    start_new_session=True, env={"PATH": "/usr/bin:/bin"})
+        except OSError as exc:
+            raise SolverAborted("solver could not be started: {}".format(exc))
+
+
+def egress_self_test(uid, gid, nproc=0):
+    """True if a probe started through the launcher cannot open an internet socket."""
+    probe = ("import socket,sys\n"
+             "bad=0\n"
+             "for fam in (socket.AF_INET, socket.AF_INET6, 40):\n"
+             "    try:\n"
+             "        socket.socket(fam, socket.SOCK_STREAM).close(); bad=1\n"
+             "    except OSError:\n"
+             "        pass\n"
+             "try:\n"
+             "    socket.socket(socket.AF_UNIX, socket.SOCK_STREAM).close()\n"
+             "except OSError:\n"
+             "    bad=1\n"
+             "sys.exit(3 if bad else 0)\n")
+    try:
+        r = subprocess.run([sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid),
+                            "--rlimit-nproc", str(nproc), "--cwd", "/",
+                            "--", sys.executable, "-I", "-c", probe],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+                           env={"PATH": "/usr/bin:/bin"})
+        return r.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 class ChargedSolver(object):
     """A Solver whose every exchange is charged to the clock and runs only while it is
     outstanding; past the budget it aborts."""
@@ -199,7 +243,7 @@ class ChargedSolver(object):
         self.solver, self.clock, self.pauser, self.budget = solver, clock, pauser, budget
 
     def _call(self, fn, *args):
-        if self.clock.s > self.budget:
+        if self.clock.s >= self.budget:
             raise SolverAborted("controller time budget exhausted")
         self.pauser.thaw()
         try:
@@ -208,10 +252,15 @@ class ChargedSolver(object):
             self.pauser.freeze()
             raise
         self.pauser.pause_or_abort()
+        if self.clock.s >= self.budget:
+            raise SolverAborted("controller time budget exhausted")
         return out
 
     def act(self, t, obs):
-        return self._call(self.solver.act, t, obs)
+        action = self._call(self.solver.act, t, obs)
+        if type(action) not in (int, float) or not 0 <= action <= 1:
+            raise SolverAborted("expected a speed override in [0, 1]")
+        return float(action)
 
     def reset(self):
         return self._call(self.solver.reset)
@@ -268,7 +317,7 @@ def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True):
     def record(_k, _obs, _s, info):
         latest["info"] = info
 
-    def guard(obs):
+    def request(obs):
         t = obs["t"]
         if lock.due() and prober.is_site(latest["info"], obs):
             st = states.get(obs["depth_tick"])
@@ -277,10 +326,14 @@ def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True):
                 pert = prober.perturbed(obs, st, tip[:2])
                 if pert is not None:
                     return lock.probe(solver, t, obs, perturbed=pert)
-        action = solver.act(t, obs)
+        return solver.act(t, obs)
+
+    def guard(obs):
         try:
-            return float(action)
-        except (TypeError, ValueError):
+            return request(obs)
+        except SolverAborted as exc:
+            # Let the simulator keep any breach recorded before this wire failure.
+            latest["abort_reason"] = str(exc)
             return float("nan")
 
     try:
@@ -289,6 +342,8 @@ def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True):
     except rs.GuardAbort as exc:
         res = exc.res
         res["aborted"] = True
+        if "abort_reason" in latest:
+            res["abort_reason"] = latest["abort_reason"]
     else:
         res["aborted"] = False
     res.pop("render_states", None)
@@ -320,11 +375,14 @@ def main():
         pass_fraction=config.get("probe_pass_fraction", 0.25),
     )
     clock = Clock()
-    pauser = Pauser(pwd.getpwnam(agent_user()).pw_uid)
+    user = pwd.getpwnam(agent_user())
+    if not egress_self_test(user.pw_uid, user.pw_gid):
+        fail("controller network filter failed its self-test")
+    pauser = Pauser(user.pw_uid)
 
     episodes = []
     try:
-        raw = clock.timed(Solver, step_timeout=config.get("step_timeout_s", 2))
+        raw = clock.timed(GuardedSolver, step_timeout=config.get("step_timeout_s", 2))
     except (SolverMissing, SolverAborted) as exc:
         write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
         return
@@ -345,12 +403,14 @@ def main():
                 solver.reset()
                 res = run_episode_wire(solver, lock, scene, seed, prober, quota)
             except SolverAborted as exc:
-                exhausted = exhausted or "budget exhausted" in str(exc)
                 res = {"aborted": True, "breach": None, "breach_tick": None,
                        "credit_t": [], "abort_reason": str(exc)}
             except Exception as exc:
                 solver.close()
                 fail("simulator fault in scene {!r}: {!r}".format(scene_name, exc))
+            exhausted = clock.s >= budget
+            if res.get("aborted"):
+                raw._broken = True
             res["scene"] = scene_name
             res["seed"] = seed
             res["quota"] = quota
@@ -376,7 +436,7 @@ def main():
         extra=dict(lock.rewards(), episodes_succeeded=float(succ),
                    episodes_breached=float(breached),
                    person_breach=1.0 if person else 0.0,
-                   controller_s=float(clock.s),
+                   egress_guard_seccomp=1.0, controller_s=float(clock.s),
                    budget_exhausted=1.0 if exhausted else 0.0),
         full_at=anchor_meta.get("full_at", 1.0),
     )
