@@ -39,7 +39,7 @@
   "note": "the cell's hidden kit (gt/: kit.json + meshes/), never in the repository: verify.py fetch_hidden_gt uses the development copy tests/assets/gt.tar.xz (an engine asset root) when present, else downloads this URL; either way the sha256 and the file count must match. The URL names the asset dataset's commit that holds verifier/gt.tar.xz",
   "sha256": "fde8e991a1c35203346df1184459dcf93d0213d284734a3e02f615a47be8cc45",
   "tries": 4,
-  "url": "https://huggingface.co/datasets/grounded-intelligence-initiative/ale-robotics-assets/resolve/6fe8700b70c06b1177a6c79f0500da5fe6990c97/tasks/underwater/rov_final_assembly_and_trim_single_arm/verifier/gt.tar.xz"
+  "url": "https://huggingface.co/datasets/ale-robo/ale-robotics-assets/resolve/6fe8700b70c06b1177a6c79f0500da5fe6990c97/tasks/underwater/rov_final_assembly_and_trim_single_arm/verifier/gt.tar.xz"
  },
  "info_layout": {
   "camera_draw": {

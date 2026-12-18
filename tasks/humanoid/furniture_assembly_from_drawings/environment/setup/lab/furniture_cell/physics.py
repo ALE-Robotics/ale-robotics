@@ -4,7 +4,7 @@ Grip (assisted pinch, documented in the cell manual): a hand that closes while i
 (the panel's thickness along the hand's pinch axis within 35 deg, the grasp point inside the board's slab and at most
 45 mm inside one of its edges) holds that panel rigidly at the relative pose of the closing instant; the finger
 contacts are then off. It lets go when the hand opens, or slips when the hold needs more than the hand's limits
-(force 30 N, torque 5 N m, for 50 ms).
+(force 30 N, torque 2.5 N m, for 50 ms).
 
 Dowel joint (never reported): every dowel of a guest's end group within 5 mm of a distinct hole's axis of a host's
 group, axes within 4 deg, the tips between 3 mm outside and fully inside the holes -> ENGAGED: a soft weld pulls the
@@ -28,7 +28,13 @@ MM = 1e-3
 TICK = 0.01
 
 GRIP_MAX_FORCE = 30.0
-GRIP_MAX_TORQUE = 5.0
+GRIP_MAX_TORQUE = 2.5              # N m about the grasp point
+# MuJoCo's weld writes its orientation error as the vector part of a quaternion, whose rate is half the relative
+# angular velocity: the norm of the weld's three rotation rows of efc_force is twice the torque the weld transmits
+# (torquescale 1, set_weld). Grips.weld_wrench divides the norm by WELD_ROT_ROWS, so its torque is in N m. Earlier
+# revisions compared the undivided norm with 5.0: x / 2.0 > 2.5 is x > 5.0 for every float, so a hold slips
+# exactly where it did.
+WELD_ROT_ROWS = 2.0
 GRIP_SLIP_TICKS = 5
 GRIP_SOLREF = (0.02, 1.0)          # a firm hold; the hands' squeeze between them is not a load (see Grips.tick)
 GRIP_REACH = 0.045                 # m: the edge at most this far inside the hand
@@ -208,14 +214,15 @@ class Grips:
         return self.state[(name, side)]["part"]
 
     def weld_wrench(self, eq: int) -> tuple[np.ndarray, float]:
-        """(force vector, torque norm) the weld `eq` transmits; the force's frame is the same for every grip weld (the
-        world), so the forces of several hands on one board add up to the board's net load."""
+        """(force vector N, torque norm N m) the weld `eq` transmits; the force's frame is the same for every grip weld
+        (the world), so the forces of several hands on one board add up to the board's net load. The torque is the
+        one about the weld's anchor, the grasp point: the rotation rows' norm over WELD_ROT_ROWS."""
         d = self.d
         rows = np.where((d.efc_type[:d.nefc] == mujoco.mjtConstraint.mjCNSTR_EQUALITY) & (d.efc_id[:d.nefc] == eq))[0]
         if len(rows) < 6:
             return np.zeros(3), 0.0
         f = d.efc_force[rows]
-        return f[:3].copy(), float(np.linalg.norm(f[3:6]))
+        return f[:3].copy(), float(np.linalg.norm(f[3:6])) / WELD_ROT_ROWS
 
     def tick(self, t: float) -> None:
         """Slip rule: a board held by one hand slips when the hand's force exceeds GRIP_MAX_FORCE or its torque about the

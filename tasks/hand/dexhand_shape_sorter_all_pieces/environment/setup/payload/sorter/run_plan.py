@@ -1,4 +1,4 @@
-"""Run one plan on one layout and print the outcome JSON (the practice grader and the verifier use this).
+"""Run one plan on one layout and print the outcome JSON (the same world.run_plan that the grader calls).
 
 usage: python -m sorter.run_plan <layout.json> <plan.json> [--out outcome.json]
 """

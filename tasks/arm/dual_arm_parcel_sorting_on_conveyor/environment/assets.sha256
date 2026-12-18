@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 2dad356b41cce16fb038237ba7bedb3e708927ab
 # prefix: tasks/arm/dual_arm_parcel_sorting_on_conveyor/payload
 3d5edd18d1e22a17666e9bb84270171ed5ac90b192d24e0177fd171708ea2316  given/robot/gripper_2f85/LICENSE

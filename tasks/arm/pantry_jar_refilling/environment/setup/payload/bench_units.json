@@ -1,0 +1,107 @@
+{
+ "what": "The three development jar sets of the commissioning benches (units d0, d1, d2): each jar's label kind and its measured properties (radii and height in m, mass in kg, counter friction, the thread's running torque in N m, turns to free the lid). Not given: where each bench's cameras stand and how far their calibration on file is off.",
+ "units": {
+  "d0": {
+   "jars": [
+    {
+     "kind": "mint",
+     "lid_r": 0.029,
+     "jar_r": 0.028,
+     "jar_h": 0.1003,
+     "mass": 0.772,
+     "mu": 0.622,
+     "tau": 0.474,
+     "turns": 1.0
+    },
+    {
+     "kind": "berry",
+     "lid_r": 0.031,
+     "jar_r": 0.0282,
+     "jar_h": 0.1158,
+     "mass": 0.734,
+     "mu": 0.508,
+     "tau": 0.367,
+     "turns": 1.5
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.033,
+     "jar_r": 0.0312,
+     "jar_h": 0.1259,
+     "mass": 0.476,
+     "mu": 0.644,
+     "tau": 0.449,
+     "turns": 1.0
+    }
+   ]
+  },
+  "d1": {
+   "jars": [
+    {
+     "kind": "mint",
+     "lid_r": 0.035,
+     "jar_r": 0.0336,
+     "jar_h": 0.1105,
+     "mass": 0.4,
+     "mu": 0.563,
+     "tau": 0.697,
+     "turns": 2.0
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.029,
+     "jar_r": 0.0264,
+     "jar_h": 0.1353,
+     "mass": 0.322,
+     "mu": 0.739,
+     "tau": 0.613,
+     "turns": 2.5
+    },
+    {
+     "kind": "berry",
+     "lid_r": 0.027,
+     "jar_r": 0.0248,
+     "jar_h": 0.1273,
+     "mass": 0.862,
+     "mu": 0.696,
+     "tau": 0.284,
+     "turns": 2.0
+    }
+   ]
+  },
+  "d2": {
+   "jars": [
+    {
+     "kind": "berry",
+     "lid_r": 0.033,
+     "jar_r": 0.0315,
+     "jar_h": 0.1046,
+     "mass": 0.644,
+     "mu": 0.434,
+     "tau": 0.2,
+     "turns": 1.5
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.035,
+     "jar_r": 0.0329,
+     "jar_h": 0.1378,
+     "mass": 0.541,
+     "mu": 0.776,
+     "tau": 0.593,
+     "turns": 2.5
+    },
+    {
+     "kind": "mint",
+     "lid_r": 0.031,
+     "jar_r": 0.0284,
+     "jar_h": 0.1215,
+     "mass": 0.351,
+     "mu": 0.468,
+     "tau": 0.774,
+     "turns": 2.0
+    }
+   ]
+  }
+ }
+}

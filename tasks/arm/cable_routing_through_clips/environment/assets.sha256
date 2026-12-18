@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: b3fd9922366f7ab3458086d40e8419e00ab53800
 # prefix: tasks/arm/cable_routing_through_clips/payload
 19f6c1ed72bd29eccf24abcc41c50fee1ba6cf7455428a5a28ad7a3ec09ce595  render/ibl.ktx

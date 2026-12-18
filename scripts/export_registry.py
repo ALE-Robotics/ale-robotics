@@ -11,10 +11,15 @@ own id, ``[task].name`` in ``task.toml`` (``org/name``); its ``slug`` is the par
 ``/``, which is also the task's folder name and the key of the identity history and the
 release's ``task_set``. Everything else is assembled from files the task folder already
 carries (``task.toml``'s ``[metadata].platform``, ``instruction.md``, ``tests/anchor.json``
-for the metric, its direction and the anchor, ``tests/grader_config.json``) plus git
-provenance. The document's ``platforms`` list is this repository's ``tasks/platforms.json``:
-the benchmark owns its taxonomy, and a consumer (the website) only displays what this export
-hands it.
+for the metric and the task's record of its reference solution) plus git provenance. The
+document's ``platforms`` list is this repository's ``tasks/platforms.json``: the benchmark
+owns its taxonomy, and a consumer (the website) only displays what this export hands it.
+
+A task's score is its metric as measured, a number in [0, 1]. The ``anchor*`` fields are the
+task's review record of its reference solution (what it measured when the task was reviewed,
+and the fraction of that a re-validation must still reach), not a denominator: no score is
+computed from them. ``score_cap`` is 1.0 for every task, the most a score can be. The field
+names are the ones the document has always had, so that its readers keep working.
 
 The loader lives in the pinned engine's venv (``vendor/ale``), not in this repo's. When
 ``ale`` is not importable the script re-executes itself through ``uv run`` in that venv, so
@@ -53,10 +58,10 @@ DEFAULT_HISTORY = REPO_ROOT / "identity-history.json"
 PLATFORMS_FILE = REPO_ROOT / "tasks" / "platforms.json"
 
 SCHEMA_VERSION = "ale-robotics-task-registry/v2"
-#: Mirrors the kit's ``robotics_grader.scoring`` default, so a task without ``scoring_cap``
-#: is registered with the cap its grader actually applies.
-DEFAULT_SCORE_CAP = 1.5
-DEFAULT_FULL_AT = 1.0
+#: The most a task's score can be: the score is the task's metric as measured, a number in
+#: [0, 1]. Exported per task and in the aggregation policy under the field name the document
+#: has always had; ``tests/grader_config.json``'s ``scoring_cap`` is no longer read.
+SCORE_CAP = 1.0
 DEFAULT_RELEASE_NAME = "Agentic Robotics Benchmark"
 DEFAULT_RELEASE_VERSION = "v0.5"
 #: Guard against the re-exec loop when the engine venv itself lacks ``ale``.
@@ -71,7 +76,9 @@ _HEADING = re.compile(r"^#[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 #: Fenced code blocks are stripped before the search: ``# install deps`` inside a ```bash
 #: block is a shell comment, not a heading.
 _FENCED_BLOCK = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.MULTILINE | re.DOTALL)
-_METRIC_DIRECTION = {"higher": "higher_is_better", "lower": "lower_is_better"}
+#: A task's metric is its score, so there is one direction (the field stays for the
+#: document's readers).
+METRIC_DIRECTION = "higher_is_better"
 _PLATFORM_KEY = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 
 
@@ -150,46 +157,41 @@ def read_title(task_dir: Path, slug: str) -> str:
     return slug.replace("_", " ").replace("-", " ").title()
 
 
-def read_score_cap(task_dir: Path) -> float:
-    """``tests/grader_config.json`` ``scoring_cap``; the file and the key are both optional."""
-    config = task_dir / "tests" / "grader_config.json"
-    if not config.is_file():
-        return DEFAULT_SCORE_CAP
-    loaded = json.loads(config.read_text(encoding="utf-8"))
-    cap = loaded.get("scoring_cap", DEFAULT_SCORE_CAP)
-    if not isinstance(cap, (int, float)) or isinstance(cap, bool) or cap <= 0:
-        raise RegistryError(f"{config}: scoring_cap must be a positive number, got {cap!r}")
-    return float(cap)
+def _is_number(value: Any) -> bool:
+    """A JSON number (``true`` and ``false`` are not numbers here)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def read_anchor(task_dir: Path, score_cap: float) -> dict[str, Any]:
+def read_anchor(task_dir: Path) -> dict[str, Any]:
     """``tests/anchor.json`` → the four ``anchor*`` registry fields.
 
-    ``full_at`` defaults to 1.0 and must lie in ``(0, cap]`` and ``value`` must be positive —
-    the same rules the kit applies at grading time, so a registry that disagrees with the
-    grader is impossible to export. A ``null`` value is allowed: it is the authoring state
-    ("not admissible yet"): nobody can be scored against such a task yet.
+    The file is the task's record of its reference solution, review material and no part of
+    any score: ``value`` (exported as ``anchor``) is what the reference solution measured on
+    the task's metric when the task was reviewed, and ``full_at`` (``anchor_full_at``) the
+    fraction of it a later re-validation must still reach. Both must lie in ``(0, 1]``, and
+    ``full_at`` must be there: the rules the domain lint holds a landed task to (the metric
+    is the task's score), and what the benchmark's gate needs for a review line. A ``null``
+    value is allowed: it is the authoring state, a task whose reference solution has not
+    been recorded yet.
     """
     path = task_dir / "tests" / "anchor.json"
     if not path.is_file():
         raise RegistryError(f"{task_dir.name}: missing tests/anchor.json")
     anchor = json.loads(path.read_text(encoding="utf-8"))
     value = anchor.get("value")
-    if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool)):
+    if value is not None and not _is_number(value):
         raise RegistryError(f"{path}: value must be a number or null, got {value!r}")
-    if value is not None and value <= 0:
+    if value is not None and not 0 < value <= 1:
         raise RegistryError(
-            f"{path}: anchor value must be > 0, got {value!r} (the kit refuses a non-positive "
-            "anchor: the ratio would invert)"
+            f"{path}: value must lie in (0, 1], got {value!r} (it records what the reference "
+            "solution measured on the task's metric, and the metric is the task's score, a "
+            "number in [0, 1])"
         )
-    full_at = anchor.get("full_at", DEFAULT_FULL_AT)
-    if (
-        not isinstance(full_at, (int, float))
-        or isinstance(full_at, bool)
-        or not 0 < full_at <= score_cap
-    ):
+    full_at = anchor.get("full_at")
+    if not _is_number(full_at) or not 0 < full_at <= 1:
         raise RegistryError(
-            f"{path}: full_at must lie in (0, {score_cap}] (score_cap), got {full_at!r}"
+            f"{path}: full_at must lie in (0, 1], got {full_at!r} (the fraction of `value` a "
+            "re-validation of the reference solution must still reach; the key is required)"
         )
     for key in ("source", "image_identity"):
         if anchor.get(key) is not None and not isinstance(anchor.get(key), str):
@@ -203,10 +205,13 @@ def read_anchor(task_dir: Path, score_cap: float) -> dict[str, Any]:
 
 
 def metric_fields(task_dir: Path, slug: str) -> dict[str, Any]:
-    """``tests/anchor.json``'s ``metric``/``direction`` → ``metric_name``/``metric_label``/``metric_direction``.
+    """``tests/anchor.json``'s ``metric`` → ``metric_name``/``metric_label``/``metric_direction``.
 
-    The anchor is the one place a task declares its metric: the grader reads it there, and
-    this export publishes the same name and direction.
+    The anchor is the one place a task names its metric, and this export publishes the same
+    name. The metric is the task's score, so ``metric_direction`` is always
+    ``higher_is_better``; a ``direction`` in the file must say ``higher`` (the key may be
+    left out; a null is refused like any other value), and a lower-is-better quantity is
+    refused: the kit does not grade one.
     """
     path = task_dir / "tests" / "anchor.json"
     if not path.is_file():
@@ -215,13 +220,17 @@ def metric_fields(task_dir: Path, slug: str) -> dict[str, Any]:
     name = anchor.get("metric")
     if not isinstance(name, str) or not name or name == "TODO":
         raise RegistryError(f"{slug}: tests/anchor.json `metric` is required")
-    direction = _METRIC_DIRECTION.get(str(anchor.get("direction")))
-    if direction is None:
-        raise RegistryError(f"{slug}: tests/anchor.json `direction` must be higher|lower")
+    direction = anchor.get("direction")
+    if "direction" in anchor and direction != "higher":
+        raise RegistryError(
+            f"{slug}: tests/anchor.json `direction` must be 'higher' (or left out), got "
+            f"{direction!r}: a task's metric is its score, a number in [0, 1] where 1 is a "
+            "perfect result"
+        )
     return {
         "metric_name": name,
         "metric_label": name.replace("_", " ").capitalize(),
-        "metric_direction": direction,
+        "metric_direction": METRIC_DIRECTION,
     }
 
 
@@ -256,14 +265,13 @@ def task_entry(
             f"{task.slug}: [metadata].platform {platform!r} is not one of the benchmark's "
             f"platforms (tasks/platforms.json)"
         )
-    score_cap = read_score_cap(task.root)
     entry: dict[str, Any] = {
         "task_id": task.task_id,
         "slug": task.slug,
         "title": read_title(task.root, task.slug),
         "platform": platform,
         "identities": identities,
-        "score_cap": score_cap,
+        "score_cap": SCORE_CAP,
         "resources": {
             key: task.resources.get(key) for key in ("cpus", "memory_mb", "gpus")
         },
@@ -273,7 +281,7 @@ def task_entry(
         "status": "active",
     }
     entry.update(metric_fields(task.root, task.slug))
-    entry.update(read_anchor(task.root, score_cap))
+    entry.update(read_anchor(task.root))
     return entry
 
 
@@ -327,7 +335,7 @@ def merge_history(
 
     Returns ``(updated_history, identities_for_task)``; the latter is newest-first and
     stripped of ``slug``. Older records are kept verbatim — pruning after a genuinely
-    breaking change (new grader semantics, new anchor) is a maintainer's call, not this
+    breaking change (new grader semantics, a new metric) is a maintainer's call, not this
     script's. One exception: a pair appears at most once. A revert (A → B → A) or a
     hand-reordered file would otherwise re-prepend an identity that already sits further
     down; the older duplicate is dropped so the current identity is always ``[0]`` (which
@@ -462,7 +470,11 @@ def load_platforms(path: Path = PLATFORMS_FILE) -> list[dict[str, str]]:
 
 
 def release_block(name: str, version: str, task_set: list[str]) -> dict[str, Any]:
-    """The release policy: macro mean over *every* active task, missing scored as zero."""
+    """The release policy: macro mean over *every* active task, missing scored as zero.
+
+    A task's score is its metric as measured, so ``score_cap``, the most one task contributes
+    to the mean, is 1.0.
+    """
     if not name or not version:
         raise RegistryError("the release needs a non-empty name and version")
     return {
@@ -472,7 +484,7 @@ def release_block(name: str, version: str, task_set: list[str]) -> dict[str, Any
         "aggregation_policy": {
             "type": "macro_mean",
             "task_set": task_set,
-            "score_cap": DEFAULT_SCORE_CAP,
+            "score_cap": SCORE_CAP,
             "missing_task_policy": "zero",
         },
     }

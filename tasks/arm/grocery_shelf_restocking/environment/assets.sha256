@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: bb23fc05bea94d19ed9137821cab8ffd12305d99
 # prefix: tasks/arm/grocery_shelf_restocking/payload
 6bff8a25b2af2f411b4749c2d8be01db9e2a874beaec681c7f1bfd5fabc87085  render/ibl.ktx

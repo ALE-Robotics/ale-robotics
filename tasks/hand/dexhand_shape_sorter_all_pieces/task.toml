@@ -15,8 +15,16 @@ memory_mb = 16384
 timeout_sec = 7200
 network_mode = "no-network"
 
+# The verify's worst case, measured: a run is 0.5 s settle + at most 180 s of plan (4500 rows) + 2 s hold = 182.5 s
+# simulated. The instruction states 4-10 s of wall clock per simulated second on a quiet core; in the task image with
+# the verifier's 4 CPUs on a loaded host (load 34-57 on 32 cores / 64 threads, 2026-11-25) the slowest of 99
+# recorded runs of stored and saved plans took 3707.3 s for 137.3 s simulated, 26.99 s per simulated second. So a run
+# takes at most 182.5 x 26.99 = 4926 s, and the graded profile's 16 runs, four at a time, four rounds: 19,704 s.
+# tests/grader_config.json grading_budget_s = 27,600 s (40 % above it; a run still going then is a task error, never
+# a zero). timeout_sec = 28,800 s = the budget + 1200 s for the numerics check, the imports, the workers' start and
+# the verdict. A verify of a full submission took 1.5-2.3 h on that host, about 1 h on a quiet one.
 [verifier]
-timeout_sec = 5400
+timeout_sec = 28800
 environment_mode = "separate"
 
 [verifier.environment]

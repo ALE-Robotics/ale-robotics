@@ -20,14 +20,19 @@ The rule, fixed before any unit or candidate was drawn:
    MAX_CANDIDATES: the privileged reference three times over the real wire (spool_grade.run_episodes with that one
    episode and the oracle submission as solution/solve.sh lays it out, given the token truth; the probe lock at the
    grader's rate with a fresh OS-entropy stream per run), stopping at the first run below credit 1.0.
-4. Keep. A candidate is kept when it scores credit 1.0 in each of the three wire runs; per unit the first kept in
-   candidate order is the unit's episode. Every candidate tried is recorded: kept, or rejected with its scores.
+4. Keep. A candidate is kept when it scores credit 1.0 in each of the three wire runs and each run ends by the
+   reference's own "done" (its end state: reference.Reference.finished) within PACE_BOUND control steps, the 20 hold
+   steps after it included (the cycle time's admission bound: tests/review/twins.py, tests/README.md); per unit the
+   first kept in candidate order is the unit's episode. Every candidate tried is recorded: kept, or rejected with its
+   scores, steps and ends.
 5. Void. If a unit has none kept within MAX_CANDIDATES, the draw is void: `draw --void REASON` records why
    and draws a new key; the record keeps every draw. A frozen file that changes after a draw voids it too:
    `draw --void REASON --refreeze` keeps the old hashes with that draw, records the new ones and draws a new key.
 6. Order. `make` shuffles the 12 (one per unit, units in sorted order; a Fisher-Yates in which
    position i swaps with int.from_bytes(blake2b(b"order|<i>", key=key, digest_size=8).digest(), "little") mod (i + 1),
-   i from 11 down to 1) and writes tests/hidden/episodes.json in that order: the graded order.
+   i from 11 down to 1) and writes tests/hidden/episodes.json in that order: the graded order. Beside each episode it
+   writes the unit's label, the name the observation gives it: "s" + blake2b(b"label|<unit>", key=key,
+   digest_size=3).hexdigest() (it refuses if two are equal).
 
     python3 -B tests/review/select_set.py units
     python3 -B tests/review/select_set.py draw --record tests/hidden/episode_selection.json
@@ -74,6 +79,7 @@ FROZEN = (("tests/spool_grade.py", "tests/episode.py", "tests/spool_env.py", "te
           + tuple("solution/oracle/" + f for f in ORACLE_MODULES) + ("solution/solve.sh",))
 PER_UNIT = 1
 WIRE_RUNS = 3
+PACE_BOUND = 1540            # rule step 4: 0.85 x the cycle time (episode.EPISODE_STEPS 2400) less the twin's 500
 BATCH = 2
 MAX_CANDIDATES = 12
 ENV = {"MKL_NUM_THREADS": "1", "MUJOCO_GL": "osmesa", "PYOPENGL_PLATFORM": "osmesa"}
@@ -201,19 +207,31 @@ def over_wire(G, units, unit, seed, work):
                                if k in G.CONFIG})
     config["grader_budget_s"] = None
     t0 = time.monotonic()
+    ref_log = os.path.join(work, "reference_record.jsonl")      # wire_world.write_record (SPOOL_REF_LOG)
+    os.environ["SPOOL_REF_LOG"] = ref_log
     solver = HostSolver(step_timeout=config["step_timeout_s"], submission=work)
     try:
         records, lock = G.run_episodes(solver, [(0, unit, seed)], units, True, config=config)
     finally:
         solver.close()
+        os.environ.pop("SPOOL_REF_LOG", None)
     r = records[0]
     sc = r.get("score") or {}
-    return {"credit": float(r["credit"]), "reason": r["reason"], "steps": int(r["steps"]),
+    ref = {}
+    try:
+        with open(ref_log) as f:
+            ref = json.loads(f.read().strip().splitlines()[-1])
+    except (OSError, ValueError, IndexError):
+        pass
+    end = ("unstable" if sc.get("unstable") or r["sim_fault"] else "done" if sc.get("declared")
+           else "limit" if sc.get("at_limit") else "-")
+    return {"credit": float(r["credit"]), "reason": r["reason"], "steps": int(r["steps"]), "end": end,
             "sim_fault": bool(r["sim_fault"]), "probes": int(lock.total), "probes_passed": int(lock.passed),
             "probes_idle_skipped": int(lock.idle_skipped),
-            "pinned": sc.get("pinned"), "swings": sc.get("swings"),
-            "swing_deg": (sc.get("swing") or {}).get("opened_deg"), "wall_s": round(time.monotonic() - t0, 1),
-            "controller_s": round(lock.clock.s, 2)}
+            "joints_home": sc.get("joints_home"), "joints_counted": sc.get("joints_counted"),
+            "shape_ok": sc.get("shape_ok"), "twist_err_deg": sc.get("twist_err_deg"),
+            "wall_s": round(time.monotonic() - t0, 1), "controller_s": round(lock.clock.s, 2),
+            "ref_failed": ref.get("failed"), "ref_declared": ref.get("declared"), "ref_events": ref.get("events")}
 
 
 def run_candidate(args):
@@ -226,12 +244,13 @@ def run_candidate(args):
     for k in range(WIRE_RUNS):
         w = over_wire(G, units, unit, seed, submission(os.path.join(work_root, "%s_%d_%d" % (unit, i, k))))
         c["wire"].append(w)
-        if w["credit"] != 1.0:
+        if w["credit"] != 1.0 or w["end"] != "done" or w["steps"] > PACE_BOUND:
             ok = False
             break
     c["status"] = "kept" if ok else "rejected"
     print("[select] %s candidate %d: %s (wire %s, steps %s)" % (
-        unit, i, c["status"], [round(w["credit"], 3) for w in c["wire"]], [w["steps"] for w in c["wire"]]),
+        unit, i, c["status"], [round(w["credit"], 3) for w in c["wire"]],
+        ["%d:%s" % (w["steps"], w["end"]) for w in c["wire"]]),
         file=sys.stderr, flush=True)
     return c
 
@@ -325,7 +344,8 @@ def cmd_make(a):
         order[i], order[k] = order[k], order[i]
     graded = [chosen[j] for j in order]
     tried = [c for c in rec["candidates"] if c["draw"] == d["draw"]]
-    rejected = ["%s#%d (wire %s)" % (c["unit"], c["index"], [round(w["credit"], 3) for w in c["wire"]])
+    rejected = ["%s#%d (wire %s)" % (c["unit"], c["index"], ["%s/%d/%s" % (round(w["credit"], 3), w["steps"], w["end"])
+                                                            for w in c["wire"]])
                 for c in tried if c["status"] == "rejected"]
     d.update(status="made", made_utc=utc_now(),
              graded_order=["%s#%d" % (c["unit"], c["index"]) for c in graded])
@@ -335,11 +355,17 @@ def cmd_make(a):
               "os.urandom(32), drawn %s, written to tests/hidden/episode_selection.json before any candidate ran. "
               "Frozen at the draw (sha256 in the record): %s. Per unit, candidate seeds from the key in a fixed "
               "order; kept: the reference scored credit 1.0 in %d runs over the real wire (spool_grade.run_episodes, "
-              "the oracle submission, the probe lock); the first %d kept per unit. Tried %d, rejected %d: %s. "
-              "Graded order: a Fisher-Yates keyed by the same key.") % (
+              "the oracle submission, the probe lock), each ended by its own done within %d steps; the first %d kept "
+              "per unit. Tried %d, rejected %d (credit/steps/end of each run): %s. Graded order: a Fisher-Yates keyed "
+              "by the same key; labels keyed by it too.") % (
         d["made_utc"][:10], d["draw"], len(rec["draws"]), len(voided), d["drawn_utc"], ", ".join(FROZEN), WIRE_RUNS,
-        PER_UNIT, len(tried), len(rejected), "; ".join(rejected) or "none")
-    out = {"format": SET_FORMAT, "episodes": [{"unit": c["unit"], "seed": c["seed"]} for c in graded],
+        PACE_BOUND, PER_UNIT, len(tried), len(rejected), "; ".join(rejected) or "none")
+    labels = {c["unit"]: "s" + hashlib.blake2b(("label|%s" % c["unit"]).encode(), key=bytes.fromhex(d["key"]),
+                                               digest_size=3).hexdigest() for c in graded}
+    if len(set(labels.values())) != len(labels):
+        raise SystemExit("two units share a label: void the draw")
+    out = {"format": SET_FORMAT, "episodes": [{"unit": c["unit"], "seed": c["seed"], "label": labels[c["unit"]]}
+                                              for c in graded],
            "source": source}
     save(a.out, out)
     print("wrote %d episodes to %s" % (len(graded), a.out))

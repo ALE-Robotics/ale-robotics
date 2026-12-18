@@ -1,0 +1,157 @@
+{
+  "candidates": [
+    {
+      "cell": 0,
+      "draw": 0,
+      "failed_clauses": [],
+      "flight_sha256": "6c6d336a4ed7d197aca1907df6f65b34a72650f0a0ef921e9b3d2c170ecf0752",
+      "id": "cand-00",
+      "seed": 3949901377655259005,
+      "selection": "kept",
+      "stats": {
+        "blocked_fraction": 0.4727,
+        "mean_path_len_m": 127.423,
+        "min_max_z_m": 7.5238,
+        "min_path_len_m": 94.963,
+        "min_valid_flow": 4428,
+        "rack_violations": 0,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.022722,
+        "ref_seconds": 34.11,
+        "uwb_count": 13823
+      }
+    },
+    {
+      "cell": 1,
+      "draw": 1,
+      "failed_clauses": [],
+      "flight_sha256": "bbde59961b534bda688e49cea1c4252c8e85f958c2e002b5e965e5e5cb589256",
+      "id": "cand-01",
+      "seed": 2588318984932939274,
+      "selection": "kept",
+      "stats": {
+        "blocked_fraction": 0.4676,
+        "mean_path_len_m": 115.179,
+        "min_max_z_m": 7.3566,
+        "min_path_len_m": 69.921,
+        "min_valid_flow": 6444,
+        "rack_violations": 0,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.01929,
+        "ref_seconds": 32.72,
+        "uwb_count": 13752
+      }
+    },
+    {
+      "cell": null,
+      "draw": 2,
+      "failed_clauses": [
+        "rack_free"
+      ],
+      "flight_sha256": "8211a437be3f460b18b9bb44b9e59fa595c90df717f9e358b724cc5347b5e67a",
+      "id": "cand-02",
+      "seed": 1289972231005539743,
+      "selection": "dropped",
+      "stats": {
+        "blocked_fraction": 0.5035,
+        "mean_path_len_m": 113.737,
+        "min_max_z_m": 7.621,
+        "min_path_len_m": 90.43,
+        "min_valid_flow": 4197,
+        "rack_violations": 1,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.020037,
+        "ref_seconds": 34.41,
+        "uwb_count": 13765
+      }
+    },
+    {
+      "cell": 2,
+      "draw": 3,
+      "failed_clauses": [],
+      "flight_sha256": "ef5a3e767de42fa22c6c5c6238adb2f5d11fba9e38c15723643aa63105c3d5f5",
+      "id": "cand-03",
+      "seed": 4041190076122000505,
+      "selection": "kept",
+      "stats": {
+        "blocked_fraction": 0.5261,
+        "mean_path_len_m": 117.291,
+        "min_max_z_m": 7.5071,
+        "min_path_len_m": 65.243,
+        "min_valid_flow": 6116,
+        "rack_violations": 0,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.020503,
+        "ref_seconds": 33.28,
+        "uwb_count": 13780
+      }
+    },
+    {
+      "cell": null,
+      "draw": 4,
+      "failed_clauses": [],
+      "flight_sha256": "ba99f079ab943c7ab3673d8b877deefc9610df83cde3ace7f589b9df8f684032",
+      "id": "cand-04",
+      "seed": 3876073587291793076,
+      "selection": "surplus_pass",
+      "stats": {
+        "blocked_fraction": 0.5505,
+        "mean_path_len_m": 114.176,
+        "min_max_z_m": 7.3998,
+        "min_path_len_m": 73.011,
+        "min_valid_flow": 5210,
+        "rack_violations": 0,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.023065,
+        "ref_seconds": 35.17,
+        "uwb_count": 13783
+      }
+    },
+    {
+      "cell": null,
+      "draw": 5,
+      "failed_clauses": [
+        "reference_solvable"
+      ],
+      "flight_sha256": "37b907b2d2cd3c3ee4c711739b39987788931d7124860b3e33fc20a9c2f7b848",
+      "id": "cand-05",
+      "seed": 3847850630281116474,
+      "selection": "dropped",
+      "stats": {
+        "blocked_fraction": 0.4335,
+        "mean_path_len_m": 132.983,
+        "min_max_z_m": 7.6136,
+        "min_path_len_m": 108.098,
+        "min_valid_flow": 4625,
+        "rack_violations": 0,
+        "ref_answered": 12000,
+        "ref_rmse_m": 0.162667,
+        "ref_seconds": 33.98,
+        "uwb_count": 13851
+      }
+    }
+  ],
+  "flights_sha256": "c0c5ad5d88896e5aeda2fab37951b9ef470c0e91befeee25e80a40acfe06c60e",
+  "format": "swarm_uwb_selection/1",
+  "hollowing": {
+    "all_pool": {
+      "count": 6,
+      "mean_blocked_fraction": 0.4923,
+      "mean_path_len_m": 120.13,
+      "mean_ref_rmse_m": 0.044714,
+      "mean_uwb_count": 13792.3
+    },
+    "kept": {
+      "count": 3,
+      "mean_blocked_fraction": 0.4888,
+      "mean_path_len_m": 119.96,
+      "mean_ref_rmse_m": 0.020838,
+      "mean_uwb_count": 13785.0
+    }
+  },
+  "mode": "os_entropy",
+  "pool_size": 6,
+  "prereg_sha256": "f50353430eeaf49411e0fae9ae80aa75281a00b587cfe4883266c4409b8fab35",
+  "target_cells": 3,
+  "world_sha256": "3028706f18193bf305b877bbe9547652fd0c1d0b371c9c0c746de30430f458ce"
+}

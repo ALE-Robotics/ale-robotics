@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 4c6a88bd030228552ac479f9fa3fd6ab4e2b294e
 # prefix: tasks/underwater/rov_final_assembly_and_trim_single_arm/payload
 b9ae5fd363def1bbcdb51b983e50af25e92c335377766d38e38b1b0d92278cc4  given/docs/propeller_datasheet.png

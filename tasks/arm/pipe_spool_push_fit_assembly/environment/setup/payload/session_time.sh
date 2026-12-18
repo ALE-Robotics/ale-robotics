@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# How much of the 2-hour session is used and left. The stamp was written when this sandbox was set up, moments
+# How much of the 3-hour session is used and left. The stamp was written when this sandbox was set up, moments
 # before the session started, so the time left is slightly more than printed, never less.
 #   bash /home/user/session_time.sh
 set -u

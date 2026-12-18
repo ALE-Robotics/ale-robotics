@@ -1,0 +1,14 @@
+{
+  "math": {
+    "dense_linalg": "86de232b6479c107",
+    "exp_float32": "b1c11fe841737567",
+    "exp_float64": "a4dca022ac21ff08",
+    "red_float32": "13fb8f6e41d6214a",
+    "red_float64": "ef67c991a7ceae24",
+    "scipy_loc": "fb2a63c803aadf5c",
+    "trig_float32": "bcba0aaa6da13a54",
+    "trig_float64": "7fe0e107c5a75cbd"
+  },
+  "numpy": "2.2.6",
+  "what": "hashes of NumPy and SciPy results under the task numerics pin (tests/numerics_check.py)"
+}

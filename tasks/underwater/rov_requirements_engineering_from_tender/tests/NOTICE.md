@@ -110,7 +110,8 @@ the score:
   folder's reference are those of the first form's reference (24 of 24; weight 0.05 of the total). None of this is
   available to the agent: its sandbox has no network and holds none of the first form's files (only the 154 files of
   the payload).
-- The reward is `min(1, score / 0.98)` (`tests/anchor.json`); the instruction does not print the 0.98.
+- The reward is the score itself. Until 2026-12-03 it was `min(1, score / 0.98)` (`full_at` of `tests/anchor.json`,
+  which the instruction did not print).
 
 ## The cost of the T-06 guard cage
 

@@ -28,6 +28,18 @@ SUBSTEPS = 5                               # 5 x 2 ms physics per 10 ms control 
 LOC_NOISE = (0.003, math.radians(0.2))     # localisation noise (m, rad), per reading
 FT_NOISE = 0.4                             # N, wrist force noise per reading
 PUBLIC_CAMERAS = ("ceiling_west", "ceiling_east", "a/head", "b/head")
+PART_BODIES = frozenset(f"part_{k}" for k in F.PARTS)
+
+
+def public_event(what: str) -> str:
+    """A safety record's text as a step reply gives it (`safety:<what>`): the rule and, for a contact, the robot link
+    and `part` or `world` (the room) on the other side, never which part: the cell reports no part identities
+    (cell_manual.md). The record itself keeps the full names for the grader's log; scoring reads only whether there is
+    one."""
+    rule, _, who = what.partition(":")
+    if rule == "part_speed" or not who:
+        return rule
+    return rule + ":" + "/".join("part" if tok in PART_BODIES else tok for tok in who.split("/"))
 
 
 def _cam_mjname(name: str) -> str:
@@ -184,7 +196,8 @@ class Cell:
         _ = r0
         return {
             "api": "furniture-cell/1.0",
-            "robots": {n: {"model": "unitree_g1_29dof_dex3 (cell variant, ~/given/robot/g1_cell.xml)",
+            "robots": {n: {"model": "unitree_g1_29dof_dex3 (Menagerie's ~/given/robot/unitree_g1/g1_with_hands.xml "
+                                    "with the cell's modifications: cell_manual.md section 3)",
                            "start_hint": "near the south wall",
                            "legs_in_images": "the cameras draw the legs stepping while the base moves (an animation, "
                                              "drawn only: the legs' colliders stay as posed, the drawn legs collide "
@@ -314,7 +327,7 @@ class Cell:
         finally:
             self.work_wall += time.time() - t
         for v in self.safety.violations[n_viol:]:
-            events.append("safety:" + v["what"])
+            events.append("safety:" + public_event(v["what"]))
         return {"sim_time": round(self.sim_time, 4), "done": self.done, "events": events}
 
     def get_camera(self, name: str, depth: bool = True) -> dict:

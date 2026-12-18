@@ -7,11 +7,11 @@ Your program `/home/user/submission/assemble.py` exposes `solve(cell) -> None`. 
 
 | call | returns | notes |
 |---|---|---|
-| `describe()` | the static facts: robots, joint names and ranges, control limits, grasp-site definition, grip rule and limits, cameras (intrinsics; the ceiling cameras' exact poses; the head cameras' mount), camera budget, room survey, budgets, safety thresholds | static for the episode; no part poses |
+| `describe()` | the static facts: robots, joint names and ranges, control limits, grasp-site definition, grip rule and limits, cameras (intrinsics; the ceiling cameras' exact poses; the head cameras' mount), camera budget, room survey, budgets, safety thresholds | static for the episode; no part poses; also given as `~/given/cell/describe.json` (its `room.sideboard` is the manual's base cabinet) |
 | `get_state()` | `sim_time`, `done`, `robots: {a: {...}, b: {...}}` with `base_pose` [x, y, yaw] (localised, noisy), `stand_height`, `base_moving`, `q` {joint name: angle} for the waist, arms and hands, `hands: {left/right: {closed, tactile_N, grasp_pose_in_robot [x, y, z, qw, qx, qy, qz], ik_residual}}` | see `cell_manual.md` section 6 |
 | `command(robot, **targets)` | `{"ok": true, "notes": [...]}` | `robot` is `"a"` or `"b"`; any subset of the targets below; each target is held until replaced |
 | `step(n_ticks)` | `sim_time`, `done`, `events` | advances `n_ticks` x 10 ms (1 <= n_ticks <= 500); `events`: only `safety:<what>` and `episode_over` |
-| `get_camera(name, depth=True)` | `camera`, `frame_index`, `width`, `height`, `format` (`png`), `rgb_png_b64`, `intrinsics`, `pose_in_room` {`position`, `rotation` (3 x 3, columns = the image's x right, y down, z forward axes in the room)}, `sim_time`, and with depth `sensor_depth_u16_mm_b64`, `depth_unit_m` (0.001), `depth_invalid_value` (0) | `name`: `ceiling_west`, `ceiling_east`, `a/head`, `b/head`; at most 900 frames per episode, then `{"error": "camera_budget"}` |
+| `get_camera(name, depth=True)` | `camera`, `frame_index`, `width`, `height`, `format` (`png`), `rgb_png_b64`, `intrinsics`, `pose_in_room` {`position`, `rotation` (3 x 3, columns = the image's x right, y down, z forward axes in the room)}, `sim_time`, and with depth `sensor_depth_u16_mm_b64`, `depth_unit_m` (0.001), `depth_invalid_value` (0) | `name`: `ceiling_west`, `ceiling_east`, `a/head`, `b/head`; at most 900 frames per episode, then `{"error": "camera_budget"}`; `{"error": "camera_unavailable"}` if the renderer fails |
 | `finish()` | `{"ok": true}` | ends the episode; the grader then reads the furniture's state |
 
 `command` targets (cell_manual.md section 5):
@@ -39,8 +39,9 @@ nothing. Any other method answers `{"error": "forbidden"}`, does nothing and is 
   then calls `finish()`. `print()` goes to stderr.
 * Practice: `furniture_client.client.connect_practice()` connects to the practice cell, a separate service
   (`/run/furniture-cell/practice.sock`) that runs one fresh practice episode per connection with exactly the graded
-  rules and budgets (episodes drawn like the graded ones, never the same), at most 60 practice episodes in your session
-  (`cell._call("status")` tells how many are used). Example:
+  rules and budgets (episodes drawn like the graded ones, never the same), **6 practice episodes** in your session
+  (`cell._call("status")` tells how many are used; an episode is counted when a connection makes its first call other
+  than `status`; a `finish` sent before any other call closes the connection and costs nothing). Example:
 
 ```python
 import sys; sys.path.insert(0, "/home/user/given/lib")

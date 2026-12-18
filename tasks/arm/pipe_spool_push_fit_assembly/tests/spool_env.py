@@ -14,7 +14,8 @@ Control at 10 Hz. An action is a JSON object {"l": [...], "r": [...], "cams": ma
 - 8 numbers [q1..q7, grip]: a joint step: a gravity-compensated joint PD toward q, each joint's target at most MAX_DQ
   from its current angle; q also becomes the null-space posture.
 Joint angles in an action are clipped to the joints' limits. `cams` is a bitmask of the images the next observation
-carries: 1 overhead, 2 front, 4 side, 8 left wrist, 16 right wrist.
+carries: 1 overhead, 2 front, 4 side, 8 left wrist, 16 right wrist. `"done": true` (a JSON boolean) declares the
+episode finished (episode.py ends it).
 
 The observation: t; order ({"twist_deg"}); per arm ("l", "r"): q, dq (7), ee_pos, ee_quat (wxyz) of the grip site,
 wrench (the wrist's force and torque in the world frame, with noise), gripper (the fingers' opening, m); each camera's
@@ -63,8 +64,12 @@ def to_wire(obs):
 
 
 def check_action(action):
-    """The action as {"l": floats, "r": floats, "cams": int}; ValueError if malformed."""
-    if not isinstance(action, dict) or set(action) - {"l", "r", "cams"} or not {"l", "r"} <= set(action):
+    """The action as {"l": floats, "r": floats, "cams": int, "done": bool}; ValueError if malformed ("done", when
+    given, must be a JSON boolean)."""
+    if not isinstance(action, dict) or set(action) - {"l", "r", "cams", "done"} or not {"l", "r"} <= set(action):
+        raise ValueError("malformed action")
+    done = action.get("done", False)
+    if not isinstance(done, bool):
         raise ValueError("malformed action")
     out = {}
     for s in ("l", "r"):
@@ -76,6 +81,7 @@ def check_action(action):
     if cams != int(cams) or not 0 <= int(cams) <= S.ALL_CAMS:
         raise ValueError("malformed action")
     out["cams"] = int(cams)
+    out["done"] = done
     return out
 
 

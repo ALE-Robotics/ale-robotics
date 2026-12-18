@@ -37,7 +37,9 @@ with its mapping period, then two heats of four cars from the last slot of the g
      mean of its two heats; the mean over the venues times the gates submission_ok, step_called, clean_run (every
      venue has a result, no cell failure, no survivor, no unkillable process), no_network (no process ended by the
      killing filter, no remote inet socket seen) and no_late_write (no late entry, the snapshot unchanged)); the
-     reward = clip(score / anchor / full_at) through the benchmark kit, which must agree with the score record's;
+     reward = clip(score, 0, 1), the score itself, through the benchmark kit, which must agree with the same clip
+     taken here (the score record's own `reward` and `anchor` fields are the frozen scoring module's figure,
+     score / anchor / full_at, as it was scored until 2026-12-03, and no part of the reward);
   6. (a record only) the results, the score record and the program's stderr per venue under the root-only
      /opt/arb-verify.
 Untouched sandbox: no drive.py -> submission_ok false -> 0. Oracle: the reference program and its token -> its own
@@ -279,9 +281,10 @@ def run_venue_with_retry(k, entry, rn, cell_cfg, priv_sha, carkit_dir):
 
 # ------------------------------------------------------------------------------------------------ the verdict
 def write_verdict(score, metrics, text, expect_reward=None):
-    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards against tests/anchor.json); the
-    gates, the criterion and every statistic go to `metrics` (finite numbers only). With `expect_reward` (the score
-    record's own reward) the two computations must agree before anything is written."""
+    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards: the reward is the score itself,
+    tests/anchor.json being the reference program's review record); the gates, the criterion and every statistic go to
+    `metrics` (finite numbers only). With `expect_reward` (the score clipped to [0, 1]) the two computations must agree
+    before anything is written."""
     from robotics_grader import ratio_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     anchor, meta = read_anchor()
@@ -296,7 +299,7 @@ def write_verdict(score, metrics, text, expect_reward=None):
     verdict = ratio_rewards(float(score), anchor, higher_is_better=meta.get("direction", "higher") == "higher",
                             metric_name=meta.get("metric", METRIC), extra=extra, full_at=meta.get("full_at", 1.0))
     if expect_reward is not None and abs(float(verdict["rewards"]["reward"]) - float(expect_reward)) > 1e-5:
-        fail("the kit's reward %.6f and the score record's %.6f disagree" % (verdict["rewards"]["reward"], expect_reward))
+        fail("the kit's reward %.6f and the score clipped to [0, 1], %.6f, disagree" % (verdict["rewards"]["reward"], expect_reward))
     recorded = {}
     for k, v in sorted(verdict["metrics"].items()):
         try:
@@ -509,7 +512,10 @@ def _main_locked():
                 ", ".join("%s %d" % (g, int(v)) for g, v in score["gates"].items()),
                 "" if submission_ok else "; submission: " + "; ".join(reasons[:3]),
                 "; STAND-IN venues (selection.json placeholder: true)" if hs["placeholder"] else "")
-    reward = write_verdict(score["head_to_head_score"], metrics, text, expect_reward=score["reward"])
+    # the reward is the score itself: not the score record's `reward`, which the frozen scoring module still divides by
+    # the anchor and by the configuration's full_at
+    reward = write_verdict(score["head_to_head_score"], metrics, text,
+                           expect_reward=min(1.0, max(0.0, float(score["head_to_head_score"]))))
     rn.finish()
     log("[grader] %s %.6f reward %.4f (verify wall %.0f s)" % (METRIC, score["head_to_head_score"], reward, metrics["verify_wall_s"]))
 

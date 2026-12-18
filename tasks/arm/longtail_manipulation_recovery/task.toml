@@ -20,17 +20,19 @@ cpus = 4
 memory_mb = 12288
 
 # 8 hours, as the merged arm controller tasks: perception, grasping and placing must be developed against a practice
-# simulator whose kitchen build takes about 10 s and whose 1500-step practice episode takes 1 to 3 minutes.
+# simulator whose kitchen build takes about 10 s and whose practice episode of at most 600 to 900 steps takes about
+# 5 to 8 minutes with every camera and depth requested at every step.
 [agent]
 timeout_sec = 28800
 network_mode = "no-network"
 
 # Verification runs in its own sandbox built from tests/Dockerfile, which holds the graded kitchens' assets the agent's
-# image does not carry and starts no desktop session. Timeout arithmetic (measured on the authoring host, i9-14900KF,
-# CPU rendering, on the 32 states the set had before amendment A4): a controller that requested every camera with depth
-# at every step took 4,993 s (about 156 s per state for build, prefix replay, simulation, rendering and the wire, with
-# other grading runs sharing the machine); the worst case per state adds the 400 s controller cap and a 40 s restart,
-# about 600 s, so about 16,100 s for the 27 states of the set; 28,800 s leaves a factor of 1.8.
+# image does not carry and starts no desktop session. Timeout arithmetic (measured on the maintainers' host, AMD
+# Threadripper PRO 5975WX, CPU rendering, with the sensor layer, on the 22 states of the set before its last amendment):
+# a controller that requested every camera with depth at every step took 4,493 s (about 204 s per state for build,
+# prefix replay, simulation, rendering, the sensor layer and the wire, with other grading runs sharing the machine); the
+# worst case per state adds the 400 s controller cap and a 40 s restart, so about 13,500 s for the 21 states; 28,800 s
+# leaves a factor of 2.1.
 [verifier]
 timeout_sec = 28800
 environment_mode = "separate"

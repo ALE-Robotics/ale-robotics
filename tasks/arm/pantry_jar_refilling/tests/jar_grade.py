@@ -1,8 +1,9 @@
 """Pantry jar refilling: the grader's episode loop over the closed_loop wire (used by tests/verify.py).
 
 - The wire: READY, then reset / act / close, one JSON object per line; an action is {"l": [...], "r": [...],
-  "cams": mask} (`jar_env.py`). A malformed action, a missed deadline or a closed wire aborts the episode (credit 0);
-  the solver restarts the controller at the next reset (at most 3 restarts).
+  "cams": mask} and may carry "done": true, with which the controller ends the episode (`jar_env.py`, `episode.py`).
+  A malformed action, a missed deadline or a closed wire aborts the episode (credit 0); the solver restarts the
+  controller at the next reset (at most 3 restarts).
 - The probe lock (`IdleAwareProbeLock`): a step is asked twice with the same `t`, the true and a perturbed
   observation (`JarEnv.perturbed_observation`) in a hidden order, and only the true reply is applied. Which steps,
   the order and the perturbation come from one stream per episode (`probe_stream`), a function of the episode's index
@@ -209,22 +210,64 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
         rec.update(steps=int(env.t), wall=round(time.monotonic() - t0, 1))
         if log:
             # the unit only: the log is published with a run's records, and a seed of the fixed set must not be in it
-            log("episode {} ({}): credit={:.4f} steps={} {}".format(n, uid, rec["credit"], rec["steps"], rec["reason"]))
+            log("episode {} ({}): credit={:.4f} steps={} {} {}".format(n, uid, rec["credit"], rec["steps"], rec["reason"],
+                                                                   episode_end(rec)))
         records.append(rec)
     return records, lock
 
 
+def episode_end(rec):
+    """The log line's tail: how the episode ended (end=done: the controller said so; end=steps: its last step ran;
+    end=- otherwise), the listed jars done and the halving's causes."""
+    sc = rec.get("score")
+    if not rec.get("scored") or not sc:
+        return "end=- jars=-"
+    end = "done" if sc.get("declared") else "steps" if sc["steps"] >= EP.EPISODE_STEPS else "-"
+    causes = [c for c, hit in (("unlisted", sc["unlisted_not_restored"]), ("fallen", sc["fallen"]),
+                               ("off_counter", sc["pieces_off_counter"])) if hit]
+    jars = list(sc["jars"].values())
+    return "end={} jars={}/{} halved={}".format(end, sum(1 for j in jars if j["done"]), len(jars),
+                                                "+".join(causes) or "-")
+
+
 def parts(records):
-    """Per scored episode, over its listed jars: the fraction done, the fraction holding exactly the listed pieces,
-    the fraction closed again, and whether the episode was halved."""
-    out = {"done": [], "filled": [], "sealed": [], "halved": []}
+    """Per scored episode, over its listed jars, the fraction that: is done; holds exactly the listed pieces
+    (filled); is closed again (sealed); and, along the job's chain, was opened; has its own lid back in its thread
+    after being opened (recaught); is seated after being opened (seated); is seated with a closing torque below the
+    window (torque_low) or has a peak above it (torque_high); holds no wrong piece and fewer than listed
+    (count_short); holds more of its kind than listed (count_over); holds a piece of another kind (wrong_kind). Per
+    scored episode: halved; a jar tilted over (fallen); a piece off the counter (off_counter); the unlisted jar not as
+    it was (unlisted); the controller said done (declared). No score depends on them: they say where an episode
+    stopped."""
+    lo, hi = EP.TORQUE_WINDOW
+    jar_parts = {
+        "done": lambda j: j["done"],
+        "filled": lambda j: j["filled"],
+        "sealed": lambda j: j["sealed"],
+        "opened": lambda j: j["opened"],
+        "recaught": lambda j: j["opened"] and j["caught"],
+        "seated": lambda j: j["opened"] and j["seated"],
+        "torque_low": lambda j: j["opened"] and j["seated"] and j["seat_peak"] < lo,
+        "torque_high": lambda j: j["opened"] and j["caught"] and j["seat_peak"] > hi,
+        "count_short": lambda j: j["wrong_in"] == 0 and j["pieces_in"] < j["listed"],
+        "count_over": lambda j: j["pieces_in"] > j["listed"],
+        "wrong_kind": lambda j: j["wrong_in"] > 0,
+    }
+    episode_parts = {
+        "halved": lambda sc: sc["penalized"],
+        "fallen": lambda sc: bool(sc["fallen"]),
+        "off_counter": lambda sc: sc["pieces_off_counter"] > 0,
+        "unlisted": lambda sc: bool(sc["unlisted_not_restored"]),
+        "declared": lambda sc: bool(sc.get("declared")),
+    }
+    out = {k: [] for k in list(jar_parts) + list(episode_parts)}
     for r in records:
         sc = r.get("score")
         if not r.get("scored") or not sc:
             continue
         jars = list(sc["jars"].values())
-        out["done"].append(sum(1.0 for j in jars if j["done"]) / len(jars))
-        out["filled"].append(sum(1.0 for j in jars if j["filled"]) / len(jars))
-        out["sealed"].append(sum(1.0 for j in jars if j["sealed"]) / len(jars))
-        out["halved"].append(1.0 if sc["penalized"] else 0.0)
+        for k, f in jar_parts.items():
+            out[k].append(sum(1.0 for j in jars if f(j)) / len(jars))
+        for k, f in episode_parts.items():
+            out[k].append(1.0 if f(sc) else 0.0)
     return out

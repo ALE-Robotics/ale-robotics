@@ -6,10 +6,16 @@ episode's first observation the oracle builds a shadow of the world from the uni
 simulate: its `step` hands the reference's action to the wire and waits for the next observation, whose `truth` then
 sets the shadow's whole state (`spool_sim.World.set_state`). The reference requests no images (its state is the truth).
 
-An action leaves as targets: each arm's hand pose it aims at (the shadow's hand pose moved by the action's step) and
-its grip. `action_for` turns them back into steps from the hand poses of the observation being answered. On the
-observation the shadow was synced to, that is the reference's own step; on the perturbed copy of a repeated step
-index (a probe of the lock) it is the same target seen from the copy's hand pose.
+An action leaves as targets: each arm's hand pose it aims at (the shadow's hand pose moved by the action's step), its
+grip, and whether the action says done. `action_for` turns them back into steps from the hand poses of the
+observation being answered. On the observation the shadow was synced to, that is the reference's own step; on the
+perturbed copy of a repeated step index (a probe of the lock) it is the same target seen from the copy's hand pose.
+After the action that says done the grader ends the episode; the reference's thread then waits until the next reset
+ends it (EpisodeOver).
+
+Where the environment variable SPOOL_REF_LOG names a file (the maintainers' selection and review tools set it; the
+grader does not), each episode's record is appended to it as one JSON line when the episode is over: the step the
+reference said done at (or null), whether one of its phases failed, its step count and its phase events.
 
 The oracle waits for the reference's next action however long it takes: it has no wall-clock limit of its own, so a
 reply is a function of the observations alone and two runs of an episode are the same run on a busy machine too (the
@@ -17,6 +23,8 @@ grader's own deadline per reply still applies). Once the reference has ended (it
 answers holds.
 """
 
+import json
+import os
 import queue
 import threading
 
@@ -64,8 +72,8 @@ class ShadowEpisode:
 
 def targets(w, action):
     """An action as each arm's target hand pose and grip, from the world's hand poses now (a 7-number step); a joint
-    step (8 numbers, absolute joint targets) is kept as it is."""
-    out = {}
+    step (8 numbers, absolute joint targets) is kept as it is; and its `done` flag."""
+    out = {"done": action.get("done") is True}
     for s in ("l", "r"):
         a = np.asarray(action[s], float)
         if len(a) == 8:
@@ -98,7 +106,23 @@ def action_for(cmd, obs):
         dp = pos - np.asarray(obs[s]["ee_pos"], float)
         dr = R.rotvec(Rt @ Rm.reshape(3, 3).T)
         act[s] = [*map(float, dp), *map(float, dr), grip]
+    if cmd.get("done"):
+        act["done"] = True
     return act
+
+
+def write_record(ref, truth):
+    """Append the reference's record of an episode to the file SPOOL_REF_LOG names (nothing when it is not set)."""
+    path = os.environ.get("SPOOL_REF_LOG")
+    if not path:
+        return
+    rec = {"seed": int(truth["seed"]), "declared": ref.declared, "failed": bool(ref.failed), "t": int(ref.t),
+           "events": [[str(e[0]), int(e[-1])] + ([str(e[1])] if len(e) > 2 else []) for e in ref.events]}
+    try:
+        with open(path, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except OSError:
+        pass
 
 
 class Oracle:
@@ -132,9 +156,11 @@ class Oracle:
             try:
                 ref.run()
             except EpisodeOver:
+                write_record(ref, truth)
                 return
             except Exception:  # noqa: BLE001 - a failed reference ends its episode instead of leaving it waiting
                 pass
+            write_record(ref, truth)
             self.out_q.put("finish")
 
         self.thread = threading.Thread(target=run, daemon=True)
