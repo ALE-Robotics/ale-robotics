@@ -1,5 +1,5 @@
-"""The reference solution (token-privileged): the fitting program, with the engine's pose read from the cell's
-privileged call instead of estimated from the front camera. Without its token the cell refuses that call and the
+"""The reference solution (token-privileged): the fitting program, with the front-camera estimate bounded by the
+engine pose from the privileged call. Without its token the cell refuses that call and the
 program ends at once, before any step (it then scores 0)."""
 import os
 import sys

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The reference solution (token-privileged): the fitting program of solution/oracle/ with the engine's pose read from
+# The reference bounds its front-camera estimate with the true engine pose from
 # the cell's privileged call, which the grader answers only for a submission carrying the token whose sha256 is
 # tests/hidden/oracle_token.sha256. Installed as the submission and graded through the agent's interface like any
 # program (the same launcher, wire, client, cameras, sensors, safety watch and budgets).

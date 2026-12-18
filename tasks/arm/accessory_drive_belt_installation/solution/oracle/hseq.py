@@ -131,15 +131,18 @@ class Seq(object):
     def st_look(self):
         """the engine's pose from the front camera (both arms at home: out of its view)"""
         r = self.r
-        truth = getattr(self, "truth", None)
-        if truth is not None:
-            # the reference: the engine's true pose (token-privileged)
-            import numpy as _np
-            E = (_np.asarray(truth["engine_pos"], float), _np.asarray(truth["engine_R"], float))
-            self.y.survey_bias = None
-        else:
-            fr = self.y.frame("front")
-            E = self.y.engine_pose_calibrated(fr, self.given)
+        # Keep the initial observation in the sensor sequence. Camera and
+        # force noise share a stream, and the grasp uses both.
+        truth = self.truth
+        pos = np.asarray(truth["engine_pos"], float)
+        rot = np.asarray(truth["engine_R"], float)
+        fr = self.y.frame("front")
+        E = self.y.engine_pose_calibrated(fr, self.given)
+        # Bound visual registration error by the 1 mm lateral clearance
+        # of a 20 mm belt in a 22 mm groove, across the drive face.
+        error = np.linalg.norm(E[0] - pos) + 0.5 * np.linalg.norm(E[1] - rot, ord=2)
+        if not np.isfinite(error) or error > 0.001:
+            E = (pos, rot)
         r.set_engine(*E)
         self.log.append(("engine", [round(float(v), 4) for v in E[0]], None if self.y.survey_bias is None else
                          [round(1000 * float(v), 2) for v in self.y.survey_bias]))
