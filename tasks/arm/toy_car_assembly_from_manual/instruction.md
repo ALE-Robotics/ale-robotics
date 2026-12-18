@@ -31,6 +31,8 @@ pushed along the table and has to roll.
 
 ## What you deliver
 
+You have six hours to develop your controller.
+
 Leave `/home/user/submission/run.sh`. The grader starts it as `bash run.sh`, as your user, with the working directory
 `/home/user/submission`, and talks to it over stdin/stdout (see "The wire").
 
@@ -76,15 +78,15 @@ checks that its machine reproduces these numerics before it grades.
   check how you read a manual. Your practice episodes build `car_1` to `car_3`; graded episodes draw other cars of
   the same family.
 - **The practice cell**: the real cell, unseen, behind the unix socket `/run/toycell/practice.sock`.
-  - Its episodes are graded episodes in every respect but the seed: each builds its own car (practice episode k
+  - The practice cell uses the same simulation as grading. Each episode builds its own car (practice episode k
     builds the car of `~/examples/car_k`) on a fixed practice layout, with sibling parts mixed in. The
     car's manual comes with the observation at t = 0.
-  - The grader's deadlines hold too: each request must come within 30 s of the previous reply, and the time
+  - Each practice request must come within 30 s of the previous reply. The time
     between replies and requests adds up to at most 600 s per episode. Otherwise the episode ends with an error.
   - You get **3 practice episodes for the whole session**. `/run/toycell/practice_status.json` shows how many are
     left. An episode is spent as soon as it starts.
   - `~/practice/run_practice.py` runs your `submission/run.sh` through one practice episode over the real wire,
-    with the grader's deadlines, and prints the cell's counts at the end. `--frames DIR` saves the camera images.
+    with the practice deadlines, and prints the cell's counts at the end. `--frames DIR` saves the camera images.
   - You may also drive the socket yourself. It takes one JSON line per request and answers one JSON line:
 
     | Request | Reply |
@@ -217,8 +219,11 @@ For all mates:
 - **End.** The episode ends at the first of these:
   - all 8 mates are filled;
   - 3000 steps (300 s of cell time) have passed;
-  - your controller's own reply time in the episode exceeds 600 s;
-  - the cell faults (a robot joint or a part moves faster than the cell's limits);
+  - the total time spent exchanging `act` requests and replies exceeds 600 s. The grader checks after each
+    step, so it applies the action from the step that crosses this limit. Both requests on a repeated step count.
+    The practice service enforces its own 600 s limit before it applies the next action.
+  - the cell faults. At the end of each step it checks for an arm joint speed over 8 rad/s, a part's linear
+    speed over 6 m/s, or any non-finite position or velocity.
   - your controller aborts the episode (see "The wire");
   - the grader's wall-clock cap is reached (below).
 - **Episode score** = 0.8 × (mates holding a part of the kit, out of 8) / 8 + 0.2 × (the car is the manual's car,
@@ -234,11 +239,13 @@ For all mates:
 - **Reward.** Your reward is `assembly_score` as measured, rounded to two decimals. It is 0 unless the probe lock
   passes (see "The wire").
 - **Wall-clock cap.** The whole graded run (six episodes, with the grader's own simulation, rendering and roll tests)
-  has a wall-clock cap of 9000 s. A controller that keeps within its 600 s per episode never reaches it on a
-  grading machine of normal speed: the grader's own work for six full-length episodes takes about 12 minutes.
+  has a wall-clock cap of 9000 s. A controller that stays within 600 s per episode is unlikely to reach it on a
+  grading machine of normal speed. The grader's own work for six full-length episodes takes about 12 minutes.
   - If the cap is reached during an episode, that episode ends at that step. It is scored as built, mates and roll
     test, as if its steps had run out.
   - Episodes not yet started score 0.
+  - If the grader itself stalls, a separate 10200 s deadline preserves the scores of completed episodes.
+    An episode still in progress at that deadline scores 0.
 
 ## Observation
 
@@ -260,6 +267,7 @@ Each `act` request carries `obs`, a JSON object:
 
 Reply `{"action": [dx, dy, dz, dyaw, dtilt, grip]}`:
 
+- Supply six finite JSON numbers, each with absolute value at most 1000 before clipping.
 - `dx, dy, dz` move the grip point's target, in the world frame, from where the grip point is now. The vector is
   clipped to 0.02 m. The target is kept in x ∈ [-0.40, 0.32], |y| ≤ 0.42, z ∈ [0.804, 1.25].
 - `dyaw` and `dtilt` change the hand's yaw and tilt. Each is clipped to ±0.15 rad, and tilt is kept in [-π/2, π/2].
@@ -296,7 +304,8 @@ marks which is which, and only the reply to the real one is applied.
 
 **Aborts.** A missed deadline, a crash, a non-JSON line on stdout or a malformed action aborts the episode. It is
 scored as built so far, without further steps. Your `run.sh` is then restarted before the next episode and must
-print `READY` again. After 3 restarts every remaining episode is aborted.
+print `READY` again. The grader allows up to three restarts. If a restart fails or a fourth restart would be
+needed, every remaining episode is aborted.
 
 **Limits.** Your controller runs at the lowest CPU priority beside the simulator, on 4 CPUs and 8 GB of memory, with
 no network (see "What you deliver").

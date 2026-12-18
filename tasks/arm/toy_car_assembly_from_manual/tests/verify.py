@@ -165,6 +165,9 @@ class Grader(object):
                         self.cut = (ep, t)
                         break
             except SolverAborted as exc:
+                # A valid JSON reply can fail canonical() after the wire exchange,
+                # including during a repeated step. Use the kit's bounded restart path.
+                solver._broken = True
                 self.aborted += 1
                 how = "aborted: {}".format(exc)[:200]
             credit = env.credit()
