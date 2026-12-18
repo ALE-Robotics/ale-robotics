@@ -387,7 +387,7 @@ class BeltCellServer(object):
             fault = not result["ok"]
             damage = self.rules.damage              # read after the run-in: the damage rules hold through it (amendment 1)
             if not fault:
-                score, items = score_engine(result, stopped, damage, dr.VARIANTS[dr.CELL_VARIANT]["tensioner"]["window"])
+                score, items = score_engine(result, stopped, damage)
         summary = {
             "cell_version": CELL_VERSION, "seed": self.seed, "engine_id": self.layout["engine_id"], "done_reason": self.done_reason,
             "sim_time_s": float(sc.data.time), "wall_time_s": float(self.wall_used), "ticks": int(self.tick_count),

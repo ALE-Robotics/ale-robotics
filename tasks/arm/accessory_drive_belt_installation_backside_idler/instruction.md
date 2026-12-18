@@ -96,6 +96,8 @@ route gate (no file whose name ends in `.pt`, `.pth`, `.onnx`, `.safetensors`, `
 imports under the run regime above (the import check), makes at least one `step` call over the episodes, holds no
 network socket during any episode, and passes the import audit of your own `.py` files (a file byte-identical to a
 given library file is exempt; any one hit sets `contract_ok` to 0 for every engine):
+  - every audited `.py` file, including unused helpers, must be readable, parse as Python and use
+    UTF-8, ASCII or Latin-1. A read or parse failure or another declared encoding fails the audit.
   - no import of a module in this list, or of a module inside one (`import a.b` and `from a import b` are refused when
     `a` or `a.b` is listed), by an import statement or by a literal name passed to `__import__`, `import_module`,
     `find_spec`, `spec_from_file_location` or `load_module`; the complete list: `socket`, `_socket`, `ssl`, `_ssl`,

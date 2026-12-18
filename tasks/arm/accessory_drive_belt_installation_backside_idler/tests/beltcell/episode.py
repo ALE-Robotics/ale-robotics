@@ -90,11 +90,11 @@ def run_in(scene, rules, tick=None):
     return {"ok": bool(ok and not scene.physics_fault), "slip": slip, "inspect": ins, "dphi_C": dphi["C"]}
 
 
-def score_engine(result, stopped, damage, window):
-    """(score, items) from a run-in result, the protective stop and damage flags, and the window (rad)."""
+def score_engine(result, stopped, damage):
+    """(score, items) from a run-in result and the protective stop and damage flags."""
     ins = result["inspect"]
-    th = math.radians(ins["tensioner"]["theta_deg"])
-    in_window = bool(window[0] <= th <= window[1])
+    # inspect_drive compares the physical angle before rounding theta_deg for display.
+    in_window = ins["tensioner"]["in_window"]
     pulleys = {k: bool(ins[k]["ok"]) for k in ("C", "WP", "ALT", "T")}
     slip_ok = bool(max(abs(result["slip"]["WP"]), abs(result["slip"]["ALT"])) <= RUN_IN["slip_max"])
     idlers = {k: bool(ins[k]["ok"]) for k in ins if k not in pulleys and isinstance(ins[k], dict) and "wind" in ins[k]}
