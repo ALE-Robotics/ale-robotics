@@ -12,7 +12,8 @@
     "coffee_machine_main_group_1": "target",
     "counter_2_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 17176519886584535709
   },
   {
    "id": "p01",
@@ -26,7 +27,8 @@
     "coffee_machine_right_group_1": "target",
     "counter_2_right_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 2823428116476430344
   },
   {
    "id": "p02",
@@ -40,7 +42,8 @@
     "coffee_machine_main_group_1": "target",
     "counter_2_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 3753365624796616121
   },
   {
    "id": "p03",
@@ -54,7 +57,8 @@
     "coffee_machine_main_group_1": "target",
     "counter_2_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 2223610899470136873
   },
   {
    "id": "p04",
@@ -68,7 +72,8 @@
     "coffee_machine_main_group": "target",
     "counter_2_main_group": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 11197942421104129389
   },
   {
    "id": "p05",
@@ -82,7 +87,8 @@
     "coffee_machine_left_group": "target",
     "counter_1_left_group": "support"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 10397367705566423421
   },
   {
    "id": "p06",
@@ -96,7 +102,8 @@
     "counter_3_main_group_1": "support",
     "stove_main_group_1": "target"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 12683491859769177635
   },
   {
    "id": "p07",
@@ -110,7 +117,8 @@
     "dining_front_group_1": "support",
     "stove_left_group_1": "target"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 11666729278847129800
   },
   {
    "id": "p08",
@@ -124,7 +132,8 @@
     "counter_1_main_group_1": "support",
     "stove_main_group_1": "target"
    },
-   "step_budget": 1500
+   "step_budget": 600,
+   "sensor_seed": 18008325769222495873
   },
   {
    "id": "p09",
@@ -137,7 +146,8 @@
    "roles": {
     "counter_1_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 750,
+   "sensor_seed": 14133539322767591062
   },
   {
    "id": "p10",
@@ -150,7 +160,8 @@
    "roles": {
     "counter_1_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 750,
+   "sensor_seed": 4438474225617984639
   },
   {
    "id": "p11",
@@ -164,7 +175,8 @@
     "singlecabinet_1_main_group_1": "target",
     "counter_1_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 750,
+   "sensor_seed": 11627046560810268443
   },
   {
    "id": "p12",
@@ -178,7 +190,8 @@
     "cab_1_main_group_1": "target",
     "counter_1_main_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 750,
+   "sensor_seed": 1363448841661424265
   },
   {
    "id": "p13",
@@ -192,7 +205,8 @@
     "sink_1_island_group_1": "source",
     "island_island_group_1": "support"
    },
-   "step_budget": 1500
+   "step_budget": 900,
+   "sensor_seed": 831164572611950383
   }
  ]
 }

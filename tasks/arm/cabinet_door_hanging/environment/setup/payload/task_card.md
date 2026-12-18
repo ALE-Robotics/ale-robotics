@@ -31,8 +31,12 @@ nominal, the episode draws the real one around it (`door_sim.draw_episode`); you
   door's front face plane; its axis is within 10 deg of the door's normal; the whole cup (radius 30 mm) is on the
   leaf. From then on it holds the door through a compliant joint (time constant 0.02 s).
 - **Break.** The seal breaks when vacuum is switched off, or when the load it holds stays above 150 N (force) or
-  15 N m (moment about the cup face's centre) for 20 ms. The door is then let go (it falls when nothing else holds
-  it). With vacuum still on, the cup reseals as soon as the seal conditions hold again.
+  7.5 N m (moment about the cup face's centre) for 20 ms. In `door_sim.py` this limit is the constant
+  `CUP_MAX_TORQUE = 15.0`: the simulator compares it with the norm of the three rotation rows of the cup's joint in
+  the solver, which read twice the moment. The second number of `cup_load()`, of `cup_peak` and of each pair in
+  `state()["win"]` is on that doubled scale (15.0 there is 7.5 N m); the wrist's `wrench` gives its torque in N m.
+  The door is then let go (it falls when nothing else holds it). With vacuum still on, the cup reseals as soon as the
+  seal conditions hold again.
 - The observation's `vacuum` (right arm) is true while the cup holds a door (either one).
 
 ## The cabinet and the doors
@@ -74,7 +78,8 @@ nominal, the episode draws the real one around it (`door_sim.draw_episode`); you
   brass coloured.
 - Bore = the pin's radius + the radial clearance (0.2-0.5 mm per unit). Every knuckle's outer radius is 9.0 mm,
   whatever its bore.
-- A door hangs only on its pins: with no pin it falls out of the knuckles.
+- A door hangs only on its pins: with no pin nothing holds it in the knuckles (it sags and tilts, and may stay
+  wedged in the opening).
 
 ## The pins
 

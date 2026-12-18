@@ -97,11 +97,18 @@ and re-checked in the 1cdbc02 code on 2026-11-03:
 [`evidence/isolation-audit.md`](evidence/isolation-audit.md).
 
 The engine's untouched/oracle **double pass** (`ale validate`) runs this protocol twice with
-fresh sandboxes: the untouched episode must complete with `reward` 0.0 and the oracle
-episode with `reward` 1.0, both after the engine rounds `reward` half up to two decimals.
-Either miss fails validation (`untouched_nonzero`, `oracle_not_full`; exit 2).
-`harness/ale_onboard.py` reads the same records back and tells a null anchor
-(`needs_anchor`, the measured value reported) apart from a broken oracle.
+fresh sandboxes: an untouched episode, and one in which `solution/solve.sh` stands in for
+the agent. The engine's own gate asks for `reward` 0.0 and 1.0, both after it rounds
+`reward` half up to two decimals, and fails validation on either miss (`untouched_nonzero`,
+`oracle_not_full`; exit 2). The benchmark's gate, `harness/ale_onboard.py`, reads the same
+records back and decides: `built` when the untouched episode completed with `reward` 0.0
+and the reference solution scored at or above the task's review line (section 5), also where
+the engine reported `oracle_not_full` because the reference solution measures below 0.995;
+`needs_anchor`, with the measured value, while the reference solution is not recorded yet;
+`needs_input` for a reference solution below its line, a broken oracle, or a grader
+that uses the kit and does not report the metric `tests/anchor.json` declares (a grader
+that writes its own verdict, reporting metrics but not that name, is accepted only at a
+reward of 1.00).
 
 ## 4. The verdict and the episode record
 
@@ -114,11 +121,14 @@ reward among them as `reward_exact`) and the `diagnostic` text. The engine reads
 as the episode's score. Given a `path`, `write_verdict` writes the plain envelope to that file
 instead, for runs outside a sandbox.
 
-- `rewards` — only the gated key, `reward ∈ [0, 1]`. Under validate it must be 0.0
-  (untouched) and 1.0 (oracle) after rounding.
-- `metrics` — everything worth keeping but never gated: the raw metric (e.g.
-  `mean_docking_quality`), the capped `ratio` (reported alongside the reward), `match_lock_ok`,
-  `anchor_recorded`, probe and abort counts. They land in `verification.json`.
+- `rewards` — only the gated key, `reward ∈ [0, 1]`: the task's metric as measured. The
+  gate asks for 0.0 from an untouched sandbox and for the task's review line from its
+  reference solution.
+- `metrics` — everything worth keeping but never gated: the measured value under the
+  metric's name (e.g. `mean_docking_quality`), `match_lock_ok`, `anchor_recorded`, probe and
+  abort counts. They land in `verification.json`. (A verdict of the kit before 2026-12-03
+  also carried `ratio`, the measured value over the reference solution's; the kit reports
+  none any more.)
 
 The engine persists one episode directory `runs/<run_id>/<org>.<slug>-<hex8>/` (under
 `ale validate`, `<org>.<slug>-untouched-<hex8>/` and `<org>.<slug>-oracle-<hex8>/`):
@@ -141,28 +151,34 @@ character of `instruction.md` changes `spec_hash`; a stray `__pycache__` changes
 `content_digest`. We never re-implement either — `scripts/export_registry.py` reads both from
 the engine loader and keeps past pairs in `identity-history.json` at the repository root.
 
-## 5. Scoring
+## 5. Scoring, and the record of the reference solution
 
 ```
-ratio  = clamp(measured / anchor, 0, cap)     # anchor / measured for direction: lower; cap = 1.5
-reward = clamp(ratio / full_at, 0, 1)         # the gated key
+reward = clamp(measured, 0, 1)     # the task's own metric as measured; 0 when a match lock fails
 ```
 
-- `anchor` (`tests/anchor.json` `value`) is the reference implementation's own measured
-  value from a real run — never a printed figure from elsewhere. It starts null: the first
-  run measures, reports the value in `metrics`, and scores 0 (`needs_anchor`).
-- `full_at` is where the reward saturates, in ratio units — the worst ratio a genuinely
-  on-reference run lands on under fresh hidden seeds, sized from a measured spread.
-- `cap` (`tests/grader_config.json` `scoring_cap`, default 1.5) bounds how much beating the
-  reference can dominate an aggregate.
-- Metrics are outcome metrics on a positive scale, hardware-invariant by policy
-  (`scripts/lint_domain.py`); a non-positive anchor is refused by the kit because it would
-  invert the ordering.
+- A task's score is what the task itself measures: a number in [0, 1] where 1 is a perfect
+  result. Nothing divides it; in particular it is not divided by what the reference
+  solution measures. `success` is a two-decimal reward of 1.0.
+- So the metric has to be the score. It is an outcome, hardware-invariant by policy
+  (`scripts/lint_domain.py`), in [0, 1] with higher better. A task whose natural quantity
+  is a cost, a count or a gain in points redefines it in its own grader; the kit refuses a
+  measured value outside [0, 1] (beyond 1e-6) and a lower-is-better call as task errors
+  instead of clamping.
+- The reference solution is review material. `tests/anchor.json` is the task's record of
+  it: `value` is what it measured in a real run when the task was reviewed (never a printed
+  figure from elsewhere; null while the task is authored, which the gate answers with
+  `needs_anchor` and the measured value), and `full_at` is the fraction of `value` a later
+  re-validation must still reach, the tolerance for another machine or fresh seeds, sized
+  from a measured spread. Their product is the task's **review line**, which the
+  benchmark's gate holds the reference solution to. No score is computed from the record,
+  and it never appears on an agent-readable path.
 
 The canonical kit is `shared/robotics_grader/` (`Solver`, `ProbeLock`, `seed_rng`,
-`ratio_rewards`, `zero_verdict`, `write_verdict`, `deprivileged`, `clear_agent_account`); every task vendors a
-byte-identical copy under `tests/robotics_grader/` because the engine stages exactly the
-`tests/` folder and nothing else.
+`measured_rewards`, `zero_verdict`, `write_verdict`, `deprivileged`, `clear_agent_account`;
+`ratio_rewards`, the earlier kit's call, is `measured_rewards` under its old signature).
+Every task vendors a byte-identical copy under `tests/robotics_grader/` because the engine
+stages exactly the `tests/` folder and nothing else.
 
 ## 6. What the repository publishes: the task registry
 
@@ -170,12 +186,13 @@ byte-identical copy under `tests/robotics_grader/` because the engine stages exa
  tasks/<platform>/<slug>/                      (this repo, committed, clean tree)
      │
      ├─ ale lint / ale validate  ──►  harness/ale_onboard.py  ──►  built | needs_anchor | …
+     │        (the gate: the run records against tests/anchor.json's value x full_at)
      │
      ├─ ale run <task> --agent <harness> --model <model>  ──►  runs/<run_id>/<episode>/…
      │        (the difficulty test and the formal benchmarking runs; the engine's own records)
      │
      └─ scripts/export_registry.py  (engine loader: spec_hash, content_digest;
-              tests/anchor.json: metric, direction, anchor, full_at; grader_config: cap;
+              tests/anchor.json: the metric and the reference record (anchor, full_at, source);
               tasks/platforms.json: platforms; identity-history)
               ──►  registry.json  (ale-robotics-task-registry/v2,
                                    contract: schemas/task-registry.schema.json)
@@ -196,7 +213,8 @@ vendor/ale/                  the engine (submodule, pinned) — never reimplemen
 tasks/  templates/task/      the tasks and the one template (flat layout); identity-history.json at the root
 tasks/platforms.json         the platform vocabulary ([metadata].platform keys and labels)
 shared/robotics_grader/      canonical verify-stage kit (stdlib-only)
-harness/ale_onboard.py       ale-onboard: instantiate + gate (lint -> validate -> outcome)
+harness/ale_onboard.py       ale-onboard: the benchmark's gate (lint -> validate -> the run
+                             records against the task's review line -> outcome); also instantiates
 scripts/export_registry.py   registry v2 (engine loader identity; dirty-tree refusal)
 scripts/lint_domain.py       domain lint (what `ale lint` cannot know)
 schemas/                     the registry's JSON Schema (owned here; the export is tested against it)
