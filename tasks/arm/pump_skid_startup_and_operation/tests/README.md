@@ -226,7 +226,7 @@ on the amended image, repeated every selection run (score and parts of each epis
 bit the same); and the v0.6 amendment (2026-11-10: the safety watch, the wrist's wrench, V-104's start state, T-101's
 overflow, the client), which changes what the reference does on most sites (V-104 no longer needs opening), so the
 pre-registered rule was run again on all 24 candidates with `review/select_set.py` (the selection's harness, now in the
-task folder) on apollo and on apollo-pc-2: the same 20 completed with the same four drops, the hidden set is the same
+task folder) on two machines: the same 20 completed with the same four drops, the hidden set is the same
 eight sites, the two machines (Zen 3 and Zen 5) gave the same score, parts and ticks on every candidate and the same
 final physics state. The reference's full verify of the set on the amended image (one per machine) repeated every kept
 run to four decimals: anchor 0.9765 (0.97646; the episodes 0.956, 0.912, 1.000, 1.000, 0.962, 1.000, 0.982, 1.000, no
@@ -350,3 +350,15 @@ protective stop), `full_at` 0.98.
   sites 2001-2008 the r1 program (written with v0.3's practice service) scored 0.681 on the v0.6 rules (0.571 on
   v0.5.3) when given v0.5's wrist-load format; with the new format it cannot turn a valve (it reads the two old
   scalars) and scores 0; the latest no-practice program scores 0 on both, now without voids.
+* 2026-12-03 (documents, and the records' text; the cell, the scoring, the hidden set, the reference and the
+  commissioning service unchanged): the equipment manual's sentence on AI-201 (its section 4; both copies,
+  `environment/setup/payload/given/` and `setup_payload/given/`, and `given_hashes.json`) said that the display is
+  legible "from close up only", against the cell manual's camera table (its section 5), which since v0.5.2 says what
+  the overview frame resolves (here: section 5, measured on 20 development sites). It now reads "legible from close up
+  (the wrist camera) and, in an enlarged crop, in the overview camera's frame (`cell/cell_manual.md` section 5)", and
+  the comment in `task.toml` follows. No rule, limit or number changed. The published rows of this task were measured
+  with the earlier sentence. Text only, in the same change: the record's machine names are "the first machine" and
+  "the second machine" (`hidden/selection.json`; its `text_notes` entry lists each change, and no number, hash, seed
+  or run changed), `anchor.json`'s `source` and section 4 above speak of two machines by their CPU generation, and
+  `anchor.json`'s `note` states the score as measured (the reward is `operation_score` itself since 2026-12-03;
+  `value` x `full_at` = 0.95697 is the line a later validation of the reference has to reach).

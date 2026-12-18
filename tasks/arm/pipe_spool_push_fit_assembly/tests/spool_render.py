@@ -1,6 +1,6 @@
 """The cell's cameras: MuJoCo 3.16's Filament renderer (physically based) on Vulkan; in the task's image Vulkan is
-Mesa's lavapipe on the CPU (no GPU). spool_sim.render draws every image through this module, in the practice copy of
-the simulator and in the grader's alike.
+Mesa's lavapipe on the CPU (no GPU). spool_sim.render draws every image through this module, in the commissioning
+service's copy of the simulator and in the grader's alike.
 
 What is drawn: spool_scene.py's items (the demonstration pictures' own meshes: the bench, the copper pipes with pipe
 A's band, the push-fit elbows, both Pandas with soft finger pads, the camera rig, the stock under the bench) and
@@ -93,8 +93,8 @@ VIEW_RETRIES = 3                 # fresh render processes for an episode whose f
 
 
 class RenderError(RuntimeError):
-    """The renderer failed: an error of the environment (the practice simulator or the grader), not of a
-    controller."""
+    """The renderer failed: an error of the environment (the commissioning service's simulator or the grader), not
+    of a controller."""
 
 
 def load_look(path=LOOK_FILE):

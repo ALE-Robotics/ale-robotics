@@ -7,8 +7,11 @@ Credit, out of furniture.TOTAL_WEIGHT = 9:
   * the back panel LOCKED in the rabbets of both side panels with its white face to the front: 1.5 (one side panel's
     rabbet alone earns nothing);
   * placement, 1.5: all six dowel joints credited, and the carcass stands where the floor plan puts it (the left side
-    panel within 30 mm and 3 deg of its place on the sideboard, upright within 3 deg).
-A safety violation zeroes the episode (the grader applies it).
+    panel within 30 mm and 3 deg of its place on the sideboard, upright within 3 deg); with the configuration's
+    `placement_needs_back_panel` true, only for the finished bookcase: the back panel must be credited too.
+A safety violation zeroes the episode (the grader applies it). The record also carries `credit_carcass_placement`
+and `stage_score_carcass_placement`: the same episode with the placement paid for the carcass in place, the back panel
+or not (statistics, never a scoring input).
 """
 
 from __future__ import annotations
@@ -73,15 +76,22 @@ def score_cell(cell) -> dict:
     k_rec = {"locked_in": sorted(k_front), "white_face_front": dict(k_front), "credited": k_ok} if k_front else None
     dowel = sum(r["credit"] for r in groups.values())
     place = placement_error(cell)
-    placed = (dowel >= 6.0 - 1e-9 and place["dist_xy"] <= PLACE_POS and abs(place["dz"]) <= PLACE_POS
-              and abs(place["dyaw_deg"]) <= math.degrees(PLACE_YAW) and place["tilt_deg"] <= math.degrees(PLACE_TILT))
+    pose_ok = (place["dist_xy"] <= PLACE_POS and abs(place["dz"]) <= PLACE_POS
+               and abs(place["dyaw_deg"]) <= math.degrees(PLACE_YAW) and place["tilt_deg"] <= math.degrees(PLACE_TILT))
+    carcass = dowel >= 6.0 - 1e-9
+    needs_back = bool((getattr(cell, "cfg", None) or {}).get("placement_needs_back_panel", False))
+    placed = carcass and pose_ok and (k_ok or not needs_back)
     total = dowel + k_credit + (F.PLACEMENT_WEIGHT if placed else 0.0)
+    total_carcass_placement = dowel + k_credit + (F.PLACEMENT_WEIGHT if (carcass and pose_ok) else 0.0)
     return {
         "stage_score": total / F.TOTAL_WEIGHT,
         "credit": total,
         "groups": groups,
         "back_panel": k_rec,
-        "placement": dict(place, ok=bool(placed)),
+        "placement": dict(place, ok=bool(placed), pose_ok=bool(pose_ok)),
+        "placement_needs_back_panel": needs_back,
+        "credit_carcass_placement": total_carcass_placement,
+        "stage_score_carcass_placement": total_carcass_placement / F.TOTAL_WEIGHT,
         "n_locked": sum(1 for st in co.state.values() if st["state"] == "LOCKED"),
         "n_engaged": sum(1 for st in co.state.values() if st["state"] == "ENGAGED"),
         "joint_events": [list(e[:4]) for e in co.events][:200],

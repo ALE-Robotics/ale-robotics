@@ -20,7 +20,7 @@ videos, and nothing of it has physics.
   renderer (path traced) from the real bay in that hall, through the cameras of `given/photos/cameras.json`.
 
 These files are not in git. They are in the benchmark's Hugging Face dataset
-`grounded-intelligence-initiative/agentic-robotics-last-exam` under `tasks/swarm/hazard_bay_build/payload/`
+`ale-robo/ale-robotics-assets` under `tasks/swarm/hazard_bay_build/payload/`
 (`given/photos/`, `arb/hall/`, `arb/airframes/look/`), fetched by the image build at the commit pinned in
 `environment/assets.sha256` and checked file by file (`docs/task-assets.md`). To change one, upload it, re-run
 `scripts/task_assets.py list` with the new commit and re-validate.

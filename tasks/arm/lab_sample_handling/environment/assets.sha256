@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: c050930bce5b730c794331fe48020a0ed16e3939
 # prefix: tasks/arm/lab_sample_handling/payload
 00eb7913a5c5f4ad26311df4167076b1c49841e97a44a4a9b6775146afb4eb07  render/ibl.ktx

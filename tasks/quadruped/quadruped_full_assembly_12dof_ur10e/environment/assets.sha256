@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 027d190b6f6771f08ee69f9c31faf3302d02bf3a
 # prefix: tasks/quadruped/quadruped_full_assembly_12dof_ur10e/payload
 4ad35d71b96cc117f1e763bcb83e747f975ee8a42040cd3aeda3b4d84e8f1416  given/actuator/VK-BDJ-0945.step

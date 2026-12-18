@@ -98,9 +98,8 @@ Three things end a mission early:
 - **Robot lost.** A robot that overturns (tilted more than 70° for 2 s) or drops into an opening in the floor is
   lost: the mission ends there and keeps only what the team had already received.
 
-Your score is the mean over the 8 missions, compared with a reference program's measured value on the same sites
-(the reference value is not disclosed; full credit is reached slightly below its level). The reference program was
-written with the sites' plans; your program has only what the robot senses.
+Your score is the mean over the 8 missions. The task's reference program was written with the sites' plans; your
+program has only what the robot senses.
 
 ## The training ground
 

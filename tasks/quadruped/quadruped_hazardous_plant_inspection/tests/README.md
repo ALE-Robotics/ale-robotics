@@ -28,7 +28,7 @@ paragraph gives version 1's record it says so. The reference value, the verifier
 figures are version 2's, measured on the grading machine (sections 6 and 7). Amendment 1 (2026-11-17, the corrections
 of the three reviews of the sealed version 2; scores unchanged): section 10. Amendment 2 (2026-11-18, the text for
 publication): section 12. Amendment 3 (2026-11-18, a guard beside the BLAS kernel pin and text corrections; scores
-unchanged): section 13.
+unchanged): section 13. Amendment 4 (2026-12-03, the numerics pin of the program under test): section 14.
 
 **How to validate.** From the engine checkout `vendor/ale`, with the repository's gate (`CONTRIBUTING.md`):
 
@@ -89,7 +89,7 @@ robot's own dosimeter showed a 3 s mean of at least 2.0 Gy/h while its body cent
 point; full within 1.0 m, 0 at 3.0 m). R = 1.0 when the robot ends upright (roll and pitch below 30 degrees, at any body
 height: a robot sitting on the pad has returned) within 1.0 m of the pad centre, else 0.85 (always 0.85 after a fall or
 the dose limit). No negative marks. inspection_score = contract_ok x the mean of S over the twelve sites (version 2.0:
-six); reward = clamp(score / anchor / 0.95, 0, 1).
+six); the reward is that score itself (until 2026-12-03: clamp(score / anchor / 0.95, 0, 1)).
 
 ## 4. The verify stage (verify.py)
 
@@ -110,7 +110,8 @@ The grader's stages, in order (the architecture of the benchmark's other graders
    regular file under `hidden/` whose sha256 matches the record (else a task error, also for an untouched submission).
 5. Before the first mission: the frozen desktop settles, the no-network filter proves itself.
 6. Per site, under an opaque tag `epNN`: a fresh `PlantCellServer` on the package (`reset(package, seed=...)`); the
-   program as `nobody` from a read-only copy of the snapshot, `python -B -E -s`, the client library from `/opt/arb`,
+   program as `nobody` from a read-only copy of the snapshot, `python -B -E -s`, in `Runner.env`'s environment (the
+   thread counts and, since amendment 4, the numerics pin: section 14), the client library from `/opt/arb`,
    `prlimit --cpu` = 4 x the program-time cap, the seccomp no-network filter, its runner account's remote inet sockets
    sampled; the wire (`cellkit.wire`, with `plantcell/wire_guard.py`) until the program finishes, falls silent (180 s),
    stalls, breaks the protocol or reaches its program-time cap (1200 s of its own time: the wall clock minus the cell's
@@ -168,8 +169,8 @@ sites and 0.995 on one, contract_ok 1, no mission run twice, 5290 s of verify wa
 cgroup memory peak of 4.2 GB. The reference's simulated time 879-1146 s (0.65-0.85 of the 1350 s; it does not read the
 limit), dose share 0.124-0.401 of the rating, at most 0.280 of any frame budget (the lidar's). The twelve missions
 ended in admission A4's final states bit for bit (A4 ran on another machine with another CPU generation; its final
-states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward is 1.0
-(0.999586 / 0.999586 / 0.95, capped at 1).
+states are A3's); the untouched submission scored 0.0 (contract_ok 0). By this anchor the oracle's reward was 1.0
+(0.999586 / 0.999586 / 0.95, capped at 1) until 2026-12-03; since then it is the score itself, 0.999586, which reads 1.00.
 
 v2 (the reference as it is in `reference/`). The tag plates carry text only: before each instrument report the reference
 reads the plate with its own text reader (`bricks.readers.tagtext`, reference only) from its own inspection frames and
@@ -652,3 +653,70 @@ range, and a submitted program cannot bring the cell to one (the evidence is bel
   and A5-text's clause by sha256. The table `frozen` and the record `environment` stay the ones admission A4 wrote (A6's
   `environment_changed` gives the added variable and both digests); a file that A5-text and A6 both list is followed
   through the two lists in order.
+
+## 14. Amendment 4 (2026-12-03): the program under test runs with the numerics pin
+
+Until this amendment the program under test ran in an environment built from scratch that held thread counts and no
+numerics setting (`cellkit.runner.child_env`, then `Runner.env`), so its numpy, scipy and OpenCV took the code paths of
+the grading host's processor. The repository's guide asks a task whose grader runs a submitted program to hold three
+things in the program's own process: OpenBLAS's kernel, NumPy's loops and OpenCV's IPP (`docs/contributing-a-task.md`).
+The cell and the reference inside it have run pinned since the first version (`test.sh`, section 13) and are
+unchanged.
+
+* **Where.** `verify.py`: `CHILD_NUMERICS` (`OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256`,
+  `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`, `OPENCV_IPP=avx2`) and `child_numerics()`, which adds
+  `OPENCV_CPU_DISABLE=AVX512-SKX` where `/proc/cpuinfo` lists `avx512f` (OpenCV prints a warning for a feature the
+  processor lacks, so that one is set only there); `Runner.env` applies it, so the import check and every mission start
+  with it. `review/cell/run_wire.py` (the selection's missions) and the practice runner
+  `environment/setup/payload/training/run_mission.py` (and its copy in `setup_payload/`) set the same values. The given
+  `robot_api.md` (and its copy) names them in section 9's table, one row; `given_hashes.json` holds the two changed
+  givens; the repository test `tests/test_blas_pin_quadruped_hazardous_plant_inspection.py` holds the values together
+  and, where numpy is installed, starts a child with a mission's environment. The instruction is unchanged: its
+  sentence on how a scored mission runs a program sends the reader to that table for the full list. The maintainers'
+  documents tool, which writes the table and is not in this folder, needs the same row.
+* **The values, measured.** In a Python started with `Runner.env`'s environment in the task image, 46 NumPy, SciPy and
+  OpenCV results were hashed on an AMD Zen 3 host (no AVX-512) and an AMD Zen 5 host (AVX-512): the pantry task's
+  `numerics_check.math_parts()` with its OpenCV part split per call, and five calls it lacks (`warpPerspective`,
+  `remap`, `distanceTransform`, `connectedComponentsWithStats`, `solvePnP`). Without a pin 18 of them differ between
+  the hosts; with the three OpenBLAS and NumPy variables alone, 2 (OpenCV's float cubic `resize` and `matchTemplate`);
+  with the values above, none. On the Zen 3 host the values change none of the 46. Under them, on the Zen 5 host, every
+  OpenBLAS of the process (numpy's, scipy's and the one OpenCV's wheel bundles) runs the Haswell core, NumPy enables
+  none of the three targets, and OpenCV's IPP runs its AVX2 code.
+* **What was seen before it.** The saved submission of the published GPT-6.2-Astra row, graded on the folder as it was
+  before this amendment with the task's limits (Docker, 8 CPUs, 16 GB) on the two hosts, read `inspection_score`
+  0.8630 on the Zen 3 host and 0.8387 on the Zen 5 host, the latter the published row's value in every graded metric.
+  The two runs also differed in more than the processor: eight files of the folder (none of which runs in a mission),
+  the day the verifier image was built, Docker and the kernel. In a sample of a practice building the frames the cell
+  gives a program were the same on both hosts. Re-grades on these bytes are in the pull request's description.
+* **The record.** `verify.py` and `review/cell/run_wire.py` are frozen by `hidden/selection.json`, and the change is
+  in their code, so the selection's rule asks for the admission again (section 13). Amendment `A7` (kind
+  `environment-variable`): the admission on these bytes, in an image built from this `environment/` with the render
+  bundle from the asset dataset (the same image id as before the amendment), on the AMD Threadripper PRO 9965WX where
+  admissions A4 and A6 ran, with the same rule records (written again by `rule`, equal but for their time), the same
+  48 hidden and 12 practice candidates and packages (the 46 built hidden packages are the frozen bytes of
+  `candidates_frozen`) with the generator's records and the same seeds, the reference and the five row-4 programs on
+  every candidate that builds. The reference's 46 hidden runs end as the record's in final
+  state, score, attempts, simulated time, dose and frames, and the row-4 programs' 230 with the record's scores: all
+  276 equal. The same 40 candidates are admitted, the same twelve scored buildings are selected, and the same three
+  practice buildings are chosen (the practice packages the tool lays out are byte-identical to this folder's); the
+  hidden set the tool writes equals `hidden/` in packages, seeds and sites. The 66 practice runs completed; the record
+  keeps no practice run to compare them with. `A7` also records the sha256 of `environment/assets.sha256` as it is
+  since 2026-12-02 (its address line names the asset dataset's new name; the revision, the prefix and the listed file
+  are unchanged), which no amendment had recorded, and the two passages below as text-only entries. So no score,
+  final state or admission verdict changed, and the reference value stays.
+* **What this supersedes.** `test.sh` lines 67-68 ("... the program under test keeps its own minimal environment
+  (cellkit.runner.child_env).") and, in section 13's item "Where", the sentence "The program under test never carried
+  the pin and does not now: it runs in its own minimal environment (`cellkit.runner.child_env`)": since this amendment
+  the program carries the pin. `test.sh` is frozen; its comment stays as it is.
+* **Known limits.** The agent's own shell, and its own scripts that reach the practice ground through
+  `plantcell.client.connect_practice`, keep the shell's environment: on a sandbox host with AVX-512 they compute on
+  that processor's paths, while `run_mission.py` and a scored mission compute on the pinned ones (before this
+  amendment all three took the host's). Pinning every Python of the image (a `.pth`, as the pantry task does) would
+  change the frozen `environment/Dockerfile`. A program that sets the variables itself before it first imports numpy
+  or OpenCV, or a submission's own `run.sh`, takes the processor's paths again; no credit depends on which path
+  computes. The pin covers the program's arithmetic only: the frames are rendered in the cell's process, whose
+  rasteriser (Mesa's llvmpipe) compiles its code for the host; they were equal on the two hosts in the sample above,
+  which is not a mission. No check of the verify stage refuses to grade on a host whose hashed results differ from
+  recorded ones (the guide's last step); it would be a new way for a verify to end as a task error and is left for
+  the task's next change. A host without AVX2 cannot grade this task (the cell has forced the Haswell kernel since
+  the first version).

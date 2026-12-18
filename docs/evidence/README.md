@@ -20,3 +20,12 @@ starts with the organization (`grounded-intelligence-initiative.<slug>-oracle-<h
 grader's numbers (the raw metric, `ratio`, `match_lock_ok`, probe counts) are in the
 episode's `verification.json` under `metrics`, no longer in `result.json`. The trace file
 shows an older format still, in which every number the grader wrote was a reward key.
+
+**2026-12-03 note.** These runs were scored under the rule of their time, in which a reward
+was relative to the task's reference solution: `ratio` compared the measured value with the
+reference's recorded one, and the reward reached 1.0 at a set `ratio` (the template's
+oracle record shows a reward of 1.0 at a `ratio` of 0.861). Since 2026-12-03 a reward is the
+task's own metric as measured, a number in [0, 1], the kit reports no `ratio`, and a task is
+validated by the benchmark's gate against the record of its reference solution
+(`templates/README.md`). The template's metric changed with that, from a mean distance to
+`mean_goal_progress`.

@@ -1,0 +1,120 @@
+{
+ "format": "pantry_jar_refilling unit cameras 1",
+ "rule": "tests/review/unit_cams.py (module docstring)",
+ "draws": [
+  {
+   "draw": 1,
+   "drawn_utc": "2026-11-24T23:13:27Z",
+   "key_calib": "68a11a07127c00c6a8cf3ecefe8d0a92",
+   "key_offset": "a1146b18803c991333ec52d937565e87",
+   "source": "os.urandom(16) each",
+   "calib_bounds_mm_deg": {
+    "wrist": [
+     0.0,
+     0.0
+    ],
+    "fixed": [
+     5.0,
+     0.5
+    ]
+   },
+   "offset_bounds_mm_deg": {
+    "wrist": [
+     4.0,
+     1.5
+    ],
+    "fixed": [
+     20.0,
+     2.0
+    ]
+   },
+   "status": "written",
+   "view_check": {
+    "margin_px": 10.0,
+    "worst_margin_px": {
+     "u0": {
+      "tray_in_tray": 104.4,
+      "tray_in_overhead": 115.3,
+      "row_in_overhead": 208.9,
+      "row_in_front": 125.1
+     },
+     "u1": {
+      "tray_in_tray": 76.9,
+      "tray_in_overhead": 104.6,
+      "row_in_overhead": 194.7,
+      "row_in_front": 126.0
+     },
+     "u2": {
+      "tray_in_tray": 109.9,
+      "tray_in_overhead": 109.9,
+      "row_in_overhead": 192.3,
+      "row_in_front": 114.6
+     },
+     "u3": {
+      "tray_in_tray": 100.4,
+      "tray_in_overhead": 120.5,
+      "row_in_overhead": 178.7,
+      "row_in_front": 131.2
+     },
+     "u4": {
+      "tray_in_tray": 101.0,
+      "tray_in_overhead": 110.9,
+      "row_in_overhead": 197.2,
+      "row_in_front": 130.4
+     },
+     "u5": {
+      "tray_in_tray": 94.0,
+      "tray_in_overhead": 128.9,
+      "row_in_overhead": 176.9,
+      "row_in_front": 122.6
+     },
+     "d0": {
+      "tray_in_tray": 109.4,
+      "tray_in_overhead": 113.7,
+      "row_in_overhead": 190.7,
+      "row_in_front": 125.3
+     },
+     "d1": {
+      "tray_in_tray": 68.8,
+      "tray_in_overhead": 87.2,
+      "row_in_overhead": 182.3,
+      "row_in_front": 117.0
+     },
+     "d2": {
+      "tray_in_tray": 107.8,
+      "tray_in_overhead": 134.7,
+      "row_in_overhead": 180.2,
+      "row_in_front": 134.0
+     }
+    }
+   },
+   "written_utc": "2026-11-25T11:01:15Z",
+   "bounds_amended": [
+    {
+     "utc": "2026-11-25T11:01:15Z",
+     "calib_bounds_mm_deg_before": {
+      "wrist": [
+       2.0,
+       0.5
+      ],
+      "fixed": [
+       5.0,
+       0.5
+      ]
+     },
+     "calib_bounds_mm_deg": {
+      "wrist": [
+       0.0,
+       0.0
+      ],
+      "fixed": [
+       5.0,
+       0.5
+      ]
+     },
+     "reason": "tests/review/observability.py: the wrist cameras' error was not shown recoverable on site to its line (1 mm at 0.1 m, two standard deviations) at 6 or 12 hand poses; a camera class whose error cannot be shown recoverable gets no error (rule 6 of unit_cams.py)"
+    }
+   ]
+  }
+ ]
+}

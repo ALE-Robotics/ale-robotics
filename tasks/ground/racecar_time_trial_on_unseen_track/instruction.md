@@ -97,8 +97,8 @@ slow cars are. Full marks on a part are the level of that run on the same venue,
 `fast` and `cons` are that run's numbers scaled by how the middle of the field compared with the winner at the
 league's rounds so far: the level of a mid-field team only if the reference run is as good as that winner. The
 formulas are in the rules; the reference numbers of a venue are not published. There are no negative scores.
-`race_day_score` already carries the gate; the reward is `race_day_score` on a scale on which a score a little below
-the reference run's own level is full marks. Reported but not scored: touches, crashes, pick-ups and warnings per
+`race_day_score` already carries the gate; the reward is `race_day_score` itself.
+Reported but not scored: touches, crashes, pick-ups and warnings per
 session, laps per session, how far walls were pushed, program time, calls outside the interface.
 
 ## Rules of the day (in full in `rules.md`; the calls and messages in `car_api.md`)

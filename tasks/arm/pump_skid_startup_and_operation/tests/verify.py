@@ -41,7 +41,7 @@ down the skid by the operating procedure, with the cell's Panda). This grader:
      and so does an internal error of the cell while it answers one of the program's requests. Each episode caps the
      program's own time (`program_time_cap_s`): the wall clock minus the cell's simulation and rendering (cellkit.wire).
 Untouched sandbox: no operate.py -> contract_ok 0 -> 0. Oracle: the token + reference_run (the scripted reference
-program inside the cell) -> the recorded reference value -> 1.
+program inside the cell) -> the recorded reference value (tests/anchor.json).
 Records: out/episodes.json (every episode's record) and logs/<tag>.log (the program's stderr) under the root-only
 /opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox).
 """

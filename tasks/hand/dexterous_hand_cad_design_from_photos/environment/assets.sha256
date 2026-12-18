@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: d6e1d593731615fbaaa1315ec9925be0cc4adb67
 # prefix: tasks/hand/dexterous_hand_cad_design_from_photos/payload
 1cd1e04dac8991bae3d7191752d370fe63fde066dc995a15d5d2bc1a7a3f96b2  parts_list.md

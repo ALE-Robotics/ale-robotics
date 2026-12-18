@@ -1,13 +1,17 @@
 {
  "status": "frozen",
- "status_note": "frozen: any change after the freeze is a new version and is accepted again; scores of episodes recorded before stay as they are; offline re-grades under another configuration are marked 're-graded'. Detail removal: removing a detail must cost score when the removed detail is graded content (seen and readable in the photos); the graded flat-face list is unchanged (179 per strut); motor enclosure A close_1.0 is not graded by that rule (1.000)",
+ "status_note": "frozen: any change after the freeze is a new version and is accepted again; scores of episodes recorded before stay as they are; offline re-grades under another configuration are marked 're-graded'. Detail removal: removing a detail must cost score when the removed detail is graded content (seen and readable in the photos); the graded flat-face list is unchanged (179 per strut); motor enclosure A close_1.0 is not graded by that rule (1.000). Version 2 (2026-11-25): design recovery (aggregate.mode recovery, unit design; the registered weight rule R8 amended to weights per design), zero points 10 L (H1), R2, the hole reader's rules; frozen again before its own model episode",
  "note": "every number of the grader (tests/strutgrade/*.py module docstrings give the rules): bands are [full credit, zero credit] for errors and [zero, full] for rising quantities; lengths mm, volumes mm3, angles deg unless named otherwise",
  "extract_timeout_s": 1800,
  "grade_timeout_s": 1800,
  "grader_cpus": 4,
  "purchased_root": "/opt/task-assets/payload/purchased",
  "aggregate": {
+  "mode": "recovery",
+  "unit": "design",
+  "floor_scope": "strut",
   "weights": {
+   "recovery": 0.6,
    "shape": 0.25,
    "holes": 0.2,
    "planes": 0.15,
@@ -21,14 +25,13 @@
    0.8
   ],
   "floored": [
-   "holes",
-   "planes",
    "functional",
    "placement",
    "fit",
    "mass"
   ],
-  "allow_placeholders": false
+  "allow_placeholders": false,
+  "note": "mode recovery: design_score = weights.recovery x R + rising(R; floor) x the floored criteria (grade.py); weights.shape / holes / planes are the first version's sum weights, read only in mode sum"
  },
  "detenv": {
   "grader_cpus": 4
@@ -113,11 +116,11 @@
   "surface_p90_mm": {
    "small": [
     0.12,
-    0.6
+    0.4
    ],
    "large": [
     0.2,
-    1.0
+    0.67
    ]
   },
   "iou": [
@@ -376,11 +379,11 @@
   "surface_p90_mm": {
    "small": [
     0.12,
-    0.6
+    0.4
    ],
    "large": [
     0.2,
-    1.0
+    0.67
    ]
   },
   "iou": [
@@ -397,17 +400,23 @@
   "offset_mm": {
    "small": [
     0.12,
-    0.6
+    0.4
    ],
    "large": [
     0.2,
-    1.0
+    0.67
    ]
   },
-  "radius_mm": [
-   0.08,
-   0.35
-  ],
+  "radius_mm": {
+   "small": [
+    0.08,
+    0.35
+   ],
+   "large": [
+    0.09,
+    0.42
+   ]
+  },
   "angle_deg": [
    2.0,
    10.0
@@ -425,24 +434,43 @@
   "merge_angle_deg": 1.0,
   "merge_axis_mm": 0.02,
   "merge_radius_mm": 0.02,
-  "merge_gap_mm": 0.2
+  "merge_gap_mm": 0.2,
+  "structure_read": true,
+  "structure_min_span_deg": 300.0,
+  "structure_tie_mm": 0.01,
+  "structure_touch_mm": 0.2,
+  "extras_charge": true,
+  "extras_min_span_deg": 300.0,
+  "extras_min_length_mm": 0.4,
+  "extras_radius_mm": [
+   0.4,
+   7.35
+  ],
+  "arc_full_deg": 300.0,
+  "arc_share": 0.75,
+  "match_min_length_mm": 0.4,
+  "extras_seen_only": true,
+  "extras_free_steps_any_radius": true,
+  "beyond_not_read": true
  },
  "planes": {
   "band_mm": {
    "small": [
     0.12,
-    0.6
+    0.4
    ],
    "large": [
     0.2,
-    1.0
+    0.67
    ]
   },
   "normal_deg": 30.0,
   "search_mm": 5.0,
   "missing_mm": 5.0,
   "k_nn": 16,
-  "rank_points_per_plane": 48
+  "rank_points_per_plane": 48,
+  "one_answer": false,
+  "two_level_share": 0.25
  },
  "provenance": [
   "shape: the module's defaults written out",
@@ -456,6 +484,13 @@
   "precision budget: holes.radius_mm [0.08, 0.35] (not triggered: the +-2 L documents score 0.9454 (worst) >= 0.90; the band stays)",
   "precision budget: functional[*].band and placement bands",
   "fit_clearance.intrusion_rel [0.0005, 0.05] (not triggered (C 0.7814 >= 0.7): 0.05 % / 5 % stay)",
-  "extract_timeout_s 900 -> 1800 (the extractor no longer writes the per-leaf STEP; the larger limit keeps very large documents from scoring by the host's load; verifier 3600 s)"
+  "extract_timeout_s 900 -> 1800 (the extractor no longer writes the per-leaf STEP; the larger limit keeps very large documents from scoring by the host's load; verifier 3600 s)",
+  "holes: structure_read, structure_min_span_deg 300, structure_tie_mm 0.01, structure_touch_mm 0.2, extras_charge, extras_min_span_deg 300, extras_min_length_mm 0.4, extras_radius_mm [0.40, 7.35]: surplus coaxial cylinders read by structure and extra cylinders charged (the two rules of the dexterous-hand CAD task's grader, adapted: submitted holes also touch along the axis); before them an unmatched submitted cylinder cost nothing (tests/README.md 2.2.1)",
+  "aggregate.mode recovery, unit design, floor_scope strut, weights.recovery 0.6, floored functional / placement / fit / mass (2026-11-25, version 2): a part counts as far as its shape, holes and flat faces are all right (their product), each of the eight designs counts once (an amendment of the weight rule, which was per Body), the floor reads that recovery (tests/README.md 2.2)",
+  "shape / shape_minimal surface_p90_mm, holes.offset_mm, planes.band_mm zero points 15 L -> 10 L: small [0.12, 0.40], large [0.20, 0.67] (the registered tightening H1; full-credit points unchanged)",
+  "holes: arc_full_deg 300, arc_share 0.75 (a wall stands for a full-turn step only when it spans 300 deg, for a part-round step only when it spans three quarters of its arc), beyond_not_read (a wall lying beyond an original hole's graded extent is not read against it), extras_seen_only (a wall within no hole's graded extent is an extra only when an end circle lies within the offset zero point of seen original surface), extras_free_steps_any_radius (walls of any radius at the radius-free steps are extras candidates) (2026-11-25, version 2)",
+  "planes.one_answer (built, ships false), planes.two_level_share 0.25 (2026-11-25, version 2): the one-answer reading of a face (the outermost same-facing surface of the part within the tangent disk of each point's normal line, below the original's own clearance there, read against the original's outermost same-facing surface) is in items_planes.py; its acceptance test on mutants of the reference (every hedged face at most band(0.5 mm) + 0.005; per design at most the committed document + 0.01) did not hold (fit-pose effects on the hedged parts), so it ships off and the flat-face hedge is priced in tests/README.md 2.2.2; planes_two_level_faces is reported either way",
+  "holes.radius_mm {\"small\": [0.08, 0.35], \"large\": [0.09, 0.42]} (2026-11-25, version 2): the registered correction R2 of the precision budget, triggered: with the radius pair unchanged the +2 L document reads 0.8895 under version 2 (below 0.90); with R2 0.9144",
+  "holes.match_min_length_mm 0.4 (2026-11-25, version 2, before its episode): a wall shorter than 0.4 mm along its axis stands for no step (the 0.4 mm part of the hand task's eligibility floor, equal to extras_min_length_mm, so that every wall that can score can also be charged); without it, full-round rings 0.25 to 0.30 mm long at r + 0.25, r and r - 0.25 mm, kept more than 0.2 mm apart along the axis, read 1.0000 on the holes item of the reference's mutant with no extra and nothing unread (tests/README.md 2.2.1)"
  ]
 }

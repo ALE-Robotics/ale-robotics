@@ -1,0 +1,16 @@
+# The held-out cards: the cards of tasks of the benchmark that are not released.
+#
+# One table per task, named by the task's number (T and four digits), in ascending order of the
+# numbers. A card says that the task exists and what it is about. The task itself is not in this
+# repository until it is released. The project's release tooling adds and removes the tables
+# through pull requests; a task's table is removed in the pull request that releases the task.
+#
+#   title      a readable name, sentence case, at most 48 characters, no closing period
+#   summary    one sentence, at most 200 characters
+#   platforms  exactly one platform, the one the task is filed under (a key of tasks/platforms.json;
+#              a list of one)
+#   stages     exactly one stage: the last stage of the workflow its score depends on (a list of one)
+#   credits    the GitHub logins of the people the task is credited to (a list, each login once)
+#
+# All five are required, and a table has no other key. scripts/task_cards.py checks every card
+# (CI); docs/unreleased-tasks.md, section 7, says what a card may say.

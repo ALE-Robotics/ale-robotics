@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 3062dead4ce5bc72c0ba95e96fdd0445e3f53203
 # prefix: tasks/humanoid/house_cleaning_with_tools/payload
 ea566303e6f8efa0a607de3c478a49d6a87d869c1bcc3a76fc94c76dcc82b62d  given/cell/survey/README.md

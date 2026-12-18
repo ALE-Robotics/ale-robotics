@@ -3,18 +3,22 @@
 You are a retail-automation engineer. A Franka Panda on a vertical lift stands in a store aisle in front of one
 gondola bay of three shelves, with a tote of delivered products on a cart beside it. Write the controller that
 restocks the bay from the tote, following the store's planogram and rotating the stock by date. It runs closed loop
-against a simulator and is graded on bays you have not seen. You have 4 hours of wall time (see "Session time").
+on the cell and is graded on bays you have not seen. The cell is simulated, and the simulator is not in your
+sandbox: you have the equipment sheets and a commissioning window on three other bays of the same kind. You have
+4 hours of wall time (see "Session time"). Whatever is in `/home/user/submission/` when the time ends is graded,
+so keep a working controller there.
 
 **The bay.** Three shelves, five lanes each. Shelves are numbered 0-2 from the bottom; lanes 0-4 from the right as
 seen from the aisle. Each shelf holds products of one height, and its headroom (from the board to the shelf above) is
 that height plus 0.32-0.35 m. Each episode places the bay within a few centimetres of a nominal place, turned by up
-to 5 deg, and each bay has its own board heights, depth and lane spacing. `task_card.md` gives the nominal place and
-the ranges; your cameras have to find the real ones.
+to 5 deg, and each bay has its own board heights, depth and lane spacing. `task_card.md`, the equipment sheets, gives
+the nominal place and the ranges; your cameras have to find the real ones.
 
 **The products.** Each shelf carries two products (SKUs) of the same size class and height; two shelves of a bay may
 carry products of the same class and height too, so a unit's shape does not tell which shelf it belongs to. A
 product is known only by its printed look: a body colour, a label band, a logo and, on bottles, a cap colour. SKUs
-may share a body colour; their bands and logos tell them apart. A box has a printed front, the face with the logo.
+may share a body colour and even a band colour; no two SKUs of a bay share all of body colour, band colour, logo
+colour and logo shape. A box has a printed front, the face with the logo.
 
 **The aisle.** The bay is one bay of a run of shelving: the run goes on to both sides, a second run stands across
 the aisle, and all of those bays are stocked with other products. None of them is a product of your catalog (a
@@ -59,27 +63,76 @@ in the tote, or in a lane being restocked (any SKU while it waits). In every gra
 alone are not enough: some unit has to be set down in a lane and taken out again before it reaches its place. Do
 not disturb the lanes that are not being restocked.
 
+## Commissioning
+
+There is no simulator of the cell in your sandbox, and no model of it other than what `task_card.md` states. What
+you can do before you hand in is what an integrator can do before a controller goes live: work on spare bays for
+a limited time.
+
+- **The benches.** A commissioning service holds three development benches, units `d0`, `d1` and `d2`: other
+  bays of the same kind in the same cell (above), with SKUs of their own, none of them a scored bay, each with
+  development episodes of its own (none of them a scored episode; drawn like the graded ones: the tote alone is
+  not enough). `bench_bays.json` gives what was measured on these three bays: board heights, headroom, depth
+  and lane spacing, and each SKU's class, size and mass. It gives no episode's stock and no unit's date. The
+  service runs under another account, and its files are closed to yours. You reach it through its socket only,
+  `/run/shelfbench/commission.sock`; `commission/client.py` is a client for it.
+- **What it gives.** The observation a controller gets when it is graded (below), and nothing else: no pose of
+  anything, no unit's identity or day number, no lane's result, no credit, and no word on how a restocking went.
+  What happened on the bench you judge as your controller must: from the cameras, the hand and the wrist.
+- **Its requests.**
+  - `reset(unit, episode)` stages a bench: development episode `episode` (0 to 23) of that unit. The same unit
+    and number stage the same bench again: the same bay pose, planogram, delivery, stock and dates, and the same
+    noise for the same sequence of requests (the offsets of a `probe` copy aside).
+  - `step(action)` runs one control step and returns the observation.
+  - `look(cams)` returns the cameras' images now, without a step.
+  - `probe()` returns a perturbed copy of the last observation, as the grader's repeated requests carry (below).
+  - `status()` returns the window's count.
+- **How an episode ends there.** As a graded one does: when your controller sends `[0]`, when the step count
+  reaches 9000, or at an unstable simulation. The service does not say whether a lane is correct. An episode your
+  controller ends with `[0]` stops using the window there (`run_bench.py --max-steps N` stops a run earlier). A
+  unit that fell stays where it landed until the bench is staged again. `look` still answers on a bench whose
+  episode is over, until it is staged again.
+- **The window.** 54,000 control steps in all, which is 90 minutes of bench time at 10 Hz: six restocking
+  allowances. A whole restocking takes several thousand steps, so the window holds few whole runs: test the parts
+  of the job, and plan what a whole run is spent on. Staging a bench costs 300 steps (half a minute to set it up;
+  the scene's 20 settling steps are part of it), each step after it one; `[0]` runs no step and costs none. The
+  count is kept by the service and survives reconnects; `/run/shelfbench/commission_status.json` shows it. Once
+  it is used up, every `reset` and `step` answers `commissioning_window_used` (a `reset` needs the 300 steps of its
+  staging and one more). Nothing gives steps back.
+- **Benches at a time.** Two connections, each with one bench; a third is answered `busy`. A connection silent
+  for 120 s is closed. The benches run on your sandbox's CPUs; a control step takes about 30 ms of wall time,
+  on one bench as on two; a bench's first images (with the catalog) take about 15 s, 20 s on two benches at once,
+  and a later image 0.1 to 0.3 s.
+- **At grading** the service is not there: your controller meets the scored bays with what is in its folder.
+
+`commission/run_bench.py` runs your submission folder on a development bench the way the grader runs it (a fresh
+copy, `bash run.sh`, the grading wire with its repeated requests, its deadlines and the 9000-step allowance). It
+reports how the episode ended, the steps, your controller's time against the grading budget and the
+repeated-request check; it cannot say whether a lane is correct. `--images DIR` saves what the cameras show at
+the start and at the end. It runs one episode in one controller process, where the grader runs all 12 episodes
+through one process with a `reset` between them (the last bullet of "Grading"), so it does not test a controller
+that carries something from one episode into the next. It starts the controller before it stages the bench: a
+controller that does not start costs no bench time.
+
 ## What is in your home directory
 
 | Path | What it is |
 |---|---|
-| `shelf_env.py` | The environment your controller talks to: `ShelfEnv(unit).reset(seed)`, `step(action)`, the observation. The grader runs this exact file. |
-| `shelf_world.py` | The world: the bay, the cart and tote, the products and their looks, the robot on its lift, each unit's and episode's draw. The grader runs this exact file. |
-| `shelf_ctl.py`, `shelf_sim.py`, `box_transport_env.py` | The controller, the scene's building blocks (and a kinematic IK), the robot's definitions. The grader runs these exact files. |
-| `episode.py` | An episode and its credit. The grader runs this exact file. |
-| `shelf_render.py`, `shelf_scene.py`, `shelf_parts.py`, `shelf_geom.py`, `shelf_tex.py`, `shelf_looks.py`, `shelf_look.json` | What the cameras draw and how (the bay, the products' print, the aisle). The grader runs these exact files; the pictures they need are in `/opt/task-assets/payload/render` (read-only). |
-| `units.json` | Three practice units (p0-p2): bays and SKUs to develop against, each with eight seeds of episodes like the graded ones (`seeds`). The scored bays and SKUs are different. |
-| `task_card.md` | The scene's numbers in one place: frames, nominal places, ranges, sizes, cameras. |
-| `practice_grader/grade.py` | Runs your controller over the wire, as the grader does, on the practice units. Per episode it prints the credit, the credit the same end state had under this task's earlier rule (each correct lane earning its share: `credit_by_the_earlier_partial_rule`, for your information, never scored), its three parts, each restocked lane's result (the units missing from it or not belonging in it, the day numbers of the units standing in it), the units that moved, fell or are not in the tote, and the controller's own time. This is the practice simulation's own state; nothing like it is given for the graded bays. |
+| `task_card.md` | The equipment sheets: the robot on its lift and its control, the cameras, the bay series, the products and their date codes, what a hand meets, the cart and tote, the episodes; sizes, nominal places and ranges. |
+| `bench_bays.json` | The three commissioning bays (d0, d1, d2): what was measured on each. |
+| `commission/client.py` | Client of the commissioning service (`Bench`: `status`, `reset`, `step`, `look`, `probe`, `close`). |
+| `commission/run_bench.py` | Runs your submission on a development bench over the grading wire. |
 | `session_time.sh` | Prints the minutes of your session used and left (see "Session time"). |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the wire (no control logic); copy it into your submission to use it. |
 
-Python is `/opt/venv/bin/python3` (MuJoCo 3.16, numpy, scipy, OpenCV, Pillow). There is no network. Your sandbox
-has 4 CPUs and 12 GB of memory; the grading sandbox has the same.
+Python is `/opt/venv/bin/python3` (MuJoCo 3.16, numpy, scipy, OpenCV, Pillow; robosuite 1.5.2's model files, the
+Panda's among them). There is no network. Your sandbox has 4 CPUs and 12 GB of memory; the grading sandbox has
+the same. A development bench takes about 1.3 GB and one CPU, more while it draws images.
 
-You may practise as much as the session allows: the simulator is yours to run, and the practice units' truth is
-yours to read. The graded bays are other bays (their own board heights, depth and lane spacing, within the task
-card's ranges) with other SKUs (other looks), and nothing but the observation is given for them.
+The graded bays are other bays (their own board heights, depth and lane spacing, within the sheets' ranges) with
+other SKUs (other looks), and nothing but the observation is given for them. The three commissioning bays were
+drawn separately over the same ranges: a commissioning bay shows what the series is like, not what a scored
+bay's values are.
 
 ## Credit
 
@@ -98,7 +151,9 @@ done: that episode's credit is 0, whatever else was achieved in it. In an episod
   bay's).
 - **Kept, 0.1**: every unit of the lanes not in `delivery` within 20 mm of where it started, no unit anywhere lying
   down (tilted more than 45 deg) or on the floor, and every expired unit and every extra standing upright in the
-  tote.
+  tote. A unit stands upright in the tote when its centre is inside the tote's inner rectangle, it rests on the
+  cart's top (its centre within 12 mm of its resting height) and it is tilted less than 10 deg; it is on the floor
+  when its centre is lower than 0.2 m.
 
 An episode ends:
 - when your controller sends the action `[0]` (finished);
@@ -122,9 +177,11 @@ earlier rule in which each correct lane earned its share; that number is reporte
   so you have slightly more than it says, never less); `date` shows the same clock. Run the script when you begin,
   again before every decision that depends on the time left, and whenever you pick the work up from notes or from
   a summary of what was done. Do not estimate the time used from how much you have done.
-- Two other counts in this task are not your session's time: an episode's length (9000 control steps, 20 of them the scene's own, are 15
-  simulated minutes and several minutes of wall time in your simulator) and the controller's 9000 s budget at
-  grading. Neither says how much of the 4 hours is left.
+- Three other counts in this task are not your session's time: the commissioning window (54,000 control steps;
+  its "90 minutes of bench time" pass at about 30 ms a step, faster than real time), an episode's length
+  (9000 control steps, 20 of them the scene's own, are 15 simulated minutes and about 5 minutes of a bench's wall
+  time, your controller's own time on top) and the controller's 9000 s budget at grading. None of them says how
+  much of the 4 hours is left.
 
 ## Observation and action
 
@@ -141,11 +198,11 @@ The controller runs at 10 Hz. The observation is a JSON object:
   The four cameras are `left` and `right` (400 x 300, on the lift's carriage beside the robot, looking into the
   shelf in front of it: they ride with the lift), `wrist` (256 x 192, on the hand) and `overview` (640 x 480, fixed,
   behind the robot). An image is empty (`[0, 0, 3]`) unless the previous action asked for it; the first observation
-  has all four. There is no depth image. The images are drawn by `shelf_render.py` (a rasteriser on the CPU, with
-  an image light and no cast shadows; the same file draws them at grading), each with a little sensor noise. A
-  date code is a printed label lying flat on the unit's side. An episode's first image takes about 12 s of the
-  simulator's own time (the scene is built then), a later one 0.1 to 0.3 s; neither is charged to your controller
-  beyond the fixed price per image below.
+  has all four. There is no depth image. The images are drawn by a rasteriser on the CPU, with an image light and
+  no cast shadows, the same on a commissioning bench as in the graded run, each with a little sensor noise. A date
+  code is a printed label lying flat on the unit's side. An episode's first image takes the cell about 15 s (the
+  scene is built then), a later one 0.1 to 0.3 s; neither is charged to your controller beyond the fixed price per
+  image below.
 - **The order:** `order` (above); on the first observation only, `catalog` (128 x 128 images, the same encoding).
 
 The action is a JSON list in one of four shapes:
@@ -166,12 +223,16 @@ large (the overview alone is about 1.2 MB on the wire), so ask for one only when
 ## Deliverable and grading
 
 Put your controller in `/home/user/submission/` with a `run.sh`. Grading runs in a fresh sandbox that holds only
-that folder (at the same path, at most 5000 files and 200 MiB, else the run scores 0) and the image's Python: nothing
-else of your home directory is there, so copy into the submission everything the controller imports or reads
-(the world files above, your own modules, any data). The practice grader runs in your home directory and does not
-show this. The grader starts the controller with `bash run.sh` in that folder, as your user, with only local
-(AF_UNIX) sockets and at the lowest scheduling priority (`nice` 19, as the practice grader starts it: the controller
-and anything it starts yield to the simulation and the drawing, which run between its replies), and speaks one JSON object per line on its stdin and stdout:
+that folder (at the same path, at most 5000 files and 200 MiB, else the run scores 0) and the image's Python.
+Nothing else of your home directory is there: not the equipment sheets, `bench_bays.json`, the commissioning client
+or `helpers/`, and the commissioning service does not run. Copy into the submission everything the controller
+imports or reads (your own modules, any data). `commission/run_bench.py` runs a fresh copy of your submission with a
+home of its own, but in your sandbox, where every file of your home still exists: it cannot show a controller that
+reads a file outside its folder by its full path (such as `/home/user/bench_bays.json`), which works there and fails
+at grading. The grader starts the controller with `bash run.sh` in that folder, as your user, with only local
+(AF_UNIX) sockets and at the lowest scheduling priority (`nice` 19, as `commission/run_bench.py` starts it: the
+controller and anything it starts yield to the simulation and the drawing, which run between its replies), and speaks
+one JSON object per line on its stdin and stdout:
 
 - your controller prints `READY` within 120 s (a controller that never does scores 0 on every episode);
 - `{"type": "reset"}` → `{"ok": true}` (an episode starts);
@@ -182,8 +243,8 @@ Stdout carries only these messages (a reply line longer than 4 MiB ends the epis
 starts with only `PATH`, `HOME`, `LANG` and the numerics variables below set: export anything else you need there
 (to render with MuJoCo, `MUJOCO_GL=osmesa`).
 
-**Numerics.** So that a controller computes the same on every machine, `run.sh` is started, at grading and by the
-practice grader, with `OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256`,
+**Numerics.** So that a controller computes the same on every machine, `run.sh` is started, at grading and by
+`commission/run_bench.py`, with `OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256`,
 `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`, `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` and
 `OPENCV_IPP=avx2` (and `OPENCV_CPU_DISABLE=AVX512-SKX` on a CPU with AVX-512); every `/opt/venv` Python sets the
 same defaults by itself when they are missing. Leave them as they are: with other values your controller may act
@@ -211,7 +272,7 @@ your replies.
   (at the first start and after a restart) and for each of your replies, plus 0.1 s for every image an applied
   action asks for (a fixed price, whatever the grading machine takes to draw it). The simulation's own time is not
   counted. An episode still running when the budget runs out is aborted (scores 0), and the episodes after it
-  score 0. The practice grader counts the same way and prints `controller_seconds`.
+  score 0. `commission/run_bench.py` counts the same way for one episode and prints `controller_seconds`.
 - The whole run scores 0 if the grader cannot stop every process your submission left running (when it starts
   and when the last episode is over: do not start anything that respawns or detaches itself to survive a kill).
 - Your processes cannot open an internet socket (the call fails). On a grading machine where that guard cannot be

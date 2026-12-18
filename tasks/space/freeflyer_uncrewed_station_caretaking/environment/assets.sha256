@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 9b5bada567d95fbc7c81df6147de42a305a7ca53
 # prefix: tasks/space/freeflyer_uncrewed_station_caretaking/payload
 4cb81f46e3040ce80066114aba9a21e43bd647538d4f8eaed9f6e93c486c6e2e  cell/robot_author_v1_1.tar.xz

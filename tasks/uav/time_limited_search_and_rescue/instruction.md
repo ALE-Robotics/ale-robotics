@@ -82,7 +82,7 @@ A flight that has ended keeps the progress it had reached.
 
 ## Scoring
 
-Each of the 8 flights earns its rescue progress; your score is their mean (a mean of 0.98 or more is full score).
+Each of the 8 flights earns its rescue progress; your score is their mean.
 
 | Reached during the flight | Progress |
 |---|---|

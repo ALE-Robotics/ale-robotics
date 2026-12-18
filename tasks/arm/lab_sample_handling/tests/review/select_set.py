@@ -13,10 +13,13 @@ The rule, fixed before any candidate ran:
 3. Run. Per unit, candidates in the order i = 0, 1, ...: the privileged reference three times over the real wire,
    stopping at the first run below credit 1.0: verify.run_episodes with that one episode and the oracle submission as
    solution/solve.sh lays it out (a subprocess speaking the grading wire, given the token truth), the probe lock at
-   the grader's rate, each run with a fresh OS-entropy stream (robotics_grader.seed_rng). The reference thinks under a
-   wall-clock limit per step (wire_world.THINK_S: it holds still while it has not answered), so its runs of one
-   episode can differ; it is run only as the grader runs it, as a separate process (in the grader's process, its
-   thinking would share the interpreter with the simulation and hold far more often).
+   the grader's rate, each run with a fresh OS-entropy stream (robotics_grader.seed_rng). The reference answers
+   nothing from the clock (solution/oracle/wire_world.py, v3: its actions are a function of the observations it is
+   sent); a run's stream decides which steps are probed, the order of each pair and the perturbed copy, so its runs
+   of one episode can differ. It is run only as the grader runs it, as a separate process. (Corrected 2026-12-03:
+   until then this sentence said that the reference thinks under a wall-clock limit per step, wire_world.THINK_S.
+   That was the reference of draw 1's runs; since the record's amendment 1 (2026-11-18, its item 5) it answers
+   nothing from the clock, and draws 2 and 3 ran so.)
 4. Keep. A candidate is kept when it scores credit 1.0 in each of the three wire runs; per unit the first two kept
    are the unit's episodes, at most MAX_CANDIDATES tried. Every candidate tried is recorded: kept, or rejected with
    its scores and the parts it lost.

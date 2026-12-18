@@ -10,10 +10,11 @@ Two steps, because the BLAS kernel and thread counts are read when numpy is firs
 
 early() sets OMP / OPENBLAS / MKL / NUMEXPR / VECLIB thread counts to 1, TBB's to n_cpus (manifold3d's embedded
 oneTBB otherwise starts a thread per core) and OPENBLAS_CORETYPE=Haswell unless the caller set
-it (PR #83: numpy's OpenBLAS computes wrong on Intel AVX512_BF16 without the pin), and pins the process to the first
-n_cpus CPUs of its affinity mask. pin() repeats the affinity from the configuration and records whether numpy was
-imported before early() ran (statistic `detenv_numpy_before_pin`; a run where it is 1 is still graded, its kernel
-was whatever the caller's environment set).
+it (PR #83: numpy's OpenBLAS computes wrong on Intel AVX512_BF16 without the pin), with OPENBLAS_L2_SIZE=256 beside
+it whatever the caller set (the Haswell kernel's own block sizes on every CPU; the comment in early()), and pins the
+process to the first n_cpus CPUs of its affinity mask. pin() repeats the affinity from the configuration and records
+whether numpy was imported before early() ran (statistic `detenv_numpy_before_pin`; a run where it is 1 is still
+graded, its kernel was whatever the caller's environment set).
 
 Seeds: seed_for(cfg, *names) = (sampling.seed + the first 8 bytes of sha256("/".join(names))) mod 2**31. A seed
 depends only on the configured base seed and on what it is for (a design key, a solid's id, a stage), never on the
@@ -47,6 +48,12 @@ def early(n_cpus=4):
         os.environ[k] = "1"
     os.environ["TBB_NUM_THREADS"] = str(max(1, int(n_cpus)))
     os.environ.setdefault("OPENBLAS_CORETYPE", CORETYPE)
+    # The L2 size is set with the kernel. On some AMD CPUs with AVX-512 and 1024 KB of L2 cache per core, the OpenBLAS
+    # that numpy bundles enlarges its float64 matrix-product block for every kernel, the forced Haswell one included,
+    # beyond what the Haswell kernel's fixed stack buffer holds; a product with a long inner dimension then crashes or
+    # comes out wrong. The enlargement applies only when the L2 size reads 1024, so 256 (the L2 size the Haswell kernels
+    # are tuned for) keeps the blocks they were built with, on every CPU.
+    os.environ["OPENBLAS_L2_SIZE"] = "256"
     os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED", "0")
     _STATE["cpus"] = limit_cpus(n_cpus)
     _STATE["early"] = True
