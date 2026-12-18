@@ -19,7 +19,7 @@ the maintainers, Xiatao Sun):
     furniture_assembly_from_drawings's decor ("Office and Police Station Pack" and "Office With Conference Room"); base
     maps downsized to 512 px (the floor's to 1024 px). Its image light (`ibl.ktx`) is distilled from light probes of
     the same apartment path-traced with NVIDIA OVRTX and prefiltered with Filament's cmgen. The decor is not in git: its
-    files are in the benchmark's Hugging Face dataset `grounded-intelligence-initiative/ale-robotics-assets` under this
+    files are in the benchmark's Hugging Face dataset `ale-robo/ale-robotics-assets` under this
     task's folder, `tasks/humanoid/house_cleaning_with_tools/payload/render/room_decor/`, fetched by this task's image
     build at the commit pinned in `environment/assets.sha256` and checked file by file;
   * the cameras' renderer setup: `house_cell/render.py` (colour through MuJoCo's Filament module, Apache-2.0, part of

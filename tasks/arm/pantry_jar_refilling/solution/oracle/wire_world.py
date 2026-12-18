@@ -7,10 +7,12 @@ shadow's episode does not simulate: its `step` hands the reference's action to t
 observation, whose `truth` then sets the shadow's whole state. The reference requests no images (its state is the
 truth).
 
-An action leaves as targets: each arm's hand pose it aims at (the shadow's hand pose moved by the action's step) and
-its grip. `action_for` turns them back into steps from the hand poses of the observation being answered. On the
-observation the shadow was synced to, that is the reference's own step; on the perturbed copy of a repeated step
-index (a probe of the lock) it is the same target seen from the copy's hand pose.
+An action leaves as targets: each arm's hand pose it aims at (the shadow's hand pose moved by the action's step), its
+grip, and whether the action says done. `action_for` turns them back into steps from the hand poses of the
+observation being answered. On the observation the shadow was synced to, that is the reference's own step; on the
+perturbed copy of a repeated step index (a probe of the lock) it is the same target seen from the copy's hand pose.
+After the action that says done the grader ends the episode; the reference's thread then waits until the next reset
+ends it (EpisodeOver).
 
 The oracle waits for the reference's next action however long the reference thinks: no wall-clock branch, so the
 reference's actions are a function of the observations alone. Only if the reference's thread has died (an error in
@@ -77,8 +79,9 @@ class ShadowEpisode:
 
 
 def targets(w, action):
-    """An action (7-number steps) as each arm's target hand pose and grip, from the world's hand poses now."""
-    out = {}
+    """An action (7-number steps) as each arm's target hand pose and grip, from the world's hand poses now, and its
+    `done` flag."""
+    out = {"done": bool(action.get("done", False))}
     for s in ("l", "r"):
         a = np.asarray(action[s], float)
         arm = w.arms[s]
@@ -105,6 +108,8 @@ def action_for(cmd, obs):
         dp = pos - np.asarray(obs[s]["ee_pos"], float)
         dr = R.rotvec(Rt @ Rm.reshape(3, 3).T)
         act[s] = [*map(float, dp), *map(float, dr), grip]
+    if cmd.get("done"):
+        act["done"] = True
     return act
 
 

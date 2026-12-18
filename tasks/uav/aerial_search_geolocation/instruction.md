@@ -54,9 +54,7 @@ Each target earns:
 A mission scores the mean of its three targets. If that is positive, it is multiplied by
 `1 - 0.2 * min(1, metres flown / 1000)` (energy), and halved if the drone collided. A
 negative mission score is kept as it is. Your metric is the mean over the 24 missions
-(floored at 0 for the whole run), compared with a reference controller's measured value
-on the same kind of hidden missions (the reference value is not disclosed; full credit is
-reached somewhat below its level). Guessing that targets are absent loses on average.
+(floored at 0 for the whole run). Guessing that targets are absent loses on average.
 
 ## What to build
 

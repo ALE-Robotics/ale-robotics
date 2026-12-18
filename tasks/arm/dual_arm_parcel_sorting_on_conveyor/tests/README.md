@@ -68,8 +68,8 @@ parcelcell/` = `parcelcell/` less `client.py`; `environment/commission_service/c
      more from scratch; at most one shift per verify; a repeated render failure, or a fault in a second shift, is a
      task error.
 8. `facing_score` = contract gate x the mean of the shift scores; the verdict through `robotics_grader`
-   (`ratio_rewards`: on the line set against `anchor.json`'s block `line`, value 1.0 and full_at 1.0, so the reward is
-   the absolute score; on the rated set against `anchor.json`'s value and full_at); the records in
+   (`ratio_rewards`: the reward is the facing score itself on both sets; `anchor.json` records what the reference
+   measured on the rated set, and its block `line` the line set's scale); the records in
    `/opt/arb-verify/out/` (`shifts.json`, `log_lines.txt`).
 
 The oracle's `sort.py` reads `describe()`, one frame of every camera, then calls `reference_run()`: the cell imports
@@ -175,7 +175,7 @@ The cell runs two settings, chosen by the shift package (`Shift.setting`; `parce
 
 Which set a submission is graded on (`verify.graded_set`): the privileged oracle (its token's sha256 equals
 `hidden/oracle_token.sha256`) runs the RATED set, `hidden/` (eight frozen shifts, its registered rule and draw below),
-and its reward is its facing score against `anchor.json`'s value (1.0, full_at 0.98): this is what `ale validate`
+and its reward is its facing score (`anchor.json`'s value 1.0 and full_at 0.98 are its review record): this is what `ale validate`
 checks. It shows that the job can be done: the reference turns 98-99 % of its in-duty parcels there. Every other
 submission runs the LINE set, `hidden/line/`, and its reward is its facing score itself (`anchor.json` block `line`,
 value 1.0, full_at 1.0): an absolute scale whose top, every parcel of every list turned and across readable in

@@ -52,7 +52,7 @@ spacer pins are modelled primitives.
 ## Where the files are, and their terms
 
 The large givens (the units' part files, the drawings, the picture manual, the arm and gripper models and the cameras'
-scenery) are served by the benchmark's asset dataset `grounded-intelligence-initiative/ale-robotics-assets` under
+scenery) are served by the benchmark's asset dataset `ale-robo/ale-robotics-assets` under
 `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/payload/`, at the commit pinned in `environment/assets.sha256`;
 the hidden kit `gt.tar.xz` is `tasks/ground/racecar_full_assembly_tenth_scale_ur10e/verifier/gt.tar.xz` there, at the
 commit pinned in `grader_config.json` (`hidden_gt.url`). The photographs are renders of the model above, the part files
