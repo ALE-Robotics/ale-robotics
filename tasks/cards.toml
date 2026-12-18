@@ -173,6 +173,12 @@ summary = "Lace pairs of children's sneakers criss-cross, box them and send them
 platforms = ["arm"]
 stages = ["behavior"]
 
+[yam_multi_object_precision_tossing]
+title = "Toss parts into place with two YAM arms"
+summary = "Program two YAM arms to use four RGB-D views to grasp and throw thirteen pieces into matching bins, onto posts and into fitted receivers."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [driving_safety_supervisor]
 title = "Supervise a self-driving car for safety"
 summary = "Watch an automated car's camera and planner, let the planner drive while it is safe and take over when it is not, on hidden CARLA routes."
