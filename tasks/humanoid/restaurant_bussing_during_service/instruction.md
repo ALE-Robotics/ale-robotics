@@ -76,7 +76,8 @@ prepare the program from the manual, the survey, the photos and the robot's mode
 your own); it then runs on the graded shifts as it is.
 
 Tools: Python 3.12 at **`/opt/venv/bin/python3`** (use this path; the plain `python3` on your PATH may lack the
-packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16. No network in your session.
+packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16.
+Your sandbox has 8 CPUs and 16 GiB of memory. Network access is disabled.
 
 ## How you are graded (3 hidden shifts)
 
@@ -86,8 +87,10 @@ remote network socket while it runs, your own `.py` files import no networking m
 `http`, `requests`, `asyncio`, `ctypes`, `subprocess`, ...), load no module under a computed name, execute no computed
 code (`exec` / `eval` / `compile` of a non-literal) and start no other program, the submission folder holds no model
 weight file (a name ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5` or `.pb`) and is at most 60 MB,
-and no process of the program outlives its episode. Per shift `safety` (cell_manual.md section 10): a violation zeroes
-that shift (touching a guest is one).
+and no process of the program outlives its episode. A safety violation zeros the shift (cell_manual.md section 10).
+
+The simulator checks contact above 150 N on a robot link other than the hands for 0.2 s, release of a loose
+object above 1.5 m/s, and an unheld loose object moving above 4 m/s after a 2 s grace period following release. Guest contact above 5 N for 30 ms also zeros the shift.
 
 `service_score` = the mean over the 3 shifts (three fixed hidden shifts) of the checklist's credit less the damage
 charges, / 10, read from the dining room's state when the shift ends (a program that stops early is scored then; the
@@ -107,9 +110,9 @@ tables whose party leaves later still count):
   spot at the end 0.25, if it stayed beside the spill until the floor was dry; the mop back in its clip 0.25, once it
   was used;
 * the dish return, 1.0: the share of the turned tables' things that the dish crew took;
-* closing, 1.0, for what was used during the shift: the cart at its home 0.4 (within 0.3 m, its heading within
-  15 degrees; once it was pushed), the cloth in the sanitizer bucket 0.3 (once it wiped), the crumb pan on its hook
-  0.3 (once it was taken off);
+* Closing earns up to 1.0 point. The cart earns 0.4 after travelling more than 2 m if released less than
+  0.30 m from home with a heading error below 15 degrees. The cloth earns 0.3 if it wiped more than 0.05 m²
+  and is released in the sanitizer bucket. The crumb pan earns 0.3 if removed and returned to its hook.
 * damage, charged: 0.25 for each broken plate or glass (besides its lost credit), 0.25 for each thing left on the floor
   at the end (the guests' things, the roll-ups, the cloth, the crumb pan), 0.5 for each of a seated party's things a
   hand took; a shift's credit after the charges is at least 0.
