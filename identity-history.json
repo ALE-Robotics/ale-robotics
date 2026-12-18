@@ -282,6 +282,12 @@
     "spec_hash": "sha256:b29c04dc3db989c9889942a40ef020163b3fbb5268d90cdbf5cfb2f0bf26d42e"
   },
   {
+    "content_digest": "sha256:1e6a3ffffa824b3f5eb0135e6eca43eaa8fba18abb39892e9e62ae453cbb4c78",
+    "since": "2026-12-16T06:49:59Z",
+    "slug": "cabinet_door_hanging",
+    "spec_hash": "sha256:fd2e8594ba876051d36b5ecb6edd4ef6b3de9630af3ca6ee43816a5972137d1a"
+  },
+  {
     "content_digest": "sha256:21e88d211b888fd65493253ca8572a9c7fbdbc3d0c1cc79b602d7932329fc664",
     "since": "2026-12-03T05:07:18Z",
     "slug": "cabinet_door_hanging",
@@ -520,6 +526,12 @@
     "since": "2026-11-23T07:59:43Z",
     "slug": "dexterous_hand_full_assembly_16dof_panda",
     "spec_hash": "sha256:fedb403f8cc264040ce0e936390e2ce988f81611126d199cb1f97ddd3ec1b1b7"
+  },
+  {
+    "content_digest": "sha256:f386a2dd715fa26c67177ace28d1c88e683ff944ac2be9d38b6ae7e889a14a19",
+    "since": "2026-12-17T11:07:59Z",
+    "slug": "dexterous_hand_grip_controller_from_docs",
+    "spec_hash": "sha256:51dc8fa4ce9bbd805b46092d72c24b8dcdef587c4f81d436c66fb143f4c9d061"
   },
   {
     "content_digest": "sha256:f00bdc25f5c9ac17ff27747804f4b603dfedf3268b4b8fe8bc6c782d5d54773b",
