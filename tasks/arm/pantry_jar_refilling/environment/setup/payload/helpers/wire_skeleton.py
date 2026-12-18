@@ -13,7 +13,7 @@ Copy this file INTO your submission folder and import it from there: at grading 
         def reset(self):            # called at the start of every episode
             ...
         def act(self, obs):         # obs: the observation dict; return {"l": [...], "r": [...], "cams": mask}
-            return {...}
+            return {...}            # add "done": True to the action that ends the episode
 
     serve(MyController)            # prints READY, then answers reset / act / close
 
@@ -76,6 +76,8 @@ def serve(controller_factory):
                 candidates.append((obs, work))
                 act = {"l": [float(a) for a in action["l"]], "r": [float(a) for a in action["r"]],
                        "cams": int(action.get("cams", 0))}
+                if action.get("done"):
+                    act["done"] = True
                 print(json.dumps({"action": act}), file=out, flush=True)
             elif kind == "close":
                 print(json.dumps({"ok": True}), file=out, flush=True)

@@ -8660,6 +8660,172 @@
      }
     ]
    }
+  },
+  {
+   "id": "A7",
+   "at": "2026-12-03T19:29:25-0500",
+   "by": "the maintainers (amendment 4: the numerics pin of the program under test; the asset list's address line)",
+   "kind": "environment-variable",
+   "what": "The program under test's process environment, which tests/verify.py (Runner.env) and tests/review/cell/run_wire.py build from scratch, gains the numerics pin (program_environment_changed); the practice runner environment/setup/payload/training/run_mission.py, not frozen, sets the same. Of this record's frozen files three changed (below): tests/verify.py and tests/review/cell/run_wire.py in that environment, environment/assets.sha256 in its address line (text-only). The recorded grader environment (the image's ENV and test.sh's exports) is unchanged (environment_changed). The table `frozen` stays the one admission A4 froze; a reader checks a listed file against now_sha256, following A5-text's, A6's and this list in order. The admission was run again on these bytes (a7_admission) and ends as A6 on every hidden run (comparison_with_a6); the same 40 admitted, the same twelve scored buildings and the same three practice buildings; the reference value stays. Two passages of text that the pin makes stale are recorded, not changed (text_only)",
+   "why": "the program's process got thread counts only, so its numpy, scipy and OpenCV took the code paths of the grading host's processor, where the repository's guide asks a task whose grader runs a submitted program to hold OpenBLAS's kernel, NumPy's loops and OpenCV's IPP in the program's process (docs/contributing-a-task.md). In a Python started with Runner.env's environment in the task image, 18 of 46 hashed NumPy, SciPy and OpenCV results differed between an AMD Zen 3 host and an AMD Zen 5 host without a pin, 2 (OpenCV's) with the OpenBLAS and NumPy variables alone, and none with these values. A change to a frozen file that is not text-only needs the admission run again",
+   "frozen_files_changed": [
+    {
+     "path": "environment/assets.sha256",
+     "was_sha256": "799c16225eaec5cf8ae79149f897272e46647da46364234e0af495413be999ed",
+     "now_sha256": "f7bbe988d084670e5439f9eca80af65badfa9928cb59dd53662db87398168359",
+     "change": "text-only: its `# repo:` line names the asset dataset by its new name (ale-robo/ale-robotics-assets, 2026-12-02); the revision, the prefix and the listed file with its sha256 are unchanged, so the image holds the same render bundle, and no run reads the line. Not recorded until this amendment"
+    },
+    {
+     "path": "tests/review/cell/run_wire.py",
+     "was_sha256": "03a3364793d5817d00bfc0b043b34bc53263c226a6ebf167262cdb5e5463b6ea",
+     "now_sha256": "e7d8d64ef665ad035f38bafc6dc033e994e0d66a0e0584a4a2352d3f1398939f",
+     "change": "the same values in the admission's program environment, built the same way, with a comment (10 lines added, none changed)"
+    },
+    {
+     "path": "tests/verify.py",
+     "was_sha256": "d4b03a57a0b9749ebfeaa040f638725a499b881d4b7e4c9e3ad7dec17869e664",
+     "now_sha256": "9c7f96a17d73379d17fa0ff1e5c89361ac72925a5cc36858bf9b6a200701954a",
+     "change": "the program's process environment (Runner.env) gains the numerics pin: CHILD_NUMERICS (OPENBLAS_CORETYPE=Haswell, OPENBLAS_L2_SIZE=256, NPY_DISABLE_CPU_FEATURES=\"X86_V4 AVX512_ICL AVX512_SPR\", OPENCV_IPP=avx2) and child_numerics(), which adds OPENCV_CPU_DISABLE=AVX512-SKX where /proc/cpuinfo lists avx512f, with a comment that says why (25 lines added, none changed)"
+    }
+   ],
+   "program_environment_changed": {
+    "added": {
+     "OPENBLAS_CORETYPE": "Haswell",
+     "OPENBLAS_L2_SIZE": "256",
+     "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+     "OPENCV_IPP": "avx2"
+    },
+    "added_where_the_processor_has_avx512f": {
+     "OPENCV_CPU_DISABLE": "AVX512-SKX"
+    },
+    "removed": [],
+    "changed": {},
+    "where": "tests/verify.py Runner.env (the import check and every mission), tests/review/cell/run_wire.py (the selection's missions), environment/setup/payload/training/run_mission.py and its copy (practice)",
+    "children_of_a_selection_run": "the reference submission (solution/reference/patrol.py: one frame of every sensor, then the privileged reference_run, which runs in the cell's process) and the five row-4 programs of tests/review/baselines.py"
+   },
+   "environment_changed": {
+    "added": {},
+    "removed": [],
+    "changed": {},
+    "a6_digest": "227f7af4229664d9cbc0d47956c7a780f8493e39860c94fafe894d92e3b82fb7",
+    "a7_digest": "227f7af4229664d9cbc0d47956c7a780f8493e39860c94fafe894d92e3b82fb7"
+   },
+   "a7_admission": {
+    "frozen_at": "2026-12-03T23:42:54+0000",
+    "frozen_digest": "20e195d8e0c82ce2ba39dad9570c673259e403427765cde549cfaecb4387f7e5",
+    "decided_at": "2026-12-04T00:18:27+0000",
+    "frozen_on": {
+     "cpu": "AMD Ryzen Threadripper PRO 9965WX 24-Cores",
+     "nproc": 48,
+     "python": "3.12.14",
+     "versions": {
+      "mujoco": "3.14.0",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "cv2": "5.0.0",
+      "PIL": "13.0.0",
+      "yaml": "6.0.3"
+     },
+     "in_container": true
+    },
+    "part_digest": "dd3c017121ff02b59871fec3534451a04384740cfc00c5b58cb15c4a0396c8a6",
+    "practice_part_digest": "198b80bcd85c39ea01f6db56721b4432ce01330eee3a2baf4030975672b46f3d",
+    "rule_at": "2026-12-03T23:42:54+0000",
+    "part_digest_without_rule_at": "b735c2ce4a17dda05f3b99ae05865caf89fec357448b21c5bed17f54b3b35052",
+    "part_same_as_this_record_but_rule_at": true,
+    "practice_frozen_at": "2026-12-04T00:18:28+0000",
+    "practice_decided_at": "2026-12-04T00:27:37+0000",
+    "how": "as admission A6: the same rule, label, k ranges and tables (written again by `rule`: equal to this record's but for their time, rule_at), the same 48 hidden and 12 practice candidates and packages with the generator's records, the same seeds, the reference and the five row-4 programs on every candidate that builds, both labels; select_set.py rule, freeze, run, decide, report, practice and write-hidden in a container of the task image of these bytes (built from environment/ less setup/, the render bundle fetched from the asset dataset at the pinned revision; the same image id as the image built from the folder before this amendment), on the machine and CPU of A4 and A6, 5 workers",
+    "records": "kept with the maintainers (admission A7's selection folders of both labels)"
+   },
+   "candidates_frozen_same": true,
+   "comparison_with_a6": {
+    "hidden": {
+     "candidates": 48,
+     "oracle_in_both": 46,
+     "same_final_state": 46,
+     "changed": [],
+     "admitted_same": true,
+     "status_changed": [],
+     "runs_compared": 276,
+     "runs_equal": 276,
+     "runs_equal_in": "the reference's final state, S, R, parts, simulated time, dose, frames, attempts, done and end reason, plates and holds; the score of each row-4 program's run",
+     "sim_time_limit_s": 1350.0,
+     "a6_set": [
+      "c01",
+      "c02",
+      "c03",
+      "c05",
+      "c06",
+      "c07",
+      "c08",
+      "c09",
+      "c10",
+      "c11",
+      "c28",
+      "c36"
+     ],
+     "a7_set": [
+      "c01",
+      "c02",
+      "c03",
+      "c05",
+      "c06",
+      "c07",
+      "c08",
+      "c09",
+      "c10",
+      "c11",
+      "c28",
+      "c36"
+     ]
+    },
+    "practice": {
+     "candidates": 12,
+     "oracle_runs": 11,
+     "runs": 66,
+     "compared": "the practice triple and the practice ground's packages (set_and_practice_ground); A6's practice runs are not in this folder"
+    },
+    "set_and_practice_ground": {
+     "hidden_set_same": true,
+     "admitted_same": true,
+     "admitted_count": 40,
+     "practice_set_a6": [
+      1,
+      2,
+      6
+     ],
+     "practice_set_a7": [
+      1,
+      2,
+      6
+     ],
+     "practice_ground_packages_equal_this_folder": true,
+     "write_hidden_packages_equal_this_folder": true,
+     "write_hidden_seeds_and_sites_equal": true
+    }
+   },
+   "text_only": {
+    "note": "passages that this amendment makes stale and that stay as they are",
+    "entries": [
+     {
+      "path": "tests/test.sh",
+      "lines": "67-68",
+      "sha256": "eede63a312c858542f39b0c3964d1fdd0168d6e48f316613f6e8c1a71fd4ec8c",
+      "changed": false,
+      "text": "the cell's and the reference program's numerics the same on every x86-64 CPU: OpenBLAS otherwise picks its kernels per CPU and numpy its SIMD paths; the program under test keeps its own minimal environment (cellkit.runner.child_env).",
+      "stale": "the clause that the program under test keeps its own minimal environment: it now carries the pin (the file is frozen, so its comment stays)",
+      "superseded_by": "tests/README.md section 14"
+     },
+     {
+      "path": "tests/README.md",
+      "lines": "588-591 of the text before amendment 4 (section 13, item Where)",
+      "changed": false,
+      "stale": "\"The program under test never carried the pin and does not now: it runs in its own minimal environment (`cellkit.runner.child_env`)\"",
+      "superseded_by": "tests/README.md section 14"
+     }
+    ]
+   }
   }
  ],
  "complete": true,
