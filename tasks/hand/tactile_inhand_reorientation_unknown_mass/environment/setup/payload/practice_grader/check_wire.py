@@ -55,7 +55,7 @@ def main():
         import select
         def read_line(deadline_s, what):
             end = time.monotonic() + deadline_s
-            buf = ""
+            buf = bytearray()
             while time.monotonic() < end:
                 r, _, _ = select.select([proc.stdout], [], [],
                                         max(0.05, end - time.monotonic()))
@@ -67,11 +67,11 @@ def main():
                 b = os.read(proc.stdout.fileno(), 1)
                 if not b:
                     raise WireError("closed stdout during " + what)
-                buf += b.decode("utf-8", "replace")
-                if buf.endswith("\n"):
-                    return buf
+                buf.extend(b)
                 if len(buf) > MAX_LINE:
                     raise WireError("reply line over 64 KiB")
+                if b == b"\n":
+                    return buf.decode("utf-8")
             raise WireError("deadline exceeded during " + what)
         deadline = time.monotonic() + READY_S
         while time.monotonic() < deadline:
@@ -83,7 +83,7 @@ def main():
         proc.stdin.write(json.dumps({"type": "reset"}) + "\n")
         proc.stdin.flush()
         rep = json.loads(read_line(STEP_S, "reset"))
-        if not rep.get("ok"):
+        if not isinstance(rep, dict) or rep.get("ok") is not True:
             raise WireError("reset refused: %r" % rep)
         for row in rows:
             t0 = time.monotonic()
@@ -93,11 +93,7 @@ def main():
             rep = json.loads(read_line(STEP_S, "act"))
             dt = time.monotonic() - t0
             slowest.append(dt)
-            act = rep.get("action")
-            if not (isinstance(act, dict) and isinstance(act.get("q"), list)
-                    and len(act["q"]) == 16
-                    and all(isinstance(v, (int, float)) and v == v
-                            for v in act["q"])):
+            if not isinstance(rep, dict) or not SC.valid_action(rep.get("action")):
                 errors.append((row["t"], "bad action: %r" % (rep,)[:160]))
         proc.stdin.write(json.dumps({"type": "close"}) + "\n")
         proc.stdin.flush()

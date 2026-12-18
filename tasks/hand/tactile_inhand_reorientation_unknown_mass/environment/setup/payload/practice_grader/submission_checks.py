@@ -21,6 +21,7 @@ grading machine.
 
 import ast
 import hashlib
+import math
 import os
 import sys
 
@@ -152,6 +153,16 @@ def scan_imports(root, allow_digests=()):
                     elif fname in PROCESS_CALLS and (owner in ("os", "posix", "_posixsubprocess") or isinstance(f, ast.Name)):
                         out.append((rel, "%s.%s (starts a program)" % (owner or "", fname)))
     return out
+
+
+def valid_action(action):
+    q = action.get("q") if isinstance(action, dict) else None
+    try:
+        return (isinstance(q, list) and len(q) == 16
+                and all(type(v) in (int, float) and math.isfinite(v) for v in q)
+                and isinstance(action.get("hold", False), bool))
+    except OverflowError:
+        return False
 
 
 def check_submission(src, lib_package_dir=None):

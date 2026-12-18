@@ -16,7 +16,7 @@ sensors.
 
 You are the engineer who brings this hand into service. You have **8 hours** of wall time for the whole
 job. Your sandbox has 8 CPU cores and 16 GB of memory (processes that exceed it are killed), no GPU and
-no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, OpenCV (headless), Pillow, MuJoCo
+no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, MuJoCo
 3.14.0); call it by that path.
 
 ## What is in your home directory
@@ -28,8 +28,8 @@ no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, OpenCV (headle
 | `hand/datasheet.md` | The hand's data sheet: joints, servos, encoders, the tactile pads, the wrist camera, the safety limits, with their nominal values and tolerances. |
 | `objects/catalog/` | The catalogue: one mesh per shape (`<shape>.obj`, metres, in the part's own frame), `catalog.json` (nominal dimensions, mass range, crush load, the rotational symmetries the grader uses, the orientations in which each shape rests on a flat surface). |
 | `practice/` | Three practice parts, measured in the lab: their true parameters, and sensor logs of a few scripted manipulations recorded on the training ground's hand, with the part's true pose on every step. `practice/README.md` describes the format. |
-| `training/` | The client of the cell's training ground (below): `client.py` (drive a trial from your own script) and `run_trial.py` (run your controller in a trial exactly the way the grader runs it). |
-| `practice_grader/` | `submission_checks.py`: the static checks the grader applies to your submission (files, size, imports); `check_wire.py`: replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
+| `training/` | The client of the cell's training ground (below): `client.py` (drive a trial from your own script) and `run_trial.py` (test your controller over the same wire). |
+| `practice_grader/` | `submission_checks.py`: practice checks on files, size and imports. The import audit is specific to practice. `check_wire.py` replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the grading wire. |
 | `session_time.sh` | `bash ~/session_time.sh` prints how much of your 8 hours is used and left. |
 
@@ -42,7 +42,7 @@ of its catalogue mesh) relative to the palm frame.
 
 Every 20 ms (50 Hz) your controller receives an observation and answers an action. The observation:
 
-- `t` (step index), `target` (the current target orientation, palm frame), `target_index` (0 to 3),
+- `t` (step index), `target` (target orientation in the palm frame), `target_index` (0 to 3),
   `target_time_left_s`, `hold_active`, `hold_ticks_left` (see Scoring);
 - `q`, `dq`: the 16 joints' encoder positions and velocities, in the actuator order of `right_hand.xml`;
   `q_cmd`: the command applied at the last step; `effort`: each servo's measured output torque (N m);
@@ -60,13 +60,20 @@ no part parameter and no contact list in the observation, ever.
 The action: `{"q": [16 joint position commands], "hold": true | false}`. Each servo runs its own position
 loop toward its command (data sheet, section 3); commands are clipped to the joint ranges.
 
+**Timing of target information.** Both cells sample target and hold fields after physics and before
+updating the scoring state for that step. After you start a hold, the next observation still says
+`hold_active=false`. The one after that reports 49 ticks left, including the tick just taken.
+When `hold_ticks_left=1` or a target times out without a hold, your next command already applies
+to the next target even though this observation still shows the previous target. The new target
+first appears after its first step. Avoid requesting a new hold on that transition unless intended.
+
 ## Scoring
 
 An episode has four targets, in order. For each target `k`:
 
 - Your controller declares that the part is at the target by sending `"hold": true`. That starts a
   **hold window of 1.0 s** (50 steps, counting the step on which you declared it). During the window your
-  actions still apply; `hold_active` is true and `hold_ticks_left` counts down. A `"hold"` sent while a
+  actions still apply. The reported hold state follows the timing above. A `"hold"` sent while a
   window is open changes nothing.
 - `err_k` is the orientation error averaged over the 50 steps of the window: on each step, the angle of
   the rotation between the part's true orientation and the target, taken over the shape's rotational
@@ -86,12 +93,11 @@ orientations of rest on a flat surface (`catalog.json`, `rest_orientations`) tur
 palm normal, kept only if the part, set into the cup in that orientation with the hand at its home pose,
 stays within 0.12 rad of it. The first target is at least 60 degrees
 from the part's starting orientation, every target is at least 0.70 rad from the starting orientation and at
-least 45 degrees from the target before it, and whenever the shape has more than one way to rest, at least
-one target makes the part change the face it rests on.
+least 45 degrees from the target before it. Successive targets may rest on the same face or require a face change.
 
 Two events end an episode early:
 
-- **Drop**: the part's centre of mass leaves the hand's workspace (the box x in [-0.076, 0.069], y in [-0.070, 0.060], z in [-0.045, 0.090] m in
+- **Drop**: the part's centre of mass reaches or crosses a workspace boundary (the open box x in (−0.076, 0.069), y in (−0.070, 0.060), z in (−0.045, 0.090) m in
   the palm frame) or the part touches
   the catch tray below the hand. The current target and every later one score 0.
 - **Protective stop**: any fingertip pad's normal force above **12 N** for more than 3 consecutive steps,
@@ -123,13 +129,14 @@ Deadlines: print `READY` within 120 s of launch, and answer every request within
 single budget per request, timed from when the request is sent: blank or partial lines count against the
 same 30 s and do not buy more time, so emit nothing but your one JSON reply. A missed deadline, a reply
 that is not one JSON object with an `action` as above (16 finite numbers), a reply line longer than
-64 KiB, or a crash **aborts** the episode. The entire episode scores 0, including any targets
+64 KiB including the newline, or a crash **aborts** the episode. The entire episode scores 0, including any targets
 already completed. Running out of the separate controller budget follows the rule below.
 
 **Controller budget.** Every episode has a budget of 600 s of controller time: the time the grader
 waits for your controller, from its launch to `READY` and the `reset` reply, then every reply, each timed
-from when the request is sent. The simulation's own time is not charged. When the budget runs out, the
-episode ends at that step: the credits already earned stand and the rest score 0. For scale: an episode lasts at most 4200 steps, so 600 s is
+from when the request is sent. The simulation's own time is not charged. If a reply takes the total over budget, the
+episode ends before that action is applied. Completed credits stand and the rest score 0.
+An episode lasts at most 4196 steps, so 600 s is
 about 0.14 s per step on average.
 
 **Every episode is graded from scratch.** Before each episode the grader stops every process of your
@@ -176,7 +183,7 @@ trials you have used.
 - **Its budget.** **6 trials** in your session, at most 2 at a time, each at most **60 s** simulated
   (3000 steps). A trial counts from when it opens, whatever its length, and the count never goes back.
 - **Whole runs.** `/opt/venv/bin/python3 ~/training/run_trial.py --part P` runs your submission in one
-  trial the way the grader runs it (a fresh process from a copy of the submission, the same environment,
+  trial after the practice import checks (a fresh process from a copy of the submission, the same environment,
   wire, deadlines, repeated-`t` queries, network filter and controller budget) and prints how it ended,
   the inspection station's reading and your budget use; `--record FILE` saves every observation and
   action. It spends one trial.

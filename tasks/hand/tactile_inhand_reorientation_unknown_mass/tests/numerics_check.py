@@ -109,12 +109,8 @@ def main():
     warnings.simplefilter("ignore")
     parts = math_parts()
     if len(sys.argv) == 3 and sys.argv[1] == "--write":
-        import numpy
         with open(sys.argv[2], "w") as fh:
-            json.dump({"math": parts, "numpy": numpy.__version__,
-                       "what": "hashes of NumPy, SciPy and OpenCV results from a Python started as a mission program is "
-                               "(tests/numerics_check.py --math under the run regime's numerics pin); verify.py refuses to "
-                               "grade on a machine that computes a part differently"}, fh, indent=1, sort_keys=True)
+            json.dump(parts, fh, indent=1, sort_keys=True)
             fh.write("\n")
     print(json.dumps(parts, sort_keys=True))
 

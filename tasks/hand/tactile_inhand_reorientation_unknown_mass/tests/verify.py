@@ -31,8 +31,7 @@ Additions to the kit wire (the vendored kit stays byte-identical):
   * GuardedSolver: the solver is started through nonet_exec.py, which installs a seccomp filter
     (only AF_UNIX sockets), drops to the agent account and execs `bash run.sh` with a whitelist
     environment. Reply lines are capped at 64 KiB.
-  * A start-up self-test proves the network block (egress_guard); if the filter cannot be installed,
-    /proc/net is polled every step and any agent-UID internet socket zeroes the run.
+  * A failed socket-filter self-test is a task error.
   * Every agent-UID process is killed (bounded, fail-closed) before the solver starts and after it
     closes; one that outlives the bounded kill is stopped.
   * Every path agent behaviour can reach is charged as a score, never a crash.
@@ -63,6 +62,7 @@ from robotics_grader import (  # noqa: E402
     SolverMissing,
     agent_user,
     clear_agent_account,
+    fail,
     ratio_rewards,
     read_anchor,
     seed_rng,
@@ -168,23 +168,28 @@ def stop_agent_processes(uid):
 class GuardedSolver(Solver):
     """The kit Solver, spawned through the seccomp launcher, with a reply-line cap."""
 
-    guard = True
     nproc = 0
+
+    def request(self, message):
+        reply = super().request(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("reset refused")
+        return reply
+
+    def act(self, t, obs):
+        # Validate every reply, including the alternate member of a pair.
+        action = super().act(t, obs)
+        q = action.get("q") if isinstance(action, dict) else None
+        if (not isinstance(q, list) or len(q) != 16
+                or not all(type(v) in (int, float) and math.isfinite(v) for v in q)
+                or not isinstance(action.get("hold", False), bool)):
+            raise SolverAborted("expected 16 finite numbers and an optional boolean hold")
+        return action
 
     def _spawn(self):
         uid, gid = _agent_ids()
         cmd = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--rlimit-nproc", str(self.nproc),
                "--cwd", self.submission, "--", "bash", self.entry]
-        if not self.guard:
-            cmd = ["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i",
-                   "PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8",
-                   "TMPDIR=/tmp", "TMP=/tmp", "TEMP=/tmp", "MPLBACKEND=Agg",
-                   "MUJOCO_GL=osmesa", "PYOPENGL_PLATFORM=osmesa", "LP_NUM_THREADS=2",
-                   "OPENBLAS_CORETYPE=Haswell", "OPENBLAS_L2_SIZE=256",
-                   "OPENBLAS_NUM_THREADS=1", "OMP_NUM_THREADS=1", "MKL_NUM_THREADS=1",
-                   "NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR",
-                   "OPENCV_IPP=avx2",
-                   "bash", self.entry]
         try:
             return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
@@ -196,13 +201,12 @@ class GuardedSolver(Solver):
     def _pump(proc, lines):
         while True:
             try:
-                line = proc.stdout.readline(MAX_LINE + 1)
+                raw = proc.stdout.buffer.readline(MAX_LINE + 1)
+                if not raw or len(raw) > MAX_LINE:
+                    break
+                line = raw.decode("utf-8")
             except (ValueError, OSError, UnicodeDecodeError):
                 break
-            if not line:
-                break
-            if len(line) > MAX_LINE and not line.endswith("\n"):
-                break          # oversize reply: treated as a closed wire (episode aborts)
             lines.put(line)
         lines.put(None)
 
@@ -230,26 +234,6 @@ def egress_self_test(uid, gid, nproc=0):
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
-
-
-def agent_inet_sockets(uid):
-    """Count agent-UID internet sockets with a non-loopback peer (detection fallback)."""
-    n = 0
-    for name in ("tcp", "tcp6", "udp", "udp6", "raw", "raw6"):
-        try:
-            with open("/proc/net/" + name) as f:
-                next(f, None)
-                for line in f:
-                    parts = line.split()
-                    if len(parts) < 8 or int(parts[7]) != uid:
-                        continue
-                    rem = parts[2].split(":")[0]
-                    if rem.strip("0") == "" or rem in ("0100007F", "00000000000000000000000001000000"):
-                        continue
-                    n += 1
-        except (OSError, ValueError, StopIteration):
-            continue
-    return n
 
 
 def stage_submission(uid, gid):
@@ -328,7 +312,11 @@ def scrub_agent_files(uid, home, baseline):
 
 def fresh_submission(pristine, workdir, uid, gid):
     """Replace the submission folder with a fresh copy of the restored one, owned by the agent."""
-    shutil.rmtree(workdir, ignore_errors=True)
+    if os.path.lexists(workdir):
+        if os.path.isdir(workdir) and not os.path.islink(workdir):
+            shutil.rmtree(workdir)
+        else:
+            os.unlink(workdir)
     shutil.copytree(pristine, workdir, symlinks=True)
     for dp, dns, fns in os.walk(workdir, followlinks=False):
         for name in dns + fns:
@@ -342,14 +330,14 @@ def numerics_ok():
     try:
         want = json.load(open(NUMERICS_JSON))
     except (OSError, ValueError):
-        return True                      # bootstrap: no fingerprint recorded yet
+        return False
     try:
         r = subprocess.run([sys.executable, "-I", NUMERICS_CHECK, "--math"],
                            capture_output=True, text=True, timeout=300)
         got = json.loads(r.stdout.strip().splitlines()[-1])
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):
         return False
-    return got == want
+    return r.returncode == 0 and isinstance(want, dict) and bool(want) and got == want
 
 
 def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with_gt,
@@ -363,10 +351,10 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                      tolerance=1e-4,
                      canonical=lambda a: a["q"] if isinstance(a, dict) else a)
     scores, aborted = [], 0
-    egress_hits = 0
     wall_cap_hit = False
     episodes, reply_s = [], []
-    GuardedSolver.guard = egress_mode == "seccomp"
+    if egress_mode != "seccomp":
+        fail("the verifier requires the controller socket filter")
     GuardedSolver.nproc = int(cfg_grader.get("solver_nproc_limit", 0))
     solver = None
     try:
@@ -377,9 +365,13 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                 except Exception:  # noqa: BLE001 - closing a broken solver must not crash the grader
                     pass
             if pristine is not None:
-                stop_agent_processes(uid)
+                if not stop_agent_processes(uid):
+                    raise SolverAborted("could not stop the previous controller")
                 scrub_agent_files(uid, os.path.dirname(workdir), baseline or set())
-                fresh_submission(pristine, workdir, uid, gid)
+                try:
+                    fresh_submission(pristine, workdir, uid, gid)
+                except OSError as exc:
+                    fail("could not restore the submission ({})".format(type(exc).__name__))
             solver = None
             if time.monotonic() - t_start > wall_cap:
                 wall_cap_hit = True
@@ -416,8 +408,6 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                     if obs["t"] >= MAX_TICKS:
                         reason = "tick cap reached"
                         break
-                    if egress_mode == "detect" and agent_inet_sockets(uid):
-                        egress_hits += 1
                     obs_json = json.loads(json.dumps(wire.obs_to_json(obs)))
                     if with_gt:
                         obs_json["_gt"] = cell.ground_truth()
@@ -483,7 +473,7 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
             pass
     timing = {"reply_s_max": max(reply_s) if reply_s else 0.0,
               "reply_s_mean": sum(reply_s) / len(reply_s) if reply_s else 0.0}
-    return scores, aborted, episodes, egress_hits, wall_cap_hit, lock, timing
+    return scores, aborted, episodes, wall_cap_hit, lock, timing
 
 
 def main():
@@ -496,15 +486,15 @@ def main():
     except KeyError:
         write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None))
         return
+    if uid <= 0:
+        fail("a non-root agent account is required")
     clear_agent_account()
     if not stop_agent_processes(uid):
         write_verdict(zero_verdict(reason="agent processes could not be stopped (cleanup_failed)",
                                    anchored=anchor is not None))
         return
     if not numerics_ok():
-        write_verdict(zero_verdict(reason="numerics fingerprint mismatch (task error)",
-                                   anchored=anchor is not None))
-        return
+        fail("numerics fingerprint missing, unreadable or mismatched")
     plan = json.load(open(SEEDS))["hidden"]
     try:
         workdir = stage_submission(uid, gid)
@@ -526,10 +516,12 @@ def main():
     with_gt = oracle_access(workdir)
     if with_gt:
         log("reference-solution token present: observations carry _gt")
-    egress_mode = "seccomp" if egress_self_test(uid, gid, int(cfg_grader.get("solver_nproc_limit", 0))) else "detect"
+    if not egress_self_test(uid, gid, int(cfg_grader.get("solver_nproc_limit", 0))):
+        fail("the verifier could not enforce the controller socket filter")
+    egress_mode = "seccomp"
     log("egress guard: " + egress_mode)
     try:
-        (scores, aborted, episodes, egress_hits, wall_cap_hit,
+        (scores, aborted, episodes, wall_cap_hit,
          lock, timing) = run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with_gt,
                                       pristine=pristine, gid=gid, baseline=baseline)
     except (SolverMissing, SolverAborted) as exc:
@@ -538,7 +530,7 @@ def main():
         return
     cleanup_ok = stop_agent_processes(uid)
     measured = sum(scores) / len(scores) if scores else 0.0
-    if egress_hits or not cleanup_ok or not math.isfinite(measured) or measured < 0:
+    if not cleanup_ok or not math.isfinite(measured) or measured < 0:
         measured = 0.0
     n_targets = sum(len(e.get("targets") or []) for e in episodes)
     n_held09 = sum(1 for e in episodes for tg in (e.get("targets") or [])
@@ -546,15 +538,16 @@ def main():
     drops = sum(1 for e in episodes if e.get("ending") == "dropped")
     stops = sum(1 for e in episodes
                 if isinstance(e.get("ending"), str) and e["ending"].startswith("protective_stop"))
+    skipped = sum(e["reason"].startswith("not run") for e in episodes)
     extra = dict(lock.rewards(),
-                 episodes_scored=float(len(scores) - aborted),
+                 episodes_scored=float(len(scores) - aborted - skipped),
+                 episodes_not_run=float(skipped),
                  episodes_aborted=float(aborted),
                  targets_total=float(n_targets),
                  targets_credit_90=float(n_held09),
                  episodes_dropped=float(drops),
                  episodes_stopped=float(stops),
                  egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
-                 egress_detected=float(egress_hits),
                  cleanup_failed=0.0 if cleanup_ok else 1.0,
                  wall_cap_hit=1.0 if wall_cap_hit else 0.0,
                  reply_s_max=round(timing["reply_s_max"], 3),

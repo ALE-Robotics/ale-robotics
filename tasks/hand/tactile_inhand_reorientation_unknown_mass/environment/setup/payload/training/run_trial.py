@@ -74,7 +74,7 @@ class Solver(object):
 
     def _read_line(self, deadline_s, what):
         end = time.monotonic() + deadline_s
-        buf = ""
+        buf = bytearray()
         while time.monotonic() < end:
             if self.proc.poll() is not None:
                 raise WireError("controller exited during " + what)
@@ -88,12 +88,11 @@ class Solver(object):
             b = os.read(self.proc.stdout.fileno(), 1)
             if not b:
                 raise WireError("closed stdout during " + what)
-            ch = b.decode("utf-8", "replace")
-            buf += ch
-            if ch == "\n":
-                return buf
+            buf.extend(b)
             if len(buf) > MAX_LINE:
                 raise WireError("reply line over 64 KiB")
+            if b == b"\n":
+                return buf.decode("utf-8")
         raise WireError("deadline exceeded during " + what)
 
     def start(self):
@@ -108,12 +107,17 @@ class Solver(object):
         self.proc.stdin.write(json.dumps(obj) + "\n")
         self.proc.stdin.flush()
         rep = json.loads(self._read_line(STEP_S, what))
+        if not isinstance(rep, dict):
+            raise WireError("expected a reply object")
         if "error" in rep:
-            raise WireError("%s error: %r" % (what, rep["error"][:160]))
+            raise WireError("%s error: %r" % (what, str(rep["error"])[:160]))
         return rep
 
     def act(self, t, obs):
-        return self.request({"type": "act", "t": int(t), "obs": obs}, "act")
+        reply = self.request({"type": "act", "t": int(t), "obs": obs}, "act")
+        if not SC.valid_action(reply.get("action")):
+            raise WireError("expected 16 finite numbers and an optional boolean hold")
+        return reply
 
     def close(self):
         try:
@@ -169,7 +173,7 @@ def main():
         solver.start()
         rep = solver.request({"type": "reset"}, "reset")
         spent = time.monotonic() - t0
-        if not rep.get("ok"):
+        if not isinstance(rep, dict) or rep.get("ok") is not True:
             raise WireError("reset refused")
         while True:
             rep = None
