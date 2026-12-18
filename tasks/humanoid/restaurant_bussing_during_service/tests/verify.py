@@ -42,19 +42,18 @@ agent started; the task has no practice cell). This grader:
      0, times the gates. A failure on the grader's side of an episode (the cell's build, the program's launch, the wire,
      the cleanup, the scoring, a camera the renderer failed to draw, a score that is not a finite number) ends the run
      as a TASK ERROR (robotics_grader.fail: a zero says the agent failed, a task error says the grading broke); a
-     program that crashes, hangs or misbehaves ends its own episode, which is scored as it stands, and so does an
-     internal error of the cell while it answers one of the program's requests (the program may have caused it).
+     program that crashes, hangs or misbehaves ends its own episode, which is scored as it stands. Unexpected
+     internal cell errors fail verification.
      Each episode caps the program's own time (`program_time_cap_s`): the wall clock minus the cell's simulation and
      rendering (cellkit.wire), so the budget does not depend on how fast the grading machine simulates and renders.
 Untouched sandbox: no busser.py -> contract_ok 0 -> 0.
-Oracle: the token + reference_shift (the privileged reference busser inside the cell, on the hidden shifts) -> 1.
+Oracle: the token + reference_shift (the privileged reference busser inside the cell, on the hidden shifts) -> measured score.
 Records: out/episodes.json (every episode's record) and logs/<tag>.log (the program's stderr) under the root-only
 /opt/arb-verify (outside /opt/ale, which the engine clears before it keeps a sandbox).
 """
 
 import ast
 import json
-import math
 import os
 import pwd
 import shutil
@@ -419,7 +418,11 @@ def token_state():
     if not os.path.isfile(p) or os.path.islink(p) or not os.path.isfile(want_p):
         return False, False
     try:
-        tok = open(p, "rb").read().strip()
+        with open(p, "rb") as handle:
+            data = handle.read(257)
+        if len(data) > 256:
+            return False, True
+        tok = data.strip()
         want = open(want_p).read().strip()
     except OSError:
         return False, False
@@ -432,9 +435,13 @@ def episode_seeds(n):
     it was selected); `n` episodes, the first n of the list. A missing or unreadable list is a task error."""
     pinned = os.path.join(HIDDEN, "seeds.json")
     try:
-        seeds = [int(s) & ((1 << 63) - 1) for s in load_json(pinned)["seeds"]]
+        seeds = load_json(pinned)["seeds"]
     except (OSError, ValueError, KeyError, TypeError) as e:
         fail("the hidden scene set %s is unreadable: %r" % (pinned, e))
+    if not isinstance(seeds, list) or any(type(s) is not int or not 0 <= s < 2 ** 63 for s in seeds):
+        fail("the hidden scene set requires unsigned 63-bit integer seeds")
+    if len(set(seeds)) != len(seeds):
+        fail("duplicate scene in the hidden set")
     if len(seeds) < n:
         fail("the hidden scene set holds %d scenes, %d episodes are configured" % (len(seeds), n))
     return seeds[:n], True
@@ -486,17 +493,18 @@ def run_episode(cfg, seed, rn, privileged, tag):
         fail("%s: the episode could not be scored\n%s" % (tag, traceback.format_exc()))
     if summary.get("score_error"):
         fail("%s: the episode could not be scored: %s" % (tag, summary["score_error"]))
+    if summary.get("internal_errors") or summary.get("done_reason") == "internal_error" or reason == "internal_error":
+        fail("%s: the cell reported an internal error" % tag)
     if int(summary.get("render_errors", 0) or 0) > 0:
         # a camera the renderer could not draw (a renderer error or its call timeout) blinded the program: the
         # grading machine's failure, never the agent's score
         fail("%s: the renderer failed on %d camera request(s); the episode is not scored" % (
             tag, int(summary["render_errors"])))
-    try:
-        sc = float(summary.get("stage_score", 0.0))
-    except (TypeError, ValueError):
-        sc = float("nan")
-    if not math.isfinite(sc):
-        fail("%s: the episode's score is not a finite number (%r)" % (tag, summary.get("stage_score")))
+    sc = summary.get("stage_score")
+    if type(sc) not in (int, float) or not 0 <= sc <= 1:
+        fail("%s: invalid stage score (%r)" % (tag, sc))
+    if type(summary.get("safety_ok")) is not bool:
+        fail("%s: missing or malformed safety result" % tag)
     summary["episode_wall_s"] = time.time() - t0
     summary["end_reason"] = reason
     summary["remote_sockets_seen"] = int(sampler.max_seen)
@@ -606,7 +614,7 @@ def episode_metrics(agent, metrics):
         metrics["part_rate." + part] = _mean(c / float(HS.WEIGHTS[part]) for c in cr)
     tabs = [tv for s in agent for tv in (s.get("tables") or {}).values()]
     for k in ("cleared", "wiped", "crumbs", "reset", "soil_removed", "covered"):
-        metrics["table_mean." + k] = _mean(float(tv.get(k, 0.0)) for tv in tabs)
+        metrics["table_mean." + k] = _mean(float(tv.get(k, (tv.get("parts") or {}).get(k, 0.0))) for tv in tabs)
     metrics["tables_turned_mean"] = _mean(len(s.get("turned") or []) for s in agent)
     for k in ("cone", "mopped", "cone_back", "mop_back"):
         metrics["spill_part_mean." + k] = _mean(float((s.get("spill_parts") or {}).get(k, 0.0)) for s in agent)
@@ -653,6 +661,11 @@ def _main_locked(cfg, rewards, metrics):
     if not ok_root:
         fail("the root-owned copy of the givens at %s is unusable: %s" % (ROOT_PAYLOAD, "; ".join(problems[:5])))
     rn = Runner(cfg)
+    if os.environ.get("ALE_VERIFY_PYTHON"):
+        if not rn.acct or rn.uid in (0, _uid_of(AGENT_USER)) or not shutil.which("runuser"):
+            fail("a dedicated unprivileged runner account and runuser are required for verification")
+        if not shutil.which("prlimit"):
+            fail("the runner CPU cap requires prlimit")
     if FREEZER[0] is not None and rn.acct and rn.uid == FREEZER[0].uid:
         FREEZER[0].stop()        # no `nobody` in the image: the runner fell back to the agent account, whose programs must run
         log("[grader] runner account = the agent account: the verify-stage freezer is stopped")

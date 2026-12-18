@@ -3,19 +3,19 @@ ends (and from what the cell's monitors recorded during the shift). Credit out o
   * tables turned, 6.0, shared equally by the tables whose party left (at the start or during the shift); per table
     (its share x):
       - cleared 0.45: the share of its guests' things (each seat's plate, glass, fork, knife and napkin) that are off
-        the table and in the bus tub or with the dish crew;
+        the table and in the bus tub or with the dish crew, excluding broken dishes;
       - wiped 0.25: half for the soil (food smears, drink rings) taken off, min(1, removed / 0.9), half for the top
         sanitized, min(1, covered / 0.9) (the share of the top the cloth passed over pressed while it held
         sanitizer, after the party left);
       - crumbs 0.05: the share of the table's crumbs caught in the crumb pan or the tub (or gone with the crew);
-      - reset 0.25: once the table is cleared, the share of its seats with a roll-up lying in place: on the top in
+      - reset 0.25: once all items are off, the share of seats with a released roll-up lying in place: on the top in
         front of the seat, its middle 5-14 cm in from the edge and within 7 cm of the seat's middle, its axis within
         20 deg of square to the edge;
   * the spill, 2.0: the wet-floor cone standing beside it (upright, 0.3-1.2 m from the spill's middle, off the wet
     floor) within 120 s of the spill 0.5 (within 300 s 0.25); the spill mopped up, 1.0 x min(1, removed / 0.95);
     the cone back on its spot at the end 0.25, if it stayed beside the spill until the floor was dry; the mop back
-    in its clip 0.25, once it was used;
-  * dish return, 1.0: the share of the cleared tables' things the dish crew took;
+    in its clip 0.25, after over a second of registered contact;
+  * dish return, 1.0: the share of the turned tables' things the dish crew took intact;
   * closing, 1.0, for what was used during the shift: the cart at its home 0.4 (within 0.3 m, its heading within
     15 deg; once it was pushed 2 m), the cloth in the sanitizer bucket 0.3 (once it wiped), the crumb pan on its hook
     0.3 (once it was taken off).
@@ -122,7 +122,7 @@ def score_cell(cell) -> dict:
         items = guest_items(cell, T)
         loc = {n: where(cell, n) for n in items}
         off = [n for n, w in loc.items() if w in ("tub", "delivered")]
-        cleared = len(off) / max(1, len(items))
+        cleared = sum(n not in cell.fragile.broken for n in off) / max(1, len(items))
         soil = pr.soil.removed_fraction(T)
         cover = pr.soil.coverage(T)
         wiped = 0.5 * min(1.0, soil / SOIL_FULL) + 0.5 * min(1.0, cover / COVER_FULL)
@@ -132,10 +132,10 @@ def score_cell(cell) -> dict:
         crumbs = caught / max(1, int(mine.sum()))
         seats = RM.tables()[T]["seats"]
         placed = {}
-        if cleared >= 1.0:
+        if items and len(off) == len(items):
             for seat in seats:
                 for n in cell.layout["rollups"]:
-                    if n in used_rollups or n in cell.shift.parked:
+                    if n in used_rollups or n in cell.shift.parked or n in cell.grips.held():
                         continue
                     if rollup_ok(cell, n, seat):
                         placed[seat["id"]] = n
@@ -165,7 +165,9 @@ def score_cell(cell) -> dict:
         removed = sp.removed_fraction()
         spill["mopped"] = SPILL_PARTS["mopped"] * min(1.0, removed / SPILL_FULL)
         cone_home = cell.shift.cone_home()
-        stayed = tc is not None and (sp.dry_at is not None and (mon.get("cone_left_at") or 1e18) >= sp.dry_at)
+        left = mon.get("cone_left_at")
+        stayed = (tc is not None and sp.dry_at is not None and tc <= sp.dry_at
+                  and (left is None or left >= sp.dry_at))
         spill["cone_back"] = SPILL_PARTS["cone_back"] if (cone_home and stayed) else 0.0
         spill["mop_back"] = SPILL_PARTS["mop_back"] if (cell.clips.engaged.get("mop") and sp.mop_s > 1.0) else 0.0
     else:
@@ -174,7 +176,7 @@ def score_cell(cell) -> dict:
     credit["spill"] = float(sum(spill.values()))
     # ------------------------------------------------------------------------ dish return
     all_items = [n for T in turned for n in guest_items(cell, T)]
-    delivered = [n for n in all_items if n in cell.shift.parked]
+    delivered = [n for n in all_items if n in cell.shift.parked and n not in cell.fragile.broken]
     credit["dish_return"] = RETURN_W * len(delivered) / max(1, len(all_items))
     # ------------------------------------------------------------------------ closing
     close = {}

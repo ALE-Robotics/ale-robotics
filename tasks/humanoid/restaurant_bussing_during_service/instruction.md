@@ -98,18 +98,19 @@ tables whose party leaves later still count):
 * tables turned, 6.0, shared equally by the shift's tables to turn (the ones left at the start and the ones whose party
   leaves before the shift's end); per table (its share x):
   * cleared 0.45: the share of its guests' things (each seat's plate, glass, fork, knife and napkin) that are off the
-    table and in the bus tub, or taken by the dish crew;
+    table and in the bus tub or taken by the dish crew, excluding broken dishes;
   * wiped 0.25: half for the soil taken off, min(1, removed / 0.9), half for the top sanitized, min(1, covered / 0.9)
     (the share of the top the cloth passed over pressed while it held sanitizer, after the party left);
   * crumbs 0.05: the share of the table's crumbs caught in the crumb pan or the tub (or taken by the dish crew);
-  * reset 0.25, once the table is cleared: the share of its seats with a roll-up lying in place: on the top in front of
+  * reset 0.25, once all items, even broken ones, are in the tub or taken by the crew:
+    the share of seats with a released roll-up lying in place: on the top in front of
     the seat, its middle 5 to 14 cm in from the edge and within 7 cm of the seat's middle, its axis within 20 degrees of
     square to the edge;
 * the spill, 2.0: the cone standing upright beside it (0.3 to 1.2 m from the spill's middle, off the wet floor) within
   120 s of the spill 0.5 (within 300 s 0.25); the spill mopped up, 1.0 x min(1, removed / 0.95); the cone back on its
-  spot at the end 0.25, if it stayed beside the spill until the floor was dry; the mop back in its clip 0.25, once it
-  was used;
-* the dish return, 1.0: the share of the turned tables' things that the dish crew took;
+  spot at the end 0.25, if it stayed beside the spill until the floor was dry; the mop back in its clip 0.25, after more
+  than one second of registered mop contact with the floor during the spill;
+* the dish return, 1.0: the share of the turned tables' things that the dish crew took intact;
 * Closing earns up to 1.0 point. The cart earns 0.4 after travelling more than 2 m if released less than
   0.30 m from home with a heading error below 15 degrees. The cloth earns 0.3 if it wiped more than 0.05 m²
   and is released in the sanitizer bucket. The crumb pan earns 0.3 if removed and returned to its hook.
