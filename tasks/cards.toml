@@ -167,6 +167,12 @@ summary = "Write the MJCF of a customised six-servo desktop arm from one photo s
 platforms = ["arm"]
 stages = ["robot-description"]
 
+[server_hot_swap_maintenance]
+title = "Replace a failed drive and fan with two arms"
+summary = "Write a controller for two Franka Pandas to identify a failed drive and fan by their lights and replace both without interrupting cooling or disturbing healthy drives."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [shoe_lacing_and_boxing]
 title = "Lace and box sneakers with two arms"
 summary = "Lace pairs of children's sneakers criss-cross, box them and send them on with a two-arm cell that is seen only through its cameras."

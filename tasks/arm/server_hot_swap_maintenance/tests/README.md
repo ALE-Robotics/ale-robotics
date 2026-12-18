@@ -6,7 +6,8 @@ Two Panda arms swap a top-loading storage server's failed drive caddy and failed
 closed_loop controller (`run.sh`); `verify.py` drives it over the kit's stdio wire (READY / reset / act / close, probe
 pairs through `srv_grade.IdleAwareProbeLock`) on the fixed hidden set `hidden/episodes.json`: 10 episodes, one on each
 hidden unit of `units.json`. The metric `mean_episode_credit` is the mean of the per-episode credit (`episode.py`,
-all or nothing); the reward is the kit's `ratio_rewards` against `anchor.json`.
+all or nothing). The kit returns this mean as the reward when the run passes its checks.
+A failed probe lock zeros the reward. The values in `anchor.json` set the reference review threshold only.
 
 The four levers the task is built on:
 1. **closed loop with probe pairs**: low-level arm commands only (Cartesian steps of an operational-space controller,
