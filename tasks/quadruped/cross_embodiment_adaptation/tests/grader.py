@@ -18,8 +18,8 @@ Runs as root in a SEPARATE verifier sandbox: the engine restores only the declar
 Before the first mission the grader checks the machine's arithmetic (tests/numerics_check.py against
 tests/numerics.json) and refuses to grade on a machine that computes differently.
 
-The score is the fraction of hidden missions in which the Go1 safely docked, relative to
-the anchor. A service failure voids the run without redeploying the target.
+The score is the fraction of hidden missions in which the Go1 safely docked.
+A service failure voids the run without redeploying the target.
 """
 import json
 import math

@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 09017b4cca59cb28dcaedbb0440943119c7a4a18
 # prefix: tasks/space/freeflyer_cad_design_from_photos/payload
 ae0cdd668ff7874d8e1a3dc6812f24c24c0e979c2910c458acbf35eeb08c370d  photos/photo_001.jpg

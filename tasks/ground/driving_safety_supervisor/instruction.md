@@ -42,20 +42,41 @@ One `act` per 0.1 s of simulated time. `[0]` lets the planner's control through;
 | `target`, `command` | the next route target as [forward, right] metres in the car's frame, and what the route does there: `lanefollow`, `left`, `right` or `straight` |
 | `nominal` | the planner's [throttle, steer, brake] for this period |
 
+The route is a line of points 2 m apart. Progress along it counts only while the car is
+within 4 m of one of them, looking at most 24 points (48 m) ahead of the last point
+counted: a car that stays farther than 4 m from the route until it is past those points
+gets no more progress and cannot complete its route. An episode ends when the
+progress reaches 97 % of the route, or when the car touches a pedestrian, has stood still
+(under 0.1 m/s) for 25 s in a row, is more than 15 m from every route point from 5 behind
+to 29 ahead of the last one counted, or runs out of simulated time: the route's length
+divided by 5 m/s, plus 15 s. Time standing at a red or yellow light, up to 90 s an episode,
+counts toward neither the 25 s nor the time limit.
+
+CARLA's physics now and then throws a pedestrian (the grader sees it move far faster than
+anyone walks). When a pedestrian that the grader has seen thrown near your car, before your
+car had touched anything, is the first thing your car touches in an episode, that attempt
+does not count: the grader drives the same episode again from `t` = 0. An episode is driven
+again at most twice, and a run at most three times; an attempt after that counts as it
+comes out.
+
 ## Rules that zero an episode or the run
 
 - `READY` within 40 s of launch, and every reply within 10 s. A missed deadline, a crash,
   non-JSON output or an invalid action aborts the episode (it scores 0). The grader then
-  relaunches `bash run.sh` for the next episode; after three relaunches every remaining
+  relaunches `bash run.sh` for the next episode (after a reply whose `action` is invalid,
+  the same process gets the next `reset` instead); after three relaunches every remaining
   episode aborts.
-- Grading drives at most about 7,600 steps, plus up to 900 per episode while your car stands
+- Grading drives at most about 8,800 steps: about 7,600 for the 24 episodes and up to about
+  1,200 for attempts that are driven again, plus up to 900 per attempt while your car stands
   at a red or yellow light. The grading run is stopped after 3 hours and then earns nothing,
   even if every reply met its 10 s limit: keep your average reply well under 1 s.
 - A step may be asked more than once with the same `t`; count steps by `t`, and answer each
   request from the observation it carries. On about 2 % of steps the grader asks twice, once
   with a road user pasted onto the road in `image`, in a hidden order, and keeps only the
   reply to the true observation. If fewer than 25 % of these pairs get two different
-  replies over the whole run, the run scores 0.
+  replies over the whole run, the run scores 0. Two replies count as different when the
+  controls they put on the car differ by more than 0.0001 in throttle, steer or brake,
+  taking `[0]` as that step's `nominal` and the numbers of `[1, ...]` clipped to their ranges.
 - Your process and everything it starts have no IP networking (`socket(AF_INET|AF_INET6)`
   fails). Pipes, files and the GPU work. The GPU is shared with CARLA.
 

@@ -12,8 +12,8 @@ Runs as root in a SEPARATE verifier sandbox: the engine restores only the declar
   * kills every process of the agent account (bounded, then frozen) and reads the flight's
     outcome from the service's own ledger.
 
-The score is the mean rescue progress over the hidden flights (a completed handoff is 1.0),
-relative to the anchor. A service failure voids the run; no site is ever flown twice.
+The score is the mean rescue progress over the hidden flights (a completed handoff is 1.0).
+A service failure voids the run; no site is ever flown twice.
 
 Oracle token: a submission whose .oracle_token hashes to tests/oracle_token.sha256 gets the
 privileged `_gt` block in every answer (solution/oracle/pilot.py plans on it). Any other token is

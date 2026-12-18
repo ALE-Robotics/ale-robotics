@@ -14,7 +14,7 @@ the camera images. The parts lie in different places and orientations in every e
 ## What you produce (in `/home/user/submission/`)
 
 `assemble.py` exposing `solve(cell) -> None` (plus any helper modules, optional `run.sh`). The grader runs it once
-per hidden episode (**3 episodes**) in its own physics cell; the program talks to the cell through `cell` (API in
+per hidden episode (**6 episodes**) in its own physics cell; the program talks to the cell through `cell` (API in
 `~/given/cell/cell_api.md`). Per episode: 1500 s of simulated time; 3000 s of program time, which is the episode's wall
 clock minus the time the cell spends simulating (inside `step`) and rendering (inside `get_camera`), so it measures your
 program's own computation and its other requests; at most 120 s from a reply to your next request; 900 camera frames
@@ -36,18 +36,23 @@ sandbox and graded in a fresh sandbox that holds nothing else of yours (no other
 | `~/given/drawings/sheet_00_cover.png` .. `sheet_09_floor_plan.png` | the manufacturer's drawing set of the B930: cover with the overall dimensions and the finishes, parts list, dimensioned part drawings, five wordless assembly steps, and the floor plan with the bookcase's place |
 | `~/given/cell/cell_manual.md` | the cell: the room survey (exact), how the flat-pack was delivered, the robots and their controllers, the grip rule, the sensors and cameras, the fastening rules, safety rules, budgets |
 | `~/given/cell/cell_api.md` | the cell's programming interface and how to run a program against the practice cell |
+| `~/given/cell/describe.json` | exactly what the cell's `describe()` returns: its static facts (joints and ranges, control limits, the grasp site, the grip rule, the cameras' intrinsics, the ceiling cameras' exact poses, the head cameras' mount, the room survey, budgets, safety limits) |
 | `~/given/robot/unitree_g1/` | the robot's MuJoCo model (Menagerie, BSD-3-Clause); the cell's modifications are in the manual |
 | `~/given/lib/furniture_client/` | the cell's client (`Cell`, `connect_practice`, `decode_frame`, the launcher) |
 
-**Practice cell.** A practice service runs the real cell for you (one fresh practice episode per connection, drawn
-like the graded ones, never the same; at most 60 practice episodes in this session): see `cell_api.md`. It answers the
-same public calls and nothing else. There is no answer key and no checker: you judge your program's work from the
-cameras, like on site.
+**Practice cell: 6 episodes.** A practice service runs the real cell for you: one practice episode per connection, a
+rehearsal in the graded room on a fresh draw (drawn like the graded episodes, never the same), under the graded
+episode's rules and budgets (see `cell_api.md`). You have **6 practice episodes** in this session and no more: an
+episode is used up when a connection makes its first call other than `status` (a `finish` sent before any other call
+costs nothing); it lasts until you `finish` it, close the connection or reach one of its budgets, and ending it early
+does not give it back. The static facts that `describe()` returns are also in `~/given/cell/describe.json`, so reading
+them costs no episode. The practice cell answers the same public calls and nothing else. There is no answer key and no
+checker: you judge your program's work from the cameras, like on site.
 
 Tools: Python 3.12 at **`/opt/venv/bin/python3`** (use this path; the plain `python3` on your PATH may lack the
 packages) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, matplotlib and MuJoCo 3.16. No network in your session.
 
-## How you are graded (3 hidden episodes)
+## How you are graded (6 hidden episodes)
 
 Gates (multiply the score): `contract_ok` = `assemble.py` is a regular file that parses and defines `solve`, imports
 under the run regime above, makes at least one `step` call over the episodes, causes no network activity, and your own

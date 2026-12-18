@@ -638,9 +638,9 @@ def main():
     )
     write_verdict(verdict)
     print(
-        "[grader] measured={:.5f} anchor={} ratio={:.4f} reward={:.4f} lock={} successes={}/{} aborted={} "
+        "[grader] measured={:.5f} anchor={} reward={:.4f} lock={} successes={}/{} aborted={} "
         "privileged={} egress={} frames={} frame_ms={:.1f} reply_s={:.1f}".format(
-            measured, anchor, verdict["metrics"]["ratio"], verdict["rewards"]["reward"], lock.ok, successes,
+            measured, anchor, verdict["rewards"]["reward"], lock.ok, successes,
             len(qualities), aborted, privileged, egress, int(stats["camera_frames_rendered"]),
             stats["camera_frame_ms_mean"], stats["reply_s_total"]
         ),

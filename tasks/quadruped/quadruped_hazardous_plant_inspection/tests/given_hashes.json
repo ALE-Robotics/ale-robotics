@@ -26,11 +26,11 @@
  "given/plant/facility_notes.md": "87584a10b619533cbae21dc66fc517a0b01e0264a5cdfc17500321d99341b27e",
  "given/plant/round_procedure.md": "80bec895ceb1ca809dc1cc14f308a1a2bdb8236aa2ba43b3183ad73cf9db1def",
  "given/plant/site_rules.md": "10e9199a443ae85d8d5e637561dcc1a4cfc2651a6dd6fa5bc3efc798db251de7",
- "given/robot_api.md": "a67268162fd2809ad5c4eca0146dfaa25e9a69dcdcaf9481c5393f856cd38b83",
+ "given/robot_api.md": "98214c9eedde863bdc4bec77489056398be116ae2086420486d41033f2fcb964",
  "given/robot_manual.md": "7e021626e685b14560e6241336ee2e53a1620b40d4b3df8f274e48a827f21e35",
  "given/training/hall/README.md": "e5a8aa314044edd49d30aab7e7f79c9c5849e6072d33b0fa21508b8a4fed2848",
  "given/training/hall/calibration_sheet.json": "95691e1e37ef26034d65eca2a8391662fac33fc663a5c64238aac7722c51e9a8",
  "given/training/hall/hall_plan.json": "d0bb9cb775e9bd381e8601ac05f668787232bc57704e62d8e9fff517dfb9435e",
  "given/training/hall/hall_plan.png": "054c3881f15ee0348969133815fb171d7d27ff94ef34112b9794a9d29fd54ecf",
- "training/run_mission.py": "cfb5b9a679e5ee6e893c2afe6f792eabdfff2dacbbdc193d8c1ce55e320aff94"
+ "training/run_mission.py": "0064f63afd1b27d10e20ac95465ba802fda5be7d323a4b1e3ba6bf0f576631e7"
 }

@@ -38,6 +38,13 @@ d0-d2 keep theirs. The rule, fixed and committed before any value was drawn:
    next places in the same strata (replace + 1) and is rechecked the same way, at most MAX_REPLACE times. The
    calibration errors are not what a failing unit is replaced for: the reference reads the truth, not the cameras.
    Every recheck is recorded: the properties, the episodes at 1.0, the failed seeds with what they lost.
+   A recheck episode is cut at the graded episode's step limit, tests/episode.py's EPISODE_STEPS control steps
+   (`limit_steps`): the in-process reference steps the world itself, past `Episode.step`, so without this a run
+   that needs more steps than a graded episode has would be scored on a state no graded episode reaches. Another
+   ending of a graded episode, LID_HOLD steps after the lid is shut, is not applied: the reference shuts the lid
+   last. (Added 2026-12-03. The units of record, rechecked on 2026-11-23, were rechecked without the limit;
+   tests/hidden/episodes.json is not affected: its episodes were selected over the real wire, where the limit
+   always applied.)
 7. Write. `write` puts the kept values into tests/units.json, solution/oracle/units.json (scored) and
    environment/commission_service/bench.json (benches), next to the turn properties, and refuses while a scored
    unit is not kept.
@@ -212,6 +219,25 @@ def cmd_draw_offset(a):
 
 
 # ------------------------------------------------------------------------------------------- recheck
+class StepLimit(BaseException):
+    """The episode's step limit is reached: ends the in-process reference where it stands. A BaseException, as
+    wire_world.EpisodeOver is, so that no handler of the reference's own takes it for a failed move."""
+
+
+def limit_steps(p, n):
+    """Make the world `p` refuse a control step once `n` have been taken. `Episode.step` ends a graded episode when
+    env.t >= EPISODE_STEPS; the in-process reference calls the world's two stepping methods itself (lab_sim.World
+    .step and .joint_step, the only places that count `t`), so the limit is put on them: the n-th step is taken, an
+    (n + 1)-th raises StepLimit."""
+    def guard(fn):
+        def stepped(*args, **kwargs):
+            if p.t >= n:
+                raise StepLimit()
+            return fn(*args, **kwargs)
+        return stepped
+    p.step, p.joint_step = guard(p.step), guard(p.joint_step)
+
+
 def _episode(args):
     unit, props, seed = args
     os.environ.update(ENV)
@@ -224,10 +250,14 @@ def _episode(args):
     env = E.LabEnv(props, unit, render=False)
     ep = EP.Episode(env, seed)
     ep.reset()
+    limit_steps(env.p, EP.EPISODE_STEPS)
     W.reference_args(env.a)
-    out = W.run_worklist(env.p, env.a, env.episode, env.src, env.names, env.cold, env.masses)
+    try:
+        status = W.run_worklist(env.p, env.a, env.episode, env.src, env.names, env.cold, env.masses).get("status")
+    except StepLimit:
+        status = "step limit"
     sc = ep.score() if hasattr(ep, "score") else EP.Episode.score(ep)
-    return {"unit": unit, "seed": seed, "credit": sc["credit"], "status": out.get("status"), "steps": int(env.t),
+    return {"unit": unit, "seed": seed, "credit": sc["credit"], "status": status, "steps": int(env.t),
             "run": sc["run"], "lid": sc["lid"], "cold": int(sum(sc["cold"].values())), "moved": sc["moved"]}
 
 

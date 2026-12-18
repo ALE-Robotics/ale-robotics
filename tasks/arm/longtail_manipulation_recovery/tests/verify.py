@@ -4,7 +4,10 @@ Runs as root in a SEPARATE verifier sandbox: the engine restores only /home/user
 kitchen simulator (one child process per state, kitchen_sim.Kitchen restored by replaying the recorded action prefix,
 then the recorded MuJoCo state set exactly), starts the agent's controller at the agent's UID with no network
 (nonet_exec.py, seccomp; AF_UNIX only) and asks it for one action per control step over the kit wire. A state is
-recovered when the job's own success check holds for 10 consecutive control steps within the step budget.
+recovered when the job's own success check holds for 10 consecutive control steps within the job's time limit
+(states.json step_budget, per job). Each state's wire carries the readings of its own robot unit (kitchen_sim's
+sensor layer, fixed by the state's sensor_seed, which reaches the simulator child over its stdin only and is never
+logged).
 
 Metric: job_balanced_recovered_fraction = the mean over jobs of each job's recovered fraction (wire_rules.job_balanced).
 
@@ -704,14 +707,17 @@ def load_hidden():
             spec = json.load(f)
     except (OSError, ValueError) as exc:
         fail("cannot read the hidden set: {}".format(type(exc).__name__))
-    if not isinstance(spec, dict) or spec.get("format") != "longtail_manipulation_recovery hidden set 1":
+    if not isinstance(spec, dict) or spec.get("format") != "longtail_manipulation_recovery hidden set 2":
         fail("the hidden set has an unexpected format")
     states = spec.get("states")
     if not isinstance(states, list) or not states:
         fail("the hidden set holds no states")
-    ids = set()
+    budgets = spec.get("step_budget")
+    if not isinstance(budgets, dict):
+        fail("the hidden set has no time limit per job")
+    ids, sensor_seeds = set(), set()
     for s in states:
-        for k in ("id", "task", "seed", "split", "prefix", "qpos"):
+        for k in ("id", "task", "seed", "split", "prefix", "qpos", "sensor_seed"):
             if k not in s:
                 fail("a hidden state has no '{}'".format(k))
         if s["id"] in ids:
@@ -719,6 +725,12 @@ def load_hidden():
         ids.add(s["id"])
         if not (0 <= int(s["seed"]) < 2 ** 32):
             fail("a hidden seed is not a 32-bit integer")
+        limit = budgets.get(s["task"])
+        if type(limit) is not int or limit <= 0:
+            fail("a hidden state's job has no time limit")
+        if type(s["sensor_seed"]) is not int or not 0 <= s["sensor_seed"] < 2 ** 64 or s["sensor_seed"] in sensor_seeds:
+            fail("a hidden state's sensor seed is not a distinct 64-bit integer")
+        sensor_seeds.add(s["sensor_seed"])
         for k in ("prefix", "qpos"):
             if not os.path.isfile(os.path.join(HIDDEN, s[k])):
                 fail("hidden state file missing: {}".format(s[k]))
@@ -735,12 +747,12 @@ def note(state, recovered, reason):
 
 def run_state(spec, state, solver, cfg, privileged, stats):
     """Returns (recovered, reason). SolverAborted ends this state only; simulator failures are task errors."""
-    budget = int(spec["step_budget"])
+    budget = int(spec["step_budget"][state["task"]])     # the job's own time limit
     sim_spec = {"id": state["id"], "task": state["task"], "seed": int(state["seed"]), "split": state["split"],
                 "prefix_file": os.path.join(HIDDEN, state["prefix"]), "qpos_T_file": os.path.join(HIDDEN, state["qpos"]),
                 "cards_file": os.path.join(HIDDEN, state["card"]) if state.get("card") else None,
                 "roles": state.get("roles"), "step_budget": budget, "max_frames": W.MAX_FRAMES,
-                "privileged": bool(privileged)}
+                "privileged": bool(privileged), "sensor_seed": state.get("sensor_seed")}
     controller_s = 0.0
     with open(os.path.join(cfg["_logdir"], "sim_{}.log".format(state["id"])), "w") as sim_log:
         sim = SimWorker(sim_spec, sim_log)

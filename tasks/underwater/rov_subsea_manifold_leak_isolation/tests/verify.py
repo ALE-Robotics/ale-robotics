@@ -32,8 +32,8 @@ The agent left /home/user/submission/intervene.py (solve(vehicle): the vehicle's
      so the slot count, the cores and the completion order change nothing (`ARB_VERIFY_MAX_SLOTS=1` runs the same
      stations one at a time, same verdict);
   5. criterion: intervention_score = contract_ok x the mean over the six stations of the station score (eleven items,
-     integer percentage points, rational arithmetic: subseacell.scoring), reward = clamp(score / anchor / full_at,
-     0, 1) (robotics_grader.ratio_rewards against tests/anchor.json).  A failure on the grader's side ends the run as
+     integer percentage points, rational arithmetic: subseacell.scoring); the reward is that score itself
+     (robotics_grader.ratio_rewards; tests/anchor.json is the reference's review record).  A failure on the grader's side ends the run as
      a TASK ERROR (`fail`: a zero says the agent failed, a task error says the grading broke); a program that
      crashes, hangs or misbehaves ends its own station, which is scored as it stands.
 Untouched sandbox: no intervene.py -> contract_ok 0 -> 0.  Oracle: the token + reference_run -> the recorded reference

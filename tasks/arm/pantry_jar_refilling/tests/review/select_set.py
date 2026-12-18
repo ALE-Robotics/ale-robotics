@@ -5,6 +5,8 @@ The rule, fixed before any unit or candidate was drawn:
 0. Units. `units` takes a key from os.urandom(32) (hex), writes it with the rule to tests/hidden/units_selection.json,
    and writes tests/units.json: hidden unit u<k> (k = 0..5) is jar_sim.draw_unit(seed) for the 64-bit seed
    int.from_bytes(blake2b(b"unit|<k>", key=key, digest_size=8).digest(), "little"). It refuses to run twice.
+   (Since version 2 each unit of tests/units.json also carries where its cameras stand and its calibration error,
+   "offset" and "calib", added by tests/review/unit_cams.py under its own rule and keys; the jars stay rule 0's.)
 1. Freeze. The grader's episode loop and world (tests/jar_grade.py, tests/episode.py, tests/jar_env.py,
    tests/jar_sim.py, tests/units.json, tests/grader_config.json; verify.py only stages the submission around
    jar_grade.run_episodes, which is what selection runs) and the reference (the solution/oracle/ modules, solution/solve.sh) are
@@ -21,13 +23,16 @@ The rule, fixed before any unit or candidate was drawn:
    candidate order are the unit's episodes. Every candidate tried is recorded: kept, or rejected with its scores.
 5. Cover. Among the 12 kept episodes every place of the row (left, middle, right) holds a listed jar in at least
    COVER_PLACE episodes. If not, or if a unit has fewer than two kept within MAX_CANDIDATES, the draw is void:
-   `draw --void REASON` records why and draws a new key; the record keeps every draw.
+   `draw --void REASON` records why and draws a new key; the record keeps every draw. When frozen files changed in a
+   way an amendment (7) does not cover, a made draw is voided the same way with `--refreeze` (added 2026-11-24, as
+   lab_sample_handling's selection has it): the voided draw keeps the frozen hashes it was made with, the new draw
+   pins the files as committed at HEAD, and rules 2-6 run again.
 6. Order. `make` shuffles the 12 (units in sorted order, each unit's two in candidate order; a Fisher-Yates in which
    position i swaps with int.from_bytes(blake2b(b"order|<i>", key=key, digest_size=8).digest(), "little") mod (i + 1),
    i from 11 down to 1) and writes tests/hidden/episodes.json in that order: the graded order.
 
     python3 -B tests/review/select_set.py units
-    python3 -B tests/review/select_set.py draw --record tests/hidden/episode_selection.json
+    python3 -B tests/review/select_set.py draw --record tests/hidden/episode_selection.json [--void REASON [--refreeze]]
     python3 -B tests/review/select_set.py run --record tests/hidden/episode_selection.json --work DIR [--workers 24]
     python3 -B tests/review/select_set.py make --record tests/hidden/episode_selection.json --out tests/hidden/episodes.json
     python3 -B tests/review/select_set.py amend --record tests/hidden/episode_selection.json --reason TEXT \
@@ -254,9 +259,15 @@ def cmd_draw(a):
     head = git("rev-parse", "HEAD").stdout.strip()
     if rec is not None:
         last = rec["draws"][-1]
-        if last["status"] == "made":
-            raise SystemExit("the latest draw is made")
-        if last["status"] == "open" and not a.void:
+        if a.refreeze:
+            if not a.void or last["status"] not in ("open", "made"):
+                raise SystemExit("--refreeze voids the latest open or made draw: pass --void REASON")
+            last["frozen"], last["frozen_commit"] = rec["frozen"], rec["frozen_commit"]
+            rec["frozen"], rec["frozen_commit"] = frozen_hashes(), head
+        elif last["status"] == "made":
+            raise SystemExit("the latest draw is made: after a frozen file changed, void it with --void REASON "
+                             "--refreeze")
+        elif last["status"] == "open" and not a.void:
             raise SystemExit("the latest draw is open: pass --void REASON to void it")
         if a.void and last["status"] != "void":
             last.update(status="void", void_reason=a.void, voided_utc=utc_now())
@@ -383,6 +394,9 @@ def main():
     p = sub.add_parser("draw")
     p.add_argument("--record", required=True)
     p.add_argument("--void", default=None, help="void the open draw, with this reason")
+    p.add_argument("--refreeze", action="store_true",
+                   help="with --void: void the latest open or made draw after frozen files changed, and pin their "
+                        "hashes at the checkout's HEAD for the new draw (the old ones stay in the voided draw)")
     p = sub.add_parser("run")
     p.add_argument("--record", required=True)
     p.add_argument("--work", required=True, help="a scratch folder for the oracle submissions")

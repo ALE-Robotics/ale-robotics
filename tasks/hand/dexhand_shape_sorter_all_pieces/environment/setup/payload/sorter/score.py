@@ -1,4 +1,4 @@
-"""Scoring rule: a piece counts iff it passed THROUGH its own matching hole into the box.
+"""Scoring rule of one run: a piece is PASSED iff it went THROUGH its own matching hole into the box.
 
 Tracked at every physics step (2 ms) on the piece centroid c, expressed in the cube's body frame (the scene's actual
 cube placement):
@@ -9,7 +9,8 @@ cube placement):
 At the end (after the post-plan hold) piece i is PASSED iff
   (1) its last inward crossing was through hole(i), and
   (2) every one of its hull points (geometry.json) is inside the cavity box enlarged by INSIDE_TOL.
-Instance score = passed pieces / 11.
+Run score = passed pieces / 11 (one run = one scene on one unit; how the grader counts a piece over a scene's four
+units is in the task instruction, section Scoring).
 """
 import numpy as np
 

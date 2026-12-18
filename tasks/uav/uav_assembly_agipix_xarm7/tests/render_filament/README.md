@@ -31,7 +31,7 @@ view that the agent-facing server must not expose.
 
 The required `<cell.assets>/render/room` and `render/oak` bundle is reused from
 the SO-101 task payload in the Hugging Face dataset
-`grounded-intelligence-initiative/agentic-robotics-last-exam`, revision
+`ale-robo/ale-robotics-assets`, revision
 `33bb1eb0a87b0aaf3f29875898d03dc35078c6ae`, under
 `tasks/arm/robotic_arm_full_assembly_so101_panda/payload/render`.
 The 133 source files were SHA-256 verified when retrieved.

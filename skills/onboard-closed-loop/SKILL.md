@@ -5,7 +5,8 @@ description: >-
   policy over a stdio JSON-lines wire, with hidden perturbation probes as the match lock.
   Loaded by onboard-task with its spec payload. Drives environment/Dockerfile → solution
   (train + a self-contained submission) → tests/verify.py on the vendored robotics_grader
-  package → practice grader → the anchor from a REAL run → a green `ale validate`.
+  package → practice grader → the record of the reference solution from a REAL run → a
+  `built` answer of the benchmark's gate.
 ---
 
 # onboard-closed-loop — build a closed_loop task
@@ -22,8 +23,8 @@ the grader's memory are all out of reach (see `docs/evidence/isolation-audit.md`
 audited proof).
 
 Worked example: `tasks/space/fault_adaptive_spacecraft_docking` — a real closed_loop task
-(a fault-adaptive docking controller for a six-thruster spacecraft) that validates green
-on the shared kit. It also shows what a task that hands the agent its simulator must do:
+(a fault-adaptive docking controller for a six-thruster spacecraft) on the shared kit. It
+also shows what a task that hands the agent its simulator must do:
 64-bit seeds and a keyed-hash generator, so the source gives nothing away. Template:
 `templates/task/`, whose `tests/verify.py` is already this pattern.
 
@@ -31,9 +32,9 @@ on the shared kit. It also shows what a task that hands the agent its simulator 
 
 1. **What is one observation?** A state vector, an image, a point cloud? If the reference
    method defines its own observation (point clouds, cropped RGB), **the grader must generate
-   it** — camera placement, cropping, downsampling, farthest-point sampling — and the oracle's
-   anchor must be trained against that same grader-side pipeline. Otherwise the policy is
-   silently evaluated out of distribution and the anchor measures the mismatch instead of the
+   it** — camera placement, cropping, downsampling, farthest-point sampling — and the oracle
+   must be trained against that same grader-side pipeline. Otherwise the policy is silently
+   evaluated out of distribution and the recorded value measures the mismatch instead of the
    method.
 2. **What is one action?** It has to be JSON-serializable, so a dict of arrays or a flat list.
 3. **What is one episode?** Reset semantics, termination, the step budget, and what counts as
@@ -82,40 +83,50 @@ under the agent's own budget — that separation is why a scoring run is cheap a
    folder, not your solution directory.
 3. **`tests/verify.py`** — start from the template and change the physics only. Keep:
    * `Solver(step_timeout=…)` for the UID drop and the per-step deadline;
-   * the `SolverAborted` handler — an aborted episode is charged a real cost (the template
-     charges what standing still would cost) and counted in `episodes_aborted`, never dropped
-     from the metric: a dropped episode would let a weak solver abort its bad starts and
-     average only its good ones;
+   * the `SolverAborted` handler — an aborted episode scores what doing nothing scores (the
+     template: 0) and is counted in `episodes_aborted`, never dropped from the metric: a
+     dropped episode would let a weak solver abort its bad starts and average only its good
+     ones;
    * `ProbeLock`, and the rule that a probe reply is compared and **thrown away**, never applied
      to the simulator;
    * `seed_rng()` — hidden seeds from OS entropy, in memory only, never written anywhere;
-   * `ratio_rewards(...)` + `write_verdict(...)` for scoring.
+   * `measured_rewards(...)` + `write_verdict(...)` for the verdict. The reward is your
+     metric as measured, so the metric must be the task's score: a number in [0, 1] where 1
+     is a perfect result (the template turns a distance into the fraction of the starting
+     distance closed). The kit refuses a value outside [0, 1] and a lower-is-better quantity.
    Leave the vendored `tests/robotics_grader/` untouched — CI diffs it against the canonical
    copy at `shared/robotics_grader/`.
 4. **`tests/grader_config.json`** — episodes, `probe_rate`, `probe_pass_fraction`,
-   `step_timeout_s`, `scoring_cap`. Not `task.toml`: it has no parameters, and its
+   `step_timeout_s`. Not `task.toml`: it has no parameters, and its
    `[metadata]` has no runtime behavior. Not `config.json` either: the engine overwrites that
    name with its own judge settings at verify time.
 5. **`environment/setup/payload/practice_grader/grade.py`** — the agent's self-test on visible
    seeds; `environment/setup/setup.sh` stages `payload/` into the agent home. Raw metric only:
-   no anchor, no ratio, no score, and no import from `tests/`.
-6. **`tests/anchor.json`** — leave `value` null. Gate once, take the measured value off the
-   verdict, record it, gate again. Never a published figure: it came from other hardware,
-   other seeds, and usually a kinder evaluation — the anchor is the reference implementation's
-   own measured value.
+   nothing from the anchor, nothing relative to the reference solution, nothing labelled a
+   score, and no import from `tests/`.
+6. **`tests/anchor.json`** — the task's review record of its reference solution; no score
+   is computed from it. Leave `value` null. Gate once, take the measured value off the
+   answer, record it as `value` with its `source`, set `full_at` (the fraction of `value` a
+   later re-validation must still reach, from the spread of a few runs), gate again. Never a
+   published figure: it came from other hardware, other seeds, and usually a kinder
+   evaluation — `value` is the reference solution's own measured value.
 7. **The gate.**
    ```bash
    uv run python -m harness.ale_onboard --gate-only tasks/<platform>/<task> --json
    uv run python scripts/lint_domain.py
    ```
-   `needs_anchor` on the first pass is expected (the engine reports it as `oracle_not_full`;
-   `harness/ale_onboard.py` reads the measured value off the records). `built` means the
-   double pass held: an untouched sandbox scored `reward` 0.0 and the oracle 1.0, after the
-   engine's rounding to two decimals — the engine fails validation otherwise
-   (`untouched_nonzero`, `oracle_not_full`). That demands two things of your grader: catch a
-   missing submission (`SolverMissing`) and write `zero_verdict(...)` instead of crashing, and
-   size the anchor's `full_at` from the metric's measured seed-to-seed spread so an honest
-   oracle saturates to 1.0.
+   The gate (`harness/ale_onboard.py`) runs `ale lint` over `tasks/` and `templates/` and
+   `ale validate` on the task folder, and reads the run
+   records. `needs_anchor` on the first pass is expected and carries the measurement: record
+   it. `built` means the untouched sandbox scored `reward` 0.0 and the reference solution
+   scored at or above the task's review line, `value` x `full_at` of `tests/anchor.json` (or
+   1.00 after rounding). `ale validate` by itself is not the verdict: the engine asks every
+   reference solution for a `reward` of 1.00, so for one that measures below 0.995 it
+   reports `oracle_not_full` (exit 2) although the task is sound, and the gate's detail says
+   so. For `built`, two things are yours: catch a missing submission (`SolverMissing`) and
+   write `zero_verdict(...)` instead of crashing, and size `full_at` from the metric's
+   measured seed-to-seed spread, so that a sound reference solution reaches its own record
+   on fresh seeds.
 8. **Prove the lock bites.** Replace the oracle's solver with one that returns a constant,
    re-gate, and confirm `match_lock_ok: 0.0` and `reward: 0.0` — with the wire working. A lock
    nobody has seen fail is a lock nobody has tested. (Ours: 204 probes fired, 0 passed, reward
@@ -126,4 +137,4 @@ under the agent's own budget — that separation is why a scoring run is cheap a
 The router's shared rules apply. The one that bites hardest here: closed_loop usually needs a
 **trained checkpoint**, and if it can neither be fetched from a stable public URL with a pinned
 sha256 nor retrained inside the oracle's budget, stop and say so. Never commit a 100 MB+ blob,
-never bake one into the image, and never fabricate an anchor or a green run.
+never bake one into the image, and never fabricate a reference value or a green run.

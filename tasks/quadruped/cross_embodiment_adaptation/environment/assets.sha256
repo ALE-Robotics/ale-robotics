@@ -1,5 +1,5 @@
 # endpoint: https://huggingface.co
-# repo: grounded-intelligence-initiative/ale-robotics-assets
+# repo: ale-robo/ale-robotics-assets
 # revision: 367eed9105a60906cf0357f74be3e90fc9866ff2
 # prefix: tasks/quadruped/cross_embodiment_adaptation/payload
 2e11a8c5c4f68e17db5f015046f09a5a33b8547507dc31c477898ce3f70559d3  visual_assets/baked/concrete_road_barrier/model.json

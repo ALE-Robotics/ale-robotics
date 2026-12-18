@@ -1,0 +1,28 @@
+{
+  "flights": [
+    {
+      "cand_id": "cand-00",
+      "cell": 0,
+      "flight_sha256": "6c6d336a4ed7d197aca1907df6f65b34a72650f0a0ef921e9b3d2c170ecf0752",
+      "id": "hidden-00",
+      "seed": 3949901377655259005
+    },
+    {
+      "cand_id": "cand-01",
+      "cell": 1,
+      "flight_sha256": "bbde59961b534bda688e49cea1c4252c8e85f958c2e002b5e965e5e5cb589256",
+      "id": "hidden-01",
+      "seed": 2588318984932939274
+    },
+    {
+      "cand_id": "cand-03",
+      "cell": 2,
+      "flight_sha256": "ef5a3e767de42fa22c6c5c6238adb2f5d11fba9e38c15723643aa63105c3d5f5",
+      "id": "hidden-02",
+      "seed": 4041190076122000505
+    }
+  ],
+  "format": "swarm_uwb_hidden_flights/1",
+  "prereg_sha256": "f50353430eeaf49411e0fae9ae80aa75281a00b587cfe4883266c4409b8fab35",
+  "world_sha256": "3028706f18193bf305b877bbe9547652fd0c1d0b371c9c0c746de30430f458ce"
+}

@@ -307,7 +307,7 @@ def main():
     except Exception:  # noqa: BLE001 - never a task error without a verdict
         import traceback
         log("the verify-start lockdown raised:\n" + traceback.format_exc())
-        write_result(0.0, {"ratio": 0.0, "anchor_recorded": 1.0, "reward_exact": 0.0},
+        write_result(0.0, {"anchor_recorded": 1.0, "reward_exact": 0.0},
                      "scoring 0: the verify-start lockdown failed: " + traceback.format_exc()[-800:])
         FREEZER.stop()
         return

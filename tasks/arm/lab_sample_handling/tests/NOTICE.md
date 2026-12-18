@@ -33,7 +33,9 @@
   `PRACTICE_RANGES` is unused and stays only so that `lab_sim.py` keeps the bytes the set was selected on.
 - **The hidden episodes** (`hidden/episodes.json`) were chosen by `review/select_set.py` under the rule in its
   docstring; `hidden/episode_selection.json` is its record (the key, the frozen files' sha256, every candidate run,
-  the amendments).
+  the amendments). One change of a frozen file was recorded there without an amendment (`frozen_notes`, 2026-12-03):
+  the last statement of `verify.py`'s `main()`, a log line after the verdict, stopped reading a metric the grading
+  kit no longer writes; the rule's runs never reach that statement.
 - **The code**: `lab_sim.py`, `lab_env.py`, `box_transport_env.py`, `lab_render.py` and `lab_look.json` are
   byte-identical in tests/, solution/oracle/ and environment/commission_service/ (the grader, the reference and the
   commissioning service run the same simulator and draw the same pictures); `episode.py` (the episode and its credit) is byte-identical in tests/ and solution/oracle/

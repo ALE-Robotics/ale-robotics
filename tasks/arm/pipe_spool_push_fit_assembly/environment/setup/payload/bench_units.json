@@ -1,0 +1,30 @@
+{
+ "what": "The three batches of the commissioning benches (units d0, d1, d2), as measured: insertion force (f_ins, N: the O-ring's push to pass, and the friction after it), stop depth from the mouth (stop, m), turning torque of a joint (torque, N m), radial bore clearance (clear, m), elbow mass (elbow_mass, kg), pipe mass per metre (pipe_kg_m, kg/m).",
+ "source": "measured on the three commissioning batches",
+ "units": {
+  "d0": {
+   "f_ins": 23.62,
+   "stop": 0.02542,
+   "torque": 0.732,
+   "clear": 0.00022,
+   "elbow_mass": 0.141,
+   "pipe_kg_m": 0.711
+  },
+  "d1": {
+   "f_ins": 15.67,
+   "stop": 0.02323,
+   "torque": 0.917,
+   "clear": 0.00035,
+   "elbow_mass": 0.11,
+   "pipe_kg_m": 0.507
+  },
+  "d2": {
+   "f_ins": 11.57,
+   "stop": 0.02264,
+   "torque": 1.023,
+   "clear": 0.00028,
+   "elbow_mass": 0.094,
+   "pipe_kg_m": 0.603
+  }
+ }
+}

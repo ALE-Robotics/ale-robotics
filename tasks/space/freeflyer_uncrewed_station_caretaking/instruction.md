@@ -165,8 +165,7 @@ The blocked inlet is the return inlet on which the sheet-like item lies at the s
   gives it.
 
 Your result (`caretaking_score`) is the mean of S over the 6 sites, 0 if the contract is broken: a number from 0 to 1,
-and higher is better. It is compared with the measured value of a reference program on the same sites. That value is
-not disclosed; full credit is reached slightly below it. The reference program was written with knowledge your program
+and higher is better. The reference program was written with knowledge your program
 does not have (the robot's true pose, the true place of every grasp bar and the register entry of its item, whether
 the hand holds something and how the held item is turned, whether a placed item lies on its face), but it moves the
 robot only through the calls of `robot_api.md`, under the same firmware and the same budgets, and it takes its

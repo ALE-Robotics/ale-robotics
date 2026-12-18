@@ -5,6 +5,12 @@
 > template zip builder and the docs; the website: the upload endpoint, the landing credential,
 > the Contribute page).
 >
+> **2026-12-03 note.** Where the text below speaks of a ratio to the anchor, of a reward that
+> saturates at `full_at`, of a scoring cap or of an oracle that must score exactly 1.0, it
+> describes the scoring rule of that time. A reward is now the task's own metric as measured,
+> and `tests/anchor.json` is the task's review record of its reference solution
+> (`templates/README.md`, PROGRESS.md §23).
+>
 > **2026-11-03 note.** The task folder named below (`task.yaml`, `image/`, `setup/run.sh`,
 > `oracle/run.sh`, `verify/`) is the layout before the Harbor migration. Since 2026-11-03
 > (engine `1cdbc02`) a task is `task.toml`, `environment/` (with `setup/setup.sh` and

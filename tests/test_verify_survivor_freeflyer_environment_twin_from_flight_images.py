@@ -796,8 +796,8 @@ class RewardSource(_Base):
                           **kw):
             rec["ratio_rewards"].append((measured, anchor, higher_is_better, metric_name, full_at))
             m = dict(extra or {})
-            m.update({"ratio": measured / anchor, "anchor_recorded": 1.0})
-            return {"rewards": {"reward": min(1.0, measured / anchor / full_at)}, "metrics": m}
+            m.update({"anchor_recorded": 1.0})      # as the kit: the reward is the measured value, no ratio
+            return {"rewards": {"reward": max(0.0, min(1.0, measured))}, "metrics": m}
 
         kit = types.ModuleType("robotics_grader")
         kit.fail, kit.ratio_rewards = fail, ratio_rewards
@@ -834,7 +834,7 @@ class RewardSource(_Base):
                 verdict = rec["written"][0]
                 self.assertEqual(verdict["rewards"], {"reward": 0.25})
                 self.assertEqual(sorted(verdict["metrics"]),
-                                 sorted(["twin_score", "G1", "%s_score" % flight, "ratio", "anchor_recorded"]))
+                                 sorted(["twin_score", "G1", "%s_score" % flight, "anchor_recorded"]))
 
     def test_an_anchor_that_is_not_the_configurations_is_a_task_error(self):
         rec = self._write_verdict(0.25, {"twin_score": 0.25}, anchor=0.5)
