@@ -35,7 +35,7 @@ run `git submodule update --init vendor/ale` in an existing clone) and run every
 from `vendor/ale`:
 
 ```bash
-git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git
+git clone --recurse-submodules https://github.com/ALE-Robotics/ale-robotics.git
 cd ale-robotics/vendor/ale
 just bootstrap
 uv run ale --help

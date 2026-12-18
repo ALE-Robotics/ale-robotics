@@ -32,7 +32,7 @@ submodule (upstream `main` moves on; a task is gated on the pinned commit). Clon
 submodule (or run `git submodule update --init vendor/ale` in an existing clone):
 
 ```bash
-git clone --recurse-submodules https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git
+git clone --recurse-submodules https://github.com/ALE-Robotics/ale-robotics.git
 cd ale-robotics/vendor/ale              # the pinned engine; run every `ale` command from here
 uv sync --frozen --all-groups           # the engine's venv (upstream's `just bootstrap`; needs uv)
 uv run ale --help
@@ -134,6 +134,9 @@ instructions and the results of both.
 
 `.github/workflows/pr-checks.yml`, no secrets needed, so it runs on forks too:
 
+- first, a search of `tasks/` and `tests/` for material of an unreleased task (its marker, an
+  unreleased asset address): such a task enters this repository when it is released, not
+  before ([`docs/unreleased-tasks.md`](docs/unreleased-tasks.md));
 - the pinned engine's `ale lint` over `tasks/` and `templates/`;
 - the domain lint (`scripts/lint_domain.py`): a hardware-invariant metric that is a score
   (`metric` in `tests/anchor.json`; a `direction` other than `higher` is refused), a record

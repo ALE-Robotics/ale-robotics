@@ -7,7 +7,7 @@ a metric can be compared across contributors' hardware, whether a metric is a sc
 an anchor's provenance is recorded, or whether a practice grader quietly imports the anchor.
 Those are the robotics domain's rules, and without this file they erode task by task.
 
-Seven batteries:
+Eight batteries:
 
 1. **Hardware-invariant metrics.** `tests/anchor.json` names the metric (`metric`). A metric
    naming a wall-clock quantity measures the machine, not the method — two contributors doing
@@ -41,12 +41,25 @@ Seven batteries:
    is the slug (the part of `[task].name` after `/`), the parent folder is
    `metadata.platform`. A contribution's pull request puts the folder there directly, so this
    is the check that keeps the tree and the registry in agreement.
+8. **Unreleased tasks.** A task that has not been released into this repository is
+   developed elsewhere and carries a marker (`solution/UNRELEASED`, and the same line as a
+   first-line comment in its companion tests and its card) and, for large files, asset lists
+   that name an unreleased address (scripts/unreleased.py owns both forms;
+   docs/unreleased-tasks.md). In the default mode, which is this repository's, a marker
+   file, a marker comment or an unreleased asset address is a finding: such a task must not
+   be here. `--unreleased` is the mode for unreleased tasks. A task folder it is given (or
+   every task of a folder of task folders) must carry a well-formed marker, and unreleased
+   asset lists are accepted. A repository root it is given (a task's workspace, a checkout
+   of an overlay on this repository) must hold at least one such task; a task without a
+   marker there is linted as a released one; a marker comment in the tests or the cards
+   must be the marker of a task of the tree; and where every task is unreleased, every
+   companion test must begin with one.
 
 A `task.yaml` with no `task.toml` in its folder or above it is a task in the retired core/v1
 form. The engine finds tasks by `task.toml` alone and would pass over such a folder without a
 word, so the lint reports it.
 
-Run: `uv run python scripts/lint_domain.py [paths...]` (default: this repository)
+Run: `uv run python scripts/lint_domain.py [--unreleased] [paths...]` (default: this repository)
 """
 
 from __future__ import annotations
@@ -59,6 +72,10 @@ import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# scripts/unreleased.py, whether this file runs as a script or is loaded by path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unreleased as _unreleased  # noqa: E402
+
 #: The repository root holds the task collections side by side (flat layout).
 DEFAULT_DOMAIN = REPO_ROOT
 #: The collections the lint walks. Never the repository root itself: a bare rglob would
@@ -505,6 +522,138 @@ def lint_image(dockerfile: Path) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
+# unreleased battery
+# --------------------------------------------------------------------------- #
+#: Where a task folder can name an asset address: its asset lists (the image's, a separate
+#: verifier image's, and lists under other names beside them) and the grader's configuration,
+#: which pins a verifier-side archive by URL.
+_ADDRESS_FILES = ("environment/*.sha256", "tests/*.sha256", "tests/grader_config.json")
+
+
+def _marker_of(task_dir: Path) -> tuple[object, str | None]:
+    """(marker or None, what is wrong with the marker file or None)."""
+    try:
+        return _unreleased.read_marker(task_dir), None
+    except _unreleased.MarkerError as exc:
+        return None, str(exc)
+
+
+def _has_marker_file(task_dir: Path) -> bool:
+    path = task_dir / _unreleased.MARKER_FILE
+    return path.exists() or path.is_symlink()
+
+
+def _unreleased_address_files(task_dir: Path) -> list[str]:
+    """The files of a task folder, relative to it, that name an unreleased asset address."""
+    found = []
+    for pattern in _ADDRESS_FILES:
+        for path in sorted(task_dir.glob(pattern)):
+            if path.is_file() and _unreleased.has_unreleased_address(path.read_text(errors="replace")):
+                found.append(path.relative_to(task_dir).as_posix())
+    return found
+
+
+def lint_unreleased(task_dir: Path, unreleased: bool = False) -> list[str]:
+    """Battery 8 for one task folder. Default mode: the folder carries no marker file and
+    names no unreleased asset address. `unreleased=True`: it carries a well-formed marker.
+    A finding names the file, never the marker's id or an address's random string."""
+    rel = task_dir.name
+    marker_file = _unreleased.MARKER_FILE
+    present = _has_marker_file(task_dir)
+    marker, wrong = _marker_of(task_dir)
+    if unreleased:
+        if not present:
+            return [(f"{rel}: no {marker_file} — an unreleased task carries its marker, one line "
+                     f"'{_unreleased.MARKER_PREFIX} <number> <id>' (docs/unreleased-tasks.md)")]
+        if marker is None:
+            return [f"{rel}: {marker_file} is malformed: {wrong}"]
+        return []
+    problems = []
+    if present:
+        problems.append(f"{rel}: {marker_file} marks an unreleased task — it must not be in this "
+                        f"repository before it is released (docs/unreleased-tasks.md)")
+    for name in _unreleased_address_files(task_dir):
+        problems.append(f"{rel}: {name} names an unreleased asset address — the lists of a task "
+                        f"in this repository name the dataset of task-assets.toml "
+                        f"(`scripts/task_assets.py release` rewrites them when a task is released)")
+    return problems
+
+
+def _companion_tests(root: Path) -> list[Path]:
+    """The Python files directly under a root's tests/ folder."""
+    return sorted(p for p in (root / "tests").glob("*.py") if p.is_file())
+
+
+def lint_unreleased_outside(root: Path, unreleased: bool = False) -> list[str]:
+    """Battery 8 for what lies outside the task folders of a root: the companion tests in
+    tests/ and the cards (tasks/cards.toml here; card.toml in a task's workspace; cards.toml
+    where several unreleased tasks are kept).
+
+    Default mode: none of them carries a marker comment. `unreleased=True`: a marker comment
+    is well formed and is the marker of a task under the root's tasks/; in a test file and
+    in card.toml it is the first line. A root's card.toml must begin with one, a root's
+    cards.toml with a comment that carries the marker prefix, and where every task of the
+    root is unreleased, so must every tests/test_*.py (on a tree that also holds released
+    tasks, a test without the comment is a released task's)."""
+    problems = []
+
+    def shown(path: Path) -> str:
+        return path.relative_to(root).as_posix()
+
+    tests = _companion_tests(root)
+    composed_cards = root / "tasks" / "cards.toml"
+    card, pool_cards = root / "card.toml", root / "cards.toml"
+    if not unreleased:
+        for path in tests + [p for p in (composed_cards, card, pool_cards) if p.is_file()]:
+            if _unreleased.marker_comment_lines(path.read_text(errors="replace")):
+                problems.append(f"{shown(path)}: carries the marker comment of an unreleased task — "
+                                f"it must not be in this repository before the task is released")
+        return problems
+
+    tasks = [m.parent for m in sorted((root / "tasks").rglob(MANIFEST))] if (root / "tasks").is_dir() else []
+    markers = {marker for marker, _ in map(_marker_of, tasks) if marker is not None}
+    all_unreleased = bool(tasks) and all(_has_marker_file(task) for task in tasks)
+
+    def comment_problem(path: Path, line: str, where: str) -> str | None:
+        try:
+            marker = _unreleased.parse_comment(line)
+        except _unreleased.MarkerError as exc:
+            return f"{shown(path)}: the marker comment {where} is malformed: {exc}"
+        if marker is None:
+            return (f"{shown(path)}: its first line is not the task's marker comment, "
+                    f"'# {_unreleased.MARKER_PREFIX} <number> <id>'")
+        if marker not in markers:
+            return f"{shown(path)}: the marker comment {where} is not the marker of a task under tasks/"
+        return None
+
+    def first_line_problems(path: Path, required: bool) -> list[str]:
+        text = path.read_text(errors="replace")
+        found = _unreleased.marker_comment_lines(text)
+        if not found and not required:
+            return []
+        if found and found != [1]:
+            return [(f"{shown(path)}: a marker comment is the file's first line (found on line "
+                     f"{', '.join(str(n) for n in found if n != 1)})")]
+        problem = comment_problem(path, _unreleased.first_line(text), "on its first line")
+        return [problem] if problem else []
+
+    for path in tests:
+        problems += first_line_problems(path, required=all_unreleased and path.name.startswith("test_"))
+    if card.is_file():
+        problems += first_line_problems(card, required=True)
+    if composed_cards.is_file():
+        lines = composed_cards.read_text(errors="replace").splitlines()
+        for n in _unreleased.marker_comment_lines("\n".join(lines)):
+            problem = comment_problem(composed_cards, lines[n - 1], f"on line {n}")
+            problems += [problem] if problem else []
+    if pool_cards.is_file() and not _unreleased.is_marker_comment(
+            _unreleased.first_line(pool_cards.read_text(errors="replace"))):
+        problems.append(f"cards.toml: its first line is not a comment that carries the marker "
+                        f"prefix, '# {_unreleased.MARKER_PREFIX} ...'")
+    return problems
+
+
+# --------------------------------------------------------------------------- #
 # retired form
 # --------------------------------------------------------------------------- #
 def _inside_a_task(folder: Path, root: Path) -> bool:
@@ -535,10 +684,11 @@ def retired_manifests(root: Path) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
-def _lint_task_folder(task_dir: Path) -> list[str]:
-    """Every task battery, the image battery for the folder's Dockerfiles, and placement when
-    the folder lives under a ``tasks/`` root: the same checks the repository walk runs, so a
-    maintainer's one-folder lint is the pull request's."""
+def _lint_task_folder(task_dir: Path, unreleased: bool = False) -> list[str]:
+    """Every task battery, the image battery for the folder's Dockerfiles, placement when
+    the folder lives under a ``tasks/`` root, and the unreleased battery in the caller's
+    mode: the same checks the repository walk runs, so a maintainer's one-folder lint is the
+    pull request's."""
     problems = lint_task(task_dir)
     for dockerfile in DOCKERFILES:
         path = task_dir / dockerfile
@@ -547,6 +697,7 @@ def _lint_task_folder(task_dir: Path) -> list[str]:
     root = tasks_root_of(task_dir)
     if root is not None:
         problems += lint_placement(task_dir, root)
+    problems += lint_unreleased(task_dir, unreleased)
     return problems
 
 
@@ -564,19 +715,35 @@ def unseen_task_folders(tasks_dir: Path) -> list[str]:
     return problems
 
 
-def lint_domain(domain: Path) -> list[str]:
+def lint_domain(domain: Path, unreleased: bool = False) -> list[str]:
     """Policy-lint the repository: every task under tasks/ (task batteries + placement),
     plus every per-task image Dockerfile (environment/Dockerfile, a separate verifier's
     tests/Dockerfile) under tasks/ and templates/ (a template image that bakes in the hidden
     surface would replicate the leak into every instantiated task), plus any folder of
-    either collection still in the retired core/v1 form. Only the collections are walked,
-    never the repository root."""
+    either collection still in the retired core/v1 form, plus the unreleased battery over
+    the task folders, the companion tests and the cards. Only the collections are walked,
+    never the repository root.
+
+    `unreleased=True` is the mode for a root that holds unreleased tasks: a task's
+    workspace, or a checkout of an overlay on this repository. A task that carries a marker
+    file is linted as an unreleased one (the marker well formed, unreleased asset lists
+    accepted), a task without one as a released one, and a root without any marked task is a
+    finding."""
     problems = []
     tasks_dir = domain / "tasks"
+    marked = 0
     if tasks_dir.is_dir():
         for manifest in sorted(tasks_dir.rglob(MANIFEST)):
-            problems += _lint_task_folder(manifest.parent)   # task batteries, images, placement
+            as_unreleased = unreleased and _has_marker_file(manifest.parent)
+            marked += as_unreleased
+            # task batteries, images, placement, the marker
+            problems += _lint_task_folder(manifest.parent, as_unreleased)
         problems += unseen_task_folders(tasks_dir)
+    if unreleased and not marked:
+        problems.append(f"{domain.name}: no task under tasks/ carries {_unreleased.MARKER_FILE} — "
+                        f"`--unreleased` is for a tree that holds an unreleased task "
+                        f"(docs/unreleased-tasks.md)")
+    problems += lint_unreleased_outside(domain, unreleased)
     for collection in COLLECTION_DIRS:
         root = domain / collection
         if not root.is_dir():
@@ -591,7 +758,7 @@ def lint_domain(domain: Path) -> list[str]:
     return problems
 
 
-def lint_paths(paths: list[Path]) -> list[str]:
+def lint_paths(paths: list[Path], unreleased: bool = False) -> list[str]:
     """Lint whatever the caller points at: the repository (or any root holding a
     `tasks/` or `templates/` collection), a single task folder, or a tree holding several
     task folders.
@@ -599,15 +766,21 @@ def lint_paths(paths: list[Path]) -> list[str]:
     The single-task form is what a maintainer runs on one contribution
     (`tasks/<platform>/<slug>/`) before merging; placement is checked whenever the folder
     lives under a `tasks/` root.
+
+    `unreleased` is the mode of battery 8: False for this repository (no marker, no
+    unreleased asset address), True for unreleased tasks. In that mode a task folder, and
+    every task of a folder of task folders, must carry a well-formed marker; a root that
+    holds a `tasks/` collection is linted as `lint_domain` describes (at least one marked
+    task; the others as released ones).
     """
     problems: list[str] = []
     for path in paths:
         path = path.resolve()
         if (path / MANIFEST).is_file():
-            problems += _lint_task_folder(path)          # a single task folder
+            problems += _lint_task_folder(path, unreleased)      # a single task folder
             continue
         if any((path / name).is_dir() for name in COLLECTION_DIRS):
-            problems += lint_domain(path)                # the repository (or a like root)
+            problems += lint_domain(path, unreleased)            # the repository (or a like root)
             continue
         # A container of task folders (e.g. the tasks/ collection itself, or one platform
         # folder), or one folder still in the retired form.
@@ -618,7 +791,7 @@ def lint_paths(paths: list[Path]) -> list[str]:
                             f"nothing to lint")
             continue
         for manifest in found:
-            problems += _lint_task_folder(manifest.parent)
+            problems += _lint_task_folder(manifest.parent, unreleased)
         problems += retired
     return problems
 
@@ -630,6 +803,13 @@ def main(argv: list[str] | None = None) -> int:
                              "(default: this repository)")
     parser.add_argument("--repo", type=Path, default=None,
                         help="deprecated alias for a positional repository root")
+    parser.add_argument("--unreleased", action="store_true",
+                        help="the paths hold unreleased tasks: a task folder must carry a "
+                             "well-formed marker; a root (a task's workspace, a checkout of an "
+                             "overlay) must hold at least one task that does, and its other "
+                             "tasks are linted as released ones; unreleased asset lists are "
+                             "accepted. Without it, a marker or an unreleased asset address is "
+                             "a finding")
     args = parser.parse_args(argv)
 
     targets = list(args.paths)
@@ -638,7 +818,7 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         targets = [DEFAULT_DOMAIN]
 
-    problems = lint_paths(targets)
+    problems = lint_paths(targets, unreleased=args.unreleased)
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics/schemas/task-cards.schema.json",
+  "$id": "https://github.com/ALE-Robotics/ale-robotics/schemas/task-cards.schema.json",
   "title": "Task cards (tasks/cards.toml, parsed)",
   "description": "One card per task, by the task's slug: how displays name and file it. scripts/task_cards.py checks these rules and the ones a schema cannot state (each card names a task on the tree, its first platform is the folder's, titles are unique). A card files its task under exactly one stage. See docs/task-cards.md.",
   "type": "object",
