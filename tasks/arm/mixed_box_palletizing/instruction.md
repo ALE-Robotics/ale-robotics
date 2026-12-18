@@ -88,12 +88,12 @@ followed by another 2 s of settling. A carton **ships** when all of these hold:
 - at no time during the test (from the end of the first settling to the end of the last, sampled every 20 ms)
   was its centre more than 30 mm from where it stood before the test, or the carton turned by more than 5 degrees
   against how it stood then: a carton that rocks further and settles back does not ship;
-- it was never **damaged**, at any time from 0.3 s after its arrival (it is set down on the conveyor) to the
-  end of the test:
-  - *shock*: the change of its velocity over any 20 ms window, divided by 20 ms, never exceeded 60 m/s^2
+- it was never **damaged** through the end of the test. Stacking load counts from arrival. Shock monitoring
+  starts 0.3 s after arrival to allow the carton to settle on the conveyor.
+  - For *shock*, the change of its velocity over any 20 ms window, divided by 20 ms, never exceeded 60 m/s^2
     (20 m/s^2 for a carton marked fragile). A free drop of about 70 mm (8 mm for fragile) onto something rigid
     reaches the limit;
-  - *stacking load*: the weight resting on its top face from cartons above it, low-pass filtered with a 0.5 s
+  - For *stacking load*, the weight resting on its top face from cartons above it, low-pass filtered with a 0.5 s
     time constant, never exceeded its limit: the printed number of kilograms, 0.5 kg for "do not stack", 80 kg
     for a carton without a stacking mark. Pressing a held carton down onto another one counts as load.
 

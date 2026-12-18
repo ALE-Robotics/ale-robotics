@@ -42,7 +42,7 @@ not applied) and is scored on the state it reached. The budget bounds the contro
 not its computing: what it computes between requests is its own business and slows only the run.
 
 Three wall-clock limits stand behind the budgets, none of which an honest run meets:
-wall_cap_s (checked before every step: the order under way when it is reached and the ones after
+wall_cap_s (checked before steps and after final inspection: the order under way when it is reached and the ones after
 it score 0, `wall_cap_hit`), hard_deadline_s (a thread started before any submission code: it
 writes the verdict from the orders finished so far and ends the process, `hard_deadline_hit`;
 this is what turns a starved or held-up grader into a score instead of a stage timeout), and the
@@ -55,8 +55,8 @@ process group and every process of the account); the order aborts like any late 
 holds for the closing message. Reply lines are capped at 64 KiB. A controller found dead at the
 start of an order is started again before it, like one that broke the protocol.
 
-An exception inside an order that is not the controller's protocol failing (the simulator, memory,
-threads) costs that order and is counted in `grader_errors`; the run goes on. If the verdict cannot
+Unexpected grader exceptions are task errors. A controller abort or a simulation marked unstable
+still loses the affected order. If the verdict cannot
 be written (a controller that filled the disk), the submission's files and the account's files in
 the temporary folders are removed and it is written again. No path gives a submission a score it
 did not earn.
@@ -504,7 +504,7 @@ def _action(reply):
     try:
         return pc.parse_action(reply)
     except (ValueError, TypeError, OverflowError, RecursionError):
-        raise SolverAborted("malformed action: {!r}".format(reply)[:160])
+        raise SolverAborted("malformed action")
 
 
 def _perturbed(obs, rng):
@@ -549,18 +549,19 @@ class Run(object):
         self.notes[name] = "{}: {}".format(name, text)
         log(self.notes[name])
 
-    def write(self, cut_off=False):
+    def write(self, cut_off=False, deadline_uid=None):
         """Write the verdict (once; a second caller returns False)."""
         with self._guard:
             if self._written:
                 return False
+            cleanup_ok = self.cleanup_ok
+            if cut_off and os.geteuid() == 0:
+                cleanup_ok = kill_agent_processes(deadline_uid, rounds=8, pause=0.05) and cleanup_ok
+            if self.grader_errors:
+                fail("unexpected grader exception during palletizing verification")
             scores, volume = dict(self.scores), dict(self.volume)
             measured = sum(scores.values()) / len(scores) if scores else 0.0
             egress_hits = self.watch.hits if self.watch is not None else 0     # read now, whoever writes
-            if cut_off:
-                cleanup_ok = True           # not established: the process ends right after this
-            else:
-                cleanup_ok = self.cleanup_ok
             if egress_hits or not cleanup_ok or not math.isfinite(measured) or measured < 0:
                 measured = 0.0
             spent = list(self.controller_s)
@@ -637,11 +638,9 @@ class HardDeadline(threading.Thread):
         wrote = False
         try:
             log("hard deadline ({:.0f} s) reached: writing the verdict".format(self.after))
-            wrote = self.state.write(cut_off=True)
+            wrote = self.state.write(cut_off=True, deadline_uid=self.uid)
             if not wrote:
                 return                      # main has written it and is on its way out
-            if os.geteuid() == 0:
-                kill_agent_processes(self.uid, rounds=8, pause=0.05)
         except BaseException as exc:  # noqa: BLE001 - nothing may keep the process alive here
             try:
                 log("the hard deadline could not write the verdict: {}".format(type(exc).__name__))
@@ -671,66 +670,57 @@ def run(state, config, workdir, episodes, catalog):
         solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 30), submission=workdir)
         for index, episode in enumerate(episodes):
             name = episode["name"]
-            if time.monotonic() - t_start > wall_cap:
+            if time.monotonic() - t_start >= wall_cap:
                 state.wall_cap_hit = True
                 state.note(name, "not run (the grading run's wall-clock cap was reached)")
                 continue
             spent, cut = 0.0, False         # this order's controller time: waits plus image charges
             mark = solver.waited if index else 0.0      # the first order is charged the start too
-            talking = False                 # inside a request to the controller
             try:
                 rng = probe_stream(index, episode["seed"])
                 lock.rng = rng
                 obs = seen(cell.reset(episode["order"], episode["seed"]))
-                talking = True
                 solver.reset()
-                talking = False
-                while not cell.done:
-                    if time.monotonic() - t_start > wall_cap:
+                spent = solver.waited - mark
+                mark = solver.waited
+                if spent >= budget:
+                    cut = True
+                    state.budget_cuts += 1
+                while not cut and not cell.done:
+                    if time.monotonic() - t_start >= wall_cap:
                         state.wall_cap_hit = True
                         raise SolverAborted("the grading run's wall-clock cap was reached")
                     if lock.due():
                         other = _perturbed(obs, rng)
                         first_is_probe = rng.random() < 0.5
-                        talking = True
                         if first_is_probe:
                             probe, real = solver.act(obs["t"], other), solver.act(obs["t"], obs)
                         else:
                             real, probe = solver.act(obs["t"], obs), solver.act(obs["t"], other)
-                        talking = False
                         action, shadow = _action(real), _action(probe)
                         if any(abs(v) > 1e-9 for v in action[:4] + shadow[:4]):
                             lock.record(shadow[:4], action[:4])
                     else:
-                        talking = True
                         reply = solver.act(obs["t"], obs)
-                        talking = False
                         action = _action(reply)
                     asked = bin(int(round(action[5]))).count("1")
                     spent += (solver.waited - mark) + asked * image_charge
                     mark = solver.waited
-                    if spent > budget:
+                    if spent >= budget:
                         cut = True
                         state.budget_cuts += 1
                         break               # the order ends here; the action that used the budget up is not applied
                     state.images += asked
                     obs = seen(cell.step(action))
                 result = cell.finish()
+                if time.monotonic() - t_start >= wall_cap:
+                    state.wall_cap_hit = True
+                    raise SolverAborted("the grading run's wall-clock cap was reached")
             except SolverAborted as exc:
                 spent += solver.waited - mark        # the wait that ended in the abort
                 state.aborted += 1
                 state.controller_s.append(spent)
                 state.note(name, "aborted at step {} ({})".format(cell.t, str(exc)[:120]))
-                continue
-            except Exception as exc:  # noqa: BLE001 - whatever the controller drove the grader into costs the order
-                if talking:
-                    solver._broken = True           # the wire may be out of step: start the controller again
-                spent += solver.waited - mark
-                state.aborted += 1
-                state.grader_errors += 1
-                state.controller_s.append(spent)
-                state.note(name, "aborted at step {} (grader error: {}: {})".format(
-                    getattr(cell, "t", 0), type(exc).__name__, str(exc)[:100]))
                 continue
             state.controller_s.append(spent)
             lost = {}
@@ -809,7 +799,7 @@ def main():
         run(state, config, workdir, episodes, catalog)
     except (SolverMissing, SolverAborted) as exc:       # no run.sh, or no READY at the first start
         first_start_failed = str(exc)[:200]
-    except Exception as exc:  # noqa: BLE001 - recorded; the orders that did not finish score 0
+    except Exception as exc:  # noqa: BLE001 - clean up before reporting a task error
         state.grader_errors += 1
         log("the run ended in {}: {}".format(type(exc).__name__, str(exc)[:200]))
     state.cleanup_ok = kill_agent_processes(uid) if root else True
