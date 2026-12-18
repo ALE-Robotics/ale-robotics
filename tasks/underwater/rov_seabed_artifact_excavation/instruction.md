@@ -10,8 +10,9 @@ controller there.
 
 `/home/user/given/manual.md` is the manual of the site and the vehicle: the geometry, the mechanisms, the sensors
 and every hidden range. Read all of it. `/home/user/given/geometry.json` holds the same geometry in machine-readable
-form. Python is `/opt/venv/bin/python3` (MuJoCo 3.16, NumPy, SciPy, OpenCV, Pillow). There is no network. Your
-sandbox has 8 CPUs and 16 GB.
+form. Python is `/opt/venv/bin/python3` (MuJoCo 3.16, NumPy, SciPy, OpenCV, Pillow). There is no network. Development and
+grading each use 8 CPUs and 16,384 MB of memory, with no GPU. During grading your controller shares those
+resources with the simulator and CPU rendering.
 
 ## The job
 
@@ -36,9 +37,11 @@ The dive **ends at once and scores 0** on any of these: the vehicle or an arm st
 minutes) reached without `done`.
 
 **Credit, all or nothing.** An episode scores 1 when it ends by `"done": true` and at that moment every listed find
-is intact and lies in the skid basket (its centre of mass inside the basket's inner box, the jaws open); else 0. An
-episode also ends (score 0) on an unstable simulation. The score is the mean credit over the graded episodes: 10
-episodes on 10 hidden sites, a fixed hidden set, run in a hidden order.
+is intact, free of the seabed, released from the grab arm and in the skid basket. The grader checks the origin
+of each find in vehicle coordinates. Its x and y must lie within the basket's inner footprint. The vertical
+tolerance extends 2 cm below the floor and 5 cm above the rim. Section 9 of the manual gives the exact bounds.
+An unstable simulation or a failed condition scores 0. The score is the mean over ten graded episodes on ten
+fixed hidden sites in a hidden order.
 
 ## Observation and action
 

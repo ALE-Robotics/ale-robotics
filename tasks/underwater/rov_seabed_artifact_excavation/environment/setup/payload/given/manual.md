@@ -199,5 +199,7 @@ the tool's x axis and 18 deg down toward the jaws. geometry.json gives both nomi
 A dive is one work order at one site. It ends at the first of: the controller's `done`; an incident (the vehicle or
 an arm striking the frame, the tether's reach exceeded, the battery empty); 12000 control steps (20 simulated
 minutes, the dive's time limit); an unstable simulation. Only `done` can earn credit: a dive that ends any other way
-scores 0. The credit is all or nothing: 1 when, at `done`, every listed find is intact and lies in the skid basket
-(its centre of mass inside the basket's inner box, the jaws open), else 0.
+scores 0. At `done`, every listed find must be intact, free of the seabed and released from the grab arm.
+The grader checks the origin of each find in the vehicle frame. The inclusive bounds in metres are x from 0.40
+to 1.00, y from −1.02 to −0.56 and z from −0.32 to −0.07. The vertical bounds allow 2 cm below the floor and
+5 cm above the rim. There is no separate jaw opening threshold. All finds must pass for the dive to score 1.

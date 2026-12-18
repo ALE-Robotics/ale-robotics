@@ -7,7 +7,8 @@ A work-class ROV recovers generic ceramic finds (jars, bowls, sherds), partly or
 controller (`run.sh`); `verify.py` drives it over the kit's stdio wire (READY / reset / act / close, probe pairs
 through `rov_grade.IdleAwareProbeLock`) on the fixed hidden set `hidden/episodes.json`: 10 episodes, one on each
 hidden site of `sites.json`. The metric `mean_episode_credit` is the mean of the per-episode credit (`episode.py`,
-all or nothing); the reward is the kit's `ratio_rewards` against `anchor.json`.
+all or nothing). The kit returns this mean as the reward when the run passes its checks.
+A failed probe lock zeros the reward. The values in `anchor.json` set the reference review threshold only.
 
 What the task is built on:
 1. **closed loop with probe pairs**: low-level commands only (body thrust, Cartesian or joint arm steps, pump,
