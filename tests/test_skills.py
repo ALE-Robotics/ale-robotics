@@ -127,9 +127,10 @@ def test_skills_name_the_engine_oracle_gate():
     """The engine fails validation unless the oracle's `reward`, rounded to two decimals,
     is 1.0 (`oracle_not_full`; since 90a7c1c); the old `partial_oracle` warning and the
     "domain policy" framing are gone. A skill that still calls the rule a warning teaches an
-    agent to accept a broken oracle; one that trusts the exit status alone mistakes the
-    null-anchor bootstrap run for a broken task, so every skill also names the record
-    reader."""
+    agent to misread the engine; one that trusts the engine's exit status alone takes a sound
+    task whose reference solution measures below 0.995 for a broken one (the reward is the
+    task's metric as measured, so such a reference never reaches 1.00), so every skill also
+    names the record reader: the benchmark's gate."""
     for skill_file in SKILLS_DIR.rglob("SKILL.md"):
         if skill_file.parent.name not in ONBOARDING_SKILLS:
             continue
@@ -138,6 +139,27 @@ def test_skills_name_the_engine_oracle_gate():
         assert "oracle_not_full" in text, f"{skill_file}: does not name the engine's failure"
         assert "harness/ale_onboard.py" in text, f"{skill_file}: does not name the record reader"
         for stale in ("partial_oracle", "domain policy", "only warns", "engine itself only"):
+            assert stale not in text, f"{skill_file}: still says {stale!r}"
+
+
+def test_skills_teach_the_score_as_measured():
+    """The reward is the task's own metric as measured (2026-12-03): every onboarding skill
+    sends an agent to `measured_rewards`, to a metric that is a score in [0, 1], to the gate's
+    `built` and to the review line, and none still teaches the reference-relative reward (a
+    ratio to the anchor that saturates at `full_at`, a cap, a cost with `direction` lower)."""
+    for skill_file in SKILLS_DIR.rglob("SKILL.md"):
+        if skill_file.parent.name not in ONBOARDING_SKILLS:
+            continue
+        text = " ".join(skill_file.read_text(encoding="utf-8").split())
+        for taught in ("[0, 1] where 1 is a perfect result", "`built`", "review line",
+                       "`value` x `full_at`", "below 0.995", "review record"):
+            assert taught in text, f"{skill_file}: does not say {taught!r}"
+        if skill_file.parent.name != "onboard-task":           # the router writes no grader
+            assert "measured_rewards(" in text, f"{skill_file}: does not name measured_rewards"
+        for stale in ("ratio_rewards", "saturat", "scoring_cap", "positive scale",
+                      "inverts the ratio", "`direction` to `lower`", "`direction` set to `lower`",
+                      "oracle `reward` 1.0", "the oracle 1.0", "a green `ale validate`",
+                      "scoring 0 until"):
             assert stale not in text, f"{skill_file}: still says {stale!r}"
 
 

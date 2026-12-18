@@ -5,7 +5,8 @@
 # .oracle_token hashes to tests/hidden/oracle_token.sha256. The right hand takes one elbow and holds it at the work
 # station; the left hand pushes pipe B into its outlet, then pipe A's banded end into its other socket; the right
 # hand turns the spool about A's axis as the order's twist needs, and the left hand takes the other elbow, turns it to
-# the twist and pushes it onto A's plain end; the right hand sets the spool down on the bench and both hands back off.
+# the twist and pushes it onto A's plain end; the right hand sets the spool down on the bench and both hands back off,
+# and once the true state shows three joints home with both hands open and clear of the spool, it says done.
 # Runs as the agent account with the agent's timeouts and network policy; reads nothing outside solution/.
 set -euo pipefail
 SUB="${ALE_HOME:-/home/user}/submission"
