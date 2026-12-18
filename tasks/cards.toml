@@ -251,6 +251,12 @@ summary = "Write the MJCF and calibration file of one as-built four-digit robot 
 platforms = ["hand"]
 stages = ["robot-description"]
 
+[dexterous_tool_catch_and_regrasp]
+title = "Catch and regrasp tools with an Allegro hand"
+summary = "Program an Allegro hand on a Panda arm to catch four kinds of tools and shift each into the requested grip with its working end up."
+platforms = ["hand"]
+stages = ["behavior"]
+
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
 summary = "Turn clips of people moving objects with both hands into joint targets that make a pair of Sharpa robot hands move the objects the same way."
