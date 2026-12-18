@@ -158,8 +158,8 @@ divided by the value of everything in the pack: what was sorted before the pack 
 pack was taken apart completely, and nothing is subtracted. Where things are is read from the physics engine, not
 from pictures.
 
-`mean_pack_credit` is the mean of the six credits. The reward you are judged on is `mean_pack_credit` relative to a
-hidden reference value. A program that does nothing scores 0.
+`mean_pack_credit` is the mean of the six credits. Your reward is `mean_pack_credit`
+when the controller passes the repeated-observation check. A program that does nothing scores 0.
 
 ## Notes
 
