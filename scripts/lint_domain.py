@@ -3,25 +3,32 @@
 `ale lint` checks what the engine owns: `task.toml` parses against the strict schema, the
 stage entries exist, every base image a FROM names directly carries an exact version (a FROM
 through a build argument is not checked). It has no opinion about whether
-a metric can be compared across contributors' hardware, whether an anchor's provenance is
-recorded, or whether a practice grader quietly imports the anchor. Those are the robotics
-domain's rules, and without this file they erode task by task.
+a metric can be compared across contributors' hardware, whether a metric is a score, whether
+an anchor's provenance is recorded, or whether a practice grader quietly imports the anchor.
+Those are the robotics domain's rules, and without this file they erode task by task.
 
-Seven batteries:
+Eight batteries:
 
-1. **Hardware-invariant metrics.** `tests/anchor.json` names the metric (`metric`) and its
-   `direction` (higher | lower). A metric naming a wall-clock quantity measures the machine,
-   not the method — two contributors doing identical work would score differently.
-2. **Positive metric scale.** A non-positive anchor inverts the ratio, so a better result would
-   score lower, silently and permanently.
+1. **Hardware-invariant metrics.** `tests/anchor.json` names the metric (`metric`). A metric
+   naming a wall-clock quantity measures the machine, not the method — two contributors doing
+   identical work would score differently.
+2. **A metric that is a score.** A task's reward is its metric, as measured: a quantity in
+   [0, 1] where 1 is a perfect result. So `value`, what the task's reference solution measured
+   on that metric when the task was reviewed, lies in (0, 1]; `full_at`, the fraction of
+   `value` a later re-validation must still reach, is present and lies in (0, 1]; and a
+   `direction` other than `higher` is refused (the key may be left out; a null is not
+   `higher`). A metric on another scale (a cost, a count, a gain in points) has to be
+   redefined in the task; the kit refuses to grade it. Its name is the task's own: not one
+   of the keys the kit writes into every verdict itself.
 3. **Visible-surface isolation.** Nothing in `environment/setup/payload/` (the agent-visible
    channel) may read the anchor or the grader, and the practice grader reports the raw metric
-   only — never a ratio or a score.
+   it measured on its practice seeds only — nothing relative to the reference solution, and
+   nothing it labels a score or a reward.
 4. **Image hygiene.** No privileged flags, and no per-task image (`environment/Dockerfile`, or
    a separate verifier's `tests/Dockerfile`) may bake in the hidden surface (`tests/`, the
    anchor, `solution/`) or a task's answers.
 5. **Anchor provenance.** Every anchor records where its number came from, and the number is
-   never a paper's printed figure — the reference implementation's own measured value only.
+   never a paper's printed figure — the reference solution's own measured value only.
 6. **Completeness.** `task.toml` carries `schema_version = "1.4+ale.1"` and a `[task].name`
    of the form `org/slug`, and the folder holds `instruction.md`, an image to run in
    (`environment/Dockerfile`, or a prebuilt `[environment].docker_image`), `tests/test.sh`,
@@ -34,12 +41,25 @@ Seven batteries:
    is the slug (the part of `[task].name` after `/`), the parent folder is
    `metadata.platform`. A contribution's pull request puts the folder there directly, so this
    is the check that keeps the tree and the registry in agreement.
+8. **Unreleased tasks.** A task that has not been released into this repository is
+   developed elsewhere and carries a marker (`solution/UNRELEASED`, and the same line as a
+   first-line comment in its companion tests and its card) and, for large files, asset lists
+   that name an unreleased address (scripts/unreleased.py owns both forms;
+   docs/unreleased-tasks.md). In the default mode, which is this repository's, a marker
+   file, a marker comment or an unreleased asset address is a finding: such a task must not
+   be here. `--unreleased` is the mode for unreleased tasks. A task folder it is given (or
+   every task of a folder of task folders) must carry a well-formed marker, and unreleased
+   asset lists are accepted. A repository root it is given (a task's workspace, a checkout
+   of an overlay on this repository) must hold at least one such task; a task without a
+   marker there is linted as a released one; a marker comment in the tests or the cards
+   must be the marker of a task of the tree; and where every task is unreleased, every
+   companion test must begin with one.
 
 A `task.yaml` with no `task.toml` in its folder or above it is a task in the retired core/v1
 form. The engine finds tasks by `task.toml` alone and would pass over such a folder without a
 word, so the lint reports it.
 
-Run: `uv run python scripts/lint_domain.py [paths...]` (default: this repository)
+Run: `uv run python scripts/lint_domain.py [--unreleased] [paths...]` (default: this repository)
 """
 
 from __future__ import annotations
@@ -52,6 +72,10 @@ import tomllib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# scripts/unreleased.py, whether this file runs as a script or is loaded by path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unreleased as _unreleased  # noqa: E402
+
 #: The repository root holds the task collections side by side (flat layout).
 DEFAULT_DOMAIN = REPO_ROOT
 #: The collections the lint walks. Never the repository root itself: a bare rglob would
@@ -69,13 +93,12 @@ SCHEMA_VERSION = "1.4+ale.1"
 #: The manifest of the retired core/v1 form (before the Harbor layout).
 RETIRED_MANIFEST = "task.yaml"
 #: The org part of every task id in this benchmark: `[task].name` is
-#: "grounded-intelligence-initiative/<slug>", the GitHub and Hugging Face organization that
-#: owns the benchmark.
+#: "grounded-intelligence-initiative/<slug>", the GitHub organization that owns the benchmark,
+#: in lower case.
 TASK_ORG = "grounded-intelligence-initiative"
 
 #: What the batteries read, relative to the task folder (Harbor layout).
 ANCHOR = "tests/anchor.json"
-GRADER_CONFIG = "tests/grader_config.json"
 PAYLOAD = "environment/setup/payload"
 #: The images a task builds: the solver's, and a separate verifier's (build context tests/).
 DOCKERFILES = ("environment/Dockerfile", "tests/Dockerfile")
@@ -117,24 +140,12 @@ def split_name(name: object) -> tuple[str, str] | None:
     match = _TASK_ID.fullmatch(name) if isinstance(name, str) else None
     return (match.group(1), match.group(2)) if match else None
 
-# The kit's default ratio cap (shared/robotics_grader/scoring.py) when a task's
-# tests/grader_config.json declares no positive `scoring_cap`.
-DEFAULT_SCORING_CAP = 1.5
 
-
-def _scoring_cap(grader_config: Path) -> float:
-    """`full_at` is bounded by the task's own cap, read exactly as the kit reads it
-    (`tests/verify.py`: `config.get("scoring_cap", 1.5)`), so a task its own grader accepts
-    is never refused here over the cap. A malformed config is the engine lint's business;
-    here it just falls back."""
-    try:
-        data = json.loads(grader_config.read_text())
-    except (OSError, ValueError):
-        return DEFAULT_SCORING_CAP
-    cap = data.get("scoring_cap") if isinstance(data, dict) else None
-    if isinstance(cap, bool) or not isinstance(cap, (int, float)) or cap <= 0:
-        return DEFAULT_SCORING_CAP
-    return float(cap)
+def _number(value: object) -> float | None:
+    """`value` as a float when it is a JSON number (a bool, a string or a list is not one)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
 
 # A metric whose name carries one of these TOKENS measures the hardware. Matching is on
 # whole tokens — the underscore-, dash- or camelCase-separated alphabetic segments of the
@@ -158,6 +169,15 @@ def hw_metric_token(name: str) -> str | None:
         if token.lower() in _HW_TOKENS:
             return token
     return None
+
+#: Names the grading kit uses itself in a verdict's `metrics`: `anchor_recorded` and the
+#: match lock's three entries, which it writes; `reward_exact`, which it writes and refuses
+#: as a task's metric; and `ratio`, which it refuses (the mark of a verdict of the earlier
+#: kit, relative to the reference solution). A task's metric of one of these names is a task
+#: error at grading time, or replaces the kit's entry in the record, or is replaced by it.
+_KIT_METRIC_KEYS = frozenset((
+    "ratio", "anchor_recorded", "reward_exact", "match_lock_ok", "probes_total", "probes_passed",
+))
 
 # An anchor `source` that cites a paper's number is refused — unless the sentence is the
 # disclaimer we ask for ("not the paper's figure", "never a published figure", ...).
@@ -203,8 +223,10 @@ _VISIBLE_FORBIDDEN = (
     (re.compile(r"robotics_grader", re.IGNORECASE), "the grading kit"),
 )
 
-# A practice grader may print the raw metric. A ratio or a score would leak the anchor by
-# division: one run and one arithmetic step recovers the hidden number.
+# A practice grader prints the raw metric it measured on its practice seeds. A ratio to the
+# reference solution would give the reference's value away by one division, and a number
+# labelled as a score or a reward would pass a practice-seed measurement off as the graded
+# result.
 _VISIBLE_LEAKY_OUTPUT = (
     (re.compile(r'"ratio"'), "a ratio"),
     (re.compile(r'"score"'), "a score"),
@@ -274,8 +296,8 @@ def lint_task(task_dir: Path) -> list[str]:
     if "validate" in manifest:
         problems.append(f"{rel}: {MANIFEST} carries a `validate` table — the engine has none "
                         f"(validate is the untouched-zero / oracle-one double pass), and "
-                        f"task.toml is strict: unknown keys fail. The seed-variance tolerance "
-                        f"is `full_at` in {ANCHOR}")
+                        f"task.toml is strict: unknown keys fail. The tolerance for a "
+                        f"re-validation of the reference solution is `full_at` in {ANCHOR}")
 
     problems += _lint_anchor(task_dir, rel)
     problems += _lint_visible(task_dir, rel)
@@ -283,9 +305,17 @@ def lint_task(task_dir: Path) -> list[str]:
 
 
 def _lint_anchor(task_dir: Path, rel: str) -> list[str]:
+    """tests/anchor.json: the task's metric, and its record of its reference solution.
+
+    The record is review material, not a part of any score: `value` is what the reference
+    solution measured on the task's metric when the task was reviewed, and `full_at` the
+    fraction of it a later re-validation must still reach. Both lie in (0, 1], because the
+    metric is the task's score."""
     path = task_dir / ANCHOR
     if not path.is_file():
-        return [f"{rel}: no {ANCHOR} — the ratio has no denominator"]
+        missing = (f"{rel}: no {ANCHOR} — the task names no metric and holds no record of "
+                   f"its reference solution")
+        return [missing]
     try:
         anchor = json.loads(path.read_text())
     except (OSError, ValueError) as exc:
@@ -301,49 +331,60 @@ def _lint_anchor(task_dir: Path, rel: str) -> list[str]:
             f"{rel}: metric {metric!r} is hardware-dependent (token {hw_metric_token(metric)!r}). "
             f"It measures the machine, not the method. Use an outcome metric, or recast a "
             f"timing headline as a pass/fail real-time threshold")
-    if anchor.get("direction") not in ("higher", "lower"):
-        problems.append(f"{rel}: {ANCHOR} `direction` must be 'higher' or 'lower'")
+    elif metric in _KIT_METRIC_KEYS:
+        problems.append(
+            f"{rel}: metric {metric!r} is a name the grading kit uses itself in every "
+            f"verdict's `metrics` (its own entries, and `ratio`, which it refuses). Give the "
+            f"task's score a name of its own")
+    # An explicit null is not `higher`: graders read the key with 'higher' as the default
+    # of a missing one, and a null is neither.
+    direction = anchor.get("direction")
+    if "direction" in anchor and direction != "higher":
+        problems.append(
+            f"{rel}: {ANCHOR} `direction` is {direction!r} — a task's metric is its score, a "
+            f"quantity in [0, 1] where 1 is a perfect result, so the only direction is "
+            f"'higher' (the key may be left out). Redefine a lower-is-better quantity in the "
+            f"task as such a score; the kit refuses to grade it as it is")
 
     value = anchor.get("value")
     if value is None:
         problems.append(
-            f"{rel}: anchor value is null — run the gate once and record the measured value. "
-            f"(Expected while authoring; never in a landed task.)")
-    else:
-        try:
-            if float(value) <= 0:
-                problems.append(
-                    f"{rel}: anchor value {value} is not positive. The ratio inverts, so a "
-                    f"better result would score lower. Report the positive cost and set the "
-                    f"anchor's `direction` to lower, or shift the metric so 0 is the floor")
-        except (TypeError, ValueError):
-            problems.append(f"{rel}: anchor value {value!r} is not a number")
+            f"{rel}: anchor value is null — run the gate once and record what the reference "
+            f"solution measured. (Expected while authoring; never in a landed task.)")
+    elif _number(value) is None:
+        problems.append(f"{rel}: anchor value {value!r} is not a number")
+    elif not 0 < _number(value) <= 1:
+        problems.append(
+            f"{rel}: anchor value {value} is not in (0, 1]. `value` records what the "
+            f"reference solution measured on the task's metric, and that metric is the "
+            f"task's score: a quantity in [0, 1] where 1 is a perfect result. A metric on "
+            f"another scale (a cost, a count, a gain in points) has to be redefined in the "
+            f"task as such a score, and a reference solution that measures nothing shows "
+            f"nothing")
 
     full_at = anchor.get("full_at")
     if full_at is None:
         problems.append(
-            f"{rel}: anchor has no `full_at` — the reward saturates at this ratio, and "
-            f"without it an honest oracle cannot land on the exact 1.0 that `ale validate` "
-            f"requires (`oracle_not_full`). Size it from the metric's measured "
-            f"seed-to-seed spread")
-    else:
-        cap = _scoring_cap(task_dir / GRADER_CONFIG)
-        try:
-            if not 0 < float(full_at) <= cap:
-                problems.append(f"{rel}: anchor full_at {full_at} must lie in (0, {cap:g}] "
-                                f"(scoring_cap from {GRADER_CONFIG}, "
-                                f"{DEFAULT_SCORING_CAP:g} by default)")
-        except (TypeError, ValueError):
-            problems.append(f"{rel}: anchor full_at {full_at!r} is not a number")
+            f"{rel}: anchor has no `full_at` — the fraction of `value` that a later "
+            f"re-validation of the reference solution must still reach: the benchmark's gate "
+            f"accepts the task at `value` x `full_at`. Size it from the metric's measured "
+            f"seed-to-seed spread (1.0 when the reference solution measures the same value "
+            f"every time)")
+    elif _number(full_at) is None:
+        problems.append(f"{rel}: anchor full_at {full_at!r} is not a number")
+    elif not 0 < _number(full_at) <= 1:
+        problems.append(
+            f"{rel}: anchor full_at {full_at} must lie in (0, 1] — it is the fraction of "
+            f"`value` that a re-validation of the reference solution must still reach")
 
     source = anchor.get("source")
     source = source.strip() if isinstance(source, str) else ""
     if not source or source.startswith("TODO"):
-        problems.append(f"{rel}: anchor has no `source` — an unattributed denominator cannot "
-                        f"be audited")
+        problems.append(f"{rel}: anchor has no `source` — an unattributed record of the "
+                        f"reference solution cannot be audited")
     elif _PAPER_MENTION.search(source) and not _PAPER_DISCLAIMER.search(source):
         problems.append(f"{rel}: anchor source mentions the paper's number; the anchor must be "
-                        f"the reference implementation's own measured value")
+                        f"the reference solution's own measured value")
 
     return problems
 
@@ -369,8 +410,9 @@ def _lint_visible(task_dir: Path, rel: str) -> list[str]:
             for pattern, what in _VISIBLE_LEAKY_OUTPUT:
                 if pattern.search(text):
                     problems.append(
-                        f"{rel}: practice grader {where} reports {what} — raw metric only, or "
-                        f"one division recovers the hidden anchor")
+                        f"{rel}: practice grader {where} reports {what} — raw metric only: "
+                        f"nothing relative to the reference solution (one division would "
+                        f"give its value away), and nothing labelled as the graded result")
     problems += lint_setup_payload_mirror(task_dir)
     return problems
 
@@ -480,6 +522,138 @@ def lint_image(dockerfile: Path) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
+# unreleased battery
+# --------------------------------------------------------------------------- #
+#: Where a task folder can name an asset address: its asset lists (the image's, a separate
+#: verifier image's, and lists under other names beside them) and the grader's configuration,
+#: which pins a verifier-side archive by URL.
+_ADDRESS_FILES = ("environment/*.sha256", "tests/*.sha256", "tests/grader_config.json")
+
+
+def _marker_of(task_dir: Path) -> tuple[object, str | None]:
+    """(marker or None, what is wrong with the marker file or None)."""
+    try:
+        return _unreleased.read_marker(task_dir), None
+    except _unreleased.MarkerError as exc:
+        return None, str(exc)
+
+
+def _has_marker_file(task_dir: Path) -> bool:
+    path = task_dir / _unreleased.MARKER_FILE
+    return path.exists() or path.is_symlink()
+
+
+def _unreleased_address_files(task_dir: Path) -> list[str]:
+    """The files of a task folder, relative to it, that name an unreleased asset address."""
+    found = []
+    for pattern in _ADDRESS_FILES:
+        for path in sorted(task_dir.glob(pattern)):
+            if path.is_file() and _unreleased.has_unreleased_address(path.read_text(errors="replace")):
+                found.append(path.relative_to(task_dir).as_posix())
+    return found
+
+
+def lint_unreleased(task_dir: Path, unreleased: bool = False) -> list[str]:
+    """Battery 8 for one task folder. Default mode: the folder carries no marker file and
+    names no unreleased asset address. `unreleased=True`: it carries a well-formed marker.
+    A finding names the file, never the marker's id or an address's random string."""
+    rel = task_dir.name
+    marker_file = _unreleased.MARKER_FILE
+    present = _has_marker_file(task_dir)
+    marker, wrong = _marker_of(task_dir)
+    if unreleased:
+        if not present:
+            return [(f"{rel}: no {marker_file} — an unreleased task carries its marker, one line "
+                     f"'{_unreleased.MARKER_PREFIX} <number> <id>' (docs/unreleased-tasks.md)")]
+        if marker is None:
+            return [f"{rel}: {marker_file} is malformed: {wrong}"]
+        return []
+    problems = []
+    if present:
+        problems.append(f"{rel}: {marker_file} marks an unreleased task — it must not be in this "
+                        f"repository before it is released (docs/unreleased-tasks.md)")
+    for name in _unreleased_address_files(task_dir):
+        problems.append(f"{rel}: {name} names an unreleased asset address — the lists of a task "
+                        f"in this repository name the dataset of task-assets.toml "
+                        f"(`scripts/task_assets.py release` rewrites them when a task is released)")
+    return problems
+
+
+def _companion_tests(root: Path) -> list[Path]:
+    """The Python files directly under a root's tests/ folder."""
+    return sorted(p for p in (root / "tests").glob("*.py") if p.is_file())
+
+
+def lint_unreleased_outside(root: Path, unreleased: bool = False) -> list[str]:
+    """Battery 8 for what lies outside the task folders of a root: the companion tests in
+    tests/ and the cards (tasks/cards.toml here; card.toml in a task's workspace; cards.toml
+    where several unreleased tasks are kept).
+
+    Default mode: none of them carries a marker comment. `unreleased=True`: a marker comment
+    is well formed and is the marker of a task under the root's tasks/; in a test file and
+    in card.toml it is the first line. A root's card.toml must begin with one, a root's
+    cards.toml with a comment that carries the marker prefix, and where every task of the
+    root is unreleased, so must every tests/test_*.py (on a tree that also holds released
+    tasks, a test without the comment is a released task's)."""
+    problems = []
+
+    def shown(path: Path) -> str:
+        return path.relative_to(root).as_posix()
+
+    tests = _companion_tests(root)
+    composed_cards = root / "tasks" / "cards.toml"
+    card, pool_cards = root / "card.toml", root / "cards.toml"
+    if not unreleased:
+        for path in tests + [p for p in (composed_cards, card, pool_cards) if p.is_file()]:
+            if _unreleased.marker_comment_lines(path.read_text(errors="replace")):
+                problems.append(f"{shown(path)}: carries the marker comment of an unreleased task — "
+                                f"it must not be in this repository before the task is released")
+        return problems
+
+    tasks = [m.parent for m in sorted((root / "tasks").rglob(MANIFEST))] if (root / "tasks").is_dir() else []
+    markers = {marker for marker, _ in map(_marker_of, tasks) if marker is not None}
+    all_unreleased = bool(tasks) and all(_has_marker_file(task) for task in tasks)
+
+    def comment_problem(path: Path, line: str, where: str) -> str | None:
+        try:
+            marker = _unreleased.parse_comment(line)
+        except _unreleased.MarkerError as exc:
+            return f"{shown(path)}: the marker comment {where} is malformed: {exc}"
+        if marker is None:
+            return (f"{shown(path)}: its first line is not the task's marker comment, "
+                    f"'# {_unreleased.MARKER_PREFIX} <number> <id>'")
+        if marker not in markers:
+            return f"{shown(path)}: the marker comment {where} is not the marker of a task under tasks/"
+        return None
+
+    def first_line_problems(path: Path, required: bool) -> list[str]:
+        text = path.read_text(errors="replace")
+        found = _unreleased.marker_comment_lines(text)
+        if not found and not required:
+            return []
+        if found and found != [1]:
+            return [(f"{shown(path)}: a marker comment is the file's first line (found on line "
+                     f"{', '.join(str(n) for n in found if n != 1)})")]
+        problem = comment_problem(path, _unreleased.first_line(text), "on its first line")
+        return [problem] if problem else []
+
+    for path in tests:
+        problems += first_line_problems(path, required=all_unreleased and path.name.startswith("test_"))
+    if card.is_file():
+        problems += first_line_problems(card, required=True)
+    if composed_cards.is_file():
+        lines = composed_cards.read_text(errors="replace").splitlines()
+        for n in _unreleased.marker_comment_lines("\n".join(lines)):
+            problem = comment_problem(composed_cards, lines[n - 1], f"on line {n}")
+            problems += [problem] if problem else []
+    if pool_cards.is_file() and not _unreleased.is_marker_comment(
+            _unreleased.first_line(pool_cards.read_text(errors="replace"))):
+        problems.append(f"cards.toml: its first line is not a comment that carries the marker "
+                        f"prefix, '# {_unreleased.MARKER_PREFIX} ...'")
+    return problems
+
+
+# --------------------------------------------------------------------------- #
 # retired form
 # --------------------------------------------------------------------------- #
 def _inside_a_task(folder: Path, root: Path) -> bool:
@@ -510,10 +684,11 @@ def retired_manifests(root: Path) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
-def _lint_task_folder(task_dir: Path) -> list[str]:
-    """Every task battery, the image battery for the folder's Dockerfiles, and placement when
-    the folder lives under a ``tasks/`` root: the same checks the repository walk runs, so a
-    maintainer's one-folder lint is the pull request's."""
+def _lint_task_folder(task_dir: Path, unreleased: bool = False) -> list[str]:
+    """Every task battery, the image battery for the folder's Dockerfiles, placement when
+    the folder lives under a ``tasks/`` root, and the unreleased battery in the caller's
+    mode: the same checks the repository walk runs, so a maintainer's one-folder lint is the
+    pull request's."""
     problems = lint_task(task_dir)
     for dockerfile in DOCKERFILES:
         path = task_dir / dockerfile
@@ -522,6 +697,7 @@ def _lint_task_folder(task_dir: Path) -> list[str]:
     root = tasks_root_of(task_dir)
     if root is not None:
         problems += lint_placement(task_dir, root)
+    problems += lint_unreleased(task_dir, unreleased)
     return problems
 
 
@@ -539,19 +715,35 @@ def unseen_task_folders(tasks_dir: Path) -> list[str]:
     return problems
 
 
-def lint_domain(domain: Path) -> list[str]:
+def lint_domain(domain: Path, unreleased: bool = False) -> list[str]:
     """Policy-lint the repository: every task under tasks/ (task batteries + placement),
     plus every per-task image Dockerfile (environment/Dockerfile, a separate verifier's
     tests/Dockerfile) under tasks/ and templates/ (a template image that bakes in the hidden
     surface would replicate the leak into every instantiated task), plus any folder of
-    either collection still in the retired core/v1 form. Only the collections are walked,
-    never the repository root."""
+    either collection still in the retired core/v1 form, plus the unreleased battery over
+    the task folders, the companion tests and the cards. Only the collections are walked,
+    never the repository root.
+
+    `unreleased=True` is the mode for a root that holds unreleased tasks: a task's
+    workspace, or a checkout of an overlay on this repository. A task that carries a marker
+    file is linted as an unreleased one (the marker well formed, unreleased asset lists
+    accepted), a task without one as a released one, and a root without any marked task is a
+    finding."""
     problems = []
     tasks_dir = domain / "tasks"
+    marked = 0
     if tasks_dir.is_dir():
         for manifest in sorted(tasks_dir.rglob(MANIFEST)):
-            problems += _lint_task_folder(manifest.parent)   # task batteries, images, placement
+            as_unreleased = unreleased and _has_marker_file(manifest.parent)
+            marked += as_unreleased
+            # task batteries, images, placement, the marker
+            problems += _lint_task_folder(manifest.parent, as_unreleased)
         problems += unseen_task_folders(tasks_dir)
+    if unreleased and not marked:
+        problems.append(f"{domain.name}: no task under tasks/ carries {_unreleased.MARKER_FILE} — "
+                        f"`--unreleased` is for a tree that holds an unreleased task "
+                        f"(docs/unreleased-tasks.md)")
+    problems += lint_unreleased_outside(domain, unreleased)
     for collection in COLLECTION_DIRS:
         root = domain / collection
         if not root.is_dir():
@@ -566,7 +758,7 @@ def lint_domain(domain: Path) -> list[str]:
     return problems
 
 
-def lint_paths(paths: list[Path]) -> list[str]:
+def lint_paths(paths: list[Path], unreleased: bool = False) -> list[str]:
     """Lint whatever the caller points at: the repository (or any root holding a
     `tasks/` or `templates/` collection), a single task folder, or a tree holding several
     task folders.
@@ -574,15 +766,21 @@ def lint_paths(paths: list[Path]) -> list[str]:
     The single-task form is what a maintainer runs on one contribution
     (`tasks/<platform>/<slug>/`) before merging; placement is checked whenever the folder
     lives under a `tasks/` root.
+
+    `unreleased` is the mode of battery 8: False for this repository (no marker, no
+    unreleased asset address), True for unreleased tasks. In that mode a task folder, and
+    every task of a folder of task folders, must carry a well-formed marker; a root that
+    holds a `tasks/` collection is linted as `lint_domain` describes (at least one marked
+    task; the others as released ones).
     """
     problems: list[str] = []
     for path in paths:
         path = path.resolve()
         if (path / MANIFEST).is_file():
-            problems += _lint_task_folder(path)          # a single task folder
+            problems += _lint_task_folder(path, unreleased)      # a single task folder
             continue
         if any((path / name).is_dir() for name in COLLECTION_DIRS):
-            problems += lint_domain(path)                # the repository (or a like root)
+            problems += lint_domain(path, unreleased)            # the repository (or a like root)
             continue
         # A container of task folders (e.g. the tasks/ collection itself, or one platform
         # folder), or one folder still in the retired form.
@@ -593,7 +791,7 @@ def lint_paths(paths: list[Path]) -> list[str]:
                             f"nothing to lint")
             continue
         for manifest in found:
-            problems += _lint_task_folder(manifest.parent)
+            problems += _lint_task_folder(manifest.parent, unreleased)
         problems += retired
     return problems
 
@@ -605,6 +803,13 @@ def main(argv: list[str] | None = None) -> int:
                              "(default: this repository)")
     parser.add_argument("--repo", type=Path, default=None,
                         help="deprecated alias for a positional repository root")
+    parser.add_argument("--unreleased", action="store_true",
+                        help="the paths hold unreleased tasks: a task folder must carry a "
+                             "well-formed marker; a root (a task's workspace, a checkout of an "
+                             "overlay) must hold at least one task that does, and its other "
+                             "tasks are linted as released ones; unreleased asset lists are "
+                             "accepted. Without it, a marker or an unreleased asset address is "
+                             "a finding")
     args = parser.parse_args(argv)
 
     targets = list(args.paths)
@@ -613,7 +818,7 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         targets = [DEFAULT_DOMAIN]
 
-    problems = lint_paths(targets)
+    problems = lint_paths(targets, unreleased=args.unreleased)
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems:

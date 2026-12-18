@@ -2,7 +2,7 @@
  "direction": "higher",
  "full_at": 1.0,
  "metric": "design_score",
- "note": "design_score is 0.25 x shape + the shape floor x (0.20 holes + 0.15 flat faces + 0.10 functional geometry + 0.15 placement + 0.10 fit and clearance + 0.05 mass), times public_model_reuse, already on [0, 1]; ratio = score / 1.0, reward = ratio",
- "source": "the oracle's own design_score: the native FreeCAD document built at oracle time by solution/solve.sh from the original parts (the authors' mesh pieces turned triangle for triangle into faceted solids) and the vendor STEPs scores 1.0 through the real extraction and grading path; the grader is deterministic (fixed sampling seed), so full_at = 1.0",
+ "note": "design_score is 0.60 x design recovery (each part shape x holes x flat faces in its own fit, a design counted once, weighted by its graded features) + the recovery floor x (0.10 functional geometry + 0.15 placement + 0.10 fit and clearance + 0.05 mass), times public_model_reuse, already on [0, 1]; ratio = score / 1.0, reward = ratio",
+ "source": "the oracle's own design_score: the native FreeCAD document built at oracle time by solution/solve.sh from the original parts (the authors' mesh pieces turned triangle for triangle into faceted solids) and the vendor STEPs scores 1.0 through the real extraction and grading path; the grader is deterministic (fixed sampling seed), so full_at = 1.0; version 2 (2026-11-25) validated by ale validate run validate-e0511760 from a clean checkout of the frozen tree: untouched 0.0, oracle 1.0, config_frozen 1",
  "value": 1.0
 }
