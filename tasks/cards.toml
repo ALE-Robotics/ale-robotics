@@ -95,6 +95,12 @@ summary = "Write the fallback controller of a mobile Panda: from the exact state
 platforms = ["arm"]
 stages = ["behavior"]
 
+[mixed_box_palletizing]
+title = "Palletize mixed cartons as they arrive"
+summary = "Write a controller for a vacuum-gripper arm that stacks incoming cartons so every carton in each order survives handling and a final tilt test."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [novel_object_6dof_grasp_detection]
 title = "Detect grasps on objects never seen before"
 summary = "Improve a 6-DoF parallel-jaw grasp detector that works from one RGB-D frame of a cluttered table, scored on objects it has never seen."
