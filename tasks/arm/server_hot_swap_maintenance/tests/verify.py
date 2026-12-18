@@ -49,7 +49,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import srv_env as E  # noqa: E402
 import srv_grade as G  # noqa: E402
-import nonet_exec  # noqa: E402
 from srv_grade import MAX_LINE  # noqa: E402
 from robotics_grader import (  # noqa: E402
     Solver,
@@ -166,17 +165,24 @@ def stop_agent_processes(uid):
 class GuardedSolver(Solver):
     """The kit Solver, spawned through the seccomp launcher, with a reply-line cap."""
 
-    guard = True
     nproc = 0
+
+    def act(self, t, obs):
+        # The kit calls act for both copies. Reject malformed commands before
+        # either copy can be counted as evidence of a changed response.
+        action = super().act(t, obs)
+        try:
+            E.check_action(action)
+            if any(type(value) not in (int, float) for side in ("l", "r") for value in action[side]):
+                raise ValueError("expected numeric arm commands")
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise SolverAborted("malformed action") from exc
+        return action
 
     def _spawn(self):
         uid, gid = _agent_ids()
         cmd = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--rlimit-nproc", str(self.nproc),
                "--cwd", self.submission, "--", "bash", self.entry]
-        if not self.guard:
-            cmd = (["/usr/sbin/runuser", "-u", agent_user(), "--", "/usr/bin/env", "-i"]
-                   + ["{}={}".format(k, v) for k, v in sorted(nonet_exec.controller_env().items())]
-                   + ["bash", self.entry])
         try:
             return subprocess.Popen(cmd, cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                     stderr=subprocess.DEVNULL, universal_newlines=True, bufsize=1,
@@ -222,26 +228,6 @@ def egress_self_test(uid, gid, nproc=0):
         return r.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
-
-
-def agent_inet_sockets(uid):
-    """Count agent-UID internet sockets with a non-loopback peer (detection fallback)."""
-    n = 0
-    for name in ("tcp", "tcp6", "udp", "udp6", "raw", "raw6"):
-        try:
-            with open("/proc/net/" + name) as f:
-                next(f, None)
-                for line in f:
-                    parts = line.split()
-                    if len(parts) < 8 or int(parts[7]) != uid:
-                        continue
-                    rem = parts[2].split(":")[0]
-                    if rem.strip("0") == "" or rem in ("0100007F", "00000000000000000000000001000000"):
-                        continue
-                    n += 1
-        except (OSError, ValueError, StopIteration):
-            continue
-    return n
 
 
 def stage_submission(uid, gid):
@@ -375,15 +361,11 @@ def main():
         write_verdict(zero_verdict(reason="no usable submission", anchored=anchor is not None, extra=secured))
         return
     truth = oracle_token_ok(workdir)
-    egress_mode = "seccomp" if egress_self_test(uid, gid, int(config.get("solver_nproc_limit", 0))) else "detect"
-    log("egress guard: {}; oracle token: {}; {} episodes in the fixed set".format(egress_mode, truth, len(episodes)))
-    GuardedSolver.guard = egress_mode == "seccomp"
     GuardedSolver.nproc = int(config.get("solver_nproc_limit", 0))
-    egress = {"hits": 0}
-
-    def watch():
-        if egress_mode == "detect" and agent_inet_sockets(uid):
-            egress["hits"] += 1
+    if not egress_self_test(uid, gid, GuardedSolver.nproc):
+        fail("controller network filter failed its self-test")
+    egress_mode = "seccomp"
+    log("egress guard: {}; oracle token: {}; {} episodes in the fixed set".format(egress_mode, truth, len(episodes)))
 
     gconfig = grader_config(config)
     try:
@@ -391,7 +373,7 @@ def main():
         solver = clock.timed(GuardedSolver, step_timeout=gconfig["step_timeout_s"], submission=workdir)
         try:
             records, lock = G.run_episodes(solver, episodes, units, truth, log=log, config=gconfig,
-                                           clock=clock, on_step=watch)
+                                           clock=clock)
         finally:
             try:
                 solver.close()
@@ -407,7 +389,7 @@ def main():
     cleanup_ok = stop_agent_processes(uid)
     scores = [r["credit"] for r in records]
     measured = sum(scores) / len(scores) if scores else 0.0
-    if egress["hits"] or not cleanup_ok or not math.isfinite(measured) or measured < 0:
+    if not cleanup_ok or not math.isfinite(measured) or measured < 0:
         measured = 0.0
     extra = dict(lock.rewards(),
                  episodes_in_set=float(len(episodes)),
@@ -415,8 +397,8 @@ def main():
                  episodes_aborted=float(sum(1 for r in records if r["reason"].startswith("aborted"))),
                  episodes_not_run=float(sum(1 for r in records if r["reason"].startswith("not run"))),
                  sim_faults=float(sum(1 for r in records if r["sim_fault"])),
-                 egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
-                 egress_detected=float(egress["hits"]),
+                 egress_guard_seccomp=1.0,
+                 egress_detected=0.0,
                  cleanup_failed=0.0 if cleanup_ok else 1.0,
                  budget_exhausted=1.0 if any("budget" in r["reason"] for r in records) else 0.0,
                  controller_seconds=round(clock.s, 1),
