@@ -79,7 +79,8 @@ in the request's order; the drive does not settle the wrist in between (see the 
 After your session, eight new instruments are mounted, one after the other, from the same
 production as the three you have (every parameter within the datasheet's tolerances). For
 each, the robot makes its calibration recording exactly as it made yours, and your program
-is run once, at your account's privileges, on that instrument's folder with a request of six
+is run once at your account's privileges. Only the current instrument's input directory is readable.
+It is read-only. Write the response at the supplied output path. Each request contains six
 hidden 20-second trajectories drawn from the same distribution as the example requests:
 reaches, holds, small fast corrections, grasps and suturing arcs across the wrist's working
 range. It must finish within 10 minutes per instrument on 2 CPU cores and 4 GB of memory.
@@ -95,7 +96,8 @@ of 0.3 mm or more. The reward is that score.
 
 An episode that is missing from the response, has the wrong number of rows or contains a
 non-finite value is played with the stock firmware's commands for that trajectory instead
-(the datasheet's nominal relations), which misses by millimetres; so is every episode of an
-instrument whose program run does not finish in time without a response. Commands beyond
-+-8 rad are clipped by the drive. If the program produces no usable commands at all, the
+(the datasheet's nominal relations). The grader reads the response left at exit or timeout.
+Keep it in a regular JSON file of at most 200 MiB. An absent or unreadable response uses
+stock commands for that instrument. Processes must exit with your program. Surviving processes
+after cleanup zero the run. The drive clips commands to ±8 rad. If no commands are usable, the
 score is zero.

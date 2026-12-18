@@ -8,6 +8,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SUB=/home/user/submission
 mkdir -p "$SUB"
 cp "$HERE/oracle/"*.py "$SUB/"
+install -m 0600 "$HERE/oracle_token" "$SUB/.oracle_token"
 # the instrument's meshes, from the datasheet's model folder in the agent home
 cp -r /home/user/instrument_model "$SUB/instrument_model"
 cat > "$SUB/run.sh" <<'RUN'

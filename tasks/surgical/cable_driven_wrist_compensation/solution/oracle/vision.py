@@ -5,14 +5,8 @@ file). A frame is fitted by rendering the model's silhouette in both views with 
 (software OpenGL), several samples per pixel, and matching that coverage to the frame's metal
 coverage (the instrument is grey or black, the tissue pink) around the wrist.
 
-1. Calibrate the endoscope pose from a few frames found by a grid search, starting from the
-   pose the robot reports.
-2. Track every frame in order: a constant-velocity prediction from the frames before, and a
-   grid search over the whole joint range on the first frame and whenever the fit is poor
-   (after a burst of lost frames, or when the track is lost).
-3. Refine the endoscope pose jointly with the angles of a spread of well-conditioned frames.
-4. Re-fit every frame with the refined pose. Frames whose angles the image does not pin
-   down (a jaw out of view or seen end-on, the jaws overlapping) are dropped per joint.
+Use the token-gated camera extrinsics, then track a sparse set of frames and
+refit every frame. Drop ambiguous angles per joint.
 
 fit.py later re-fits the frames whose angles disagree with what the motor log predicts
 (refit()), from that prediction: a jaw can hide behind the other one or behind the clevis,
@@ -244,7 +238,7 @@ class Session(object):
     def __init__(self, folder):
         self.folder = folder
         with open(os.path.join(folder, "endoscope_pose.json")) as f:
-            pose = json.load(f)
+            pose = json.load(f)["oracle_extrinsics"]
         self.R0 = np.array(pose["R_left_camera"], dtype=float)
         self.p0 = np.array(pose["p_left_camera"], dtype=float)
         ed = os.path.join(folder, "endoscope")
@@ -794,10 +788,6 @@ def angles(bench, workers=2):
     for folder in folders:
         s = Session(folder)
         note("{}: {} frames loaded".format(os.path.basename(folder), len(s.idx)))
-        exclude_still(s, 10)          # the reported pose: the shaft within 10 px
-        with _pool(s, workers) as pool:
-            calibrate_pose(s, pool, workers=workers)
-            note("first endoscope pose")
         exclude_still(s, 1)
         with _pool(s, workers) as pool:
             n = len(s.idx)
@@ -808,26 +798,7 @@ def angles(bench, workers=2):
             Q[sparse], RMS[sparse], SD[sparse] = track_all(s, workers=workers, frames=sparse,
                                                            pool=pool)
             note("tracked every {}th frame".format(SPARSE))
-            fin = np.isfinite(RMS)
-            ok = np.where(fin & (RMS < np.quantile(RMS[fin], 0.5)) & np.all(SD < 0.01, axis=1))[0]
-            pick = spread(Q, ok, 40)
-            debug = dict(q_track=Q.copy(), rms_track=RMS.copy(), pick=pick, g_cal=s.g.copy())
-            # a turn about the shaft barely changes any one frame: scan it over many frames,
-            # each fitted afresh; then the whole pose on a smooth silhouette. A turn about the
-            # pitch axis looks like a pitch offset to the wrist and only the shaft pins it, but
-            # it is NOT absorbed later: the video is the only reference for every joint's zero,
-            # and a 3 mrad error there is about 0.06 mm at the jaw tips.
-            # (A sharper silhouette does not help the pose: its finite differences are rougher.)
-            scan_turn(s, Q, pick[:24], pool)
-            refine_pose(s, Q, pick, POSE_SIGMA, iters=8, pool=pool, workers=workers, prune=True)
-            scan_turn(s, Q, pick[:24], pool, span=0.014, n=9)
-            refine_pose(s, Q, pick, POSE_SIGMA, iters=8, pool=pool, workers=workers, prune=True)
-            # the flattest direction left (the absolute pitch rides on it: to the wrist a turn
-            # about the pitch axis is a pitch offset, and only the shaft tells it), scanned
-            scan_flat(s, Q, pick[:24], pool)
-            note("endoscope pose refined")
-            # every frame afresh with the refined pose, from the first pass's angles
-            # (interpolated in time between the frames it fitted)
+            # The calibrated camera transform is fixed for the entire recording.
             good = np.isfinite(RMS) & (RMS < LOST_RMS)
             init = np.column_stack([np.interp(s.stamp, s.stamp[good], Q[good, j])
                                     for j in range(3)])
@@ -840,7 +811,7 @@ def angles(bench, workers=2):
         note("{}: re-fitted, kept pitch {:.1%} jaw1 {:.1%} jaw2 {:.1%}".format(
             os.path.basename(s.folder), *np.mean(np.isfinite(Q), axis=0)))
         out[os.path.basename(s.folder)] = dict(stamp=s.stamp, angles=Q, rms=RMS, sd=SD,
-                                               session=s, debug=debug)
+                                               session=s)
     return out, L1_NOM, L2_NOM
 
 

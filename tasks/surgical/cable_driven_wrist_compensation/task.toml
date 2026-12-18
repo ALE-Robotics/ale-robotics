@@ -22,12 +22,9 @@ network_mode = "no-network"
 
 # Separate verification: a fresh verifier sandbox with only /home/user/submission restored.
 # setup.sh does not run there, so the example instruments are absent. The grader renders the
-# eight hidden instruments' calibration videos (about 5 minutes on 2 CPUs), runs the
-# submission once per instrument (program_timeout_s = 600 each, tests/grader_config.json) at
-# the agent's UID and simulates 6 x 4000 command periods per instrument (seconds). Eight
-# instruments rather than four: the instruments differ, and a set of eight scores the
-# reference (and any submission) more steadily. 6600 s covers the worst case of 8 x 600 s
-# with margin.
+# eight hidden instruments and simulates their 48 episodes. A measured run took 3346.5 s,
+# including 2752.4 s in the programs. Allow 8 x 600 s plus 1800 s for case generation,
+# rendering, simulation and cleanup, about three times the observed non-program time.
 [verifier]
 timeout_sec = 6600
 environment_mode = "separate"

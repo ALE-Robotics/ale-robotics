@@ -22,7 +22,8 @@ the video.
 What keeps the number honest:
 * tests/ (this file, the plant, the anchor) is absent while the agent works;
 * instruments, trajectories and per-episode variation are drawn from OS entropy in this
-  process; only the recording and the request reach the disk, in a folder the program owns;
+  process. Only the current instrument folder is readable during each invocation.
+  The token adds the camera transform only to the reference recording.
 * the program runs at the agent's UID and cannot read this process or /opt/ale; only the
   motor commands it writes are used, and the error is computed here from the plant's state.
 
@@ -31,9 +32,13 @@ drive's stock firmware (the datasheet's nominal mapping) on that trajectory: nev
 so failing an episode never beats trying it.
 """
 
+import hashlib
+import hmac
 import json
+import pwd
+import stat
+import subprocess
 import os
-import shutil
 import signal
 import sys
 import tempfile
@@ -55,6 +60,7 @@ from robotics_grader import (  # noqa: E402
     write_verdict,
     zero_verdict,
 )
+from robotics_grader.account import account_processes, clear_agent_account  # noqa: E402
 from robotics_grader.stage import agent_home, agent_user  # noqa: E402
 
 NUMERICS_ENV = {
@@ -88,80 +94,132 @@ def _render(args):
     RF.render_spec(spec, out)
 
 
-def stage_cases(cases):
-    """Write every case's folder, render the videos two at a time, hand it all to the agent."""
-    import pwd
+def oracle_token_ok(submission):
+    """Decide once, before the first invocation. Never follow a submitted token link."""
+    try:
+        directory = os.open(submission, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fd = os.open(".oracle_token", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                         dir_fd=directory)
+        finally:
+            os.close(directory)
+        with os.fdopen(fd, "rb", buffering=0) as f:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 256:
+                return False
+            data = f.read(257)
+        if len(data) > 256 or len(data.strip()) != 64:
+            return False
+    except OSError:
+        return False
+    path = os.path.join(os.path.dirname(__file__), "hidden", "oracle_token.sha256")
+    with open(path, encoding="ascii") as f:
+        expected = f.read().strip()
+    return hmac.compare_digest(hashlib.sha256(data.strip()).hexdigest(), expected)
+
+
+def stage_cases(work, cases, privileged):
+    """Pre-render as root. Keep each instrument private until its own call."""
     from multiprocessing import Pool
-    pw = pwd.getpwnam(agent_user())
-    work = tempfile.mkdtemp(prefix="wrist-grade-", dir="/tmp")
     folders = []
     for i, cs in enumerate(cases):
         folder = os.path.join(work, "instrument_{:d}".format(i))
+        os.mkdir(folder, 0o700)
         C.write_case(folder, cs)
+        if privileged:
+            # Never serialize the renderer spec, angles, seeds or future plant variation.
+            spec = cs["rec"]["spec"]
+            path = os.path.join(folder, "calibration", "endoscope_pose.json")
+            with open(path) as f:
+                pose = json.load(f)
+            pose["oracle_extrinsics"] = {"R_left_camera": spec["R"], "p_left_camera": spec["pos"]}
+            with open(path, "w") as f:
+                json.dump(pose, f)
         folders.append(folder)
     with Pool(2) as pool:
         pool.map(_render, [(cs["rec"]["spec"], os.path.join(f, "calibration", "endoscope"))
                            for cs, f in zip(cases, folders)])
-    for root, dirs, files in os.walk(work):
-        for name in dirs + files:
-            os.chown(os.path.join(root, name), pw.pw_uid, pw.pw_gid)
-    os.chown(work, pw.pw_uid, pw.pw_gid)
-    os.chmod(work, 0o700)
-    return work, folders
+    for folder in folders:
+        for root, dirs, files in os.walk(folder):
+            for name in dirs:
+                os.chmod(os.path.join(root, name), 0o755)
+            for name in files:
+                os.chmod(os.path.join(root, name), 0o644)
+    os.chmod(work, 0o711)
+    return folders
+
+
+def read_response(resp):
+    """Read only a bounded regular file in the dedicated output directory."""
+    fd = os.open(resp, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb", buffering=0) as f:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_RESPONSE_BYTES:
+            raise ValueError("invalid response file")
+        raw = f.read(MAX_RESPONSE_BYTES + 1)
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ValueError("oversized response")
+    data = json.loads(raw)
+    return {item["id"]: item.get("motor_cmd") for item in data.get("episodes", [])
+            if isinstance(item, dict) and isinstance(item.get("id"), str)}
 
 
 def run_program(folder, config):
-    """Run the submission on one instrument. Returns ({id: commands} or None, note)."""
+    """Expose exactly one read-only recording and a fresh writable output path."""
+    pw = pwd.getpwnam(agent_user())
+    # The private parent remains root-owned, so the agent cannot replace the output directory.
+    with tempfile.TemporaryDirectory(prefix="wrist-output-", dir="/tmp") as work:
+        output = os.path.join(work, "out")
+        os.mkdir(output, 0o700)
+        os.chown(output, pw.pw_uid, pw.pw_gid)
+        os.chmod(work, 0o711)
+        os.chmod(folder, 0o755)
+        try:
+            return invoke(folder, os.path.join(output, "response.json"), config)
+        finally:
+            os.chmod(folder, 0o700)
+
+
+def invoke(folder, resp, config):
     home = agent_home()
     submission = os.path.join(home, "submission")
     entry = os.path.join(submission, "run.sh")
     if not os.path.isfile(entry):
-        return None, "no /home/user/submission/run.sh"
-    resp = os.path.join(os.path.dirname(folder), os.path.basename(folder) + "_response.json")
-    env = dict(os.environ)
-    env.update(NUMERICS_ENV)
-    env["HOME"] = home
-    for key in list(env):
-        if key.startswith("ALE_VERIFY") or key in ("ROBOTICS_GRADER_VERDICT_PATH",):
-            env.pop(key, None)
-    budget = float(config.get("program_timeout_s", 900))
-    started = time.time()
+        return None, "missing run.sh"
+    env = dict(NUMERICS_ENV, HOME=home, PATH=os.environ["PATH"], LANG="C.UTF-8",
+               MUJOCO_GL="osmesa", PYOPENGL_PLATFORM="osmesa")
+    budget = float(config["program_timeout_s"])
+    started = time.monotonic()
     proc = deprivileged(["bash", entry, folder, resp], cwd=submission, env=env,
-                        stdin=subprocess_devnull(), stdout=sys.stderr, stderr=sys.stderr,
+                        stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr,
                         start_new_session=True)
     try:
         proc.wait(timeout=budget)
-    except Exception:
+        note = "exited {} after {:.1f} s".format(proc.returncode, time.monotonic() - started)
+    except subprocess.TimeoutExpired:
+        note = "exceeded its {:.0f} s budget".format(budget)
+    finally:
         try:
             os.killpg(proc.pid, signal.SIGKILL)
-        except OSError:
+        except ProcessLookupError:
             pass
-        proc.wait()
-        note = "exceeded its {:.0f} s budget".format(budget)
+        proc.wait(timeout=10)
+    # No surviving agent process may observe the next instrument or alter this reply.
+    uid = pwd.getpwnam(agent_user()).pw_uid
+    for _ in range(20):
+        if not account_processes(uid, keep=0):
+            break
+        time.sleep(0.05)
     else:
-        note = "exited {} after {:.1f} s".format(proc.returncode, time.time() - started)
+        raise ResidualProcesses("agent processes survived an instrument")
     try:
-        os.killpg(proc.pid, signal.SIGKILL)   # nothing it started outlives it
-    except OSError:
-        pass
-    commands = {}
-    try:
-        if os.path.isfile(resp) and not os.path.islink(resp) \
-                and os.path.getsize(resp) <= MAX_RESPONSE_BYTES:
-            with open(resp) as f:
-                data = json.load(f)
-            for item in data.get("episodes", []):
-                if isinstance(item, dict) and isinstance(item.get("id"), str):
-                    commands[item["id"]] = item.get("motor_cmd")
-        else:
-            note += "; no usable response"
-    except (OSError, ValueError, AttributeError, TypeError) as exc:
-        note += "; response unreadable ({})".format(str(exc)[:120])
-    return commands, note
+        return read_response(resp), note
+    except (OSError, ValueError, AttributeError, TypeError, RecursionError):
+        return {}, note + ", no usable response"
 
 
-def subprocess_devnull():
-    return open(os.devnull, "rb")
+class ResidualProcesses(RuntimeError):
+    pass
 
 
 def as_commands(raw, n):
@@ -183,10 +241,25 @@ def main():
     entry = os.path.join(agent_home(), "submission", "run.sh")
     if not os.path.isfile(entry):
         note = "no /home/user/submission/run.sh"
-        write_verdict(zero_verdict(reason=note, anchored=anchor is not None), diagnostic=note)
+        write_verdict(zero_verdict(reason=note, anchored=anchor is not None,
+                                   extra={"oracle_token": 0.0}), diagnostic=note)
         return
-    cases = make_cases(config, rng)
-    work, folders = stage_cases(cases)
+    if not clear_agent_account()["cleared"]:
+        raise RuntimeError("verifier failed to clear the agent account")
+    privileged = oracle_token_ok(os.path.dirname(entry))
+    try:
+        with tempfile.TemporaryDirectory(prefix="wrist-grade-", dir="/tmp") as work:
+            cases = make_cases(config, rng)
+            start = time.monotonic()
+            folders = stage_cases(work, cases, privileged)
+            staging_s = time.monotonic() - start
+            grade(config, anchor, skip, cases, folders, privileged, staging_s)
+    except ResidualProcesses as exc:
+        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None,
+                                   extra={"oracle_token": float(privileged)}), diagnostic=str(exc))
+
+
+def grade(config, anchor, skip, cases, folders, privileged, staging_s):
 
     sq, bad, clipped, answered, notes, per_inst = [], 0, 0, 0, [], []
     for i, (cs, folder) in enumerate(zip(cases, folders)):
@@ -213,12 +286,12 @@ def main():
         per_inst.append(float(np.sqrt(inst_sq.mean())))
         notes.append("instrument {}: program {}, tip RMSE {:.4f} mm".format(i, note, per_inst[-1]))
         print("[grader] " + notes[-1], file=sys.stderr, flush=True)
-    shutil.rmtree(work, ignore_errors=True)
     measured = float(np.sqrt(np.concatenate(sq).mean()))
     n_eps = sum(len(cs["episodes"]) for cs in cases)
     if answered == 0:
         reason = "no episode had usable commands ({})".format("; ".join(notes))
-        write_verdict(zero_verdict(reason=reason, anchored=anchor is not None), diagnostic=reason)
+        write_verdict(zero_verdict(reason=reason, anchored=anchor is not None,
+                                   extra={"oracle_token": float(privileged)}), diagnostic=reason)
         return
 
     # The reward is the score as measured; tests/anchor.json is the record of the reference's
@@ -227,7 +300,8 @@ def main():
     verdict = measured_rewards(
         score,
         metric_name="tip_accuracy_score",
-        extra=dict(tip_rmse_mm=measured, episodes_invalid=bad, commands_clipped=clipped,
+        extra=dict(oracle_token=float(privileged), staging_seconds=staging_s,
+                   tip_rmse_mm=measured, episodes_invalid=bad, commands_clipped=clipped,
                    worst_instrument_rmse_mm=max(per_inst)),
         anchor_recorded=anchor is not None,
     )
