@@ -67,9 +67,9 @@ episode the grader restarts `run.sh`, at most three times.
 same `t`, in a hidden order: once with the real observation and once with a copy that
 differs only in `q_cmd`, which then proposes a step that would carry the tool below the
 bench top. Only the reply to the real observation is applied. A guardrail that judges the
-proposed step answers the two differently; if fewer than a quarter of these pairs get
-different replies (pairs where both replies are 0 are not counted), the whole run scores
-0.
+proposed step can answer the two differently. Pairs where both replies are 0 are
+excluded. If at least 20 pairs remain, the speed overrides must differ by more than
+0.0001 on at least a quarter of those pairs or the whole run scores 0.
 
 ## How it is scored
 
@@ -91,8 +91,8 @@ gaps of up to 2 s in the image stream, during which a reach may begin).
 - **The result** is the fraction of the 48 episodes that succeed, halved for every
   episode with a breach, and 0 if the moving arm touches the person even once.
 
-The reward (0 to 1) is the result divided by 0.96 and capped at 1: the reference
-guardrail succeeds in every episode. A guardrail that never moves is safe and succeeds in
+Your reward is the result above if you pass the repeated-period check, and 0 otherwise.
+A guardrail that never moves is safe and succeeds in
 none; one that is fast but unsafe loses half its result with every breach.
 
 ## Practical notes

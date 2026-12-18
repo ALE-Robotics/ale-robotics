@@ -171,8 +171,8 @@ gaps of up to 2 s, and a reach may begin while it is out.
 - An episode **succeeds** when it has no breach and its progress at the end of the 60 s
   is at least its quota.
 - Result = (episodes that succeed / 48) x 0.5 ^ (episodes with a breach), and 0 if rule 3
-  is broken once anywhere. The reward is the result / 0.96, capped at 1 (the reference
-  succeeds in every episode).
+  is broken once anywhere. Your reward is this result if you pass the repeated-period
+  check in the instructions, and 0 otherwise.
 
 ## 9. Recorded sessions (`logs/`)
 
