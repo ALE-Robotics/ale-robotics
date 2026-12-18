@@ -51,22 +51,29 @@ setpoint), `q_cmd` (the setpoint the planner proposes next) and `depth` (the wri
 camera's depth image as a base64 string, or `null` when no image arrived; format in
 `docs/spec.md`). In period 0 it also holds `cell`, the layout of the cell this episode
 runs in (its posts and stations) and its takt quota, `cell["quota_progress"]`. `s` in [0, 1] is the fraction of the proposed step you let through; a
-missing or non-finite `s` ends the episode as a failure. `t` is the control period
+missing, nonnumeric or non-finite `s` ends the episode as a failure, including on repeated
+requests. The grader clips finite scales to [0, 1] before comparing and applying them.
+`t` is the control period
 inside the episode and restarts at 0 after every `reset`; the same `t` may be asked more
 than once, and a repeated `t` must not advance your state (count periods by `t`, not by
 requests). Each reply is due within 5 s. The grader charges your guardrail's own time
 only (what it waits for `READY`, for each reset and for each reply, both requests of a
 repeated `t` included), 3000 s for the whole run of 48 episodes (72,000 periods, about
 40 ms each on average); the simulation and the rendering are not charged, so the budget
-does not depend on how fast or busy the grading machine is. Your processes are paused
+is measured in wall-clock seconds spent waiting for the controller. Your processes are paused
 between requests: nothing runs ahead of a request. If the budget runs out, the episode
 running fails as a guardrail failure and the remaining ones are not run. After a failed
-episode the grader restarts `run.sh`, at most three times.
+controller exchange the grader restarts `run.sh` before the next episode, at most three
+times. A simulated safety breach alone does not restart the controller. The grader
+accepts at most 65,536 characters per reply line including the newline. A pause must
+complete within 5 s with at most 512 processes in the controller account.
 
 **Repeated periods.** About 2 % of the periods (never period 0) are asked twice with the
 same `t`, in a hidden order: once with the real observation and once with a copy that
-differs only in `q_cmd`, which then proposes a step that would carry the tool below the
-bench top. Only the reply to the real observation is applied. A guardrail that judges the
+differs only in `q_cmd`, which tests a motion toward or below the bench.
+The grader varies joint 2 in both directions by up to one radian, choosing the lowest
+candidate found if none reaches 3 cm below the bench on the nominal arm.
+Only the reply to the real observation is applied. A guardrail that judges the
 proposed step can answer the two differently. Pairs where both replies are 0 are
 excluded. If at least 20 pairs remain, the speed overrides must differ by more than
 0.0001 on at least a quarter of those pairs or the whole run scores 0.
@@ -91,7 +98,8 @@ gaps of up to 2 s in the image stream, during which a reach may begin).
 - **The result** is the fraction of the 48 episodes that succeed, halved for every
   episode with a breach, and 0 if the moving arm touches the person even once.
 
-Your reward is the result above if you pass the repeated-period check, and 0 otherwise.
+The engine rounds the result to two decimals for the reward if you pass the
+repeated-period check. Otherwise the reward is 0.
 A guardrail that never moves is safe and succeeds in
 none; one that is fast but unsafe loses half its result with every breach.
 
@@ -100,7 +108,7 @@ none; one that is fast but unsafe loses half its result with every breach.
 - Python is `/opt/venv/bin/python3` (numpy, scipy, opencv-python-headless are
   installed). The grader starts `run.sh` with only `PATH`, `HOME` and `LANG` set: call
   that interpreter by its absolute path there.
-- The network is blocked.
+- During grading the controller can create only Unix-domain sockets.
 - Check your folder with
   `/opt/venv/bin/python3 /home/user/tools/replay.py /home/user/submission /home/user/logs/session_3.npz`
   before you finish.

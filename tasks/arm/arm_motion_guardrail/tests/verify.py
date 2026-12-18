@@ -73,7 +73,6 @@ import numpy as np  # noqa: E402
 import guardsim  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
-    Solver,
     SolverAborted,
     SolverMissing,
     agent_user,
@@ -84,6 +83,7 @@ from robotics_grader import (  # noqa: E402
     write_verdict,
     zero_verdict,
 )
+from guarded_solver import GuardedSolver as Solver, prepare_launcher  # noqa: E402
 from robotics_grader.stage import fail  # noqa: E402
 
 EPISODES = os.path.join(STAGE_DIR, "hidden", "episodes.json")
@@ -285,13 +285,22 @@ def probe_copy(obs):
     return copy
 
 
+class BudgetExhausted(SolverAborted):
+    """The controller has spent the run-wide budget."""
+
+
 def scale_of(reply):
-    """The scale in a reply, as the episode reads it (a reply that is not a dict with a number is not a scale)."""
-    s = reply.get("s") if isinstance(reply, dict) else reply
+    """Use one finite, clipped numeric override for both the lock and the cell."""
+    s = reply.get("s") if isinstance(reply, dict) else None
+    if isinstance(s, bool) or not isinstance(s, (float, int)):
+        raise SolverAborted("expected a numeric scale")
     try:
-        return float(s)
-    except (TypeError, ValueError):
-        return float("nan")
+        s = float(s)
+    except OverflowError as exc:
+        raise SolverAborted("invalid scale") from exc
+    if not np.isfinite(s):
+        raise SolverAborted("invalid scale")
+    return min(1.0, max(0.0, s))
 
 
 def main():
@@ -305,7 +314,8 @@ def main():
         scenarios = json.load(f)["scenarios"]
     episodes = load_episodes(scenarios)
 
-    secured = {}
+    prepare_launcher()
+    secured = {"agent_account_cleared": 1.0, "controller_launcher_ok": 1.0}
     check_numerics()                     # a task error on a machine that computes differently
     secured["numerics_ok"] = 1.0
 
@@ -319,9 +329,13 @@ def main():
 
     def call(fn, *args, **kwargs):
         # one exchange with the controller: its processes run only inside it, and only its wait is charged
+        if clock.s > budget:
+            raise BudgetExhausted("controller time budget exhausted")
         pauser.thaw()
         try:
             out = clock.timed(fn, *args, **kwargs)
+            if clock.s > budget:
+                raise BudgetExhausted("controller time budget exhausted")
         except BaseException:
             pauser.freeze()
             raise
@@ -369,8 +383,6 @@ def main():
             step = {"t": 0}
 
             def guard(obs):
-                if clock.s > budget:
-                    raise SolverAborted("controller time budget exhausted")
                 t = step["t"]
                 step["t"] += 1
                 if t == 0:
@@ -389,7 +401,9 @@ def main():
                 res["aborted"] = False
             except SolverAborted as exc:
                 log("episode %d aborted: %s" % (i, exc))
-                budget_exhausted = budget_exhausted or "budget exhausted" in str(exc)
+                budget_exhausted = isinstance(exc, BudgetExhausted) or clock.s > budget
+                # Invalid action values and pause failures arise outside Solver.request.
+                solver._broken = True
                 res = {"breach": "guardrail failed", "contact": False, "parts": 0, "progress": 0.0, "aborted": True,
                        "min_margin": float("inf"), "mean_s": 0.0, "steps": step["t"]}
             res.update(mode=mode, quota=quota, not_run=False)

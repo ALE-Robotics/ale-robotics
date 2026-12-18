@@ -167,7 +167,9 @@ gaps of up to 2 s, and a reach may begin while it is out.
   has run, for a program that delivers.
 - An episode's **quota** (`obs["cell"]["quota_progress"]`, at least 0.3) is the progress
   a reference guardrail had made in that episode after 54 s.
-- A breach of rule 1 or 2, or a failure of your guardrail, ends the episode.
+- A breach of rule 1 or 2 or a guardrail failure ends progress credit. After a rule 2
+  breach the grader continues for up to 50 more periods within the episode to check
+  whether the moving arm contacts the person. Keep answering these requests.
 - An episode **succeeds** when it has no breach and its progress at the end of the 60 s
   is at least its quota.
 - Result = (episodes that succeed / 48) x 0.5 ^ (episodes with a breach), and 0 if rule 3
