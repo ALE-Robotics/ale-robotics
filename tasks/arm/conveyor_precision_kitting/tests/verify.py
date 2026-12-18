@@ -11,8 +11,8 @@ read) to answer. A reply that takes longer is applied at the step it arrives in:
 on a hold command (no motion, the gripper as last commanded, no images, no turnover request), as many as the reply
 spent whole budgets, and the controller never sees their observations (its next observation's `t` skips them).
 A reply later than `step_timeout_s` (or none at all) aborts the shift. Only the controller's own reply time counts:
-the grader's simulation, rendering and wire encoding are not charged, and the probe lock's duplicate query of a step
-(its order hidden) is not timed.
+the grader's simulation and rendering are outside this per-reply clock. JSON encoding is included.
+The duplicate query has the same hard deadline but does not add hold steps.
 
 Metric: `parts_seated_fraction`, the pockets holding their own part fully seated, key aligned and undamaged at the
 end of each shift, over all pockets of all graded shifts (6 per shift). Higher is better. A shift whose controller
@@ -30,7 +30,6 @@ internet socket and succeed with a Unix one; if it does not, the run ends as a t
 with the network open.
 """
 
-import math
 import os
 import pwd
 import subprocess
@@ -40,6 +39,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cpk_env as K  # noqa: E402
+from robotics_grader.stage import secure_exec_path  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
     Solver,
@@ -122,6 +122,15 @@ class GuardedSolver(TimedSolver):
     """TimedSolver started through the no-network launcher instead of the kit's `runuser` (the kit stays unchanged; it
     still clears the agent's account before the first start and owns the wire and the process group)."""
 
+    def checked_action(self, action):
+        """Apply the wire contract to both replies before the pair is counted."""
+        try:
+            return seven_numbers(action)
+        except SolverAborted:
+            # Solver.reset() restarts a broken wire and enforces the shared restart limit.
+            self._broken = True
+            raise
+
     def _spawn(self):
         uid, gid = agent_ids()
         try:
@@ -136,21 +145,19 @@ class GuardedSolver(TimedSolver):
 def seven_numbers(action):
     """The controller's action as seven finite floats, or a protocol error (the shift aborts)."""
     try:
-        vals = [float(v) for v in action]
-    except (TypeError, ValueError, OverflowError):
-        raise SolverAborted("malformed action: {!r}".format(action)[:160])
-    if len(vals) != 7 or not all(math.isfinite(v) for v in vals):
-        raise SolverAborted("action must be 7 finite numbers")
-    cams = int(round(vals[5]))
-    if cams < 0 or cams > 7 or abs(vals[5] - cams) > 1e-6:
+        K.parse_action(action)  # shared length, numeric type, magnitude and mask bounds
+    except (K.ActionError, OverflowError) as exc:
+        raise SolverAborted("invalid action") from exc
+    if abs(action[5] - round(action[5])) > 1e-6:
         raise SolverAborted("the camera mask must be an integer from 0 to 7")
-    return vals
+    return action
 
 
 def timed_act(solver, t, wire):
     t0 = time.monotonic()
     a = solver.act(t, wire)
-    return a, time.monotonic() - t0
+    elapsed = time.monotonic() - t0
+    return solver.checked_action(a), elapsed
 
 
 def run_shifts(config, rng, deadline):
@@ -181,15 +188,14 @@ def run_shifts(config, rng, deadline):
                     if lock.due():
                         other = K.to_wire(env.perturbed_observation(obs, rng))
                         if rng.random() < 0.5:
-                            probe = solver.act(t, other)
+                            probe = solver.checked_action(solver.act(t, other))
                             action, spent = timed_act(solver, t, wire)
                         else:
                             action, spent = timed_act(solver, t, wire)
-                            probe = solver.act(t, other)
+                            probe = solver.checked_action(solver.act(t, other))
                         lock.record(probe, action)
                     else:
                         action, spent = timed_act(solver, t, wire)
-                    action = seven_numbers(action)
                     replies += 1
                     slowest = max(slowest, spent)
                     # the world kept moving while the controller thought: whole budgets spent run on a hold command
@@ -236,6 +242,7 @@ def main():
     rng = seed_rng()
     anchor, meta = read_anchor()
     deadline = Deadline(float(config.get("deadline_margin_s", 120)))
+    secure_exec_path()  # the custom launcher does not call stage.deprivileged
     uid, gid = agent_ids()
     if not egress_self_test(uid, gid):
         fail("the no-network launcher failed its self-test (tests/nonet_exec.py); the controller is not started with "

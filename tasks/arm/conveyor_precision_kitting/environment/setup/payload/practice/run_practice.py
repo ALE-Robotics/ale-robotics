@@ -6,13 +6,12 @@ Starts `bash run.sh` in the submission folder, waits for READY, sends {"type": "
 {"type": "act", "t": t, "obs": ...} and applies the reply's action to the practice cell, until the shift is over,
 then {"type": "close"}. Prints what the kit inspection reports per pocket and how many parts were lost.
 
-Timing as in grading: the practice cell itself does not wait (see client.py). Each control step has 0.1 s of
+The practice cell does not wait (see client.py). Each control step has 0.1 s of
 wall-clock time from when the cell sends an observation until the next step request reaches it; for every whole
 0.1 s a reply took, the cell first runs one hold step (no motion, the gripper as last commanded, no images, no
 turnover request), and your controller never sees those steps' observations. This tool adds only the relay to your
-controller (a few milliseconds) and reports the reply times and hold steps. Like the grader, it aborts the shift on a
-reply later than 5 s. (The practice cell runs on this machine, the agent sandbox; the grader measures on its own
-4-CPU verifier.)
+controller and reports the reply times and hold steps. The runner checks the 5 s limit after a reply
+arrives. A stalled read can block this practice client. Grading enforces a deadline during the read.
 
 EACH RUN USES ONE OF THE SESSION'S PRACTICE SHIFTS (see /run/kitcell/practice_status.json). The shift is spent as
 soon as it starts, also if your controller crashes. Practice shifts are fixed cell layouts, never a graded shift.

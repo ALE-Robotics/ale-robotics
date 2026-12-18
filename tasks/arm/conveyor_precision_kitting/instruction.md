@@ -23,10 +23,10 @@ shift, while the belt runs.
   downstream kit inspection counts, and the ranges within which the real station differs from its drawing every
   shift. Read it first. `~/cell/cell_data.py` holds its numbers as Python.
 - `~/practice/run_practice.py`: runs your submission on **one practice shift of the real station** through the
-  same wire and timing rules as the grader, and prints what the kit inspection found per pocket and how many parts
+  same wire, without repeated queries, and prints what the kit inspection found per pocket and how many parts
   were lost; it can also save the images your controller received (`--video out.mp4`) and a log
   (`--log out.jsonl`). `~/practice/client.py` lets you drive a practice shift yourself, step by step, but **the practice
-  station does not wait either**: it applies the same 0.1 s reply rule as the grader (below), a step request later
+  station does not wait either**. Its 0.1 s rule includes the practice client and relay time. A step request later
   than 30 s ends the shift, and a practice shift ends after 90 s of wall-clock time (the reference controller needs
   about 50 s). **The whole session has 1 practice shift**
   (`/run/kitcell/practice_status.json`); a shift is spent when it starts. There is no simulator of the station on
@@ -53,18 +53,22 @@ The observation and the action are the ones in `datasheet.md` (section 2 and 7);
 "uint8", "shape": [H, W, 3], "b64": <base64 of the raw RGB bytes, row-major>}`.
 
 **The station does not wait for your controller.** Every control step your controller has **0.1 s** to reply,
-measured on the grader's clock from the moment the observation is sent until your reply is read. A reply that takes
+measured from the start of the grader's JSON request encoding until the reply has been decoded, before action validation. A reply that takes
 longer is applied when it arrives: before it, the station runs one *hold* step (no motion, the gripper as last
 commanded, no images, no turnover request) for every whole 0.1 s the reply took, and your controller never sees those
 steps' observations (the next observation's `t` skips them). Hold commands also go through the
-station's command latency. A reply later than 5 s ends the shift. The grader runs
-on a machine with 4 CPUs (x86-64, about the speed of a current server core) with your controller alone on them while
-it thinks; the reference controller needs a few milliseconds per step on average and under 30 ms at its slowest. On top of
-this, the station's own command latency of 2 to 4 control steps applies (`datasheet.md`, section 2).
+station's command latency. Each request has a separate 5 s limit from the start of writing the encoded
+request until a reply line arrives. A missed deadline ends the shift. The verifier has 4 CPUs.
+The station's own command latency of 2 to 4 steps also applies (`datasheet.md`, section 2).
+
+The whole verification phase has a 7200 s wall-clock limit, including simulation and rendering.
+The grader reserves the final 120 s for shutdown. At the next shift or step check after its working
+budget expires, it scores the current kit as it stands. All remaining pockets stay in the denominator.
 
 Now and then the grader asks the same step `t` a second time with a slightly different observation: the observation
 of the arm a few milliradians away (joint readings, hand pose and the images taken) and a slightly different wrench;
-only the reply to the real observation is applied and only that reply is timed, and a controller whose replies never
+both replies must meet the action and 5 s limits. Only the real reply is applied and incurs hold steps.
+A controller whose replies never
 depend on its observation scores nothing. If any pairs are tested, at least 10% must differ by more than
 0.0001 in at least one action component or the entire run scores zero.
 Answer each request from the observation it carries. A repeated `t` does

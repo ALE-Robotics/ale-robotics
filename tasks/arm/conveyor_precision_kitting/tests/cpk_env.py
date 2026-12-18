@@ -1018,6 +1018,8 @@ class CellEnv(object):
             return False
         px, py, pyaw = self.pockets[k]
         p, R = self.part_pose(i)
+        if not np.isfinite(p).all() or not np.isfinite(R).all():
+            return False
         if math.hypot(p[0] - px, p[1] - py) > SEAT_XY:
             return False
         if abs(p[2] - (self.floor_z + H_PART / 2)) > SEAT_Z:

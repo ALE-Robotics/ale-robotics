@@ -15,8 +15,9 @@ base stands at (-0.56, 0, 0.80) facing +x. Yaw is measured about +z from +x. Qua
 - A shift has one empty kit tray in the kit station and **8 parts** that the feeder puts on the belt one at a time:
   one part of each of the six variants plus two spares of random variants, in random order.
 - The first part is released 20 to 26 s into the shift, each next one 52 to 62 s after the one before it.
-- The shift ends 60 s after the last part has left the pick zone (or earlier on a safety stop, section 9). Then the
-  kit goes to the downstream inspection (section 8).
+- The shift ends 60 s after the last part's latest projected exit from the pick zone, or earlier on a safety
+  stop (section 9). The projection uses the release time, the distance to the end of the zone and the shift's
+  base speed reduced by the maximum wobble and drift. The kit then goes to inspection (section 8).
 - Each shift has its own belt speed and drift, command latency, arm response, lamp brightness and colour, part
   shades, part and tray surface condition, kit placement, part poses and real camera mounts (section 10).
 
@@ -179,7 +180,7 @@ their colour (each of red, green and blue by up to ±6 %).
 
 At the end of the shift each pocket is inspected. A pocket counts as **seated** when a part of its own variant lies
 in it right side up with its bottom face within 0.6 mm of the pocket floor, its centre within 1.2 mm of the pocket's
-centre, tilted by less than 2°, its yaw within 3° of the pocket's (so its key is in the key boss), at rest, not
+centre, tilted by at most 2°, its yaw within 3° of the pocket's, moving at less than 0.01 m/s, not
 touched by the gripper, and not damaged (section 5). Anything else in a pocket area reads **unseated**, a seated but
 damaged part reads **damaged**, and an empty pocket **empty**. Only seated pockets count. A part lying on its
 chamfer or on a key boss can look placed from above.
