@@ -78,10 +78,11 @@ initial dither.
 
 ## How it is graded
 
-After your session, eight new instruments are mounted, one after the other, from the same
-production as the three you have (every parameter within the datasheet's tolerances). For
-each, the robot makes its calibration recording exactly as it made yours, and your program
-is run once at your account's privileges. Only the current instrument's input directory is readable.
+After your session the grader replays a fixed panel of eight previously unseen instruments
+from the same production as the three examples. Each was calibrated in the same way as
+the examples. Every submission receives the same recordings, requests and physical
+variations in the same order. Your program runs once per instrument at your account's
+privileges. Only the current instrument's input directory is readable.
 It is read-only. Write the response at the supplied output path. Each request contains six
 hidden 20-second trajectories drawn from the same distribution as the example requests:
 reaches, holds, small fast corrections, grasps and suturing arcs across the wrist's working

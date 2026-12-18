@@ -3,7 +3,7 @@
 Pattern: artifact_rollout. The submission is a program. The grader mounts several hidden
 instruments, each new and different (plant.random_instrument: cable ratios, coupling, motor
 offsets, servo lags and lost motion within the datasheet's tolerances). For each
-it records the calibration recording the robot makes after a mount (case.py: two minutes of
+it replays the archived calibration recording made after a mount (case.py: two minutes of
 stock-firmware motion, the stereo endoscope's video rendered here, the endoscope pose the robot
 reports), hands it with a request of hidden trajectories to the program, run once at the
 agent's UID (`robotics_grader.deprivileged`), and plays the returned motor-command sequences
@@ -21,8 +21,8 @@ the video.
 
 What keeps the number honest:
 * tests/ (this file, the plant, the anchor) is absent while the agent works;
-* instruments, trajectories and per-episode variation are drawn from OS entropy in this
-  process. Only the current instrument folder is readable during each invocation.
+* instruments, trajectories and per-episode variation are frozen in the private panel.
+  Only the current instrument folder is readable during each invocation.
   The token adds the camera transform only to the reference recording.
 * the program runs at the agent's UID and cannot read this process or /opt/ale; only the
   motor commands it writes are used, and the error is computed here from the plant's state.
@@ -48,14 +48,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np  # noqa: E402
 
-import case as C  # noqa: E402
 import plant as P  # noqa: E402
-import render_frames as RF  # noqa: E402
+from review.panel_io import ROOT, check_config, require, sha, stage  # noqa: E402
+from review.select_panel import read, verify_panel  # noqa: E402
 from robotics_grader import (  # noqa: E402
     deprivileged,
     measured_rewards,
     read_anchor,
-    seed_rng,
     stage_config,
     write_verdict,
     zero_verdict,
@@ -79,19 +78,17 @@ def tip_sq_errors(inst, desired_joints, actual_joints, skip):
     return np.concatenate([np.sum((d1 - a1) ** 2, axis=1), np.sum((d2 - a2) ** 2, axis=1)])
 
 
-def make_cases(config, rng):
-    """Hidden instruments, their recordings and requests, from 64-bit OS-entropy seeds."""
-    return [C.make_case(np.random.default_rng(rng.seed(bits=64)),
-                        int(config.get("episodes_per_instrument", 6)),
-                        float(config.get("episode_seconds", 20.0)),
-                        float(config.get("friction_spread", 0.03)),
-                        float(config.get("lag_spread", 0.03)))
-            for _ in range(int(config.get("instruments", 4)))]
+PANEL_SHA256 = "c3d12183b54bf8336be08dcea4e1db5e231f1c9b37c408766bfa82373f26f773"
 
 
-def _render(args):
-    spec, out = args
-    RF.render_spec(spec, out)
+def fixed_panel(config, work, privileged):
+    check_config(config)
+    base = ROOT / "hidden"
+    manifest = base / "panel.json"
+    require(sha(manifest) == PANEL_SHA256, "unregistered panel")
+    panel = read(manifest)
+    verify_panel(panel, "official")
+    return stage(base / "bundles", panel["build"]["records"], work, privileged)
 
 
 def oracle_token_ok(submission):
@@ -116,37 +113,6 @@ def oracle_token_ok(submission):
     with open(path, encoding="ascii") as f:
         expected = f.read().strip()
     return hmac.compare_digest(hashlib.sha256(data.strip()).hexdigest(), expected)
-
-
-def stage_cases(work, cases, privileged):
-    """Pre-render as root. Keep each instrument private until its own call."""
-    from multiprocessing import Pool
-    folders = []
-    for i, cs in enumerate(cases):
-        folder = os.path.join(work, "instrument_{:d}".format(i))
-        os.mkdir(folder, 0o700)
-        C.write_case(folder, cs)
-        if privileged:
-            # Never serialize the renderer spec, angles, seeds or future plant variation.
-            spec = cs["rec"]["spec"]
-            path = os.path.join(folder, "calibration", "endoscope_pose.json")
-            with open(path) as f:
-                pose = json.load(f)
-            pose["oracle_extrinsics"] = {"R_left_camera": spec["R"], "p_left_camera": spec["pos"]}
-            with open(path, "w") as f:
-                json.dump(pose, f)
-        folders.append(folder)
-    with Pool(2) as pool:
-        pool.map(_render, [(cs["rec"]["spec"], os.path.join(f, "calibration", "endoscope"))
-                           for cs, f in zip(cases, folders)])
-    for folder in folders:
-        for root, dirs, files in os.walk(folder):
-            for name in dirs:
-                os.chmod(os.path.join(root, name), 0o755)
-            for name in files:
-                os.chmod(os.path.join(root, name), 0o644)
-    os.chmod(work, 0o711)
-    return folders
 
 
 def read_response(resp):
@@ -241,7 +207,6 @@ def as_commands(raw, n):
 
 def main():
     config = stage_config()
-    rng = seed_rng()
     anchor, _ = read_anchor()
     skip = int(round(float(config.get("skip_seconds", 0.25)) / P.DT))
     entry = os.path.join(agent_home(), "submission", "run.sh")
@@ -255,9 +220,8 @@ def main():
     privileged = oracle_token_ok(os.path.dirname(entry))
     try:
         with tempfile.TemporaryDirectory(prefix="wrist-grade-", dir="/tmp") as work:
-            cases = make_cases(config, rng)
             start = time.monotonic()
-            folders = stage_cases(work, cases, privileged)
+            cases, folders = fixed_panel(config, work, privileged)
             staging_s = time.monotonic() - start
             grade(config, anchor, skip, cases, folders, privileged, staging_s)
     except ResidualProcesses as exc:
