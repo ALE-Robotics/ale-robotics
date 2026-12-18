@@ -10,14 +10,15 @@ from robotics_grader import (ProbeLock, SolverAborted, SolverMissing, read_ancho
 from isolated_solver import IsolatedSolver
 from scoring import score_verdict, diagnostic_verdict
 from numerics_check import verify_numerics
-from reference import is_reference_episode, TrustedReferenceSolver, reference_observation
+from reference import (is_reference_episode, oracle_token_ok, TrustedReferenceSolver,
+                       reference_observation)
 
 
 def main(single_set=False):
     verify_numerics()
     config = stage_config()
     rng = seed_rng()
-    privileged = is_reference_episode()
+    privileged = is_reference_episode() and oracle_token_ok()
     solver_type = TrustedReferenceSolver if privileged else IsolatedSolver
     observe = reference_observation if privileged else None
     lock = ProbeLock(rng, pass_fraction=config["probe_pass_fraction"])
@@ -28,6 +29,7 @@ def main(single_set=False):
     aborted = 0
     metadata = {"single_set_diagnostic": int(single_set),
                 "action_limit": action_limit, "privileged_reference": int(privileged),
+                "oracle_token": int(privileged),
                 "diagnostic_only": int(single_set)}
     try:
         with solver_type(step_timeout=config["step_timeout_s"]) as solver:

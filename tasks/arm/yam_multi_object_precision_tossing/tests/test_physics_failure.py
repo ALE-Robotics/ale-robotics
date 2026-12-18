@@ -11,12 +11,14 @@ import verify
 from workcell import ArenaRound, NumericalPhysicsError
 
 
-@pytest.mark.parametrize('privileged', [False, True])
+@pytest.mark.parametrize('provenance, token', [(False, False), (False, True), (True, False), (True, True)])
 @pytest.mark.parametrize('failed', [{3}, set(range(64))])
-def test_verifier_preserves_other_layouts(monkeypatch, privileged, failed):
+def test_verifier_preserves_other_layouts(monkeypatch, provenance, token, failed):
+    privileged = provenance and token
     monkeypatch.setenv('ALE_STAGE_DIR', str(Path(__file__).parent))
     monkeypatch.setattr(verify, 'verify_numerics', lambda: None)
-    monkeypatch.setattr(verify, 'is_reference_episode', lambda: privileged)
+    monkeypatch.setattr(verify, 'is_reference_episode', lambda: provenance)
+    monkeypatch.setattr(verify, 'oracle_token_ok', lambda: token)
     resets = []
 
     class Solver:
@@ -34,6 +36,7 @@ def test_verifier_preserves_other_layouts(monkeypatch, privileged, failed):
     layouts = []
 
     def run(seed, other_seed, solver, lock, **kwargs):
+        assert kwargs['observe'] is (verify.reference_observation if privileged else None)
         index = len(layouts)
         layouts.append(seed)
         if index in failed:
@@ -50,7 +53,7 @@ def test_verifier_preserves_other_layouts(monkeypatch, privileged, failed):
     assert metrics['episodes'] == 64
     assert metrics['episodes_aborted'] == len(failed)
     assert metrics['completion_fraction'] == pytest.approx(3 * (64-len(failed)) / 832)
-    assert metrics['privileged_reference'] == int(privileged)
+    assert metrics['privileged_reference'] == metrics['oracle_token'] == int(privileged)
     diagnostics = json.loads(extra['diagnostic'])
     for index in failed:
         assert diagnostics[index]['aborted'] == 'NumericalPhysicsError'

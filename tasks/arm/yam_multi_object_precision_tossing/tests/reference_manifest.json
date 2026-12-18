@@ -8,7 +8,7 @@
     "learned-games.json": "ccacae768b2650d3cd557d844bf646f53de5acc8ba4cc86077b3f84b6f417a65",
     "learned-grips.json": "1891416f25937c723d217e62814959e44213d5ee8dc36b49ac40092150611945",
     "manipulation.py": "d9cd29257aed1fc69c59e14f91a426eac445e348f31f00bd91de4cf09d7cbac9",
-    "solve.sh": "877b9b245002b9a3c0b89022c3191a4770ff52f33f5aaf09ccc2e2e0db554b8d",
+    "solve.sh": "a77ab3c94578e11ee3bb6977127c8391eb5aba0d21c59b2546fba7a813a88ed8",
     "wood_reference.py": "49ed8457f29d02553768ee0bdf6b6c5cf0c20c0fef448fd087a5338628cff14b"
   },
   "calibration": "Large-ring release advanced by 8 ms for the implicit integrator introduced in 6dba8c4a; other historical motion parameters unchanged."

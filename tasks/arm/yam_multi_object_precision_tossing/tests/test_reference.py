@@ -9,6 +9,19 @@ from unittest.mock import patch
 import reference
 
 
+class TokenTests(unittest.TestCase):
+    def test_reference_credential(self):
+        source = Path(__file__).resolve().parents[1] / 'solution'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / '.oracle_token'
+            self.assertFalse(reference.oracle_token_ok(tmp))
+            for value in (b'', b'X' * 64, bytes([255]) * 64, b'x' * 257):
+                path.write_bytes(value)
+                self.assertFalse(reference.oracle_token_ok(tmp))
+            path.write_bytes((source / 'oracle_token').read_bytes())
+            self.assertTrue(reference.oracle_token_ok(tmp))
+
+
 @unittest.skipUnless(os.geteuid() == 0, 'requires disposable root test container')
 class ReferenceTests(unittest.TestCase):
     def setUp(self):
@@ -96,10 +109,15 @@ class ReferenceTests(unittest.TestCase):
             self.skipTest('requires task image private physics runtime')
         self.provenance()
         source = Path(__file__).resolve().parent.parent / 'solution'
+        installed = self.root / 'installed'
+        installed.mkdir()
+        for name in reference.RUNTIME_FILES:
+            (installed / name).write_bytes((source / name).read_bytes())
+        (installed / '.oracle_token').write_bytes((source / 'oracle_token').read_bytes())
         with patch.object(reference, 'clear_agent_account', return_value={'cleared': True}):
-            with reference.TrustedReferenceSolver(submission=str(source), step_timeout=15) as solver:
+            with reference.TrustedReferenceSolver(submission=str(installed), step_timeout=15) as solver:
                 copied = Path(solver.submission)
-                self.assertNotEqual(copied, source)
+                self.assertNotEqual(copied, installed)
                 self.assertEqual(copied.stat().st_mode & 0o777, 0o700)
                 solver.reset()
                 self.assertEqual(solver.act(0, {'items': [], 'previous_item': None}), {'finish': True})

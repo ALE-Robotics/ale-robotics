@@ -1,7 +1,7 @@
 """Host-authenticated, digest-pinned legacy reference controller.
 
-ALE bfb7505 writes its ATIF trajectory after artifact restoration. Only that
-root-owned verifier input can select the oracle; submission flags cannot.
+The engine supplies a protected ATIF trajectory after artifact restoration.
+Privilege requires that provenance, a matching token and verified source bytes.
 """
 import hashlib
 import json
@@ -60,6 +60,27 @@ def is_reference_episode():
     return payload['agent']['name'] == 'oracle'
 
 
+def oracle_token_ok(submission=None):
+    """Check a bounded regular credential without following links."""
+    directory = submission or os.path.join(agent_home(), 'submission')
+    try:
+        root = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fd = os.open('.oracle_token', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=root)
+            with os.fdopen(fd, 'rb') as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    return False
+                payload = stream.read(257)
+        finally:
+            os.close(root)
+    except OSError:
+        return False
+    if len(payload) > 256 or len(payload.strip()) != 64:
+        return False
+    expected = (HERE / 'hidden' / 'oracle_token.sha256').read_text().strip()
+    return hashlib.sha256(payload.strip()).hexdigest() == expected
+
+
 def _verified_sources(submission):
     """Read bytes once using no-follow descriptors; execute only these checked bytes."""
     manifest = json.loads((HERE / 'reference_manifest.json').read_text())['sha256']
@@ -94,6 +115,8 @@ class TrustedReferenceSolver(Solver):
             raise RuntimeError('trusted reference requires root verifier')
         if not clear_agent_account(force=True).get('cleared'):
             raise RuntimeError('agent account could not be cleared before reference launch')
+        if not oracle_token_ok(submission):
+            raise RuntimeError('trusted reference requires a valid oracle token')
         secure_exec_path()
         for directory in ('/opt/station', '/opt/physics'):
             _root_directory(directory, private=True)
