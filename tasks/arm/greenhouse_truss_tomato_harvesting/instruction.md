@@ -156,8 +156,8 @@ before the row section ended counts, whether or not the row section was finished
 cut before it was ready counts nothing and takes nothing away, unless it lies on one that would have counted). Where
 things are is read from the physics engine, not from pictures.
 
-`mean_row_yield` is the mean of the six yields. The reward you are judged on is `mean_row_yield` relative to a
-hidden reference value. A program that does nothing scores 0.
+`mean_row_yield` is the mean of the six yields. Your reward is `mean_row_yield`
+when the controller passes the repeated-observation check. A program that does nothing scores 0.
 
 ## Notes
 
