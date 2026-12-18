@@ -18,8 +18,9 @@ Metric `accepted_unit_fraction` (higher is better): accepted units / units.
 Nothing of the submission is executed: the job programs are data, joint targets that the simulator
 moves the true unit to. Each file is opened without following a link, must be a regular file of at
 most submission_format.MAX_BYTES, and must parse as the strict submission of submission_format.py
-(a file without the warm or the serviced program does not); a unit whose file fails any of that, or provokes any
-error, is not accepted and the others are graded as usual. Separate verifier sandbox: no agent code
+(a file without the warm or the serviced program does not); a unit whose file fails any of that, exceeds the job
+work limit or misses an acceptance limit, is not accepted and the others are graded as usual.
+Unexpected simulation errors stop verification. Separate verifier sandbox: no agent code
 has run here.
 """
 import json
@@ -99,23 +100,18 @@ def grade(units, folder):
                 continue
             try:
                 tip, cam, *programs = sf.parse(data, cc.N_ACCEPT, K_POINTS, (am.Q_MIN, am.Q_MAX))
-                unit = cc.draw_unit(seed)
-                tip_err, cam_err = cc.acceptance_errors_from_predictions(np.array(tip), np.array(cam), unit)
-                if not (np.all(np.isfinite(tip_err)) and np.all(np.isfinite(cam_err))):
-                    raise ValueError("the errors are not finite")
             except ValueError as exc:
                 out[uid] = (False, None, None, str(exc)[:120])
                 continue
-            except Exception as exc:  # noqa: BLE001 - whatever a submission provokes costs that unit only
-                out[uid] = (False, None, None, "could not be graded ({})".format(type(exc).__name__))
-                continue
+            # The parser has already checked shapes, numeric bounds and joint limits.
+            # Fail verification if the trusted model cannot evaluate a valid record.
+            unit = cc.draw_unit(seed)
+            tip_err, cam_err = cc.acceptance_errors_from_predictions(np.array(tip), np.array(cam), unit)
+            if not (np.all(np.isfinite(tip_err)) and np.all(np.isfinite(cam_err))):
+                raise ValueError("the cell returned nonfinite errors for validated predictions")
             figures = [float(np.percentile(tip_err, 95) * 1e3), float(tip_err.max() * 1e3),
                        float(np.percentile(cam_err, 95) * 1e3), float(cam_err.max() * 1e3)]
-            try:
-                res = run_jobs(unit, programs)
-            except Exception as exc:  # noqa: BLE001
-                out[uid] = (False, figures, None, "job could not be run ({})".format(type(exc).__name__))
-                continue
+            res = run_jobs(unit, programs)
             ok = cc.accepted(tip_err, cam_err) and all(cc.job_passed(r) for r in res.values())
             out[uid] = (ok, figures, res, "")
     finally:

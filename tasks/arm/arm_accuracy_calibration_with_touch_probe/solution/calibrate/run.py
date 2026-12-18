@@ -108,7 +108,8 @@ def main():
         return
     os.makedirs(os.path.join(HOME, "submission"), exist_ok=True)
     with LabClient() as lab:
-        units = [u for u in lab.hello()["instances"] if u.startswith("u")]
+        # Each base unit already runs its own re-qualification in one().
+        units = [u for u in lab.hello()["instances"] if u.startswith("u") and not u.endswith("-serviced")]
     for unit in sorted(units):
         # One process per unit: whatever goes wrong with a unit, a crash included, costs that unit only.
         done = subprocess.run([sys.executable, os.path.abspath(__file__), unit])
