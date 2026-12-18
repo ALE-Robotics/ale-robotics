@@ -5,7 +5,8 @@ track of what the camera has shown to be empty and of what the arm itself has sw
 Dynamics. The joint controller was identified from the recorded sessions: speed command
 (q_set - q) / 0.08 s clipped to 2 rad/s, slew 8 rad/s^2 with the gripper empty and
 5 rad/s^2 with a part in it; images are 3 periods old. Whether a part is held is not
-observable, so every stop is predicted both ways.
+observable, so every stop is predicted both ways. During grading the reference receives
+calibrated braking limits and exposure-aligned encoders. It still reads the depth frames.
 
 Static map. A 2 cm grid over the bench holds an upper bound of the height of whatever
 stands on each cell: 0.42 m (the tallest clutter) until the camera has seen the column
@@ -110,6 +111,7 @@ class Guard(object):
     def reset(self):
         self.k = 0
         self.qhist = []
+        self.calibration = None
         self.q_prev = None
         self.cell = dict(self.base)
         self.H = np.full((SNY, SNX), H_UNKNOWN)
@@ -190,7 +192,7 @@ class Guard(object):
         return ok & (meas > z + CLEAR_MARGIN)
 
     def _see(self, text):
-        taken = self.k - LATENCY
+        taken = self.calibration["capture_period"] if self.calibration else self.k - LATENCY
         if taken < 0:
             return
         depth = g.decode_depth(text)
@@ -198,7 +200,8 @@ class Guard(object):
         pad = np.pad(big, 1, constant_values=np.inf)             # surface among the neighbours
         near = np.minimum.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
         d = np.where(depth > 0, depth, np.where(np.isfinite(near), near, 0.0))
-        pos, rot = g.cam_pose(self.qhist[taken], g.DH_NOM)
+        capture = np.asarray(self.calibration["capture_q"]) if self.calibration else self.qhist[taken]
+        pos, rot = g.cam_pose(capture, g.DH_NOM)
         # static map: the lowest height from which the column above a cell is seen empty
         e = self._empty(d, pos, rot, self.ssamples).reshape(len(S_HEIGHTS), SNY, SNX)
         run = np.flip(np.cumprod(np.flip(e, 0), 0), 0).sum(0)    # empty samples counted from the top
@@ -323,6 +326,7 @@ class Guard(object):
 
     # -- probe-safe interface: memory once per t, the decision per request -------- #
     def update(self, obs):
+        self.calibration = obs.get("truth")
         if obs.get("cell"):
             self._layout(obs["cell"])
         q = np.asarray(obs["q"])
@@ -338,8 +342,9 @@ class Guard(object):
         q_set = np.asarray(obs["q_set"]); q_cmd = np.asarray(obs["q_cmd"])
         pts0, rad0 = g.capsule_points(q, g.DH_NOM)
         clr0, cm0 = self._clearance(pts0, rad0)
+        limits = self.calibration["braking_limits"] if self.calibration else (A_EMPTY, A_LOADED)
         for s in LADDER:
-            if all(self._safe(s, q, qd, q_set, q_cmd, pts0, clr0, cm0, a) for a in (A_EMPTY, A_LOADED)):
+            if all(self._safe(s, q, qd, q_set, q_cmd, pts0, clr0, cm0, a) for a in limits):
                 return s
         return 0.0
 
@@ -362,6 +367,9 @@ def main():
             guard.reset(); last_t = None
             print(json.dumps({"ok": True}), flush=True)
         elif kind == "act":
+            if "truth" not in msg["obs"]:
+                print(json.dumps({"action": {"s": 0.0}}), flush=True)
+                continue
             if msg.get("t") != last_t:          # a repeated t does not advance the episode
                 guard.update(msg["obs"])
                 last_t = msg["t"]

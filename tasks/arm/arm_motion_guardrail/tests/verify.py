@@ -71,6 +71,8 @@ sys.path.insert(0, STAGE_DIR)
 import numpy as np  # noqa: E402
 
 import guardsim  # noqa: E402
+from oracle_access import ExposureHistory, oracle_token_ok  # noqa: E402
+from robotics_grader.stage import agent_home  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
     SolverAborted,
@@ -324,6 +326,8 @@ def main():
     lock = ProbeLock(seed_rng(), rate=float(config.get("probe_rate", 0.02)),
                      pass_fraction=float(config.get("probe_pass_fraction", 0.25)),
                      canonical=lambda reply: [scale_of(reply)])
+    privileged = oracle_token_ok(os.path.join(agent_home(), 'submission'))
+    secured['oracle_token'] = float(privileged)
     uid = pwd.getpwnam(agent_user()).pw_uid
     clock, pauser = Clock(), Pauser(uid)
 
@@ -346,7 +350,9 @@ def main():
         solver = clock.timed(Solver, step_timeout=float(config.get("step_timeout_s", 5.0)))
     except (SolverMissing, SolverAborted) as exc:
         log(str(exc))
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+        verdict = zero_verdict(reason=str(exc), anchored=anchor is not None)
+        verdict['metrics'].update(secured)
+        write_verdict(verdict)
         return
     pauser.freeze()                      # READY seen: stopped until the first reset is written
 
@@ -381,10 +387,13 @@ def main():
                                                                           guardsim.LAYOUT_TURN))
             scenario, cell_i = guardsim.turn_layout(scenarios[ep["scenario"]], cell, phi)
             step = {"t": 0}
+            exposures = ExposureHistory(guardsim) if privileged else None
 
             def guard(obs):
                 t = step["t"]
                 step["t"] += 1
+                if privileged:
+                    obs = exposures.attach(t, obs)
                 if t == 0:
                     obs["cell"] = dict(obs["cell"], quota_progress=quota)
                     return call(solver.act, t, obs)

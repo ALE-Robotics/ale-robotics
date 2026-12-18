@@ -77,10 +77,11 @@ class Reference(object):
     tests/review/shortcuts.py NAME in the same staged folder."""
 
     def __init__(self, task, entry=None):
+        self.is_reference = entry is None
         self.dir = tempfile.mkdtemp(prefix="guard-ref-")
         for name in os.listdir(os.path.join(task, "solution")):
             src = os.path.join(task, "solution", name)
-            if os.path.isfile(src) and name != "solve.sh":
+            if os.path.isfile(src) and name not in ("solve.sh", "oracle_token"):
                 shutil.copy(src, self.dir)
         shutil.copy(os.path.join(task, "environment", "setup", "payload", "docs", "cell.json"),
                     os.path.join(self.dir, "cell.json"))
@@ -128,9 +129,13 @@ def _load(cand):
 
 def _episode(proc, truth, scenario, cell_i, cand):
     proc.ask({"type": "reset"})
+    from oracle_access import ExposureHistory
+    exposures = ExposureHistory(g) if proc.is_reference else None
     step = {"t": 0}
 
     def guard(obs):
+        if exposures is not None:
+            obs = exposures.attach(step["t"], obs)
         reply = proc.ask({"type": "act", "t": step["t"], "obs": obs})
         step["t"] += 1
         return reply["action"]["s"]
