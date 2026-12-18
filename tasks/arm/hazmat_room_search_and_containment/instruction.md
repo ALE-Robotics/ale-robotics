@@ -24,7 +24,7 @@ on anything, and there are no practice labs. The first live lab your controller 
 first one it is graded on, and an episode cannot be repaired: once a carrier has spilled, that
 episode is lost.
 
-You have 3 hours. Whatever is in `/home/user/submission/` when the time ends is graded, so
+You have 3 hours, 2 CPUs and 4 GiB of memory. Whatever is in `/home/user/submission/` when the time ends is graded, so
 keep a working controller there.
 
 ## The range
