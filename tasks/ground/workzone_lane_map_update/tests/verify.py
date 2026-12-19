@@ -5,7 +5,7 @@ import os
 import stat
 from collections import Counter
 
-from independent import build_episode
+from independent import fixed_episode
 from score import score_case
 
 
@@ -72,7 +72,7 @@ def verify():
         write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
         return
 
-    episode = build_episode(os.environ["ALE_EPISODE_ID"])
+    episode = fixed_episode()
     patches = document["patches"]
     if set(patches) - set(episode):
         write_verdict(zero_verdict(reason="Submission includes unknown case IDs", anchored=anchor is not None))

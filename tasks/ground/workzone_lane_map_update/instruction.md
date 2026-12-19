@@ -17,7 +17,7 @@ from roadside equipment. Use overlapping views to check divider ends and
 direction arrows where one view is obstructed. Parked vans and freestanding
 warning boards are on the shoulder. Access signs stand on the median noses.
 
-Read `/home/user/survey/manifest.json` for the case IDs. Within each case
+All submissions receive the same fifteen sites and views. Read `/home/user/survey/manifest.json` for the case IDs. Within each case
 directory, `old_map.json` contains the prior map and `observations.json`
 indexes the available images and their camera poses. Some cases show shoulder
 work and require no change to the map.

@@ -16,3 +16,6 @@ RUN uv venv /opt/venv --python 3.12 \
     && { [ ! -d /opt/uv-python ] || chmod -R a+rX /opt/uv-python; }
 RUN install -d -o user -g user /home/user/submission \
     && runuser -u user -- python3 -c "import numpy; from PIL import Image"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +

@@ -44,6 +44,14 @@ def build_island_episode(episode_id):
     return episode
 
 
+def fixed_episode():
+    """Read the private input stored beside the generator in each isolated phase."""
+    key = Path(__file__).with_name("survey_draw.txt").read_text(encoding="ascii").strip()
+    if len(key) != 32 or any(c not in "0123456789abcdef" for c in key):
+        raise ValueError("invalid survey draw")
+    return build_episode(key)
+
+
 def build_episode(episode_id):
     digest = hashlib.sha256(f"workzone_lane_map_update/channelized-diversion-v1/{episode_id}".encode()).digest()
     rng = random.Random(int.from_bytes(digest, "big"))
@@ -103,7 +111,7 @@ if __name__ == "__main__":
     mode.add_argument("--packet", type=Path)
     mode.add_argument("--oracle", type=Path)
     args = parser.parse_args()
-    episode = build_episode(os.environ["ALE_EPISODE_ID"])
+    episode = fixed_episode()
     if args.packet:
         write_packet(args.packet, episode)
     else:
