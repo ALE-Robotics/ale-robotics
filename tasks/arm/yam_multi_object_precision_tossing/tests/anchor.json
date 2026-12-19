@@ -1,8 +1,9 @@
 {
   "metric": "completion_fraction",
   "direction": "higher",
-  "value": 0.625,
-  "full_at": 0.968,
-  "source": "Round-three calibration at ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba, pinned ALE 43abab5015d6ff9ac67635d590f7e2d2dd68d73c: four independent 64-layout oracle episodes completed [520, 534, 530, 543] / 832 in provision-start order. Protocol declared before measurements in tests/review/round3-calibration-protocol.md. First fraction sets value; the review line is the minimum fraction minus 0.02, and full_at is review line / value. Observed spread 0.027644231. All results, locks, counts, probe and abort metrics are retained in tests/review/round3-calibration.json. This record does not rescale agent rewards.",
-  "reference_commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba"
+  "value": 0.6598557692307693,
+  "full_at": 0.98,
+  "source": "Clean reference on the complete fixed panel, commit 7297a34ea738, 2026-12-19, run validate-2eedc693. The measured completion_fraction was 0.6598557692307693.",
+  "note": "The privileged reference on the fixed panel measured 0.6598557692307693. The review line for a repeatable reference is 0.6598557692307693 multiplied by 0.98, or 0.6466586538461538. A full validation of the recorded version must reproduce the reference. The reward is the raw completion_fraction.",
+  "reference_commit": "7297a34ea738c7c82bfea1d914f26e9dc7b5eac9"
 }
