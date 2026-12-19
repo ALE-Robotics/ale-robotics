@@ -33,8 +33,14 @@ shift, while the belt runs.
   this machine, and the station's model files are not readable from your account.
 - Python: `/opt/venv/bin/python3` (Python 3.12) with numpy, scipy, opencv (headless) and pillow (no simulator: MuJoCo and the robot models are not available to your account). Nothing
   else can be installed: there is no network.
-- 4 CPUs, 12 GB of memory, no GPU, and **6 hours** in total. The environment sets `OMP_NUM_THREADS=1` (the setting
-  your controller is graded with). Leave a working submission in place early and improve it.
+- 4 CPUs, 12 GB of memory, no GPU, and **6 hours** in total. Leave a working submission in place early and improve it.
+
+The installed Python uses one thread for OpenMP and OpenBLAS (`OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1`), `OPENBLAS_CORETYPE=Haswell` and `OPENBLAS_L2_SIZE=256`.
+NumPy uses `NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR`. OpenCV uses
+`OPENCV_IPP=avx2` and disables AVX512-SKX dispatch on AVX-512 hosts. The verifier
+checks arithmetic in a fresh instance of the controller's Python before the first
+request. Failure of this check is an environment error.
 
 ## What you submit
 

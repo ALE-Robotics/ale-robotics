@@ -99,8 +99,10 @@ def serve_one(conn):
             try:
                 req = json.loads(line)
                 method = req.get("method")
-                params = req.get("params") or {}
-            except (ValueError, AttributeError):
+                params = req.get("params", {})
+                if not isinstance(params, dict):
+                    raise ValueError("params must be an object")
+            except (ValueError, AttributeError, RecursionError):
                 reply({"error": "malformed request"})
                 continue
             if method == "reset":
@@ -144,12 +146,15 @@ def serve_one(conn):
                         break
                 if not done:
                     try:
-                        action = [float(a) for a in params.get("action")]
-                        obs, done, info = env.step(action)
-                    except (K.ActionError, TypeError, ValueError) as exc:
-                        reply({"error": str(exc)})
+                        action = params.get("action")
+                        K.parse_action(action)
+                        if abs(action[5] - round(action[5])) > 1e-6:
+                            raise K.ActionError("the camera mask must be an integer from 0 to 7")
+                    except (K.ActionError, OverflowError):
+                        reply({"error": "invalid action"})
                         sent_at = time.monotonic()
                         continue
+                    obs, done, info = env.step(action)
                     grip = float(min(1.0, max(-1.0, action[4])))
                 reply({"result": {"obs": K.to_wire(obs), "done": bool(done),
                                   "info": {"t": env.t, "time": obs["time"], "fault": env.fault,

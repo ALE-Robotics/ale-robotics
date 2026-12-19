@@ -117,6 +117,25 @@ def nonet_command(uid, gid, cwd, argv):
             + env + list(argv))
 
 
+def check_arithmetic(uid, gid):
+    """Verify arithmetic in a clean non-networked Python, before reading any controller."""
+    with open(os.path.join(STAGE, "numerics_check.py"), "rb") as stream:
+        program = stream.read()
+    with open(os.path.join(STAGE, "numerics.json"), encoding="utf-8") as stream:
+        expected = json.load(stream)
+    command = nonet_command(uid, gid, "/", [sys.executable, "-I", "-B", "-"])
+    try:
+        completed = subprocess.run(command, input=program, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   timeout=60, env={"PATH": "/usr/bin:/bin"}, check=True)
+        actual = json.loads(completed.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        fail("controller arithmetic check could not complete ({})".format(type(exc).__name__))
+        return
+    if actual != expected:
+        fail("controller arithmetic differs from the recorded environment")
+    print("[grader] controller arithmetic reproduced", file=sys.stderr, flush=True)
+
+
 def egress_self_test(uid, gid):
     """True if a probe started through the launcher runs as the agent and can open a Unix socket and no other."""
     probe = ("import os,socket,sys\n"
@@ -346,6 +365,7 @@ def main():
         fail("the no-network launcher failed its self-test (tests/nonet_exec.py); the controller is not started with "
              "the network open")
     print("[grader] egress guard: seccomp (only AF_UNIX sockets)", file=sys.stderr, flush=True)
+    check_arithmetic(uid, gid)
     try:
         seated, offered, aborted, faults, per_shift, lock, timing = run_shifts(config, rng, deadline)
     except (SolverMissing, SolverAborted):
@@ -360,7 +380,7 @@ def main():
                    privileged=float(timing["privileged"]),
                    late_replies=float(timing["late_replies"]), late_steps=float(timing["late_steps"]),
                    slowest_reply_s=float(timing["slowest_s"]), controller_seconds=deadline.used,
-                   budget_exhausted=float(deadline.expired()), egress_guard_seccomp=1.0),
+                   budget_exhausted=float(deadline.expired()), numerics_ok=1.0, egress_guard_seccomp=1.0),
         full_at=meta.get("full_at", 1.0))
     text = ("parts seated {}/{} ({:.3f}), aborted {}, faults {}, lock {}; replies {}, late {} ({} steps), "
             "slowest {:.3f}s; {:.0f}s").format(

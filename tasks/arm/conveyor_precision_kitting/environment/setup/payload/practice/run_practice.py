@@ -72,9 +72,11 @@ def main():
     print("practice shifts left after this one:", r["shifts_left"])
     obs, done, frames = r["obs"], False, []
     logf = open(a.log, "w") if a.log else None
-    ask({"type": "reset"})
     late, late_steps, slowest, n = 0, 0, 0.0, 0
     try:
+        ack = ask({"type": "reset"})
+        if not isinstance(ack, dict) or ack.get("ok") is not True:
+            raise RuntimeError("expected a successful reset acknowledgement")
         while not done:
             if a.video:
                 ims = [decode(obs[c]) for c in ("overview", "wrist", "inspect") if obs[c]["shape"][0] > 0]
