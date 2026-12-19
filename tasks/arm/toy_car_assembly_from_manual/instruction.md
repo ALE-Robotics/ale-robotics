@@ -235,7 +235,7 @@ For all mates:
     (one per millisecond).
   - A wheel turns on its axle unless it binds against the chassis, which happens on an axle too short for the
     chassis.
-- **Six episodes.** The metric `assembly_score` is the mean of six episodes.
+- **Six episodes.** The metric `assembly_score` is the mean of the same six episodes for every controller.
 - **Reward.** Your reward is `assembly_score` as measured, rounded to two decimals. It is 0 unless the probe lock
   passes (see "The wire").
 - **Wall-clock cap.** The whole graded run (six episodes, with the grader's own simulation, rendering and roll tests)
@@ -279,7 +279,8 @@ During the step an operational-space controller tracks the target. One step last
 
 One JSON object per line. Your stdout is the wire; log to stderr.
 
-1. At start, print `READY` within 120 s.
+1. At start, print `READY` within 120 s. Use UTF-8 with at most 1048576 bytes per line including
+   the newline. Invalid encoding, oversized lines and eight queued lines close the reader.
 2. Then answer every request within 30 s:
    - `{"type": "reset"}` → `{"ok": true}`: a new episode starts and `t` restarts at 0.
    - `{"type": "act", "t": t, "obs": {...}}` → `{"action": [6 numbers]}`

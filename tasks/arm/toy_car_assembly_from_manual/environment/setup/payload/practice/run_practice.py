@@ -77,9 +77,17 @@ class Controller(object):
         threading.Thread(target=self._pump, daemon=True).start()
 
     def _pump(self):
-        for line in self.proc.stdout:
-            self.lines.put(line)
-        self.lines.put(None)
+        proc, lines = self.proc, self.lines
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
 
     def readline(self, timeout):
         try:

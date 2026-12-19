@@ -8,7 +8,7 @@ its hidden seed; the agent's home holds those practice cars' numbers and manuals
 manual also arrives with the observation at t = 0, as in a graded episode.
 
 It listens on /run/toycell/practice.sock (mode 666). A connection is one practice episode, on one of the cell's
-fixed practice seeds (never a graded episode: graded episodes draw 64-bit seeds from the grader's entropy and build
+fixed practice seeds (never a graded episode: graded episodes use a disjoint fixed list and build
 the graded kit). Requests are JSON lines {"method": ..., "params": {...}}; replies {"result": ...} or {"error": ...}:
 
     reset            -> {"obs": <wire observation>, "episodes_left": n}      (spends one episode of the window)

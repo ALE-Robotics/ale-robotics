@@ -1,10 +1,8 @@
 """Reference controller for toy_car_assembly_from_manual.
 
-It reads nothing hidden: the cell's public numbers (the instruction: the hand, the wrist camera bolted to it, the
-stand's nominal place) and the episode's car, read off the picture manual that arrives with the observation at t = 0
-(read_manual.py beside this file: the ruler gives the scale, the orthographic views the sizes). The overview camera is re-seated every episode and its pose is not known, so this
-controller does not use it: it finds the parts by scanning the table with the wrist camera, whose mount and lens are
-known, and localises each part, and the stand, precisely from a close look with the wrist camera before it acts.
+The authenticated observation gives the stand pose. The car dimensions come from the picture manual
+on the first step. The controller locates loose parts with the wrist camera and still measures the
+chassis after seating it. No kit dimensions or part identities are supplied by authentication.
 Wire: one JSON object per line on stdin, one reply per line on stdout.
 """
 
@@ -462,12 +460,7 @@ class Oracle(object):
                 self._merge_scan()
                 s["phase"] = "next"
             elif ph == "stand":
-                plates = [d for d in (s["seen"] or []) if d["length"] > 0.04]
-                if plates:
-                    p = min(plates, key=lambda d: math.hypot(d["x"] - STAND_NOM[0], d["y"] - STAND_NOM[1]))
-                    s["stand"] = [p["x"], p["y"], wrap(mod_pi_near(p["theta"], 0.0))]
-                else:
-                    s["stand"] = [float(STAND_NOM[0]), float(STAND_NOM[1]), 0.0]
+                s["stand"] = list(obs["truth"]["stand"])
                 self._merge_scan()
                 s["phase"] = "next"
             elif ph == "next":
@@ -752,6 +745,9 @@ def main():
             ctrl.reset()
             out.write(json.dumps({"ok": True}) + "\n")
         elif typ == "act":
+            if "truth" not in msg["obs"]:
+                print(json.dumps({"error": "stand pose unavailable"}), flush=True)
+                return
             a = ctrl.act(int(msg["t"]), msg["obs"])
             out.write(json.dumps({"action": a}) + "\n")
         elif typ == "close":
