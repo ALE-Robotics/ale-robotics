@@ -3,6 +3,6 @@
  "direction": "higher",
  "value": 0.9045833333333334,
  "full_at": 0.98,
- "source": "Measured by the privileged reference in validate-f8568986 on 3383d0b694a6678750037ea1dd0b89e202f2df46, using the three fixed shifts in tests/hidden/seeds.json. The full verification reproduced the mean in tests/hidden/v2_official_receipt.json.",
+ "source": "Measured by the privileged reference in validate-a72f0ca5 on 155d156bbb9337518378cc6a98e282467f0ed25c, using the three fixed shifts in tests/hidden/seeds.json. The full verification reproduced the mean in tests/hidden/v2_official_receipt.json.",
  "note": "recovery_score is on [0, 1]: the episode mean of the cell's stage score (the recovery's points less the charges, over 10), an episode with a safety violation scoring 0. The reward is the measured score. The review threshold uses the measured reference and full_at. The reference repeats to four decimal places. The review line is 0.9045833333333334 × 0.98 = 0.8864916666666667. The reward is the unscaled measurement."
 }
