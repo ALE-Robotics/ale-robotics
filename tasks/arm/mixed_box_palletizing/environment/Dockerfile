@@ -32,3 +32,7 @@ RUN python3 -c "import numpy, scipy, cv2, PIL, mujoco; print('[image] mujoco', m
     && python3 -c "import site, sys; assert sys.prefix != sys.base_prefix" \
     && python3 -c "import mujoco; m = mujoco.MjModel.from_xml_string('<mujoco><worldbody><light pos=\"0 0 3\"/><geom type=\"box\" size=\".2 .2 .2\" rgba=\"1 0 0 1\"/><camera name=\"c\" pos=\"0 0 2\"/></worldbody></mujoco>'); d = mujoco.MjData(m); mujoco.mj_forward(m, d); r = mujoco.Renderer(m, 96, 128); r.update_scene(d, 'c'); a = r.render(); assert a[48, 64, 0] > 200 and a[48, 64, 1] < 150, a[48, 64]; r.enable_depth_rendering(); r.update_scene(d, 'c'); z = r.render(); assert abs(float(z[48, 64]) - 1.8) < 0.01, z[48, 64]; print('[image] offscreen colour and depth OK')" \
     && runuser -u user -- /opt/venv/bin/python3 -c "import numpy, scipy, cv2, PIL, mujoco; print('[image] agent-UID import OK')"
+
+# Match the arithmetic in the lab and the isolated controller.
+ENV OPENBLAS_CORETYPE="Haswell" OPENBLAS_L2_SIZE="256" OPENBLAS_NUM_THREADS="1" NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENCV_IPP="avx2"
+RUN python3 -W error::ImportWarning -c "import numpy"

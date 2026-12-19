@@ -9,6 +9,11 @@
  "call_timeout_s": 180.0,
  "env": {
   "OMP_NUM_THREADS": "1",
+  "OPENBLAS_CORETYPE": "Haswell",
+  "OPENBLAS_L2_SIZE": "256",
+  "OPENBLAS_NUM_THREADS": "1",
+  "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
+  "OPENCV_IPP": "avx2",
   "MUJOCO_GL": "egl",
   "PYOPENGL_PLATFORM": "egl",
   "LP_NUM_THREADS": "2",

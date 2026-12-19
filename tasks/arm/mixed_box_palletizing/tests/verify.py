@@ -119,7 +119,12 @@ PROBE_TAG = b"mixed_box_palletizing verify probe schedule 1"    # probe_stream's
 SOLVER_ENV = ("PATH=/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME=/home/user", "LANG=C.UTF-8")
 # What the image sets for the agent while it works (environment/Dockerfile), so that a controller
 # that renders with MuJoCo or uses BLAS behaves when graded as it did in the sandbox.
-IMAGE_ENV = ("MUJOCO_GL=egl", "PYOPENGL_PLATFORM=egl", "MPLBACKEND=Agg", "OMP_NUM_THREADS=1", "LP_NUM_THREADS=2")
+IMAGE_ENV = ("MUJOCO_GL=egl", "PYOPENGL_PLATFORM=egl", "MPLBACKEND=Agg", "OMP_NUM_THREADS=1", "LP_NUM_THREADS=2",
+             "OPENBLAS_CORETYPE=Haswell",
+             "OPENBLAS_L2_SIZE=256",
+             "OPENBLAS_NUM_THREADS=1",
+             "NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR",
+             "OPENCV_IPP=avx2")
 # The controller runs below the grader's priority: what it computes between requests cannot starve
 # the simulator, and it costs the controller nothing while the grader waits for it.
 SOLVER_COMMAND = ("/usr/bin/env",) + IMAGE_ENV + ("/usr/bin/nice", "-n", "10", "bash")
@@ -278,6 +283,23 @@ def egress_self_test(uid, gid):
         return done.returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
+
+
+def check_arithmetic(uid, gid):
+    """Verify dispatch under the same stripped environment as the controller."""
+    with open(os.path.join(HERE, "numerics_check.py"), "rb") as handle:
+        script = handle.read()
+    with open(os.path.join(HERE, "numerics.json")) as handle:
+        expected = json.load(handle)
+    argv = [sys.executable, "-I", NONET, "--uid", str(uid), "--gid", str(gid), "--cwd", "/", "--",
+            *SOLVER_COMMAND, "-c", "exec python3 -I -B -W error::ImportWarning -"]
+    try:
+        result = subprocess.run(argv, input=script, capture_output=True, timeout=60, env={"PATH": "/usr/bin:/bin"})
+        if result.returncode == 0 and json.loads(result.stdout) == expected:
+            return
+    except (ValueError, OSError, subprocess.SubprocessError):
+        pass
+    fail("arithmetic preflight failed in the controller account")
 
 
 def _loopback(address):
@@ -756,6 +778,8 @@ def main():
     GuardedSolver.guard = root and egress_self_test(uid, gid)
     if root and not GuardedSolver.guard and config.get("require_seccomp", False):
         fail("the socket filter could not be installed and grader_config.json require_seccomp is true")
+    if root:
+        check_arithmetic(uid, gid)
     with open(os.path.join(HERE, "hidden", "catalog.json")) as handle:
         catalog = json.load(handle)
     with open(os.path.join(HERE, "hidden", "episodes.json")) as handle:

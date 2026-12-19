@@ -53,6 +53,7 @@ def fixture(mode):
         if mode == "budget":
             assert verdict["metrics"]["controller_budget_cuts"] == verdict["metrics"]["episodes"]
 
+    v.check_arithmetic = lambda *_: None
     v.secure_exec_path = lambda: []
     v.stage_config = lambda: dict(wall_cap_s=0.15 if mode in ("wall", "finish") else 10,
                                   hard_deadline_s=0.15 if mode == "hard" else 15, probe_rate=0.0)

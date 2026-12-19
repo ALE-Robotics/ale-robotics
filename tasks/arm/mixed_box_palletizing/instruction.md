@@ -201,7 +201,7 @@ to between 0.48 and 0.63 m^3 (the stack may be 1.00 m high, so up to two thirds 
 
 The practice and hidden orders come from random draws that the reference controller shipped complete.
 The hidden set uses the eight largest orders by total carton volume among those successful hidden draws.
-The controller keeps every carton inside the pallet's edges and leaves 4 mm between neighbours. Its planner, told to leave 8 mm instead, finds room for every carton in none of them: three cartons
+The controller keeps every carton inside the pallet's edges and leaves 4 mm between neighbours. An 8 mm gap can make a tight row too long. Three cartons
 of 397 mm with two gaps of 8 mm are 1207 mm on a pallet of 1200 mm. The 5 mm that a carton may reach beyond an
 edge is all the room there is on top of that.
 
@@ -210,7 +210,10 @@ edge is all the room there is on top of that.
 Leave a controller in `/home/user/submission/` with a `run.sh` (started as `bash run.sh` with that folder as
 working directory, as your user, with no network, at a lower priority than the simulator (`nice` 10), and with a
 fixed environment: `PATH`, `HOME`, `LANG` and, as in this sandbox, `MUJOCO_GL=egl`, `PYOPENGL_PLATFORM=egl`,
-`MPLBACKEND=Agg`, `OMP_NUM_THREADS=1` and `LP_NUM_THREADS=2`; nothing else you export here is there).
+`MPLBACKEND=Agg`, `OMP_NUM_THREADS=1`, `LP_NUM_THREADS=2` and the following arithmetic settings).
+`OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256`, `OPENBLAS_NUM_THREADS=1`, `NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR`, `OPENCV_IPP=avx2`.
+The verifier checks NumPy, SciPy and OpenCV results under these settings before evaluating a submission.
+Other variables you export here are absent during verification.
 No network means: the controller can create UNIX sockets and pipes and nothing else. Every other kind of socket
 fails with "operation not permitted": internet sockets, the loopback included, and also netlink, so calls that
 list network interfaces fail too. (A grading machine that cannot enforce this does not grade, or it watches
