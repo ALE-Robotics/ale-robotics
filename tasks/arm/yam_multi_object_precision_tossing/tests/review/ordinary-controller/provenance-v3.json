@@ -6,7 +6,7 @@
     "source": {
       "dirty": false,
       "kind": "local",
-      "path": "/home/realhand01/ALE-Robotics-Contribution/yam-controller/evaluation-v3/tasks/arm/yam_multi_object_precision_tossing"
+      "path": "evaluation-v3/tasks/arm/yam_multi_object_precision_tossing"
     },
     "spec_hash": "sha256:89407bdabc404fefe4260fadaa3352c7d1314a4b48776667ee5efbf6a6ca4070",
     "variables": [
