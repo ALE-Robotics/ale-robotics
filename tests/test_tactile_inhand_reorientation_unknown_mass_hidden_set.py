@@ -6,7 +6,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "hand/tactile_inhand_reorientation_unknown_mass"
 PINS = {
-    "tests/verify.py": "70dbb0d68723ce9ad0dd7fdf777f51b2da63b72ee0bbc3d0cecd290f52bd06b4",
+    "tests/verify.py": "19580558362f5974596399296603f1c36e7d256866dfdb277800d76d282daac9",
     "tests/nonet_exec.py": "593d545820eeae2766b1abc8b0cb149e0cca9fb9e306a4e38fe5db3e27cd5c4d",
     "tests/numerics.json": "2b9174f48c6dcd1fde1b6b7b638aba8ae6ce6dc76e9ed72d4ddc36dfc02f21d7",
     "tests/submission_tree.py": "2ed9d6d7d586f24f2fdfb2e7225b64a154a1c74c9fed31aaf3a331bcc4d7847c",
