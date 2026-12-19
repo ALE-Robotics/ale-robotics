@@ -3,7 +3,7 @@
   "direction": "higher",
   "value": 0.9861111111111112,
   "full_at": 0.98,
-  "source": "Clean reference on the complete fixed panel, commit 71c404eeae37, 2026-12-19, run validate-38803c18. The measured parts_seated_fraction was 0.9861111111111112.",
-  "note": "The privileged reference on the fixed panel measured 0.9861111111111112. The review line for a repeatable reference is 0.9861111111111112 multiplied by 0.98, or 0.966388888888889. A full validation of the recorded version must reproduce the reference. The reward is the raw parts_seated_fraction. The 2 measurements agreed to four decimals. Replies that held the previous command numbered [1, 0].",
-  "reference_commit": "71c404eeae37cac49186be6ab5a54a2169d071f3"
+  "source": "Clean reference on the complete fixed panel, commit 2135800d8d5d, 2026-12-19, run validate-9dffe111. The measured parts_seated_fraction was 0.9861111111111112.",
+  "note": "The privileged reference on the fixed panel measured 0.9861111111111112. The review line for a repeatable reference is 0.9861111111111112 multiplied by 0.98, or 0.966388888888889. A full validation of the recorded version must reproduce the reference. The reward is the raw parts_seated_fraction. The 2 measurements agreed to four decimals. Late replies numbered [0, 0].",
+  "reference_commit": "2135800d8d5d27b18e4a9ac930a23e9e4acfe424"
 }

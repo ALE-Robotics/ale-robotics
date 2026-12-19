@@ -21,8 +21,12 @@ memory_mb = 12288
 timeout_sec = 21600
 network_mode = "no-network"
 
-# 12 graded shifts of about 4,400 control steps each, physics and the requested images rendered on the CPU, plus the
-# controller's replies (at most 0.1 s each before the cell moves on); about 30 minutes for the reference.
+# The longest of the 12 fixed shifts is under 522 s of simulation.
+# Steps take at least 0.1 simulated seconds. Budget 200 ms of verifier work
+# per step, including camera processing. Sampled three-camera means stayed
+# below 100 ms per step. Image requests also advance simulated time.
+# Include the full controller allowance and 1200 s for resets and overhead.
+# 1.4 * (12 * 5220 * 0.200 + 7080 + 1200) = 29131.2 s.
 [verifier]
 timeout_sec = 32400
 environment_mode = "separate"
