@@ -43,7 +43,7 @@ PINS = {
     "tests/roadview.py": "11df99cda9ceeb2f5c2977cdf7e57623fc324b15e68a9e737cde924531cad9f6",
     "tests/score.py": "48d6d0d40bb25c79414484d164a2ed46201979f924c31652f4ab1bca274e0698",
     "tests/survey_draw.txt": "6e8c9af00e1561920adb023ef246efa3a09b2c71c1bb92e549e9e15dcf653245",
-    "tests/verify.py": "adb6cdd8a3170bd90725812805c6abe957b46f407ceb1c23e6bd69263594b616",
+    "tests/verify.py": "2c62a32fe695fbdfca376dcf4a2543f1830f66d88697aeac5ef1befa14a0e8f7",
 }
 
 
