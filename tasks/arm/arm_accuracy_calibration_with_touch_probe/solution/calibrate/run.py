@@ -81,20 +81,14 @@ def one(unit):
     # the measuring session is over (its connection closed); the unit has been serviced: its re-qualification
     try:
         with LabClient() as lab:
-            info["job_serviced"], est, log = requal.requalify(LabCell(lab, unit + "-serviced"), info)
-        print("[oracle] {}: serviced joint {} ({}), {}".format(unit, est and est["joint"], log[-1:] or "-",
-                                                            "planned" if info["job_serviced"] is not None else "no job"),
-              file=sys.stderr)
-    except Exception as exc:  # noqa: BLE001 - the unit's other programs are still written
+            info["job_serviced"], _, _ = requal.requalify(LabCell(lab, unit + "-serviced"), info)
+    except Exception:  # noqa: BLE001 - the unit's other programs are still written
         info["job_serviced"] = None
-        print("[oracle] {}: re-qualification failed ({})".format(unit, type(exc).__name__), file=sys.stderr)
     record = {"tip": [[float(v) for v in row] for row in tip],
               "camera": [[[float(v) for v in row] for row in rows] for rows in cam]}
     for key in ("job", "job_warm", "job_serviced"):
         job = info.get(key)
         if job is None:         # no program planned: one harmless row (the unit's job is not done)
-            print("[oracle] {}: no {} program ({})".format(unit, key, "; ".join(info.get("job_log", [])[-2:])),
-                  file=sys.stderr)
             job = [Q_HOME]
         record[key] = [[float(v) for v in row] for row in job]
     sf.check(record, len(record["tip"]), len(record["camera"][0]), (Q_MIN, Q_MAX))
@@ -110,11 +104,13 @@ def main():
     with LabClient() as lab:
         # Each base unit already runs its own re-qualification in one().
         units = [u for u in lab.hello()["instances"] if u.startswith("u") and not u.endswith("-serviced")]
+    completed = 0
     for unit in sorted(units):
         # One process per unit: whatever goes wrong with a unit, a crash included, costs that unit only.
-        done = subprocess.run([sys.executable, os.path.abspath(__file__), unit])
-        print("[oracle] {} {}".format(unit, "calibrated" if done.returncode == 0 else
-                                      "failed (exit {})".format(done.returncode)), file=sys.stderr, flush=True)
+        done = subprocess.run([sys.executable, os.path.abspath(__file__), unit],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        completed += int(done.returncode == 0)
+    print("[oracle] completed {} of {} calibration processes".format(completed, len(units)), flush=True)
 
 
 if __name__ == "__main__":

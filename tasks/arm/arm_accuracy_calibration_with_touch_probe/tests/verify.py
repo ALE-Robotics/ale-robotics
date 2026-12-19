@@ -92,7 +92,7 @@ def read_unit(data):
     args = json.dumps([cc.N_ACCEPT, K_POINTS, [list(am.Q_MIN), list(am.Q_MAX)]])
     try:
         parsed = subprocess.run([sys.executable, "-I", "-S", os.path.join(HERE, "read_unit.py"), args],
-                                input=data, stdout=subprocess.PIPE, timeout=10)
+                                input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
     except subprocess.TimeoutExpired:
         raise ValueError("response parsing timed out") from None
     if parsed.returncode == 2:
