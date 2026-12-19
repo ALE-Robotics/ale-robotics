@@ -86,7 +86,10 @@ robot model.
 ## Deliverable and grading
 
 Put your controller in `/home/user/submission/` with a `run.sh`. Only that folder exists at grading (a separate
-sandbox): copy into it everything your controller needs. At most 5000 files and 200 MiB, a real folder.
+sandbox): copy into it everything your controller needs. Use a real directory with a regular `run.sh` at its root.
+Only regular files and directories are allowed. Links (including hard links) and special files are rejected.
+The limits are 5000 files totaling 200 MiB, 5000 subdirectories and 64 levels below the submission root.
+Each controller reply must be one newline-terminated UTF-8 line of at most 4 MiB before the newline.
 
 **The wire.** The grader starts `bash run.sh` in that folder, as your user, with only local (AF_UNIX) sockets and with
 only `PATH`, `HOME`, `LANG` and the numerics variables set. One JSON object per line on stdin/stdout:
