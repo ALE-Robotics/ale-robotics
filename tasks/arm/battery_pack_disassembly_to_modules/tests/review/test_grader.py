@@ -249,16 +249,15 @@ def test_cell_failure(work, packs, config):
                      r[1]["credit"] == 1.0 and r[1].get("cell_retried") and len(r) == 3, str([x["credit"] for x in r])))
     res.append(check("cell failure: that restart is not one of the controller's three",
                      solver.restarts == 1 and solver.max_restarts == 4, "restarts %d of %d" % (solver.restarts, solver.max_restarts)))
-    # (b) the retry dies again after the controller was started again: scored, grading goes on
+    # (b) A second simulator failure after controller restart is still a task fault.
     reset_stub()
     sub = submission(work, "plain")
     StubCell.fail_at = {(2, 5), (3, 4)}
-    solver, r = grade(sub, packs[:3], config)
-    res.append(check("second failure while the controller ran: the pack counts 0, grading goes on",
-                     len(r) == 3 and r[1]["ended"] == "cell_failed" and r[1]["credit"] == 0.0 and r[2]["credit"] == 1.0,
-                     str([(x["ended"], x["credit"]) for x in r])))
-    res.append(check("second failure while the controller ran: neither restart counted",
-                     solver.restarts == 2 and solver.max_restarts == 5, "restarts %d of %d" % (solver.restarts, solver.max_restarts)))
+    try:
+        grade(sub, packs[:3], config)
+        res.append(check("second failure during control is a task error", False, "no exception"))
+    except cellproc.CellError as exc:
+        res.append(check("second failure during control is a task error", True, str(exc)))
     # (c) the retry's cell does not start (nothing of the submission runs): a task error
     reset_stub()
     sub = submission(work, "plain")

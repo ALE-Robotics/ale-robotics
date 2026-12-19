@@ -147,9 +147,10 @@ Your program shares the GPU and the sandbox's memory with the cell, which takes 
 memory: keep your program below 12 GB of GPU memory and 16 GB of memory. If the cell fails while your program runs,
 your program is stopped, every file of your account outside the submission folder and every SysV IPC object of your
 account are removed, the submission folder is put back as it was handed over, and the pack is run again from the
-start in a fresh cell (that restart is not one of the three); if the cell fails again on that pack after your
-program was started again, or your program could not be stopped completely, the pack counts 0; and if the processes
-of your account cannot all be stopped when grading ends, the run scores 0. The grader stops 20,400 s after it
+start in a fresh cell (that restart is not one of the three). If the cell itself fails a second time on the
+same pack, verification stops with a task error. If your program cannot be stopped completely before a
+restart, the pack counts 0. If any process of your account cannot be stopped when grading ends, the run
+scores 0. The grader stops 20,400 s after it
 starts, whatever is running then: the packs graded by then count and the others count 0 (six packs at every limit
 above take about 12,500 s).
 
