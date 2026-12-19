@@ -8,9 +8,9 @@ through `pack_grade.run_packs` (the kit Solver: READY within 120 s, each reply w
 most `max_processes` processes of the agent's account; the probe lock, `IdleAwareProbeLock`). Before anything else it
 reclaims root's PATH directories (robotics_grader.stage.secure_exec_path).
 
-A verdict always: the kit's `VerifierDeadline` is armed at the start with `verifier_deadline_s` (inside the task's
-`[verifier] timeout_sec`); if grading is still running then, the packs graded so far count, every other pack counts
-0, and `verifier_deadline_expired` says why. A cell that fails while a controller runs is run once more with the
+The verifier deadline covers both controller and simulator time. A timeout while waiting for the controller
+preserves the credits of completed units. Expiry outside a controller call is a task error.
+A cell that fails while a controller runs is run once more with the
 controller stopped and its account emptied (`scrub_account`: every process, every file outside the submission, every
 SysV IPC object; the submission restored from the copy taken when it was staged), so nothing of the submission is
 left. A second cell failure stops verification with a task error. Incomplete controller cleanup during
@@ -528,7 +528,14 @@ def main():
             return True
 
     def out_of_time(elapsed):
-        # the timer's thread; the process ends (status 0) when this returns
+        # The kit exits with status 0 when this callback returns, even after SystemExit.
+        # A stalled simulator must instead fail verification without writing a score.
+        if not run["clock"].waiting:
+            with verdict_lock:
+                if written:
+                    return
+                print("[grader] TASK ERROR: verifier deadline outside a controller call", file=sys.stderr, flush=True)
+                os._exit(1)
         publish({"verifier_deadline_expired": 1.0, "verifier_deadline_s": round(elapsed, 1)},
                 note="the grader's own deadline expired after {:.0f} s with {} of {} packs graded; the others count 0. "
                 .format(elapsed, len(run["records"]), len(run["packs"])))

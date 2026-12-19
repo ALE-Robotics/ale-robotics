@@ -59,10 +59,11 @@ gpu_types = ["RTX-4090", "RTX-5090", "RTX-PRO-6000", "RTX-6000-Ada", "RTX-3090"]
 # ticks: 5 to 8 min of wall clock; the allowance since the third round, 1.31 times the reference's slowest hidden pack),
 # 400 frames (about 0.2 s each) and 1200 s of the controller's own time: about 2,000 s a pack at the bounds, 12,000 s
 # for the six, 12,500 s with the canary; 6 h leaves 9,100 s of margin. The
-# grader's own deadline (tests/grader_config.json verifier_deadline_s, 20,400 s) ends grading with a verdict 1,200 s
+# grader's own deadline (tests/grader_config.json verifier_deadline_s, 20,400 s) ends grading 1,200 s
 # before the engine's limit, whatever runs then. The reference's packs take about 770 to 1080 s of simulated time
 # each since the third round; its whole verify took 18 to 34 minutes natively (1076 to 2031 s, tests/README.md,
 # section 6).
+# A timeout during a controller call preserves completed credits. Other stage timeouts are task errors.
 [agent]
 timeout_sec = 7200
 network_mode = "no-network"

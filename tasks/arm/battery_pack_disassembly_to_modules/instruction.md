@@ -150,9 +150,9 @@ account are removed, the submission folder is put back as it was handed over, an
 start in a fresh cell (that restart is not one of the three). If the cell itself fails a second time on the
 same pack, verification stops with a task error. If your program cannot be stopped completely before a
 restart, the pack counts 0. If any process of your account cannot be stopped when grading ends, the run
-scores 0. The grader stops 20,400 s after it
-starts, whatever is running then: the packs graded by then count and the others count 0 (six packs at every limit
-above take about 12,500 s).
+scores 0. The grader stops 20,400 s after it starts. If it is waiting for your controller, completed packs
+count and the rest count 0. A deadline outside a controller call is a task error. Six packs at every limit
+above take about 12,500 s.
 
 A pack ends when your program sends `done`, when its simulated time is used up, at the third protective stop, at a
 safety event (a tool on a live part before isolation, a loose fastener on a busbar, a module that falls, a swollen
