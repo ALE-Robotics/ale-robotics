@@ -379,4 +379,6 @@ moves and collides, a renderer for the cameras, and rules for what a physics eng
   (section 8).
 
 The physics engine and the renderer are not bit-reproducible across machines: the same actions do not give the same
-readings twice. The grader starts `run.sh` with `PATH`, `HOME` and `LANG` only.
+readings twice. The grader starts `run.sh` with `PATH`, `HOME` and `LANG` only. Python in the image restores the
+session defaults of single-thread Haswell OpenBLAS with a 256 KiB L2 setting, NumPy AVX-512 dispatch disabled and
+OpenCV IPP set to AVX2.

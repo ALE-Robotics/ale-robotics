@@ -30,7 +30,7 @@ SERVICE=/opt/rowcell-commission
 install -d -o rowcell -g rowcell -m 755 /run/rowcell
 rm -f /run/rowcell/commission.sock
 setsid runuser -u rowcell -- env HOME=/var/lib/rowcell ROWCELL_STATE_DIR="$SERVICE/state" \
-    OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y PRIVACY_CONSENT=Y OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+    OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y PRIVACY_CONSENT=Y OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     NVIDIA_DRIVER_CAPABILITIES="${NVIDIA_DRIVER_CAPABILITIES:-}" NVIDIA_VISIBLE_DEVICES="${NVIDIA_VISIBLE_DEVICES:-}" \
     /bin/bash -c 'while :; do /opt/venv/bin/python3 -I -s /opt/rowcell-commission/commissiond.py >> /var/lib/rowcell/commission.log 2>&1; sleep 2; done' \
     < /dev/null > /dev/null 2>&1 &

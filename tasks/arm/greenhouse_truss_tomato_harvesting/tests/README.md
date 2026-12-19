@@ -520,3 +520,10 @@ adds the fix of 2026-11-28, which changes nothing an agent sees or is judged by.
 - The thresholds' values (1.5 m/s, 25 N, the crush ratio 1.4, the mouth's size) are the author's.
 - Whether practice on another cultivar under other robot units is a fair commissioning picture (section 5).
 - `gpu_types` beyond the one model the task ran on.
+
+
+## Numerical environment
+
+The image, commissioning cell and graded cell pin OpenBLAS to Haswell with a 256 KiB L2 setting and one thread.
+The venv startup hook also sets those defaults after the launcher clears the environment. It disables the AVX-512
+groups measured for NumPy 2.3.1 and pins OpenCV IPP to AVX2. PhysX and the renderer can still vary between hosts.

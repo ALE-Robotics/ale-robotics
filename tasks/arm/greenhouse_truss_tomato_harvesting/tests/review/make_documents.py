@@ -771,7 +771,7 @@ def site_interface(C):
         tick; whether a truss lies in a crate, and whether it lies on another, is looked at once, when the row section is
         judged (section 8)."""])
     d.p("""The physics engine and the renderer are not bit-reproducible across machines: the same actions do not give the
-        same readings twice. The grader starts `run.sh` with `PATH`, `HOME` and `LANG` only.""")
+        same readings twice. The grader starts `run.sh` with `PATH`, `HOME` and `LANG` only. Python in the image restores the session defaults of single-thread Haswell OpenBLAS with a 256 KiB L2 setting, NumPy AVX-512 dispatch disabled and OpenCV IPP set to AVX2.""")
     return d.text()
 
 
