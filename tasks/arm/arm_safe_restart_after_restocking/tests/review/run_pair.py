@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(HERE, "controls"))
 import restartsim as g  # noqa: E402
 
 SCENES = json.load(open(os.path.join(HERE, "m1_scenes.json")))
-OUT = "/Users/mateicoldea/Documents/robo-agent-benchmark/dev/arm_safe_restart_after_restocking/runs/m1b"
+OUT = os.path.join(os.getcwd(), "runs", "m1b")
 
 
 def load_guard(name, scene):
