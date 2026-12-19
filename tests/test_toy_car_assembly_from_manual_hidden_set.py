@@ -7,7 +7,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/toy_car_assembly_from_manual"
 PINS = {
-    "environment/cell/toycar_env.py": "97b27d3030b020f9a6624b710ca57aaeef626cf5a5f2980082b8ac7589a64901",
+    "environment/cell/toycar_env.py": "e0ff189d11bc1919b11e411775bfaad7dbed4ee5926bfaf49107b07cfe055ec7",
     "environment/cell/toycar_manual.py": "8064ae2c6d9817067b103c3e93869e02937b80d3c35f30506cf92a373e880d1f",
     "tests/grader_config.json": "64bd766f5019c962bff9831106bca8f9c0035af2d61abe1cc247ebed240d1848",
     "tests/hidden/admission.json": "2d26a53294c234cdc9384bd0e71babd0c0896408bb8a6d0292968965723e329d",
@@ -19,7 +19,7 @@ PINS = {
     "tests/numerics.json": "e19a76710fae92d509544387bfc63278c8be3fe8fad70cd9f630c2d876783769",
     "tests/numerics_check.py": "e058bf6721bc72db6fae39fb624a8c8c14903c109b3c50238c5a6f2f3bb1641d",
     "tests/review/selection_rule.md": "e5c27b1b0184b2cdc0f58b93323b30416eee1aaffda869a10b9d4fa516de1e4d",
-    "tests/toycar_env.py": "97b27d3030b020f9a6624b710ca57aaeef626cf5a5f2980082b8ac7589a64901",
+    "tests/toycar_env.py": "e0ff189d11bc1919b11e411775bfaad7dbed4ee5926bfaf49107b07cfe055ec7",
     "tests/toycar_manual.py": "8064ae2c6d9817067b103c3e93869e02937b80d3c35f30506cf92a373e880d1f",
     "tests/verify.py": "15b3d44ca50ac0176e30de6a5c8e3582e85f9bbd4d3f51a643782305ba900237",
 }
