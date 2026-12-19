@@ -1,0 +1,197 @@
+{
+ "rule_commit": "a2825264cb7f6da5fba9553cbb8d8bd4876a685f",
+ "rule_sha256": "e5c27b1b0184b2cdc0f58b93323b30416eee1aaffda869a10b9d4fa516de1e4d",
+ "generated": "2026-12-19T09:19:37+00:00",
+ "draws": [
+  {
+   "seed": 14878718183898531455,
+   "index": 1,
+   "features": {
+    "count": 8,
+    "geometry": "78d8aec8eb830e4531f6ef152c089fdf60deb0bebed5f6a4f1dbc2b38f1569e9",
+    "stand": [
+     0.05817371936786091,
+     -0.007060885946826682,
+     0.07230207534486198
+    ],
+    "chassis_length": 0.128,
+    "chassis_width": 0.051,
+    "wheel_diameter": 0.045,
+    "axle_length": 0.087,
+    "cabin_length": 0.044
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 4360362887054668762,
+   "index": 2,
+   "features": {
+    "count": 8,
+    "geometry": "e700e8ee68346c570c5a85e792b8d6087affe6b2e287905b118892ed2b91d371",
+    "stand": [
+     0.04943068686196424,
+     -0.03598506139936543,
+     0.03809929147143741
+    ],
+    "chassis_length": 0.129,
+    "chassis_width": 0.059,
+    "wheel_diameter": 0.043,
+    "axle_length": 0.093,
+    "cabin_length": 0.046
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 11357390275749193777,
+   "index": 3,
+   "features": {
+    "count": 8,
+    "geometry": "b684bd9d53b32ab189fbedcbfe288d76cea7bb2af82da482aa61195403481a93",
+    "stand": [
+     0.05110036899713119,
+     0.01266007988558164,
+     0.03559339559963148
+    ],
+    "chassis_length": 0.146,
+    "chassis_width": 0.048,
+    "wheel_diameter": 0.047,
+    "axle_length": 0.088,
+    "cabin_length": 0.06
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 4898176247291829783,
+   "index": 4,
+   "features": {
+    "count": 8,
+    "geometry": "498cd6c43ec6b8ec53fcdeb127c27ee337fa4c1bcfd5151c76240d8b9c970ca7",
+    "stand": [
+     0.048896611089931714,
+     -0.013727684272675005,
+     0.012018823988905622
+    ],
+    "chassis_length": 0.126,
+    "chassis_width": 0.053,
+    "wheel_diameter": 0.05,
+    "axle_length": 0.091,
+    "cabin_length": 0.049
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 1568824201265817949,
+   "index": 5,
+   "features": {
+    "count": 8,
+    "geometry": "0cbde2bfe993f8666fbf103fb639aec86d5e920cb95ee58528b6fa3f27428d97",
+    "stand": [
+     0.06242045256420086,
+     -0.03932395700621639,
+     0.03762416550391115
+    ],
+    "chassis_length": 0.122,
+    "chassis_width": 0.048,
+    "wheel_diameter": 0.047,
+    "axle_length": 0.08,
+    "cabin_length": 0.052
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 12550676852517148152,
+   "index": 6,
+   "features": {
+    "count": 8,
+    "geometry": "ecc2954ca3d9452604ffe5f28dda12ec4e4a372c3449f6af1f1ef6e37e0d8464",
+    "stand": [
+     0.07285132376530731,
+     0.02928342227835999,
+     -0.019583022881050044
+    ],
+    "chassis_length": 0.127,
+    "chassis_width": 0.054,
+    "wheel_diameter": 0.048,
+    "axle_length": 0.092,
+    "cabin_length": 0.052
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 11132118603638381676,
+   "index": 7,
+   "features": {
+    "count": 8,
+    "geometry": "ca5fe827943214360cfd11ae92f91c5da48c694fca013bb18aede86e5ea9c0cd",
+    "stand": [
+     0.05219216401387321,
+     0.03897825262382315,
+     -0.03986165759255094
+    ],
+    "chassis_length": 0.14,
+    "chassis_width": 0.053,
+    "wheel_diameter": 0.047,
+    "axle_length": 0.093,
+    "cabin_length": 0.061
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 15706441400547830891,
+   "index": 8,
+   "features": {
+    "count": 8,
+    "geometry": "43a910f8c9ad74ae3171c9639b0ec6582eb50bd6a4ee2d882597dc668c068fdf",
+    "stand": [
+     0.037367127868161376,
+     0.022285976648302744,
+     0.044171438707667
+    ],
+    "chassis_length": 0.133,
+    "chassis_width": 0.06,
+    "wheel_diameter": 0.044,
+    "axle_length": 0.092,
+    "cabin_length": 0.058
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 6820224879862067054,
+   "index": 9,
+   "features": {
+    "count": 8,
+    "geometry": "c3aebb63d53b1b7af3a34a4610c62dd96b3d49fae4a2b0d4275ffcb9e152486e",
+    "stand": [
+     0.06732578473500586,
+     0.04283463170868372,
+     -0.06109610570650732
+    ],
+    "chassis_length": 0.129,
+    "chassis_width": 0.054,
+    "wheel_diameter": 0.044,
+    "axle_length": 0.082,
+    "cabin_length": 0.059
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 9962424701265090053,
+   "index": 10,
+   "features": {
+    "count": 8,
+    "geometry": "4a24966c7a430c20fc9af4893a15a71b79c4adb4219c771fc5b08c898fa39bce",
+    "stand": [
+     0.07868914744781784,
+     0.030824921427635404,
+     -0.03747841108536997
+    ],
+    "chassis_length": 0.133,
+    "chassis_width": 0.058,
+    "wheel_diameter": 0.042,
+    "axle_length": 0.096,
+    "cabin_length": 0.045
+   },
+   "reason": "within quota"
+  }
+ ]
+}
