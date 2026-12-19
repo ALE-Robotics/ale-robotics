@@ -629,9 +629,10 @@ class Rig(object):
             R = self.pick_R(side, c - self.into * approach_d, [R, self.flip(R)])
         y_ref = R[:, 1].copy()
         self.goto_joint(side, c - self.into * approach_d, R, d_safe=d_safe)
-        last_reached = True
         for attempt in range(3):
-            if attempt and n_alt > 1 and not last_reached:
+            # After an empty closure the same sight line may still be obscured by the fingers.
+            # Try the next available contact just as after a force-limited approach.
+            if attempt and n_alt > 1:
                 cand = min(attempt, n_alt - 1)
             c, y = aim(cand, "near")
             if float(np.dot(y, y_ref)) < 0:
@@ -648,7 +649,6 @@ class Rig(object):
             self.fix_track(side)
             self.do_tare(side)
             reached = self.move(side, c - self.into * tip_off, speed=0.02, fmax=20.0, R=R)
-            last_reached = bool(reached)
             self.wait(0.1)
             if reached:
                 self.grasp[side] = ("belt", cand)
