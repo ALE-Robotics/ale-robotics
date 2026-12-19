@@ -481,17 +481,18 @@ def run_episode(cfg, seed, rn, privileged, tag):
         fail("%s: the episode could not be scored\n%s" % (tag, traceback.format_exc()))
     if summary.get("score_error"):
         fail("%s: the episode could not be scored: %s" % (tag, summary["score_error"]))
+    if summary.get("internal_errors") or summary.get("done_reason") == "internal_error" or reason == "internal_error":
+        fail("%s: the cell reported an internal error" % tag)
     if int(summary.get("render_errors", 0) or 0) > 0:
         # a camera the renderer could not draw (a renderer error or its call timeout) blinded the program: the
         # grading machine's failure, never the agent's score
         fail("%s: the renderer failed on %d camera request(s); the episode is not scored" % (
             tag, int(summary["render_errors"])))
-    try:
-        sc = float(summary.get("stage_score", 0.0))
-    except (TypeError, ValueError):
-        sc = float("nan")
-    if not math.isfinite(sc):
-        fail("%s: the episode's score is not a finite number (%r)" % (tag, summary.get("stage_score")))
+    sc = summary.get("stage_score")
+    if type(sc) not in (int, float) or not 0 <= sc <= 1:
+        fail("%s: invalid stage score (%r)" % (tag, sc))
+    if type(summary.get("safety_ok")) is not bool:
+        fail("%s: missing or malformed safety result" % tag)
     summary["episode_wall_s"] = time.time() - t0
     summary["end_reason"] = reason
     summary["remote_sockets_seen"] = int(sampler.max_seen)
