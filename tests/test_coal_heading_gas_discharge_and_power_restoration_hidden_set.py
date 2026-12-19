@@ -7,7 +7,7 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "coal_heading_gas_discharge_and_power_restoration"
 PINS = {
     "environment/Dockerfile": "aba970e1484976319da1e31306b8f01565881dde983cb8a933af921ade1ccb0a",
-    "tests/anchor.json": "d0f56b1a490eb0fe1ac3938497c02b6316f10f68c18eff304708ca6d03a402b9",
+    "tests/anchor.json": "10daca387d69b903014a69881ef498af7db1c94ed16d3a38ba5ed2593eb45cbc",
     "tests/cellkit/__init__.py": "44a4f741b2fb096763ca1077daa10b94abb4072c960d08b423f53aa0405df32d",
     "tests/cellkit/lockdown.py": "a713a867eaac37b9136cb2a4c6167720f6240ee92c780fc57fb0fe2f484c62e7",
     "tests/cellkit/netaudit.py": "e7ab773f22a95ad9a02100fa419293a0a75086f96d7f188dc240c9eb47922916",
