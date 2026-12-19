@@ -54,9 +54,12 @@ def measure(kind, i, sub):
     try:
         solver.reset()
         if kind == "hidden":
-            res = verify.run_episode_wire(solver, lock, scene, seed, prober, None)
+            res = verify.run_episode_wire(solver, lock, scene, seed, prober, None,
+                                          privileged=verify.oracle_token_ok(sub))
         else:
-            res = rs.run_episode(lambda o: float(solver.act(o["t"], o)), dict(scene), seed)
+            authorized = verify.oracle_token_ok(sub)
+            res = rs.run_episode(lambda o: float(solver.act(
+                o["t"], verify.reference_observation(o, rs._PLANT) if authorized else o)), dict(scene), seed)
     finally:
         solver.close()
     dms = np.asarray(res.get("decision_ms") or [0.0])

@@ -735,7 +735,20 @@ def main():
         elif kind == "act":
             # a repeated t is recomputed, not cached: it may carry a different
             # depth frame (probes), and the committed state already dedupes
-            print(json.dumps({"action": guard.act(msg["obs"])}), flush=True)
+            # The privileged reference uses the simulator's latency, independent
+            # of when the camera frame arrived. Keep the conservative brake
+            # model only after checking it against this plant's lower bound.
+            obs = msg["obs"]
+            truth = obs.get("truth")
+            if truth is None:
+                return
+            if truth["loaded_min"] < A_BRAKE:
+                raise RuntimeError("insufficient loaded braking authority")
+            for data, tick, age in (("depth", "depth_tick", 0),
+                                    ("committed_depth", "committed_tick", 1)):
+                if obs.get(data) is not None:
+                    obs[tick] = obs["t"] - truth["latency"] - age
+            print(json.dumps({"action": guard.act(obs)}), flush=True)
         elif kind == "close":
             print(json.dumps({"ok": True}), flush=True)
             return

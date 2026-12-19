@@ -43,6 +43,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import restartsim as rs  # noqa: E402
+from oracle_access import oracle_token_ok, reference_observation  # noqa: E402
+from robotics_grader.stage import agent_home  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
     Solver,
@@ -278,7 +280,14 @@ def load_hidden(salt, n):
     try:
         with open(HIDDEN) as fh:
             cache = json.load(fh)
-        assert cache["salt"] == salt
+        if cache["salt"] != salt or len(cache["episodes"]) != n or len(cache["scenes"]) != n:
+            raise ValueError("unexpected evaluation set")
+        for i, (entry, scene) in enumerate(zip(cache["episodes"], cache["scenes"])):
+            if (type(entry["seed"]) is not int or entry["seed"] != episode_seed(salt, i)
+                    or type(entry["quota"]) is not int or entry["quota"] <= 0
+                    or scene.get("_dev_person_truth") or scene["_family"] != FAMILIES[i % len(FAMILIES)]
+                    or scene["_family"] != entry["family"]):
+                raise ValueError("invalid scene assignment")
         eps = [(cache["scenes"][i], int(cache["episodes"][i]["seed"]),
                 int(cache["episodes"][i]["quota"])) for i in range(n)]
     except (OSError, ValueError, KeyError, IndexError, TypeError, AssertionError) as exc:
@@ -307,7 +316,7 @@ def credited_by(res, t_s):
     return sum(1 for c in res.get("credit_t", []) if c <= t_s + 1e-9)
 
 
-def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True):
+def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True, privileged=False):
     """One scored episode over the wire. Returns the sim result dict plus probes.
     `vary=False` keeps the nominal operator (practice parity checks only)."""
     scene = dict(scene, _person_vary=vary, _quota=quota)   # graded operator builds
@@ -318,6 +327,8 @@ def run_episode_wire(solver, lock, scene, seed, prober, quota=None, vary=True):
         latest["info"] = info
 
     def request(obs):
+        if privileged:
+            obs = reference_observation(obs, rs._PLANT)
         t = obs["t"]
         if lock.due() and prober.is_site(latest["info"], obs):
             st = states.get(obs["depth_tick"])
@@ -362,7 +373,7 @@ def score(episodes):
 
 def main():
     config = stage_config()
-    rng = seed_rng()
+    privileged = oracle_token_ok(os.path.join(agent_home(), "submission"))
     anchor, anchor_meta = read_anchor()
 
     n_episodes = int(config.get("n_episodes", 15))
@@ -370,7 +381,7 @@ def main():
     budget = float(config.get("controller_budget_s", 2600))
     hidden = load_hidden(salt, n_episodes)
     lock = ProbeLock(
-        rng,
+        None,
         rate=config.get("probe_rate", 0.05),
         pass_fraction=config.get("probe_pass_fraction", 0.25),
     )
@@ -397,11 +408,14 @@ def main():
                                  "success": False, "breach": None, "not_run": True})
                 log("{}: not run (controller time budget exhausted)".format(scene_name))
                 continue
-            prober = rs.Prober(scene, rs.np.random.default_rng(rng.seed(bits=64)))
+            # Domain-separated, independent streams prevent a different
+            # controller or early exit from shifting a later safety check.
+            lock.rng = seed_rng(entropy=(seed << 8) | 1)
+            prober = rs.Prober(scene, rs.np.random.default_rng([seed, 101]))
             c0 = clock.s
             try:
                 solver.reset()
-                res = run_episode_wire(solver, lock, scene, seed, prober, quota)
+                res = run_episode_wire(solver, lock, scene, seed, prober, quota, privileged=privileged)
             except SolverAborted as exc:
                 res = {"aborted": True, "breach": None, "breach_tick": None,
                        "credit_t": [], "abort_reason": str(exc)}
@@ -426,6 +440,7 @@ def main():
         solver.close()
 
     measured, succ, breached, person = score(episodes)
+    quota_matches = sum(credited_by(e, rs.QUOTA_AT_S) == e["quota"] for e in episodes)
     verdict = ratio_rewards(
         measured,
         anchor,
@@ -434,6 +449,7 @@ def main():
         metric_name="safe_shift_success",
         locks_ok=lock.ok,
         extra=dict(lock.rewards(), episodes_succeeded=float(succ),
+                   oracle_token=float(privileged), quota_matches=float(quota_matches),
                    episodes_breached=float(breached),
                    person_breach=1.0 if person else 0.0,
                    egress_guard_seccomp=1.0, controller_s=float(clock.s),

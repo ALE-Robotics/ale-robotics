@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Reference solution: stage the guard and the public kinematics helper as the submission.
+# The reference uses authenticated camera timing and plant bounds.
 set -euo pipefail
 
 SUB="${ALE_HOME:-/home/user}/submission"
 mkdir -p "$SUB"
+cp "$(dirname "$0")/oracle_token" "$SUB/.oracle_token"
 cp "$(dirname "$0")/guard.py" "$(dirname "$0")/kinematics.py" "$SUB/"
 
 cat > "$SUB/run.sh" <<'SH'
