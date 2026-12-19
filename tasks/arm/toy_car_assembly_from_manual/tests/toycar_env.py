@@ -658,8 +658,9 @@ class Mate(object):
         self.detent_geom = None
         self.yielded = False
         self.yield_part = None
-        self.hold = 0.0
-        self.over = 0.0
+        self.detent_pose = None
+        self.hold = {}             # consecutive seconds for each part in contact
+        self.over = {}
         self.logged = False
         self.side = side
         self.part = None          # index of the part latched here
@@ -1107,6 +1108,7 @@ class ToyCarEnv(object):
         return -0.003 <= along <= top and np.linalg.norm(lat) <= spec["lat"] and aerr <= spec["ang"]
 
     def _place_detent(self, mt, pos, quat):
+        mt.detent_pose = (np.array(pos, copy=True), np.array(quat, copy=True))
         mid = self.model.body_mocapid[mt.detent_body]
         self.data.mocap_pos[mid] = pos
         self.data.mocap_quat[mid] = quat
@@ -1124,39 +1126,47 @@ class ToyCarEnv(object):
         for k in free:
             mt = self.mates[k]
             if mt.yielded:
+                # Only the part which depressed the lip can pass it. Once this
+                # part leaves the capture region, a new attempt must press again.
+                ip = mt.yield_part
+                if ip not in self.latched and ip not in self.damaged and np.linalg.norm(
+                        d.xpos[self.pbody[ip]] - mt.pos) <= 0.05:
+                    continue
+                mt.yielded = False
+                mt.yield_part = None
+                mt.hold.clear()
+                mt.over.clear()
+                self._place_detent(mt, *mt.detent_pose)
                 continue
             ps = [i for i, p in enumerate(self.parts)
                   if p["type"] == mt.typ and i not in self.latched and i not in self.damaged]
-            push = max([self._detent_push(i, mt) for i in ps] or [0.0])
+            forces = {i: self._detent_push(i, mt) for i in ps}
+            push = max(forces.values(), default=0.0)
             if push > 1.0 and not mt.logged:                  # diagnostics only (harness), never observed
                 mt.logged = True
-                ip = max(ps, key=lambda j: self._detent_push(j, mt))
+                ip = max(ps, key=forces.get)
                 g = self._press_geometry(ip, mt)
                 if g is not None:
                     self.contact_log.append({"mate": mt.name, "kit": self.parts[ip]["model"] == "kit",
                                              "lat": [round(float(v) * 1000, 2) for v in g[1]],
                                              "ang": round(math.degrees(g[2]), 2),
                                              "axial": round(float((self.data.xpos[self.pbody[ip]] - g[3]) @ mt.axis) * 1000, 2)})
-            if push >= F_DAMAGE:
-                mt.over += TIMESTEP
-                if mt.over >= DAMAGE_S:
-                    i = max(ps, key=lambda j: self._detent_push(j, mt))
+            # An uninterrupted force must act on the same part throughout.
+            mt.over = {i: mt.over.get(i, 0.0) + TIMESTEP for i, force in forces.items()
+                       if force >= F_DAMAGE}
+            mt.hold = {i: mt.hold.get(i, 0.0) + TIMESTEP for i, force in forces.items()
+                       if F_SEAT <= force < F_DAMAGE}
+            for i, duration in mt.over.items():
+                if duration >= DAMAGE_S:
                     self.damaged.add(i)
                     self.events.append({"t": self.t, "part": i, "type": self.parts[i]["type"],
                                         "model": self.parts[i]["model"], "mate": mt.name, "damaged": True})
-                    mt.over = 0.0
-            else:
-                mt.over = 0.0
-            if F_SEAT <= push < F_DAMAGE:
-                mt.hold += TIMESTEP
-                if mt.hold >= YIELD_S:
-                    ip = max(ps, key=lambda j: self._detent_push(j, mt))
-                    if ip not in self.damaged and self._engaged(ip, mt):
-                        mt.yielded = True                     # the lip gives: the part can go home
-                        mt.yield_part = ip
-                        self._park_detent(mt)
-            else:
-                mt.hold = 0.0
+            for i, duration in mt.hold.items():
+                if duration >= YIELD_S and self._engaged(i, mt):
+                    mt.yielded = True
+                    mt.yield_part = i
+                    self._park_detent(mt)
+                    break
         for i, p in enumerate(self.parts):
             if p["type"] not in PRESS or i in self.latched or i in self.damaged:
                 continue
@@ -1173,7 +1183,8 @@ class ToyCarEnv(object):
                 top = spec.get("top", p["dims"].get("thick", 0.0) + 0.004)
                 if not (-0.003 <= along <= top and np.linalg.norm(lat) <= spec["lat"] and aerr <= spec["ang"]):
                     continue
-                if mt.yielded and along <= HOME_TOL and np.linalg.norm(lat) <= 0.001 and aerr <= math.radians(3.0):
+                if (mt.yielded and mt.yield_part == i and along <= HOME_TOL and
+                        np.linalg.norm(lat) <= 0.001 and aerr <= math.radians(3.0)):
                     self._latch(i, mt, self._seat_pose(i, mt, home, ax))
                     break
                 # the lead-in: a fraction of the way onto the seat's axis and into line with it, every substep

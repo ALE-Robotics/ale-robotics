@@ -114,7 +114,7 @@ def serve_one(conn):
                 break
             try:
                 req = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):
                 req = None
             if not isinstance(req, dict):
                 reply({"error": "malformed request: one JSON object per line"})

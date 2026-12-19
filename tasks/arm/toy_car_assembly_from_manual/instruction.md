@@ -192,7 +192,9 @@ grip command is ≤ 0, or the part touches neither finger.
   shoulder and goes nowhere.
 - A few millimetres short of home (about 4 mm above the notch floor for an axle, 3 mm short of flush for a wheel)
   the part meets a detent and stops there. It passes only when pushed into its seat with at least **10 N** and
-  less than 30 N, held without a break for 30 ms. It then slides home and seats; you need not let go first.
+  less than 30 N on that part, held without a break for 30 ms. Only that part can slide home through the
+  open detent. You can keep holding it. If its centre moves more than 50 mm from the notch or axle end
+  before it seats, the detent returns and the next attempt needs a fresh press.
 - A push of **30 N** or more on the detent, held without a break for 20 ms, breaks the part; a shorter peak does
   not. A broken part never seats, and that mate stays empty unless another part is pressed into it.
 - A part left at the detent, or resting on an axle's tip, has not seated: it fills no mate, and a wheel left there
