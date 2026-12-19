@@ -394,11 +394,7 @@ def main():
                  budget_exhausted=1.0 if any("budget" in r["reason"] for r in records) else 0.0,
                  controller_seconds=round(clock.s, 1),
                  **secured)
-    per_unit = {}
-    for r in records:
-        per_unit.setdefault(r["unit"], []).append(r["credit"])
-    for unit, vals in sorted(per_unit.items()):
-        extra["score_" + unit] = sum(vals) / len(vals)
+    # Report aggregate component scores only.
     for part, vals in sorted(G.parts(records).items()):
         if vals:
             extra["part_" + part] = sum(vals) / len(vals)
