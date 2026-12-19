@@ -29,7 +29,7 @@ no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, MuJoCo
 | `objects/catalog/` | The catalogue: one mesh per shape (`<shape>.obj`, metres, in the part's own frame), `catalog.json` (nominal dimensions, mass range, crush load, the rotational symmetries the grader uses, the orientations in which each shape rests on a flat surface). |
 | `practice/` | Three practice parts, measured in the lab: their true parameters, and sensor logs of a few scripted manipulations recorded on the training ground's hand, with the part's true pose on every step. `practice/README.md` describes the format. |
 | `training/` | The client of the cell's training ground (below): `client.py` (drive a trial from your own script) and `run_trial.py` (test your controller over the same wire). |
-| `practice_grader/` | `submission_checks.py`: practice checks on files, size and imports. The import audit is specific to practice. `check_wire.py` replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
+| `practice_grader/` | `submission_checks.py`: practice checks on files, size and imports. Only practice limits imports, model files and training calls. `check_wire.py` replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the grading wire. |
 | `session_time.sh` | `bash ~/session_time.sh` prints how much of your 8 hours is used and left. |
 
@@ -113,8 +113,10 @@ pose and targets, in a fixed hidden order). Your reward is the reorientation sco
 
 Leave a controller in `/home/user/submission/` with an executable `run.sh`. The grader starts it as
 `bash run.sh` with that folder as working directory, as your user, with no network (only AF_UNIX sockets
-work). Everything it needs must be inside that folder (at most 5000 files and 200 MiB), and the controller
-may write there; nothing else of your home is available when it is graded. Protocol: one JSON object per
+work). Keep all controller files inside that folder. Use regular files and directories only.
+Links and special files are rejected. The folder may contain at most 5000 files totalling 200 MiB,
+with at most 5000 subdirectories and 64 levels of subdirectories. The controller may write there.
+Nothing else of your home is available when it is graded. Protocol: one JSON object per
 line on stdin/stdout. Keep stdout for protocol messages and send diagnostics to stderr.
 
 ```

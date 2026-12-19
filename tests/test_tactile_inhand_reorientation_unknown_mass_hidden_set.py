@@ -6,6 +6,11 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "hand/tactile_inhand_reorientation_unknown_mass"
 PINS = {
+    "tests/verify.py": "70dbb0d68723ce9ad0dd7fdf777f51b2da63b72ee0bbc3d0cecd290f52bd06b4",
+    "tests/nonet_exec.py": "593d545820eeae2766b1abc8b0cb149e0cca9fb9e306a4e38fe5db3e27cd5c4d",
+    "tests/numerics.json": "2b9174f48c6dcd1fde1b6b7b638aba8ae6ce6dc76e9ed72d4ddc36dfc02f21d7",
+    "tests/submission_tree.py": "2ed9d6d7d586f24f2fdfb2e7225b64a154a1c74c9fed31aaf3a331bcc4d7847c",
+    "environment/setup/payload/practice_grader/submission_tree.py": "2ed9d6d7d586f24f2fdfb2e7225b64a154a1c74c9fed31aaf3a331bcc4d7847c",
     "environment/training_ground/pool.json": "30014bfc597af5aa2fed8e56abd95f18277a514900ed7fa28c74223ff1c1162c",
     "tests/hidden/seeds.json": "509b11f1f3e6b452aab0698a3edd91c8ff4e2cf970d8adc817932ef93ea5ae83",
     "tests/hidden/selection.json": "34b76d8c573b3fe0cf398713d1e93f4a7448d783f046f885b44ee51f08687fba",
@@ -47,3 +52,11 @@ def _check_panel(task):
 
 def test_fixed_evaluation_set():
     _check_panel(TASK)
+
+def test_submission_limits_agree_and_task_metadata_is_public():
+    practice = TASK / "environment/setup/payload/practice_grader"
+    assert (practice / "submission_tree.py").read_bytes() == (TASK / "tests/submission_tree.py").read_bytes()
+    seeds = json.loads((TASK / "tests/hidden/seeds.json").read_text())
+    for name in ("task.toml", "instruction.md"):
+        text = (TASK / name).read_text()
+        assert all(str(item["seed"]) not in text for item in seeds["hidden"]), name

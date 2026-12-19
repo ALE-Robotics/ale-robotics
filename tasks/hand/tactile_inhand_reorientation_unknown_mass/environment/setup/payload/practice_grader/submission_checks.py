@@ -1,22 +1,11 @@
-"""The static checks the grader applies to a submission, and the run regime it then uses.
+"""Check a controller for the practice tools.
 
-The grader loads ITS OWN root-owned copy of this file and applies `check_submission` to your submission folder; a
-submission that fails scores 0 on every episode. `~/practice_grader/check_wire.py` applies the same checks before it
-replays observations through your controller.
+The grader applies the same structural limits. The practice tools also check
+imports, model files and training calls before running a writable copy. These
+extra checks apply to practice only. Both launchers restrict sockets to AF_UNIX.
 
-    /opt/venv/bin/python3 ~/practice_grader/submission_checks.py [~/submission]     # check only
-
-The checks (instruction.md, "Deliverable and grading"):
-  1. run.sh is a regular file in the submission;
-  2. no model-weight files (FORBIDDEN_EXTENSIONS), no training calls in .py / .sh files (FORBIDDEN_STRINGS: the text
-     itself is searched, comments and strings included), at most MAX_SUBMISSION_MB and MAX_SUBMISSION_FILES;
-  3. the .py files import no networking or process-starting module (FORBIDDEN_MODULES), import no module under a
-     computed name, run no computed code (exec / eval / compile of a non-literal) and start no other program
-     (PROCESS_CALLS); a file byte-identical to a file of the given client library is exempt.
-The run regime (`run_environment`, `nonet_argv`): a READ-ONLY working copy of the submission, no network (a seccomp
-filter: only AF_UNIX sockets), and the numerics pin (`numerics_pin`: one BLAS thread on fixed kernels, NumPy without
-its AVX-512 loops, OpenCV's IPP at AVX2), so that a program computes the same on the training ground and on the
-grading machine.
+Run /opt/venv/bin/python3 ~/practice_grader/submission_checks.py [~/submission]
+to inspect a folder without launching the controller.
 """
 
 import ast
@@ -24,6 +13,8 @@ import hashlib
 import math
 import os
 import sys
+
+from submission_tree import valid_tree
 
 FORBIDDEN_EXTENSIONS = (".pt", ".pth", ".onnx", ".safetensors", ".ckpt", ".h5", ".pb", ".pkl", ".npz")
 FORBIDDEN_STRINGS = ("torch.optim", ".backward(", "jax.grad")
@@ -166,7 +157,9 @@ def valid_action(action):
 
 
 def check_submission(src, lib_package_dir=None):
-    """(ok, why, forbidden imports): checks 1 to 3 on the folder `src`."""
+    """Return readiness, a diagnostic and any practice import errors."""
+    if not valid_tree(src):
+        return False, "invalid controller tree, entry file or size", []
     ok, why = has_run_sh(src)
     if not ok:
         return False, why, []

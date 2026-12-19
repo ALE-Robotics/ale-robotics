@@ -55,6 +55,7 @@ import hashlib  # noqa: E402
 import numpy as np  # noqa: E402
 
 from inhandcell import cell as cellmod, config as cellconfig, sampling, wire  # noqa: E402
+from submission_tree import valid_tree  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
     Solver,
@@ -72,8 +73,6 @@ from robotics_grader import (  # noqa: E402
 )
 
 STAGE = os.path.dirname(os.path.abspath(__file__))
-MAX_SUBMISSION_BYTES = 200 * 1024 * 1024
-MAX_SUBMISSION_FILES = 5000
 NONET = os.path.join(STAGE, "nonet_exec.py")
 SEEDS = os.path.join(STAGE, "hidden", "seeds.json")
 TOKEN_HASH = os.path.join(STAGE, "hidden", "oracle_token.sha256")
@@ -240,20 +239,8 @@ def stage_submission(uid, gid):
     """Make the restored submission the agent account's own folder, in place at ~user/submission. Returns the path,
     or None if there is no usable submission."""
     src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
-    if not os.path.isdir(src) or os.path.islink(src):
+    if not valid_tree(src):
         return None
-    total = files = 0
-    for dp, dns, fns in os.walk(src, followlinks=False):
-        for fn in fns:
-            fp = os.path.join(dp, fn)
-            files += 1
-            if not os.path.islink(fp):
-                try:
-                    total += os.lstat(fp).st_size
-                except OSError:
-                    pass
-        if files > MAX_SUBMISSION_FILES or total > MAX_SUBMISSION_BYTES:
-            return None
     for dp, dns, fns in os.walk(src, followlinks=False):
         for name in dns + fns:
             os.lchown(os.path.join(dp, name), uid, gid)
@@ -370,8 +357,8 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                 scrub_agent_files(uid, os.path.dirname(workdir), baseline or set())
                 try:
                     fresh_submission(pristine, workdir, uid, gid)
-                except OSError as exc:
-                    fail("could not restore the submission ({})".format(type(exc).__name__))
+                except (OSError, RecursionError, shutil.Error) as exc:
+                    raise SolverAborted("could not refresh the controller folder") from exc
             solver = None
             if time.monotonic() - t_start > wall_cap:
                 wall_cap_hit = True
@@ -462,9 +449,6 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                              "peak_object_load_n": getattr(cell, "peak_load_n", None),
                              "peak_tip_force_n": getattr(cell, "peak_tip_n", None),
                              "wall_s": round(ep_wall, 1), "reason": reason})
-            log("episode {} ({}): score={:.3f} ticks={} {} credits={}".format(
-                ep_i, item["shape"], score, getattr(cell, "tick", -1), reason,
-                [round(t.get("credit") or 0.0, 3) for t in getattr(cell, "results", [])]))
     finally:
         try:
             if solver is not None:
@@ -484,8 +468,7 @@ def main():
     try:
         uid, gid = _agent_ids()
     except KeyError:
-        write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None))
-        return
+        fail("the required agent account is missing")
     if uid <= 0:
         fail("a non-root agent account is required")
     clear_agent_account()
@@ -526,7 +509,7 @@ def main():
                                       pristine=pristine, gid=gid, baseline=baseline)
     except (SolverMissing, SolverAborted) as exc:
         stop_agent_processes(uid)
-        write_verdict(zero_verdict(reason=str(exc)[:200], anchored=anchor is not None))
+        write_verdict(zero_verdict(reason="controller stopped", anchored=anchor is not None))
         return
     cleanup_ok = stop_agent_processes(uid)
     measured = sum(scores) / len(scores) if scores else 0.0
@@ -558,10 +541,8 @@ def main():
     verdict = ratio_rewards(measured, anchor, cap=cfg_grader.get("scoring_cap", 1.5), higher_is_better=True,
                             metric_name="reorientation_score", locks_ok=True, extra=extra,
                             full_at=meta.get("full_at", 1.0))
-    diagnostic = ("reorientation_score={:.4f} over {} episodes; per-episode: {}".format(
-        measured, len(scores),
-        ", ".join("{}={:.3f}({})".format(e["shape"], e["score"], e.get("ending"))
-                  for e in episodes)))
+    diagnostic = "reorientation_score={:.4f} over {} episodes, {} aborted".format(
+        measured, len(scores), aborted)
     write_verdict(verdict, diagnostic=diagnostic)
     log("measured={:.5f} anchor={} reward={:.3f} lock={} aborted={} egress={}".format(
         measured, anchor, verdict["rewards"]["reward"], lock.ok, aborted, egress_mode))
