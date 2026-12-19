@@ -44,15 +44,16 @@ def main(single_set=False):
     count = 1 if single_set else config["episodes"]
     action_limit = 14 if single_set else MAX_ACTIONS
     totals = {"left": 0, "right": 0}
-    episodes = []
     aborted = 0
     metadata = {"single_set_diagnostic": int(single_set),
                 "action_limit": action_limit, "privileged_reference": int(privileged),
                 "oracle_token": int(privileged),
                 "diagnostic_only": int(single_set)}
     try:
-        with solver_type(step_timeout=config["step_timeout_s"]) as solver:
-            record_root = Path("/logs/verifier/rounds")
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as private, solver_type(step_timeout=config["step_timeout_s"]) as solver:
+            record_root = Path(private) / "rounds"
             record_root.mkdir(mode=0o700, parents=True, exist_ok=True)
             for index in range(count):
                 seed = None
@@ -63,23 +64,20 @@ def main(single_set=False):
                     result = run_episode(seed, other_seed, solver, lock,
                                          record_path=record_root / str(index),
                                          max_actions=action_limit, observe=observe)
-                except (SolverAborted, ValueError, NumericalPhysicsError) as exc:
-                    episodes.append({"aborted": type(exc).__name__, "message": str(exc),
-                                     "round": index})
+                except (SolverAborted, ValueError, NumericalPhysicsError):
                     aborted += 1
                     continue
                 for side in totals:
                     totals[side] += result[side]
-                episodes.append({key: result[key] for key in ("left", "right", "actions")})
-    except (SolverMissing, SolverAborted) as exc:
-        verdict = zero_verdict(reason=str(exc), anchored=read_anchor()[0] is not None)
+    except (SolverMissing, SolverAborted):
+        verdict = zero_verdict(reason="controller unavailable", anchored=read_anchor()[0] is not None)
         verdict["metrics"].update(metadata)
         write_verdict(verdict)
         return
     verdict = (diagnostic_verdict(totals["left"], totals["right"], aborted) if single_set else
                score_verdict(totals["left"], totals["right"], count, aborted, lock.rewards()))
     verdict["metrics"].update(metadata)
-    write_verdict(verdict, diagnostic=json.dumps(episodes))
+    write_verdict(verdict, diagnostic="{} rounds, {} aborted".format(count, aborted))
 
 
 if __name__ == "__main__":

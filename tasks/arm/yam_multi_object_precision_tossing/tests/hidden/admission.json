@@ -1,0 +1,1096 @@
+{
+ "rule_commit": "4ad391a6e1ca706cedec58d6f6598bf448634936",
+ "rule_sha256": "ab0e84cb867179445ff593ee0f3ab28ddae3ccf871e9939b1707ebdcf83a2a5e",
+ "draw_commit": "16b53ac4dbac9a5ec73444644908a8123e58d7b2",
+ "rehearsal": {
+  "meta": {
+   "commit": "63b64848af60e2a67a507072135518109a4a61fd",
+   "run": "validate-c213f967",
+   "measured": 0.6346153846153846,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 4.0,
+   "probes_passed": 4.0,
+   "match_lock_ok": 1.0,
+   "oracle_token": 1.0,
+   "episodes_aborted": 0.0
+  },
+  "results": [
+   {
+    "admitted": true,
+    "left": 6,
+    "right": 3,
+    "actions": 13
+   },
+   {
+    "admitted": true,
+    "left": 5,
+    "right": 2,
+    "actions": 13
+   },
+   {
+    "admitted": true,
+    "left": 6,
+    "right": 4,
+    "actions": 13
+   },
+   {
+    "admitted": true,
+    "left": 4,
+    "right": 3,
+    "actions": 13
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "56426cf6641229eac11be4d870bb8ea5bad507ae",
+   "run": "validate-b46bcc02",
+   "measured": 0.6623931623931624,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 36.0,
+   "probes_passed": 36.0,
+   "match_lock_ok": 1.0,
+   "oracle_token": 1.0,
+   "episodes_aborted": 0.0
+  },
+  {
+   "commit": "9d5482452c31f899e86a158ebaa73b6cf1452b75",
+   "run": "validate-0ecb81da",
+   "measured": 0.6602564102564102,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 36.0,
+   "probes_passed": 36.0,
+   "match_lock_ok": 1.0,
+   "oracle_token": 1.0,
+   "episodes_aborted": 0.0
+  }
+ ],
+ "n": 64,
+ "outcomes": [
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 5,
+   "actions": 13,
+   "index": 1,
+   "draws": [
+    1,
+    2
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 5,
+   "actions": 14,
+   "index": 2,
+   "draws": [
+    3,
+    4
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 14,
+   "index": 3,
+   "draws": [
+    5,
+    6
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 4,
+   "draws": [
+    7,
+    8
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 5,
+   "draws": [
+    9,
+    10
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 13,
+   "index": 6,
+   "draws": [
+    11,
+    12
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 3,
+   "actions": 14,
+   "index": 7,
+   "draws": [
+    13,
+    14
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 8,
+   "draws": [
+    15,
+    16
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 2,
+   "actions": 14,
+   "index": 9,
+   "draws": [
+    17,
+    18
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 14,
+   "index": 10,
+   "draws": [
+    19,
+    20
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 11,
+   "draws": [
+    21,
+    22
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 12,
+   "draws": [
+    23,
+    24
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 14,
+   "index": 13,
+   "draws": [
+    25,
+    26
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 5,
+   "actions": 13,
+   "index": 14,
+   "draws": [
+    27,
+    28
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 15,
+   "draws": [
+    29,
+    30
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 2,
+   "actions": 13,
+   "index": 16,
+   "draws": [
+    31,
+    32
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 4,
+   "actions": 14,
+   "index": 17,
+   "draws": [
+    33,
+    34
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 2,
+   "actions": 13,
+   "index": 18,
+   "draws": [
+    35,
+    36
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 5,
+   "actions": 13,
+   "index": 19,
+   "draws": [
+    37,
+    38
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 14,
+   "index": 20,
+   "draws": [
+    39,
+    40
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 21,
+   "draws": [
+    41,
+    42
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 4,
+   "actions": 13,
+   "index": 22,
+   "draws": [
+    43,
+    44
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 4,
+   "actions": 13,
+   "index": 23,
+   "draws": [
+    45,
+    46
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 24,
+   "draws": [
+    47,
+    48
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 3,
+   "right": 3,
+   "actions": 14,
+   "index": 25,
+   "draws": [
+    49,
+    50
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 6,
+   "actions": 13,
+   "index": 26,
+   "draws": [
+    51,
+    52
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 27,
+   "draws": [
+    53,
+    54
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 14,
+   "index": 28,
+   "draws": [
+    55,
+    56
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 2,
+   "actions": 14,
+   "index": 29,
+   "draws": [
+    57,
+    58
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 30,
+   "draws": [
+    59,
+    60
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 31,
+   "draws": [
+    61,
+    62
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 32,
+   "draws": [
+    63,
+    64
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 5,
+   "actions": 13,
+   "index": 33,
+   "draws": [
+    65,
+    66
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 13,
+   "index": 34,
+   "draws": [
+    67,
+    68
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 13,
+   "index": 35,
+   "draws": [
+    69,
+    70
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 36,
+   "draws": [
+    71,
+    72
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 5,
+   "actions": 13,
+   "index": 37,
+   "draws": [
+    73,
+    74
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 14,
+   "index": 38,
+   "draws": [
+    75,
+    76
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 2,
+   "actions": 13,
+   "index": 39,
+   "draws": [
+    77,
+    78
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 14,
+   "index": 40,
+   "draws": [
+    79,
+    80
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 2,
+   "actions": 13,
+   "index": 41,
+   "draws": [
+    81,
+    82
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 42,
+   "draws": [
+    83,
+    84
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 43,
+   "draws": [
+    85,
+    86
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 4,
+   "right": 4,
+   "actions": 14,
+   "index": 44,
+   "draws": [
+    87,
+    88
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 2,
+   "actions": 14,
+   "index": 45,
+   "draws": [
+    89,
+    90
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 46,
+   "draws": [
+    91,
+    92
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 47,
+   "draws": [
+    93,
+    94
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 48,
+   "draws": [
+    95,
+    96
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 49,
+   "draws": [
+    97,
+    98
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 5,
+   "actions": 13,
+   "index": 50,
+   "draws": [
+    99,
+    100
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 51,
+   "draws": [
+    101,
+    102
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 52,
+   "draws": [
+    103,
+    104
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 13,
+   "index": 53,
+   "draws": [
+    105,
+    106
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 5,
+   "actions": 13,
+   "index": 54,
+   "draws": [
+    107,
+    108
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 55,
+   "draws": [
+    109,
+    110
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 56,
+   "draws": [
+    111,
+    112
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 57,
+   "draws": [
+    113,
+    114
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 58,
+   "draws": [
+    115,
+    116
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 13,
+   "index": 59,
+   "draws": [
+    117,
+    118
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 4,
+   "actions": 13,
+   "index": 60,
+   "draws": [
+    119,
+    120
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 61,
+   "draws": [
+    121,
+    122
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 4,
+   "actions": 13,
+   "index": 62,
+   "draws": [
+    123,
+    124
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 3,
+   "right": 3,
+   "actions": 14,
+   "index": 63,
+   "draws": [
+    125,
+    126
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 3,
+   "right": 4,
+   "actions": 13,
+   "index": 64,
+   "draws": [
+    127,
+    128
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 65,
+   "draws": [
+    129,
+    130
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 3,
+   "actions": 13,
+   "index": 66,
+   "draws": [
+    131,
+    132
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 67,
+   "draws": [
+    133,
+    134
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 68,
+   "draws": [
+    135,
+    136
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 4,
+   "actions": 13,
+   "index": 69,
+   "draws": [
+    137,
+    138
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 3,
+   "actions": 13,
+   "index": 70,
+   "draws": [
+    139,
+    140
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 5,
+   "right": 2,
+   "actions": 13,
+   "index": 71,
+   "draws": [
+    141,
+    142
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "left": 6,
+   "right": 2,
+   "actions": 14,
+   "index": 72,
+   "draws": [
+    143,
+    144
+   ],
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "comparison": {
+  "count": {
+   "retained": {
+    "n": 128,
+    "low": 13,
+    "high": 13,
+    "mean": 13
+   },
+   "surplus": {
+    "n": 16,
+    "low": 13,
+    "high": 13,
+    "mean": 13
+   }
+  },
+  "extent": {
+   "retained": {
+    "n": 128,
+    "low": 0.66737,
+    "high": 0.75763,
+    "mean": 0.716065625
+   },
+   "surplus": {
+    "n": 16,
+    "low": 0.69023,
+    "high": 0.74872,
+    "mean": 0.717321875
+   }
+  },
+  "left": {
+   "retained": {
+    "n": 64,
+    "low": 3,
+    "high": 6,
+    "mean": 5.234375
+   },
+   "surplus": {
+    "n": 8,
+    "low": 5,
+    "high": 6,
+    "mean": 5.75
+   }
+  },
+  "right": {
+   "retained": {
+    "n": 64,
+    "low": 2,
+    "high": 6,
+    "mean": 3.34375
+   },
+   "surplus": {
+    "n": 8,
+    "low": 2,
+    "high": 4,
+    "mean": 3
+   }
+  },
+  "scale": {
+   "retained": {
+    "n": 128,
+    "low": 0.88653,
+    "high": 1.1054,
+    "mean": 0.995893046875
+   },
+   "surplus": {
+    "n": 16,
+    "low": 0.8912,
+    "high": 1.04675,
+    "mean": 0.99274
+   }
+  },
+  "shapes": {
+   "retained": {
+    "oval": 256,
+    "round": 128,
+    "drum": 128,
+    "brick": 256
+   },
+   "surplus": {
+    "brick": 32,
+    "oval": 32,
+    "round": 16,
+    "drum": 16
+   }
+  }
+ }
+}

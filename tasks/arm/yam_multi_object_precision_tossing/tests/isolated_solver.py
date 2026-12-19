@@ -10,7 +10,7 @@ import tempfile
 import threading
 
 from robotics_grader.account import clear_agent_account
-from robotics_grader.solver import Solver
+from robotics_grader.solver import Solver, SolverAborted
 from robotics_grader.stage import agent_user, secure_exec_path
 
 
@@ -102,3 +102,10 @@ class IsolatedSolver(Solver):
                     'file': path.name, 'text': path.read_bytes().decode('utf-8', errors='replace'),
                 }), file=sys.stderr, flush=True)
                 self._stderr_reported.add(path)
+
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
