@@ -214,8 +214,6 @@ class Grader(object):
                                  "car_rolls": bool(roll["rolls"]), "steps": env.t,
                                  "how": how, "fault": env.fault, "damaged": len(getattr(env, "damaged", ()))})
             self.current = None
-            print("[grader] episode {}: {} mates by kit parts, rolls={} ({}), steps={}, {}, score={:.3f}".format(
-                ep, credit, roll["rolls"], roll.get("reason", ""), env.t, how, score), file=sys.stderr, flush=True)
             if self.cut is not None:
                 break
         env.close()
@@ -268,6 +266,13 @@ class NoNetSolver(Solver):
                                     start_new_session=True, env={"PATH": "/usr/bin:/bin"})
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
+
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
 
 
 def egress_self_test(uid, gid):
@@ -351,11 +356,8 @@ def main():
                      agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
         v = measured_rewards(measured, metric_name="assembly_score", locks_ok=grader.lock.ok, extra=extra,
                              anchor_recorded=anchor is not None)
-        lines = ["episode {}: {}".format(i, r) for i, r in enumerate(grader.results)]
-        pending = grader.in_progress() if hard else None
-        if pending:
-            lines.append(pending)
-        v["diagnostic"] = "{}; assembly_score={:.4f}\n{}".format(note, measured, "\n".join(lines))
+        v["diagnostic"] = "assembly_score={:.4f} over {} kits, {} completed".format(
+            measured, episodes, len(grader.results))
         return v
 
     def expire(elapsed):
@@ -364,8 +366,8 @@ def main():
     with VerifierDeadline(max(1.0, hard_cap - (time.monotonic() - t_start)), expire):
         try:
             solver = NoNetSolver(step_timeout=config.get("step_timeout_s", 30))
-        except (SolverMissing, SolverAborted) as exc:
-            write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+        except (SolverMissing, SolverAborted):
+            write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
             return
         try:
             grader.run(solver, episodes, t_start + wall_cap)
