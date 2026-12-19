@@ -1,0 +1,3 @@
+# Original reference replay
+
+In the original fixed panel, the later image change replaced the RGB path with a Filament renderer and left the depth path intact. The evaluation code and simulator used in the earlier admission have a historical record in Git. Replaying all 24 original candidates in separate reference processes on the current wire reproduced every recorded outcome, including termination, steps, credit and incidents. The selector retained the same ten of twenty successful candidates and reproduced the stored unit and episode files byte for byte. The new registration is independent of those draws.
