@@ -127,7 +127,8 @@ def main():
         print("[commission] session %s on development pack %d; %s left" % (s.number, a.pack, s.sessions_left), flush=True)
         obs, t, why = s.obs, 0, None
         try:
-            ctl.ask({"type": "reset"})
+            if ctl.ask({"type": "reset"}).get("ok") is not True:
+                raise RuntimeError("reset must return ok true")
             while not obs["ended"]:
                 if ctl.spent > BUDGET_S:
                     why = "the program's own time budget of the pack used up (%.0f s)" % BUDGET_S

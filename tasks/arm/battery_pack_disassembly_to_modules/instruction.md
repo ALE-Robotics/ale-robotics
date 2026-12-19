@@ -92,7 +92,8 @@ Keep each output line within 1048576 bytes of UTF-8, including the newline. An o
 For repeated observations, the grader skips pairs where both actions are idle. If it counts any pairs, at least
 10 % must differ by more than 0.0001 in some compared component, or the entire run scores 0.
 
-After a missed deadline, a closed output, a reply without an action or more than 64 processes of your account
+After a missed deadline, a closed output, a reset reply without `"ok": true`, a missing action
+or more than 64 processes of your account
 (counted before every request; threads are not counted), the pack ends where it is and `run.sh` is started again for
 the next pack, at most three times. After an invalid action, a used-up time budget or the step limit, the pack ends
 where it is and the same program, still running, gets the next pack (`cell_interface.md`, section 2).
