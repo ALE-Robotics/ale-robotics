@@ -78,7 +78,33 @@ def run(plan):
     return result, host.count, said
 
 
+def check_active_failure():
+    """A repeated step failure with a controller present is still a cell failure."""
+    import random
+    from unittest.mock import Mock, patch
+
+    controller = Mock(_dead=False, _broken=False, max_restarts=3, grader_restarts=0)
+    controller.act.return_value = {"move": {"type": "hold", "ticks": 1}}
+
+    def request(message, timeout):
+        if message["cmd"] == "reset":
+            return {"obs": {"ended": False}}
+        assert message["cmd"] == "step"
+        raise cellproc.CellError("renderer failure")
+
+    factory = Mock(side_effect=lambda: Mock(request=request))
+    with patch.object(F, "draw_entry", return_value={"cultivar": "Rossa"}), patch.object(
+            V.G, "probe_stream", return_value=random.Random(1)):
+        try:
+            V.G.run_rows(controller, [{"seed": 1}], False, {"probe_rate": 0}, factory)
+        except cellproc.CellError:
+            assert factory.call_count == controller.act.call_count == 2
+        else:
+            raise AssertionError("a repeated cell failure was scored")
+
+
 def main():
+    check_active_failure()
     r, n, said = run(["ok"])
     assert r[2] == 0 and n == 1 and not said, (r, n, said)
     r, n, said = run(["no start", "ok"])

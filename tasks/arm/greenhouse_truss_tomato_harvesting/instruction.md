@@ -146,9 +146,11 @@ request, so the answer that crosses it is still carried out.
 Your program shares the GPU and the sandbox's memory with the cell. If the cell fails while your program runs, your
 program is stopped, every file of your account outside the submission folder and every SysV IPC object of your
 account are removed, the submission folder is put back as it was handed over, and the row section is run again from
-the start in a fresh cell (that restart is not one of the three); if the cell fails again on that row section after
-your program was started again, or your program could not be stopped completely, the row section counts 0. The
-grader stops 13200 s after it starts, whatever is running then: the row sections graded by then count, the others
+the start in a fresh cell (that restart is not one of the three). If the cell itself fails a second time on the
+same row section, verification stops with a task error. If your program cannot be stopped completely before a
+restart, the row section counts 0. If any process of your account cannot be stopped when grading ends, the run
+scores 0.
+The grader stops 13200 s after it starts, whatever is running then: the row sections graded by then count, the others
 count nothing.
 
 A row section ends when your program sends `done`, when its simulated time is used up, at the third protective

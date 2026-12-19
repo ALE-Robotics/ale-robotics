@@ -21,10 +21,8 @@ physics engine's state); nothing is subtracted.
   and its SysV IPC objects, and restores the submission as it was staged) before anything else, so that nothing of
   it is left while a fresh cell starts and builds the row, and the row is run once more from the start with that
   cell and a restarted controller (the restart is the grader's, not one of the controller's `max_restarts`). A
-  second failure on the same row is the controller's when it can have caused it: when it happened after the
-  controller was started again (its GPU memory, its memory, its disk or its load beside the cell) or when the
-  controller could not be stopped completely. That row then counts 0 (`ended` "cell_failed") and grading goes on
-  with the next one. Any other second failure propagates (a task error: nothing of the submission was left).
+  second cell failure stops verification with a task error. A controller that cannot be stopped completely
+  forfeits the row section. The grader must finish cleanup before it starts another cell.
 """
 
 import hashlib
@@ -99,12 +97,7 @@ def run_row(solver, lock, clock, index, entry, truth, config, start_cell, log):
     lock.rng = probe_stream(index, entry["seed"])
     budget = float(config["controller_budget_s"])
     used0 = clock.s
-    ran = False                          # whether the controller was (re)started beside this cell
-    try:
-        cell = start_cell()
-    except cellproc.CellError as exc:
-        exc.controller_ran = ran
-        raise
+    cell = start_cell()
     t0 = time.monotonic()
     try:
         reply = cell.request({"cmd": "reset", "row": row, "config": config.get("cell") or {}},
@@ -112,7 +105,6 @@ def run_row(solver, lock, clock, index, entry, truth, config, start_cell, log):
         obs = reply["obs"]
         t = 0
         try:
-            ran = True
             clock.timed(solver.reset)
             while not obs["ended"]:
                 if clock.s - used0 > budget:
@@ -147,9 +139,6 @@ def run_row(solver, lock, clock, index, entry, truth, config, start_cell, log):
                    leaves_cut=score["leaves_cut"],
                    damaged=sum(1 for d in score["detail"].values() if d["why"] in ("bruised", "squeezed", "crushed", "parted", "stacked")),
                    margins=score.get("margins", {}), detail=score["detail"], events=score["events"], cell_wall=score["wall"])
-    except cellproc.CellError as exc:
-        exc.controller_ran = ran
-        raise
     finally:
         cell.close()
     rec.update(wall=round(time.monotonic() - t0, 1), controller_s=round(clock.s - used0, 1))
@@ -209,17 +198,9 @@ def run_rows(solver, rows, truth, config, start_cell, log=None, clock=None, on_r
                 continue
             if log:
                 log("row {}: the cell failed ({}); retrying after cleanup".format(index, str(exc)[:300]))
-            try:
-                rec = run_row(solver, lock, clock, index, entry, truth, cfg, start_cell, log)
-            except cellproc.CellError as again:
-                if not getattr(again, "controller_ran", True):
-                    raise  # the isolated cell failed before the controller restarted
-                cause = "the cell failed again while the controller ran beside it"
-                cleanup_pending = not stop_for_cell(solver, stop_account)
-                if log:
-                    log("row {}: yield=0.0000 ended=cell_failed: {} ({})".format(index, cause, str(again)[:300]))
-                rec = {"index": index, "cultivar": entry.get("cultivar"), "credit": 0.0, "ended": "cell_failed",
-                       "aborted": cause[:200], "steps": 0, "cell_failed": str(again)[:300]}
+            # A second cell failure is a task error. Bad controller actions and timeouts
+            # take the separate SolverAborted path inside run_row.
+            rec = run_row(solver, lock, clock, index, entry, truth, cfg, start_cell, log)
             rec["cell_retried"] = True
         records.append(rec)
     return records, lock

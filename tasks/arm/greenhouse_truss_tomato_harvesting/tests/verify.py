@@ -13,8 +13,8 @@ A verdict always: the kit's `VerifierDeadline` is armed at the start with `verif
 0, and `verifier_deadline_expired` says why. A cell that fails while a controller runs is run once more with the
 controller stopped and its account emptied (`scrub_account`: every process, every file outside the submission, every
 SysV IPC object; the submission restored from the copy taken when it was staged), so nothing of the submission is
-left; a second failure is scored when the controller ran again beside it or could not be stopped
-(row_grade.run_rows), and is a task error only when nothing of the submission was left.
+left. A second cell failure stops verification with a task error. Incomplete controller cleanup during
+a restart forfeits the row section.
 
 The cell: every row section of the set runs in a fresh process of `rowcell/server.py` (Isaac Sim; physics on the CPU,
 the GPU renders the two cameras). The process runs as the image's unprivileged account `rowcell`, from a copy of
@@ -634,7 +634,7 @@ def main():
         except cellproc.CellError as exc:
             if ROOT:
                 kill_processes(uid)
-            fail("the cell failed twice on one row with nothing of the submission running: {} | {}".format(
+            fail("the cell failed twice on one row during verification: {} | {}".format(
                 type(exc).__name__, "details withheld"))
         except (SolverMissing, SolverAborted) as exc:
             if ROOT:
