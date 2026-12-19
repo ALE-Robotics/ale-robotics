@@ -7,7 +7,7 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "restaurant_bussing_during_service"
 PINS = {
     "environment/Dockerfile": "ec7a3acc0bfca945d0ce36d9c2f23592087b87b2aaf2403deac831ea7dd37a84",
-    "tests/anchor.json": "00e9bea580099292bc69ea9c9c3ee4668b0c177cb0f4685062ab92780b9e9c04",
+    "tests/anchor.json": "be3a045ca871a7a1ecc37b568635de5a0e547562c9c2ff7a58a058ec4ab7572e",
     "tests/bistro_cell/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "tests/bistro_cell/cell.py": "1bdabd4662018b0327504e33019738f483611e6ce6fabe1b6a27d6d1f8440c20",
     "tests/bistro_cell/cleaning.py": "5c0437a569ea4655bc61838cebb7e1dfb5ea42764f326f559b53114f49953d6c",
