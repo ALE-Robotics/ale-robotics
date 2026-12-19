@@ -6,9 +6,5 @@ src="$(dirname "$0")"
 cp "$src/oracle_token" "$sub/.oracle_token"
 cp "$src"/{agent,manipulation,wood_reference,arcade_moves,grips}.py "$sub/"
 cp "$src"/{fixed_motions,learned-grips,learned-games}.json "$sub/"
-cat > "$sub/run.sh" <<'RUN'
-#!/usr/bin/env bash
-set -euo pipefail
-exec python3 "$(dirname "$0")/agent.py"
-RUN
+cp "$src/run.sh" "$sub/run.sh"
 chmod +x "$sub/run.sh"

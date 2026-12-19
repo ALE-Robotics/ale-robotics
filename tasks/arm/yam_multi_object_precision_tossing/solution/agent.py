@@ -112,7 +112,11 @@ def main():
         request = json.loads(line)
         request_type = request["type"]
         if request_type == "act":
-            action = controller.act(request["t"], request["obs"])
+            truth = request["obs"].get("truth")
+            if truth is None:
+                print(json.dumps({"error": "item state unavailable"}), flush=True)
+                return
+            action = controller.act(request["t"], truth)
             print(json.dumps({"action": action}), flush=True)
         else:
             print('{"ok":true}', flush=True)

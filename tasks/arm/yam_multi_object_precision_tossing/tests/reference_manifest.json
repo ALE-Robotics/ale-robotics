@@ -1,15 +1,16 @@
 {
-  "source_commit": "4ae07a0",
   "sha256": {
-    "agent.py": "f7591f5ce586324f8bbab3c94763ea15b31f60ed6a3c4e009dbe004028a2346a",
+    "agent.py": "8ca5b27e1846d7949549d763ac4a8167cf9f65e9a4ad51c46c4f880d55fcecd1",
     "arcade_moves.py": "ebd618ef34ffc07c8e39d11f30a1885a5ea0b6edefc10193391758807a5e1a2d",
     "fixed_motions.json": "bad81863f7c858cd4a4a31dc22b10129f5e5ef56df0377be192b783121d549d2",
     "grips.py": "56c9ba84e18f73ac195c686829222f59d282f76b33960f06b0130e8da80a4c07",
     "learned-games.json": "ccacae768b2650d3cd557d844bf646f53de5acc8ba4cc86077b3f84b6f417a65",
     "learned-grips.json": "1891416f25937c723d217e62814959e44213d5ee8dc36b49ac40092150611945",
     "manipulation.py": "d9cd29257aed1fc69c59e14f91a426eac445e348f31f00bd91de4cf09d7cbac9",
-    "solve.sh": "a77ab3c94578e11ee3bb6977127c8391eb5aba0d21c59b2546fba7a813a88ed8",
+    "run.sh": "758dabfab72e1a051f57b7e35fcd6de68a4799a253d74b6b5bcfc92d6df60d74",
+    "solve.sh": "737431c0003f07289afcbed96af2a4a83f6b680c1ee2128dc2ac177af17fd92c",
     "wood_reference.py": "49ed8457f29d02553768ee0bdf6b6c5cf0c20c0fef448fd087a5338628cff14b"
   },
-  "calibration": "Large-ring release advanced by 8 ms for the implicit integrator introduced in 6dba8c4a; other historical motion parameters unchanged."
+  "calibration": "Large-ring release advanced by 8 ms for the implicit integrator introduced in 6dba8c4a; other historical motion parameters unchanged.",
+  "original_controller": "4ae07a0"
 }

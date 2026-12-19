@@ -35,6 +35,20 @@ class IsolatedSolver(Solver):
         self._stderr_workers = []
         super().__init__(*args, **kwargs)
 
+    @staticmethod
+    def _pump(proc, lines):
+        """Keep a bounded UTF-8 reply and at most eight pending lines."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+
     def _spawn(self):
         secure_exec_path()
         account = pwd.getpwnam(agent_user())

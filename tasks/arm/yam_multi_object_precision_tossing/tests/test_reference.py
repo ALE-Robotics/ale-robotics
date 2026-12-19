@@ -114,13 +114,18 @@ class ReferenceTests(unittest.TestCase):
         for name in reference.RUNTIME_FILES:
             (installed / name).write_bytes((source / name).read_bytes())
         (installed / '.oracle_token').write_bytes((source / 'oracle_token').read_bytes())
-        with patch.object(reference, 'clear_agent_account', return_value={'cleared': True}):
+        with patch.object(reference, 'clear_agent_account', return_value={'cleared': True}), \
+                patch('isolated_solver.clear_agent_account', return_value={'cleared': True}):
             with reference.TrustedReferenceSolver(submission=str(installed), step_timeout=15) as solver:
                 copied = Path(solver.submission)
                 self.assertNotEqual(copied, installed)
-                self.assertEqual(copied.stat().st_mode & 0o777, 0o700)
+                self.assertEqual(copied.stat().st_mode & 0o777, 0o750)
+                self.assertEqual(copied.stat().st_uid, 0)
+                status = Path('/proc', str(solver.proc.pid), 'status').read_text()
+                uid_line = next(line for line in status.splitlines() if line.startswith('Uid:'))
+                self.assertNotIn('0', uid_line.split()[1:])
                 solver.reset()
-                self.assertEqual(solver.act(0, {'items': [], 'previous_item': None}), {'finish': True})
+                self.assertEqual(solver.act(0, {'truth': {'items': [], 'previous_item': None}}), {'finish': True})
             self.assertIsNotNone(solver.proc.poll())
             self.assertFalse(copied.exists())
             solver.proc.stdout.close()

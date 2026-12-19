@@ -15,3 +15,6 @@ RUN chown -R root:root /opt/physics /opt/station /opt/venv /opt/public-kit && ch
     && mkdir -p /home/user/submission && chown user:user /home/user/submission \
     && PYTHONPATH=/opt/station MUJOCO_GL=egl /opt/physics/bin/python -c "from workcell import ArenaRound; a=ArenaRound(17); assert len(a.observation()['cameras']) == 4; a.close()" \
     && runuser -u user -- /opt/venv/bin/python -W error::ImportWarning -c "import importlib.util,numpy,scipy,PIL,cv2; assert importlib.util.find_spec('mujoco') is None"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/physics /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +

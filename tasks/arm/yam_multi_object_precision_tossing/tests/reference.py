@@ -1,4 +1,4 @@
-"""Host-authenticated, digest-pinned legacy reference controller.
+"""Authenticated, digest-pinned reference using the ordinary controller launcher.
 
 The engine supplies a protected ATIF trajectory after artifact restoration.
 Privilege requires that provenance, a matching token and verified source bytes.
@@ -8,18 +8,19 @@ import json
 import os
 from pathlib import Path
 import stat
-import subprocess
+import pwd
+import shutil
 import tempfile
 
 from robotics_grader.account import clear_agent_account
-from robotics_grader.solver import Solver
-from robotics_grader.stage import agent_home, secure_exec_path
+from isolated_solver import IsolatedSolver
+from robotics_grader.stage import agent_home, agent_user, secure_exec_path
 
 HERE = Path(__file__).resolve().parent
 TRAJECTORY_PATH = HERE / 'trajectory.json'
 RUNTIME_FILES = ('agent.py', 'arcade_moves.py', 'fixed_motions.json', 'grips.py',
                  'learned-games.json', 'learned-grips.json', 'manipulation.py',
-                 'wood_reference.py')
+                 'wood_reference.py', 'run.sh')
 
 
 def _root_directory(path, private=False):
@@ -106,7 +107,7 @@ def _verified_sources(submission):
     return sources
 
 
-class TrustedReferenceSolver(Solver):
+class TrustedReferenceSolver(IsolatedSolver):
     """The existing deadline/stdio protocol around a private copy of pinned code."""
     def __init__(self, step_timeout=15.0, submission=None, max_restarts=3):
         if not is_reference_episode():
@@ -121,32 +122,35 @@ class TrustedReferenceSolver(Solver):
         for directory in ('/opt/station', '/opt/physics'):
             _root_directory(directory, private=True)
         sources = _verified_sources(submission or os.path.join(agent_home(), 'submission'))
-        self._trusted_directory = tempfile.TemporaryDirectory(prefix='yam-reference-')
+        self._trusted_directory = tempfile.TemporaryDirectory(prefix='yam-reference-', dir='/opt')
         try:
             folder = Path(self._trusted_directory.name)
             for name, data in sources.items():
                 (folder / name).write_bytes(data)
-            # Solver checks existence; _spawn never executes this compatibility-free stub.
-            (folder / 'run.sh').write_text('# TrustedReferenceSolver owns process launch.\n')
+            # Only a verified controller is staged here. Keep the original
+            # simulator directories root-only. Expose its nominal dynamics
+            # runtime to this isolated process for its lifetime only.
+            group = pwd.getpwnam(agent_user()).pw_gid
+            for name in ('physics', 'station'):
+                dst = folder / name
+                shutil.copytree('/opt/' + name, dst, symlinks=True)
+                os.chown(dst, 0, group)
+                os.chmod(dst, 0o750)
+            for name in sources:
+                os.chown(folder / name, 0, group)
+                os.chmod(folder / name, 0o640)
+            os.chown(folder, 0, group)
+            os.chmod(folder, 0o750)
             super().__init__(step_timeout=step_timeout, submission=str(folder),
-                             max_restarts=max_restarts, clear_account=False)
+                             max_restarts=max_restarts)
         except BaseException:
             if getattr(self, 'proc', None) is not None:
                 self._stop(grace=0)
             self._trusted_directory.cleanup()
             raise
 
-    def _spawn(self):
-        launcher = ('import runpy,sys; '
-                    'sys.path[:0]=[sys.argv[1],"/opt/station"]; '
-                    'runpy.run_path(sys.argv[1]+"/agent.py",run_name="__main__")')
-        return subprocess.Popen(
-            ['/opt/physics/bin/python', '-I', '-c', launcher, self.submission],
-            cwd=self.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL, text=True, bufsize=1, start_new_session=True,
-            close_fds=True, env={'PATH': '/usr/bin:/bin', 'MUJOCO_GL': 'egl',
-                                 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'})
 
+    # Use the same account, socket filter, wire and process limits as an ordinary controller.
     def close(self):
         try:
             super().close()

@@ -1,4 +1,4 @@
-"""Verify the submitted controller or the authenticated historical reference."""
+"""Verify the submitted controller or the authenticated reference on fixed paired layouts."""
 import argparse
 import json
 from pathlib import Path
@@ -14,13 +14,32 @@ from reference import (is_reference_episode, oracle_token_ok, TrustedReferenceSo
                        reference_observation)
 
 
+def authenticated_observation(arena):
+    observation = arena.observation()
+    observation["truth"] = reference_observation(arena)
+    return observation
+
+
+def paired_seeds(count):
+    source = Path(__file__).resolve().parent / "hidden" / "episodes.json"
+    pairs = json.loads(source.read_text())["pairs"]
+    if len(pairs) != count or any(len(pair) != 2 for pair in pairs):
+        raise RuntimeError("wrong number of evaluation pairs")
+    seeds = [s for pair in pairs for s in pair]
+    if (any(type(s) is not int or not 10**9 <= s < 2**64 for s in seeds)
+            or len(set(seeds)) != len(seeds)):
+        raise RuntimeError("invalid or duplicate layout")
+    return pairs
+
+
 def main(single_set=False):
     verify_numerics()
     config = stage_config()
-    rng = seed_rng()
+    pairs = [(17, None)] if single_set else paired_seeds(config["episodes"])
+    rng = seed_rng(entropy=(pairs[0][0] << 8) | 17)
     privileged = is_reference_episode() and oracle_token_ok()
     solver_type = TrustedReferenceSolver if privileged else IsolatedSolver
-    observe = reference_observation if privileged else None
+    observe = authenticated_observation if privileged else None
     lock = ProbeLock(rng, pass_fraction=config["probe_pass_fraction"])
     count = 1 if single_set else config["episodes"]
     action_limit = 14 if single_set else MAX_ACTIONS
@@ -39,14 +58,14 @@ def main(single_set=False):
                 seed = None
                 try:
                     solver.reset()
-                    seed = 17 if single_set else rng.seed(bits=64)
-                    other_seed = None if single_set else rng.seed(bits=64)
+                    seed, other_seed = pairs[index]
+                    lock.rng = seed_rng(entropy=(seed << 8) | 17)
                     result = run_episode(seed, other_seed, solver, lock,
                                          record_path=record_root / str(index),
                                          max_actions=action_limit, observe=observe)
                 except (SolverAborted, ValueError, NumericalPhysicsError) as exc:
                     episodes.append({"aborted": type(exc).__name__, "message": str(exc),
-                                     "seed": seed})
+                                     "round": index})
                     aborted += 1
                     continue
                 for side in totals:
