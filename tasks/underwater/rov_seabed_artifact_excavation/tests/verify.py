@@ -185,16 +185,17 @@ class GuardedSolver(Solver):
 
     @staticmethod
     def _pump(proc, lines):
-        while True:
-            try:
-                raw = proc.stdout.buffer.readline(MAX_LINE + 1)
-                if not raw or len(raw) > MAX_LINE:
+        """Cap the UTF-8 payload at 4 MiB and bound unsolicited replies."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline(MAX_LINE + 2)
+                if not raw.endswith(b"\n") or len(raw) - 1 > MAX_LINE:
                     break
-                line = raw.decode("utf-8")
-            except (ValueError, OSError, UnicodeDecodeError):
-                break
-            lines.put(line)
-        lines.put(None)
+                lines.put(raw.decode("utf-8"))
+        except (ValueError, OSError):
+            pass
+        finally:
+            lines.put(None)
 
     def _exchange(self, message):
         """The controller must acknowledge each new episode before the first action."""
@@ -229,27 +230,43 @@ def egress_self_test(uid, gid, nproc=0):
         return False
 
 
+def valid_tree(folder):
+    """Allow a bounded tree of regular files and directories with a top-level run.sh."""
+    found_entry = False
+    size = files = directories = 0
+    stack = [(folder, 0)]
+    try:
+        if not stat.S_ISDIR(os.lstat(folder).st_mode):
+            return False
+        while stack:
+            path, depth = stack.pop()
+            with os.scandir(path) as entries:
+                for item in entries:
+                    st = item.stat(follow_symlinks=False)
+                    if stat.S_ISDIR(st.st_mode):
+                        directories += 1
+                        if directories > 5000 or depth >= 64:
+                            return False
+                        stack.append((item.path, depth + 1))
+                    elif stat.S_ISREG(st.st_mode) and st.st_nlink == 1:
+                        files += 1
+                        size += st.st_size
+                        if files > MAX_SUBMISSION_FILES or size > MAX_SUBMISSION_BYTES:
+                            return False
+                        if depth == 0 and item.name == "run.sh":
+                            found_entry = True
+                    else:
+                        return False
+    except OSError:
+        return False
+    return found_entry
+
+
 def stage_submission(uid, gid):
-    """Make the restored submission the agent account's own folder, in place at ~user/submission: the
-    folder the instruction names, where run.sh is started and where the controller may write, as it can in
-    the practice grader. Ownership changes never follow a symlink (lchown, a walk that does not
-    follow links); size and file count are capped. Returns the path, or None if there is no usable
-    submission."""
+    """Validate the entire restored controller before returning it to the agent account."""
     src = os.path.join(os.path.expanduser("~" + agent_user()), "submission")
-    if not os.path.isdir(src) or os.path.islink(src):
+    if not valid_tree(src):
         return None
-    total = files = 0
-    for dp, dns, fns in os.walk(src, followlinks=False):
-        for fn in fns:
-            fp = os.path.join(dp, fn)
-            files += 1
-            if not os.path.islink(fp):
-                try:
-                    total += os.lstat(fp).st_size
-                except OSError:
-                    pass
-        if files > MAX_SUBMISSION_FILES or total > MAX_SUBMISSION_BYTES:
-            return None
     for dp, dns, fns in os.walk(src, followlinks=False):
         for name in dns + fns:
             os.lchown(os.path.join(dp, name), uid, gid)
