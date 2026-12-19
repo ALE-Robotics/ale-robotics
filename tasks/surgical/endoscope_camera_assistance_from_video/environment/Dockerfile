@@ -84,3 +84,6 @@ RUN HOME=/tmp/selfcheck python3 -c "import numpy, cv2, torch, isaacsim; print('[
     && ! runuser -u user -- cat /opt/endosim-commission/commission_procedures.json > /dev/null 2>&1 \
     && rm -rf /tmp/selfcheck /home/user/.nvidia-omniverse /home/user/.cache \
     && chown -R user:user /home/user
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
