@@ -468,10 +468,29 @@ def score(records, lock, extra, diagnostic, config, anchor, meta, path=None):
     return verdict
 
 
+def check_arithmetic(user):
+    """Run trusted input as the controller account with its actual interpreter and launch defaults."""
+    cmd = [sys.executable, "-I", NONET, "--uid", str(user.pw_uid), "--gid", str(user.pw_gid),
+           "--cwd", "/", "--", sys.executable, "-I", "-B", "-W", "error::ImportWarning", "-"]
+    try:
+        with open(os.path.join(HERE, "numerics_check.py"), "rb") as src:
+            result = subprocess.run(cmd, input=src.read(), stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, timeout=60, check=True,
+                                    env={"PATH": "/usr/bin:/bin"})
+        with open(os.path.join(HERE, "numerics.json"), encoding="utf-8") as stored:
+            matches = json.loads(result.stdout) == json.load(stored)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        fail("could not check controller arithmetic")
+        return
+    if not matches:
+        fail("controller arithmetic differs from the recorded image")
+
+
 def main():
     config = stage_config()
     anchor, meta = read_anchor()
     submission = os.path.join(os.environ.get("ALE_HOME", "/home/user"), "submission")
+    check_arithmetic(pwd.getpwnam(agent_user()))
     try:
         records, lock, extra, diagnostic = grade(submission, config, lambda timeout: TimedSolver(step_timeout=timeout), engine_renderer)
     except (SolverMissing, SolverAborted):
@@ -480,6 +499,7 @@ def main():
         return
     except RendererError:
         fail("the grading environment could not render")
+    extra["numerics_ok"] = 1.0
     score(records, lock, extra, diagnostic, config, anchor, meta)
 
 

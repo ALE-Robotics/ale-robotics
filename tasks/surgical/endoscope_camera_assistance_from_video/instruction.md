@@ -118,3 +118,7 @@ procedures are among neither set.
 Tools: Python 3.12 at `/opt/venv/bin/python3` (call it by that path) with numpy, OpenCV, Pillow, PyTorch and
 torchvision on the sandbox's GPU. No network. Your session is limited to **2 hours**, the development set's recording in
 its first minutes included; what is in `/home/user/submission` when it ends is what is graded.
+
+The supplied Python sets OpenBLAS to Haswell with a 256 KiB L2 setting and uses one
+OpenBLAS and OpenMP thread by default. NumPy 2.3.1 has its AVX-512 dispatch groups disabled. OpenCV IPP is set to AVX2.
+The verifier checks the default arithmetic in a fresh controller process before grading.
