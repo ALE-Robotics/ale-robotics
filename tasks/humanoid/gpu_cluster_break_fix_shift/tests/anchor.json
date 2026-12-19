@@ -3,6 +3,6 @@
  "direction": "higher",
  "value": 1.0,
  "full_at": 0.98,
- "source": "Measured arithmetic mean of the three retained privileged CellServer episodes in tests/hidden/v2_official_receipt.json. The reference used the public cameras and the numeric settings of tests/test.sh. The independent rehearsal did not contribute any episodes.",
- "note": "shift_score is already on [0, 1]: the shift mean of the cell's stage score (the shift's points less the incident charges, over 10), a shift with a safety violation scoring 0. The reward is the measured score. The review threshold uses the measured reference and full_at."
+ "source": "Measured by the privileged reference in validate-166e5c2b on 0e394e3e427c6ca256a7904eef0ca2c9ecec0b9c, using the three fixed shifts in tests/hidden/seeds.json. The full verification reproduced the mean in tests/hidden/v2_official_receipt.json.",
+ "note": "shift_score is already on [0, 1]: the shift mean of the cell's stage score (the shift's points less the incident charges, over 10), a shift with a safety violation scoring 0. The reward is the measured score. The review threshold uses the measured reference and full_at. The reference repeats to four decimal places. The review line is 1.0 × 0.98 = 0.98. The reward is the unscaled measurement."
 }
