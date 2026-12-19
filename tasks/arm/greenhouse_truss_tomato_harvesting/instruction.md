@@ -150,8 +150,8 @@ the start in a fresh cell (that restart is not one of the three). If the cell it
 same row section, verification stops with a task error. If your program cannot be stopped completely before a
 restart, the row section counts 0. If any process of your account cannot be stopped when grading ends, the run
 scores 0.
-The grader stops 13200 s after it starts, whatever is running then: the row sections graded by then count, the others
-count nothing.
+The grader stops 13200 s after it starts. If it is waiting for your controller, completed row sections
+count and the rest count nothing. A deadline outside a controller call is a task error.
 
 A row section ends when your program sends `done`, when its simulated time is used up, at the third protective
 stop, or when your program is given up on. Then, when everything has come to rest, a ready truss counts if all of

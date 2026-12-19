@@ -42,12 +42,15 @@ class Clock(object):
 
     def __init__(self):
         self.s = 0.0
+        self.waiting = False
 
     def timed(self, fn, *args, **kwargs):
         t0 = time.monotonic()
+        self.waiting = True
         try:
             return fn(*args, **kwargs)
         finally:
+            self.waiting = False
             self.s += time.monotonic() - t0
 
 
