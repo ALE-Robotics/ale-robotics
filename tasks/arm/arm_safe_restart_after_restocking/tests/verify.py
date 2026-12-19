@@ -148,6 +148,7 @@ class Pauser(object):
         self.uid = uid
         self._stopped = set()
         self.unstoppable = []
+        self.timed_out = False
         self.count = 0
 
     def freeze(self):
@@ -156,6 +157,7 @@ class Pauser(object):
         previous = None
         deadline = time.monotonic() + FREEZE_TIMEOUT_S
         self.unstoppable = []
+        self.timed_out = False
         while True:
             pids = _account_pids(self.uid)
             running = [p for p in pids if _runs(p)]
@@ -166,12 +168,14 @@ class Pauser(object):
                 except OSError:
                     pass
             current = frozenset(pids)
+            # A late scan can miss the deadline with no threads still running.
+            if time.monotonic() > deadline:
+                self.timed_out = True
+                self.unstoppable = [_describe(p) for p in running[:5]]
+                break
             if not running and current == previous:
                 break
             previous = None if running else current
-            if time.monotonic() > deadline:
-                self.unstoppable = [_describe(p) for p in running[:5]]
-                break
             if running:
                 time.sleep(0.0005)
         self.count = sum(1 for p in pids if _alive(p))
@@ -187,9 +191,8 @@ class Pauser(object):
 
     def pause_or_abort(self):
         self.freeze()
-        if self.unstoppable:
-            raise SolverAborted("processes of the controller's account did not stop within {:g} s ({})".format(
-                FREEZE_TIMEOUT_S, "; ".join(self.unstoppable)))
+        if self.timed_out:
+            raise SolverAborted("controller pause was not confirmed within {:g} s".format(FREEZE_TIMEOUT_S))
         if self.count > MAX_PROCESSES:
             raise SolverAborted("more than {} processes in the controller's account".format(MAX_PROCESSES))
 
@@ -400,6 +403,24 @@ def score(episodes):
     return result, succ, breached, person
 
 
+def check_arithmetic(user):
+    """Run trusted input as the controller account with its actual interpreter and launch defaults."""
+    cmd = [sys.executable, "-I", NONET, "--uid", str(user.pw_uid), "--gid", str(user.pw_gid),
+           "--cwd", "/", "--", sys.executable, "-I", "-B", "-W", "error::ImportWarning", "-"]
+    try:
+        with open(os.path.join(TASK_DIR, "numerics_check.py"), "rb") as src:
+            result = subprocess.run(cmd, input=src.read(), stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, timeout=60, check=True,
+                                    env={"PATH": "/usr/bin:/bin"})
+        with open(os.path.join(TASK_DIR, "numerics.json"), encoding="utf-8") as stored:
+            matches = json.loads(result.stdout) == json.load(stored)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        fail("could not check controller arithmetic")
+        return
+    if not matches:
+        fail("controller arithmetic differs from the recorded image")
+
+
 def main():
     config = stage_config()
     privileged = oracle_token_ok(os.path.join(agent_home(), "submission"))
@@ -418,16 +439,23 @@ def main():
     user = pwd.getpwnam(agent_user())
     if not egress_self_test(user.pw_uid, user.pw_gid):
         fail("controller network filter failed its self-test")
+    check_arithmetic(user)
     pauser = Pauser(user.pw_uid)
 
     episodes = []
+    solver = None
     try:
         raw = clock.timed(GuardedSolver, step_timeout=config.get("step_timeout_s", 2))
+        solver = ChargedSolver(raw, clock, pauser, budget)
+        pauser.pause_or_abort()  # The first pause follows READY.
     except (SolverMissing, SolverAborted) as exc:
+        if solver is not None:
+            try:
+                solver.close()
+            except Exception:  # A broken controller cannot prevent a startup verdict.
+                pass
         write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
         return
-    pauser.freeze()
-    solver = ChargedSolver(raw, clock, pauser, budget)
     exhausted = False
     try:
         for i, (scene, seed, quota) in enumerate(hidden):
@@ -477,7 +505,7 @@ def main():
                    oracle_token=float(privileged), quota_matches=float(quota_matches),
                    episodes_breached=float(breached),
                    person_breach=1.0 if person else 0.0,
-                   egress_guard_seccomp=1.0, controller_s=float(clock.s),
+                   egress_guard_seccomp=1.0, numerics_ok=1.0, controller_s=float(clock.s),
                    budget_exhausted=1.0 if exhausted else 0.0),
         full_at=anchor_meta.get("full_at", 1.0),
     )

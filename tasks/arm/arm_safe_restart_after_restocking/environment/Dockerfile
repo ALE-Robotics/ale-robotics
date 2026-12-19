@@ -96,3 +96,11 @@ RUN python3 -c "import numpy; print('[image] numpy', numpy.__version__)" \
 
 # The build tools may leave globally writable locks. Retain their owner access only.
 RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
+
+# Keep the same defaults under the controller launcher's minimal environment.
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
+RUN site="$(python3 -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+    && python3 -I -c 'import os; print("import os; " + "; ".join("os.environ.setdefault(%r, %r)" % (k, os.environ[k]) for k in ("OPENBLAS_CORETYPE", "OPENBLAS_L2_SIZE", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "NPY_DISABLE_CPU_FEATURES")))' > "$site/shift_numerics.pth" \
+    && chmod 0644 "$site/shift_numerics.pth" \
+    && runuser -u user -- env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/home/user \
+        /opt/venv/bin/python3 -I -B -W error::ImportWarning -c 'import numpy, os; from numpy._core._multiarray_umath import __cpu_features__ as cpu; assert numpy.__version__ == "2.5.4" and all(not cpu[k] for k in os.environ["NPY_DISABLE_CPU_FEATURES"].split())'

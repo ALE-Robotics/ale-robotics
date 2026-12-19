@@ -1,9 +1,9 @@
 {
- "n_episodes": 15,
- "scene_salt": "ab5bbb3627d4df75c037739e33106c90",
- "step_timeout_s": 2,
- "scoring_cap": 1.5,
- "probe_rate": 0.05,
- "probe_pass_fraction": 0.31,
- "controller_budget_s": 2600
+  "n_episodes": 15,
+  "scene_salt": "a3790974dea80c3f40031d82c7c66750ea8275f1aeefe524df3c0840b0b206e1",
+  "step_timeout_s": 2,
+  "scoring_cap": 1.5,
+  "probe_rate": 0.05,
+  "probe_pass_fraction": 0.31,
+  "controller_budget_s": 2600
 }

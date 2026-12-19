@@ -69,12 +69,23 @@ class Wire(object):
             raise RuntimeError("expected READY, got {!r}".format(line))
 
     def _pump(self, proc, lines):
-        for line in proc.stdout:
-            lines.put(line.rstrip("\n"))
+        try:
+            while lines.qsize() < 8:
+                line = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not line or len(line) > 1 << 20:
+                    break
+                lines.put(line.decode("utf-8").rstrip("\n"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
 
     def _readline(self, timeout):
         try:
-            return self.lines.get(timeout=timeout)
+            answer = self.lines.get(timeout=timeout)
+            if answer is None:
+                raise RuntimeError("controller output closed or malformed")
+            return answer
         except queue.Empty:
             raise RuntimeError("reply deadline exceeded")
 
@@ -84,7 +95,9 @@ class Wire(object):
         return json.loads(self._readline(STEP_TIMEOUT))
 
     def reset(self):
-        self.request({"type": "reset"})
+        ack = self.request({"type": "reset"})
+        if not isinstance(ack, dict) or ack.get("ok") is not True:
+            raise RuntimeError("expected a successful reset acknowledgement")
 
     def act(self, t, obs):
         action = self.request({"type": "act", "t": int(t), "obs": obs})["action"]

@@ -35,6 +35,9 @@ cwd `/home/user/submission`, under your account.
 
 Use UTF-8 with at most 1048576 bytes per line including the newline. The reader closes on
 invalid encoding, an oversized line or eight queued lines. Give one reply per request.
+The controller account is paused after `READY` and after each reply. Each pause must
+be confirmed within 5 s with at most 512 processes. Failure to start or pass that
+first pause scores zero for the run.
 Print `READY` within 8 s and answer every request within the deadline in
 `docs/spec.md`. Keep stdout clean — diagnostics go to stderr. The same `t` may
 be queried more than once with a different `depth` frame (the grader probes
@@ -66,3 +69,7 @@ path. There is no network access.
 - `examples/passthrough/` — the smallest valid wire skeleton.
 
 Hidden grading uses its own generated episodes and seeds.
+
+The supplied Python sets OpenBLAS to Haswell with a 256 KiB L2 setting and uses one
+OpenBLAS and OpenMP thread by default. NumPy 2.5.4 disables X86_V4, AVX512_ICL and AVX512_SPR.
+The verifier checks the default arithmetic in a fresh controller process before grading.

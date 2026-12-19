@@ -1,0 +1,451 @@
+{
+ "amendment": "2a9827142a8d8128c174b7f61be1e57bd0d61b3b",
+ "original": "4c1d454bd61a220fa96679347ef2f514f5a9260a",
+ "selection_rule_sha256": "984cdc62cd7dfe7ffbfe9630896ade6bb31de560fb7bb6a25e1fd1e7bba4e16c",
+ "fields": {
+  "pilot": {
+   "changed_by_index": [
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+     "returns"
+    ],
+    [
+     "best",
+     "returns"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "returns",
+     "visible"
+    ]
+   ],
+   "count_by_field": {
+    "best": 12,
+    "frames": 2,
+    "returns": 13,
+    "valid": 3,
+    "visible": 6
+   },
+   "lost": [],
+   "added": []
+  },
+  "series": {
+   "changed_by_index": [
+    [
+     "frames",
+     "returns",
+     "valid"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "returns",
+     "valid"
+    ],
+    [],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [],
+    [
+     "best",
+     "early",
+     "finish",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [
+     "returns"
+    ],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "dropped",
+     "early",
+     "finish",
+     "frames",
+     "outage",
+     "qualified",
+     "reaches",
+     "reason",
+     "returns",
+     "status",
+     "valid",
+     "visible"
+    ],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "frames",
+     "returns",
+     "valid",
+     "visible"
+    ],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ],
+    [
+     "best",
+     "returns",
+     "visible"
+    ],
+    [
+     "returns"
+    ],
+    [],
+    [],
+    [],
+    [
+     "best",
+     "returns"
+    ]
+   ],
+   "count_by_field": {
+    "best": 18,
+    "dropped": 1,
+    "early": 2,
+    "finish": 2,
+    "frames": 8,
+    "outage": 1,
+    "qualified": 1,
+    "reaches": 1,
+    "reason": 1,
+    "returns": 22,
+    "status": 1,
+    "valid": 10,
+    "visible": 11
+   },
+   "lost": [],
+   "added": []
+  }
+ },
+ "generator_failures": [],
+ "development": [
+  {
+   "index": 0,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 1,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 2,
+   "early": 4,
+   "finish": 5,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 3,
+   "early": 4,
+   "finish": 4,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 4,
+   "early": 3,
+   "finish": 4,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 5,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 6,
+   "early": 2,
+   "finish": 3,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 7,
+   "early": 4,
+   "finish": 5,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 8,
+   "early": 4,
+   "finish": 4,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 9,
+   "early": 6,
+   "finish": 6,
+   "prior": 6,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  }
+ ],
+ "prior_development": [
+  {
+   "index": 0,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 1,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 2,
+   "early": 4,
+   "finish": 5,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 3,
+   "early": 4,
+   "finish": 4,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 4,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 2
+  },
+  {
+   "index": 5,
+   "early": 2,
+   "finish": 2,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 6,
+   "early": 2,
+   "finish": 3,
+   "prior": 2,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 7,
+   "early": 4,
+   "finish": 5,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  },
+  {
+   "index": 8,
+   "early": 4,
+   "finish": 4,
+   "prior": 4,
+   "incident": null,
+   "abort": false,
+   "dropped": 1
+  },
+  {
+   "index": 9,
+   "early": 6,
+   "finish": 6,
+   "prior": 6,
+   "incident": null,
+   "abort": false,
+   "dropped": 0
+  }
+ ]
+}
