@@ -83,3 +83,6 @@ ENV MPLBACKEND=Agg
 RUN python3 -c "import numpy, scipy, mujoco; print('[image] mujoco', mujoco.__version__)" \
     && python3 -c "import importlib.util, os; s = importlib.util.find_spec('robosuite'); p = os.path.join(list(s.submodule_search_locations)[0], 'models', 'assets', 'robots', 'panda', 'robot.xml'); assert os.path.isfile(p), p; print('[image] panda model', p)" \
     && runuser -u user -- python3 -c "import numpy, scipy, mujoco; print('[image] agent-UID import OK')"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +

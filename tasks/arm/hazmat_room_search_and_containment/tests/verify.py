@@ -213,6 +213,13 @@ class GradedSolver(Solver):
             if self._t_write is not None:            # charged from the start of the write to the reply
                 self.clock.s += time.monotonic() - self._t_write
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 def egress_self_test(uid, gid):
     """True if a probe started through the launcher cannot open an internet socket but can
@@ -385,14 +392,8 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
                 else:
                     run.aborted += 1
                     run.outcomes.append("aborted")
-                log("episode {} {} ({})".format(episode, run.outcomes[-1], exc))
                 continue
             run.outcomes.append(env.outcome or "spilled:countdown")
-            log("episode {}: {} at {:.1f} s of {:.0f} (peak tilt {:.1f} of {:.0f} deg, peak shock {:.1f} of "
-                "{:.1f}); controller time {:.0f} s of {:.0f}, {:.0f} s since the first start".format(
-                    episode, run.outcomes[-1], env.t * 0.02, env.ep["countdown_s"], env.peak_tilt,
-                    env.ep["tilt_limit_deg"], env.peak_shock, env.ep["shock_limit"], clock.s, budget,
-                    time.monotonic() - started))
     finally:
         solver.close()
 
@@ -464,10 +465,10 @@ def main():
     log("egress guard: {}".format(egress["mode"]))
     try:
         run_episodes(config, rng, run, clock, egress["mode"], uid)
-    except (SolverMissing, SolverAborted) as exc:
+    except (SolverMissing, SolverAborted):
         # An untouched sandbox, or a controller that never comes up: a real outcome, scored 0.
         deadline.disarm()
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None), diagnostic=str(exc))
+        write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
         return
     deadline.disarm()
     verdict, diagnostic, measured = verdict_of(run, clock, anchor, config, egress["mode"])
