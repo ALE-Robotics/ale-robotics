@@ -292,12 +292,19 @@ def check_canary(result, config):
 
 
 # ------------------------------------------------------------------------------------------------------ the episodes
+def procedure_probe_stream(item):
+    material = ("endoscope probe schedule v1/" + str(item["seed"])).encode("ascii")
+    return seed_rng(entropy=int.from_bytes(hashlib.sha256(material).digest(), "little"))
+
+
 def run_procedure(index, item, steps, solver, renderer, lock, config, privileged, state, pool="all"):
     """One hidden procedure. Returns its record; never raises for anything the controller does."""
     proc = procedure.generate(item["seed"], item.get("factors"), steps=steps, pool=pool)
     session = Session(proc, renderer, privileged=privileged)          # the procedure's own video latency (its rig)
     LIVE["progress"] = (LIVE["progress"][0], session)
-    rng = lock.rng
+    # Give each fixed procedure its own repeatable perturbations. An earlier
+    # takeover must not shift the next procedure's observation pairs.
+    lock.rng = rng = procedure_probe_stream(item)
     reason = None
     try:
         if state["budget_exhausted"]:
@@ -372,7 +379,7 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
             log("render canary, second try: {}".format(json.dumps(canary)[:600]))
         if problems:
             raise RendererError("the render canary failed: " + "; ".join(problems))
-        rng = seed_rng()
+        rng = procedure_probe_stream(items[0])
         lock = ProbeLock(rng, rate=float(config.get("probe_rate", 0.06)), pass_fraction=float(config.get("probe_pass_fraction", 0.1)),
                          canonical=canonical_action)
         TimedSolver.budget_s = float(config.get("controller_budget_s_per_step", 0.25)) * steps * len(items)
