@@ -55,17 +55,21 @@ The observation and the action are the ones in `datasheet.md` (section 2 and 7);
 "uint8", "shape": [H, W, 3], "b64": <base64 of the raw RGB bytes, row-major>}`.
 
 **The station does not wait for your controller.** Every control step your controller has **0.1 s** to reply,
-measured from the start of the grader's JSON request encoding until the reply has been decoded, before action validation. A reply that takes
-longer is applied when it arrives: before it, the station runs one *hold* step (no motion, the gripper as last
-commanded, no images, no turnover request) for every whole 0.1 s the reply took, and your controller never sees those
+measured from the start of writing the encoded request until the grader reads your reply line.
+Each whole 0.1 s of waiting adds one *hold* step before your action (no motion, the gripper as last
+commanded, no images, no turnover request). Your controller never sees those
 steps' observations (the next observation's `t` skips them). Hold commands also go through the
 station's command latency. Each request has a separate 5 s limit from the start of writing the encoded
 request until a reply line arrives. A missed deadline ends the shift. The verifier has 4 CPUs.
 The station's own command latency of 2 to 4 steps also applies (`datasheet.md`, section 2).
 
-The whole verification phase has a 7200 s wall-clock limit, including simulation and rendering.
-The grader reserves the final 120 s for shutdown. At the next shift or step check after its working
-budget expires, it scores the current kit as it stands. All remaining pockets stay in the denominator.
+Across all shifts you have 7080 s for controller exchanges. The grader counts time waiting for `READY`
+and all reset, action and duplicate requests, including JSON encoding and decoding. Simulation, rendering
+and inspection are outside this budget. At the limit the grader discards the pending reply and inspects
+the kit as it stands. All remaining pockets stay in the denominator.
+
+A safety stop also ends the current shift for inspection if any arm joint speed exceeds 8 rad/s
+or a part moves faster than 6 m/s. The next shift starts with a reset.
 
 Now and then the grader asks the same step `t` a second time with a slightly different observation: the observation
 of the arm a few milliradians away (joint readings, hand pose and the images taken) and a slightly different wrench;

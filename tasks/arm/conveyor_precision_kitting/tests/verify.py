@@ -11,13 +11,14 @@ read) to answer. A reply that takes longer is applied at the step it arrives in:
 on a hold command (no motion, the gripper as last commanded, no images, no turnover request), as many as the reply
 spent whole budgets, and the controller never sees their observations (its next observation's `t` skips them).
 A reply later than `step_timeout_s` (or none at all) aborts the shift. Only the controller's own reply time counts:
-the grader's simulation and rendering are outside this per-reply clock. JSON encoding is included.
+the per-reply clock runs from writing the encoded request through reading the reply line.
+The cumulative exchange budget also counts READY, resets, duplicate queries and JSON conversion.
 The duplicate query has the same hard deadline but does not add hold steps.
 
 Metric: `parts_seated_fraction`, the pockets holding their own part fully seated, key aligned and undamaged at the
 end of each shift, over all pockets of all graded shifts (6 per shift). Higher is better. A shift whose controller
-aborts (crash, a missed deadline, a malformed action) or whose simulation faults keeps what is seated in its kit at
-that moment: standing still earns nothing, so aborting can never beat trying.
+aborts or triggers a speed stop keeps the parts seated at that moment. A missing model or non-finite
+simulation state invalidates the measurement.
 
 No network for the controller (docs/security-model.md, "Network during verify"): the verifier sandbox has an open
 network, so the controller is started through nonet_exec.py (beside this file, the launcher of the tasks on main): a
@@ -138,16 +139,27 @@ def egress_self_test(uid, gid):
         return False
 
 
-class Deadline(object):
-    """The verify phase's own deadline (ALE_VERIFY_DEADLINE_SECONDS, when the engine sets one) less a margin, so that
-    a run that would outlive the verifier ends its current shift as aborted and still writes a verdict."""
+class ControllerBudget:
+    """Share one clock across READY, resets, actions and duplicate queries."""
 
-    def __init__(self, margin_s):
-        secs = os.environ.get("ALE_VERIFY_DEADLINE_SECONDS")
-        self.end = time.monotonic() + float(secs) - margin_s if secs else None
+    def __init__(self, seconds):
+        self.limit = float(seconds)
+        self.used = 0.0
 
     def expired(self):
-        return self.end is not None and time.monotonic() > self.end
+        return self.used >= self.limit
+
+    def call(self, fn, *args):
+        if self.expired():
+            raise SolverAborted("controller budget exhausted")
+        start = time.monotonic()
+        try:
+            reply = fn(*args)
+        finally:
+            self.used += time.monotonic() - start
+        if self.expired():
+            raise SolverAborted("controller budget exhausted")
+        return reply
 
 
 class TimedSolver(Solver):
@@ -159,6 +171,17 @@ class TimedSolver(Solver):
 class GuardedSolver(TimedSolver):
     """TimedSolver started through the no-network launcher instead of the kit's `runuser` (the kit stays unchanged; it
     still clears the agent's account before the first start and owns the wire and the process group)."""
+
+    def _send(self, text, deadline, budget, what="step"):
+        if what == "step":
+            self.write_started = time.monotonic()
+        return super()._send(text, deadline, budget, what)
+
+    def _readline(self, deadline, budget, what="step"):
+        line = super()._readline(deadline, budget, what)
+        if what == "step":
+            self.reply_read = time.monotonic()
+        return line
 
     def checked_action(self, action):
         """Apply the wire contract to both replies before the pair is counted."""
@@ -193,9 +216,21 @@ class GuardedSolver(TimedSolver):
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
 
+    def __init__(self, *args, clock=None, **kwargs):
+        self.clock = clock
+        super().__init__(*args, **kwargs)
+
+    def _await_ready(self):
+        if self.clock is None:
+            return super()._await_ready()
+        return self.clock.call(super()._await_ready)
+
     def _exchange(self, message):
         """The controller must acknowledge each new episode before the first action."""
-        reply = super()._exchange(message)
+        if getattr(self, "clock", None) is None:
+            reply = super()._exchange(message)
+        else:
+            reply = self.clock.call(super()._exchange, message)
         if message.get("type") == "reset" and reply.get("ok") is not True:
             raise SolverAborted("expected a successful reset acknowledgement")
         return reply
@@ -213,10 +248,8 @@ def seven_numbers(action):
 
 
 def timed_act(solver, t, wire):
-    t0 = time.monotonic()
-    a = solver.act(t, wire)
-    elapsed = time.monotonic() - t0
-    return solver.checked_action(a), elapsed
+    action = solver.act(t, wire)
+    return solver.checked_action(action), solver.reply_read - solver.write_started
 
 
 def run_shifts(config, rng, deadline):
@@ -228,23 +261,29 @@ def run_shifts(config, rng, deadline):
     late_replies, late_steps, replies, slowest = 0, 0, 0, 0.0
     seeds = panel_seeds(shifts)
     privileged = reference_access(os.path.join(agent_home(), "submission"))
-    solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 5))
+    solver = GuardedSolver(clock=deadline, step_timeout=config.get("step_timeout_s", 5))
     try:
         for ep in range(shifts):
+            if deadline.expired():
+                aborted += shifts - ep
+                offered += (shifts - ep) * len(K.POCKETS)
+                per_shift.extend([0] * (shifts - ep))
+                break
             env = K.CellEnv(render=True)
             seed = seeds[ep]
             lock.rng = rng = pair_stream(seed)
-            reason = "ok"
             try:
                 obs = env.reset(seed)
+                if env.model is None:
+                    raise RuntimeError("station reset did not produce a model")
                 if deadline.expired():
-                    raise SolverAborted("verifier deadline reached")
+                    raise SolverAborted("controller budget exhausted")
                 solver.reset()
                 done = False
                 grip = -1.0
                 while not done:
                     if deadline.expired():
-                        raise SolverAborted("verifier deadline reached")
+                        raise SolverAborted("controller budget exhausted")
                     wire = K.to_wire(obs)
                     if privileged:
                         wire["truth"] = {"pockets": [list(map(float, p)) for p in env.pockets]}
@@ -278,17 +317,13 @@ def run_shifts(config, rng, deadline):
                     grip = float(min(1.0, max(-1.0, action[4])))
                     obs, done, info = env.step(action)
                 if env.fault is not None:
+                    if env.fault not in ("robot joint speed", "part speed"):
+                        raise RuntimeError("invalid station state")
                     faults += 1
-                    reason = "sim fault: " + env.fault
-            except SolverAborted as exc:
+            except (SolverAborted, K.ActionError):
                 aborted += 1
-                reason = "aborted: {}".format(exc)
-            except K.ActionError as exc:
-                aborted += 1
-                reason = "aborted: {}".format(exc)
-            kit = env.inspect_kit() if env.model is not None else ["empty"] * len(K.POCKETS)
-            credit = sum(1 for s in kit if s == "seated")
-            lost = env.status.count("lost") if env.model is not None else 0
+            kit = env.inspect_kit()
+            credit = sum(1 for item in kit if item == "seated")
             env.close()
             seated += credit
             offered += len(K.POCKETS)
@@ -304,7 +339,7 @@ def main():
     config = stage_config()
     rng = pair_stream(panel_seeds(int(config["shifts"]))[0])
     anchor, meta = read_anchor()
-    deadline = Deadline(float(config.get("deadline_margin_s", 120)))
+    deadline = ControllerBudget(config["controller_budget_s"])
     secure_exec_path()  # the custom launcher does not call stage.deprivileged
     uid, gid = agent_ids()
     if not egress_self_test(uid, gid):
@@ -324,7 +359,8 @@ def main():
                    shifts_aborted=float(aborted), shifts_faulted=float(faults),
                    privileged=float(timing["privileged"]),
                    late_replies=float(timing["late_replies"]), late_steps=float(timing["late_steps"]),
-                   slowest_reply_s=float(timing["slowest_s"]), egress_guard_seccomp=1.0),
+                   slowest_reply_s=float(timing["slowest_s"]), controller_seconds=deadline.used,
+                   budget_exhausted=float(deadline.expired()), egress_guard_seccomp=1.0),
         full_at=meta.get("full_at", 1.0))
     text = ("parts seated {}/{} ({:.3f}), aborted {}, faults {}, lock {}; replies {}, late {} ({} steps), "
             "slowest {:.3f}s; {:.0f}s").format(

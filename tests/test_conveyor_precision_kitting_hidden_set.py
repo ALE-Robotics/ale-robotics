@@ -9,7 +9,7 @@ TASK = Path(__file__).resolve().parents[1] / "tasks/arm/conveyor_precision_kitti
 PINS = {
     "environment/cell/cpk_env.py": "6647527edde00a4783ba61dec218e3fb3275797ac5dcecd1a456da1bd683e4f6",
     "tests/cpk_env.py": "6647527edde00a4783ba61dec218e3fb3275797ac5dcecd1a456da1bd683e4f6",
-    "tests/grader_config.json": "fe4960694145c0c2a49e85eb0e5ed55fa863cd954de18b92a8d8cd2a730db475",
+    "tests/grader_config.json": "3d5719a4a86cb5a98d63c6b0501c2846d7e362b9df2299c90abcc7a094bc752a",
     "tests/hidden/admission.json": "354d3c80c84fa01f4b0ab5092116e1c9bcf59978f70f98fedd250d68d66dffc5",
     "tests/hidden/candidates.json": "34f13ca41499326e3351b254e5ab8142fdfc4d5f0eddced6ea198a44a4cc3091",
     "tests/hidden/episodes.json": "8ef6b3ab89868e4d925100dbca5604c0ee7cf0602bdf6fe81d5e256f7d63d2da",
@@ -17,7 +17,7 @@ PINS = {
     "tests/hidden/rehearsal.json": "b0e741b2a08974a330f3784f0fb18c318a90e37212cbd5423d35c2eb9b8f2884",
     "tests/nonet_exec.py": "f959b15c69a01e60a79c6f3c2cf83e8b84e40e061dc038d78b1e1e30746c96fc",
     "tests/review/selection_rule.md": "ce3aade8149d85c5c207714fd78813a7a44026496903df2710cc5bdb78b1103a",
-    "tests/verify.py": "57ecd7ee094084b5b38ab40e229796e33164f2ca19b6cec44c1781750b4c6fb4",
+    "tests/verify.py": "853916c279cd49764113da1df2500f1b30d00f15cb66181c59d06b6a216fa818",
 }
 
 
