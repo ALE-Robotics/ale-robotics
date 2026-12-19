@@ -46,10 +46,10 @@ def measure(kind, i, sub):
         seed = verify.episode_seed(cfg["scene_salt"], i)
     else:
         scene, seed = practice_scene(i)
-    lock = ProbeLock(np.random.default_rng(1000 + i), rate=cfg.get("probe_rate", 0.05),
+    lock = ProbeLock(verify.seed_rng(entropy=(seed << 8) | 1), rate=cfg.get("probe_rate", 0.05),
                      pass_fraction=cfg.get("probe_pass_fraction", 0.25))
     solver = LocalSolver(sub, step_timeout=30.0)
-    prober = rs.Prober(scene, np.random.default_rng(2000 + i))
+    prober = rs.Prober(scene, np.random.default_rng([seed, 101]))
     t0 = time.time()
     try:
         solver.reset()

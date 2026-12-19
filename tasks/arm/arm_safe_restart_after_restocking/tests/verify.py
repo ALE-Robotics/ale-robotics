@@ -447,9 +447,6 @@ def main():
                               and res["credited"] >= quota)
             res["ctrl_s"] = clock.s - c0
             episodes.append(res)
-            log("{}: credited={} quota={} success={} breach={} abort={} ctrl={:.0f}s total={:.0f}/{:.0f}s".format(
-                scene_name, res["credited"], quota, res["success"], res.get("breach"),
-                res.get("aborted"), res["ctrl_s"], clock.s, budget))
     finally:
         solver.close()
 
@@ -470,16 +467,9 @@ def main():
                    budget_exhausted=1.0 if exhausted else 0.0),
         full_at=anchor_meta.get("full_at", 1.0),
     )
-    diag = "\n".join(
-        "{}: credited={} quota={} success={} breach={}@{} abort={} routes={} retries={} "
-        "skips={} hold={} min_margin={} reaches={} outages={} dark={} dropped={} ctrl={:.0f}s".format(
-            e.get("scene"), e.get("credited"), e.get("quota"), e.get("success"),
-            e.get("breach"), e.get("breach_tick"), e.get("aborted"),
-            e.get("route_log"), e.get("retries"), e.get("skips"),
-            e.get("hold_ticks"), e.get("min_margin"), e.get("n_reaches"),
-            e.get("n_outages"), e.get("n_dark"), e.get("n_dropped"),
-            e.get("ctrl_s", 0.0))
-        for e in episodes)
+    diag = ("{} of {} shifts met their quotas, {} had a safety incident, "
+            "{} controller aborts").format(
+                succ, n_episodes, breached, sum(bool(e.get("aborted")) for e in episodes))
     write_verdict(verdict, diagnostic=diag)
     log("measured={:.3f} anchor={} reward={:.3f} lock={} ctrl={:.0f}s".format(
         measured, anchor, verdict["rewards"]["reward"], lock.ok, clock.s))
