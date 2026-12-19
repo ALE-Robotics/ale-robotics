@@ -26,9 +26,9 @@ PINS = {
     "tests/review/selection_rule.md": "07e0d2ead026f77c8b46912df91dc549008b53f9b07c8de2a4bf31eeb3a44f18",
     "tests/sat_env.py": "bb4fff60355861c017ffa1c2bb0e72991e104e0ca38c733f686956c72a28faea",
     "environment/commission_service/sat_env.py": "bb4fff60355861c017ffa1c2bb0e72991e104e0ca38c733f686956c72a28faea",
-    "tests/sat_grade.py": "916c868c643a15ee77d36ef07d648ec7ec0b470f79ca1f11f502d8a2c8d05d01",
+    "tests/sat_grade.py": "47d1d6e093d51b9182b0aa3126d0f6a98fc334aece6cf16319e4d878d4cfaed0",
     "tests/sat_sim.py": "c8eb4e2f54a303556d2f3dc6a6ff0fd053eb47d6f2bd2bcae86e1b6839cadfb0",
-    "tests/verify.py": "22f6ae24362fc0d1111b4c3758fe1400ad4af51f9fcf24d3c9be9e893a80d2c5",
+    "tests/verify.py": "aae84178fb713b6e7754107d87f6f7eba8061f317d6f003e81ce5202afbc981f",
 }
 
 
