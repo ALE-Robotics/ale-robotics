@@ -121,3 +121,6 @@ RUN export HOME=/root MPLCONFIGDIR=/tmp/mpl-build \
     && runuser -u nobody -- env MPLCONFIGDIR=/tmp/mpl-nobody /opt/venv/bin/python3 -c "import os, mujoco, numpy, PIL, cv2, matplotlib; m = mujoco.MjModel.from_xml_path(os.path.join(os.environ['ARB_G1_DIR'], 'g1_with_hands.xml')); print('[image] nobody-UID import OK, G1 nbody', m.nbody)" \
     && rm -rf /tmp/mpl-build /tmp/mpl-nobody \
     && test -z "$(find /home/user -user root -print -quit)"
+
+# The package manager leaves a writable installation lock. The runtime only reads the environment.
+RUN if [ -f /opt/venv/.lock ]; then chmod 0644 /opt/venv/.lock; fi
