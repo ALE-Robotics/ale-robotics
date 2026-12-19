@@ -327,6 +327,45 @@ def numerics_ok():
     return r.returncode == 0 and isinstance(want, dict) and bool(want) and got == want
 
 
+def check_image(obs, cfg):
+    """A missing render is a cell fault. Only judge contrast at the fixed reset view."""
+    cam = cfg["camera"]
+    frame = obs["camera"]
+    if obs["t"] % cam["every_ticks"]:
+        if frame is not None:
+            fail("unexpected wrist camera timing")
+        return
+    if (not isinstance(frame, np.ndarray) or frame.dtype != np.uint8
+            or frame.shape != (cam["height"], cam["width"], 3)):
+        fail("missing or invalid wrist camera frame")
+    if obs["t"] == 0 and np.all(frame == frame[0, 0]):
+        fail("the wrist camera did not render the hand at reset")
+
+
+def start_cell(item, cfg):
+    """No controller input is involved in constructing the cell or capturing the first frame."""
+    try:
+        episode = sampling.episode_from_seed(int(item["seed"]), cfg, forced_shape=item["shape"])
+        cell = cellmod.Cell(episode, sampling.hand_nuisance(cfg["hand_seed"]), cfg, leap_dir=LEAP_DIR)
+        obs = cell.reset()
+        check_image(obs, cfg)
+        return cell, obs
+    except Exception as exc:  # noqa: BLE001 - a broken cell invalidates the entire measurement
+        fail("cell initialization failed ({})".format(type(exc).__name__))
+
+
+def step_cell(cell, action, cfg):
+    """Keep protocol failures separate from an internal sensor or physics failure."""
+    try:
+        obs, done, info = cell.step(action)
+        check_image(obs, cfg)
+        return obs, done, info
+    except cellmod.ActionError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - do not attribute a simulator error to a controller
+        fail("cell step failed ({})".format(type(exc).__name__))
+
+
 def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with_gt,
                  pristine=None, gid=None, baseline=None):
     step_timeout = float(cfg_grader.get("step_timeout_s", 30))
@@ -361,11 +400,7 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                     raise SolverAborted("could not refresh the controller folder") from exc
             solver = None
             if time.monotonic() - t_start > wall_cap:
-                wall_cap_hit = True
-                scores.append(0.0)
-                episodes.append({"shape": item["shape"], "score": 0.0,
-                                 "reason": "not run: grading wall-clock cap"})
-                continue
+                fail("internal grading wall time exhausted")
             score = 0.0
             reason = "ok"
             spent = 0.0              # this episode's controller time (launch + replies)
@@ -373,11 +408,7 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
             cell = None
             try:
                 cfg = dict(cellconfig.DEFAULT_CONFIG)
-                episode = sampling.episode_from_seed(int(item["seed"]), cfg,
-                                                     forced_shape=item["shape"])
-                cell = cellmod.Cell(episode, sampling.hand_nuisance(cfg["hand_seed"]),
-                                    cfg, leap_dir=LEAP_DIR)
-                obs = cell.reset()
+                cell, obs = start_cell(item, cfg)
                 started = time.monotonic()
                 solver = GuardedSolver(step_timeout=step_timeout, submission=workdir,
                                        max_restarts=0)
@@ -386,15 +417,11 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                 done, info = False, {}
                 while not done:
                     if time.monotonic() - ep_wall0 > ep_cap:
-                        reason = "episode wall cap ({:.0f} s) reached".format(ep_cap)
-                        break
+                        fail("internal cell wall time exhausted")
                     if time.monotonic() - t_start > wall_cap:
-                        wall_cap_hit = True
-                        reason = "grading wall-clock cap reached"
-                        break
+                        fail("internal grading wall time exhausted")
                     if obs["t"] >= MAX_TICKS:
-                        reason = "tick cap reached"
-                        break
+                        fail("cell exceeded the maximum number of control steps")
                     obs_json = json.loads(json.dumps(wire.obs_to_json(obs)))
                     if with_gt:
                         obs_json["_gt"] = cell.ground_truth()
@@ -417,12 +444,12 @@ def run_episodes(cfg_grader, rng, uid, egress_mode, t_start, plan, workdir, with
                         reason = "controller budget ({:.0f} s) used up at t={}".format(
                             budget, obs["t"])
                         break
-                    obs, done, info = cell.step(action)
+                    obs, done, info = step_cell(cell, action, cfg)
                 if done:
                     score = cell.episode_score()
                     reason = "ending: " + str(cell.ending or info.get("ending"))
                 else:
-                    # cut short (budget / caps / tick cap): the targets already
+                    # cut short (controller budget): the targets already
                     # credited stand, the rest count 0 (denominator stays 4)
                     score = (sum(t.get("credit") or 0.0 for t in cell.results)
                              / cell.config["targets"])
