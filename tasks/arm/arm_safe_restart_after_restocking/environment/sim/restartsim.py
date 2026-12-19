@@ -1397,7 +1397,11 @@ def run_episode(guard, scene, seed, steps=EP_STEPS, record=None,
         hand = None
         op_done = False
         if access_start is not None:
-            hand, world["objects"], op_done = op.state(t - access_start)
+            hand, carried_objects, op_done = op.state(t - access_start)
+            # Once the job starts, later reaches can drop new parts. Replaying
+            # the completed handoff must not remove them on the following tick.
+            if job_t0 is None:
+                world["objects"] = carried_objects
             if op_done:
                 if op_done_since is None:
                     op_done_since = t
