@@ -3,6 +3,6 @@
  "direction": "higher",
  "value": 1.0,
  "full_at": 0.98,
- "source": "Full reference on the fixed packs at e9ab10f9 with engine 43abab50, run validate-573659fc. All six units earned full credit. The same reference with compact JSON replies reproduced all six credits in validate-da2d54f6.",
- "note": "The reward is mean_pack_credit when the response check passes and zero otherwise. The validation line is 1.0 × 0.98 = 0.98 because the fixed-set scores repeated to four decimal places. This line affects reference review only."
+ "source": "Independent fixed panel under tests/review/panel_renewal.md. The full reference in validate-8a9dfba2 on 7f4bc0895765 with engine 43abab5015d6 earned all six credits without a retry. Untouched scored zero.",
+ "note": "The reward is mean_pack_credit when the response check passes and zero otherwise. Earlier full-credit runs on the original panel and a separate full-credit rehearsal motivate the provisional review line of 1.0 × 0.98 = 0.98. The same fixed panel must repeat at full credit for acceptance. The review line affects validation only."
 }
