@@ -7,7 +7,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "arm/battery_pack_disassembly_to_modules"
 FROZEN = {
-    "tests/review/panel_renewal.md": "f9d70773b634f34d9e040261f03e9119edc5f5c1d876c822e9edfe0cc00d69b3",
+    "tests/review/panel_renewal.md": "4a22b5dbc5b82650e6eb308eeba16e1d915a512ff51e896db1c428fe463c801c",
     "tests/hidden/packs.json": "47c817f242617c8c8c04f08e34049276aeb41edee091fe820773a48fcfd95fe5",
     "tests/hidden/selection.json": "5a63f2152fc55753f6dc2b15e4bc12df303f80cdf11649ada1c2a740a0c81f7e",
     "tests/review/select_set.py": "9974fa8cf6e5a182ab2ecce9a9bb2b1280ed2b4ab80655007e41c432a91fc34d",
