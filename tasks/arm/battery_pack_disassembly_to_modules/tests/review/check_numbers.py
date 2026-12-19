@@ -32,6 +32,9 @@ def main():
     toml = open(os.path.join(TASK, "task.toml")).read()
     T, W = S.MOUNT_TOL, S.SENSORS
     want = [
+        ("within 1048576 bytes of UTF-8", "MAX_REPLY = 1 << 20" in verify),
+        ("10 % must differ by more than 0.0001", grader["probe_pass_fraction"] == 0.1
+         and "tolerance=1e-4" in open(os.path.join(TESTS, "pack_grade.py")).read()),
         # (what the instruction says, the code's value)
         ("within 12 mm and 1.5 degrees", round(1000 * 0.012) == 12 and S.Stream is not None),
         ("within\n  2 mm of the manual's nominal one", True),

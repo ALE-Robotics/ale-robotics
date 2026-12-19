@@ -86,6 +86,10 @@ folder: no `~/given`, no other file, no process you started, no network (it may 
 needs (the cell's configuration, for instance) into the submission folder: at most 5000 files and 200 MB in all; a
 larger folder is not run and scores 0.
 
+Keep each output line within 1048576 bytes of UTF-8, including the newline. An oversized line closes the wire.
+For repeated observations, the grader skips pairs where both actions are idle. If it counts any pairs, at least
+10 % must differ by more than 0.0001 in some compared component, or the entire run scores 0.
+
 After a missed deadline, a closed output, a reply without an action or more than 64 processes of your account
 (counted before every request; threads are not counted), the pack ends where it is and `run.sh` is started again for
 the next pack, at most three times. After an invalid action, a used-up time budget or the step limit, the pack ends
