@@ -1,3 +1,15 @@
+# Evaluation panel history
+
+The current selection rule is in `panel_v3.md`. Each phase has its own draw lists and receipt in
+`tests/hidden/v3_*`. The receipts record one-based block and row indices, geometry hashes, eligibility,
+exclusions and the measured reference scores. Only the official phase supplies `tests/hidden/seeds.json`.
+The frame pairs are RGB range and valid depth pixel count, in camera order. The previous set and its
+measurement are archived in `tests/hidden/seeds_v1.json` and `tests/hidden/anchor_v1.json`.
+
+The remainder of this document describes the historical set, including all paths, results and timing claims.
+
+---
+
 # The fixed hidden set (maintainers' record; nothing runs this file)
 
 `tests/hidden/seeds.json` holds the three cell seeds of the graded shifts. They were drawn once, before any of them was
