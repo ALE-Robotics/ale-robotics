@@ -374,16 +374,16 @@ seeds); the graded ones are in neither the image nor the sandbox.
   a threshold can flip on a step. The reference repeats to the last digit here; `full_at` 0.98 is the margin.
 * **The controller's network filter is tested natively only.** Since version 0.2 the controller starts through
   `tests/nonet_exec.py` (`hazard_bay_build`'s launcher, byte for byte: AF_UNIX sockets only; a self-test before the
-  first start, the kit's plain launcher and `network_filter` 0 in the metrics if the filter cannot be installed).
+  first start). A failed filter precondition invalidates the measurement.
   Natively a Torch-on-CUDA program ran under the filter and was refused internet sockets (EPERM); the account switch
   and the self-test run only as root, in the engine.
 * **The renderer shares the sandbox with the controller.** Its shared memory is sealed after every start, with the
   agent's processes stopped across a restart (review S1); but the controller can still take GPU memory, GPU time or
-  disk that the renderer needs, and a renderer that fails four times is a task error. `VerifierDeadline` (8400 s)
-  writes a verdict from the steps judged so far, with every step not reached counted unusable, so a slow host ends in
-  a score rather than in no verdict.
-* **No repository-level test.** The rule here was one folder per pull request, so the copy check lives in
-  `tests/review/check_copies.py` instead of the repository's `tests/` (compare `tests/test_pump_skid_commissioning.py`).
+  disk that the renderer needs, and a renderer that fails four times is a task error. Controller replies have a 2,400 s shared budget.
+  If the grading infrastructure exceeds its 10,800 s limit, no score is recorded. This includes startup failures
+  before a controller has acted and renderer faults during the procedure.
+* **Regression checks.** The task-local copy check lives in `tests/review/check_copies.py`. The repository test
+  `tests/test_endoscope_camera_assistance_from_video_hidden_set.py` checks the evaluation inputs.
 * **GPU models.** `task.toml` names RTX-4090, RTX-5090 and RTX-PRO-6000 from `hazard_bay_build`'s validation of the
   same Isaac Sim stack, then RTX-3090, the one model this task has run on in the engine; it has run on none of the
   three cloud models (status log).

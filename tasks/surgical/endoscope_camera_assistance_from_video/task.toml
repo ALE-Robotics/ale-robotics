@@ -57,14 +57,17 @@ gpu_types = ["RTX-4090", "RTX-5090", "RTX-PRO-6000", "RTX-3090"]
 # version 0.3, whose floor mesh moves every frame, 0.10 to 0.13 s here beside other jobs, and a takeover ends the
 # rendering of its procedure) plus
 # the controller's reply, whose total is capped at 2400 s (0.25 s a step), plus the scenes' loading (about 7 s each):
-# 2400 + 10200 x 0.26 + 2400 + 12 x 7 = about 7550 s at the bounds on a busy GPU. The grader's VerifierDeadline
-# (tests/grader_config.json, 8400 s) writes a verdict from the steps judged so far before this limit is reached.
+# Budget for 10,200 frames at 0.26 s each on a busy GPU, 2,400 s of controller replies, 2,400 s
+# for cold renderer startup, 84 s for 12 loads, 160 s for four controller starts and 120 s for
+# the canary. This gives 7,816 s. The 10,800 s engine limit allows another 38 percent.
+# Controller overruns still invoke the documented idle and restart rules. If the grading host
+# itself runs out of time there is no valid measurement.
 [agent]
 timeout_sec = 7200
 network_mode = "no-network"
 
 [verifier]
-timeout_sec = 9000
+timeout_sec = 10800
 # Separate verification: a fresh verifier sandbox from the same image, which the agent never touched; only the
 # declared artifact (/home/user/submission) is restored into it. In a shared sandbox, a program the agent left on
 # root's PATH (the base image's /usr/local/bin is the agent's) would run as root at verify.

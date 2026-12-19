@@ -57,7 +57,6 @@ from robotics_grader import (  # noqa: E402
     Solver,
     SolverAborted,
     SolverMissing,
-    VerifierDeadline,
     agent_user,
     clear_agent_account,
     fail,
@@ -74,7 +73,6 @@ RENDER_ROOT = "/opt/endosim-verify"       # the renderer account's own folder (0
 KIT_SHARED = "/opt/venv/lib/python3.12/site-packages/isaacsim/kit"   # Kit's cache / logs / data folders
 RENDER_FILES = ("__init__.py", "model.py", "tissue.py", "looks.py", "scene.py", "post.py", "render_server.py")
 NONET = os.path.join(HERE, "nonet_exec.py")   # tasks/swarm/hazard_bay_build's launcher, byte for byte (run as root)
-LIVE = {"progress": ((), None), "lock": None, "steps": 0}   # what the deadline's verdict is made of
 
 
 def log(*parts):
@@ -339,7 +337,6 @@ def run_procedure(index, item, steps, solver, renderer, lock, config, privileged
     """One hidden procedure. Returns its record; never raises for anything the controller does."""
     proc = procedure.generate(item["seed"], item.get("factors"), steps=steps, pool=pool)
     session = Session(proc, renderer, privileged=privileged)          # the procedure's own video latency (its rig)
-    LIVE["progress"] = (LIVE["progress"][0], session)
     # Give each fixed procedure its own repeatable perturbations. An earlier
     # takeover must not shift the next procedure's observation pairs.
     lock.rng = rng = procedure_probe_stream(item)
@@ -414,12 +411,9 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
         solver = make_solver(float(config.get("step_timeout_s", 10)))          # raises SolverMissing / SolverAborted
         state = {"budget_exhausted": False}
         records = []
-        LIVE.update(progress=((), None), lock=lock, steps=steps * len(items))
         try:
             for i, item in enumerate(items):
                 records.append(run_procedure(i, item, steps, solver, renderer, lock, config, privileged, state, pool))
-                # Publish the record and retire its active session in one assignment.
-                LIVE["progress"] = (tuple(records), None)
         finally:
             solver.close()
         info = {}
@@ -474,31 +468,10 @@ def score(records, lock, extra, diagnostic, config, anchor, meta, path=None):
     return verdict
 
 
-def deadline_verdict(config, anchor, meta):
-    """The verdict when grading runs out of time ([verifier] timeout_sec): the steps judged so far count as judged,
-    every step not reached counts as unusable, and the lock is judged on the pairs it has seen."""
-    def write(elapsed):
-        done, active = LIVE["progress"]
-        usable = sum(r["usable_steps"] for r in done)
-        if active is not None:
-            usable += active.episode.summary()["usable_steps"]
-        lock = LIVE["lock"]
-        measured = usable / max(1, LIVE["steps"])
-        verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5),
-                                higher_is_better=meta.get("direction", "higher") == "higher",
-                                metric_name=meta.get("metric", "useful_view_fraction"), locks_ok=bool(lock is not None and lock.ok),
-                                extra={"deadline_expired": 1.0, "procedures_finished": float(len(done)), "elapsed_s": round(elapsed, 1)},
-                                full_at=meta.get("full_at", 1.0))
-        write_verdict(verdict, diagnostic="grading ran out of time after {:.0f} s: {} procedures finished; every step not reached "
-                                          "counts as unusable".format(elapsed, len(done)))
-    return write
-
-
 def main():
     config = stage_config()
     anchor, meta = read_anchor()
     submission = os.path.join(os.environ.get("ALE_HOME", "/home/user"), "submission")
-    VerifierDeadline(float(config.get("verifier_deadline_s", 8400)), deadline_verdict(config, anchor, meta)).arm()
     try:
         records, lock, extra, diagnostic = grade(submission, config, lambda timeout: TimedSolver(step_timeout=timeout), engine_renderer)
     except (SolverMissing, SolverAborted):
