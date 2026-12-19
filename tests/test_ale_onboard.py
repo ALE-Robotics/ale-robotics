@@ -1428,3 +1428,65 @@ def test_validate_ignores_a_run_that_was_there_before(monkeypatch, tmp_path):
     result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path, runs_dir=runs)
     assert result.status == "needs_input"
     assert result.reward is None and "no verdict" in result.detail
+
+
+# --------------------------------------------------------------------------- #
+# the runs folder of a task kept outside this repository (2026-12-07)
+# --------------------------------------------------------------------------- #
+def _recording_gates(monkeypatch):
+    """Replace lint and validate; returns the list that receives each validate's runs folder."""
+    seen = []
+    oracle, metrics = _measured(0.8934)
+    monkeypatch.setattr(ob, "lint", lambda *a, **k: type("Lint", (), {"returncode": 0})())
+
+    def fake_validate(task_dir, *, runs_dir, timeout):
+        seen.append(runs_dir)
+        return (type("Proc", (), {"returncode": 2, "stdout": "", "stderr": ""})(),
+                _passes(oracle=oracle, metrics=metrics, engine_failures=["oracle_not_full"]))
+
+    monkeypatch.setattr(ob, "validate", fake_validate)
+    return seen
+
+
+def test_a_relative_runs_dir_is_made_absolute_from_the_callers_directory(monkeypatch, tmp_path):
+    """The engine runs in vendor/ale: a relative --runs-dir handed on as it is would land in
+    this checkout's vendor/ folder, and the gate would look for the records elsewhere."""
+    task_dir = _task(tmp_path)
+    seen = _recording_gates(monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    assert ob.main(["--gate-only", str(task_dir), "--repo", str(tmp_path), "--runs-dir", "runs-here"]) == 0
+    assert seen == [(tmp_path / "runs-here").resolve()] and seen[0].is_absolute()
+    # the function makes it absolute as well, for a caller that is not the command line
+    result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path, runs_dir=Path("other-runs"))
+    assert result.status == "built" and seen[1] == (tmp_path / "other-runs").resolve()
+
+
+def test_run_records_of_a_task_kept_elsewhere_do_not_land_in_this_checkout(monkeypatch, tmp_path, capsys):
+    """`--repo` outside this repository is a task that is not released here. Its run records
+    hold the task, and this checkout can push to the public repository: the gate refuses a
+    runs folder inside it, the default one included, before anything runs."""
+    task_dir = _task(tmp_path)
+    seen = _recording_gates(monkeypatch)
+    inside = [[],                                                        # the default: runs/ in this repository
+              ["--runs-dir", str(REPO_ROOT / "runs" / "elsewhere")],
+              ["--runs-dir", str(REPO_ROOT)],
+              ["--runs-dir", "relative-runs"]]                           # relative, from inside this repository
+    monkeypatch.chdir(REPO_ROOT / "harness")
+    for runs in inside:
+        assert ob.main(["--gate-only", str(task_dir), "--repo", str(tmp_path), "--json", *runs]) == 1
+        document = json.loads(capsys.readouterr().out)
+        assert document["status"] == "error" and document["task"] == "cls"
+        assert "outside this repository" in document["detail"] and "--runs-dir" in document["detail"]
+    assert seen == [] and not (REPO_ROOT / "harness" / "relative-runs").exists()
+    result = ob.run_gates(task="cls", task_dir=task_dir, repo=tmp_path, runs_dir=REPO_ROOT / "runs")
+    assert result.status == "error" and seen == []
+    assert ob.runs_dir_refusal(tmp_path, REPO_ROOT / "runs") and ob.runs_dir_refusal(tmp_path, REPO_ROOT)
+
+    # every other pair runs: both outside, both inside, a task of this repository with its runs anywhere
+    assert ob.runs_dir_refusal(tmp_path, tmp_path / "runs") is None
+    assert ob.runs_dir_refusal(REPO_ROOT, REPO_ROOT / "runs") is None
+    assert ob.runs_dir_refusal(REPO_ROOT / "templates", REPO_ROOT / "runs") is None
+    assert ob.runs_dir_refusal(REPO_ROOT, tmp_path / "runs") is None
+    assert ob.main(["--gate-only", str(task_dir), "--repo", str(tmp_path), "--runs-dir", str(tmp_path / "runs")]) == 0
+    assert ob.main(["--gate-only", str(task_dir), "--runs-dir", "relative-runs"]) == 0
+    assert seen == [tmp_path / "runs", REPO_ROOT / "harness" / "relative-runs"]

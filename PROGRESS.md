@@ -7,10 +7,17 @@
 > before every hand-off. Where it disagrees with the code or `git log`, the code wins: fix
 > this file.
 >
-> Last updated: 2026-12-05 (§25: static tasks are scored on two items, the program offline and
+> Last updated: 2026-12-19 (§27: static tasks are scored on two items, the program offline and
 > one live graded episode, in one session; the 28 static tasks carry both, and every new static
-> task must). Before that: 2026-12-03 (§24: `vendor/ale` @ `43abab5`, the Codex CLI harness switches
-> the provider's web search off unless the task's network is open); 2026-12-03
+> task must). Before that: 2026-12-08 (§26: held-out cards, the cards of tasks that are not released, in
+> `tasks/held-out.toml`; `scripts/task_cards.py check` checks them); 2026-12-07
+> (§25: unreleased tasks: the marker, the domain lint's battery 8,
+> unreleased asset lists in `scripts/task_assets.py`, `scripts/compose_overlay.py`, the gate's
+> runs folder, CI's first step). Before that: 2026-12-05 (the platform `swarm` is labelled "Multi robot" in
+> `tasks/platforms.json`: the field speaks of multi-robot systems far more than of swarms, and
+> the platform holds teams and fleets as well; the key and the task folders under
+> `tasks/swarm/` stay as they are). Before that: 2026-12-03 (§24: `vendor/ale` @ `43abab5`, the Codex CLI harness switches
+> the provider's web search off unless the task's network is open). Before that: 2026-12-03
 > (§23: the graders score as measured: the kit's reward is the
 > task's metric itself, the benchmark's gate accepts a reference solution at its review
 > line, and `tests/anchor.json` is review material; every task carries the new kit, the
@@ -1552,7 +1559,110 @@ and also when the run's configuration said `web_search = false`.
   `identity-history.json` needs no re-export. What this file, `CLAUDE.md` and
   `docs/contributing-a-task.md` §7 say about `01de168` holds at `43abab5`.
 
-## 25. 2026-12-05 — static tasks are scored on two items (the dual mode)
+## 25. 2026-12-07 — unreleased tasks: the marker, the lint, the asset lists, the overlay tool
+
+Owner decision, 2026-12-07: a new task is developed and validated in a private per-task
+workspace and enters this repository when it is released. Tasks in this repository stay whole
+and public. The sentences that said the two archived repositories are not to be revived
+(`CLAUDE.md`, the History part of `README.md`, `docs/README.md`) are rewritten to say that.
+This repository holds the tools such a workspace calls, and the checks that keep an
+unreleased task out of it. Contributor page: `docs/unreleased-tasks.md`.
+
+- **`scripts/unreleased.py`** (new) owns the marker (`solution/UNRELEASED`, one line: the
+  prefix, the task's number, a 32-hex id; the same line as a first-line comment in the
+  companion tests and the card) and the form of an unreleased asset address
+  (`unreleased/u` and 40 hex digits). The other tools import it.
+- **`scripts/lint_domain.py`, battery 8.** Default mode: a marker file, a marker comment in
+  `tests/` or in the cards, or an unreleased asset address is a finding. `--unreleased`: a
+  task folder (or every task of a folder of task folders) must carry a well-formed marker;
+  a root (a workspace, a checkout of an overlay) must hold at least one marked task, lints
+  its other tasks as released ones, and holds every marker comment to a task of the tree.
+- **`scripts/task_assets.py`.** `check` and `sync` take `--unreleased-config FILE`
+  (`endpoint`, `repo_pattern`): with it an unreleased list or verifier-side URL passes
+  `check`, a verifier side that shares its address with `environment/assets.sha256` fails,
+  and `sync` leaves such lists alone. Without it nothing changed. New: `release TASK_DIR
+  --revision COMMIT` (to the dataset of `task-assets.toml`; refuses if a sha256 line would
+  change; prints what it rewrote as JSON) and `seal` (the reverse, one side per call).
+- **`scripts/compose_overlay.py`** (new): `compose` lays a task from its workspace, or from
+  a repository that holds several unreleased tasks, over a commit of this repository as one
+  deterministic commit under `refs/overlays/`, with git plumbing and a temporary index;
+  `verify` composes again and compares the tree. It refuses a clone that can push.
+- **`harness/ale_onboard.py`**: `--runs-dir` is made absolute (the engine runs in
+  `vendor/ale`, where a relative path landed inside this checkout), and the gate answers
+  `error` when `--repo` is outside this repository and the runs folder inside it.
+- **CI**: the first step of `static-checks` searches `tasks/` and `tests/` for the marker
+  prefix and for an unreleased asset address (the strings are written in two parts).
+
+**Run** (2026-12-07, no docker, no engine venv): `uv run --with pytest-xdist pytest -n 4`:
+1531 passed, 46 skipped (the engine, numpy and task-image tests, as before). One end-to-end
+pass in a scratch clone with its push URL disabled: the worked example with a marker and a
+sealed asset list composed onto this branch (0.3 s); on the checkout of that overlay
+`lint_domain.py --unreleased .`, `task_assets.py check --unreleased-config`, `task_cards.py
+check --strict` and the test suite with `ARB_UNRELEASED_CONFIG` set all passed, and the
+default modes failed on exactly the unreleased material.
+
+**Gotchas.**
+- No file under `tasks/` or `tests/` may spell out the marker prefix or an unreleased
+  address: CI's first step would fail. Tests build both from `scripts/unreleased.py` at run
+  time; `tests/test_pr_checks_unreleased_guard.py` holds every test file to that.
+- The test suite on a checkout of an overlay needs `ARB_UNRELEASED_CONFIG=<file>`: the
+  whole-tree tests (the domain lint, the asset check) then run in the unreleased mode and
+  the two tests of CI's search step are skipped. Unset, five tests fail there by design.
+- `ale lint` accepts `solution/UNRELEASED` by its code (only a task's top-level names are
+  restricted); that was read, not run.
+- `scripts/export_registry.py` and `scripts/trajectories.py` do not look at the marker.
+
+**State.** Branch `feat/unreleased-task-tools`, local commits, no pull request yet.
+
+## 26. 2026-12-08 — held-out cards: `tasks/held-out.toml`
+
+The project's owner decided that a task of the benchmark that is not released still has a
+card on the website, so that people know the task exists: a title, a one-sentence summary,
+its platform and stage, and credits. Nothing else of such a task is public: not its folder
+name, not its brief, not its files. Page: `docs/unreleased-tasks.md`, section 7.
+
+- **`tasks/held-out.toml`** (new, a header and no table yet): one table per task that is not
+  released, named by the task's number (`T` and four digits), in ascending order. `title`,
+  `summary`, `platforms` and `stages` follow the rules of a card and are all required;
+  `credits` is a list of GitHub logins, each once; no other key. The project's release
+  tooling adds and removes the tables through pull requests, and a task's table is removed
+  in the pull request that releases the task.
+- **`scripts/task_cards.py`**: `check` (the function and the command) also checks that file
+  and reports its problems after the cards', in the same form and with the same exit status.
+  New: `load_held_out`, `held_out_problems`, `check_held_out`. The rules of the four shared
+  fields are now one helper, `_field_problems`, that both kinds of card go through. Neither
+  a table's name nor a title may be the name of a task folder on the tree (a title is
+  compared in lower case, with every run of other characters as one underscore). The
+  command's last line names the held-out cards only when there are some.
+- **Documents**: `docs/unreleased-tasks.md` section 7 (the form, what a held-out card may and
+  must not say, who changes the file), a paragraph in `docs/task-cards.md`, a line in the
+  layout of `README.md` and in `docs/README.md`. `tasks/README.md` stays the note on the
+  worked example.
+
+**Run** (2026-12-08, no docker, no engine venv): the test files of the card check, of CI's
+search step, of the marker and of the overlay tool, and the whole-tree tests that walk
+`tasks/` (the domain lint, the asset check, the GPU models, the numerics pins, the template,
+the registry export): 464 passed, 3 skipped (the engine). `task_cards.py check --strict`,
+`lint_domain.py .` and `task_assets.py check` pass on the tree. What `check` says about
+`tasks/cards.toml` was compared with the script as it was: the same problems in the same
+order for 200,000 random cards, and the same result and output for 400 random trees and for
+this tree; `tests/test_task_cards.py` pins the wording for three broken cards.
+
+**Gotchas.**
+- On `main` the folder of a task that is not released is not on the tree, so the check
+  cannot tell that a title or a summary gives the task away. It holds a title against the
+  folders it sees; a task's own folder is among them only on a checkout of an overlay.
+- A held-out card and a card may share a title: on an overlay a task's card stands beside
+  its held-out card. Titles are unique within each file.
+- `tasks/held-out.toml` carries no marker comment and must not: CI's first step searches
+  `tasks/`.
+- No schema describes the file (the cards have `schemas/task-cards.schema.json`), and
+  `scripts/task_cards.py` now imports `scripts/unreleased.py` for the form of a task's
+  number.
+
+**State.** Branch `feat/held-out-cards`, one commit, in a pull request to `main`.
+
+## 27. 2026-12-19 — static tasks are scored on two items (the dual mode)
 
 The owner's decisions (2026-11-18, after the online-episode experiment of draft pull request
 #106; 2026-12-04, for the merge): a static task is scored on the program the agent leaves and on
@@ -1588,10 +1698,11 @@ every static task carries both items, new ones included.
   scores as measured (§23). `pantry_jar_refilling`, `longtail_manipulation_recovery` and
   `furniture_assembly_from_drawings` were converted again on their hardened versions, their graded
   episodes drawn again from the new hidden sets.
-- **Validated** once each after its last change of grading (untouched 0.0, the oracle at or above `value`
-  x `full_at`): 26 on engine `01de168`, `furniture_assembly_from_drawings` and `house_cleaning_with_tools`
-  after #275 and #276 on `43abab5` (§24 changes only the Codex CLI harness, which a validate does not run);
-  the validate ids are in each task's `tests/anchor.json`.
+- **Validated** once each after its last change (untouched 0.0, the oracle at or above `value` x
+  `full_at`): 25 on engine `01de168`; `furniture_assembly_from_drawings` (after #275),
+  `house_cleaning_with_tools` (after #276) and `cabinet_door_hanging` (after #280, whose 7.5 N m
+  sentence the dual instruction carries) on `43abab5` (§24 changes only the Codex CLI harness, which a
+  validate does not run); the validate ids are in each task's `tests/anchor.json`.
   The texts of the 28 tasks were written while the form lived on a branch; for the merge their
   comments, docstrings, notes and verifier-side READMEs were reworded. That changed no executed
   code and no data a grader reads (checked file by file: Python ASTs equal without docstrings,

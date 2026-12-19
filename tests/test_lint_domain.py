@@ -113,12 +113,16 @@ def test_a_task_still_carrying_genre_is_not_flagged(tmp_path):
 
 def test_the_shipped_domain_lints_clean():
     """The real tree — template excluded from task batteries, the worked example included, and the
-    repository root as the default target (only tasks/ and templates/ are walked)."""
+    repository root as the default target (only tasks/ and templates/ are walked). The mode is
+    this repository's: no marker and no unreleased asset address anywhere. On a checkout of an
+    overlay, which holds an unreleased task by design and says so through the environment
+    (scripts/unreleased.py, OVERLAY_TEST_ENV), the tree is linted in the unreleased mode."""
     landed = sorted(REPO_ROOT.glob("tasks/*/*/" + lint_domain.MANIFEST))
     assert landed, "no task.toml under tasks/: the lint would pass on nothing"
     assert (REPO_ROOT / "templates" / "task" / lint_domain.MANIFEST).is_file()
-    assert lint_domain.lint_domain(REPO_ROOT) == []
-    assert lint_domain.lint_paths([REPO_ROOT]) == []
+    overlay = lint_domain._unreleased.overlay_test_config() is not None
+    assert lint_domain.lint_domain(REPO_ROOT, unreleased=overlay) == []
+    assert lint_domain.lint_paths([REPO_ROOT], unreleased=overlay) == []
     assert lint_domain.DEFAULT_DOMAIN == REPO_ROOT
 
 
@@ -657,3 +661,207 @@ def test_the_graders_copy_of_the_givens_must_match_the_payload(tmp_path):
     problems = lint_domain.lint_task(task)
     assert any("given/spec.json differs" in p for p in problems), problems
     assert any("given/extra.txt is not in environment/setup/payload/" in p for p in problems), problems
+
+
+# --------------------------------------------------------------------------- #
+# battery 8: unreleased tasks (2026-12-07). The marker text and the asset address are built
+# from scripts/unreleased.py at run time, so this file never holds what the lint searches for.
+# --------------------------------------------------------------------------- #
+_UN = lint_domain._unreleased
+_MARKER = _UN.Marker("T0042", "0123456789abcdef" * 2)
+_OTHER_MARKER = _UN.Marker("T0043", "fedcba9876543210" * 2)
+_RANDOM = "ab" * 20
+
+
+def _mark(task: Path, marker=_MARKER) -> Path:
+    path = task / _UN.MARKER_FILE
+    path.write_text(_UN.format_marker(*marker) + "\n")
+    return path
+
+
+def _unreleased_list(task: Path, context: str = "environment") -> Path:
+    path = task / context / "assets.sha256"
+    path.write_text("# endpoint: https://assets.example.org\n"
+                    f"# repo: {_UN.unreleased_repo(_RANDOM)}\n"
+                    f"# revision: {'1' * 40}\n"
+                    f"# prefix: tasks/uav/{task.name}/payload\n"
+                    f"{'0' * 64}  photos/a.jpg\n")
+    return path
+
+
+def test_a_marker_file_is_a_finding_in_this_repository(tmp_path):
+    """The default mode is this repository's: a task that carries the marker is not released,
+    and must not be here."""
+    task = _task(tmp_path)
+    assert lint_domain.lint_paths([task]) == [] == lint_domain.lint_paths([tmp_path])
+    _mark(task)
+    for target in (task, tmp_path):
+        problems = lint_domain.lint_paths([target])
+        assert len(problems) == 1 and "solution/UNRELEASED marks an unreleased task" in problems[0], problems
+        assert _MARKER.ident not in problems[0]                 # a finding never repeats the id
+    (task / _UN.MARKER_FILE).write_text("not a marker\n")       # a malformed one is a marker file all the same
+    assert len(lint_domain.lint_paths([task])) == 1
+    assert lint_domain.main([str(task)]) == 1
+
+
+def test_an_unreleased_asset_address_is_a_finding_in_this_repository(tmp_path):
+    task = _task(tmp_path)
+    _unreleased_list(task)
+    _unreleased_list(task, "tests")
+    (task / "tests" / "grader_config.json").write_text(json.dumps({"hidden_gt": {
+        "url": f"https://assets.example.org/datasets/{_UN.unreleased_repo('cd' * 20)}/resolve/{'1' * 40}"
+               f"/tasks/uav/probe/verifier/gt.tar.xz"}}))
+    problems = lint_domain.lint_paths([task])
+    assert len(problems) == 3 and all("names an unreleased asset address" in p for p in problems), problems
+    named = {p.split(": ")[1].split(" ")[0] for p in problems}
+    assert named == {"environment/assets.sha256", "tests/assets.sha256", "tests/grader_config.json"}
+    assert not any(_RANDOM in p or "cd" * 20 in p for p in problems)
+    # a list that names the public dataset is no finding of this battery
+    (task / "environment" / "assets.sha256").write_text(
+        (task / "environment" / "assets.sha256").read_text().replace(_UN.unreleased_repo(_RANDOM), "org/assets"))
+    assert len(lint_domain.lint_paths([task])) == 2
+
+
+def test_a_marker_comment_outside_the_task_folders_is_a_finding_in_this_repository(tmp_path):
+    """Companion tests and cards lie outside every task folder, so they carry the marker as a
+    comment; the repository walk finds it in tests/ and in the cards."""
+    _task(tmp_path)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_probe.py").write_text("def test_probe():\n    assert True\n")
+    (tmp_path / "tasks" / "cards.toml").write_text('[probe]\ntitle = "Probe"\n')
+    assert lint_domain.lint_paths([tmp_path]) == []
+    comment = _UN.format_comment(_MARKER)
+    (tmp_path / "tests" / "test_probe.py").write_text(comment + "\ndef test_probe():\n    assert True\n")
+    (tmp_path / "tasks" / "cards.toml").write_text(f'[other]\ntitle = "Other"\n\n{comment}\n[probe]\ntitle = "Probe"\n')
+    (tmp_path / "card.toml").write_text(comment + '\n[probe]\ntitle = "Probe"\n')
+    problems = lint_domain.lint_paths([tmp_path])
+    assert sorted(p.split(": ")[0] for p in problems) == ["card.toml", "tasks/cards.toml", "tests/test_probe.py"]
+    assert all("carries the marker comment of an unreleased task" in p for p in problems), problems
+    assert not any(_MARKER.ident in p for p in problems)
+
+
+def test_unreleased_mode_requires_a_well_formed_marker(tmp_path):
+    """`--unreleased` is the mode for a tree of unreleased tasks: no marker is a finding there,
+    and so is a malformed one; an unreleased asset list is accepted."""
+    task = _task(tmp_path)
+    problems = lint_domain.lint_paths([task], unreleased=True)
+    assert len(problems) == 1 and "no solution/UNRELEASED" in problems[0], problems
+    path = _mark(task)
+    _unreleased_list(task)
+    assert lint_domain.lint_paths([task], unreleased=True) == []
+    assert lint_domain.main(["--unreleased", str(task)]) == 0 and lint_domain.main([str(task)]) == 1
+    for text in (path.read_text().upper(), path.read_text() + "second line\n", "", path.read_text().replace("T0042", "T42")):
+        path.write_text(text)
+        problems = lint_domain.lint_paths([task], unreleased=True)
+        assert len(problems) == 1 and "solution/UNRELEASED is malformed" in problems[0], problems
+    # the other batteries run in both modes
+    _mark(task)
+    (task / "tests" / "anchor.json").write_text(json.dumps(dict(_ANCHOR, metric="planning_time_ms")))
+    problems = lint_domain.lint_paths([task], unreleased=True)
+    assert len(problems) == 1 and "hardware-dependent" in problems[0], problems
+
+
+def _workspace(tmp_path: Path) -> Path:
+    """A task's workspace: one task folder, its companion test, its card, each with the marker."""
+    task = _task(tmp_path)
+    _mark(task)
+    comment = _UN.format_comment(_MARKER)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_probe.py").write_text(comment + "\ndef test_probe():\n    assert True\n")
+    (tmp_path / "card.toml").write_text(comment + '\n[probe]\ntitle = "Probe"\n')
+    return tmp_path
+
+
+def test_unreleased_mode_holds_the_companion_tests_and_the_card_to_the_tasks_marker(tmp_path):
+    ws = _workspace(tmp_path)
+    assert lint_domain.lint_paths([ws], unreleased=True) == []
+    assert len(lint_domain.lint_paths([ws])) == 3                       # the marker file and the two comments
+
+    test, card = ws / "tests" / "test_probe.py", ws / "card.toml"
+    kept = test.read_text(), card.read_text()
+    test.write_text(kept[0].split("\n", 1)[1])                           # the comment is gone
+    card.write_text("\n" + kept[1])                                      # the comment is not the first line
+    problems = lint_domain.lint_paths([ws], unreleased=True)
+    assert sorted(problems) == [
+        "card.toml: a marker comment is the file's first line (found on line 2)",
+        "tests/test_probe.py: its first line is not the task's marker comment, '# "
+        + _UN.MARKER_PREFIX + " <number> <id>'"], problems
+
+    other = _UN.format_comment(_OTHER_MARKER)
+    test.write_text(other + "\n" + kept[0].split("\n", 1)[1])            # another task's marker
+    card.write_text(kept[1].replace("# ", "#", 1))                       # a comment in another form
+    problems = lint_domain.lint_paths([ws], unreleased=True)
+    assert any(p.startswith("tests/test_probe.py: the marker comment on its first line is not the marker of a task")
+               for p in problems), problems
+    assert any(p.startswith("card.toml: the marker comment on its first line is malformed") for p in problems)
+    assert len(problems) == 2, problems
+    card.write_text(kept[1].split("\n", 1)[1])                           # a workspace's card without the comment
+    problems = lint_domain.lint_paths([ws], unreleased=True)
+    assert any(p.startswith("card.toml: its first line is not the task's marker comment") for p in problems)
+
+    # a file in tests/ that is no test module carries no comment; several tasks' cards share one prefix comment
+    test.write_text(kept[0])
+    card.unlink()
+    (ws / "tests" / "__init__.py").write_text("")
+    (ws / "cards.toml").write_text('[probe]\ntitle = "Probe"\n')
+    problems = lint_domain.lint_paths([ws], unreleased=True)
+    assert len(problems) == 1 and problems[0].startswith("cards.toml: its first line is not a comment"), problems
+    (ws / "cards.toml").write_text("# " + _UN.MARKER_PREFIX + ' cards\n[probe]\ntitle = "Probe"\n')
+    assert lint_domain.lint_paths([ws], unreleased=True) == []
+
+
+def _composed(tmp_path: Path) -> Path:
+    """A checkout of an overlay: a released task with its test and its card, and an unreleased
+    task laid over them with its companion test and its card under the marker comment."""
+    root = _workspace(tmp_path)
+    (root / "card.toml").unlink()
+    _task(root, name="released")
+    (root / "tests" / "test_released.py").write_text("def test_released():\n    assert True\n")
+    (root / "tasks" / "cards.toml").write_text(
+        '[released]\ntitle = "Released"\n\n' + _UN.format_comment(_MARKER) + '\n[probe]\ntitle = "Probe"\n')
+    return root
+
+
+def test_unreleased_mode_lints_a_tree_that_also_holds_released_tasks(tmp_path):
+    """A checkout of an overlay holds this repository's tasks and one unreleased task. A root
+    given to the mode is linted task by task: the marked one as unreleased, the others as
+    released; a test without the comment is a released task's."""
+    root = _composed(tmp_path)
+    assert lint_domain.lint_paths([root], unreleased=True) == []
+    assert lint_domain.main(["--unreleased", str(root)]) == 0 and lint_domain.main([str(root)]) == 1
+    # a released task is held to the released rules there too
+    _unreleased_list(root / "tasks" / "uav" / "released")
+    problems = lint_domain.lint_paths([root], unreleased=True)
+    assert len(problems) == 1 and problems[0].startswith("released: environment/assets.sha256 names an unreleased"), problems
+    (root / "tasks" / "uav" / "released" / "environment" / "assets.sha256").unlink()
+    _unreleased_list(root / "tasks" / "uav" / "probe")                   # the unreleased one may have such a list
+    assert lint_domain.lint_paths([root], unreleased=True) == []
+
+    # a marker comment must be the marker of a task of the tree, in the tests and in the cards
+    cards = root / "tasks" / "cards.toml"
+    cards.write_text(cards.read_text().replace(_UN.format_comment(_MARKER), _UN.format_comment(_OTHER_MARKER)))
+    (root / "tests" / "test_released.py").write_text(_UN.format_comment(_OTHER_MARKER) + "\nX = 1\n")
+    problems = lint_domain.lint_paths([root], unreleased=True)
+    assert sorted(p.split(" is not the marker")[0] for p in problems) == [
+        "tasks/cards.toml: the marker comment on line 4", "tests/test_released.py: the marker comment on its first line"]
+    assert not any(_OTHER_MARKER.ident in p for p in problems)
+
+
+def test_unreleased_mode_requires_a_marked_task(tmp_path):
+    """Given a root, the mode needs at least one task with the marker; given a task folder or
+    a folder of task folders, it needs the marker on every task."""
+    root = _composed(tmp_path)
+    for folder in (root / "tasks", root / "tasks" / "uav", root / "tasks" / "uav" / "released"):
+        problems = lint_domain.lint_paths([folder], unreleased=True)
+        assert len(problems) == 1 and problems[0].startswith("released: no solution/UNRELEASED"), problems
+    assert lint_domain.lint_paths([root / "tasks" / "uav" / "probe"], unreleased=True) == []
+    (root / "tasks" / "uav" / "probe" / _UN.MARKER_FILE).unlink()
+    problems = lint_domain.lint_paths([root], unreleased=True)
+    assert any("no task under tasks/ carries solution/UNRELEASED" in p for p in problems), problems
+    # and the comments that are left name no task of the tree any more
+    assert sum("is not the marker of a task under tasks/" in p for p in problems) == 2 and len(problems) == 3
+
+
+def test_the_lint_tests_write_no_marker_text():
+    text = Path(__file__).read_text(encoding="utf-8")
+    assert _UN.MARKER_PREFIX not in text and not _UN.has_unreleased_address(text)
