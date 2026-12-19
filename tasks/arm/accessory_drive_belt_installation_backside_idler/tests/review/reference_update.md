@@ -1,3 +1,15 @@
+## Current run-in checks
+
+Slip includes the speed ramp. Both accessory readings must be finite. An incomplete internal
+inspection is a cell error. Restoring these invariants leaves the scoring of valid inspections
+unchanged. Reference and selection records below describe the preceding measurements.
+
+The first evaluation on the current six engines completed 29 of the 30 scoring items.
+The reference had retried an empty closure at the same point. A missed grip now moves to
+the next available contact on that span, within the original three attempts. Neither the
+allowable grip width nor the acceptance thresholds changed. The idler inspection is required
+explicitly. No engine was replaced.
+
 ## New evaluation engines
 
 The active seeds are from the independent selection in review/selection_rule.md and hidden/admission.json. The initial selection.json and selection_runs directories record the earlier panel. The measurements described below concern that panel only.

@@ -114,7 +114,8 @@ given library file is exempt; any one hit sets `contract_ok` to 0 for every engi
 
 `belt_acceptance` = the mean over the engines of g x q, judged after `finish` on the cell's own state (the acceptance
 in `cell_manual.md`): the robots are switched off and out of the drive, the drive settles for 1 s and a run-in motor
-turns the crank clockwise at 1.5 rev/s for 4 s against the accessories' drag; then g = 1 if nothing was damaged (the
+ramps the crank clockwise to 1.5 rev/s over 0.3 s and runs at that speed for 4 s against the accessories'
+drag. The slip check includes the ramp and the four seconds at speed. Then g = 1 if nothing was damaged (the
 tensioner's damper is rated for 60 deg/s of arm speed: a snap-back damages it; a belt that touches the base plate is
 scrap), there was no protective stop (a robot link or hand surface pressing on anything with more than 30 N for 30 ms
 ends the episode; the force is the sum of the normal forces of all contact points between the same two bodies; the

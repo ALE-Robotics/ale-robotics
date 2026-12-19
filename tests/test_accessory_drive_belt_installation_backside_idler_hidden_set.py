@@ -12,7 +12,7 @@ PINS = {
     "tests/beltcell/client.py": "f1c7e375b70dfb2602f78bfd9b5e0c4cbe7d24d784541b2232810d566f62596f",
     "tests/beltcell/control.py": "aeface229f93d2ab2c8bc54f3648258b09d84afc72c3dc55e5527fcd9c698238",
     "tests/beltcell/drive.py": "8e792ec4354b08bf2be4b8b943fb49808761cf4518d4bd02f52586ef41b01cf4",
-    "tests/beltcell/episode.py": "c364e41ae9a0ceb30922757203f0dbe692d4cbed81a642a1778f5bbe066be65d",
+    "tests/beltcell/episode.py": "5ac49603c83825737f595a53abf77b0bb15ece2a004c387181963be177b76631",
     "tests/beltcell/layout.py": "4c9724fb063d76f6aac625233e8785b91ac6f1beb503395ba3b98e60fdf7203a",
     "tests/beltcell/physics.py": "56c070d5d4f207f4b8dbca33eabb41573a784e380faac356ca9202ac2b30b833",
     "tests/beltcell/rules.py": "448bbfed779565557950b066d7f76336ac6a71e8604da50c3312333017728955",
