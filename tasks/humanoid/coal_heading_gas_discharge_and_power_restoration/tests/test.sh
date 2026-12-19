@@ -27,6 +27,10 @@ if [ "$PARENT" != "/" ] && [ "$PARENT" != "${ALE_HOME:-/home/user}" ]; then
   export ARB_STAGE_PARENT_MODE="$(stat -c %a "$PARENT")"
   chmod 700 "$PARENT"
 fi
+# The engine publishes the verify streams. Native renderer messages, runner errors and
+# detailed diagnostics go to the same private record as the individual episode reports.
+install -d -m 0700 /opt/arb-verify
+exec >/opt/arb-verify/verify.log 2>&1
 ROOT_PAYLOAD="${ARB_ROOT_PAYLOAD:-/opt/arb}"
 G1_DIR="${ARB_G1_DIR:-/opt/arb-assets/unitree_g1}"
 SURVEY_DIR="${ARB_SURVEY_DIR:-/opt/arb-assets/survey}"

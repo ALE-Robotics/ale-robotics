@@ -32,6 +32,8 @@ artifacts = ["/home/user/submission"]
 name = "grounded-intelligence-initiative/coal_heading_gas_discharge_and_power_restoration"
 
 [metadata]
+# The verifier publishes the gated mean and aggregate checks. Detailed episode records
+# and renderer output remain private to the verifier sandbox.
 # One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/humanoid/<name>/. The metric
 # (recovery_score, higher) lives in tests/anchor.json.
 platform = "humanoid"
