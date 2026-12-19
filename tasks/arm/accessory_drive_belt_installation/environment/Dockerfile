@@ -83,7 +83,7 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 ENV MPLBACKEND=Agg
 ENV MUJOCO_GL=osmesa
 ENV PYOPENGL_PLATFORM=osmesa
-ENV OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 LP_NUM_THREADS=2
+ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 LP_NUM_THREADS=2 OPENCV_IPP=avx2
 # the grader's numerics pin (cellkit.runner.NUMERICS_PIN), so the agent's shell computes as the graded program does;
 # OPENBLAS_CORETYPE never without OPENBLAS_L2_SIZE (numpy 2.5.x on Zen 4 / Zen 5)
 ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"

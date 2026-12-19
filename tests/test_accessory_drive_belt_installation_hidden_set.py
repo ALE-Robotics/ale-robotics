@@ -21,7 +21,7 @@ PINS = {
     "tests/cellkit/lockdown.py": "a713a867eaac37b9136cb2a4c6167720f6240ee92c780fc57fb0fe2f484c62e7",
     "tests/cellkit/netaudit.py": "41edc0a803d65475afaa8257cc15961aff856daae973331d39e60f8743c4951c",
     "tests/cellkit/nonet.py": "4255307a5c95b2d60c1640f39a00ba182b5d303f17b693595eba0844ed8f426a",
-    "tests/cellkit/runner.py": "cd4195b0d75ea69276f9da7e14c1177d209718d58b3b21aaacb7380ee637689b",
+    "tests/cellkit/runner.py": "574430392350ea9334b3ad20ee6ec3e46c9c280fd001413e45344a90138b50a2",
     "tests/cellkit/seeds.py": "ddf1cfe4a9dcba9761ee0e674209a076212c0532c783e8971f84556fb009ea4a",
     "tests/cellkit/verify_freeze.py": "9ff33af6c611623831c82766549cbd2b92409b224f0eb3dd4e7ec16c37de5ca5",
     "tests/cellkit/wire.py": "2855fdb3c8e91543b3d9cdf7f4615653eef1484a622ec5bdb65819b1d69432d2",
@@ -33,11 +33,13 @@ PINS = {
     "tests/hidden/rehearsal.json": "ecca75f6303daaf0fc579eb987ae3a4e899330cbf6d4ec8fc4a65afad76ac48f",
     "tests/hidden/seeds.json": "01c3a2dcbb1c41a92873b6dcc38933ff284262229de334dcefc3050d7c6b78bd",
     "tests/hidden/selection.json": "e42bfbd2d73fca04e04fa12f4a6f7bcb7a6fdc8d41143d47215479411aaede8b",
+    "tests/numerics.json": "530ae8b1d9f94724566a1f5ddafbf3aa38722dce6f4742eedd8397d66be39ebe",
+    "tests/numerics_check.py": "65b8d44c928e6fbd3a57de805b2f0c3f56b1bc78470082709fecdfc56053aa16",
     "tests/review/inspect_cohort.py": "f53e46929c16f519d4e6fe177d0e774fbcde77da2ebab7966a746df96a175811",
     "tests/review/observe.py": "6412bacb6ba953fc249b2d3d068a616dca587e0526316747b2aacf76b406150b",
     "tests/review/select_set.py": "c59965931278d34394d3b34b0311de7a4f4dbaaf2e28776f15c7f20086fd0749",
     "tests/review/selection_rule.md": "1e653b0e0c0dbbffca6ff2c9db3fc4ae740c5d8c34e6135a7be784b66caf592e",
-    "tests/verify.py": "f6ab1b07a444535c58c053c156f03c54e567e1fc0d656ab86cf89dff9a742594",
+    "tests/verify.py": "ed5ab8c47d5461bf22696b97ff477c0e8c9e8f550fa1d1f2fab027aacfdc160d",
 }
 
 
