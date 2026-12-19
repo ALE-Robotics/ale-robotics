@@ -199,9 +199,9 @@ one kind of them has its centre of gravity off centre (by 54 mm); the hidden cat
 any of the marks, an off-centre load or a heavier carton may or may not occur in it. An order's cartons add up
 to between 0.48 and 0.63 m^3 (the stack may be 1.00 m high, so up to two thirds of what the pallet can hold).
 
-The practice orders and the hidden orders were chosen the same way: drawn at random, and kept when the reference
-controller shipped them complete. It keeps every carton inside the pallet's edges and leaves 4 mm between
-neighbours. Its planner, told to leave 8 mm instead, finds room for every carton in none of them: three cartons
+The practice and hidden orders come from random draws that the reference controller shipped complete.
+The hidden set uses the eight largest orders by total carton volume among those successful hidden draws.
+The controller keeps every carton inside the pallet's edges and leaves 4 mm between neighbours. Its planner, told to leave 8 mm instead, finds room for every carton in none of them: three cartons
 of 397 mm with two gaps of 8 mm are 1207 mm on a pallet of 1200 mm. The 5 mm that a carton may reach beyond an
 edge is all the room there is on top of that.
 
