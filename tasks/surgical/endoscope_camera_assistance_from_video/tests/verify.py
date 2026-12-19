@@ -148,6 +148,13 @@ class TimedSolver(Solver):
             raise BudgetExhausted("the reply used up the controller's time budget")
         return reply
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 def egress_self_test():
     """True if a program started through the launcher, as the agent's account, cannot open an internet socket and can
@@ -186,6 +193,17 @@ def canonical_action(action):
 
 
 # ------------------------------------------------------------------------------------------- the renderer's account
+def valid_entry(submission):
+    """Check entry types without opening a link, a pipe or a device."""
+    try:
+        if not stat.S_ISDIR(os.lstat(submission).st_mode):
+            return False
+        entry = os.lstat(os.path.join(submission, "run.sh"))
+        return stat.S_ISREG(entry.st_mode) and entry.st_nlink == 1 and entry.st_size > 0
+    except OSError:
+        return False
+
+
 def token_state(submission):
     """True when the submission carries the reference's token (hidden/oracle_token.sha256)."""
     path, want = os.path.join(submission, ".oracle_token"), os.path.join(HERE, "hidden", "oracle_token.sha256")
@@ -336,8 +354,7 @@ def run_procedure(index, item, steps, solver, renderer, lock, config, privileged
             if lock.due():
                 try:
                     copy = session.probe_copy(obs, rng)       # None: no instrument in, or no step like this one
-                except RendererError as exc:        # the renderer failed: no probe on this step
-                    log("procedure {} step {}: no probe copy ({})".format(index, session.t, str(exc)[:120]))
+                except RendererError:               # the renderer failed: no probe on this step
                     copy = None
                 if copy is not None:
                     action = lock.probe(solver, session.t, obs, perturbed=copy)
@@ -352,21 +369,11 @@ def run_procedure(index, item, steps, solver, renderer, lock, config, privileged
     except SolverAborted as exc:
         reason = str(exc)
     if reason is not None:
-        at = session.t
         session.finish_idle()                      # the rest of the procedure with the holder standing still
-        log("procedure {} aborted at step {} ({}); the remaining {} steps ran with the holder stopped".format(index, at, reason[:200], steps - at))
     elif session.episode.taken_over:
-        at = session.t
         session.finish_idle()                      # every step after a takeover is not usable
-        log("procedure {}: the surgeon took the camera back at step {} ({}); the remaining {} steps are not usable".format(
-            index, at, session.episode.takeover, steps - at))
     rec = session.episode.summary()
     rec.update(index=index, aborted=reason is not None, abort_reason=reason, facts=proc.facts())
-    log("procedure {} ({} scope {}): useful_view_fraction {:.4f} | failed: lens {:.3f} zone {:.3f} zoom {:.3f} horizon {:.3f} motion {:.3f} | "
-        "lens contacts {} cleanings {} | takeover {} at {} | critical actions {} (least seen {})".format(
-            index, proc.kind, proc.scope, rec["useful_view_fraction"], rec["failed_lens"], rec["failed_zone"], rec["failed_zoom"],
-            rec["failed_horizon"], rec["failed_motion"], rec["lens_contacts"], rec["lens_cleanings"], rec["takeover"], rec["takeover_step"],
-            rec["critical_actions"], rec["critical_min_seen"]))
     return rec
 
 
@@ -378,8 +385,8 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
         hidden = json.load(f)
     items = hidden["procedures"] if only is None else [hidden["procedures"][i] for i in only]
     steps = int(hidden["steps"])
-    if not os.path.isfile(os.path.join(submission, "run.sh")):
-        raise SolverMissing("no submission at {}/run.sh".format(submission))
+    if not valid_entry(submission):
+        raise SolverMissing("expected a controller folder and a regular run.sh")
     privileged = token_state(submission)
     t0 = time.time()
     renderer, render_log = make_renderer(config)
@@ -421,14 +428,7 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
         except RendererError:
             pass
     except RendererError:
-        tail = ""
-        try:
-            with open(render_log, "rb") as f:
-                f.seek(max(0, os.path.getsize(render_log) - 3000))
-                tail = f.read().decode("utf-8", "replace")
-        except OSError:
-            pass
-        log("renderer log tail:\n" + tail)
+        log("renderer error")
         raise
     finally:
         renderer.close()
@@ -453,16 +453,9 @@ def grade(submission, config, make_solver, make_renderer, only=None, set_file=No
         extra["failed_" + c] = sum(r["failed_" + c] for r in records) / max(1, len(records))
     for why in TAKEOVERS:
         extra["takeover_" + why] = float(sum(r["takeover"] == why for r in records))
-    for r in records:
-        extra["procedure_{:02d}".format(r["index"])] = round(r["useful_view_fraction"], 4)
-    lines = ["hidden set: {} procedures of {} steps; renderer {}".format(len(records), steps, info.get("gpu", "?"))]
-    for r in records:
-        f = r["facts"]
-        lines.append("procedure {:02d} {:<12} scope {:>2} exchanges {} assistant {} smoke {}: {:.4f}{}{}".format(
-            r["index"], f["kind"], f["scope"], f["exchanges"], int(f["assistant"]), int(f["smoke"]), r["useful_view_fraction"],
-            " (aborted: {})".format(r["abort_reason"][:120]) if r["aborted"] else "",
-            " (the surgeon took the camera back at step {}: {})".format(r["takeover_step"], r["takeover"]) if r["takeover"] else ""))
-    return records, lock, extra, "\n".join(lines)
+    diagnostic = "{} procedures of {} steps, {} aborts, {} takeovers".format(
+        len(records), steps, int(extra["episodes_aborted"]), int(extra["takeovers"]))
+    return records, lock, extra, diagnostic
 
 
 def score(records, lock, extra, diagnostic, config, anchor, meta, path=None):
@@ -508,12 +501,12 @@ def main():
     VerifierDeadline(float(config.get("verifier_deadline_s", 8400)), deadline_verdict(config, anchor, meta)).arm()
     try:
         records, lock, extra, diagnostic = grade(submission, config, lambda timeout: TimedSolver(step_timeout=timeout), engine_renderer)
-    except (SolverMissing, SolverAborted) as exc:
+    except (SolverMissing, SolverAborted):
         # no controller to drive (an untouched sandbox, a run.sh that never says READY): an honest zero
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+        write_verdict(zero_verdict(reason="no usable controller", anchored=anchor is not None))
         return
-    except RendererError as exc:
-        fail("the grading environment could not render: {}".format(str(exc)[:1500]))
+    except RendererError:
+        fail("the grading environment could not render")
     score(records, lock, extra, diagnostic, config, anchor, meta)
 
 

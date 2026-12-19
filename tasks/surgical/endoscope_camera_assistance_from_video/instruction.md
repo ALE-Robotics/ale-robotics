@@ -51,7 +51,7 @@ instruments and clutter that the development set does not show; the commissionin
 
 ## What you produce
 
-`/home/user/submission/run.sh` and everything it needs, in that folder. The grader starts it as `bash run.sh` with
+`/home/user/submission/run.sh` and everything it needs, in that folder. Use a directory and a nonempty regular entry file without links. The grader starts it as `bash run.sh` with
 the submission folder as working directory, under your account, and speaks one JSON object per line with it. Your
 program's **stdout is the wire**: print `READY` when you are ready, then only replies; diagnostics go to stderr.
 
@@ -92,8 +92,7 @@ program's **stdout is the wire**: print `READY` when you are ready, then only re
   remaining procedures run with the holder standing still. An `action` that is not four finite numbers also ends
   your control of that procedure, but your program is not restarted: it gets the next procedure's `reset`. When the
   surgeon takes the camera back, the requests of that procedure stop there too, and the next message is the next
-  procedure's `reset`. The reply
-  that uses up the total time is still applied; control stops after it.
+  procedure's `reset`.
 * Your program runs in a fresh copy of this environment that holds nothing of yours but `/home/user/submission`: no
   `~/given`, no commissioning service, no file you left elsewhere, no network (your program is started under a
   filter that lets it open local Unix sockets only). A GPU of the same models and the same Python are there. Keep the folder small (model weights included), load quickly, and write scratch files under `/tmp` only.
