@@ -21,7 +21,7 @@ PINS = {
     "tests/hidden/oracle_token.sha256": "72d43fc870a9dfef1de8efff55a9ec4603adf3fdb8f51f448e0e7b2b1fd7ff29",
     "tests/hidden/panel.json": "6d1b81aaa3b5f977a580d21f5452d8593909146678e8e80cc4a3a58462e8ea19",
     "tests/hidden/rehearsal.json": "41d2c3034eb978743d730c1f604839953cec49e58a298556bd84a6a5e576cbd8",
-    "tests/offline_exec.py": "41dd444561ab008d51d2c976baabd4e41af3f6f0bf7d2439f9e3705efcad819d",
+    "tests/offline_exec.py": "f588e21ab135765a6eafd2737eabb9e3b642a127662ec8bcb426d4575ac7b07f",
     "tests/review/fixed_panel.md": "b6c2bcd6d90e4e9e484b9231d98c3e8096ceb868f9ed8db61c4736a0cc7447b5",
     "tests/review/select_panel.py": "64b413f68df9562830c8b92f52a8aa5a42cb2a1fb9eeedbb49bd79e26299ef50",
     "tests/solver_host.py": "76d37722e34c04365aeb2058a2562c74b5efd8f4561bde70755c1916fe5d0ebd",

@@ -68,6 +68,34 @@ def install_filter():
         raise OSError(ctypes.get_errno(), "PR_SET_SECCOMP failed")
 
 
+# Executed only in the pre-course self-test, after installing the network filter.
+CHECK = """
+import hashlib
+import os
+
+import numpy as np
+from scipy.linalg import solve_triangular
+
+
+def digest(a):
+    return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()
+
+
+if os.getenv("OPENBLAS_CORETYPE") != "Haswell" or any(
+        os.getenv(key) != "1" for key in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS")):
+    raise SystemExit("incorrect solver arithmetic environment")
+grid = np.arange(257 * 271).reshape(257, 271)
+x = ((grid * 29 + 13) % 991 - 473) / 503.0
+y = ((grid * 53 + 17) % 877 - 412) / 509.0
+lhs = np.tril(x[:128, :128]) + np.eye(128) * 32
+if (digest(x @ y.T) != "66023183fa274d68865c6402c80fba53f770c810e34ad2aab1ecdd1f960feb4c"
+        or digest(np.arctan2(x, y) + np.exp(x) + np.log(y + 2)) != "a1cc88b8c30b63290b821298c14bb468bb75bee7503f42f306f2d0710a2a57d1"
+        or digest(solve_triangular(lhs, y[:128, :15], lower=True)) != "507a31b5fd1e3926620c7e027d3f0d80029f86677807fb4ca7bb0ae871545c34"):
+    raise SystemExit("unexpected solver arithmetic")
+print("offline", flush=True)
+"""
+
+
 def main():
     if os.geteuid() == 0:
         raise RuntimeError("solver network confinement must run after the account drop")
@@ -85,8 +113,8 @@ def main():
         first, second = socket.socketpair(socket.AF_UNIX)
         first.close()
         second.close()
-        print("offline", flush=True)
-        return
+        python = "/opt/venv/bin/python3"
+        os.execv(python, [python, "-I", "-B", "-W", "error::ImportWarning", "-c", CHECK])
     os.execv("/bin/bash", ["/bin/bash", sys.argv[1]])
 
 
