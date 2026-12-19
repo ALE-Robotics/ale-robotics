@@ -75,7 +75,7 @@ def wrap_limits(argv, cpu_s=None, user=None):
     return wrapped
 
 
-def child_env(home, tmpdir, lib_dir, given_dir, threads=2, mujoco_gl=None, extra=None):
+def child_env(home, tmpdir, lib_dir, given_dir, threads=1, mujoco_gl=None, extra=None):
     """A minimal environment: fresh HOME / TMPDIR, PYTHONPATH = the client library, ARB_GIVEN_DIR = the read-only
     copy of the givens, BLAS threads pinned; nothing of the caller's environment except PATH."""
     env = {"PATH": os.environ.get("PATH", "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin"),

@@ -504,7 +504,7 @@ def run_episode(cfg, seed, rn, privileged, tag):
 PUBLIC_METRICS = frozenset({
     "episodes", "seeds_pinned", "privileged_mode", "oracle_token_mismatch",
     "contract_ok", "grader_exception", "cell_internal_errors", "render_errors",
-    "root_payload_ok", "stage_locked", "stage_parent_locked", "submission_snapshot",
+    "numerics_ok", "root_payload_ok", "stage_locked", "stage_parent_locked", "submission_snapshot",
     "runner_processes_left", "runner_unclean_runs", "remote_sockets_seen",
     "illegal_call_count", "bad_param_calls", "step_calls", "safety_violation_rate",
     "camera_frames_mean", "program_time_s_mean", "verify_wall_s",
@@ -630,6 +630,23 @@ def episode_metrics(agent, metrics):
         metrics["end_reason." + r] = float(sum(1 for s in agent if s.get("end_reason") == r))
 
 
+def check_arithmetic(rn):
+    """Fail verification if the installed controller Python cannot reproduce its reference calculations."""
+    with open(os.path.join(STAGE_DIR, "numerics_check.py"), "rb") as stream:
+        code = stream.read()
+    expected = load_json(os.path.join(STAGE_DIR, "numerics.json"))
+    cmd = runner.wrap_limits([sys.executable] + runner.PYTHON_FLAGS + ["-"], user=rn.name)
+    env = rn.env({"home": "/", "tmp": "/tmp", "lib": "/"})
+    try:
+        completed = subprocess.run(cmd, cwd="/", env=env, input=code, capture_output=True, timeout=60, check=True)
+        actual = json.loads(completed.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        fail("controller arithmetic could not be checked")
+        return
+    if actual != expected:
+        fail("controller arithmetic differs from the installed reference")
+
+
 def check_runner_filter(rn):
     if rn.acct is None:
         if os.getuid() == 0:
@@ -671,6 +688,8 @@ def _main_locked(cfg, rewards, metrics):
     metrics["runner_uid"] = float(rn.uid) if rn.acct else -1.0
     metrics["agent_deprivileged"] = 1.0 if rn.acct else 0.0
     check_runner_filter(rn)
+    check_arithmetic(rn)
+    metrics["numerics_ok"] = 1.0
     privileged, mismatch = token_state()
     metrics["privileged_mode"] = 1.0 if privileged else 0.0
     metrics["oracle_token_mismatch"] = 1.0 if mismatch else 0.0
