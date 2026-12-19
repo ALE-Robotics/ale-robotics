@@ -25,7 +25,7 @@ PINS = {
     "tests/review/fixed_panel.md": "b6c2bcd6d90e4e9e484b9231d98c3e8096ceb868f9ed8db61c4736a0cc7447b5",
     "tests/review/select_panel.py": "64b413f68df9562830c8b92f52a8aa5a42cb2a1fb9eeedbb49bd79e26299ef50",
     "tests/solver_host.py": "76d37722e34c04365aeb2058a2562c74b5efd8f4561bde70755c1916fe5d0ebd",
-    "tests/verify.py": "e73248ff3ecab1843624b5e0ef5d08abe9f4b0e4502b29be1b68e19358edb8ef",
+    "tests/verify.py": "81397cd21d6a356948d00a86507b39043e3fc6b2a8751ebc07ffaf519bd79051",
 }
 
 

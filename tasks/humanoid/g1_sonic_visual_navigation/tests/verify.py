@@ -334,6 +334,18 @@ def reference_sensors(episode):
     return packet
 
 
+def abort_category(phase, error):
+    """Keep diagnostics from exposing arbitrary solver text or identifying a course."""
+    message = str(error)
+    if message.startswith("solver exceeded ") and message.endswith(" deadline"):
+        reason = "timeout"
+    elif message == "solver closed its stdout":
+        reason = "closed"
+    else:
+        reason = "protocol"
+    return phase + "_" + reason
+
+
 def run_episode(
     solver_factory,
     course,
@@ -359,9 +371,12 @@ def run_episode(
     )
     with LocomotionSession(assets, robot_seed, horizon=cfg["horizon"]) as session:
         episode = NavigationEpisode(session, course, obstacle_seed=obstacle_seed, layout=layout)
+        phase = "startup"
         try:
             with solver_factory() as solver:
+                phase = "reset"
                 solver.reset()
+                phase = "action"
                 while not episode.done:
                     live = episode.observe()
                     if privileged:
@@ -371,8 +386,11 @@ def run_episode(
             result = episode.summary()
         except BudgetExhausted:
             raise
-        except SolverAborted:
-            result = dict(episode.summary(), success=False, reason="solver_abort")
+        except SolverAborted as exc:
+            result = dict(
+                episode.summary(), success=False, reason="solver_abort",
+                abort_category=abort_category(phase, exc),
+            )
     return dict(
         result,
         strict_success=strict_course(result),
@@ -476,6 +494,9 @@ def summarize(rows, cfg):
     for r in rows:
         name = "terminal_" + str(r["reason"])
         metrics[name] = metrics.get(name, 0) + 1
+        if "abort_category" in r:
+            key = "abort_" + r["abort_category"]
+            metrics[key] = metrics.get(key, 0) + 1
     for family in ("both", "left", "right"):
         members = [r for r in rows if r["service_family"] == family]
         metrics[family + "_service_courses"] = len(members)
