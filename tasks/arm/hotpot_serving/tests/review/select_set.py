@@ -85,7 +85,7 @@ FROZEN = (("tests/soup_grade.py", "tests/episode.py", "tests/soup_env.py", "test
 PER_UNIT = 2
 WIRE_RUNS = 3
 BATCH = 4
-MAX_CANDIDATES = 24
+MAX_CANDIDATES = 80
 COVER_PLACE = 4
 ENV = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "MUJOCO_GL": "osmesa",
        "PYOPENGL_PLATFORM": "osmesa"}
@@ -228,7 +228,7 @@ def run_candidate(args):
     for k in range(WIRE_RUNS):
         w = over_wire(G, units, unit, seed, submission(os.path.join(work_root, "%s_%d_%d" % (unit, i, k))))
         c["wire"].append(w)
-        if w["credit"] != 1.0:
+        if w["credit"] != 1.0 or w["reason"] != "ok" or w["sim_fault"]:
             ok = False
             break
     c["status"] = "kept" if ok else "rejected"
@@ -305,6 +305,11 @@ def cmd_run(a):
         todo = []
         for u in units:
             cs = sorted((c for c in mine if c["unit"] == u), key=lambda c: c["index"])
+            present = {c["index"] for c in cs}
+            end = ((max(present, default=-1) + BATCH) // BATCH) * BATCH
+            if len(present) != end:
+                todo += [(u, i, d["key"], a.work) for i in range(end) if i not in present]
+                continue
             if sum(c["status"] == "kept" for c in cs) >= PER_UNIT:
                 continue
             start = len(cs)
