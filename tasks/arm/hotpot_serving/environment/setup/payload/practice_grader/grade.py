@@ -6,11 +6,11 @@
 Runs your controller (bash run.sh in --submission) against /home/user/soup_env.py with the practice units
 (/home/user/units.json: each unit's pot, broth, burner and pieces), the episodes and credit of /home/user/episode.py. It speaks the
 same wire as the hidden grader: READY within 120 s, each reply within 30 s and at most 4 MiB, repeated step indices
-with perturbed observations (only the reply to the real observation is applied), an aborted episode scores 0 and the
-controller is restarted (at most 3 restarts), and the controller runs with only AF_UNIX sockets (the same seccomp
+with perturbed observations (only the reply to the real observation is applied), a failed episode scores 0 and a
+broken wire restarts the controller (at most 3 restarts), and the controller runs with only AF_UNIX sockets (the same seccomp
 filter as at grading time). It reports your controller's time as the grader counts it (the waits for READY and for
 every reply, plus 0.2 s for every image an applied action asks for; the simulation is not counted) against the
-grading budget of 500 s per episode on average. It never touches the hidden units, does not know the reference value
+proportional practice allowance of 8000 / 12 seconds per episode. It never touches the hidden units, does not know the reference value
 and prints no score.
 
 One difference it cannot show: it runs in your home, where every file of your home exists. The grader runs in a
@@ -102,7 +102,7 @@ class Wire(object):
                 line = proc.stdout.readline(MAX_LINE + 1)
             except (ValueError, OSError):
                 break
-            if not line or (len(line) > MAX_LINE and not line.endswith("\n")):
+            if not line or len(line) > MAX_LINE or len(line.encode("utf-8")) > MAX_LINE:
                 break
             lines.put(line)
         lines.put(None)
@@ -145,7 +145,7 @@ class Wire(object):
                     continue
                 try:
                     reply = json.loads(line)
-                except ValueError:
+                except (ValueError, RecursionError):
                     raise WireError("non-JSON output on the protocol stdout: {!r}".format(line[:80]))
                 if not isinstance(reply, dict):
                     raise WireError("reply is not a JSON object")
@@ -165,15 +165,32 @@ class Wire(object):
             self.restarts += 1
             self.stop()
             self.broken = False
-            self._start()
-        self.request({"type": "reset"})
+            t0 = time.monotonic()
+            try:
+                self._start()
+            finally:
+                self.seconds += time.monotonic() - t0
+        if self.request({"type": "reset"}).get("ok") is not True:
+            self.broken = True
+            raise WireError("reset requires a true acknowledgment")
 
     def act(self, t, obs):
         reply = self.request({"type": "act", "t": t, "obs": obs})
         if "action" not in reply:
             self.broken = True
             raise WireError("solver error: {}".format(reply.get("error", "no action")))
-        return reply["action"]
+        action = reply["action"]
+        if not isinstance(action, dict) or type(action.get("cams", 0)) is not int:
+            raise WireError("malformed action")
+        for side in ("l", "r"):
+            values = action.get(side)
+            if not isinstance(values, list) or any(type(x) not in (int, float) for x in values):
+                raise WireError("each arm requires a list of numbers")
+        try:
+            E.check_action(action)
+        except (ValueError, OverflowError) as exc:
+            raise WireError("malformed action") from exc
+        return action
 
     def close(self):
         try:
@@ -229,6 +246,7 @@ def main():
     rng = random.Random(2026)
     pairs = differed = idle = 0
     results = []
+    budget = BUDGET_PER_EPISODE * len(ids) * len(seeds)
     t0 = time.monotonic()
     try:
         wire = Wire(a.submission)
@@ -238,12 +256,18 @@ def main():
     try:
         for uid in ids:
             for seed in seeds:
+                if wire.seconds > budget:
+                    results.append({"unit": uid, "seed": seed, "episode_credit": 0.0,
+                                    "aborted": "not run, controller time budget exhausted"})
+                    continue
                 ep = EP.Episode(E.SoupEnv(table[uid], uid, render=True), seed)
                 try:
                     obs = ep.reset()
                     wire.reset()
                     t, done = 0, False
                     while not done:
+                        if wire.seconds > budget:
+                            raise WireError("controller time budget exhausted")
                         wobs = E.to_wire(obs)
                         wobs["unit"] = uid
                         if rng.random() < PROBE_RATE:
@@ -264,6 +288,8 @@ def main():
                         else:
                             act = wire.act(t, wobs)
                         wire.seconds += IMAGE_COST * bin(E.check_action(act)["cams"]).count("1")
+                        if wire.seconds > budget:
+                            raise WireError("controller time budget exhausted")
                         obs, done, _info = ep.step(act)     # a malformed action raises ValueError
                         t += 1
                         if ep.env.unstable():
@@ -289,7 +315,7 @@ def main():
         "repeated_t_pairs_not_counted_no_motion": idle,
         "wall_seconds": round(wall, 1),
         "controller_seconds": round(wire.seconds, 1),
-        "within_controller_time_budget": wire.seconds <= BUDGET_PER_EPISODE * max(1, len(results)),
+        "within_controller_time_budget": wire.seconds <= budget,
         "note": "dev sim with the practice units; this is not your score",
     }, indent=1))
     return 0
