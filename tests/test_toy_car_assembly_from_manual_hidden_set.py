@@ -9,7 +9,7 @@ TASK = Path(__file__).resolve().parents[1] / "tasks/arm/toy_car_assembly_from_ma
 PINS = {
     "environment/cell/toycar_env.py": "97b27d3030b020f9a6624b710ca57aaeef626cf5a5f2980082b8ac7589a64901",
     "environment/cell/toycar_manual.py": "8064ae2c6d9817067b103c3e93869e02937b80d3c35f30506cf92a373e880d1f",
-    "tests/grader_config.json": "ed429dfd9634b7796be0dbb1dc30a79a88ac2487fbbf58f28affd1e18dee7999",
+    "tests/grader_config.json": "64bd766f5019c962bff9831106bca8f9c0035af2d61abe1cc247ebed240d1848",
     "tests/hidden/admission.json": "2d26a53294c234cdc9384bd0e71babd0c0896408bb8a6d0292968965723e329d",
     "tests/hidden/candidates.json": "2a31d0c62cb377b53fd87d994c18186fb2184e1c1aaa504539f900f86051d9f8",
     "tests/hidden/episodes.json": "44de46ec46710c5df72c300e59d14270d53edddb722857a5b15f040af7ee2bfc",
@@ -21,7 +21,7 @@ PINS = {
     "tests/review/selection_rule.md": "e5c27b1b0184b2cdc0f58b93323b30416eee1aaffda869a10b9d4fa516de1e4d",
     "tests/toycar_env.py": "97b27d3030b020f9a6624b710ca57aaeef626cf5a5f2980082b8ac7589a64901",
     "tests/toycar_manual.py": "8064ae2c6d9817067b103c3e93869e02937b80d3c35f30506cf92a373e880d1f",
-    "tests/verify.py": "2c16f949608ab20d743bf0cb91a75eb80cbd894199a4551942d45b9d16e75617",
+    "tests/verify.py": "15b3d44ca50ac0176e30de6a5c8e3582e85f9bbd4d3f51a643782305ba900237",
 }
 
 
