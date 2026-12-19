@@ -199,6 +199,13 @@ class GuardedSolver(Solver):
             lines.put(line)
         lines.put(None)
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 def egress_self_test(uid, gid, nproc=0):
     """True if a probe started through the launcher cannot open an internet socket."""
