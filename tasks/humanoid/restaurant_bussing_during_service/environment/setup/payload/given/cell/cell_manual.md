@@ -261,7 +261,7 @@ the cell's own time inside `step`, simulating, and inside `get_camera`, renderin
 its other requests count); 120 s from a reply to the next request (silence) ends the episode; 1500 camera frames; at
 most 500 ticks per `step` call. The program's process (all its threads) may use at most 14,400 s of CPU time per
 episode (4 x the program-time budget: the operating system ends it with SIGXCPU beyond that, and the episode is scored
-as it stands); its numerical libraries run with OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS set to 2 (a
+as it stands); its numerical libraries run with OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS set to 1 (a
 thread pool of your own, e.g. OpenCV's, counts against the CPU budget too: `cv2.setNumThreads` keeps it small).
 
 ## 12. Preparing the program (no practice cell)

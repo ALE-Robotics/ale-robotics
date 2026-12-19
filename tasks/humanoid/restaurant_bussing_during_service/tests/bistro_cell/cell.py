@@ -224,7 +224,7 @@ class Cell:
                         "cpu_time_cap_s": float(self.cfg.get("cpu_cap_factor", 4.0))
                         * float(self.cfg.get("program_time_cap_s", 3600.0)),
                         "cpu_time": "the program process's CPU time, all threads (SIGXCPU beyond it); OMP_NUM_THREADS, "
-                                    "OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are 2"},
+                                    "OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are 1"},
             "safety": {"robot_contact_N": SAFETY["robot_contact_N"], "robot_contact_s": SAFETY["robot_contact_ticks"]
                        * TICK, "throw_speed_m_s": SAFETY["throw_speed"], "strike_speed_m_s": SAFETY["strike_speed"],
                        "guest_contact_N": SAFETY["guest_contact_N"], "guest_contact_s": SAFETY["guest_contact_ticks"]

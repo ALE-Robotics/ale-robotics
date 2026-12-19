@@ -1060,7 +1060,7 @@
   "program_time": "the episode's wall clock minus the cell's own time inside step (simulation) and get_camera (rendering)",
   "silence_s": 120.0,
   "cpu_time_cap_s": 14400.0,
-  "cpu_time": "the program process's CPU time, all threads (SIGXCPU beyond it); OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are 2"
+  "cpu_time": "the program process's CPU time, all threads (SIGXCPU beyond it); OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS are 1"
  },
  "safety": {
   "robot_contact_N": 150.0,
