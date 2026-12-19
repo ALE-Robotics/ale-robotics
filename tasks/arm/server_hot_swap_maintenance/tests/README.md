@@ -1,3 +1,11 @@
+## Current cohort
+
+Evaluation now uses the independently registered cohort from review/selection_rule.md.
+The admission log in hidden/episode_selection.json records its runs, selection and batch order.
+Use review/cohort.py for the new draw and keep review/make_sets.py and review/select_set.py
+for reconstructing the earlier record. The original counts and reference measurements below
+belong to the earlier package. They do not specify the current evaluation set.
+
 # server_hot_swap_maintenance: maintainers' notes (verify stage only; never shown to the agent)
 
 ## 1. What the task is
