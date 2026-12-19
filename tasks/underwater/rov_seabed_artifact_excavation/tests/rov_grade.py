@@ -13,8 +13,8 @@
   `image_cost_s` for every image an action asks for; the simulation and the drawing are not counted). It is checked
   before every request and again after each reply is charged, before the reply is applied: the episode running when
   it runs out is aborted (the reply that used it up is not applied, even an episode's last) and the episodes after it
-  are not run; both score 0 and neither counts as scored. A simulator fatal error (`mujoco.FatalError`) or an unstable
-  simulation ends that episode at 0 and grading goes on. A renderer failure (`rov_env.RenderError`) propagates: it is
+  are not run; both score 0 and neither counts as scored. Initialization errors propagate as task failures. An unstable
+  simulation or fatal error after an action ends that episode at 0 and grading goes on. A renderer failure (`rov_env.RenderError`) propagates: it is
   the grader's own error, not the controller's.
 """
 
@@ -175,6 +175,10 @@ def render_selftest(unit, unit_id, seed=SELFTEST_SEED):
         env.close()
 
 
+class InitializationError(RuntimeError):
+    """The grader could not obtain the first observation before controller reset."""
+
+
 def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=None, on_step=None):
     """Run `episodes` ([(index in the run, unit id, seed)], in order) over one controller. Returns (records, lock); a
     record per episode: index, unit, seed, credit, reason, `scored` (it ran to its end), steps and the score's parts.
@@ -209,7 +213,15 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
             records.append(rec)
             continue
         try:
-            obs = ep.reset()
+            try:
+                obs = ep.reset()
+                if env.unstable():
+                    raise InitializationError("unstable initial scene")
+            except E.RenderError:
+                raise
+            except (mujoco.FatalError, ValueError, TypeError, OverflowError, KeyError, AttributeError,
+                    RecursionError, FloatingPointError) as exc:
+                raise InitializationError("scene reset failed") from exc
             clock.timed(solver.reset)
             t, done = 0, False
             while not done:

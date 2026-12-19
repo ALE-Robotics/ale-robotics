@@ -396,6 +396,9 @@ def main():
                 solver.close()
             except Exception:  # noqa: BLE001 - closing a broken solver must not crash the grader
                 pass
+    except G.InitializationError:
+        kill_agent_processes(uid)
+        fail("the simulator failed before the controller received an observation")
     except E.RenderError as exc:
         kill_agent_processes(uid)
         fail("the cameras' renderer failed during the episodes: {}".format(exc))
