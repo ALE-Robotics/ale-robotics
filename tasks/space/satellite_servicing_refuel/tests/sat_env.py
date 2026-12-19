@@ -236,11 +236,27 @@ class SatEnv:
             obs[cam] = img
         return obs
 
+    def _update_camera_scene(self, cam):
+        """A cap stowed in the driver must no longer occlude the valve."""
+        model = self.sim.m
+        hidden = []
+        try:
+            for key, cap in self.sim.cap.items():
+                if cap["state"] == "removed":
+                    body = model.body(key + "_h")
+                    for index in range(int(body.geomadr[0]), int(body.geomadr[0] + body.geomnum[0])):
+                        hidden.append((index, model.geom_rgba[index, 3]))
+                        model.geom_rgba[index, 3] = 0.0
+            self.renderer.update_scene(self.sim.d, camera=CAM_MODEL[cam])
+        finally:
+            for index, alpha in hidden:
+                model.geom_rgba[index, 3] = alpha
+
     def render(self, cam):
         try:
             if self.renderer is None:
                 self.renderer = mujoco.Renderer(self.sim.m, IMG_H, IMG_W)
-            self.renderer.update_scene(self.sim.d, camera=CAM_MODEL[cam])
+            self._update_camera_scene(cam)
             img = self.renderer.render().astype(np.float32).mean(axis=2)
         except Exception as exc:  # noqa: BLE001 - any renderer failure is the grader's error
             raise RenderError("{}: {}".format(cam, exc))
