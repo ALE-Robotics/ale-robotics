@@ -1,3 +1,15 @@
+# Evaluation panel history
+
+The current selection rule is in `panel_v2.md`. Each phase has its own draw lists and receipt in
+`tests/hidden/v2_*`. The receipts record one-based block and row indices, geometry hashes, eligibility,
+exclusions and the measured reference scores. Only the official phase supplies `tests/hidden/seeds.json`.
+The frame pairs are RGB range and valid depth pixel count, in camera order. The previous set and its
+measurement are archived in `tests/hidden/seeds_v1.json` and `tests/hidden/anchor_v1.json`.
+
+The remainder of this document describes the historical set, including all paths, results and timing claims.
+
+---
+
 # The hidden set (tests/hidden/seeds.json)
 
 Three fixed episodes, the same for every agent and for the oracle: seeds 7001, 7003, 7012.
