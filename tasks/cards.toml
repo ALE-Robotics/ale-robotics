@@ -21,7 +21,7 @@ stages = ["behavior"]
 title = "Guard an LLM-planned arm from a wrist camera"
 summary = "A safety layer between an unchecked task planner and a UR5e must let the pick-and-place job through while a person reaches into the cell, judged on depth images alone."
 platforms = ["arm"]
-stages = ["control"]
+stages = ["behavior"]
 
 [bimanual_cad_design_from_photos]
 title = "Model a dual-arm unit in CAD"
