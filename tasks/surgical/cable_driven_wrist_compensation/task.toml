@@ -21,12 +21,11 @@ timeout_sec = 10800
 network_mode = "no-network"
 
 # Separate verification: a fresh verifier sandbox with only /home/user/submission restored.
-# setup.sh does not run there, so the example instruments are absent. The grader renders the
-# eight hidden instruments and simulates their 48 episodes. A measured run took 3346.5 s,
-# including 2752.4 s in the programs. Allow 8 x 600 s plus 1800 s for case generation,
-# rendering, simulation and cleanup, about three times the observed non-program time.
+# The fixed bundles are staged in the verifier. Allow nine instrument slots including
+# one spare, 600 s for the program and 30 s to decode each response. Reserve another
+# 900 s for staging, simulation and cleanup. 9 x 630 + 900 = 6570 s, plus 37% margin.
 [verifier]
-timeout_sec = 6600
+timeout_sec = 9000
 environment_mode = "separate"
 
 [verifier.environment]

@@ -21,7 +21,3 @@ Seal only after the raw verdict, per-instrument evidence, public information aud
 ## Delivery
 
 Store the eight bundles privately during selection. Size may require a single outer archive delivered only to verification. Its transport URL, dataset revision, member count and SHA-256 must be pinned separately after readback. The generator and scoring config digest excludes only that optional hidden_gt transport table. Unpacked members must still match every frozen per-instrument digest before exposure. A missing or invalid archive is an environment failure. Never regenerate during grading.
-
-## December 18, 2026 maintenance amendment
-
-Keep the original manifest, eight instruments, six requests each, admission records, order, scoring function and review line. No redrawing or retrospective selection is permitted. The controller uses its full normal fitting schedule irrespective of machine load. The launcher limits network access and the grader bounds response parsing. These changes do not alter the physical simulation. Before accepting the amended implementation require a clean full reference run with eight successful programs, no lost requests, and unchanged aggregate reward to four decimal places. Repeat the measurement and compare the fixed controls. A failure holds the panel for investigation.

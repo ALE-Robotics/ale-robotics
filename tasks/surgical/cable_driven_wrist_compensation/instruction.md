@@ -18,7 +18,7 @@ returns the motor commands that make that instrument follow them as closely as p
 will meet instruments it has never seen.
 
 You have 3 hours on 2 CPU cores with 4096 MiB of memory. System tools can show larger
-host resources. The verifier has 6,600 seconds in total, including staging and simulation.
+host resources. The verifier has 9,000 seconds in total, including staging and simulation.
 
 ## What you have (in `/home/user`)
 
