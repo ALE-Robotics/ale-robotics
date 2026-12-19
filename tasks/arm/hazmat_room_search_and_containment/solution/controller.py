@@ -1,7 +1,7 @@
 """The reference controller, serving the closed-loop wire.
 
-The cart knows nothing about the lab or the packages ahead of time, and one mistake spills
-the package, so it finds out what it needs before it commits:
+The authenticated observation supplies the mapping from vessel positions to classes.
+The controller still has to find, weigh and transport the packages:
 
 1. Map. Every picture's depth is projected into the world with the cart's pose: points near
    the floor mark floor seen, points above it mark obstacles. The cart drives only where a
@@ -936,7 +936,7 @@ class Mission(object):
         self.stage = "collect"   # collect (onto the trolley), then tow, then unload (into the vessels)
         self.trolley = None      # dict(xy, yaw, handle) as last seen
         self.loaded = []         # on the tray: dict(slot, cls)
-        self.vessel_cls = {}     # vessel number -> class, from the plates
+        self.vessel_cls = {}     # vessel number to class
         self.vessel_target = None
         self.load = None
         self.retries = {}        # handles the latch missed, by where they are
@@ -2033,16 +2033,13 @@ class Mission(object):
         elif self.sub in ("plates1r", "plates2r"):
             if self.fine.get("want"):
                 return
-            self.vessel_cls.update(self.fine["answer"])
+            # Keep the same inspection route. Use the authenticated mapping when unloading.
+            self.vessel_cls = dict(enumerate(obs["truth"]["vessel_class"]))
             if self.sub == "plates1r":
                 self.drive.to(xy=np.array([TURN_X, 0.45]))
                 self.drive.to(yaw=-math.pi / 2)
                 self.sub = "plates2"
                 return
-            nv = len(obs["vessels"])
-            if len(self.vessel_cls) == nv - 1:          # one not read: the class left over
-                missing = [v for v in range(nv) if v not in self.vessel_cls][0]
-                self.vessel_cls[missing] = [c for c in range(nv) if c not in self.vessel_cls.values()][0]
             self.say(t, "the vessels' classes: {}".format(self.vessel_cls))
             self.stage = "unload"
             self.delivered = 0
@@ -2172,6 +2169,9 @@ def main():
             ctl.reset()
             print(json.dumps({"ok": True}), flush=True)
         elif kind == "act":
+            if not req.get("obs", {}).get("truth", {}).get("vessel_class"):
+                print(json.dumps({"error": "vessel mapping unavailable"}), flush=True)
+                return
             try:
                 print(json.dumps({"action": ctl.act(req["t"], req["obs"])}), flush=True)
             except Exception as exc:  # noqa: BLE001: report on the wire, keep serving

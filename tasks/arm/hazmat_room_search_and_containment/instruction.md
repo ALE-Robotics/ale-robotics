@@ -295,8 +295,8 @@ package spilled.
 | What is in each package: its weight, how the weight is spread, how its contents move | ranges as given above |
 | Friction of the surfaces, the latch's friction torque on a package, the force/torque sensor's bias | ranges as given above |
 
-None of these is in any observation. The scored episodes are drawn from 64-bit seeds you do
-not have.
+None of these is in any observation. All submissions receive the same fixed set of labs.
+A stopped episode does not change the next lab or its repeated requests.
 
 ## What you have
 
@@ -328,7 +328,8 @@ started with `PATH`, `HOME` and `LANG` only, at the lowest scheduling priority (
 with **no network**: through a filter under which its processes can create only `AF_UNIX`
 sockets (any other socket fails with `EPERM`). It must print
 `READY` on a line of its own and then answer one JSON object per line on stdout (stdout is
-the wire: send anything else to stderr):
+the wire: send anything else to stderr). Use UTF-8, at most 1048576 bytes per line
+including the newline. An oversized or undecodable line or eight queued lines close the reader.
 
 ```
 {"type": "reset"}                        -> {"ok": true}             a new episode begins
@@ -367,6 +368,7 @@ machine takes to draw it. The simulation, the drawing of the pictures and the gr
 work are not counted, so how fast the grading machine simulates does not change your score;
 your controller's own computing does (the sandbox has 2 CPUs, which the grader shares). The
 episode under way when the budget is spent, and every episode after it, count as not won.
+A reply using up the budget is discarded before the action is applied.
 A picture at every chance (every 10 steps) through a
 whole 75,000-step episode would cost 750 s. The grading stage has a time
 limit of its own, set far above what the budget lets a run take; if it were ever reached, the

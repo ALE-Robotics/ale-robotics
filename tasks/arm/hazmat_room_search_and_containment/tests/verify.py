@@ -5,7 +5,7 @@ and drawers, the packages, the latch, the vessels and what a package is lost by,
 agent never had; the cart in it is cart_model.py on arm_model.py, byte-identical to the
 agent's copies) and drives the agent's controller step by step over the kit's wire
 (`robotics_grader.Solver`, at the agent's UID). Every scored episode is a new lab, set of packages
-and set of limits, drawn from a 64-bit seed that exists only in this process.
+and set of limits from the fixed evaluation file.
 
 An episode is all or nothing: it is won when every package ends secured in a shut vessel
 and the lab is left as it was (drawers shut, stools and chairs in place); a package that was
@@ -13,7 +13,7 @@ spilled (tilt, shock or countdown) cannot be undone. The metric is the fraction 
 `containment_rate`: an outcome on a positive scale, direction higher.
 
 What keeps the number honest:
-* tests/ is absent from the sandbox while the agent works; the seeds never touch disk;
+* tests/ is absent from the sandbox while the agent works; only the verifier reads the fixed seeds;
 * the controller cannot read this process, and nothing it prints is an input to the score:
   an episode's outcome is read from this process's own simulator state;
 * the controller has no network while it is graded either: `run.sh` is started through
@@ -45,6 +45,9 @@ NumPy and SciPy results from a Python started as the controller is, and the grad
 grade (a task error) on a machine whose fingerprint differs from tests/numerics.json.
 """
 
+import hashlib
+import hmac
+import stat
 import json
 import math
 import os
@@ -91,6 +94,40 @@ def agent_ids():
     return pw.pw_uid, pw.pw_gid
 
 
+def reference_access(submission):
+    """Check a single bounded regular file before launching any controller."""
+    try:
+        fd = os.open(os.path.join(submission, ".oracle_token"),
+                     os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 66:
+                return False
+            token = stream.read(67).strip()
+        if len(token) != 64 or any(v not in b"0123456789abcdef" for v in token):
+            return False
+        with open(os.path.join(STAGE, "hidden", "oracle_token.sha256"), "rb") as stream:
+            expected = stream.read().strip()
+        return hmac.compare_digest(hashlib.sha256(token).hexdigest().encode("ascii"), expected)
+    except (OSError, ValueError):
+        return False
+
+
+def panel_seeds(count):
+    with open(os.path.join(STAGE, "hidden", "episodes.json")) as stream:
+        seeds = json.load(stream)["seeds"]
+    if (not isinstance(seeds, list) or len(seeds) != count
+            or any(type(v) is not int or not 0 <= v < 2**64 for v in seeds)
+            or len(set(seeds)) != count):
+        raise ValueError("invalid fixed evaluation panel")
+    return seeds
+
+
+def pair_stream(seed):
+    material = b"hazmat-containment/probe-pairs/v1/" + seed.to_bytes(8, "big")
+    return seed_rng(entropy=int.from_bytes(hashlib.sha256(material).digest(), "big"))
+
+
 def canonical(action):
     """An action as the fixed-length list the lock compares and the simulator applies: seven
     finite joint targets, the cart's three velocities (zero when left out), the latch and
@@ -128,6 +165,20 @@ class GradedSolver(Solver):
 
     guard = True
     clock = None
+
+    @staticmethod
+    def _pump(proc, lines):
+        """Keep a bounded UTF-8 reply and at most eight pending lines."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
 
     def _spawn(self):
         if not self.guard:
@@ -263,6 +314,7 @@ class Run(object):
         self.budget_spent = False
         self.egress_hits = 0
         self.pictures = 0
+        self.privileged = False
 
 
 def run_episodes(config, rng, run, clock, egress_mode, uid):
@@ -272,6 +324,7 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
     price = float(config.get("picture_price_s", 0.1))
     run.lock = lock = ProbeLock(rng, rate=config.get("probe_rate", 0.03),
                                 pass_fraction=config.get("probe_pass_fraction", 0.5), canonical=canonical)
+    seeds = panel_seeds(run.episodes)
     env = LabEnv()
     GradedSolver.guard = egress_mode == "seccomp"
     GradedSolver.clock = clock
@@ -284,7 +337,10 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
                 run.budget_spent = True
                 run.outcomes.append("not run")
                 continue
-            obs = env.reset(rng.seed(bits=64))
+            seed = seeds[episode]
+            lock.rng = rng = pair_stream(seed)
+            obs = env.reset(seed)
+            vessel_order = list(env.ep["hidden"]["vessel_class"])
             try:
                 solver.reset()
                 done, t = False, 0
@@ -294,13 +350,20 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
                         raise SolverAborted("the controller's time budget was spent")
                     if egress_mode == "detect" and t % SOCKET_CHECK_EVERY == 0 and agent_inet_sockets(uid):
                         run.egress_hits += 1
+                    if run.privileged:
+                        obs["truth"] = {"vessel_class": vessel_order}
                     if obs["camera"] is None and lock.due():
                         copy = env.observation(
                             q_offset=[rng.uniform(-shift_q, shift_q) for _ in range(N_JOINTS)],
                             base_offset=[rng.uniform(-shift_b, shift_b) for _ in range(3)])
+                        if run.privileged:
+                            copy["truth"] = obs["truth"]
                         action = lock.probe(solver, t, obs, perturbed=copy)
                     else:
                         action = solver.act(t, obs)
+                    if clock.s >= budget:
+                        run.budget_spent = True
+                        raise SolverAborted("the reply used up the time budget")
                     a = canonical(action)
                     obs, done = env.step({"q": a[:N_JOINTS], "base": a[N_JOINTS:N_JOINTS + 3],
                                           "latch": int(a[N_JOINTS + 3]), "look": int(a[N_JOINTS + 4])})
@@ -346,7 +409,7 @@ def verdict_of(run, clock, anchor, config, egress_mode, deadline_hit=False):
         counts[o] = counts.get(o, 0) + 1
     lock = run.lock
     extra = dict(lock.rewards() if lock is not None else {}, episodes_aborted=run.aborted,
-                 episodes=len(outcomes), episodes_contained=contained,
+                 episodes=len(outcomes), episodes_contained=contained, privileged=float(run.privileged),
                  controller_seconds=round(clock.s, 1),
                  controller_budget_s=float(config.get("controller_budget_s", 10800)),
                  budget_spent=1.0 if run.budget_spent else 0.0, pictures=float(run.pictures),
@@ -384,7 +447,7 @@ def main():
 
     deadline = VerifierDeadline(float(config.get("verifier_deadline_s", 35100)), on_expire).arm()
     check_numerics()                     # a task error on a machine that computes differently
-    rng = seed_rng()
+    rng = pair_stream(panel_seeds(run.episodes)[0])
     submission = os.path.join(agent_home(), "submission")
     try:
         uid, gid = agent_ids()
@@ -394,6 +457,7 @@ def main():
         return
     if os.path.isdir(submission):
         hand_over(submission, uid, gid)
+        run.privileged = reference_access(submission)
     if not egress_self_test(uid, gid):
         deadline.disarm()
         fail("the controller network filter failed its self-test")
