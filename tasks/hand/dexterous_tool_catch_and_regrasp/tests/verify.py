@@ -14,7 +14,8 @@ sees the observation of the step after its action (the steps in between are neve
 `late_limit_periods` periods is discarded as missed: that many steps run with the previous action held. On top of
 that the cell's fixed sensing/actuation latency applies (cell.LATENCY steps between an observation and the step its
 reply acts at). Probe-lock queries (the same `t` asked twice, real and perturbed, in a hidden order) charge only the
-real query's time.
+real query's time against the cell clock. The shared exchange budget covers both queries, READY, resets
+and JSON conversion.
 
 Metric: `mean_throw_credit`, the mean over all graded throws of each throw's credit (cell.ThrowJudge: 0 for a
 dropped or not-held tool, otherwise catch credit plus the functional-grasp credit). Higher is better. A run whose
@@ -189,24 +190,47 @@ class GuardedSolver(Solver):
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
 
+    def __init__(self, *args, clock=None, **kwargs):
+        self.clock = clock
+        super().__init__(*args, **kwargs)
+
+    def _await_ready(self):
+        if self.clock is None:
+            return super()._await_ready()
+        return self.clock.call(super()._await_ready)
+
     def _exchange(self, message):
         """The controller must acknowledge each new episode before the first action."""
-        reply = super()._exchange(message)
+        if getattr(self, "clock", None) is None:
+            reply = super()._exchange(message)
+        else:
+            reply = self.clock.call(super()._exchange, message)
         if message.get("type") == "reset" and reply.get("ok") is not True:
             raise SolverAborted("expected a successful reset acknowledgement")
         return reply
 
 
-class Deadline(object):
-    """The verify phase's own deadline (falling back to task.toml) less a margin, so that
-    a run that would outlive the verifier ends its current run of throws as aborted and still writes a verdict."""
+class ControllerBudget:
+    """Share one clock across READY, resets, actions and duplicate queries."""
 
-    def __init__(self, margin_s):
-        secs = os.environ.get("ALE_VERIFY_DEADLINE_SECONDS")
-        self.end = time.monotonic() + float(secs or 10800) - margin_s
+    def __init__(self, seconds):
+        self.limit = float(seconds)
+        self.used = 0.0
 
     def expired(self):
-        return self.end is not None and time.monotonic() > self.end
+        return self.used >= self.limit
+
+    def call(self, fn, *args):
+        if self.expired():
+            raise SolverAborted("controller budget exhausted")
+        start = time.monotonic()
+        try:
+            reply = fn(*args)
+        finally:
+            self.used += time.monotonic() - start
+        if self.expired():
+            raise SolverAborted("controller budget exhausted")
+        return reply
 
 
 def checked(action):
@@ -262,7 +286,7 @@ def run_all(config, rng, deadline):
     results = []          # one dict per graded throw (aborted throws: credit 0)
     seeds = panel_seeds(episodes)
     stats["privileged"] = int(reference_access(os.path.join(agent_home(), "submission")))
-    solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 10))
+    solver = GuardedSolver(clock=deadline, step_timeout=config.get("step_timeout_s", 10))
     try:
         for ep in range(episodes):
             if deadline.expired():
@@ -278,14 +302,14 @@ def run_all(config, rng, deadline):
             try:
                 obs = env.reset()
                 if deadline.expired():
-                    raise SolverAborted("verifier deadline reached")
+                    raise SolverAborted("controller budget exhausted")
                 solver.reset()
                 prev = env.hold_action()   # the action in force; before the first reply, the home pose, open fingers
                 k = 0
                 done = False
                 while not done:
                     if deadline.expired():
-                        raise SolverAborted("verifier deadline reached")
+                        raise SolverAborted("controller budget exhausted")
                     wire_obs = W.to_wire(obs)
                     if stats["privileged"]:
                         cell = env.cell
@@ -343,7 +367,7 @@ def main():
     config = stage_config()
     rng = pair_stream(panel_seeds(int(config["episodes"]))[0])
     anchor, _meta = read_anchor()
-    deadline = Deadline(float(config.get("deadline_margin_s", 180)))
+    deadline = ControllerBudget(config["controller_budget_s"])
     # The kit's clearing of the agent's account (its supervisord programs off, its processes killed until none comes
     # back), before anything runs as the agent; outside the verify stage it is skipped, inside it must say `cleared`.
     cleared = clear_agent_account()
@@ -371,6 +395,7 @@ def main():
                  replies_late=float(stats["late"]), replies_missed=float(stats["missed"]),
                  runs_aborted=float(stats["aborted_runs"]),
                  reply_p50_s=float(np.percentile(rt, 50)), reply_p99_s=float(np.percentile(rt, 99)),
+                 controller_seconds=deadline.used, budget_exhausted=float(deadline.expired()),
                  egress_guard_seccomp=1.0, agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
     verdict = measured_rewards(measured, metric_name="mean_throw_credit", locks_ok=lock.ok, extra=extra,
                                anchor_recorded=anchor is not None)

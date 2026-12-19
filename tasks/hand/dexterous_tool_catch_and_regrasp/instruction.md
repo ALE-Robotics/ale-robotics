@@ -54,10 +54,15 @@ simulation and rendering are not charged to you, but they share those CPUs. Your
 priority. Plan for a per-step reply time of a few milliseconds and check it with the practice tool. Every reply must
 in any case come within 10 s, or that run of throws ends.
 
+Across all runs you have 10620 s for controller exchanges. The grader counts time waiting for `READY`
+and all reset, action and duplicate requests, including JSON encoding and decoding. Simulation and
+rendering are outside this budget. At the limit the grader discards the pending reply. Completed throws
+retain their credit and every unfinished throw scores zero.
+
 Now and then the grader asks the same step `t` a second time with a slightly different observation (the hand's
 reported pose and finger angles a little off, the touch and force/torque readings perturbed by sensor-noise-sized
 amounts, both images shifted by a pixel or two); only the reply to the real
-observation is applied, and only that reply's time is charged; a controller whose replies never depend on its
+observation is applied. Only that reply determines delay at the cell. A controller whose replies never depend on its
 observation scores nothing. If any pairs are tested, at least 3% must differ in at least one submitted
 component by more than 0.0001 or the entire score is zero. Both replies must be valid actions. A repeated
 `t` is a normal request.

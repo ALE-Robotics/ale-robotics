@@ -6,5 +6,5 @@
   "probe_rate": 0.01,
   "probe_pass_fraction": 0.03,
   "step_timeout_s": 10,
-  "deadline_margin_s": 180
+  "controller_budget_s": 10620
 }

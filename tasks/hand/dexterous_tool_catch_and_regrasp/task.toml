@@ -26,7 +26,7 @@ network_mode = "no-network"
 # two camera images rendered on the CPU per step), plus the controller's replies: 3045 s for the reference
 # (validate-b6398ebd), nearly all throws running their full 9 s; about 3.5x that.
 [verifier]
-timeout_sec = 10800
+timeout_sec = 39600
 environment_mode = "separate"
 
 [verifier.environment]
