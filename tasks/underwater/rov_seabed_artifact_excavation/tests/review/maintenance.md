@@ -5,3 +5,7 @@ The original admission record in hidden/episode_selection.json describes the ini
 On the task image from the clean validation of bf928763, review/make_sets.py produced the recorded candidate inputs. Running the current reference over the controller protocol with review/run_local.py in a fresh process per case reproduced all 24 outcomes, including credit, incident, step count and termination. Of these, 22 completed. Reapplying review/select_set.py kept the first ten completions. The salted order and the complete sites.json and hidden/episodes.json files matched byte for byte.
 
 The rule and evaluations appear together in the initial package. Its history alone does not establish when the rule was registered. The new regression test pins the present data and code separately from the historical record. The validation threshold still requires completion on all ten work orders.
+
+## Excavation visibility
+
+The old background plane extended through the working grid at a depth of 3 cm. It hid the lower parts of trenches as the height field changed. The surrounding floor now consists of four non-contact surfaces aligned with the frame. The height field supplies the entire interior. The exercise and evaluation copies have the same fix. A fixed-pose check in all four development sites distinguishes 9 cm and 24 cm recesses. The controller, physics, scoring and admission data are unchanged. The hashes in the selection record identify the original admission run. The repository guard pins the corrected renderer.

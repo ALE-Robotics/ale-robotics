@@ -500,11 +500,26 @@ def build_model(site):
     # ambient daylight from the surface (dim, blue-green)
     wb.add_light(name="sky", pos=[0, 0, 20], dir=[0.1, 0.05, -1], type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL, castshadow=0,
                  diffuse=[0.020, 0.045, 0.050], ambient=[0.012, 0.025, 0.028], specular=[0, 0, 0])
-    wb.add_geom(name="seabed", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[40, 40, 0.1], pos=[0, 0, SEABED_Z],
-                rgba=[0.42, 0.38, 0.30, 1], contype=0, conaffinity=0)
     # the grid frame
     fr = site["frame"]
     frame = wb.add_body(name="frame", pos=list(fr["pos"]), quat=list(mat_quat(rotz(fr["yaw"]))))
+    # The deformable grid is the seabed inside its square. An unbroken plane
+    # there would hide the contents of every trench deeper than SEABED_Z.
+    # Keep the four visual margins in frame coordinates so they follow its yaw.
+    outer = 40.0
+    half_strip = (outer - SILT_HALF) / 2
+    center = SILT_HALF + half_strip
+    seabed_margins = (
+        ("west", -center, 0, half_strip, outer),
+        ("east", center, 0, half_strip, outer),
+        ("south", 0, -center, SILT_HALF, half_strip),
+        ("north", 0, center, SILT_HALF, half_strip),
+    )
+    seabed_rotation = rotz(fr["yaw"])
+    for name, _, _, dx, dy in seabed_margins:
+        wb.add_geom(name="seabed_" + name, type=mujoco.mjtGeom.mjGEOM_PLANE,
+                       size=[dx, dy, 0.1], pos=[0, 0, SEABED_Z], quat=list(mat_quat(seabed_rotation)),
+                       rgba=[0.42, 0.38, 0.30, 1], contype=0, conaffinity=0)
     rail_c = (0.55, 0.57, 0.60, 1)
     H = RAIL_HALF
     for k, (a, b) in enumerate((((-H, -H), (H, -H)), ((H, -H), (H, H)), ((H, H), (-H, H)), ((-H, H), (-H, -H)))):
@@ -636,6 +651,11 @@ def build_model(site):
     e.solref = [0.02, 1.0]
     e.active = False
     m = spec.compile()
+    # Plane centers affect the compiler's scene extent, which determines
+    # camera clipping. Place the distant visual margins after compilation
+    # so they leave the physical model's original depth calibration intact.
+    for name, x, y, _, _ in seabed_margins:
+        m.geom("seabed_" + name).pos[:] = np.asarray(fr["pos"]) + seabed_rotation @ [x, y, SEABED_Z]
     return m
 
 
