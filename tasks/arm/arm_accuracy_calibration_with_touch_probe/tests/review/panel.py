@@ -4,7 +4,15 @@ The previous panel and its results are in the parent history. The original
 draw dates cannot be established from that history. This protocol precedes
 two independent draws, one rehearsal followed by the scored panel.
 
-Pass the retired task directory, then for scoring the rehearsal directory.
+Amendment on 2026-12-19. The first rehearsal passed. The first scored draw
+failed one serviced job in validate-fb1cb09e. The original planner could
+not reach a transit point despite finding a feasible insertion orientation.
+It now considers the other feasible orientations if the first path fails.
+The first allocation and its measurements remain in the parent history.
+No candidate from either previous draw is eligible for the new selection.
+Use the same all-six criterion with a new independent rehearsal followed
+by a new independent scored pool. Pass the retired, first rehearsal and
+first scored task directories, then the new rehearsal when drawing for score.
 Keep the original practice unit. Use six independent 53-bit seeds from OS
 entropy, in draw order, preserving exact integer representation. Exclude
 the small integer range used in calibration studies and all prior units.
@@ -34,7 +42,7 @@ import calib_cell
 
 
 def main(*prior):
-    assert len(prior) in (1, 2)
+    assert len(prior) in (3, 4)
     earlier = [json.loads((Path(t) / "tests/hidden/units.json").read_bytes()) for t in prior]
     practice = earlier[0]["practice"]
     excluded = [*practice.values(), *(x for p in earlier for x in p["graded"].values())]

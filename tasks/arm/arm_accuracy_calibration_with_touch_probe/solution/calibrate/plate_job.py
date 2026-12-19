@@ -360,7 +360,11 @@ class Planner(object):
     def choose_spin(self):
         """The turn of the pin about its axis at which every bore's bottom pose is reachable with the widest
         joint margins."""
-        best = None
+        choices = self._ranked_spins()
+        return choices[0] if choices else None
+
+    def _ranked_spins(self):
+        choices = []
         for spin in SPINS:
             worst = np.inf
             for i in range(N_BORES):
@@ -370,9 +374,9 @@ class Planner(object):
                     worst = -np.inf
                     break
                 worst = min(worst, np.min(np.minimum(qb - am.Q_MIN, am.Q_MAX - qb)))
-            if best is None or worst > best[0]:
-                best = (worst, spin)
-        return None if best is None or not np.isfinite(best[0]) else best
+            if np.isfinite(worst):
+                choices.append((worst, spin))
+        return sorted(choices, key=lambda choice: -choice[0])
 
     def bore(self, i, turn):
         """Rows into bore i along its axis to JOB_AIM below the mouth and out again, from above it."""
@@ -390,13 +394,26 @@ class Planner(object):
         return True
 
     def plan(self, order=None):
-        best = self.choose_spin()
-        if best is None:
+        # A reachable bottom pose can still have no collision-free approach.
+        # Try the original widest-margin turn first, then the other feasible
+        # turns in decreasing margin order. Commit only a complete model plan.
+        choices = self._ranked_spins()
+        if not choices:
             self.log.append("no turn of the pin reaches every bore")
             return None
+        start = self._state()
+        route = self._order() if order is None else list(order)
+        for choice in choices:
+            rows = self._plan_turn(route, choice)
+            if rows is not None:
+                return rows
+            self._restore(start)
+        return None
+
+    def _plan_turn(self, order, best):
         spin0 = best[1]
         self.log.append("turn {:.0f} deg, least joint margin {:.0f} deg".format(spin0 / D, best[0] / D))
-        for n, i in enumerate(order if order is not None else self._order()):
+        for n, i in enumerate(order):
             turn = SPIN_STEP if n % 2 == 0 else -SPIN_STEP
             start_spin = spin0 - turn * 8                  # so that the turns of a bore are centred on spin0
             if not self.transit(self.mouth[i] - TRANSIT_UP * self.a, start_spin):
