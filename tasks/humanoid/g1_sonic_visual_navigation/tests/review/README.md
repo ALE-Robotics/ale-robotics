@@ -2,7 +2,7 @@
 
 A free-root Unitree G1 passes a moving shutter, stops at a blue station, turns toward the revealed outgoing aisle, passes underneath a warehouse shelf and stands at a green inspection station. The two outgoing racks physically exist before the turn cue. The agent receives genuine RGB-D and robot-local sensors and supplies 64 native SONIC V1 body codes at each 50 Hz row. The cameras, body meshes, contacts, doors and racks use the same MuJoCo trajectory throughout.
 
-The public sampler supports rack height and opening-offset families. A low shelf is 1.205–1.225 m above the floor, compared with 1.36–1.42 m for a high shelf. Both offset openings are 0.96–1.06 m wide. The protected grader checks measured gate and rack passage, head-mesh clearance below the shelf, actual whole-body exit, zero obstacle contact at each 2 ms sample and physical quiet stops. At the green station the actual head-mesh apex must stay at least 1.25 m high throughout the final 0.75 s dwell. The participant can choose any body posture that fits these physical requirements. [Physical scoring, sampling, budget and calibration protocol](scoring_protocol.md)
+The public sampler supports rack height and opening-offset families. A low shelf is 1.205–1.225 m above the floor, compared with 1.36–1.42 m for a high shelf. Both offset openings are 0.96–1.06 m wide. The protected grader checks measured gate and rack passage, head-mesh clearance below the shelf, actual whole-body exit, zero obstacle contact at each 2 ms sample and physical quiet stops. At the green station the actual head-mesh apex must stay at least 1.25 m high throughout the final 0.75 s dwell. The participant can choose any body posture that fits these physical requirements. [Registered fixed panel](fixed_panel.md) and [historical scoring protocol](scoring_protocol.md)
 
 ## Public simulation
 
@@ -55,7 +55,7 @@ task_dir="$PWD/tasks/humanoid/g1_sonic_visual_navigation"
 )
 ```
 
-Each protected draw assigns sixteen courses, twelve with low shelves and four with high shelves. Review the raw low and high counts, contact samples, entry/exit and whole-head-under-roof events, upright inspection dwell and applied native motion alongside the measured reward. A full native trajectory has at most 4,350 applied rows (87 seconds). The verifier allows 60 wall seconds for `READY`, 15 wall seconds per reset/action exchange, and 3,540 seconds for the entire protected panel inside the engine’s 3,600-second limit.
+The frozen panel assigns sixteen courses, twelve with low shelves and four with high shelves. Review the raw low and high counts, contact samples, entry/exit and whole-head-under-roof events, upright inspection dwell and applied native motion alongside the measured reward. A full native trajectory has at most 4,350 applied rows (87 seconds). The verifier allows 60 wall seconds for `READY`, 15 wall seconds per reset/action exchange, and 3,540 seconds for the entire protected panel inside the engine’s 3,600-second limit.
 
 ## Historical physical calibration
 

@@ -20,7 +20,7 @@ def injected_child(mode):
     cfg = dict(episodes=16, horizon=4350, scoring_cap=1.5, verifier_deadline_s=0.20, step_timeout_s=15)
     spec = {"full_at": 1.0}
 
-    def simulated_courses(factory, config, rng, assets=None, on_complete=None, *, privileged=False):
+    def simulated_courses(factory, config, assets=None, on_complete=None, *, privileged=False):
         assert privileged == (mode == "complete")
         rows = []
         n = {"none": 0, "partial": 5, "partial-anchored": 5, "complete": 16}[mode]
@@ -54,7 +54,6 @@ def injected_child(mode):
         deprivileged=lambda *a, **k: Ready(),
         solver_environment=lambda: {},
         offline_command=lambda *args: [],
-        seed_rng=lambda: object(),
         summarize=aggregate,
         oracle_token_ok=lambda _: mode == "complete",
         run_panel=simulated_courses,

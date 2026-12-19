@@ -33,11 +33,26 @@ from navigation_io import Course, NavigationEpisode
 from solver_host import check_numerics, offline_command, participant_episodes, solver_environment
 from sonic_loco import LocomotionSession
 from sonic_loco.obstacles import make_layout
+from review.select_panel import job_from, world
 
 
 PHASES = ("approach", "pivot", "departure")
 METRIC = "strict_course_fraction"
 ASSETS = Path("/opt/sonic/assets")
+PANEL_HASH = "REPLACE_WITH_FROZEN_PANEL_SHA256"
+
+
+def fixed_panel(cfg):
+    raw = (STAGE / "hidden/panel.json").read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == PANEL_HASH, "panel digest mismatch")
+    panel = json.loads(raw)
+    require(panel["schema"] == 1 and panel["phase"] == "official", "wrong panel")
+    require(panel["rule"] == hashlib.sha256((STAGE / "review/fixed_panel.md").read_bytes()).hexdigest(),
+            "selection rule mismatch")
+    rows = panel["records"]
+    require(len(rows) == cfg["episodes"] == 16 and len({r["geometry"] for r in rows}) == 16,
+            "incomplete or repeated panel")
+    return [(job_from(row), world(row)) for row in rows]
 
 
 def shuffled(rng, entries):
@@ -200,6 +215,7 @@ def strict_course(result):
     if tuple(s["stage"] for s in stages) != PHASES or not all(
         s["reason"] == "success"
         and s["grade"]["success"]
+        and math.isfinite(s["grade"]["max_stop_dwell_s"])
         and s["grade"]["max_stop_dwell_s"] >= 0.75 - 1e-8
         and s["scorer_terminal_tick"] is not None
         and s["revealed_at_tick"] < s["scorer_terminal_tick"] <= s["exit_tick"]
@@ -327,18 +343,9 @@ def run_episode(
     cfg,
     assets,
     *,
+    layout,
     privileged=False,
 ):
-    layout = make_layout(
-        obstacle_seed,
-        course.first_m,
-        service=service,
-        tail=tail,
-        phase_seed=phase_seed,
-        rack_seed=rack_seed,
-        left_rack=left_rack,
-        right_rack=right_rack,
-    )
     expected_tail = None if tail == "none" else (1 if tail == "left" else -1)
     measured_tail = None if layout.tail is None else layout.tail.side
     require(
@@ -521,143 +528,14 @@ def summarize(rows, cfg):
     ]
     if roof_margins:
         metrics["minimum_measured_roof_separation_m"] = min(roof_margins)
-    for index, r in enumerate(rows, 1):
-        prefix = f"trial_{index:02d}_"
-        fields = dict(
-            success=int(r["strict_success"]),
-            native_success=int(r["success"]),
-            turn_left=int(r["direction"] == "left"),
-            left_full_service=int(r["service_family"] in ("left", "both")),
-            right_full_service=int(r["service_family"] in ("right", "both")),
-            tail_side={"none": 0, "left": 1, "right": -1}[r["tail_family"]],
-            right_initial_phase_s=r["initial_phases_s"][0],
-            left_initial_phase_s=r["initial_phases_s"][1],
-            required_gates=r["required_gates"],
-            passed_gates=r["passed_gates"],
-            obstacle_contact=int(r["obstacle_contact"]),
-            obstacle_contact_substeps=r["obstacle_contact_substeps"],
-            course_boundary_violation=int(r["course_boundary_violation"]),
-            missed_passage=int(r["missed_passage"]),
-            stages_completed=r["stages_completed"],
-            applied_rows=r["applied_rows"],
-            simulated_s=r["simulated_s"],
-            code_changes=r["code_changes"],
-            joint_accel_samples=r["joint_accel_samples"],
-            joint_accel_square_sum=r["joint_accel_square_sum"],
-            requested_first_m=r["requested_first_m"],
-            requested_turn_deg=r["requested_turn_deg"],
-            requested_last_m=r["requested_last_m"],
-            fork_staging_slow_s=r["fork_staging_slow_s"],
-        )
-        arm = "left" if r["direction"] == "left" else "right"
-        layout = r["rack_layouts"][arm]
-        fields.update(
-            rack_low=int(layout["height_family"] == "low"),
-            rack_offset_left=int(layout["left_m"] > 0),
-            rack_front_m=layout["front_m"],
-            rack_back_m=layout["back_m"],
-            rack_length_m=layout["length_m"],
-            rack_width_m=layout["width_m"],
-            rack_gap_min_m=layout["gap_min_m"],
-            rack_gap_max_m=layout["gap_max_m"],
-            rack_underside_m=layout["underside_m"],
-            rack_center_left_m=layout["left_m"],
-            final_station_distance_m=r["final_station_distance_m"],
-            required_final_head_m=r["required_final_head_m"],
-        )
-        rack = r.get("rack_passage")
-        if rack:
-            fields.update(
-                rack_missed=int(rack["missed"]),
-                rack_boundary_violation=int(rack["boundary_violation"]),
-                selected_outgoing_branch_left=int(rack["branch"] == "left"),
-            )
-            for key in ("min_roof_distance_below_0p30_m", "max_head_height_between_planes_m"):
-                if rack[key] is not None:
-                    fields["rack_" + key] = rack[key]
-            under = rack.get("head_under_shelf")
-            if under:
-                for key in (
-                    "tick",
-                    "native_time_s",
-                    "head_top_m",
-                    "underside_m",
-                    "head_clearance_m",
-                    "head_forward_min_m",
-                    "head_forward_max_m",
-                    "head_left_min_m",
-                    "head_left_max_m",
-                ):
-                    fields["rack_head_under_shelf_" + key] = under[key]
-            for name in ("entry", "exit", "whole_body_clear"):
-                event = rack[name]
-                if event:
-                    for key in ("tick", "native_time_s"):
-                        fields["rack_" + name + "_" + key] = event[key]
-                    for key in (
-                        ("trailing_body_forward_m", "back_m")
-                        if name == "whole_body_clear"
-                        else ("forward_m", "left_m", "gap_edge_clearance_m")
-                    ):
-                        fields["rack_" + name + "_" + key] = event[key]
-        if r["fork_staging_entry_s"] is not None:
-            fields["fork_staging_entry_s"] = r["fork_staging_entry_s"]
-        if r["first_obstacle_contact_tick"] is not None:
-            fields["first_obstacle_contact_tick"] = r["first_obstacle_contact_tick"]
-            fields["first_obstacle_contact_time_s"] = r["first_obstacle_contact_time_s"]
-            fields["first_contact_is_moving_shutter"] = int(
-                r["first_obstacle_contact"]["obstacle_geom"] in ("shutter_left", "shutter_right")
-            )
-        for j, gate in enumerate(r["gate_layout"]):
-            stem = f"gate_{j}_"
-            fields[stem + "plane_forward_m"] = gate["forward_m"]
-            openings = gate["apertures"] if j == 0 else [gate]
-            for opening in openings:
-                side = "left" if opening["side"] == 1 else "right"
-                fields[stem + side + "_gap_min_m"] = opening["gap_min_m"]
-                fields[stem + side + "_gap_max_m"] = opening["gap_max_m"]
-        for event in r["passages"]:
-            stem = f"gate_{event['gate_index']}_"
-            for key in ("side", "tick", "native_time_s", "forward_m", "left_m", "gap_edge_clearance_m"):
-                fields[stem + key] = event[key]
-            if "shutter_crossing" in event:
-                leaf = event["shutter_crossing"]
-                for key in (
-                    "side",
-                    "tick",
-                    "native_time_s",
-                    "forward_m",
-                    "left_m",
-                    "actual_slide_m",
-                    "clear_lo_m",
-                    "clear_hi_m",
-                    "clear_width_m",
-                    "gap_edge_clearance_m",
-                ):
-                    fields["shutter_" + key] = leaf[key]
-        for stage in r["stages"]:
-            name = stage["stage"]
-            if stage["reason"] is not None:
-                fields[name + "_exit_tick"] = stage["exit_tick"]
-            if name == "departure":
-                head = stage["grade"].get("min_head_height_during_final_dwell_m")
-                if head is not None:
-                    fields["min_head_height_during_final_dwell_m"] = head
-            terminal_tick = stage["scorer_terminal_tick"]
-            if terminal_tick is not None:
-                fields[name + "_scorer_terminal_tick"] = terminal_tick
-                if stage["grade"]["success"]:
-                    fields[name + "_settled_tick"] = terminal_tick
-            if stage["reason"] == "success":
-                fields[name + "_stop_tick"] = stage["exit_tick"]
-        metrics.update({prefix + k: v for k, v in fields.items()})
+    # Keep the public metrics at panel level.
     return metrics
 
 
-def run_panel(solver_factory, cfg, rng, assets=ASSETS, on_complete=None, *, privileged=False):
+def run_panel(solver_factory, cfg, assets=ASSETS, on_complete=None, *, privileged=False):
     rows = []
-    for job in schedule(rng, cfg):
-        rows.append(run_episode(solver_factory, *job, cfg, assets, privileged=privileged))
+    for job, layout in fixed_panel(cfg):
+        rows.append(run_episode(solver_factory, *job, cfg, assets, layout=layout, privileged=privileged))
         if on_complete is not None:
             on_complete(tuple(rows))
         print(f"[grader] completed {len(rows)}/{cfg['episodes']} courses", file=sys.stderr, flush=True)
@@ -708,12 +586,11 @@ def verify():
         with publication_lock:
             if published:
                 return
-            detail = Path("/logs/verifier/navigation-courses.json")
             manual_path = os.environ.get("ROBOTICS_GRADER_VERDICT_PATH")
             if manual_path and not os.environ.get("ALE_VERIFY_PYTHON"):
                 verdict_path = Path(manual_path)
                 detail = verdict_path.with_name(verdict_path.stem + "-courses.json")
-            detail.write_text(json.dumps(rows, allow_nan=False) + "\n")
+                detail.write_text(json.dumps(rows, allow_nan=False) + "\n")
             verdict["metrics"]["oracle_token"] = float(privileged)
             write_verdict(verdict)
             published = True
@@ -742,7 +619,7 @@ def verify():
         try:
             with participant_episodes(cfg["step_timeout_s"]) as solver_factory:
                 metrics, rows = run_panel(
-                    solver_factory, cfg, seed_rng(), on_complete=checkpoint, privileged=privileged
+                    solver_factory, cfg, on_complete=checkpoint, privileged=privileged
                 )
         except SolverMissing as exc:
             publish(
