@@ -27,16 +27,10 @@ Before anything is graded:
     A start-up self-test runs a probe through the same launcher; if the probe can make an internet socket, or the
     launcher does not work, nothing is graded (a task error): the instruction promises the controller no network.
 
-Wall clock (tests/grader_config.json): the grader checks `wall_cap_s` between steps, counted from its start. When it
-is reached, the episode in progress ends at that step and is scored as built (its mates and the roll test), like an
-episode whose steps ran out; the episodes not started score 0, and the verdict names the interrupted episode
-(`wall_cap_reached`, its line in the diagnostic). `hard_cap_s` is the kit's backstop (VerifierDeadline) for a grader
-that is itself stuck: it writes the verdict from the finished episodes and records the one in progress unscored.
-Sizing, from the costs measured on a 4-CPU host (review of PR #226: the grader's step 23-39 ms, a reset 2.2-2.6 s, a
-reference episode run to its 3000 steps 104-114 s of grading): a controller that uses its whole 600 s in each of the
-six episodes, over-runs each by one 30 s request and uses all three restarts (120 s each) costs 4140 s; the grader's
-own work for six 3000-step episodes about 720 s here. 9000 s therefore binds only on a host that does the grader's
-work about 6.5 times slower than that one; [verifier] timeout_sec (task.toml) sits above `hard_cap_s`.
+Only the time exchanging action requests counts toward the controller's 600 seconds per
+kit. This includes both requests on a repeated step. The action crossing the limit is
+applied before inspection. The engine enforces a separate verifier timeout. A stall in
+simulation or rendering cannot award partial credit for a failed evaluation.
 """
 
 import hashlib
@@ -60,7 +54,6 @@ from robotics_grader import (  # noqa: E402
     Solver,
     SolverAborted,
     SolverMissing,
-    VerifierDeadline,
     measured_rewards,
     read_anchor,
     seed_rng,
@@ -147,8 +140,6 @@ class Grader(object):
         self.results = []
         self.aborted = 0
         self.timed_out = 0
-        self.cut = None                # (episode, step) where the wall-clock cap ended the run
-        self.current = None            # the episode in progress: {"ep", "t", "env"}
 
     def measured(self, episodes):
         """Mean episode score, an unplayed episode counting 0."""
@@ -156,27 +147,21 @@ class Grader(object):
         scores += [0.0] * (episodes - len(scores))
         return sum(scores) / float(episodes)
 
-    def run(self, solver, episodes, wall_deadline):
+    def run(self, solver, episodes):
         env = E.ToyCarEnv()                                # a car of the family per episode, drawn from its seed
         budget = float(self.config.get("controller_budget_s", 600))
         seeds = panel_seeds(episodes)
         for ep in range(episodes):
-            if time.monotonic() >= wall_deadline:
-                self.cut = (ep, None)
-                print("[grader] wall-clock cap reached before episode {}".format(ep), file=sys.stderr, flush=True)
-                break
             seed = seeds[ep]
             self.lock.rng = self.rng = pair_stream(seed)
             prng = np.random.default_rng([seed, 37])
             obs = env.reset(seed)
             used = 0.0
             how = "built"
-            self.current = {"ep": ep, "t": 0, "env": env}
             try:
                 solver.reset()
                 t = 0
                 while True:
-                    self.current["t"] = t
                     wire = E.to_wire(obs)
                     pert = E.to_wire(env.perturbed_observation(obs, prng)) if self.lock.due() else None
                     if self.privileged:
@@ -197,10 +182,6 @@ class Grader(object):
                         how = "thinking time used up"
                         self.timed_out += 1
                         break
-                    if time.monotonic() >= wall_deadline:
-                        how = "wall-clock cap reached at step {}".format(t)
-                        self.cut = (ep, t)
-                        break
             except SolverAborted as exc:
                 # A valid JSON reply can fail canonical() after the wire exchange,
                 # including during a repeated step. Use the kit's bounded restart path.
@@ -213,22 +194,7 @@ class Grader(object):
             self.results.append({"score": score, "credit": credit, "rolls": bool(roll["rolls"] and credit == 8),
                                  "car_rolls": bool(roll["rolls"]), "steps": env.t,
                                  "how": how, "fault": env.fault, "damaged": len(getattr(env, "damaged", ()))})
-            self.current = None
-            if self.cut is not None:
-                break
         env.close()
-
-    def in_progress(self):
-        """The episode running when the kit's hard deadline fired, for the record (it is not scored)."""
-        cur = self.current
-        if cur is None:
-            return None
-        try:
-            credit = cur["env"].credit()
-        except Exception:  # noqa: BLE001 - a record only; the grading thread may be inside the simulation
-            credit = None
-        return "episode {}: interrupted by the hard deadline at step {}, {} mates by kit parts (not scored)".format(
-            cur["ep"], cur["t"], credit)
 
 
 def agent_ids():
@@ -319,13 +285,10 @@ def check_numerics():
 
 
 def main():
-    t_start = time.monotonic()
     config = stage_config()
     rng = pair_stream(panel_seeds(int(config["episodes"]))[0])
     anchor, _meta = read_anchor()
     episodes = int(config.get("episodes", 6))
-    wall_cap = float(config.get("wall_cap_s", 9000))
-    hard_cap = float(config.get("hard_cap_s", 10200))
     grader = Grader(config, rng)
 
     # The kit's clearing of the agent's account (its supervisord programs off, its processes killed until none comes
@@ -343,7 +306,7 @@ def main():
         fail("the controller's network filter (nonet_exec.py) did not pass its self-test; nothing is graded")
     print("[grader] numerics reproduced; network filter self-test passed", file=sys.stderr, flush=True)
 
-    def verdict(note, hard=False):
+    def verdict():
         measured = grader.measured(episodes)
         extra = dict(grader.lock.rewards(), episodes_aborted=grader.aborted, episodes_timed_out=grader.timed_out,
                      privileged=float(grader.privileged),
@@ -351,8 +314,7 @@ def main():
                      mates_by_kit_parts=sum(r["credit"] for r in grader.results),
                      cars_that_roll=sum(1 for r in grader.results if r["rolls"]),
                      parts_damaged=sum(r.get("damaged", 0) for r in grader.results),
-                     wall_cap_reached=1.0 if grader.cut is not None else 0.0,
-                     hard_deadline_reached=1.0 if hard else 0.0, numerics_ok=1.0, egress_guard_seccomp=1.0,
+                     numerics_ok=1.0, egress_guard_seccomp=1.0,
                      agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
         v = measured_rewards(measured, metric_name="assembly_score", locks_ok=grader.lock.ok, extra=extra,
                              anchor_recorded=anchor is not None)
@@ -360,28 +322,16 @@ def main():
             measured, episodes, len(grader.results))
         return v
 
-    def expire(elapsed):
-        write_verdict(verdict("the grader's hard deadline reached after {:.0f} s".format(elapsed), hard=True))
-
-    with VerifierDeadline(max(1.0, hard_cap - (time.monotonic() - t_start)), expire):
-        try:
-            solver = NoNetSolver(step_timeout=config.get("step_timeout_s", 30))
-        except (SolverMissing, SolverAborted):
-            write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
-            return
-        try:
-            grader.run(solver, episodes, t_start + wall_cap)
-        finally:
-            solver.close()
-        if grader.cut is not None:
-            ep, step = grader.cut
-            note = ("wall-clock cap ({:.0f} s) reached {}; the episode in progress was scored as built, the {} episode(s) "
-                    "not started score 0".format(wall_cap, "before episode {}".format(ep) if step is None
-                                             else "in episode {} at step {}".format(ep, step),
-                                             episodes - len(grader.results)))
-        else:
-            note = "all episodes played"
-        v = verdict(note)
+    try:
+        solver = NoNetSolver(step_timeout=config.get("step_timeout_s", 30))
+    except (SolverMissing, SolverAborted):
+        write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
+        return
+    try:
+        grader.run(solver, episodes)
+    finally:
+        solver.close()
+    v = verdict()
     write_verdict(v)
     print("[grader] assembly_score={:.4f} anchor={} reward={:.3f} lock={}".format(
         grader.measured(episodes), anchor, v["rewards"]["reward"], grader.lock.ok), file=sys.stderr, flush=True)

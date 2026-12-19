@@ -16,6 +16,12 @@ timeout_sec = 21600
 network_mode = "no-network"
 
 [verifier]
+# Six controller budgets of 600 s, with up to two 30 s exchanges on the last
+# repeated step of each, cost at most 3960 s. Allow 120 s for each of four
+# starts, 180 s for six resets, 900 s for the numeric check and 1800 s for
+# simulation, rendering and roll tests (2.5 times the measured 720 s).
+# Those 7320 s plus 40 percent and 552 s of staging fit in 10800 s.
+# The engine deadline is an infrastructure limit and produces no task score.
 timeout_sec = 10800
 environment_mode = "separate"
 

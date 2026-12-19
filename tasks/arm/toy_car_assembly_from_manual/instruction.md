@@ -224,8 +224,7 @@ For all mates:
     The practice service enforces its own 600 s limit before it applies the next action.
   - the cell faults. At the end of each step it checks for an arm joint speed over 8 rad/s, a part's linear
     speed over 6 m/s, or any non-finite position or velocity.
-  - your controller aborts the episode (see "The wire");
-  - the grader's wall-clock cap is reached (below).
+  - your controller aborts the episode (see "The wire").
 - **Episode score** = 0.8 × (mates holding a part of the kit, out of 8) / 8 + 0.2 × (the car is the manual's car,
   with all 8 mates holding kit parts, and it passes the roll test).
 - **Roll test.**
@@ -238,14 +237,8 @@ For all mates:
 - **Six episodes.** The metric `assembly_score` is the mean of the same six episodes for every controller.
 - **Reward.** Your reward is `assembly_score` as measured, rounded to two decimals. It is 0 unless the probe lock
   passes (see "The wire").
-- **Wall-clock cap.** The whole graded run (six episodes, with the grader's own simulation, rendering and roll tests)
-  has a wall-clock cap of 9000 s. A controller that stays within 600 s per episode is unlikely to reach it on a
-  grading machine of normal speed. The grader's own work for six full-length episodes takes about 12 minutes.
-  - If the cap is reached during an episode, that episode ends at that step. It is scored as built, mates and roll
-    test, as if its steps had run out.
-  - Episodes not yet started score 0.
-  - If the grader itself stalls, a separate 10200 s deadline preserves the scores of completed episodes.
-    An episode still in progress at that deadline scores 0.
+- **Grading time.** Simulation, image generation and the roll test do not use your 600 seconds
+  per episode. A verifier failure or infrastructure timeout leaves no reading.
 
 ## Observation
 
