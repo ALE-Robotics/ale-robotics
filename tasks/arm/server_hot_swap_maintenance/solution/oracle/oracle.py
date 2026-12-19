@@ -336,9 +336,21 @@ class Oracle:
 
         lift = self.caddy(sp)[0] + np.array([0, 0, 0.21])
         yield from self.run(self.g_move(A, lambda: hand_for(lift), v=V_MED, tol=0.01, integ=True))
+
+        # Keep the nose clear of all the occupied bays until directly above the target.
+        # The drive can slip by several millimetres as the fingers lift it.
+        def align(height):
+            pc, Rc = self.caddy(sp)
+            pt, Rt = self.tool(A)
+            # Correct the insertion point at the free end of the drive.
+            bottom = pc - CAD_D * Rc[:, 2]
+            error = slot + (height - CAD_D) * up - bottom
+            return pt + error, rR @ Rc.T @ Rt
+
         yield from self.run(self.seq(
-            self.g_move(A, lambda: hand_for(slot + 0.175 * up), v=V_MED, tol=0.004, integ=True),
-            self.g_move(A, lambda: hand_for(slot + 0.160 * up), v=V_SLOW, tol=0.0012, rtol=0.03, settle=4, maxn=150, integ=True),
+            self.g_move(A, lambda: hand_for(slot + 0.205 * up), v=V_MED, tol=0.005, maxn=330, integ=True),
+            self.g_move(A, lambda: align(0.173), v=V_SLOW, tol=0.002, rtol=0.025, settle=4, integ=True),
+            self.g_move(A, lambda: align(0.139), v=V_SLOW, tol=0.002, rtol=0.04, settle=2, integ=True),
             self.g_move(A, lambda: hand_for(slot + 0.045 * up), v=V_SLOW, tol=0.002, integ=True),
             self.g_grip(A, -1.0, 8)))
         pA, _ = self.tool(A)
@@ -423,10 +435,12 @@ class Oracle:
             self.g_move(A, lambda: (self.fan("fs")[0] + 0.20 * up, Ry), v=V_MED, tol=0.01, maxn=40),
             self.g_move(A, self.park(A), v=V_FAST, tol=0.03)),
             self.seq(
-            # the old fan goes to the bin's far (-y) end, clear of the caddy dropped at its near end
-            self.g_move(B, (np.array([0.24, -0.17, 0.48]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=150),
-            self.g_move(B, (np.array([0.21, -0.175, 0.31]), R_DY), v=V_MED, tol=0.015, integ=True, maxn=120),
-            self.g_grip(B, -1.0, 10),
-            self.g_move(B, (np.array([0.21, -0.175, 0.42]), R_DY), v=V_MED, tol=0.015, maxn=60),
+            # Lower vertically above the bin. Keep the handle clear of the rim and of any
+            # drive already in the bin, then let the fan settle before withdrawing.
+            self.g_move(B, (np.array([0.205, -0.163, 0.48]), R_DY), v=V_MED, tol=0.008, integ=True, maxn=160),
+            self.g_move(B, (np.array([0.205, -0.163, 0.397]), R_DY), v=V_MED, tol=0.006, integ=True, maxn=100,
+                        settle=4),
+            self.g_grip(B, -1.0, 18),
+            self.g_move(B, (np.array([0.205, -0.163, 0.48]), R_DY), v=V_MED, tol=0.015, maxn=75),
             self.g_move(B, (np.array([0.22, -0.22, 0.50]), R_DY), v=V_FAST, tol=0.02),
             self.g_move(B, self.park(B), v=V_FAST, tol=0.03)))

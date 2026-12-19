@@ -100,7 +100,9 @@ Stdout carries only these messages; log to stderr. `~/helpers/wire_skeleton.py` 
 **Repeated steps.** About 1 % of steps are asked twice with the same `t`, in a hidden order: once with the real
 observation, once with a copy whose arm joints are moved by up to 1 mrad (tool poses recomputed) and forces by up to
 0.2 N (frames unchanged). Only the reply to the real one is applied. If fewer than 10 % of the counted pairs get
-replies that differ (by more than 1e-4 in some number), the whole run scores 0; a pair where both replies command no
+replies that differ (a change of arm command mode, a different camera mask, a different stop flag or a numeric
+difference greater than 1e-4), the whole run scores 0. Both replies must be valid JSON commands with numeric arm
+components. Omitted optional fields take their defaults. For the pair count, a pair where both replies command no
 motion (both arms 7 numbers, the first six within 1e-9 of zero) is not counted. A controller whose replies depend on
 the arms' readings (Cartesian steps computed from the observed tool pose) passes; a replayed action stream, a cache
 keyed by `t`, or steps computed from images alone do not.

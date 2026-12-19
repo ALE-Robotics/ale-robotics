@@ -172,12 +172,9 @@ class GuardedSolver(Solver):
         # either copy can be counted as evidence of a changed response.
         action = super().act(t, obs)
         try:
-            E.check_action(action)
-            if any(type(value) not in (int, float) for side in ("l", "r") for value in action[side]):
-                raise ValueError("expected numeric arm commands")
+            return E.check_action(action)
         except (ValueError, TypeError, OverflowError) as exc:
             raise SolverAborted("malformed action") from exc
-        return action
 
     def _spawn(self):
         uid, gid = _agent_ids()

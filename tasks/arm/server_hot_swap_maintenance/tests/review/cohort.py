@@ -6,6 +6,9 @@ roster selects the main draw. No simulator step or controller runs in this tool.
 
 import hashlib
 import json
+from pathlib import Path
+
+from review import make_sets
 
 from review.make_sets import DEV_SALT, HIDDEN_SALT, S, h64
 
@@ -29,7 +32,11 @@ def draw(entropy, rehearsal):
             if salt == DEV_SALT:
                 for k in range(6):
                     identities.add(h64(salt + "-sessions", "d%d" % (index + 1), k))
-    for candidate in rehearsal:
+    previous = Path(make_sets.__file__).resolve().parents[1] / "hidden" / "previous_rehearsal.json"
+    old = json.loads(previous.read_text())["candidates"]
+    if len(old) != 4:
+        raise ValueError("missing registration history")
+    for candidate in old + rehearsal:
         identities.update((candidate["seed"], candidate["unit_seed"]))
         layouts.add(candidate["geometry"])
     rows = []

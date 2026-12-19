@@ -39,11 +39,14 @@ SELFTEST_SEED = 1           # the render self-test's episode (not a graded seed)
 
 
 def flat_action(action):
-    """An action as one list of numbers for the kit's comparison: left, right, cams."""
-    if isinstance(action, dict):
-        return list(action.get("l", [])) + list(action.get("r", [])) + [action.get("cams", 0)] + [
-            1.0 if action.get("done") is True else 0.0]
-    return action
+    """Compare both arm command modes, numeric channels and switches in fixed slots."""
+    command = E.check_action(action)
+    out = []
+    for side in ("l", "r"):
+        values = command[side]
+        out.extend([len(values), *values, *([0.0] * (14 - len(values)))])
+    out.extend([command["cams"], float(command["done"])])
+    return out
 
 
 class IdleAwareProbeLock(ProbeLock):

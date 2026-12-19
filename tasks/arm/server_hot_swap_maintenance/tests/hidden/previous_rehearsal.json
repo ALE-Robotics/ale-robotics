@@ -286,5 +286,32 @@
  "generated": "2026-12-19T09:31:11+00:00",
  "rule_commit": "bcea8a98ea28ed004eed797cefb0a7d495d1ef58",
  "rule_sha256": "c6318236190679d613fae83474efe2510cd030d95ac3b22f28b3ac761cc06238",
- "generator_sha256": "acfde8eecbe7e64919e736962e3bb4d3719995770a286d088dbacfeb7c4b3bcc"
+ "generator_sha256": "acfde8eecbe7e64919e736962e3bb4d3719995770a286d088dbacfeb7c4b3bcc",
+ "measurement": {
+  "commit": "e3cd90357f69c50bb8ffb4616f463cb0044c49a8",
+  "run": "validate-67f73349",
+  "untouched": 0,
+  "measured": 0.5,
+  "gate": "fail_validate",
+  "pairs": 120.0,
+  "changed": 119.0
+ },
+ "outcomes": [
+  {
+   "credit": 0.0,
+   "steps": 6000
+  },
+  {
+   "credit": 1.0,
+   "steps": 2869
+  },
+  {
+   "credit": 0.0,
+   "steps": 6000
+  },
+  {
+   "credit": 1.0,
+   "steps": 3114
+  }
+ ]
 }

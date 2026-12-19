@@ -63,10 +63,12 @@ def check_action(action):
         raise ValueError("malformed action")
     out = {}
     for s in ("l", "r"):
-        if not isinstance(action[s], list):
+        if not isinstance(action[s], list) or len(action[s]) not in (7, 8, 14):
+            raise ValueError("malformed action")
+        if any(type(x) not in (int, float) for x in action[s]):
             raise ValueError("malformed action")
         a = [float(x) for x in action[s]]
-        if len(a) not in (7, 8, 14) or not all(math.isfinite(x) for x in a):
+        if not all(math.isfinite(x) for x in a):
             raise ValueError("malformed action")
         out[s] = a
     cams = action.get("cams", 0)
