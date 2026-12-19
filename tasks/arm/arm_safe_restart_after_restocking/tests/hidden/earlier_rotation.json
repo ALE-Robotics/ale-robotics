@@ -969,5 +969,35 @@
   }
  ],
  "prior_geometry_count": 49,
- "prior_seed_count": 49
+ "prior_seed_count": 49,
+ "run": "validate-317943d4",
+ "outcomes": [
+  {
+   "early": 0,
+   "finish": 0,
+   "abort": 0
+  },
+  {
+   "early": 4,
+   "finish": 4,
+   "abort": 0
+  },
+  {
+   "early": 0,
+   "finish": 1,
+   "abort": 0
+  },
+  {
+   "early": 3,
+   "finish": 4,
+   "abort": 0
+  },
+  {
+   "early": 4,
+   "finish": 4,
+   "abort": 0
+  }
+ ],
+ "commit": "f1ca74ce058e6164142e20af318490e7173ef6ee",
+ "retained": 0
 }

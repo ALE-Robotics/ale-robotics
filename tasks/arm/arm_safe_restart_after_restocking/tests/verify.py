@@ -225,6 +225,13 @@ class GuardedSolver(Solver):
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 def egress_self_test(uid, gid, nproc=0):
     """True if a probe started through the launcher cannot open an internet socket."""
@@ -296,8 +303,16 @@ def load_hidden(salt, n):
             cache = json.load(fh)
         if cache["salt"] != salt or len(cache["episodes"]) != n or len(cache["scenes"]) != n:
             raise ValueError("unexpected evaluation set")
+        previous = [-1] * len(FAMILIES)
         for i, (entry, scene) in enumerate(zip(cache["episodes"], cache["scenes"])):
-            if (type(entry["seed"]) is not int or entry["seed"] != episode_seed(salt, i)
+            # Every rotation uses the next admitted source in the same family.
+            index = entry["source_index"]
+            family = i % len(FAMILIES)
+            if (type(index) is not int or not 0 <= index < 50
+                    or index % len(FAMILIES) != family or index <= previous[family]):
+                raise ValueError("invalid source order")
+            previous[family] = index
+            if (type(entry["seed"]) is not int or entry["seed"] != episode_seed(salt, index)
                     or type(entry["quota"]) is not int or entry["quota"] <= 0
                     or scene.get("_dev_person_truth") or scene["_family"] != FAMILIES[i % len(FAMILIES)]
                     or scene["_family"] != entry["family"]):
@@ -420,7 +435,6 @@ def main():
             if exhausted:
                 episodes.append({"scene": scene_name, "quota": quota, "credited": 0,
                                  "success": False, "breach": None, "not_run": True})
-                log("{}: not run (controller time budget exhausted)".format(scene_name))
                 continue
             # Domain-separated, independent streams prevent a different
             # controller or early exit from shifting a later safety check.
