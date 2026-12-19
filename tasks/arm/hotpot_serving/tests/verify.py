@@ -415,10 +415,11 @@ def main():
                 pass
     except E.RenderError as exc:
         kill_agent_processes(uid)
-        fail("the cameras' renderer failed during the episodes: {}".format(exc))
-    except (SolverMissing, SolverAborted) as exc:
+        fail("the cameras' renderer failed during the episodes ({})".format(type(exc).__name__))
+    except (SolverMissing, SolverAborted):
         kill_agent_processes(uid)
-        write_verdict(zero_verdict(reason=str(exc)[:200], anchored=anchor is not None, extra=secured))
+        write_verdict(zero_verdict(reason="controller startup failed before READY",
+                                   anchored=anchor is not None, extra=secured))
         return
     cleanup_ok = stop_agent_processes(uid)
     scores = [r["credit"] for r in records]
