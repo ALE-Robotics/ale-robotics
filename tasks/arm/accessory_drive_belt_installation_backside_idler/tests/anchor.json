@@ -1,8 +1,8 @@
 {
- "direction": "higher",
- "metric": "belt_acceptance",
- "value": 1.0,
- "full_at": 0.98,
- "note": "The unchanged six-engine set gave the same full-precision mean in all three clean validations of the token-gated reference. The review fraction is 0.98 for a repeatable physical task. One missed engine is below the review line. The older evaluation in tests/review/full_at_rule.md and oracle_record.md belongs to the earlier camera-only controller. The current measurement is independent of that historical calibration. Reward is belt_acceptance itself.",
- "source": "Token-gated reference on the fixed evaluation set, commit 613af0f56cb4, run validate-ba4fd022, 2026-12-18. The clean task image measured belt_acceptance 1.0."
+  "metric": "belt_acceptance",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Clean reference on the complete fixed panel, commit 6e4b502070f3, 2026-12-19, run validate-df796bcd. The measured belt_acceptance was 1.0.",
+  "note": "The privileged reference on the fixed panel measured 1.0. The review line for a repeatable reference is 1.0 multiplied by 0.98, or 0.98. A full validation of the recorded version must reproduce the reference. The reward is the raw belt_acceptance."
 }
