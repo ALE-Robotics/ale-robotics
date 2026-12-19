@@ -96,18 +96,19 @@ The **tool point** is at (0.20, 0, 0) in link 6 on both arms. A positive rotatio
   to the surface; a little of it escapes as a plume (section 6). An **altimeter** in the mouth reports the range
   along the tool's x axis to the first surface (silt, find, frame), 0.012-2.0 (`d.altimeter`, null beyond), noise
   3 mm.
-- **Grab** (arm `g`): two soft padded jaws closing along the tool's y axis, symmetric about the tool point, opening
-  0 .. 0.32 (`g.jaw`, the present opening). `grip` < 0 drives the opening to 0.32 x |grip| (-1 fully open); `grip` > 0
-  closes the jaws at 0.15 m/s. The commanded force (grip x 150 N) applies on the first step of contact and on
-  each holding step. Reducing it on the next step cannot undo a break. Zero or negative grip releases the find. The jaws are soft: what they hold follows them with some give.
-- **Grasp rule**: closing jaws take a find when the opening crosses the width across the axis plus 4 mm of pad allowance. The jaws must
-  close within 25 deg of square to the find's axis, the tool point is within 0.025 of the axis, along it within the
-  find's grip band (section 5), and both fingertips have room (the silt beside each contact point is not more than
-  0.02 above it). Jaws that close on a find without meeting this rule press on it at a point; a squeeze above 40 %
-  of its grip limit then breaks it.
-- **Holding**: the jaws hold by friction: the find slips out when the load on it (its weight in water, its inertia,
-  the silt holding it) exceeds twice the squeeze times its friction coefficient (hidden per find, 0.45-0.80)
-  for three consecutive physics steps of 4 ms each.
+- **Grab** (arm `g`) has two padded jaws closing along the tool's y axis, symmetric about the tool point.
+  A negative `grip` drives the opening to 0.32 x |`grip`| metres. A positive command closes the jaws at
+  0.15 m/s. The measured opening is `g.jaw`. The commanded squeeze (`grip` x 150 N) applies on first contact
+  and on each step holding the find. Reducing it later cannot undo a break. Zero or negative grip releases
+  the find. The pads have some give.
+- **Grasp rule.** The pads meet the find as their opening crosses its width across the axis plus 4 mm.
+  They must close within 25 deg of square to the find's axis. The tool point must be within 0.025 m of that
+  axis and inside the grip band along it (section 5). Both fingertips need room. Silt beside each contact
+  point may extend at most 0.02 m above it. A misplaced closure can pinch the find and break it above
+  40 % of its grip limit.
+- **Holding.** A find slips if the load on it exceeds twice the squeeze times its friction coefficient for
+  three consecutive physics steps of 4 ms each. Load includes weight in water, inertia and the pull of the
+  silt. The friction coefficient varies by find from 0.45 to 0.80.
 - **Calibration plate on the grab arm**: a checkerboard of 4 x 3 squares of 0.020 on link 5, centred at (0.02, 0,
   0.055) in link 5's frame, its axes those of link 5, its pattern surface 0.0065 above the centre (facing link 5's
   +z). Square (i, j) as on the boards.
@@ -135,14 +136,15 @@ Each find has hidden properties of its own, independent of the other finds and o
   its base: 8-45 N, which seeps away over 15-60 s (a time of its own) once the silt round it is down to near its
   base. A sideways pull counts for about half as much as a pull straight up. A find that falls back onto the silt
   settles and is held again, lightly.
-- **Lift limit**: a pull on a bedded find (through the jaws) of more than its lift limit, 45-160 N and at least 3.5
-  times its weight in water, breaks it after three consecutive 4 ms physics steps above that limit.
-  **Every pull weakens it.** When a pull exceeds 15 % of the present limit then drops below 5 % or the jaws let go, the limit drops, the more the harder the pull was (a pull to near the limit costs
-  up to a quarter of it).
-- **Grip limit**: a squeeze above its grip limit, 35-90 N, breaks it. **Flaw**: each find has one hairline flaw, a
-  dark line on its surface: on a jar's or a bowl's side wall along its axis, on a sherd's face from its centre to its
-  rim. Jaws whose contact points lie less than 30 deg (round the axis) from the flaw's line, or of its opposite side,
-  break it at 25-45 % of its grip limit.
+- **Lift limit.** A pull on a bedded find above its lift limit for three consecutive 4 ms physics steps
+  breaks it. The initial limit is 45-160 N and at least 3.5 times the find's weight in water.
+  **Every pull weakens it.** A pull starts above 15 % of the present limit and ends below 5 % or when
+  the jaws let go. The drop in the limit depends on peak force. A pull near the limit can cost up to
+  a quarter of it.
+- **Grip limit.** A squeeze above the grip limit of 35-90 N breaks the find. Each find has a hairline
+  flaw. Look for a dark line along the axis on the side of a jar or bowl, or from the centre to the rim
+  on a sherd's face. It can face away from the camera or be covered by silt. If either jaw contacts the
+  find less than 30 deg around the axis from the line, the grip limit falls to 25-45 % of its usual value.
 - **Knocks**: a find hitting something hard (the frame, any part of an arm, another find, the vehicle's basket walls
   count soft) at a speed above its impact limit, 0.25-0.45 m/s, breaks it; against the basket's padding the limit is
   2.5 times higher, against the silt twice. Any part of either arm (a tool or a link) pressing on a bedded find with a
