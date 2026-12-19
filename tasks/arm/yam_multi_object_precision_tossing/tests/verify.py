@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from arena_episode import run_episode
-from workcell import MAX_ACTIONS, NumericalPhysicsError
+from workcell import MAX_ACTIONS, InvalidAction, NumericalPhysicsError
 from robotics_grader import (ProbeLock, SolverAborted, SolverMissing, read_anchor,
                              seed_rng, stage_config, write_verdict, zero_verdict)
 from isolated_solver import IsolatedSolver
@@ -64,7 +64,7 @@ def main(single_set=False):
                     result = run_episode(seed, other_seed, solver, lock,
                                          record_path=record_root / str(index),
                                          max_actions=action_limit, observe=observe)
-                except (SolverAborted, ValueError, NumericalPhysicsError):
+                except (SolverAborted, InvalidAction, NumericalPhysicsError):
                     aborted += 1
                     continue
                 for side in totals:

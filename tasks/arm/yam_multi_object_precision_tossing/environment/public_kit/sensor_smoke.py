@@ -137,13 +137,15 @@ class Wire(object):
 def validate_action(action):
     """Check the documented action schema using only fixed robot limits."""
     import math
-    if action == {'finish': True}:
+    if isinstance(action, dict) and len(action) == 1 and action.get('finish') is True:
         return
-    if not isinstance(action, dict) or action.get('arm') not in ('left', 'right'):
+    if (not isinstance(action, dict) or 'finish' in action
+            or action.get('arm') not in ('left', 'right')):
         raise WireError('Action must select left or right arm')
     left = {f'left_item{i}' for i in range(6)}
     right = {'right_wood_play_piece'} | {f'right_{kind}_{size}_play_piece' for kind in ('ring', 'slot') for size in ('small', 'medium', 'large')}
-    if action.get('item') not in (left if action['arm'] == 'left' else right):
+    if (not isinstance(action.get('item'), str)
+            or action['item'] not in (left if action['arm'] == 'left' else right)):
         raise WireError('Action item must use the static ID vocabulary for its arm')
     rows = action.get('waypoints')
     if not isinstance(rows, list) or not 2 <= len(rows) <= 60:
@@ -151,7 +153,13 @@ def validate_action(action):
     robot = json.loads(Path(__file__).with_name('robot_kinematics.json').read_text())
     previous = -1.
     for index, row in enumerate(rows):
-        if not isinstance(row, list) or len(row) != 8 or any(not isinstance(x, (int,float)) or not math.isfinite(x) for x in row):
+        try:
+            valid = (isinstance(row, list) and len(row) == 8
+                     and all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                             and math.isfinite(x) for x in row))
+        except OverflowError:
+            valid = False
+        if not valid:
             raise WireError('Each waypoint needs eight finite numbers')
         if (index == 0 and row[0] != 0) or row[0] <= previous or row[0] > 6:
             raise WireError('Waypoint times must increase from zero through at most six seconds')

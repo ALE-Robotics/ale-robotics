@@ -18,6 +18,14 @@ KP = np.array([100, 150, 130, 58, 40, 35])
 KD = np.array([7, 10, 8, 3, 2, 2])
 
 
+class InvalidAction(ValueError):
+    """The controller returned an action outside the documented wire format."""
+
+
+def is_finish(action):
+    return isinstance(action, dict) and len(action) == 1 and action.get("finish") is True
+
+
 class NumericalPhysicsError(RuntimeError):
     """The physical rollout is invalid and cannot be scored."""
 
@@ -135,23 +143,29 @@ class ArenaRound:
             self._sensor = None
 
     def validate_action(self, action):
-        if not isinstance(action, dict) or not isinstance(action.get("item"), str):
-            raise ValueError("expected a named arena item")
+        if (not isinstance(action, dict) or "finish" in action
+                or not isinstance(action.get("item"), str)):
+            raise InvalidAction("expected a named arena item")
         item = self.items.get(action["item"])
         if item is None or action.get("arm") != item.arm:
-            raise ValueError("item must be handled by the arm on its table")
+            raise InvalidAction("item must be handled by the arm on its table")
         arm = self.arms[item.arm]
+        waypoints = action.get("waypoints")
+        if (not isinstance(waypoints, list) or not 2 <= len(waypoints) <= 60
+                or any(not isinstance(row, list) or len(row) != 8
+                       or any(isinstance(x, bool) or not isinstance(x, (int, float, np.integer, np.floating))
+                              for x in row) for row in waypoints)):
+            raise InvalidAction("expected rows of eight JSON numbers")
         try:
-            rows = np.asarray(action["waypoints"], dtype=float)
-        except (KeyError, TypeError, ValueError, OverflowError) as exc:
-            raise ValueError("invalid waypoints") from exc
-        if (rows.ndim != 2 or rows.shape[1] != 8 or not 2 <= len(rows) <= 60
-                or not np.isfinite(rows).all() or rows[0, 0] != 0
+            rows = np.asarray(waypoints, dtype=float)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise InvalidAction("invalid waypoints") from exc
+        if (not np.isfinite(rows).all() or rows[0, 0] != 0
                 or np.any(np.diff(rows[:, 0]) <= 0) or rows[-1, 0] > DURATION
                 or np.any(rows[:, 1:7] < arm["range"][:, 0] - 1e-5)
                 or np.any(rows[:, 1:7] > arm["range"][:, 1] + 1e-5)
                 or np.any((rows[:, 7] < 0) | (rows[:, 7] > .04695))):
-            raise ValueError("invalid waypoints")
+            raise InvalidAction("invalid waypoints")
         return item, arm, rows
 
     def drive(self, arm, target, jaw):
@@ -358,7 +372,7 @@ def play_round(seed, act, record=False):
     try:
         for turn in range(MAX_ACTIONS):
             action = act(turn, arena.observation())
-            if action == {"finish": True}:
+            if is_finish(action):
                 break
             arena.step(action)
         return arena

@@ -8,12 +8,12 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/yam_multi_object_precision_tossing"
 PINS = {
     "environment/arena.py": "23352b6c62e9fe9d15514c388614fbdaa5e842a94a5798fc4ec1408cb4d00484",
-    "environment/arena_episode.py": "eb026046d0eda2a015a298a280df12d0632facdc3b616a51a3fd37bd58fc838b",
+    "environment/arena_episode.py": "5ae46fc6c948d66acfe41ecb467cff7dd1b258ced87eaf52104867c5dcf5aff9",
     "environment/finger-hulls.json": "83857f0bbbd397f342ee4e69065958163e0eae91a3aaaa01dce5c2380ed5b0fb",
     "environment/rgbd_sensor.py": "b1ca2216338fb1a0579d1ccefca0a5527c8655779a4342148875553428ec8f21",
     "environment/station.py": "c38498d8c12a0a779a60e01bd96dc4264b3ed6d76356ddfa1cce4d501f40ab9c",
     "environment/station_precision.py": "f1596c1c25210058b4d749d5f5f34b5b00b16deaa5293192c92720a75180eb1d",
-    "environment/workcell.py": "2ce612707f568a2480b1900cc0e035e5fb83d17983611aa2e89aa7358ba479c6",
+    "environment/workcell.py": "2aba2bd1b9e6f119a41a33ecc9ec7ed75db1759e234d6565a9b847f32ccc69cc",
     "tests/conftest.py": "fa65f00ecf6ebf0ac6452521a3bb63fc211ccde8643debbc0b84a249382161d2",
     "tests/controller_numerics.py": "75d6df5a751f32b379a9c59ef09cd9b950632cea7b20dfe84a8def2a38c3d042",
     "tests/grader_config.json": "1734e580df2285a31b71d7657b980dc8966756127208a82ee9fd917e9759a537",
@@ -32,7 +32,7 @@ PINS = {
     "tests/review/initial_selection_rule.md": "899b7a6122c67e09965580eb9b30c998cacef75b060c6d574ea2947ceb0a1111",
     "tests/review/selection_rule.md": "ab0e84cb867179445ff593ee0f3ab28ddae3ccf871e9939b1707ebdcf83a2a5e",
     "tests/scoring.py": "202f4f354451e411295df0501b6438b09bb0c13586656eb9f2d3001eee211047",
-    "tests/verify.py": "1d53c77ef83f07800e19a20e6229e59acf8013f0a68694e3a995011fd3bf0805",
+    "tests/verify.py": "47849e0233f6f0cd572b88154304e781dce6fc8f00d81cd8f60a06eae9e4ddaa",
 }
 
 

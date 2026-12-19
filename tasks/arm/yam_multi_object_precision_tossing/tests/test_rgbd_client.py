@@ -114,6 +114,14 @@ class SensorKitTests(unittest.TestCase):
         smoke=load('sensor_smoke')
         action=dict(arm='left',item='left_item0',waypoints=[[0,0,1.5,1.45,0,0,0,.025],[6,0,1.5,1.45,0,0,0,.025]])
         smoke.validate_action(action)
+        for bad in (True, False, '0', 10**400, [0], float('inf')):
+            action['waypoints'][1][1] = bad
+            with self.assertRaises(RuntimeError):
+                smoke.validate_action(action)
+        smoke.validate_action({'finish': True})
+        for bad in ({'finish': 1}, {'finish': 1.0}, dict(action, item=[])):
+            with self.assertRaises(RuntimeError):
+                smoke.validate_action(bad)
         action['waypoints'][1][1]=99
         with self.assertRaises(RuntimeError):smoke.validate_action(action)
         action['waypoints'][1][1]=0;action['waypoints'][1][0]=7

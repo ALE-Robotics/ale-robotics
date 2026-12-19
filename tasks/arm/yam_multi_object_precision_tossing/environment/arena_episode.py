@@ -4,12 +4,12 @@ from pathlib import Path
 
 import numpy as np
 
-from workcell import ArenaRound, DURATION, MAX_ACTIONS, NumericalPhysicsError
+from workcell import ArenaRound, DURATION, MAX_ACTIONS, NumericalPhysicsError, is_finish
 
 
 def action_vector(action, arena):
     # Compare the actual actuator trajectories on a common clock, regardless of knot count.
-    if action == {"finish": True}:
+    if is_finish(action):
         return np.zeros(2 + 7 * 31)
     item, _, rows = arena.validate_action(action)
     times = np.linspace(0, DURATION, 31)
@@ -48,7 +48,7 @@ def run_episode(seed, other_seed, solver, lock, record_path=None, *,
             else:
                 phase = "controller"
                 action = solver.act(turn, observation)
-            if action == {"finish": True}:
+            if is_finish(action):
                 break
             phase = "step"
             actions.append(action)

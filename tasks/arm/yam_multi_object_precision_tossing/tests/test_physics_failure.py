@@ -163,3 +163,46 @@ def test_single_set_verifier_reports_diagnostic_without_formal_reward(monkeypatc
     assert verdicts[0]['rewards']['reward'] == 0
     assert verdicts[0]['metrics']['diagnostic_completion_fraction'] == 1
     assert verdicts[0]['metrics']['diagnostic_only'] == 1
+
+
+def test_wire_rejects_non_numbers_and_ambiguous_finish():
+    from workcell import InvalidAction
+
+    world = object.__new__(ArenaRound)
+    world.items = {'left_item0': SimpleNamespace(id='left_item0', arm='left')}
+    world.arms = {'left': {'range': np.array([[-4, 4]] * 6)}}
+    row = [0, 0, 1.5, 1.45, 0, 0, 0, .025]
+    motion = dict(item='left_item0', arm='left', waypoints=[row, [6, *row[1:]]])
+    assert arena_episode.action_vector(motion, world)[0] == 1
+    assert not arena_episode.action_vector({'finish': True}, world).any()
+    for bad in ({'finish': 1}, {'finish': 1.0}, dict(motion, finish=True)):
+        with pytest.raises(InvalidAction):
+            arena_episode.action_vector(bad, world)
+    for bad in (True, False, '0', 10**400, [0], float('inf')):
+        row[1] = bad
+        with pytest.raises(InvalidAction):
+            arena_episode.action_vector(motion, world)
+
+
+def test_invalid_action_is_local_but_infrastructure_errors_escape(monkeypatch):
+    from contextlib import nullcontext
+    from workcell import InvalidAction
+
+    monkeypatch.setenv('ALE_STAGE_DIR', str(Path(__file__).parent))
+    monkeypatch.setattr(verify, 'verify_numerics', lambda: None)
+    monkeypatch.setattr(verify, 'is_reference_episode', lambda: False)
+    solver = SimpleNamespace(reset=lambda: None)
+    monkeypatch.setattr(verify, 'IsolatedSolver', lambda **kw: nullcontext(solver))
+    verdicts = []
+    monkeypatch.setattr(verify, 'write_verdict', lambda verdict, **kw: verdicts.append(verdict))
+    def fail(*args, **kwargs):
+        raise InvalidAction('malformed waypoint')
+    monkeypatch.setattr(verify, 'run_episode', fail)
+    verify.main()
+    assert [v['metrics']['episodes_aborted'] for v in verdicts] == [64]
+    def broken(*args, **kwargs):
+        raise ValueError('fixture setup failed')
+    monkeypatch.setattr(verify, 'run_episode', broken)
+    with pytest.raises(ValueError, match='fixture setup failed'):
+        verify.main()
+    assert len(verdicts) == 1

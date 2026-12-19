@@ -17,6 +17,11 @@ network_mode = "no-network"
 
 [verifier]
 env = { YAM_EVALUATION_PROFILE = "${YAM_EVALUATION_PROFILE:-full}" }
+# 64 layouts plus one spare, each with a reset, 20 actions and a repeated opener.
+# 65 * 22 * 15 s for replies, 4 * 60 s for READY and 60 s for shutdowns.
+# Budget 65 * 240 s for physics and RGB-D (two calibration runs averaged
+# about 63 s per layout at reference length), plus 3400 s for preflight,
+# staging and cleanup. 1.4 * (21450 + 240 + 60 + 15600 + 3400) = 57050 s.
 timeout_sec = 60000
 environment_mode = "separate"
 
