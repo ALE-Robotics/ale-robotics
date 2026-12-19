@@ -6,7 +6,7 @@ this task executes agent code DURING verify, so the grader itself must
 
   * chmod 0700 the stage root and every hidden file for the duration of the runs (`lock_stage`, restored in
     `finally`; stat `stage_locked`),
-  * run the program as a dedicated account (`nobody` via `runuser`, fallback the agent account;
+  * run the program as a dedicated account (`nobody` via the filtered launcher, fallback the agent account;
     `runner_account`) from a fresh per-run directory that holds a root-owned READ-ONLY copy of the submission
     (regular files only, symbolic links and __pycache__ dropped), a root-owned copy of the cell's client code
     (`lib/`) and an empty writable HOME / TMPDIR (`prepare_run_dir`),
@@ -29,6 +29,7 @@ import pwd
 import shutil
 import signal
 import stat
+import sys
 import time
 
 __all__ = ["PYTHON_FLAGS", "BOOTSTRAP", "launcher_argv", "wrap_limits", "child_env", "runner_account",
@@ -55,15 +56,22 @@ def launcher_argv(python, lib_dir, program_dir, module="shift", allow_run_sh=Tru
 
 
 def wrap_limits(argv, cpu_s=None, user=None):
-    """`prlimit --cpu=<s> --core=0` (when available and cpu_s is given) and `runuser -p -u <user> --` (when a user
-    is given and the caller is root)."""
+    """Use the same local-socket-only launcher for the import check and every episode."""
     wrapped = list(argv)
-    if cpu_s is not None and shutil.which("prlimit"):
-        wrapped = ["prlimit", "--cpu={}".format(int(cpu_s)), "--core=0", "--"] + wrapped
-    if user and os.getuid() == 0 and shutil.which("runuser"):
-        # -p keeps the (minimal) environment the caller built: without it runuser resets HOME to the account's
-        # home (/nonexistent for nobody) and the promised writable per-run HOME is lost
-        wrapped = ["runuser", "-p", "-u", user, "--"] + wrapped
+    if cpu_s is not None:
+        limit = shutil.which("prlimit")
+        if not limit:
+            raise RuntimeError("missing prlimit")
+        wrapped = [limit, "--cpu={}".format(int(cpu_s)), "--core=0", "--"] + wrapped
+    if user:
+        account = pwd.getpwnam(user)
+        if account.pw_uid == 0:
+            raise RuntimeError("runner must be unprivileged")
+        launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nonet_exec.py")
+        wrapped = [sys.executable, "-I", launcher, "--uid", str(account.pw_uid),
+                   "--gid", str(account.pw_gid), "--"] + wrapped
+    elif os.getuid() == 0:
+        raise RuntimeError("missing runner account")
     return wrapped
 
 
