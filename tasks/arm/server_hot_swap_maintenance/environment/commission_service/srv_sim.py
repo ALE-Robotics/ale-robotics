@@ -90,7 +90,7 @@ UNIT_RANGES = {
     "rack_yaw_deg": (-3.0, 3.0),
     "btn_force": (4.0, 10.0),            # N to trip the release button
     "lever_detent": (0.12, 0.30),        # N m peak of the closing detent
-    "lever_break": (0.12, 0.17),         # N m held on the lever's open stop for 20 ms breaks it
+    "lever_break": (0.12, 0.17),         # N m held on the lever's open stop for 50 ms breaks it
     "ins_force": (10.0, 25.0),           # N, drive connector insertion
     "pull_force": (8.0, 20.0),           # N, drive connector retention
     "fan_ins": (6.0, 16.0), "fan_pull": (6.0, 14.0),
@@ -645,6 +645,7 @@ class World:
         self.break_count = {n: 0 for n in self.caddies}
         self.where = {n: (int(n[1:]) if n.startswith("c") else None) for n in self.caddies}   # slot index or None
         self.fan_where = {n: (int(n[1:]) if n != "fs" else None) for n in self.fans}
+        self.fan_empty_ticks = [0] * len(FAN_YS)
         self.fan_empty_s = [0.0] * len(FAN_YS)
         self.events = []
         self.lost = None
@@ -818,6 +819,10 @@ class World:
                         self.lose("a lever was forced past its stop and broke (%s)" % n)
                 else:
                     self.break_count[n] = 0
+        else:
+            # A substep without constraints interrupts every lever load.
+            for n in self.caddies:
+                self.break_count[n] = 0
         # strikes: a robot geom pressing on the chassis
         hard = False
         nc = d.ncon
@@ -888,7 +893,10 @@ class World:
             if self.fan_seated[n] and self.fan_where[n] is not None:
                 occupied[self.fan_where[n]] = True
         for i in range(len(FAN_YS)):
-            self.fan_empty_s[i] = 0.0 if occupied[i] else self.fan_empty_s[i] + DT_CTRL
+            self.fan_empty_ticks[i] = 0 if occupied[i] else self.fan_empty_ticks[i] + 1
+            # The window is open at exact equality. Accumulating 0.1 s in
+            # floating point can turn 200 ticks into more than 20 seconds.
+            self.fan_empty_s[i] = round(self.fan_empty_ticks[i] * DT_CTRL, 9)
             if self.fan_empty_s[i] > self.unit["overheat_s"]:
                 self.lose("overheat: fan bay %d stayed empty too long" % i)
         for n in self.caddies:

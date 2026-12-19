@@ -77,7 +77,8 @@ z) within +-3 deg.
   the caddies: green (seated, healthy), amber (seated, failed; steady or blinking per server), dark (not seated).
 - **Connector**: as the drives', insertion 6-16 N, retention 6-14 N (hidden), seat within 0.8 mm, unseat at 1.8 mm.
 - **Overheat**: a bay without a seated fan for longer than the server's window (hidden, 20-40 s, counted in
-  simulated time) shuts the server down.
+  simulated time) shuts the server down. Occupancy is sampled at 10 Hz. Reaching the exact window
+  is allowed. A seated fan resets the count for that bay.
 
 ## 5. Spares, bin, tables
 
@@ -88,7 +89,7 @@ z) within +-3 deg.
 - **Spare fan**: in a low cradle on the left table near (0.27, 0.46) (+-6 mm), handle along y.
 - **Failed-parts bin**: on a stand at the front right, inner 150 (x) by 200 (y) mm, centred at (0.20, -0.12), floor
   at z = 0.206, walls 0.12 high. A removed part counts as binned when its centre of mass lies inside the bin's
-  footprint, below its rim + 3 cm (z < 0.35).
+  footprint with strict bounds in x and y and with 0.20 < z < 0.35 m.
 - **Calibration plates L and R**: checkerboards of 6 (along x) by 4 (along y) squares of 20 mm, surfaces at
   z = 0.204, centred at (0.26, 0.60) (left table) and (0.25, -0.62) (right table); square (i, j) is dark when i + j
   is even, i counted along +x and j along +y, both from 0.

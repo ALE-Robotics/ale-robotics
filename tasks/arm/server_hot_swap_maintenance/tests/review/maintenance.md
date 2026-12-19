@@ -13,3 +13,7 @@ This is a development measurement. It is not an estimate of the unseen success r
 All nine combinations of left and right arm command lengths are now distinct on the response
 check. Both commissioning and grading reject coerced arm values. The numerical command
 limits, grip checks, physics and acceptance conditions have not changed.
+
+## Timing and camera checks
+
+The admission hashes identify the original runs. The installed code measures empty fan bays in control ticks and clears lever overloads after a physics step without constraints. The job list and control limits are unchanged. The repository guard pins the revised implementation independently. Run `python tests/review/check_incidents.py` in the task image to check timer continuity, server contact, binning, part identities and drops. The two wrist-view fixtures now pass native numeric action values through the same validation as a decoded controller reply.

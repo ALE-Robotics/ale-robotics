@@ -43,7 +43,7 @@ def move(env,side,p,R,maxn=180):
   pe=float(np.linalg.norm(dp));re=float(np.linalg.norm(dr))
   if pe<.004 and re<.045:return True,i,pe,re
   dp*=min(1,.012/max(pe,1e-12));dr*=min(1,.10/max(re,1e-12))
-  act=EP.hold_action();act['cams']=0;act[side]=list(dp)+list(dr)+[-1.0]
+  act=EP.hold_action();act['cams']=0;act[side]=dp.tolist()+dr.tolist()+[-1.0]
   env.step(act)
   if env.unstable() or env.w.lost:return False,i+1,pe,re
  return False,maxn,pe,re

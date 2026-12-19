@@ -20,7 +20,7 @@ def move(side,p,R):
   arm=e.w.arms[side];dp=p-arm.pos();dr=rotvec(R@arm.R().T)
   pe=np.linalg.norm(dp);re=np.linalg.norm(dr)
   if pe<.004 and re<.045:break
-  dp*=min(1,.012/max(pe,1e-12));dr*=min(1,.10/max(re,1e-12));a=EP.hold_action();a['cams']=0;a[side]=list(dp)+list(dr)+[-1.];e.step(a)
+  dp*=min(1,.012/max(pe,1e-12));dr*=min(1,.10/max(re,1e-12));a=EP.hold_action();a['cams']=0;a[side]=dp.tolist()+dr.tolist()+[-1.];e.step(a)
   assert not e.unstable() and not e.w.lost
 save('reset')
 for slot in [0,8]:

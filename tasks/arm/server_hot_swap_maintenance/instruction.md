@@ -32,8 +32,8 @@ The episode **ends at once and scores 0** on any of these (irreversible):
 
 **Credit, all or nothing.** An episode scores 1 when, at its end, the failed slot holds a spare caddy seated and
 latched, every other slot still holds its own caddy seated and latched (a released healthy lever must be latched
-again), every fan bay holds a seated fan (the failed bay the spare), every removed part lies in the bin, and nothing
-irreversible happened; else 0. An episode ends at the first of: `"done": true`, 6000 control steps (10 simulated
+again), the spare fan sits in the failed bay and each healthy fan remains in its original bay, every
+removed part lies in the bin, and nothing irreversible happened. Otherwise the credit is 0. An episode ends at the first of: `"done": true`, 6000 control steps (10 simulated
 minutes), an irreversible incident, an unstable simulation (score 0). The score is the mean credit over the graded
 episodes: 10 episodes on 10 hidden servers, a fixed hidden set, run in a hidden order.
 
