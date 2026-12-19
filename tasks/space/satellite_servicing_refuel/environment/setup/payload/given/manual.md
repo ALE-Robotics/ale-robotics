@@ -67,7 +67,8 @@ same geometry in machine-readable form.
   fingers close on nothing; open them to try again.
 - **Ring load limit**: once held, the ring tears off its struts above a hidden force (110-300 N) or moment
   (80-220 N m) at the grasp: the job ends (incident). A stiff arm meeting a tumbling client exceeds it.
-- **Strike**: any contact between the servicer (body, arm, tools) and the client above 300 N ends the job.
+- **Strike**: a single normal contact force above 300 N between the servicer and the client bus or ring ends the job.
+  The two gripper fingers are excluded from this contact test. The separate ring load limits still apply while held.
 - The client must not get more than 12 m from the servicer.
 - **Berth**: `berth: true` latches the client to the servicer's berth (a compliant holder, not a rigid latch) when
   the ring's centre is within 2 cm of the berth point, the client's x axis within 3 deg of the servicer's x axis and

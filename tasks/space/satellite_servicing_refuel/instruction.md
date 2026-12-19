@@ -27,9 +27,12 @@ Each episode is one servicing job on one client. The controller has to:
 7. with the driver, re-install the inner cap, then the outer cap, each to its stated seat torque;
 8. send `"done": true`.
 
-The job **ends at once and scores 0** on an incident: the ring overloaded, a strike (a contact above 300 N), the
+The job **ends at once and scores 0** on an incident: the ring overloaded, a strike (see manual section 4), the
 flap torn, a stem sheared or a thread stripped, the seal side-loaded, the client lost (more than 12 m away); also at
 the time limit (30000 control steps, 50 simulated minutes) without `done`.
+
+A strike occurs when a single normal contact force on the client bus or ring exceeds 300 N. The two gripper
+fingers are excluded from this test. The grasp still has separate ring force and moment limits.
 
 **Credit, all or nothing.** An episode scores 1 when it ends by `"done": true` with no incident, both caps
 re-installed and seated at no less than 0.9 of their stated torque, and 30 s of transfer done; else 0. An episode
