@@ -1,3 +1,9 @@
+## Current run-in checks
+
+Slip includes the speed ramp. Both accessory readings must be finite. An incomplete internal
+inspection is a cell error. Restoring these invariants leaves the scoring of valid inspections
+unchanged. Reference and selection records below describe the preceding measurements.
+
 ## New evaluation engines
 
 The active seeds are from the independent selection in review/selection_rule.md and hidden/admission.json. The initial selection.json and selection_runs directories record the earlier panel. The measurements described below concern that panel only.

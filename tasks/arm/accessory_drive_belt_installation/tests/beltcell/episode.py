@@ -94,7 +94,10 @@ def score_engine(result, stopped, damage):
     # inspect_drive compares the physical angle before rounding theta_deg for display.
     in_window = ins["tensioner"]["in_window"]
     pulleys = {k: bool(ins[k]["ok"]) for k in ("C", "WP", "ALT", "T")}
-    slip_ok = bool(max(abs(result["slip"]["WP"]), abs(result["slip"]["ALT"])) <= RUN_IN["slip_max"])
+    slip = [result["slip"][name] for name in ("WP", "ALT")]
+    if not all(math.isfinite(value) for value in slip):
+        raise ValueError("nonfinite run-in slip")
+    slip_ok = all(abs(value) <= RUN_IN["slip_max"] for value in slip)
     g = (not stopped) and (damage is None) and in_window
     q = (sum(pulleys.values()) + (1 if slip_ok else 0)) / 5.0
     items = dict(pulleys, slip=slip_ok, in_window=in_window, no_stop=not stopped, no_damage=damage is None)
