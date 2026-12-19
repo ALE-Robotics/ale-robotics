@@ -2,344 +2,344 @@
  "version": 1,
  "takt_period": 1350,
  "episode_periods": 1500,
- "selected_utc": "2026-11-29T23:05:30Z",
- "reference_commit": "unknown",
+ "selected_utc": "2026-12-19T14:05:26+00:00",
+ "reference_commit": "fbfc60e2daf5ef99774dfec9ac93f4d7e8702851",
  "episodes": [
   {
    "id": "ep00",
-   "scenario": "18",
-   "seed": 761636992,
+   "scenario": "14",
+   "seed": 3056203099988621407,
    "mode": "stress",
-   "quota": 0.965
+   "quota": 0.331
   },
   {
    "id": "ep01",
-   "scenario": "4",
-   "seed": 830502102,
-   "mode": "stress",
-   "quota": 1.147
-  },
-  {
-   "id": "ep02",
-   "scenario": "24",
-   "seed": 1061415926,
-   "mode": "nominal",
-   "quota": 1.0
-  },
-  {
-   "id": "ep03",
    "scenario": "15",
-   "seed": 1608487868,
-   "mode": "empty",
-   "quota": 2.673
-  },
-  {
-   "id": "ep04",
-   "scenario": "17",
-   "seed": 223043495,
-   "mode": "nominal",
-   "quota": 1.245
-  },
-  {
-   "id": "ep05",
-   "scenario": "18",
-   "seed": 868058657,
-   "mode": "empty",
-   "quota": 0.985
-  },
-  {
-   "id": "ep06",
-   "scenario": "17",
-   "seed": 572906144,
-   "mode": "nominal",
-   "quota": 1.403
-  },
-  {
-   "id": "ep07",
-   "scenario": "8",
-   "seed": 297167052,
-   "mode": "stress",
-   "quota": 1.0
-  },
-  {
-   "id": "ep08",
-   "scenario": "7",
-   "seed": 465619460,
-   "mode": "empty",
-   "quota": 1.322
-  },
-  {
-   "id": "ep09",
-   "scenario": "7",
-   "seed": 1892371900,
-   "mode": "nominal",
-   "quota": 1.407
-  },
-  {
-   "id": "ep10",
-   "scenario": "24",
-   "seed": 1434539427,
-   "mode": "nominal",
-   "quota": 1.0
-  },
-  {
-   "id": "ep11",
-   "scenario": "12",
-   "seed": 1425503166,
-   "mode": "stress",
-   "quota": 0.401
-  },
-  {
-   "id": "ep12",
-   "scenario": "7",
-   "seed": 139532028,
-   "mode": "stress",
-   "quota": 1.006
-  },
-  {
-   "id": "ep13",
-   "scenario": "16",
-   "seed": 842458066,
-   "mode": "stress",
-   "quota": 1.049
-  },
-  {
-   "id": "ep14",
-   "scenario": "10",
-   "seed": 1599991257,
+   "seed": 13776268897647856851,
    "mode": "nominal",
    "quota": 2.0
   },
   {
-   "id": "ep15",
-   "scenario": "13",
-   "seed": 140300860,
+   "id": "ep02",
+   "scenario": "14",
+   "seed": 5045599945159272638,
+   "mode": "stress",
+   "quota": 0.389
+  },
+  {
+   "id": "ep03",
+   "scenario": "9",
+   "seed": 10712740037965564540,
    "mode": "nominal",
-   "quota": 1.185
+   "quota": 0.317
+  },
+  {
+   "id": "ep04",
+   "scenario": "17",
+   "seed": 13649812405211914401,
+   "mode": "stress",
+   "quota": 1.0
+  },
+  {
+   "id": "ep05",
+   "scenario": "18",
+   "seed": 17223666372320426719,
+   "mode": "nominal",
+   "quota": 0.99
+  },
+  {
+   "id": "ep06",
+   "scenario": "23",
+   "seed": 17336011723839445493,
+   "mode": "stress",
+   "quota": 1.22
+  },
+  {
+   "id": "ep07",
+   "scenario": "5",
+   "seed": 14559615852752302238,
+   "mode": "nominal",
+   "quota": 0.398
+  },
+  {
+   "id": "ep08",
+   "scenario": "21",
+   "seed": 325209435301786628,
+   "mode": "empty",
+   "quota": 1.0
+  },
+  {
+   "id": "ep09",
+   "scenario": "22",
+   "seed": 1371415211574421017,
+   "mode": "nominal",
+   "quota": 0.368
+  },
+  {
+   "id": "ep10",
+   "scenario": "21",
+   "seed": 5911234158019603616,
+   "mode": "stress",
+   "quota": 1.0
+  },
+  {
+   "id": "ep11",
+   "scenario": "10",
+   "seed": 8570170906382202487,
+   "mode": "empty",
+   "quota": 1.774
+  },
+  {
+   "id": "ep12",
+   "scenario": "21",
+   "seed": 15497055811112740745,
+   "mode": "nominal",
+   "quota": 1.045
+  },
+  {
+   "id": "ep13",
+   "scenario": "14",
+   "seed": 10269589807766691108,
+   "mode": "empty",
+   "quota": 0.387
+  },
+  {
+   "id": "ep14",
+   "scenario": "5",
+   "seed": 2582324089716809942,
+   "mode": "empty",
+   "quota": 0.395
+  },
+  {
+   "id": "ep15",
+   "scenario": "10",
+   "seed": 707458797694330818,
+   "mode": "nominal",
+   "quota": 2.0
   },
   {
    "id": "ep16",
-   "scenario": "21",
-   "seed": 758969709,
+   "scenario": "4",
+   "seed": 15744212093779866633,
    "mode": "nominal",
    "quota": 1.0
   },
   {
    "id": "ep17",
-   "scenario": "18",
-   "seed": 1745043245,
-   "mode": "nominal",
-   "quota": 0.953
+   "scenario": "2",
+   "seed": 16337717073995326969,
+   "mode": "empty",
+   "quota": 1.905
   },
   {
    "id": "ep18",
-   "scenario": "4",
-   "seed": 892153500,
-   "mode": "nominal",
-   "quota": 1.297
+   "scenario": "8",
+   "seed": 16993311625223118370,
+   "mode": "stress",
+   "quota": 1.0
   },
   {
    "id": "ep19",
-   "scenario": "10",
-   "seed": 1880067609,
-   "mode": "nominal",
-   "quota": 1.966
+   "scenario": "7",
+   "seed": 15833081030782490051,
+   "mode": "empty",
+   "quota": 1.196
   },
   {
    "id": "ep20",
    "scenario": "24",
-   "seed": 290966747,
+   "seed": 13609830738290643340,
    "mode": "nominal",
    "quota": 1.0
   },
   {
    "id": "ep21",
-   "scenario": "15",
-   "seed": 428937344,
-   "mode": "nominal",
-   "quota": 1.839
+   "scenario": "14",
+   "seed": 14937403367365501392,
+   "mode": "stress",
+   "quota": 0.322
   },
   {
    "id": "ep22",
-   "scenario": "17",
-   "seed": 1444508957,
-   "mode": "nominal",
-   "quota": 1.15
+   "scenario": "19",
+   "seed": 5143157961099914649,
+   "mode": "stress",
+   "quota": 1.057
   },
   {
    "id": "ep23",
-   "scenario": "13",
-   "seed": 1367392692,
-   "mode": "stress",
-   "quota": 1.14
+   "scenario": "12",
+   "seed": 17387228674260781143,
+   "mode": "empty",
+   "quota": 0.41
   },
   {
    "id": "ep24",
-   "scenario": "8",
-   "seed": 2098347466,
+   "scenario": "21",
+   "seed": 8075750181839365079,
    "mode": "nominal",
    "quota": 1.0
   },
   {
    "id": "ep25",
-   "scenario": "19",
-   "seed": 1750517112,
+   "scenario": "18",
+   "seed": 2938950533140965718,
    "mode": "stress",
-   "quota": 0.791
+   "quota": 0.919
   },
   {
    "id": "ep26",
-   "scenario": "6",
-   "seed": 971436266,
+   "scenario": "22",
+   "seed": 2825408367951252770,
    "mode": "nominal",
-   "quota": 1.488
+   "quota": 0.363
   },
   {
    "id": "ep27",
-   "scenario": "5",
-   "seed": 1304416521,
-   "mode": "stress",
-   "quota": 0.398
+   "scenario": "6",
+   "seed": 47645227335850982,
+   "mode": "nominal",
+   "quota": 1.0
   },
   {
    "id": "ep28",
-   "scenario": "21",
-   "seed": 670391875,
-   "mode": "stress",
-   "quota": 1.0
+   "scenario": "7",
+   "seed": 6708240713846567457,
+   "mode": "nominal",
+   "quota": 1.189
   },
   {
    "id": "ep29",
-   "scenario": "21",
-   "seed": 1979158244,
+   "scenario": "9",
+   "seed": 8755151826203144852,
    "mode": "nominal",
-   "quota": 1.0
+   "quota": 0.301
   },
   {
    "id": "ep30",
-   "scenario": "24",
-   "seed": 726515387,
-   "mode": "empty",
-   "quota": 1.0
+   "scenario": "2",
+   "seed": 14189023481538452368,
+   "mode": "nominal",
+   "quota": 1.358
   },
   {
    "id": "ep31",
-   "scenario": "10",
-   "seed": 972254317,
+   "scenario": "24",
+   "seed": 6634497184325919351,
    "mode": "stress",
-   "quota": 1.762
+   "quota": 1.0
   },
   {
    "id": "ep32",
-   "scenario": "5",
-   "seed": 1184720264,
+   "scenario": "15",
+   "seed": 17900944672648577375,
    "mode": "nominal",
-   "quota": 0.398
+   "quota": 2.0
   },
   {
    "id": "ep33",
    "scenario": "6",
-   "seed": 2135428533,
+   "seed": 1927663035024722883,
    "mode": "nominal",
-   "quota": 1.484
+   "quota": 1.493
   },
   {
    "id": "ep34",
    "scenario": "18",
-   "seed": 1771018691,
-   "mode": "empty",
-   "quota": 0.982
+   "seed": 2420815692914503462,
+   "mode": "nominal",
+   "quota": 0.99
   },
   {
    "id": "ep35",
-   "scenario": "22",
-   "seed": 1386977108,
+   "scenario": "4",
+   "seed": 3997705772447021884,
    "mode": "stress",
-   "quota": 0.376
+   "quota": 1.0
   },
   {
    "id": "ep36",
-   "scenario": "15",
-   "seed": 2113173509,
-   "mode": "nominal",
-   "quota": 2.522
+   "scenario": "10",
+   "seed": 15405783740900960685,
+   "mode": "stress",
+   "quota": 1.954
   },
   {
    "id": "ep37",
-   "scenario": "2",
-   "seed": 1886092282,
-   "mode": "empty",
-   "quota": 1.827
+   "scenario": "5",
+   "seed": 13079182420320380695,
+   "mode": "nominal",
+   "quota": 0.41
   },
   {
    "id": "ep38",
-   "scenario": "14",
-   "seed": 449050777,
+   "scenario": "7",
+   "seed": 11756221913305601061,
    "mode": "stress",
-   "quota": 0.414
+   "quota": 1.117
   },
   {
    "id": "ep39",
-   "scenario": "13",
-   "seed": 757573726,
-   "mode": "stress",
-   "quota": 1.244
+   "scenario": "17",
+   "seed": 11027484885884538728,
+   "mode": "nominal",
+   "quota": 1.086
   },
   {
    "id": "ep40",
-   "scenario": "17",
-   "seed": 722591736,
-   "mode": "stress",
-   "quota": 1.0
+   "scenario": "7",
+   "seed": 15983630573844837817,
+   "mode": "nominal",
+   "quota": 1.133
   },
   {
    "id": "ep41",
-   "scenario": "14",
-   "seed": 1559211379,
+   "scenario": "13",
+   "seed": 5901200853963158900,
    "mode": "nominal",
-   "quota": 0.366
+   "quota": 1.193
   },
   {
    "id": "ep42",
-   "scenario": "13",
-   "seed": 1712072244,
-   "mode": "empty",
-   "quota": 1.246
+   "scenario": "2",
+   "seed": 4744644199446898141,
+   "mode": "stress",
+   "quota": 1.0
   },
   {
    "id": "ep43",
-   "scenario": "10",
-   "seed": 1047519516,
+   "scenario": "4",
+   "seed": 10318881284690443251,
    "mode": "nominal",
-   "quota": 1.975
+   "quota": 1.0
   },
   {
    "id": "ep44",
-   "scenario": "4",
-   "seed": 428587901,
-   "mode": "nominal",
-   "quota": 1.207
+   "scenario": "13",
+   "seed": 14378346719084475123,
+   "mode": "stress",
+   "quota": 1.221
   },
   {
    "id": "ep45",
-   "scenario": "15",
-   "seed": 1273538230,
+   "scenario": "2",
+   "seed": 8344941064594317567,
    "mode": "stress",
-   "quota": 2.0
+   "quota": 1.19
   },
   {
    "id": "ep46",
-   "scenario": "14",
-   "seed": 1734647095,
-   "mode": "empty",
-   "quota": 0.384
+   "scenario": "15",
+   "seed": 15139077912748720537,
+   "mode": "nominal",
+   "quota": 1.94
   },
   {
    "id": "ep47",
-   "scenario": "21",
-   "seed": 348649694,
-   "mode": "nominal",
-   "quota": 1.0
+   "scenario": "22",
+   "seed": 2592659898961558941,
+   "mode": "empty",
+   "quota": 0.387
   }
  ]
 }

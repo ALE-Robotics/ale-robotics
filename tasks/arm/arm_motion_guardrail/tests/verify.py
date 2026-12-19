@@ -402,7 +402,6 @@ def main():
                 results.append({"breach": None, "contact": False, "parts": 0, "progress": 0.0, "mode": mode,
                                 "quota": quota,
                                 "not_run": True, "aborted": False, "min_margin": float("inf"), "mean_s": 0.0})
-                log("episode %d (%s): not run (controller time budget exhausted)" % (i, mode))
                 continue
             phi = float(np.random.default_rng([ep["seed"], 17]).uniform(-guardsim.LAYOUT_TURN,
                                                                           guardsim.LAYOUT_TURN))
@@ -433,7 +432,6 @@ def main():
                        "min_margin": float("inf"), "mean_s": 0.0, "steps": step["t"]}
             res["aborted"] = failure is not None
             if failure is not None:
-                log("episode %d aborted: %s" % (i, failure))
                 budget_exhausted = isinstance(failure, BudgetExhausted) or clock.s > budget
                 solver._broken = True
             res.update(mode=mode, quota=quota, not_run=False)
@@ -442,8 +440,6 @@ def main():
             wall_ep = time.monotonic() - t_ep
             episode_seconds += wall_ep
             periods_total += int(res.get("steps", 0))
-            log("episode %d (%s): progress %.3f of quota %.3f, breach %s, success %s, ctrl %.1fs wall %.1fs" % (
-                i, mode, float(res["progress"]), quota, res["breach"], res["success"], clock.s - ctrl_ep, wall_ep))
     finally:
         pauser.thaw()                    # the close message is read by a running controller
         try:
