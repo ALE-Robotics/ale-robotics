@@ -77,7 +77,13 @@ RUN find /opt/packcell-commission -name '__pycache__' -type d -prune -exec rm -r
 ENV MPLBACKEND=Agg
 # One linear-algebra kernel family and one thread, for every process of the image: a program's own arithmetic then
 # repeats on every x86-64 host with AVX2 (docs/contributing-a-task.md, section 5).
-ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENCV_IPP=avx2
+# Isaac Sim supplies NumPy 2.3.1. Measure its dispatch names in the image, then check the generated
+# Python startup hook with the same minimal environment used by the controller launcher.
+COPY install_numerics.py /tmp/install_numerics.py
+RUN /opt/venv/bin/python3 -I -W error::ImportWarning /tmp/install_numerics.py install \
+    && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp /opt/venv/bin/python3 -I -W error::ImportWarning /tmp/install_numerics.py check \
+    && rm /tmp/install_numerics.py
 
 # Fail the build early if the venv is broken, prove the agent account can use it and that the cell's account can
 # load the cell's code, and that the agent account cannot read the service (then leave the agent's home as the

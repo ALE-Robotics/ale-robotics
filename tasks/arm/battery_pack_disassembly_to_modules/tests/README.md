@@ -554,12 +554,10 @@ value measured through `ale validate` of the third round's final version on an R
 - **GPU memory and memory are shared, not partitioned.** The instruction asks a program to stay below 12 GB of GPU
   memory and 16 GB of memory (the cell took about 3.5 GB and 6 GB in the reviewer's run); nothing enforces it, and a
   program that takes more risks the cell-failure rule (section 3: the pack counts 0).
-- **Numerics.** Since 2026-11-26 the graded cell runs with the image's `OPENBLAS_CORETYPE=Haswell`,
-  `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1`, as the commissioning cell does (review S8: 3000 `kin.ik_step`
-  calls gave the same bits unset and with Haswell on the reviewer's Zen 3 CPU, other bits with Sandybridge kernels).
-  The full pin of `docs/contributing-a-task.md` section 5 (`NPY_DISABLE_CPU_FEATURES`, `OPENCV_IPP`, a fingerprint
-  check) is not used: PhysX and the renderer differ across hosts anyway. The controller gets `PATH`, `HOME` and
-  `LANG` only, as the interface document says.
+- **Numerics.** The image, commissioning cell and graded cell pin OpenBLAS to Haswell with a 256 KiB L2
+  setting and one thread. The venv startup hook also sets those defaults after the launcher clears the environment.
+  It disables the AVX-512 groups measured for NumPy 2.3.1 and pins OpenCV IPP to AVX2. PhysX and the renderer
+  can still vary between hosts.
 - **CUDA's abstract socket** (review, not checked). The cell process listens on CUDA's abstract unix socket
   `@cuda-uvmfd-<ns>-<pid>`; the seccomp filter allows AF_UNIX, so the controller can connect to it in the verifier.
   Whether CUDA authenticates the peer was not examined; it is engine-wide rather than this task's, a question for

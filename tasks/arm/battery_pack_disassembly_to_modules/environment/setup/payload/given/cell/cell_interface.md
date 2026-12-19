@@ -279,8 +279,7 @@ own with it. The cell's own code is not readable from your account.
 
 ## 9. Numerics
 
-The cell runs with `OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=1`, in the
-commissioning service and when it is graded, and so does every process of your session (the image sets them). The
-grader starts `run.sh` with `PATH`, `HOME` and `LANG` only, so set them in `run.sh` if your arithmetic depends on
-them. The physics engine and the renderer are not bit-reproducible across machines: build a program that closes its
+The cell and session use Haswell OpenBLAS with a 256 KiB L2 setting and one thread. The grader starts
+`run.sh` with `PATH`, `HOME` and `LANG` only. The image's Python environment restores the same numerical defaults
+at startup, disables NumPy AVX-512 dispatch and sets OpenCV IPP to AVX2. The physics engine and the renderer are not bit-reproducible across machines: build a program that closes its
 loops on what it measures.

@@ -83,7 +83,7 @@ PACKS = os.path.join(STAGE, "hidden", "packs.json")
 MAX_SUBMISSION_FILES = 5000
 MAX_REPLY = 1 << 20            # a reply line longer than 1 MiB closes the wire; an action is a few hundred bytes
 CANARY = {"seed": 20261124, "variant": "P4", "harness": "lid"}      # not a graded pack
-NUMERICS = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}   # as the image's ENV
+NUMERICS = {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_L2_SIZE": "256", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}   # as the image's ENV
 ROOT = os.geteuid() == 0
 
 
