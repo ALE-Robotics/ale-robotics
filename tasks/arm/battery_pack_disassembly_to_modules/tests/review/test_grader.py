@@ -194,7 +194,9 @@ def test_process_cap(work, packs, config):
     real_uid = V.GuardedSolver._uid
     V.GuardedSolver._uid = lambda self: os.getuid()        # outside the engine the agent account does not exist
     try:
-        solver, records = grade(sub, packs[:3], config)
+        # This fixture asserts an exact count of applied steps. A repeated observation can ask for
+        # another response at the same step, triggering the request limit before that step is applied.
+        solver, records = grade(sub, packs[:3], dict(config, probe_rate=0.0))
     finally:
         V.GuardedSolver._uid = real_uid
         V.GuardedSolver.max_processes = 0
