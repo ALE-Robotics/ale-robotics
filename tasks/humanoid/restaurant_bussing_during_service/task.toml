@@ -48,8 +48,7 @@ memory_mb = 16384
 # there and about 8700 s on a machine that renders at 2.3 s per frame: 26,100 s for the three. 36,000 s (10 h) leaves
 # about 35 % for a slower or loaded grading machine (a timeout gives no score: an infrastructure failure, never the
 # agent's 0). The verifier sandbox's start and tests/test.sh's copy of the givens (seconds) count against it too. The
-# oracle's shifts run the reference busser inside one privileged call (its program-time cap is
-# privileged_program_time_cap_s).
+# oracle's shifts run the reference busser inside one privileged call with the same 3600 s program-time cap.
 [agent]
 timeout_sec = 14400
 network_mode = "no-network"
