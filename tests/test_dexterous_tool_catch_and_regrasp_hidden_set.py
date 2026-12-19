@@ -7,6 +7,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/hand/dexterous_tool_catch_and_regrasp"
 PINS = {
+    "environment/Dockerfile": "c66b65e2d95bbe6a2400ac07d2e684ab4e13b3c702e748f6d9346743dda69c29",
     "environment/cell/cell.py": "db214547070f4c4b160fd069f4d3ae1f6d779beb478b5b8ea7721099c35a2687",
     "environment/cell/wire.py": "1f75eaa7f661ac15fc9ce128f53f6c9774aec99c583f841e5019c32f00c41ab9",
     "tests/cell.py": "db214547070f4c4b160fd069f4d3ae1f6d779beb478b5b8ea7721099c35a2687",
@@ -17,8 +18,10 @@ PINS = {
     "tests/hidden/oracle_token.sha256": "dd3630fc5748f9f72a4be216bc6a42f694327721187f482025b1ab9c09cf1216",
     "tests/hidden/rehearsal.json": "d2f56abcfe7bc1a8703b73f05ce3168fd19d5b42fcf8ef2d3df0c417c8ecb262",
     "tests/nonet_exec.py": "f959b15c69a01e60a79c6f3c2cf83e8b84e40e061dc038d78b1e1e30746c96fc",
+    "tests/numerics.json": "1d4351ff845109360bdb848b6f12068e096929c3eb3c29c677241a5049560d69",
+    "tests/numerics_check.py": "460c99b073d8d243f49761ac29a2d28f56ffdbb532e66a46a2761bdf1c9665a6",
     "tests/review/selection_rule.md": "bddedce3037ce6cedbec202f224715979b18fd6916f4e2207a7066195c06e641",
-    "tests/verify.py": "34590b974c8c2cab72667313b8d9d76d6f8d287733f8d57ce6ecc8ee484b65dc",
+    "tests/verify.py": "85975b5906db18577eb27fb73f5967003a390b96c07d918342611ac3f47cc3a7",
     "tests/wire.py": "1f75eaa7f661ac15fc9ce128f53f6c9774aec99c583f841e5019c32f00c41ab9",
 }
 

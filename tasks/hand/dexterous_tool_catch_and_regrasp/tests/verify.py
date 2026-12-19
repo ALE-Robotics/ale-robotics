@@ -127,6 +127,25 @@ def nonet_command(uid, gid, cwd, argv):
             + env + list(argv))
 
 
+def check_arithmetic(uid, gid):
+    """Verify arithmetic in a clean non-networked Python, before reading any controller."""
+    with open(os.path.join(HERE, "numerics_check.py"), "rb") as stream:
+        program = stream.read()
+    with open(os.path.join(HERE, "numerics.json"), encoding="utf-8") as stream:
+        expected = json.load(stream)
+    command = nonet_command(uid, gid, "/", [sys.executable, "-I", "-B", "-"])
+    try:
+        completed = subprocess.run(command, input=program, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   timeout=60, env={"PATH": "/usr/bin:/bin"}, check=True)
+        actual = json.loads(completed.stdout)
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        fail("controller arithmetic check could not complete ({})".format(type(exc).__name__))
+        return
+    if actual != expected:
+        fail("controller arithmetic differs from the recorded environment")
+    print("[grader] controller arithmetic reproduced", file=sys.stderr, flush=True)
+
+
 def egress_self_test(uid, gid):
     """True if a probe started through the launcher runs as the agent and can open a Unix socket and no other."""
     probe = ("import os,socket,sys\n"
@@ -380,6 +399,7 @@ def main():
         fail("the no-network launcher failed its self-test (tests/nonet_exec.py); the controller is not started with "
              "the network open")
     print("[grader] egress guard: seccomp (only AF_UNIX sockets)", file=sys.stderr, flush=True)
+    check_arithmetic(uid, gid)
     try:
         results, stats, reply_times, lock = run_all(config, rng, deadline)
     except (SolverMissing, SolverAborted):
@@ -396,7 +416,7 @@ def main():
                  runs_aborted=float(stats["aborted_runs"]),
                  reply_p50_s=float(np.percentile(rt, 50)), reply_p99_s=float(np.percentile(rt, 99)),
                  controller_seconds=deadline.used, budget_exhausted=float(deadline.expired()),
-                 egress_guard_seccomp=1.0, agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
+                 numerics_ok=1.0, egress_guard_seccomp=1.0, agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
     verdict = measured_rewards(measured, metric_name="mean_throw_credit", locks_ok=lock.ok, extra=extra,
                                anchor_recorded=anchor is not None)
     text = ("mean throw credit {:.3f} over {} throws; caught {}; functional {}; late replies {} "

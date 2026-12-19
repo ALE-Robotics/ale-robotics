@@ -29,6 +29,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libgl1 
     && rm -rf /var/lib/apt/lists/*
 ENV MUJOCO_GL=egl PYOPENGL_PLATFORM=egl MPLBACKEND=Agg OMP_NUM_THREADS=1 LP_NUM_THREADS=1
 
+# Keep the same arithmetic when the practice service or controller starts with a clean environment.
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256
+RUN printf '%s\n' \
+      'import os' \
+      'os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")' \
+      'os.environ.setdefault("OPENBLAS_L2_SIZE", "256")' \
+      'os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")' \
+      'os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OMP_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OPENCV_IPP", "avx2")' \
+      'try:' \
+      '    with open("/proc/cpuinfo") as _f:' \
+      '        _flags = set(_f.read().split())' \
+      'except OSError:' \
+      '    _flags = set()' \
+      'if "avx512f" in _flags:' \
+      '    os.environ.setdefault("OPENCV_CPU_DISABLE", "AVX512-SKX")' \
+      > /opt/venv/lib/python3.12/site-packages/dex_numerics_pin.py \
+    && printf '%s\n' 'import dex_numerics_pin' > /opt/venv/lib/python3.12/site-packages/dex_numerics_pin.pth \
+    && chmod 0644 /opt/venv/lib/python3.12/site-packages/dex_numerics_pin.py /opt/venv/lib/python3.12/site-packages/dex_numerics_pin.pth \
+    && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp /opt/venv/bin/python3 -I -W error::ImportWarning -c "import os; e = os.environ; assert (e.get('OPENBLAS_CORETYPE'), e.get('OPENBLAS_L2_SIZE'), e.get('OPENBLAS_NUM_THREADS'), e.get('OMP_NUM_THREADS'), e.get('OPENCV_IPP')) == ('Haswell', '256', '1', '1', 'avx2'), dict(e); import numpy; from numpy._core._multiarray_umath import __cpu_dispatch__ as D, __cpu_features__ as F; assert set(e['NPY_DISABLE_CPU_FEATURES'].split()) == set(D) - {'X86_V3'}, D; assert [k for k in D if F[k]] in ([], ['X86_V3']), [k for k in D if F[k]]; print('[image] numerics pin OK', D)"
+
 # The practice cell: the grader's cell behind a unix socket, for a few practice runs during the agent's session
 # (practice_service/practiced.py). Installed for its own account `dexcell` only (mode 700: the agent account can
 # neither read nor list it); environment/setup/setup.sh starts it. At build time the account also renders the cameras'
