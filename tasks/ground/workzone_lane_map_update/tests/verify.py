@@ -68,8 +68,8 @@ def verify():
         document = read_document(os.environ.get("ALE_HOME", "/home/user"))
         if not isinstance(document, dict) or set(document) != {"patches"} or not isinstance(document["patches"], dict):
             raise ValueError("Expected a JSON object with a patches object")
-    except (OSError, ValueError, RecursionError) as exc:
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+    except (OSError, ValueError, RecursionError, OverflowError, MemoryError):
+        write_verdict(zero_verdict(reason="invalid submission", anchored=anchor is not None))
         return
 
     episode = fixed_episode()
@@ -80,7 +80,8 @@ def verify():
     measured, detail = evaluate(patches, episode)
     verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5), higher_is_better=True,
                             metric_name=meta["metric"], full_at=meta["full_at"])
-    write_verdict(verdict, diagnostic=json.dumps(detail, separators=(",", ":")))
+    public = {key: detail[key] for key in ("passed", "totals")}
+    write_verdict(verdict, diagnostic=json.dumps(public, separators=(",", ":")))
 
 
 if __name__ == "__main__":
