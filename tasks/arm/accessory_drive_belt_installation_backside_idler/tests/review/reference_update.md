@@ -1,3 +1,7 @@
+## New evaluation engines
+
+The active seeds are from the independent selection in review/selection_rule.md and hidden/admission.json. The initial selection.json and selection_runs directories record the earlier panel. The measurements described below concern that panel only.
+
 # Reference maintenance on 2026-12-19
 
 The pose service used by the authenticated controller changes what is being measured. The earlier calibration of the camera-only controller remains historical. Its full_at rule and evaluation records are unchanged. No new draw or re-selection was made.
