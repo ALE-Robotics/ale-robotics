@@ -36,7 +36,21 @@ def run(clock_s):
     return records[0], clock.s
 
 
+def check_initialization():
+    from unittest.mock import patch
+
+    for fault in (ValueError, G.mujoco.FatalError):
+        with patch.object(G.EP.Episode, "reset", side_effect=fault("bad scene")):
+            try:
+                run(0.0)
+            except G.InitializationError as exc:
+                assert isinstance(exc.__cause__, fault)
+            else:
+                raise AssertionError("a failed initial scene received a verdict")
+
+
 def main():
+    check_initialization()
     rec, s = run(9000.0 - 0.01)
     assert not rec["scored"] and rec["credit"] == 0.0 and "budget" in rec["reason"], rec
     assert rec["steps"] == 0, rec                       # the over-budget reply was not applied
