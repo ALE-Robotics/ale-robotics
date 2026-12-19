@@ -64,3 +64,6 @@ ENV MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2
 RUN /opt/venv/bin/python3 -c "import mujoco, numpy, scipy; print('[image] deps', mujoco.__version__, numpy.__version__, scipy.__version__)" \
     && runuser -u user -- /opt/venv/bin/python3 -c "import mujoco, numpy, scipy; print('[image] agent-UID import OK')" \
     && MUJOCO_GL=osmesa /opt/venv/bin/python3 -c "import mujoco; mujoco.MjModel.from_xml_path('/opt/arb/inhand/ground/leap_hand/right_hand.xml'); print('[image] cell model OK')"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
