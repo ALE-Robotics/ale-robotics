@@ -144,3 +144,17 @@ taking a fan module; a part left on the floor): the agent's program may do bette
   file is not among the frozen files above, and none of them changed.
 * The anchor (`tests/anchor.json`): the oracle's `shift_score` in the oracle pass of `ale validate` validate-87236f3e
   (2026-11-28), 1.0, the same as each kept shift's selection run; `full_at` 0.98.
+
+## 2026-12-19 parts record amendment
+
+The selection, order, admission criteria and original results above are retained. Those results
+were available before this amendment. The original pool is closed. Do not use this review to
+replace any shift. Only tests/dc_cell/cluster.py changes among the frozen files. Its amended
+SHA-256 is `8c3b26b4a0c47b3e7f5beb8ce21fc0d0965016571a008b218eb6dc6d5579d158`.
+The record now requires a one-to-one match of position and serials. An explicit empty list
+supersedes an earlier record. An update omitting the list preserves the previous one.
+The reference supplies the exact positions from the shift ledger.
+
+Repeat the same admission on all sixteen original candidates. Require agreement on every
+recorded stage score, point total and admission decision, then validate the original retained
+shifts with the ordinary controller time limit. Review any mismatch before proceeding.
