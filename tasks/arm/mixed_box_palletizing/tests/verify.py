@@ -547,7 +547,7 @@ class Run(object):
 
     def note(self, name, text):
         self.notes[name] = "{}: {}".format(name, text)
-        log(self.notes[name])
+        # Details stay local to this run. Expose only aggregate diagnostics.
 
     def write(self, cut_off=False, deadline_uid=None):
         """Write the verdict (once; a second caller returns False)."""
@@ -592,7 +592,6 @@ class Run(object):
                 extra=extra,
                 full_at=self.meta.get("full_at", 1.0),
             )
-            names = sorted(scores)
             flags = ""
             if egress_hits:
                 flags += "; an internet socket of the controller was seen: the run scores 0"
@@ -600,10 +599,8 @@ class Run(object):
                 flags += "; the controller's processes could not be stopped: the run scores 0"
             if cut_off:
                 flags += "; the grader was cut off at its hard deadline: the orders not finished by then score 0"
-            text = "complete orders {:.4f} of {} orders ({}); match lock {} ({} of {} counted pairs differed){}\n{}".format(
-                measured, len(scores), ", ".join("{} {:.0f}".format(n, scores[n]) for n in names),
-                "ok" if self.lock.ok else "FAILED", self.lock.passed, self.lock.total, flags,
-                "\n".join(self.notes.get(n, "{}: not finished".format(n)) for n in names))
+            text = "complete order fraction {:.4f} over {} orders, match lock {} ({} of {} pairs differed){}".format(
+                measured, len(scores), "ok" if self.lock.ok else "FAILED", self.lock.passed, self.lock.total, flags)
             try:
                 write_verdict(verdict, diagnostic=text)
             except (Exception, SystemExit) as exc:  # noqa: BLE001 - e.g. the controller filled the disk
