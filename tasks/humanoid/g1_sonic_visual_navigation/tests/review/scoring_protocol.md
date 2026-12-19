@@ -21,7 +21,13 @@ The action stream is 50 Hz, with 64 SONIC V1 FSQ scalar codes per applied body r
 
 ## Transport, timing and evidence
 
-The solver has 60 wall seconds from launch for `READY` and 15 wall seconds per reset/action exchange. The whole sixteen-course protected verifier has a 3,540 s wall budget within the 3,600 s engine limit. If this watchdog fires, finalized successes retain the original sixteen-course denominator. Unfinished episodes count separately. The partial ledger identifies the completed episode count. Motion and physical diagnostics on an interrupted panel cover only finalized trials.
+The solver has 60 wall seconds for `READY` and 15 wall seconds per reset or action exchange. The cumulative 3,540-second clock includes every handshake wait and every reset or action exchange, including serialization, transfer and failed attempts. The first exchange reaching the limit is discarded. Finalized successes retain the original sixteen-course denominator. Motion and physical diagnostics cover only finalized trials.
+
+## Grader time and admission
+
+The earlier combined timer could publish zero if a prerequisite stalled before the first observation. Only controller communication now consumes the participant budget. The separate 16,200-second engine limit covers staging and simulation as well. A failed prerequisite or an engine timeout leaves the run unscored. The admission batches used the earlier combined limit and finished without interruption. No selection or physical scoring rule changed.
+
+Across sixteen courses a neutral replay of 32 rows per course took at most 51 ms per row on average for any course. The engine allowance uses 100 ms per row plus controller time, an overrun allowance for the last handshake, setup, file restoration, cleanup and 40 percent headroom. This is a sizing estimate. It does not impose a physics time charge on the controller.
 
 A trial’s stage `*_scorer_terminal_tick` records the first control row on which the physical scorer reached a terminal decision. An accepted dwell additionally emits `*_settled_tick`. The `*_exit_tick` records stage exit; `*_stop_tick` is the historical alias for a successful stage’s exit. Rows for an accepted approach stop can precede actual stage exit by 75–79 ticks.
 

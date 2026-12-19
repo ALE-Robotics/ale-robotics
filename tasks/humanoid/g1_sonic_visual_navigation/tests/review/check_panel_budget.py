@@ -1,4 +1,4 @@
-"""Exercise the production deadline, accounting and verdict writer in disposable child processes."""
+"""Exercise the production controller clock, accounting and verdict writer in disposable child processes."""
 
 import argparse
 from contextlib import nullcontext
@@ -17,7 +17,7 @@ import verify
 
 
 def injected_child(mode):
-    cfg = dict(episodes=16, horizon=4350, scoring_cap=1.5, verifier_deadline_s=0.20, step_timeout_s=15)
+    cfg = dict(episodes=16, horizon=4350, scoring_cap=1.5, controller_budget_s=0.20, step_timeout_s=15)
     spec = {"full_at": 1.0}
 
     def simulated_courses(factory, config, assets=None, on_complete=None, *, privileged=False):
@@ -28,8 +28,8 @@ def injected_child(mode):
             rows.append({"strict_success": i < 3, "simulated_s": 2.0})
             on_complete(tuple(rows))
         if mode != "complete":
-            time.sleep(30)
-            raise AssertionError("canonical verifier timer failed to terminate its child")
+            factory.call(time.sleep, 0.25)
+            raise AssertionError("controller clock accepted a late exchange")
         return aggregate(rows, cfg), rows
 
     def aggregate(rows, cfg):
@@ -57,7 +57,7 @@ def injected_child(mode):
         summarize=aggregate,
         oracle_token_ok=lambda _: mode == "complete",
         run_panel=simulated_courses,
-        participant_episodes=lambda _: nullcontext(None),
+        participant_episodes=lambda _, clock: nullcontext(clock),
     ):
         verify.verify()
 
@@ -90,6 +90,7 @@ def check():
             )
             assert metrics["actual_elapsed_sim_s"] == 2 * finished
             assert bool(metrics["panel_deadline_exhausted"]) == (mode != "complete")
+            assert (metrics["controller_seconds"] >= 0.20) == (mode != "complete")
             ledger = json.loads(output.with_name(mode + "-courses.json").read_text())
             assert len(ledger) == finished
             if mode != "complete":

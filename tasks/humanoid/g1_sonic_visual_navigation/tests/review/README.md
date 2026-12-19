@@ -48,7 +48,7 @@ done
 
 The camera check exchanges the unrevealed future turn while fixing both racks, both station distances and the first stage. It compares the physical geometry, current packet and native robot motion at reset and over ten additional samples. It also exchanges the shutter phases and verifies a visible RGB and depth difference at reset. The extended dynamics of independently moving shutters can introduce double-precision robot-sensor roundoff on the order of $2 \times 10^{-13}$ before contact. The public sensor protocol contains no explicit shutter phase, outgoing branch selection or private rack geometry fields.
 
-The physical scorer fixture includes mirrored positive routes, nonfinite geometry, roof bypass, incomplete trailing-body exit, mistimed passages and unsuccessful stops. The budget fixture intentionally interrupts a worker after three successful and two failed courses: the actual watchdog and verdict writer preserve the raw score of 3/16. At the start of each protected course the verifier restores the authored submission at its ordinary writable path and provides a new temporary directory.
+The physical scorer fixture includes mirrored positive routes, nonfinite geometry, roof bypass, incomplete trailing-body exit, mistimed passages and unsuccessful stops. The budget fixture intentionally interrupts a worker after three successful and two failed courses: the controller clock and verdict writer preserve the raw score of 3/16. At the start of each protected course the verifier restores the authored submission at its ordinary writable path and provides a new temporary directory.
 
 ## Official verification
 
@@ -63,7 +63,7 @@ task_dir="$PWD/tasks/humanoid/g1_sonic_visual_navigation"
 )
 ```
 
-The frozen panel assigns sixteen courses, twelve with low shelves and four with high shelves. Review the raw low and high counts, contact samples, entry/exit and whole-head-under-roof events, upright inspection dwell and applied native motion alongside the measured reward. A full native trajectory has at most 4,350 applied rows (87 seconds). The verifier allows 60 wall seconds for `READY`, 15 wall seconds per reset/action exchange, and 3,540 seconds for the entire protected panel inside the engine’s 3,600-second limit.
+The frozen panel assigns sixteen courses, twelve with low shelves and four with high shelves. Review the raw low and high counts, contact samples, entry/exit and whole-head-under-roof events, upright inspection dwell and applied native motion alongside the measured reward. A full native trajectory has at most 4,350 applied rows (87 seconds). The verifier allows 60 wall seconds for `READY`, 15 wall seconds per reset/action exchange, and 3,540 seconds of total controller communication. The engine allows 16,200 seconds for grading. A failed grader produces no score.
 
 ## Historical physical calibration
 

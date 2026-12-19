@@ -9,7 +9,6 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
-import threading
 
 STAGE = Path(__file__).resolve().parent
 sys.path.insert(0, str(STAGE))
@@ -18,7 +17,6 @@ sys.path.insert(1, "/opt/sonic")
 from robotics_grader import (
     SolverAborted,
     SolverMissing,
-    VerifierDeadline,
     clear_agent_account,
     deprivileged,
     ratio_rewards,
@@ -30,7 +28,14 @@ from robotics_grader import (
     zero_verdict,
 )
 from navigation_io import Course, NavigationEpisode
-from solver_host import check_numerics, offline_command, participant_episodes, solver_environment
+from solver_host import (
+    BudgetExhausted,
+    ControllerClock,
+    check_numerics,
+    offline_command,
+    participant_episodes,
+    solver_environment,
+)
 from sonic_loco import LocomotionSession
 from sonic_loco.obstacles import make_layout
 from review.select_panel import job_from, world
@@ -364,6 +369,8 @@ def run_episode(
                     action = solver.act(live["tick"], live)
                     episode.advance(action, live["observation_id"])
             result = episode.summary()
+        except BudgetExhausted:
+            raise
         except SolverAborted:
             result = dict(episode.summary(), success=False, reason="solver_abort")
     return dict(
@@ -563,8 +570,8 @@ def budget_verdict(completed, cfg, anchor, spec, elapsed):
         wins / n, anchor, cap=cfg["scoring_cap"], full_at=spec["full_at"], metric_name=METRIC, extra=metrics
     )
     verdict["diagnostic"] = (
-        f"Panel wall-time budget exhausted after {len(completed)}/{n} finalized courses; "
-        "motion costs cover finalized courses."
+        f"Controller budget exhausted after {len(completed)}/{n} finalized courses. "
+        "Motion costs cover finalized courses."
     )
     return verdict
 
@@ -573,85 +580,78 @@ def verify():
     cfg = stage_config()
     anchor, spec = read_anchor()
     completed = ()
-    published = False
+    clock = ControllerClock(cfg["controller_budget_s"])
     privileged = False
-    publication_lock = threading.Lock()
 
     def checkpoint(rows):
         nonlocal completed
         completed = rows
 
     def publish(verdict, rows):
-        nonlocal published
-        with publication_lock:
-            if published:
-                return
-            manual_path = os.environ.get("ROBOTICS_GRADER_VERDICT_PATH")
-            if manual_path and not os.environ.get("ALE_VERIFY_PYTHON"):
-                verdict_path = Path(manual_path)
-                detail = verdict_path.with_name(verdict_path.stem + "-courses.json")
-                detail.write_text(json.dumps(rows, allow_nan=False) + "\n")
-            verdict["metrics"]["oracle_token"] = float(privileged)
-            write_verdict(verdict)
-            published = True
+        manual_path = os.environ.get("ROBOTICS_GRADER_VERDICT_PATH")
+        if manual_path and not os.environ.get("ALE_VERIFY_PYTHON"):
+            verdict_path = Path(manual_path)
+            detail = verdict_path.with_name(verdict_path.stem + "-courses.json")
+            detail.write_text(json.dumps(rows, allow_nan=False) + "\n")
+        verdict["metrics"]["oracle_token"] = float(privileged)
+        verdict["metrics"]["controller_seconds"] = clock.used
+        write_verdict(verdict)
 
-    def timeout(elapsed):
-        snapshot = completed
-        publish(budget_verdict(snapshot, cfg, anchor, spec, elapsed), snapshot)
-
-    with VerifierDeadline(cfg["verifier_deadline_s"], timeout):
-        check_numerics()
-        require(
-            os.environ.get("ALE_VERIFY_PYTHON") or Path("/.dockerenv").is_file(),
-            "isolated verifier sandbox required",
-        )
-        require(clear_agent_account(force=True)["cleared"], "could not isolate the solver account")
-        privileged = oracle_token_ok(Path(os.environ.get("ALE_HOME", "/home/user")) / "submission")
-        child = deprivileged(
-            offline_command("--self-test"),
-            env=solver_environment(),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        output, _ = child.communicate(timeout=15)
-        require(child.returncode == 0 and output.strip() == "offline", "offline launcher self-test failed")
-        try:
-            with participant_episodes(cfg["step_timeout_s"]) as solver_factory:
-                metrics, rows = run_panel(
-                    solver_factory, cfg, on_complete=checkpoint, privileged=privileged
-                )
-        except SolverMissing as exc:
-            publish(
-                zero_verdict(
-                    str(exc),
-                    anchor is not None,
-                    extra={
-                        "episodes": cfg["episodes"],
-                        "episodes_aborted": cfg["episodes"],
-                        "episodes_completed": 0,
-                        "episodes_unfinished": cfg["episodes"],
-                        "panel_deadline_exhausted": 0,
-                        METRIC: 0,
-                        "successes": 0,
-                    },
-                ),
-                completed,
+    check_numerics()
+    require(
+        os.environ.get("ALE_VERIFY_PYTHON") or Path("/.dockerenv").is_file(),
+        "isolated verifier sandbox required",
+    )
+    require(clear_agent_account(force=True)["cleared"], "could not isolate the solver account")
+    privileged = oracle_token_ok(Path(os.environ.get("ALE_HOME", "/home/user")) / "submission")
+    child = deprivileged(
+        offline_command("--self-test"),
+        env=solver_environment(),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    output, _ = child.communicate(timeout=15)
+    require(child.returncode == 0 and output.strip() == "offline", "offline launcher self-test failed")
+    try:
+        with participant_episodes(cfg["step_timeout_s"], clock) as solver_factory:
+            metrics, rows = run_panel(
+                solver_factory, cfg, on_complete=checkpoint, privileged=privileged
             )
-            return
-        metrics.update(numerics_ok=1, offline_launcher_ok=1, agent_account_cleared=1)
-        metrics.update(episodes_completed=len(rows), episodes_unfinished=0, panel_deadline_exhausted=0)
+    except BudgetExhausted:
+        publish(budget_verdict(completed, cfg, anchor, spec, clock.used), completed)
+        return
+    except SolverMissing as exc:
         publish(
-            ratio_rewards(
-                metrics["successes"] / metrics["episodes"],
-                anchor,
-                cap=cfg["scoring_cap"],
-                full_at=spec["full_at"],
-                metric_name=METRIC,
-                extra=metrics,
+            zero_verdict(
+                str(exc),
+                anchor is not None,
+                extra={
+                    "episodes": cfg["episodes"],
+                    "episodes_aborted": cfg["episodes"],
+                    "episodes_completed": 0,
+                    "episodes_unfinished": cfg["episodes"],
+                    "panel_deadline_exhausted": 0,
+                    METRIC: 0,
+                    "successes": 0,
+                },
             ),
-            rows,
+            completed,
         )
+        return
+    metrics.update(numerics_ok=1, offline_launcher_ok=1, agent_account_cleared=1)
+    metrics.update(episodes_completed=len(rows), episodes_unfinished=0, panel_deadline_exhausted=0)
+    publish(
+        ratio_rewards(
+            metrics["successes"] / metrics["episodes"],
+            anchor,
+            cap=cfg["scoring_cap"],
+            full_at=spec["full_at"],
+            metric_name=METRIC,
+            extra=metrics,
+        ),
+        rows,
+    )
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import pwd
 import shutil
 import stat
 import tempfile
+import time
 from pathlib import Path
 import subprocess
 import sys
@@ -145,23 +146,59 @@ def episode_scratch():
             require(clear_agent_account(force=True)["cleared"], "could not clean up the participant account")
 
 
+class BudgetExhausted(SolverAborted):
+    """The controller exceeded its shared allowance across all assigned courses."""
+
+
+class ControllerClock:
+    """Measure only the handshake and wire operations, including failed exchanges."""
+
+    def __init__(self, limit, now=time.monotonic):
+        self.limit = limit
+        self.now = now
+        self.used = 0.0
+
+    def _charge(self, started):
+        self.used += self.now() - started
+        if self.used >= self.limit:
+            raise BudgetExhausted("controller time exhausted")
+
+    def call(self, fn, *args):
+        started = self.now()
+        try:
+            result = fn(*args)
+        except SolverAborted:
+            self._charge(started)
+            raise
+        self._charge(started)
+        return result
+
+
 @contextmanager
-def participant_episodes(step_timeout):
+def participant_episodes(step_timeout, clock=None):
     """Restore the submitted tree at its normal writable path for each course."""
     home = Path(os.environ.get("ALE_HOME", "/home/user"))
     with submission_template(home / "submission") as install:
         @contextmanager
         def fresh_solver():
             with install() as submission, episode_scratch() as scratch:
-                with OfflineSolver(scratch=scratch, submission=submission, step_timeout=step_timeout) as solver:
+                with OfflineSolver(
+                    scratch=scratch, submission=submission, step_timeout=step_timeout, clock=clock
+                ) as solver:
                     yield solver
         yield fresh_solver
 
 
 class OfflineSolver(Solver):
-    def __init__(self, *, scratch=None, **options):
+    def __init__(self, *, scratch=None, clock=None, **options):
+        self.clock = clock
         self.scratch = scratch
         super().__init__(**options)
+
+    def _await_ready(self):
+        if self.clock is None:
+            return super()._await_ready()
+        return self.clock.call(super()._await_ready)
 
     def _spawn(self):
         return deprivileged(offline_command(self.entry), clear_account=self.clear_account,
@@ -184,7 +221,10 @@ class OfflineSolver(Solver):
             lines.put(None)
 
     def _exchange(self, message):
-        reply = super()._exchange(message)
+        if self.clock is None:
+            reply = super()._exchange(message)
+        else:
+            reply = self.clock.call(super()._exchange, message)
         if message["type"] == "reset":
             if set(reply) != {"ok"} or reply["ok"] is not True:
                 raise SolverAborted("reset requires a true acknowledgment")

@@ -60,7 +60,7 @@ In `--left-rack low-left`, the option selects the **left-turn aisle** and the va
 
 Each course starts a new process with a fresh copy of your submitted files. A missing run.sh scores zero. A controller failure, missed reply deadline or invalid reply loses that course.
 
-Print `READY` and flush within 60 seconds. Read one JSON object per line and flush each reset or act reply within 15 seconds. The verifier also has a **3,540-second wall-clock budget for all 16 courses combined**, including simulator and process overhead. Run the full practice course and time your controller on the four-CPU configuration. Most of the per-reply allowance is available for occasional slow calls. If the whole-panel budget expires, completed successes retain their credit out of the 16 assigned courses.
+Print `READY` and flush within 60 seconds. Read one JSON object per line and flush each reset or act reply within 15 seconds. The controller has a **3,540-second budget across all 16 courses**. The verifier adds up wall time waiting for `READY` and exchanging reset and act messages, including JSON encoding, transfer, decoding and failed requests. It excludes simulator work and file staging. Run the full practice course and time your controller on the four-CPU configuration. When cumulative time reaches the budget, the last exchange is discarded. Only successes on already completed courses count, out of all 16 assigned courses.
 
 Use UTF-8 and keep each line to at most 65,536 characters including the newline. Send only the handshake and one reply per request on stdout. The reader stops after 200 startup lines without `READY`, after 1,000 blank lines for one request or when another line arrives with 32 unread lines pending.
 

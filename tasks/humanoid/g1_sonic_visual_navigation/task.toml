@@ -17,8 +17,11 @@ gpus = 0
 timeout_sec = 3600
 network_mode = "no-network"
 
+# Allow 16 x 4350 rows at 100 ms each (6960 s), 3540 s for the controller,
+# 60 s for a final late handshake, 16 x 45 s for restore/reset/cleanup and
+# 60 s for verifier setup. 11340 s with 40% headroom fits within 16200 s.
 [verifier]
-timeout_sec = 3600
+timeout_sec = 16200
 environment_mode = "separate"
 
 [verifier.environment]
