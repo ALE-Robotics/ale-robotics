@@ -7,7 +7,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/arm_safe_restart_after_restocking"
 PINS = {
-    "environment/Dockerfile": "1194fa95a43442c1ae1548404a3c71df355550c0ec811d1279695fa431264d2d",
+    "environment/Dockerfile": "149b1a2caa5ebec20c0bbcbc04d3abcf8bb4f7d85c257ecae7edc0147bf8c451",
     "environment/practice_service/practice.json": "949388a03db6b7f197717add387d867edb1c3eb083d363cf4a2c14512d396465",
     "environment/practice_service/practiced.py": "938bdea70638e7590d5c1c4e8bffadf100ef83838d33be0a49164b6506337e39",
     "environment/practice_service/seeds.py": "b795f63404d14f0c90ca0098582e80afabd251396b1f4d6ababf4e7f6037b5e1",
