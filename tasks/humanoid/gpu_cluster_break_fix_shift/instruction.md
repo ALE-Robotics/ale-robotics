@@ -49,7 +49,13 @@ count in it); 3600 s of program time, which is the shift's wall clock minus the 
 `step` and the services' calls) and rendering (inside `get_camera` and the probe's pictures), so it measures your
 program's own computation and its other requests; at most 120 s from a reply to your next request; 2000 camera frames
 in total; at most 14,400 s of CPU time for the program's process (all threads; SIGXCPU ends it beyond that), whose
-numerical libraries run with `OMP_NUM_THREADS` / `OPENBLAS_NUM_THREADS` / `MKL_NUM_THREADS` = 2.
+numerical libraries run with `OMP_NUM_THREADS` / `OPENBLAS_NUM_THREADS` / `MKL_NUM_THREADS` = 1.
+
+The installed Python pins OpenBLAS to `OPENBLAS_CORETYPE=Haswell` and `OPENBLAS_L2_SIZE=256`.
+NumPy uses `NPY_DISABLE_CPU_FEATURES=X86_V4 AVX512_ICL AVX512_SPR`. OpenCV uses `OPENCV_IPP=avx2`
+and disables AVX512-SKX on AVX-512 hosts. Before evaluating a submission, the verifier checks
+NumPy, SciPy and OpenCV calculations under the program's account. A mismatch stops verification
+as an environment error.
 
 How the program is run: a fresh process under a dedicated unprivileged account that is not yours, from a per-run
 directory with a read-only copy of your submission folder (regular files only), an empty writable HOME / TMPDIR, a

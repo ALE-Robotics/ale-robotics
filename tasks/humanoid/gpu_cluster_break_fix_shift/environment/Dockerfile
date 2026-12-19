@@ -124,3 +124,25 @@ RUN export HOME=/root MPLCONFIGDIR=/tmp/mpl-build \
 
 # The package manager leaves a writable installation lock. The runtime only reads the environment.
 RUN if [ -f /opt/venv/.lock ]; then chmod 0644 /opt/venv/.lock; fi
+
+# Pin the numerical libraries in fresh Python processes, including the isolated controller.
+ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256
+RUN printf '%s\n' \
+      'import os' \
+      'os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")' \
+      'os.environ.setdefault("OPENBLAS_L2_SIZE", "256")' \
+      'os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")' \
+      'os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OMP_NUM_THREADS", "1")' \
+      'os.environ.setdefault("OPENCV_IPP", "avx2")' \
+      'try:' \
+      '    with open("/proc/cpuinfo") as _f:' \
+      '        _flags = set(_f.read().split())' \
+      'except OSError:' \
+      '    _flags = set()' \
+      'if "avx512f" in _flags:' \
+      '    os.environ.setdefault("OPENCV_CPU_DISABLE", "AVX512-SKX")' \
+      > /opt/venv/lib/python3.12/site-packages/cell_arithmetic.py \
+    && printf '%s\n' 'import cell_arithmetic' > /opt/venv/lib/python3.12/site-packages/cell_arithmetic.pth \
+    && chmod 0644 /opt/venv/lib/python3.12/site-packages/cell_arithmetic.py /opt/venv/lib/python3.12/site-packages/cell_arithmetic.pth \
+    && env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/tmp /opt/venv/bin/python3 -I -W error::ImportWarning -c "import os; e = os.environ; assert (e.get('OPENBLAS_CORETYPE'), e.get('OPENBLAS_L2_SIZE'), e.get('OPENBLAS_NUM_THREADS'), e.get('OMP_NUM_THREADS'), e.get('OPENCV_IPP')) == ('Haswell', '256', '1', '1', 'avx2'), dict(e); import numpy; from numpy._core._multiarray_umath import __cpu_dispatch__ as D, __cpu_features__ as F; assert set(e['NPY_DISABLE_CPU_FEATURES'].split()) == set(D) - {'X86_V3'}, D; assert [k for k in D if F[k]] in ([], ['X86_V3']), [k for k in D if F[k]]; print('[image] numerics pin OK', D)"
