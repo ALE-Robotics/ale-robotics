@@ -73,6 +73,10 @@ class Cell:
         t0 = time.time()
         self.spec, self.meta = build(self.scene_cfg(cfg.get("scene", {}), self.seed))
         self.m = self.spec.compile()
+        # MuJoCo expresses clip distances as multiples of the model extent.
+        # Match the metre-based colour frustum for the short-range wrist cameras.
+        self.m.vis.map.znear = LK.CAM_NEAR / self.m.stat.extent
+        self.m.vis.map.zfar = LK.CAM_FAR / self.m.stat.extent
         self.d = mujoco.MjData(self.m)
         self.build_s = time.time() - t0
         apply_initial_state(self.m, self.d, self.meta)

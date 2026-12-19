@@ -158,3 +158,14 @@ The reference supplies the exact positions from the shift ledger.
 Repeat the same admission on all sixteen original candidates. Require agreement on every
 recorded stage score, point total and admission decision, then validate the original retained
 shifts with the ordinary controller time limit. Review any mismatch before proceeding.
+
+## 2026-12-19 depth amendment
+
+The depth frustum at the previous revision excluded the entire wrist range. Use the
+colour renderer's near and far distances in metres for every depth camera. This affects
+tests/dc_cell/cell.py, now SHA-256
+`e9fd88a590ef2b5bb706bcd19eb07e5a49b41ab02321e9497f2ab38fc1d9af17`.
+The controller, physics and selection logic are unchanged. The previous parts amendment
+still applies. Two initial candidate checks had started on the previous revision. Repeat
+all sixteen candidates on this revision, retaining every original admission criterion
+and comparing scores, points and decisions individually. Do not redraw.
