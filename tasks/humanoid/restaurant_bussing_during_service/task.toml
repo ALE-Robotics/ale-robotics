@@ -30,6 +30,8 @@ artifacts = ["/home/user/submission"]
 name = "grounded-intelligence-initiative/restaurant_bussing_during_service"
 
 [metadata]
+# The verifier publishes the gated mean and aggregate checks. Detailed episode records
+# and renderer output remain private to the verifier sandbox.
 # One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/humanoid/<name>/. The metric
 # (service_score, higher) lives in tests/anchor.json.
 platform = "humanoid"

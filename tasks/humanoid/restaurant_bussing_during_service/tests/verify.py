@@ -513,18 +513,28 @@ def run_episode(cfg, seed, rn, privileged, tag):
     return summary
 
 
+PUBLIC_METRICS = frozenset({
+    "episodes", "seeds_pinned", "privileged_mode", "oracle_token_mismatch",
+    "contract_ok", "grader_exception", "cell_internal_errors", "render_errors",
+    "root_payload_ok", "stage_locked", "stage_parent_locked", "submission_snapshot",
+    "runner_processes_left", "runner_unclean_runs", "remote_sockets_seen",
+    "illegal_call_count", "bad_param_calls", "step_calls", "safety_violation_rate",
+    "camera_frames_mean", "program_time_s_mean", "verify_wall_s",
+})
+
+
 def write_verdict(rewards, metrics):
-    """One gated `reward` in the benchmark kit's envelope (robotics_grader.ratio_rewards against the recorded reference
-    value); the gate, the criterion and every statistic go to `metrics`. In the engine (`ALE_VERIFY_PYTHON` set) the kit
-    writes reward.json and verification.json, the criteria text as the `diagnostic`; the metrics keep the names and the
-    filter of this grader's records on the earlier engine API (finite numbers only, '.' and '/' in a name replaced by
-    '_'). Elsewhere the envelope goes to verdict.local.json in the stage folder."""
+    """Publish the measured gated mean and a fixed set of aggregate checks.
+    Episode reports and process diagnostics stay in the verifier's private record.
+    """
     from robotics_grader import ratio_rewards, read_anchor
     from robotics_grader import write_verdict as kit_write_verdict
     overall = float(rewards["service_score"])
     anchor, meta = read_anchor()
     extra = {}
     for k, v in metrics.items():
+        if k not in PUBLIC_METRICS:
+            continue
         try:
             f = float(v)
         except (TypeError, ValueError):
@@ -706,7 +716,7 @@ def _main_locked(cfg, rewards, metrics):
         ok, why = False, "; ".join(EARLY["reasons"])
     metrics["suspicious_lines"] = float(suspicious)
     metrics["network_imports"] = float(len(net))
-    log("[grader] contract_ok=%s (%s); privileged %s; runner %s; lock latency %.0f ms" % (ok, why, privileged, rn.name or "self", metrics["stage_lock_latency_ms"]))
+    log("[grader] contract_ok=%s" % ok)
     if not ok:
         rewards["contract_ok"] = 0.0
         _finish_stats(rn, metrics, t_start)
@@ -720,21 +730,8 @@ def _main_locked(cfg, rewards, metrics):
     step_calls = illegal = 0
     for i, seed in enumerate(ep_seeds):
         tag = "ep%02d" % (i + 1)
-        log("[grader] episode %d/%d" % (i + 1, len(ep_seeds)))
         s_a = run_episode(cfg, seed, rn, privileged, tag)    # a grader-side failure inside is a task error
         s_a["tag"] = tag
-        log("[grader]   stage score %.3f (credit %.2f of %g: %s; less %.2f for damage %s; tables turned %d, spill %.2f "
-            "mopped) safety %s sim %.1f s wall %.1f s (program %.1f s, cell %.1f s) frames %d end %s calls %s illegal %d "
-            "bad params %d violations %s" % (
-                float(s_a.get("stage_score", 0.0)), float(s_a.get("credit", 0.0)), HS.TOTAL,
-                ", ".join("%s %.2f" % kv for kv in sorted((s_a.get("credit_by_part") or {}).items())),
-                float(s_a.get("penalty", 0.0)), s_a.get("damage"), len(s_a.get("turned") or []),
-                float((s_a.get("spill") or {}).get("removed_fraction", 0.0)),
-                s_a.get("safety_ok"), float(s_a.get("sim_time_s", 0.0)), float(s_a.get("episode_wall_s", 0.0)),
-                float(s_a.get("program_time_s", 0.0)), float(s_a.get("cell_work_s", 0.0)),
-                int(s_a.get("camera_frames_total", 0)), s_a.get("end_reason"), s_a.get("calls"),
-                int(s_a.get("illegal_call_count", 0)), int(s_a.get("bad_param_calls", 0)),
-                [v.get("what") for v in (s_a.get("violations") or [])][:3]))
         agent.append(s_a)
         # the privileged reference busser steps the cell inside its one call; without the token that call was refused
         # (an illegal call) and must not pass the steps gate
