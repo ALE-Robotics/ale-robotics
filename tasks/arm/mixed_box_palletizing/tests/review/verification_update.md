@@ -1,6 +1,10 @@
-# Verification update on 2026-12-19
+# Verification record
 
-The measurement at 5aec487c predates this revision. The changes limit reporting to aggregates.
-The simulator, selected instances and reference programs stay byte-identical.
-The repository guard checks existing data and does not select instances or establish a historical draw date.
-The original choice of eight orders among passing candidates is preserved. The historical candidate log was unavailable during this check.
+The earlier verification measured the prior orders. An independent sampling protocol in
+sampling.md now governs both pools. The history retains the preceding data, including the
+original reference record. The replay records describe every attempt, failure, lower-ranked
+success and selection. Both panels passed a full grouped replay in the task runtime.
+The simulator and reference controller are unchanged. The laboratory, controller and verifier
+use the same arithmetic settings. The verifier checks its controller environment before
+scoring. A trusted simulator deadline error ends grading without a reward. Agent reply and
+controller budget limits retain their original effect.
