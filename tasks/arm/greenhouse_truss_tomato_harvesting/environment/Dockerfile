@@ -92,3 +92,6 @@ RUN HOME=/tmp/selfcheck python3 -c "import isaacsim, cv2, numpy, scipy; print('[
     && ! runuser -u user -- cat /opt/rowcell-commission/dev_rows.json > /dev/null 2>&1 \
     && rm -rf /tmp/selfcheck /home/user/.nvidia-omniverse /home/user/.cache \
     && chown -R user:user /home/user
+
+# Package installers leave writable lock files behind. Preserve owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
