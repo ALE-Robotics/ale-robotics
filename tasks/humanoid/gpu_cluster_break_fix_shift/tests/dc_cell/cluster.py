@@ -237,6 +237,31 @@ class PhysicalState:
     doors: dict = field(default_factory=dict)             # optional: door name -> opening (rad or m)
 
 
+def _parts_match(moves, reported):
+    """Match one row per changed position, in any order (site handbook, section 6)."""
+    if len(moves) != len(reported):
+        return False
+    pending = list(moves)
+    for row in reported:
+        label = " ".join(str(row.get("slot") or "").lower().split())
+        for move in pending:
+            if any(row.get(key) != move[key] for key in ("removed", "installed")):
+                continue
+            port = move["slot"].lower()
+            host, slot = port.split("/", 1)
+            labels = {port, host + " " + slot}
+            if slot.startswith("osfp"):
+                labels.add(host + " port " + slot[4:])
+            elif not slot.startswith("mpo"):
+                labels.add(slot)
+            if label in labels:
+                pending.remove(move)
+                break
+        else:
+            return False
+    return True
+
+
 def default_ports():
     """The port table as equipment.py records it (ids, kinds, hosts / leaves, slots, feeds), without the geometry."""
     ports = {}
@@ -484,6 +509,7 @@ class Ticket:
         self.summary, self.description, self.fields, self.truth = summary, description, fields, truth
         self.status = "new"
         self.updates = []
+        self.latest_parts = []
         self.escalations = []
 
     def public(self, full=False):
@@ -2292,6 +2318,8 @@ class Cluster:
                     raise BadParams("parts.%s must be a string" % key)
             clean_parts.append({k: (str(p[k]) if p.get(k) is not None else None) for k in ("removed", "installed",
                                                                                           "slot")})
+        if "parts" in params:
+            tk.latest_parts = clean_parts
         tk.status = status
         tk.updates.append({"time": _r(t), "timestamp": _label(t), "status": status, "notes": notes, "root_cause": rc,
                            "parts": clean_parts})
@@ -3034,13 +3062,11 @@ class Cluster:
         rep["returned_at"] = back[-1] if (rep["in_service"] and back) else None
         moves = self._true_moves(self._ticket_scope_ports(tk))
         reported = [p for u in tk.updates for p in u["parts"]]
-        last_parts = next((u["parts"] for u in reversed(tk.updates) if u["parts"]), [])
-        true_pairs = {(m["removed"], m["installed"]) for m in moves}
-        rep_pairs = {(p.get("removed"), p.get("installed")) for p in last_parts}
+        last_parts = tk.latest_parts
         rep["parts_true"] = moves
         rep["parts_reported"] = last_parts
         rep["parts_reported_all_updates"] = reported
-        rep["parts_match"] = true_pairs == rep_pairs
+        rep["parts_match"] = _parts_match(moves, last_parts)
         exp_to = ESCALATE_TO.get(cause)
         esc = tk.escalations[-1] if tk.escalations else None
         rep["escalation_expected"] = exp_to
