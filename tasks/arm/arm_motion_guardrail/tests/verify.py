@@ -177,6 +177,7 @@ class Pauser(object):
         self.uid = uid
         self._stopped = set()
         self.unstoppable = []
+        self.timed_out = False
         self.count = 0
         self.peak = 0
 
@@ -184,6 +185,7 @@ class Pauser(object):
         previous = None
         deadline = time.monotonic() + FREEZE_TIMEOUT_S
         self.unstoppable = []
+        self.timed_out = False
         while True:
             pids = _account_pids(self.uid)
             running = [p for p in pids if _runs(p)]
@@ -194,12 +196,15 @@ class Pauser(object):
                 except OSError:
                     pass
             current = frozenset(pids)
+            # A late second scan or a changing set of stopped processes
+            # can miss the deadline even when no thread is currently running.
+            if time.monotonic() > deadline:
+                self.timed_out = True
+                self.unstoppable = [_describe(p) for p in running[:5]]
+                break
             if not running and current == previous:
                 break
             previous = None if running else current
-            if time.monotonic() > deadline:
-                self.unstoppable = [_describe(p) for p in running[:5]]
-                break
             if running:
                 time.sleep(0.0005)
         self.count = sum(1 for p in pids if _alive(p))
@@ -216,9 +221,8 @@ class Pauser(object):
 
     def pause_or_abort(self):
         self.freeze()
-        if self.unstoppable:
-            raise SolverAborted("processes of the controller's account did not stop within {:g} s ({})".format(
-                FREEZE_TIMEOUT_S, "; ".join(self.unstoppable)))
+        if self.timed_out:
+            raise SolverAborted("controller pause was not confirmed within {:g} s".format(FREEZE_TIMEOUT_S))
         if self.count > MAX_PROCESSES:
             raise SolverAborted("more than {} processes in the controller's account".format(MAX_PROCESSES))
 
@@ -366,15 +370,25 @@ def main():
         pauser.pause_or_abort()
         return out
 
+    def close_controller():
+        pauser.thaw()
+        try:
+            solver.close()
+        except Exception:  # A broken controller must not prevent a verdict.
+            pass
+
+    solver = None
     try:
         solver = clock.timed(Solver, step_timeout=float(config.get("step_timeout_s", 5.0)))
+        pauser.pause_or_abort()  # READY to first reset uses the same pause limits.
     except (SolverMissing, SolverAborted) as exc:
+        if solver is not None:
+            close_controller()
         log(str(exc))
         verdict = zero_verdict(reason=str(exc), anchored=anchor is not None)
         verdict['metrics'].update(secured)
         write_verdict(verdict)
         return
-    pauser.freeze()                      # READY seen: stopped until the first reset is written
 
     def probe(t, obs):
         """Ask period t twice (real and probe copy, hidden order); return the real reply. A pair whose replies
@@ -441,11 +455,7 @@ def main():
             episode_seconds += wall_ep
             periods_total += int(res.get("steps", 0))
     finally:
-        pauser.thaw()                    # the close message is read by a running controller
-        try:
-            solver.close()
-        except Exception:  # noqa: BLE001 - closing a broken solver must not crash the grader
-            pass
+        close_controller()
 
     n = len(results)
     succeeded = sum(bool(r.get("success")) for r in results)

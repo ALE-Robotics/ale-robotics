@@ -28,7 +28,7 @@ PINS = {
     "tests/review/select_set.py": "c39f101f8537277dbd4f4d14dceaea4699aac2813732fab811cd623227116090",
     "tests/review/selection_rule.md": "6eeb8618067e2497e59161d6cfe5430cb10d838efaf2b87fae5e4746b6db3780",
     "tests/review/shortcuts.py": "057fb703ca7fe84ce1946088beeee8764b79fa77725bdac0f8429dc109313a2a",
-    "tests/verify.py": "aee408aebac591e0a18cdc7dff0cb1c3897a1de1ea97a479f8e00a960ab0b04b",
+    "tests/verify.py": "368342a270ed51bea8a7fb684224cb8a60e249268e9be1926fadc5c7b9d0be32",
 }
 
 

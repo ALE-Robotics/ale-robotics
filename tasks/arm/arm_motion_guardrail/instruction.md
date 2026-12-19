@@ -69,7 +69,9 @@ controller exchange the grader restarts `run.sh` before the next episode, at mos
 times. A simulated safety breach alone does not restart the controller. The grader
 accepts at most 65,536 characters per reply line including the newline. Eight queued
 lines close the reader. Give one reply per request. A pause must
-complete within 5 s with at most 512 processes in the controller account.
+complete within 5 s with at most 512 processes in the controller account. This
+includes the pause immediately after `READY`. If the controller cannot start or
+fails that initial pause, the whole run scores zero.
 
 **Repeated periods.** About 2 % of the periods (never period 0) are asked twice with the
 same `t`, in a hidden order: once with the real observation and once with a copy that
