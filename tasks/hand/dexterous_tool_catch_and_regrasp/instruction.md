@@ -35,6 +35,8 @@ with the same Python and packages, no network (only Unix-domain sockets can be o
 GPU, and talks to it over standard input and output, one JSON object per line:
 
 1. Your program prints `READY` once it is ready (within 40 s of starting).
+   Use UTF-8 with at most 1048576 bytes per line including the newline. Give one reply per request.
+   Invalid encoding, an oversized line or eight queued lines close the reader.
 2. `{"type": "reset"}` at the start of each run of throws: answer `{"ok": true}`.
 3. `{"type": "act", "t": <int>, "obs": <observation>}` for every control step: answer
    `{"action": {"wrist_pos": [3], "wrist_rotvec": [3], "fingers": [16]}}` (see `interface.md`).
@@ -67,7 +69,8 @@ ends the same way.
 
 ## How it is graded
 
-Your controller runs **36 hidden runs of 12 throws** (432 throws; every run brings each of the four tools three times, in random order; the practice runs are drawn the same way), one after
+Every controller faces the same **36 hidden runs of 12 throws** (432 throws). In each run the four tools each appear
+three times in shuffled order. Each practice run contains four throws, one per tool. Runs follow one
 another, with the same `run.sh` process unless it had to be restarted. Each throw earns the credit described in
 `interface.md` (0 for a drop; 0.1 for a tool caught and held; up to 1.0 with a steady functional grasp in the
 announced grip zone, working end up, across the palm). The graded quantity is the **mean throw credit** over the 432

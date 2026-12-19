@@ -65,13 +65,19 @@ def main():
     proc = subprocess.Popen(["bash", "run.sh"], cwd=a.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             text=True, bufsize=1)
 
+    def read_reply():
+        raw = proc.stdout.buffer.readline((1 << 20) + 1)
+        if len(raw) > 1 << 20:
+            raise RuntimeError("reply exceeds 1048576 bytes")
+        return raw.decode("utf-8")
+
     def ask(msg, timed=False):
         text = json.dumps(msg) + "\n"
         started = time.monotonic()
         proc.stdin.write(text)
         proc.stdin.flush()
         while True:
-            line = proc.stdout.readline()
+            line = read_reply()
             if not line:
                 raise RuntimeError("your controller exited")
             elapsed = time.monotonic() - started
@@ -81,7 +87,7 @@ def main():
 
     t0 = time.time()
     while True:
-        line = proc.stdout.readline()
+        line = read_reply()
         if not line:
             raise SystemExit("your controller exited before READY")
         if line.strip() == "READY":

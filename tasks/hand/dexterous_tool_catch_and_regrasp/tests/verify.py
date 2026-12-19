@@ -2,8 +2,8 @@
 
 closed_loop: this process owns the catching cell (cell.py beside this file, the same cell as the practice cell's) and
 drives the agent's controller (`/home/user/submission/run.sh`, at the agent's UID) one control step at a time, over
-hidden runs of throws. Seeds come from OS entropy in this process and never touch disk;
-the credit is computed from this process's simulator state; nothing the controller prints is a scoring input.
+hidden runs of throws. A fixed file supplies the same ordered runs to all controllers.
+The credit is computed from this process's simulator state; nothing the controller prints is a scoring input.
 
 The world keeps moving: the cell advances at its control rate (50 Hz) whether or not the controller has answered.
 Each step the controller's reply is timed on this process's monotonic clock, from the moment the observation is
@@ -33,6 +33,10 @@ as a task error (`fail`), never ungraded with the network open.
 """
 
 import collections
+import hashlib
+import hmac
+import json
+import stat
 import math
 import os
 import pwd
@@ -64,7 +68,7 @@ from robotics_grader import (  # noqa: E402
     zero_verdict,
 )
 from robotics_grader.account import clear_agent_account  # noqa: E402
-from robotics_grader.stage import secure_exec_path  # noqa: E402
+from robotics_grader.stage import agent_home, secure_exec_path  # noqa: E402
 
 
 NONET = os.path.join(HERE, "nonet_exec.py")
@@ -73,6 +77,40 @@ NONET = os.path.join(HERE, "nonet_exec.py")
 CONTROLLER_ENV = (("VIRTUAL_ENV", "/opt/venv"), ("PYTHONNOUSERSITE", "1"), ("MUJOCO_GL", "egl"),
                   ("PYOPENGL_PLATFORM", "egl"), ("MPLBACKEND", "Agg"), ("OMP_NUM_THREADS", "1"),
                   ("LP_NUM_THREADS", "1"))
+
+
+def reference_access(submission):
+    """Check a single bounded regular file before launching any controller."""
+    try:
+        fd = os.open(os.path.join(submission, ".oracle_token"),
+                     os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 66:
+                return False
+            token = stream.read(67).strip()
+        if len(token) != 64 or any(v not in b"0123456789abcdef" for v in token):
+            return False
+        with open(os.path.join(HERE, "hidden", "oracle_token.sha256"), "rb") as stream:
+            expected = stream.read().strip()
+        return hmac.compare_digest(hashlib.sha256(token).hexdigest().encode("ascii"), expected)
+    except (OSError, ValueError):
+        return False
+
+
+def panel_seeds(count):
+    with open(os.path.join(HERE, "hidden", "episodes.json")) as stream:
+        seeds = json.load(stream)["seeds"]
+    if (not isinstance(seeds, list) or len(seeds) != count
+            or any(type(v) is not int or not 0 <= v < 2**64 for v in seeds)
+            or len(set(seeds)) != count):
+        raise ValueError("invalid fixed evaluation panel")
+    return seeds
+
+
+def pair_stream(seed):
+    material = b"catch-regrasp/probe-pairs/v1/" + seed.to_bytes(8, "big")
+    return seed_rng(entropy=int.from_bytes(hashlib.sha256(material).digest(), "big"))
 
 
 def agent_ids():
@@ -125,6 +163,20 @@ class GuardedSolver(Solver):
         if what == "step":
             self.reply_read = time.monotonic()
         return line
+
+    @staticmethod
+    def _pump(proc, lines):
+        """Keep a bounded UTF-8 reply and at most eight pending lines."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
 
     def _spawn(self):
         secure_exec_path()               # before every start, as the kit's own launcher did: nothing agent-writable
@@ -201,6 +253,8 @@ def run_all(config, rng, deadline):
     stats = collections.Counter()
     reply_times = []
     results = []          # one dict per graded throw (aborted throws: credit 0)
+    seeds = panel_seeds(episodes)
+    stats["privileged"] = int(reference_access(os.path.join(agent_home(), "submission")))
     solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 10))
     try:
         for ep in range(episodes):
@@ -209,7 +263,8 @@ def run_all(config, rng, deadline):
                 results.extend({"score": 0.0, "caught": False, "tool": "unthrown", "zone": None}
                                for _ in range((episodes - ep) * throws))
                 break
-            seed = rng.seed(bits=63)
+            seed = seeds[ep]
+            lock.rng = rng = pair_stream(seed)
             env = C.Episode(seed, n_throws=throws, render=True)
             reason = "ok"
             done_throws = []
@@ -225,6 +280,13 @@ def run_all(config, rng, deadline):
                     if deadline.expired():
                         raise SolverAborted("verifier deadline reached")
                     wire_obs = W.to_wire(obs)
+                    if stats["privileged"]:
+                        cell = env.cell
+                        wire_obs["truth"] = {
+                            "mass": float(cell.m.body_mass[cell.tool_bid]),
+                            "com_x": float(cell.m.body_ipos[cell.tool_bid, 0]),
+                            "scale": float(cell.throw["scale"]),
+                        }
                     if lock.due():
                         other = perturbed_copy(wire_obs, rng)
                         if rng.random() < 0.5:
@@ -274,7 +336,7 @@ def run_all(config, rng, deadline):
 def main():
     t0 = time.monotonic()
     config = stage_config()
-    rng = seed_rng()
+    rng = pair_stream(panel_seeds(int(config["episodes"]))[0])
     anchor, _meta = read_anchor()
     deadline = Deadline(float(config.get("deadline_margin_s", 180)))
     # The kit's clearing of the agent's account (its supervisord programs off, its processes killed until none comes
@@ -302,6 +364,7 @@ def main():
         per_tool[r["tool"]].append(float(r["score"]))
     rt = np.array(reply_times) if reply_times else np.zeros(1)
     extra = dict(lock.rewards(), throws=float(len(results)), throws_caught=float(caught),
+                 privileged=float(stats["privileged"]),
                  functional_throws=float(sum(c > 0.9 for c in credits)),
                  replies_late=float(stats["late"]), replies_missed=float(stats["missed"]),
                  runs_aborted=float(stats["aborted_runs"]),

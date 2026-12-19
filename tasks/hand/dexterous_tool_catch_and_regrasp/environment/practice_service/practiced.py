@@ -5,7 +5,7 @@ account can neither read nor list it); environment/setup/setup.sh starts it befo
 that restarts it should it ever exit. cell.py here is a byte copy of the grader's cell.
 
 It listens on /run/dexcell/practice.sock (mode 666). A connection is one practice run of THROWS throws, on one of the
-cell's practice seeds (never a graded run: graded runs draw 63-bit seeds from the grader's entropy). Requests are
+cell's practice seeds (never a graded run: graded runs use a disjoint fixed panel). Requests are
 JSON lines {"method": ..., "params": {...}}; replies {"result": ...} or {"error": ...}:
 
     reset            -> {"obs": <wire observation>, "runs_left": n, "hold": <the action in force before the first reply>}  (counts one run of the budget)

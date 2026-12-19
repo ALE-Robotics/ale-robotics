@@ -9,6 +9,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SUB=/home/user/submission
 mkdir -p "$SUB"
+cp "$HERE/oracle_token" "$SUB/.oracle_token"
 cp "$HERE/ref/controller.py" "$HERE/ref/vision.py" "$HERE/ref/run.sh" "$SUB/"
 cp /home/user/cell/calibration/* "$SUB/"
 ls -la "$SUB"

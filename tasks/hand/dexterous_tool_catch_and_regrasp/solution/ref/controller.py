@@ -1,5 +1,8 @@
 """Reference controller for the tool-catching cell TC-1 (a Wonik Allegro hand on a Franka Emika Panda arm).
 
+The authenticated observation supplies each tool's actual mass, scale and axial centre of mass.
+The controller still finds the handle in the two images and estimates grip position from the wrist sensor.
+
 Catch: the hand waits in a ready posture (palm towards the thrower, tilted 0.45 rad up, fingers down). Each camera's
 handle-coloured components are paired across the two calibrated views (the pair that triangulates best); a ballistic
 fit of the handle centre over the latest frames predicts where it crosses the catch plane x = 0.12 m and when. The hand
@@ -192,6 +195,7 @@ class Ctl(object):
         t = o["t"]
         tool = o["tool"]
         TD = TOOLS[tool]
+        self.inertia = o["truth"]
         if o.get("zone"):
             self.zone = o["zone"]
         wp = np.array(o["wrist_pos"]); Rw = quat_to_R(o["wrist_quat"])
@@ -372,7 +376,7 @@ class Ctl(object):
         if self.ax_signed and t - self.ax_signed[-1][0] < 0.1:
             aw = self.ax_signed[-1][1]
             TD = TOOLS[tool]
-            h = h + AIMF.get(tool, AIMF0) * (TD["com"] - TD["hc"]) * aw
+            h = h + AIMF.get(tool, AIMF0) * (self.inertia["com_x"] - self.inertia["scale"] * TD["hc"]) * aw
             self.we_H = float(np.sign(Rn[:, 1] @ aw))
         aim = np.array([AIM_X0, 0.0, AIM_Z0])
         self.target_p = h - Rn @ aim
@@ -589,12 +593,9 @@ class Ctl(object):
         rv[0] = 0.0
         L = float(np.linalg.norm(rv))
         y = float(rv[1])
-        # mass-corrected com
-        mt = TD["m"]
-        com = TD["com"]
-        if m > 0.3 * mt:
-            dm = max(-0.3 * mt, min(0.5 * mt, m - mt))
-            com = (mt * TD["com"] + dm * TD["head"]) / max(mt + dm, 1e-3)
+        # Convert the measured line of force to a grip offset using this tool's inertia.
+        com = self.inertia["com_x"]
+        m = self.inertia["mass"]
         sgn = 1.0 if y > 0 else -1.0
         # sign bookkeeping: a weak estimate never overrides an earlier decision
         if self.sgn0 is None:
@@ -674,9 +675,14 @@ def main():
         m = json.loads(line)
         ty = m.get("type")
         if ty == "reset":
+            last = None
+            ctl.kt.clear()
             ctl.reset_throw(-1)
             out.write('{"ok": true}\n')
         elif ty == "act":
+            if "truth" not in m["obs"]:
+                print(json.dumps({"error": "tool inertia unavailable"}), flush=True)
+                return
             try:
                 a = ctl.act(m["obs"])
                 for k, n in (("wrist_pos", 3), ("wrist_rotvec", 3), ("fingers", 16)):
