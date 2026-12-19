@@ -79,9 +79,12 @@ program's **stdout is the wire**: print `READY` when you are ready, then only re
   continues. Over the whole evaluation at least a tenth of these pairs must differ in the action (by more than 1e-4
   in some component, after clipping to the rate limits), or the evaluation scores 0: this checks that the controller
   reads its input, nothing else. A controller that stands still on both requests of a pair does not differ.
-* Time: every reply within 10 s; all replies together within 2400 s (0.25 s a step on average over the 9600 steps;
+* Write one reply per request. Each UTF-8 line including the newline may use at most 1048576 bytes.
+  The reader closes on an oversized line, invalid encoding or eight queued lines.
+  Give the four rates as a flat JSON array of finite numbers. Strings and booleans are invalid.
+* Time: every reply within 10 s. Resets and action replies together have 2400 s (0.25 s a step on average over the 9600 steps;
   the repeated requests count). The grader's clock runs only while it waits for you: the procedure does not move
-  while you compute, but when the total is used up the holder is commanded to stand still for everything that is
+  while you compute. A reply that uses up the total is discarded. The holder stands still for everything that is
   left, and those steps are judged as they are.
 * A reply that is late, missing or not a JSON object with an `action` ends your control of that procedure: its
   remaining steps run with the holder standing still and are judged as they are, and before the next procedure the

@@ -49,9 +49,18 @@ class Wire(object):
                 break
 
     def _pump(self):
-        for line in self.proc.stdout:
-            self.lines.put(line)
-        self.lines.put(None)
+        proc, lines = self.proc, self.lines
+        # Limit both individual lines and unsolicited output waiting in memory.
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (ValueError, OSError):
+            pass
+        finally:
+            lines.put(None)
 
     def _line(self, deadline, what):
         try:
@@ -106,9 +115,12 @@ class Wire(object):
 
 def action_of(reply):
     a = reply.get("action")
-    if not isinstance(a, list) or len(a) != 4:
+    if not isinstance(a, list) or len(a) != 4 or any(type(x) not in (float, int) for x in a):
         raise RuntimeError("a reply needs \"action\": four numbers, got {!r}".format(reply)[:200])
-    return [float(x) for x in a]
+    try:
+        return [float(x) for x in clip_command(a)]
+    except (OverflowError, ValueError) as exc:
+        raise RuntimeError("action components must be finite numbers") from exc
 
 
 def differ(first, second, tolerance=1e-4):

@@ -118,18 +118,35 @@ class TimedSolver(Solver):
         except OSError as exc:
             raise SolverAborted("the controller could not be started: {}".format(exc))
 
-    def act(self, t, obs):
+    @staticmethod
+    def _pump(proc, lines):
+        # Limit both individual lines and unsolicited output waiting in memory.
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (ValueError, OSError):
+            pass
+        finally:
+            lines.put(None)
+
+    def request(self, message):
         cls = TimedSolver                 # one account for every subclass (a maintainer's local launcher included)
         if cls.used_s >= cls.budget_s:
             raise BudgetExhausted("the controller's reply-time budget ({:g} s) is used up".format(cls.budget_s))
         start = time.monotonic()
         try:
-            return super().act(t, obs)
+            reply = super().request(message)
         finally:
             took = time.monotonic() - start
             cls.used_s += took
             cls.requests += 1
             cls.slowest_s = max(cls.slowest_s, took)
+        if cls.used_s >= cls.budget_s:
+            raise BudgetExhausted("the reply used up the controller's time budget")
+        return reply
 
 
 def egress_self_test():
@@ -159,6 +176,9 @@ def egress_self_test():
 
 def canonical_action(action):
     """A reply's action as four finite floats (what the lock compares), or a protocol error."""
+    if (not isinstance(action, list) or len(action) != 4
+            or any(type(x) not in (float, int) for x in action)):
+        raise SolverAborted("action must be a list of four finite numbers")
     try:
         return [float(x) for x in model.clip_command(action)]
     except (TypeError, ValueError, OverflowError):
