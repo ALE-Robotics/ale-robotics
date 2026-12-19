@@ -1,3 +1,11 @@
+## Current calibration
+
+The active panel is specified in fixed_panel.md and checked by select_panel.py.
+The serialized course assignments are in hidden/panel.json under the tests folder.
+The batch outcomes, retained order and comparisons are in hidden/admission.json.
+The anchor records a complete measurement of that panel. The earlier runs and
+fresh-draw calibrations below describe the historical evaluation.
+
 # Reproducing warehouse navigation
 
 A free-root Unitree G1 passes a moving shutter, stops at a blue station, turns toward the revealed outgoing aisle, passes underneath a warehouse shelf and stands at a green inspection station. The two outgoing racks physically exist before the turn cue. The agent receives genuine RGB-D and robot-local sensors and supplies 64 native SONIC V1 body codes at each 50 Hz row. The cameras, body meshes, contacts, doors and racks use the same MuJoCo trajectory throughout.

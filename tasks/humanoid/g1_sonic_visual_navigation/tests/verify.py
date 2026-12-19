@@ -39,7 +39,7 @@ from review.select_panel import job_from, world
 PHASES = ("approach", "pivot", "departure")
 METRIC = "strict_course_fraction"
 ASSETS = Path("/opt/sonic/assets")
-PANEL_HASH = "REPLACE_WITH_FROZEN_PANEL_SHA256"
+PANEL_HASH = "6d1b81aaa3b5f977a580d21f5452d8593909146678e8e80cc4a3a58462e8ea19"
 
 
 def fixed_panel(cfg):
