@@ -140,7 +140,11 @@ class GuardedSolver(Solver):
     def request(self, message):
         if self.max_processes > 0 and not self._dead:
             self._check_processes()          # more than the cap: the pack ends, run.sh is started again for the next
-        return Solver.request(self, message)
+        reply = Solver.request(self, message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            self._broken = True
+            raise SolverAborted("reset must return ok true")
+        return reply
 
     def _spawn(self):
         if not ROOT:
