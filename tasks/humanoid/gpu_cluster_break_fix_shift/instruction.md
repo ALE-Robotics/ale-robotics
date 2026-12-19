@@ -30,7 +30,11 @@ The NOC queue holds three tickets when the shift starts; a fourth arrives during
 4. **The ticket that comes in during the shift** (a fan or a second link).
 
 Every ticket is closed in the NOC with its root-cause code and the parts record (the serial numbers removed and
-installed, by position) or escalated with its evidence. At the end of the shift the pod is closed up: trays home and
+installed, by position) or escalated with its evidence. For repair record credit, submit one row per changed
+position with its correct serials. Use a slot label such as `SXM5`, `PSU3` or `FAN2` on the ticketed host.
+For transceivers include the device name, as in `gpn-a04 OSFP8` or `leaf-b01-4 port 3`. Labels ignore case
+and extra whitespace. The latest update that includes a list replaces the whole record, even if empty.
+For an escalation the record credit requires the correct escalation target and root-cause code. At the end of the shift the pod is closed up: trays home and
 latched, covers shut, rear doors shut, every PDU outlet on, failed parts in the RMA tote, nothing left lying about. The
 site handbook says what else a technician leaves in order (a locator LED left on by a previous shift; a degraded part
 nobody ticketed is reported, not touched).
