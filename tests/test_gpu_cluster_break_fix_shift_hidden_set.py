@@ -7,7 +7,7 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "gpu_cluster_break_fix_shift"
 PINS = {
     "environment/Dockerfile": "b7fcf36ab1180bfb443c7eac3fea8e6eba453214f8a1e75848c18da929367bd1",
-    "tests/anchor.json": "acffd89bc35b83422ec045c4c1726f36d7e232d586cb7a497973bfce14d266e8",
+    "tests/anchor.json": "a42ccc71c525470d4cf4faecac96f2957201844c6d108a7f8b048b74db206a95",
     "tests/cellkit/__init__.py": "f7ed390f0fc39eff342bd5fa551ed6c47ad955b2901db1693185167bc7673c82",
     "tests/cellkit/lockdown.py": "a713a867eaac37b9136cb2a4c6167720f6240ee92c780fc57fb0fe2f484c62e7",
     "tests/cellkit/netaudit.py": "e7ab773f22a95ad9a02100fa419293a0a75086f96d7f188dc240c9eb47922916",
