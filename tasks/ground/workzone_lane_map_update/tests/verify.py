@@ -38,6 +38,11 @@ def evaluate(patches, episode):
 MAX_BYTES = 16 * 1024 * 1024
 
 
+def invalid_constant(_):
+    """Reject nonstandard numeric literals even when they occur within just one site."""
+    raise ValueError("Not a JSON number")
+
+
 def read_document(home):
     flags = os.O_RDONLY | os.O_NOFOLLOW
     home_fd = os.open(home, flags | os.O_DIRECTORY)
@@ -52,7 +57,7 @@ def read_document(home):
                 data = stream.read(MAX_BYTES + 1)
                 if len(data) > MAX_BYTES:
                     raise ValueError("Submission exceeds 16 MiB")
-                return json.loads(data.decode("utf-8"))
+                return json.loads(data.decode("utf-8"), parse_constant=invalid_constant)
         finally:
             os.close(directory)
     finally:
