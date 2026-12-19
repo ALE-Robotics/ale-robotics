@@ -2,7 +2,7 @@
  "format": "hotpot_serving episode selection 1",
  "rule": "tests/review/select_set.py (module docstring)",
  "frozen": {
-  "tests/soup_grade.py": "c82e87e7abb9c1f460d9e1c4ac9d5a57f1263e09974162f189c750a0937a6290",
+  "tests/soup_grade.py": "452e8cafeaa7827ef0757a5759f570792c35e06975007125e50ae49cfa1bff92",
   "tests/episode.py": "e0c797ba01c5b99dc4d2893e234d5fe72bc92ad522e1ee645fb3fff6bcdba984",
   "tests/soup_env.py": "9bed8f5da63cc32292a6775047af32d7053a50210e4f8c774256ca9c1e11d31e",
   "tests/soup_sim.py": "fb9fa215fe799498ef7cd691f464d01bb3c75198b7b5711a91786329cdb0c9a4",
@@ -16,7 +16,7 @@
   "solution/oracle/wire_world.py": "ed74be31e1bf7e2e59a49053e66c781d6e86ed5f7da2ef98460d248de7364616",
   "solution/solve.sh": "6dd07186577834e59cdeeb057b77ffaf36e8c6c7d715f6024dd9f391162e5794"
  },
- "frozen_commit": "a5bbccb4aee06f88c6a9247d8042aca419b2b581",
+ "frozen_commit": "582bbe9d961825839819193e83b281f740d74a61",
  "draws": [
   {
    "draw": 1,
@@ -6927,6 +6927,114 @@
       "steps": 5903
      }
     ]
+   }
+  },
+  {
+   "amendment": 2,
+   "amended_utc": "2026-12-19T03:10:21Z",
+   "draw": 1,
+   "commit": "582bbe9d961825839819193e83b281f740d74a61",
+   "reason": "Apply the existing controller time budget to the final reply and its image costs before simulation. Preserve all units, episode order and reference credits.",
+   "changed": {
+    "tests/soup_grade.py": {
+     "recorded": "c82e87e7abb9c1f460d9e1c4ac9d5a57f1263e09974162f189c750a0937a6290",
+     "now": "452e8cafeaa7827ef0757a5759f570792c35e06975007125e50ae49cfa1bff92"
+    }
+   },
+   "frozen_before": {
+    "tests/soup_grade.py": "c82e87e7abb9c1f460d9e1c4ac9d5a57f1263e09974162f189c750a0937a6290",
+    "tests/episode.py": "e0c797ba01c5b99dc4d2893e234d5fe72bc92ad522e1ee645fb3fff6bcdba984",
+    "tests/soup_env.py": "9bed8f5da63cc32292a6775047af32d7053a50210e4f8c774256ca9c1e11d31e",
+    "tests/soup_sim.py": "fb9fa215fe799498ef7cd691f464d01bb3c75198b7b5711a91786329cdb0c9a4",
+    "tests/units.json": "2f5a9e303ab2cf4d46ccd197da52859930cfcb44c47ff1f88643a362daa76215",
+    "tests/grader_config.json": "a84d477f8b3fc1092d37de7fab2a1bdbe76cad9401d9090ed9991b34615bf710",
+    "solution/oracle/episode.py": "e0c797ba01c5b99dc4d2893e234d5fe72bc92ad522e1ee645fb3fff6bcdba984",
+    "solution/oracle/soup_env.py": "9bed8f5da63cc32292a6775047af32d7053a50210e4f8c774256ca9c1e11d31e",
+    "solution/oracle/soup_sim.py": "fb9fa215fe799498ef7cd691f464d01bb3c75198b7b5711a91786329cdb0c9a4",
+    "solution/oracle/oracle_main.py": "167f02c95c58404d8aa4c532454360b1f06df04c3f1162c15da3a25b394b44d1",
+    "solution/oracle/reference.py": "2edff2668f394ca8dd26621862014d713db58d596750628d948e8d1bdcdb32cb",
+    "solution/oracle/wire_world.py": "ed74be31e1bf7e2e59a49053e66c781d6e86ed5f7da2ef98460d248de7364616",
+    "solution/solve.sh": "6dd07186577834e59cdeeb057b77ffaf36e8c6c7d715f6024dd9f391162e5794"
+   },
+   "frozen_commit_before": "a5bbccb4aee06f88c6a9247d8042aca419b2b581",
+   "rule": "one full verify of the privileged reference on the made set as the grader runs it, with the frozen files of the commit; every episode scored credit 1.0 again",
+   "evidence": {
+    "episodes": [
+     {
+      "unit": "u4",
+      "credit": 1.0,
+      "steps": 6226,
+      "reason": "ok"
+     },
+     {
+      "unit": "u5",
+      "credit": 1.0,
+      "steps": 5876,
+      "reason": "ok"
+     },
+     {
+      "unit": "u0",
+      "credit": 1.0,
+      "steps": 6841,
+      "reason": "ok"
+     },
+     {
+      "unit": "u5",
+      "credit": 1.0,
+      "steps": 6142,
+      "reason": "ok"
+     },
+     {
+      "unit": "u2",
+      "credit": 1.0,
+      "steps": 5980,
+      "reason": "ok"
+     },
+     {
+      "unit": "u3",
+      "credit": 1.0,
+      "steps": 6750,
+      "reason": "ok"
+     },
+     {
+      "unit": "u4",
+      "credit": 1.0,
+      "steps": 5020,
+      "reason": "ok"
+     },
+     {
+      "unit": "u0",
+      "credit": 1.0,
+      "steps": 6921,
+      "reason": "ok"
+     },
+     {
+      "unit": "u1",
+      "credit": 1.0,
+      "steps": 6370,
+      "reason": "ok"
+     },
+     {
+      "unit": "u2",
+      "credit": 1.0,
+      "steps": 5658,
+      "reason": "ok"
+     },
+     {
+      "unit": "u1",
+      "credit": 1.0,
+      "steps": 5798,
+      "reason": "ok"
+     },
+     {
+      "unit": "u3",
+      "credit": 1.0,
+      "steps": 5903,
+      "reason": "ok"
+     }
+    ],
+    "run": "validate-07980c7f",
+    "engine": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c"
    }
   }
  ]
