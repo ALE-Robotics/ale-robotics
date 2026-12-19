@@ -3,5 +3,6 @@
   "direction": "higher",
   "value": 1.0,
   "full_at": 1.0,
-  "source": "TASL channelized single-island workzone oracle, validate-296157a2, episode grounded-intelligence-initiative.workzone_lane_map_update-oracle-c3e9c607, workzone_update_success = 1.0; ALE bfb75050aca2c54b45c5ab23bae6028a834a468a."
+  "source": "Clean reference on the complete fixed panel, commit 177ddc15bedc, 2026-12-19, run validate-db514154. The measured workzone_update_success was 1.0.",
+  "note": "A deterministic evaluation compares the static answer with the true route constraints. The reference must satisfy every changed and unchanged site. The two fractions multiply and the review line is 1."
 }
