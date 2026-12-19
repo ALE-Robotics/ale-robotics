@@ -43,8 +43,8 @@ network_mode = "no-network"
 # verify: eight orders over the wire. The reference controller's whole grading run takes a few minutes. Each order
 # has a budget of controller time (controller_budget_s = 675 s: the grader's waits for the controller plus a fixed
 # charge per image asked for; tests/grader_config.json); the simulator's own time is not charged. wall_cap_s =
-# 13200 s is the grader's safety net on a slow machine, hard_deadline_s = 13800 s its last resort (it writes the
-# verdict from the orders finished so far), and the timeout leaves room above both.
+# 13200 s is the grader's safety net on a slow machine, hard_deadline_s = 13800 s its last resort.
+# Both stop verification as a task error with no score. The stage timeout leaves room above both.
 [verifier]
 timeout_sec = 14400
 environment_mode = "separate"

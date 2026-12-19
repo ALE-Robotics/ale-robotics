@@ -258,7 +258,7 @@ time your own answers take. That wait is your controller's own reading and compu
 its reply, timed on the grading machine: the same controller uses up more of its budget on a slower machine, so
 leave a margin. Work your code does outside that window (between its reply and the next request) is not
 charged; it runs on the task's 4 CPUs, which it shares with the simulator, and whatever slows the simulator
-down slows only the run. Outside the budgets there is only a safety net: a grading run that is still going after 13,200 s
-of wall time stops, and the order under way and those after it score 0. That is far more than the simulator and
-the renderer need: on the machine this task was validated on they took about 5 ms per control step and 0.02 to
+down slows only the run. The verifier checks its own wall clock between operations at 13,200 s.
+A separate watchdog stops a stalled run at 13,800 s. Reaching either limit is a task error with no score.
+On the validation machine, simulation took about 5 ms per control step and rendering took 0.02 to
 0.03 s per camera image.

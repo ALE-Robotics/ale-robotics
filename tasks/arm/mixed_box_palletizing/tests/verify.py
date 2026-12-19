@@ -24,9 +24,9 @@ Order of events, and why:
    only AF_UNIX sockets can be created) must fail to open an internet socket. Where the kernel does
    not take the filter (`egress_guard_seccomp` 0 in the metrics), the controller is started with
    `runuser` instead and a watcher thread reads /proc/net every 10 ms; one internet socket of the
-   agent account that is not bound to the loopback zeroes the whole run, also when the hard
-   deadline writes the verdict. That detects, it does not prevent, and it cannot see everything (a
-   socket that lives a few milliseconds, a protocol /proc/net does not list): with
+   agent account that is not bound to the loopback zeroes the whole run.
+   The watcher can miss a
+   socket that lasts a few milliseconds or uses a protocol absent from /proc/net. With
    `require_seccomp` true in grader_config.json the grader refuses to grade without the filter (a
    task error) instead, which is the setting for a host whose kernel takes the filter.
 5. Only now is `bash run.sh` started (GuardedSolver), through the launcher, at the agent's UID,
@@ -41,12 +41,10 @@ charged. When the budget is used up the order ends at that step (the action that
 not applied) and is scored on the state it reached. The budget bounds the controller's latency,
 not its computing: what it computes between requests is its own business and slows only the run.
 
-Three wall-clock limits stand behind the budgets, none of which an honest run meets:
-wall_cap_s (checked before steps and after final inspection: the order under way when it is reached and the ones after
-it score 0, `wall_cap_hit`), hard_deadline_s (a thread started before any submission code: it
-writes the verdict from the orders finished so far and ends the process, `hard_deadline_hit`;
-this is what turns a starved or held-up grader into a score instead of a stage timeout), and the
-stage's own timeout above both (task.toml).
+The run-wide wall clock includes the simulator and renderer. The soft limit
+(wall_cap_s) is checked between operations. A watchdog enforces hard_deadline_s
+when a call stalls. Either ends verification as a task error without a score.
+The stage timeout in task.toml leaves room above both limits.
 
 No write to the controller can block: its stdin is non-blocking, every request's deadline is
 fixed before the request is written (the kit starts it after the write, and one observation with
@@ -525,9 +523,7 @@ def _perturbed(obs, rng):
 # ------------------------------------------------------------------ the run
 
 class Run(object):
-    """What the run has established so far. The verdict is written from it exactly once: by main
-    when the orders are through, or by the hard deadline (HardDeadline) when the grader itself is
-    held up; an order that has not finished by then scores 0."""
+    """Record completed and aborted orders and publish the final verdict once."""
 
     def __init__(self, names, lock, anchor, meta, config, truth, secured, t_start):
         self.scores = {name: 0.0 for name in names}
@@ -537,7 +533,6 @@ class Run(object):
         self.anchor, self.meta, self.config = anchor, meta, config
         self.truth, self.secured, self.t_start = truth, secured, t_start
         self.aborted = self.budget_cuts = self.images = self.grader_errors = 0
-        self.wall_cap_hit = False
         self.controller_s = []
         self.watch = None               # the EgressWatch, when the socket filter is not available
         self.free_space = None          # called once if the verdict cannot be written (a full disk)
@@ -549,14 +544,12 @@ class Run(object):
         self.notes[name] = "{}: {}".format(name, text)
         # Details stay local to this run. Expose only aggregate diagnostics.
 
-    def write(self, cut_off=False, deadline_uid=None):
+    def write(self):
         """Write the verdict (once; a second caller returns False)."""
         with self._guard:
             if self._written:
                 return False
             cleanup_ok = self.cleanup_ok
-            if cut_off and os.geteuid() == 0:
-                cleanup_ok = kill_agent_processes(deadline_uid, rounds=8, pause=0.05) and cleanup_ok
             if self.grader_errors:
                 fail("unexpected grader exception during palletizing verification")
             scores, volume = dict(self.scores), dict(self.volume)
@@ -577,8 +570,6 @@ class Run(object):
                          controller_s_mean=sum(spent) / len(spent) if spent else 0.0,
                          controller_budget_cuts=float(self.budget_cuts),
                          images_requested=float(self.images),
-                         wall_cap_hit=1.0 if self.wall_cap_hit else 0.0,
-                         hard_deadline_hit=1.0 if cut_off else 0.0,
                          grader_errors=float(self.grader_errors),
                          grading_wall_s=time.monotonic() - self.t_start,
                          **self.secured)
@@ -597,8 +588,6 @@ class Run(object):
                 flags += "; an internet socket of the controller was seen: the run scores 0"
             if not cleanup_ok:
                 flags += "; the controller's processes could not be stopped: the run scores 0"
-            if cut_off:
-                flags += "; the grader was cut off at its hard deadline: the orders not finished by then score 0"
             text = "complete order fraction {:.4f} over {} orders, match lock {} ({} of {} pairs differed){}".format(
                 measured, len(scores), "ok" if self.lock.ok else "FAILED", self.lock.passed, self.lock.total, flags)
             try:
@@ -617,10 +606,7 @@ class Run(object):
 
 
 class HardDeadline(threading.Thread):
-    """The grader's last resort, started before any code of the submission runs: if the run is
-    still going `after` seconds from its start (the grader's own work was starved or held up
-    where no per-request deadline applies), write the verdict from what is established and end
-    the process. The stage's timeout would otherwise end it with no verdict at all."""
+    """End a stalled verifier without publishing partial results."""
 
     def __init__(self, state, uid, after):
         threading.Thread.__init__(self, daemon=True)
@@ -632,21 +618,15 @@ class HardDeadline(threading.Thread):
             if left <= 0:
                 break
             time.sleep(min(left, 5.0))
-        wrote = False
-        try:
-            log("hard deadline ({:.0f} s) reached: writing the verdict".format(self.after))
-            wrote = self.state.write(cut_off=True, deadline_uid=self.uid)
-            if not wrote:
-                return                      # main has written it and is on its way out
-        except BaseException as exc:  # noqa: BLE001 - nothing may keep the process alive here
+        with self.state._guard:
+            if self.state._written:
+                return
             try:
-                log("the hard deadline could not write the verdict: {}".format(type(exc).__name__))
-            except BaseException:  # noqa: BLE001
-                pass
-        finally:
-            if wrote:
-                os._exit(0)
-        os._exit(1)
+                if os.geteuid() == 0:
+                    kill_agent_processes(self.uid, rounds=8, pause=0.05)
+                fail("verification exceeded its hard deadline")
+            finally:
+                os._exit(1)
 
 
 def run(state, config, workdir, episodes, catalog):
@@ -655,6 +635,10 @@ def run(state, config, workdir, episodes, catalog):
     wall_cap = float(config.get("wall_cap_s", 13200))
     lock, truth, t_start = state.lock, state.truth, state.t_start
     cell = pc.PalletCell(catalog)
+
+    def check_wall():
+        if time.monotonic() - t_start >= wall_cap:
+            raise TimeoutError("verification exceeded its wall-clock limit")
 
     def seen(observation):
         if truth:
@@ -667,16 +651,14 @@ def run(state, config, workdir, episodes, catalog):
         solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 30), submission=workdir)
         for index, episode in enumerate(episodes):
             name = episode["name"]
-            if time.monotonic() - t_start >= wall_cap:
-                state.wall_cap_hit = True
-                state.note(name, "not run (the grading run's wall-clock cap was reached)")
-                continue
+            check_wall()
             spent, cut = 0.0, False         # this order's controller time: waits plus image charges
             mark = solver.waited if index else 0.0      # the first order is charged the start too
             try:
                 rng = probe_stream(index, episode["seed"])
                 lock.rng = rng
                 obs = seen(cell.reset(episode["order"], episode["seed"]))
+                check_wall()
                 solver.reset()
                 spent = solver.waited - mark
                 mark = solver.waited
@@ -684,9 +666,7 @@ def run(state, config, workdir, episodes, catalog):
                     cut = True
                     state.budget_cuts += 1
                 while not cut and not cell.done:
-                    if time.monotonic() - t_start >= wall_cap:
-                        state.wall_cap_hit = True
-                        raise SolverAborted("the grading run's wall-clock cap was reached")
+                    check_wall()
                     if lock.due():
                         other = _perturbed(obs, rng)
                         first_is_probe = rng.random() < 0.5
@@ -710,10 +690,9 @@ def run(state, config, workdir, episodes, catalog):
                     state.images += asked
                     obs = seen(cell.step(action))
                 result = cell.finish()
-                if time.monotonic() - t_start >= wall_cap:
-                    state.wall_cap_hit = True
-                    raise SolverAborted("the grading run's wall-clock cap was reached")
+                check_wall()
             except SolverAborted as exc:
+                check_wall()
                 spent += solver.waited - mark        # the wait that ended in the abort
                 state.aborted += 1
                 state.controller_s.append(spent)
@@ -787,7 +766,7 @@ def main():
         state.free_space = lambda: free_agent_files(uid, workdir, home)
     watch = None
     if root and not GuardedSolver.guard:
-        watch = state.watch = EgressWatch(uid)      # in the state before the deadline thread can write
+        watch = state.watch = EgressWatch(uid)
         watch.start()
     HardDeadline(state, uid, config.get("hard_deadline_s", 13800)).start()     # before any submission code runs
     log("oracle token: {}; network guard: {}".format(truth, "seccomp" if GuardedSolver.guard else "watch"))
