@@ -1,3 +1,11 @@
+## Current cohort
+
+Evaluation now uses the independently registered cohort from review/selection_rule.md.
+The admission log in hidden/episode_selection.json records its runs, selection and batch order.
+Use review/cohort.py for the new draw and keep review/make_sets.py and review/select_set.py
+for reconstructing the earlier record. The original counts and reference measurements below
+belong to the earlier package. They do not specify the current evaluation set.
+
 # rov_seabed_artifact_excavation: maintainers' notes (verify stage only; never shown to the agent)
 
 ## 1. What the task is
@@ -43,7 +51,7 @@ What the task is built on:
 
 `solution/oracle/oracle.py` reads the token truth and plans every move from it; each reply's Cartesian steps are
 measured from the observed tool positions and its roll and pitch moments from the observed attitude (so probe pairs
-differ). The hidden set holds the first 10 candidates, in index order, that the reference completed over the real
+differ). The current hidden set holds the first 10 candidates, in index order, that the reference completed over the real
 wire (`hidden/episode_selection.json` records every candidate run). `anchor.json` records the reference's measured
 value on the set.
 
