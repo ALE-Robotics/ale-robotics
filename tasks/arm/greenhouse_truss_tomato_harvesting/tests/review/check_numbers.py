@@ -59,6 +59,9 @@ def statements(C):
     f_wrist = F.camera_K("wrist")[0][0]
     stalk = 2 * max(max(c["peduncle_r"][1] for c in F.CULTIVARS.values()), M.lit("farm", "^rp = st.uniform(#, #)")[1])
     return [
+        ("within # bytes of UTF-8", (1 << 20,)),
+        ("# % must differ by more than # in some compared component",
+         (100 * C["probe_pass_fraction"], C["pair_tolerance"])),
         ("grader stops # s after it starts", (C["verifier_deadline_s"],)),
         ("# plants hang on their strings, with # trusses each", (R["plants"], R["trusses"])),
         ("a peduncle is # to # mm long and # to # mm thick. The mouth that takes it is # mm wide and # mm deep",
