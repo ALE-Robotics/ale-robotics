@@ -78,14 +78,15 @@ network_mode = "no-network"
 # runtime behavior, and episode counts are the grader's business anyway. Not
 # tests/config.json either: the engine writes its own file under that name at verify time.
 #
-# There is no admission bar in this file. `ale validate` runs the task twice: an untouched
-# sandbox must score reward 0.0, and the oracle, run in place of the agent, must score 1.0,
-# both after the engine rounds `reward` to two decimals. Either miss fails validation
-# (`untouched_nonzero`, `oracle_not_full`). The tolerance that lets an honest oracle land on
-# 1.0 under fresh hidden seeds is `full_at` in tests/anchor.json, sized from the metric's
-# measured seed-to-seed spread. See that file.
+# Controller work, including both replies of a paired request, has one 2,600 s cap.
+# Budget 16 full 6,000-period shifts (15 required plus a shift of reserve) at
+# 35 ms per period for simulation, depth, repeat rendering and account pauses.
+# This allows 3,360 s. The rehearsals used under 26 ms of non-controller time
+# per delivered post-access frame, counting even the work before access.
+# Allow 180 s for startup, arithmetic and network checks, resets and cleanup.
+# Total 6,140 s plus about 37 percent. There is no external archive to fetch.
 [verifier]
-timeout_sec = 7200
+timeout_sec = 8400
 environment_mode = "separate"
 
 [verifier.environment]

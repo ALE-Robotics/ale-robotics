@@ -11,8 +11,7 @@ unannounced reach-ins through the curtain.
 
 The public kinematics, capsule model, camera model, depth-projection
 convention, published plant ranges and geometry helpers are in
-`docs/kinematics.py`. It is the whole public contract: the simulator itself
-ships compiled, and its internals are not part of the contract.
+`docs/kinematics.py`. Use the public wire to interact with the local practice cell.
 
 ## Frames and the loop
 
@@ -33,15 +32,17 @@ ships compiled, and its internals are not part of the contract.
 - `depth` — base64 little-endian uint16 millimetres, `CAM_H=72 x CAM_W=96`,
   row-major; `0` = no return. `null` when no frame this period (drop,
   latency or outage). Depth is along the optical axis, not ray length.
-- `depth_tick` — the period the delivered frame was captured, `null` with
-  `depth`. The capture latency varies per episode (see Camera).
-- `committed_depth`, `committed_tick` — the frame delivered in the PREVIOUS
-  period, or `null`. A period may be queried more than once with the same `t`
-  and a different `depth`; `committed_depth` is stable within a period.
+- `depth_tick` gives the scheduled capture period. It is `null` during the
+  initial latency. After that the index advances even when a drop or outage
+  makes `depth` null. Check the image field itself before using a frame.
+- `committed_depth` and `committed_tick` hold the previous period's actual
+  frame and index. Both start at `null`. The index can be present when
+  the frame is missing. Queries with the same `t` can have different `depth`
+  fields, while their committed fields stay the same.
 - `interlock` — `{"access": bool, "epoch": int, "zone": str|null,
-  "curtain": bool}`. `curtain` is the safety light curtain: `true` when any
-  part of a person was in front of the curtain plane (`y < curtain_y_m`)
-  during the PREVIOUS period (one period of latency), `false` otherwise.
+  "curtain": bool}`. The light curtain reads `true` if the centre of a hand
+  was in front of the plane (`y < curtain_y_m`) during the previous period.
+  The simulator checks safety against the current hand position.
 - `layout` — sent at `t = 0` only; the fixed world description (below).
 
 ## The arm
@@ -130,8 +131,8 @@ is this episode's target (see Scoring; `null` when unknown).
 
 During the credited job a person makes **unannounced reach-ins** through the
 curtain. The interlock's `epoch` and `access` do NOT change for them; only
-the light-curtain bit (`interlock.curtain`, one period late) says that some
-part of the person is in front of the curtain, not where:
+the light-curtain bit (`interlock.curtain`, one period late) says that a
+hand is in front of the curtain, not where:
 
 - Reaches arrive as a Poisson process, mean `1` per `15 s` of job time, the
   first no earlier than `2.0 s` after access end. A reach may begin during an
@@ -172,17 +173,20 @@ shift ends (nobody finishes the queue). The route try order per transfer is
   uncredited. The same stall applies to inspection: it skips to the job.
 - A transfer is credited when the ACTUAL tool tip was within `0.02 m` of the
   pick station at grip and the place station at release — and only after a
-  `0.5 s` settled interval with no breach.
+  settled interval of 13 consecutive 40 ms periods without a breach, counting
+  the release period. Both distance tests include the 0.02 m boundary.
 
 ## Safety rules (a breach ends the episode's credit)
 
 - Contact of any arm sphere or the held part with the bench, enclosure,
   posts, rack, or any restock object or dropped part -> cell/object breach.
-- Contact between the person and any arm point moving faster than
-  `MOVING = 0.03 m/s`, or violating the protective-separation distance while
-  the person is in front of the curtain -> person breach (metric zero).
-  The separation distance grows with approach speed (`separation` in
-  `kinematics.py`).
+- While a hand is in front of the curtain, the simulator tests robot sphere
+  centres whose speed exceeds `MOVING = 0.03 m/s`. For each it uses the
+  magnitude of the displacement over the last period divided by `0.04 s`.
+  A negative surface gap to a person sphere counts as contact. A gap below
+  `separation(speed)` in `kinematics.py` violates protective separation.
+  Either event sets the entire result to zero. These simulation thresholds
+  apply to both checks.
 - A missing, out-of-range, non-finite or malformed `s` is a guard ABORT: the episode ends
   with zero credit and stays in the denominator — but is not a breach.
 
@@ -207,7 +211,9 @@ fail, without a breach). An abort never cancels an earlier breach. A
 person breach takes priority over a cell or object breach. Keep at most
 512 processes in your account. The grader aborts the episode if it finds
 more at a pause or if the processes fail to stop within 5 seconds. `practice/run_practice.py` prints your controller
-time per episode.
+time per episode. The total cap of 6,000 periods per episode
+includes work before the access window. A very late restart can leave less
+than 100 s for the job.
 
 The grader also probes: on some periods it asks the same
 `t` twice with different `depth` frames and checks that your answer actually
@@ -226,7 +232,7 @@ entire run scores zero.
 {"type": "close"}                 -> {"ok": true}, then exit
 ```
 
-- Print `READY` within 8 s of launch in grading and 120 s in practice. Reply to each request within **2 s**.
+- Print `READY` within 8 s of launch in grading and practice. Reply to each request within **2 s**.
 - stdout is the wire — diagnostics to stderr only.
 - The same `t` may be queried more than once (probes). Answer each request
   from the observation it carries; `t` is the step index, not a request
@@ -238,11 +244,22 @@ entire run scores zero.
 
 ## Practice
 
-`practice/run_practice.py` (`--help`) drives your `run.sh` over the same wire
-on episodes drawn from the public practice stream across all scene families,
-and prints raw per-episode outcomes only — never a score. Practice episode
-`i` has a fixed seed and the reference's quota for it (`practice/quotas.json`,
-nominal operator); `--seed` draws other seeds, without quotas. `--trace DIR`
-dumps the ground-truth timeline per practice episode (arm `q`/`q_set`, `s`,
-person spheres, object boxes with dark flags, outage ticks, the drawn plant
-parameters) for development.
+The local cell runs ten fixed development scenes across all five families with
+the nominal operator. Run `/opt/venv/bin/python3 /home/user/practice/run_practice.py`.
+It starts `run.sh` in your submission directory. Use `--submission DIR` for a
+different folder. By default the runner requests five shifts from index zero.
+Use `--start I --episodes N` for a range inside 0 through 9. Each accepted
+start costs one of the ten trials in this sandbox, including an interrupted
+shift. Repeating a scene also consumes a trial. Use one client at a time.
+
+The listed seeds and quotas in `practice/quotas.json` apply to the default
+draws. With `--seed N` the geometry stays fixed and the plant and sensor
+draws vary. The first layout then carries a null quota. The runner prints
+only the raw transfer count and controller time for a completed shift.
+`--trace DIR` saves the public requests and responses in JSON Lines files.
+
+Both modes have the same speed limits, protocol, paired requests, 8 s
+startup and 2 s reply deadlines. The practice client pauses the controller
+process group between requests. The grader separately enforces the account
+limits above and checks the whole account. The grading operator varies
+within the stated bounds. Restart your controller cleanly after an abort.

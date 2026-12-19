@@ -7,8 +7,9 @@ quota is the number of transfers it had credited by restartsim.QUOTA_AT_S of job
     python make_quotas.py merge <n_hidden> <n_practice>      -> scenes/hidden.json episodes,
                                                                 practice/quotas.json
 
-Hidden scenes come from hidden_<i>.json (gen_hidden.py); practice scenes are drawn the
-way run_practice.py draws them, with the nominal operator.
+The hidden and merge commands document the older contiguous draw. The current
+assignment follows selection_rule.md. Practice reads the fixed development scenes
+used by the service with its nominal operator.
 """
 
 import json
@@ -30,13 +31,11 @@ PRACTICE = os.path.join(TASK, "..", "environment", "setup", "payload", "practice
 
 
 def practice_scene(i):
-    sys.path.insert(0, PRACTICE)
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("run_practice", os.path.join(PRACTICE, "run_practice.py"))
-    rp = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault("restartsim", rs)
-    spec.loader.exec_module(rp)
-    return rp.draw_scene(i), rp.practice_seed(i)
+    """Use the exact development draw installed for the local practice service."""
+    source = os.path.join(TASK, "..", "environment", "practice_service", "practice.json")
+    with open(source) as fh:
+        row = json.load(fh)[i]
+    return row["scene"], row["seed"]
 
 
 def measure(kind, i, sub):
@@ -53,13 +52,10 @@ def measure(kind, i, sub):
     t0 = time.time()
     try:
         solver.reset()
-        if kind == "hidden":
-            res = verify.run_episode_wire(solver, lock, scene, seed, prober, None,
-                                          privileged=verify.oracle_token_ok(sub))
-        else:
-            authorized = verify.oracle_token_ok(sub)
-            res = rs.run_episode(lambda o: float(solver.act(
-                o["t"], verify.reference_observation(o, rs._PLANT) if authorized else o)), dict(scene), seed)
+        res = verify.run_episode_wire(
+            solver, lock, scene, seed, prober, None,
+            vary=kind == "hidden", privileged=verify.oracle_token_ok(sub),
+        )
     finally:
         solver.close()
     dms = np.asarray(res.get("decision_ms") or [0.0])

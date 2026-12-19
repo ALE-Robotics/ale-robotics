@@ -1,47 +1,4 @@
-# The task's environment image. The build context is `environment/` without `setup/`
-# (setup/ reaches the sandbox only when its stage runs). The final stage derives from the
-# official ALE base at an exact version: `ale lint` rejects `latest` and an untagged FROM,
-# and the task keeps this base until its author moves the tag. The engine builds the image
-# on demand and adds its own layer on top (its guest service); nothing here is pushed by
-# hand.
-#
-# What belongs here: the simulator and every stable dependency, installed for an
-# interpreter every identity can use. What must NOT be here: tests/, solution/, the
-# anchor, or anything derived from them — an image layer is readable by anyone who can
-# run the image.
-#
-# The simulator ships as a COMPILED extension only: the builder stage Cythonizes
-# sim/restartsim.py and the final stage copies just the .so, so the sim source never
-# reaches the agent (docs/spec.md publishes the contract; docs/kinematics.py carries
-# the public helpers as source).
-
-FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1 AS sim-builder
-
-COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
-
-ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
-ENV UV_PROJECT_ENVIRONMENT=/opt/venv
-ENV VIRTUAL_ENV=/opt/venv
-ENV PATH=/opt/venv/bin:$PATH
-COPY requirements.txt /tmp/requirements.txt
-RUN uv venv /opt/venv --python 3.12 \
-    && uv pip install --python /opt/venv -r /tmp/requirements.txt \
-    && uv pip install --python /opt/venv cython \
-    && chmod -R a+rX /opt/venv \
-    && { [ ! -d /opt/uv-python ] || chmod -R a+rX /opt/uv-python; }
-
-# A C toolchain for the extension; headers come from the venv's interpreter.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libc6-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY sim/restartsim.py /build/restartsim.py
-WORKDIR /build
-RUN PYINC="$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')" \
-    && cython -3 -o restartsim.c restartsim.py \
-    && gcc -shared -fPIC -O2 -I"$PYINC" restartsim.c -o restartsim.so \
-    && python3 -c "import restartsim; print('[build] compiled sim OK')"
-
+# All Python processes use this interpreter and the same pinned packages.
 FROM ghcr.io/agentslastexam/container-ubuntu22-base:0.1.1
 
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
@@ -70,14 +27,6 @@ RUN uv venv /opt/venv --python 3.12 \
 # ships a standalone CPython 3.12 (at /opt/python, behind /usr/local/bin/python3), so uv
 # links the venv against that instead of downloading one.
 
-# The compiled simulator: only the extension module, never the source, for every
-# interpreter that runs here (agent, oracle, verify). practice/run_practice.py imports
-# it as `restarts`im off this path.
-RUN mkdir -p /opt/practice && chmod a+rx /opt/practice
-COPY --from=sim-builder /build/restarts*.so /opt/practice/
-RUN chmod a+r /opt/practice/*.so
-ENV PYTHONPATH=/opt/practice
-
 # The declared artifact path (task.toml `artifacts`), owned by the agent. The engine never
 # creates an artifact path or fixes its ownership, so the image does both, and the agent
 # (or the oracle, which runs as the agent) writes its submission into it.
@@ -87,20 +36,18 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 # display it does not have.
 ENV MPLBACKEND=Agg
 
-# Fail the build early if the venv is broken — and prove the AGENT account can use it,
-# which is the exact failure the UV_PYTHON_INSTALL_DIR line above prevents.
-RUN python3 -c "import numpy; print('[image] numpy', numpy.__version__)" \
-    && python3 -c "import restartsim; print('[image] compiled sim OK')" \
-    && runuser -u user -- python3 -c "import numpy; print('[image] agent-UID import OK')" \
-    && runuser -u user -- python3 -c "import restartsim; print('[image] agent-UID sim OK')"
-
-# The build tools may leave globally writable locks. Retain their owner access only.
-RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
-
-# Keep the same defaults under the controller launcher's minimal environment.
 ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
 RUN site="$(python3 -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
     && python3 -I -c 'import os; print("import os; " + "; ".join("os.environ.setdefault(%r, %r)" % (k, os.environ[k]) for k in ("OPENBLAS_CORETYPE", "OPENBLAS_L2_SIZE", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "NPY_DISABLE_CPU_FEATURES")))' > "$site/shift_numerics.pth" \
     && chmod 0644 "$site/shift_numerics.pth" \
     && runuser -u user -- env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/home/user \
         /opt/venv/bin/python3 -I -B -W error::ImportWarning -c 'import numpy, os; from numpy._core._multiarray_umath import __cpu_features__ as cpu; assert numpy.__version__ == "2.5.4" and all(not cpu[k] for k in os.environ["NPY_DISABLE_CPU_FEATURES"].split())'
+
+# The service reads a fixed set of ten public development shifts. A controller never
+# runs in this account and no graded scenes or feasibility helpers enter this image.
+RUN useradd --system --user-group --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin restartlab \
+    && install -d -o root -g restartlab -m 0750 /opt/restartlab
+COPY --chown=root:restartlab --chmod=0440 sim/restartsim.py practice_service/practiced.py practice_service/seeds.py practice_service/practice.json /opt/restartlab/
+RUN runuser -u restartlab -- /opt/venv/bin/python3 -I -B -c 'import sys; sys.path.insert(0,"/opt/restartlab"); import practiced as p; assert len(p.json.loads((p.ROOT / "practice.json").read_bytes())) == 10' \
+    && runuser -u user -- test ! -r /opt/restartlab/practice.json \
+    && runuser -u user -- test ! -r /opt/restartlab/restartsim.py

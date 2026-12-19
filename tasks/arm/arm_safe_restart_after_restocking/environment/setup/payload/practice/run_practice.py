@@ -1,307 +1,221 @@
 #!/usr/bin/env python3
-"""Practice runner: drives a submission folder's run.sh over the same wire,
-reply deadlines, restarts and probe generator as the grader. Practice allows
-120 s to print READY. Grading allows 8 s. Practice episodes come from
-the public practice scene stream (salt "practice"), stratified across the
-scene families.
-
-Usage:
-    python3 run_practice.py [--submission PATH] [--seed N] [--episodes N]
-                            [--trace DIR]
-
-Prints raw per-episode outcomes only (family, completed/eligible, breach type
-and tick, min clearances, min person-separation margin, reaches, outages, dark
-objects, dropped parts, aborts, probe agreement). It never prints a score.
-
---trace DIR writes one ``ep<i>.npz`` per episode with the ground-truth
-timeline: arm q and q_set, s, the person's spheres, every object box with its
-dark flag, the image-outage ticks, and the episode's drawn plant parameters —
-legitimate development feedback on the public stream.
-"""
-
+"""Drive a submission against the local development cell using the documented JSON protocol."""
 import argparse
-import hashlib
 import json
 import os
-import queue
+from pathlib import Path
+import random
+import select
+import signal
+import socket
 import subprocess
-import sys
-import threading
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import restartsim as rs  # noqa: E402
-
-READY_TIMEOUT = 120.0
+ADDRESS = "/run/restartlab/practice.sock"
+READY_TIMEOUT = 8.0
 STEP_TIMEOUT = 2.0
 MAX_RESTARTS = 3
-PROBE_RATE = 0.05
-PROBE_TOL = 1e-4
-FAMILIES = ["A_blocked", "B_blocked", "clear", "low_only", "mixed"]
-SALT = "practice"
-BASE = os.path.join(HERE, "..", "docs", "layout_example.json")
+LIMIT = 1 << 20
+BUDGET = 2600.0
 
 
-class Wire(object):
-    """Minimal stand-in for the grader's solver connection."""
+def remaining(deadline):
+    delay = deadline - time.monotonic()
+    if delay <= 0:
+        raise TimeoutError("controller deadline")
+    return delay
+
+
+class Reply(dict):
+    """The decoded object and its original, bounded UTF-8 line."""
+
+    def __init__(self, fields, line):
+        super().__init__(fields)
+        self.line = line
+
+
+class Wire:
+    """The controller runs locally, under the caller, with a private process group."""
 
     def __init__(self, submission):
         self.submission = submission
         self.proc = None
-        self.lines = queue.Queue()
-        self.restarts = 0
+        self.buffer = bytearray()
+        self.launches = 0
+        self.seconds = 0.0
+
+    def _read(self, deadline):
+        while b"\n" not in self.buffer:
+            fd = self.proc.stdout.fileno()
+            if not select.select([fd], [], [], remaining(deadline))[0]:
+                raise TimeoutError("controller read deadline")
+            data = os.read(fd, 65536)
+            if not data:
+                raise RuntimeError("controller output closed")
+            self.buffer.extend(data)
+            if len(self.buffer) > LIMIT and b"\n" not in self.buffer[:LIMIT]:
+                raise RuntimeError("oversized reply")
+        if self.buffer.count(b"\n") > 8:
+            raise RuntimeError("too many pending replies")
+        end = self.buffer.index(10) + 1
+        if end > LIMIT:
+            raise RuntimeError("oversized reply")
+        self.last_line = bytes(self.buffer[:end])
+        line = self.last_line.decode("utf-8").strip()
+        del self.buffer[:end]
+        remaining(deadline)
+        return line
+
+    def _write(self, data, deadline):
+        fd = self.proc.stdin.fileno()
+        while data:
+            if not select.select([], [fd], [], remaining(deadline))[1]:
+                raise TimeoutError("controller write deadline")
+            try:
+                data = data[os.write(fd, data):]
+            except BlockingIOError:
+                continue
 
     def start(self):
-        if self.restarts > MAX_RESTARTS:
-            raise RuntimeError("solver restart budget exhausted")
-        if self.proc is not None:
-            self.stop()
+        if self.launches > MAX_RESTARTS or self.seconds >= BUDGET:
+            raise RuntimeError("restart or controller time budget exhausted")
+        self.launches += 1
+        self.buffer.clear()
+        then = time.monotonic()
+        deadline = then + min(READY_TIMEOUT, BUDGET - self.seconds)
         self.proc = subprocess.Popen(
-            ["bash", "run.sh"], cwd=self.submission,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=None, text=True, bufsize=1)
-        self.restarts += 1
-        self.lines = queue.Queue()
-        threading.Thread(target=self._pump, args=(self.proc, self.lines), daemon=True).start()
-        line = self._readline(READY_TIMEOUT)
-        if line != "READY":
-            raise RuntimeError("expected READY, got {!r}".format(line))
-
-    def _pump(self, proc, lines):
+            ["/usr/bin/nice", "-n", "19", "/bin/bash", "run.sh"],
+            cwd=self.submission,
+            env={"PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin", "HOME": "/home/user", "LANG": "C.UTF-8"},
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, start_new_session=True)
         try:
-            while lines.qsize() < 8:
-                line = proc.stdout.buffer.readline((1 << 20) + 1)
-                if not line or len(line) > 1 << 20:
-                    break
-                lines.put(line.decode("utf-8").rstrip("\n"))
-        except (OSError, ValueError):
-            pass
+            os.set_blocking(self.proc.stdin.fileno(), False)
+            for _ in range(200):
+                if self._read(deadline) == "READY":
+                    os.killpg(self.proc.pid, signal.SIGSTOP)
+                    return
+            raise RuntimeError("expected READY")
         finally:
-            lines.put(None)
+            self.seconds += time.monotonic() - then
 
-    def _readline(self, timeout):
+    def reply(self, message):
+        then = time.monotonic()
+        deadline = then + min(STEP_TIMEOUT, BUDGET - self.seconds)
+        os.killpg(self.proc.pid, signal.SIGCONT)
         try:
-            answer = self.lines.get(timeout=timeout)
-            if answer is None:
-                raise RuntimeError("controller output closed or malformed")
-            return answer
-        except queue.Empty:
-            raise RuntimeError("reply deadline exceeded")
+            self._write(message, deadline)
+            for _ in range(1000):
+                data = self._read(deadline)
+                if data:
+                    answer = json.loads(data)
+                    if not isinstance(answer, dict):
+                        raise RuntimeError("expected an object")
+                    remaining(deadline)
+                    return Reply(answer, self.last_line)
+            raise RuntimeError("too many blank lines")
+        finally:
+            self.seconds += time.monotonic() - then
+            os.killpg(self.proc.pid, signal.SIGSTOP)
 
-    def request(self, msg):
-        self.proc.stdin.write(json.dumps(msg) + "\n")
-        self.proc.stdin.flush()
-        return json.loads(self._readline(STEP_TIMEOUT))
-
-    def reset(self):
-        ack = self.request({"type": "reset"})
-        if not isinstance(ack, dict) or ack.get("ok") is not True:
-            raise RuntimeError("expected a successful reset acknowledgement")
-
-    def act(self, t, obs):
-        action = self.request({"type": "act", "t": int(t), "obs": obs})["action"]
-        if type(action) not in (int, float) or not 0 <= action <= 1:
-            raise RuntimeError("expected a speed override in [0, 1]")
-        return float(action)
-
-    def stop(self):
+    def stop(self, clean=False):
         if self.proc is None:
             return
-        try:
-            self.request({"type": "close"})
-            self.proc.wait(timeout=5)
-        except Exception:
-            self.proc.kill()
+        proc = self.proc
         self.proc = None
-
-
-def flatten(value):
-    if isinstance(value, (list, tuple)):
-        out = []
-        for v in value:
-            out.extend(flatten(v))
-        return out
-    if isinstance(value, dict):
-        out = []
-        for k in sorted(value):
-            out.extend(flatten(value[k]))
-        return out
-    return [value]
-
-
-def draw_scene(i):
-    """Episode i's practice scene: family-stratified draw on the public salt."""
-    base = json.load(open(BASE))
-    seed = int.from_bytes(hashlib.sha256(
-        "{}:{}".format(SALT, i).encode()).digest()[:8], "little")
-    rng = rs.np.random.default_rng(seed)
-    return rs.generate_scene(base, rng,
-                             family_target=FAMILIES[i % len(FAMILIES)])
-
-
-def practice_seed(i):
-    """Practice episode i's fixed seed (its quota in quotas.json is measured on it)."""
-    return int.from_bytes(hashlib.sha256(
-        "{}:seed:{}".format(SALT, i).encode()).digest()[:8], "little") >> 1
-
-
-def practice_quota(i):
-    try:
-        with open(os.path.join(HERE, "quotas.json")) as fh:
-            rows = json.load(fh)["episodes"]
-        return next(int(r["quota"]) for r in rows if r["episode"] == i)
-    except (OSError, ValueError, KeyError, StopIteration):
-        return None
-
-
-def run_episode(wire, scene, seed, prober, rng, trace=None):
-    """One episode; returns (result dict, probes_total, probes_passed)."""
-    latest = {"info": {}}
-    states = {}
-    probes = [0, 0]
-
-    def record(_k, obs, _s, info):
-        latest["info"] = info
-        if trace is not None:
-            trace["obs"].append(obs)
-            trace["s"].append(_s)
-            trace["info"].append(info)
-
-    def guard(obs):
-        t = obs["t"]
-        if (rng.random() < PROBE_RATE and prober.is_site(latest["info"], obs)):
-            st = states.get(obs["depth_tick"])
-            if st is not None:
-                tip = rs.tool_tip(rs.np.asarray(obs["q"]), rs.DH_NOM)
-                pert = prober.perturbed(obs, st, tip[:2])
-                if pert is not None:
-                    if rng.random() < 0.5:
-                        a_p = wire.act(t, pert); a_r = wire.act(t, obs)
-                    else:
-                        a_r = wire.act(t, obs); a_p = wire.act(t, pert)
-                    probes[0] += 1
-                    try:
-                        fa, fb = flatten(a_p), flatten(a_r)
-                        if len(fa) == len(fb) and max(
-                                abs(float(x) - float(y))
-                                for x, y in zip(fa, fb)) > PROBE_TOL:
-                            probes[1] += 1
-                    except (TypeError, ValueError):
-                        pass
-                    try:
-                        return float(a_r)
-                    except (TypeError, ValueError):
-                        return float("nan")
         try:
-            return float(wire.act(t, obs))
-        except (TypeError, ValueError):
-            return float("nan")
+            if clean:
+                os.killpg(proc.pid, signal.SIGCONT)
+                os.write(proc.stdin.fileno(), b'{"type": "close"}\n')
+                proc.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.stdin.close()
+            proc.stdout.close()
+            proc.wait()
 
-    try:
-        res = rs.run_episode(guard, scene, seed, record=record,
-                             render_states=states)
-    except rs.GuardAbort as exc:
-        res = exc.res
-        res["aborted"] = True
-    else:
-        res["aborted"] = False
-    res.pop("render_states", None)
-    res.pop("clearance_trace", None)
-    return res, probes[0], probes[1]
 
-
-def save_trace(path, trace, res):
-    """Dump the ground-truth timeline of one practice episode."""
-    np = rs.np
-    obs = trace["obs"]
-    persons = [i.get("person") for i in trace["info"]]
-    pmax = max([len(p["r"]) for p in persons if p] + [0])
-    pc = np.zeros((len(persons), pmax, 3))
-    pr = np.zeros((len(persons), pmax))
-    for j, p in enumerate(persons):
-        if p:
-            pc[j, :len(p["r"])] = np.asarray(p["c"])
-            pr[j] = np.asarray(p["r"])
-    truth = res.get("truth", {})
-    np.savez_compressed(
-        path,
-        q=np.asarray([o["q"] for o in obs]),
-        q_set=np.asarray([o["q_set"] for o in obs]),
-        qd=np.asarray([o["qd"] for o in obs]),
-        s=np.asarray(trace["s"]),
-        person_c=pc, person_r=pr,
-        outage=np.asarray([bool(i.get("outage")) for i in trace["info"]]),
-        objects=np.asarray([i.get("objects") for i in trace["info"]],
-                           dtype=object),
-        darks=np.asarray([i.get("darks") for i in trace["info"]],
-                         dtype=object),
-        plant=json.dumps(truth.get("plant", {})))
+def play(index, seed, reply, trace=None):
+    """A trace stores exactly the public messages seen by the controller."""
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(120)
+        s.connect(ADDRESS)
+        s.sendall((json.dumps({"episode": index, "seed": seed}) + "\n").encode())
+        with s.makefile("rb") as source:
+            while True:
+                line = source.readline(LIMIT + 1)
+                if len(line) > LIMIT or not line.endswith(b"\n"):
+                    raise RuntimeError("practice ended without a result")
+                msg = json.loads(line)
+                if "error" in msg:
+                    raise RuntimeError(msg["error"])
+                if "transfers" in msg:
+                    return msg["transfers"]
+                if msg.get("type") not in ("reset", "act"):
+                    raise RuntimeError("unexpected practice message")
+                answer = reply(line)
+                if msg["type"] == "reset":
+                    if answer.get("ok") is not True:
+                        raise RuntimeError("expected a successful reset acknowledgement")
+                else:
+                    action = answer.get("action")
+                    if type(action) not in (int, float) or not 0 <= action <= 1:
+                        raise RuntimeError("expected a speed override in [0, 1]")
+                # Reformatting a legal line can take it past the size limit.
+                if isinstance(answer, Reply):
+                    data = answer.line
+                else:
+                    data = (json.dumps(answer, allow_nan=False) + "\n").encode()
+                if len(data) > LIMIT:
+                    raise RuntimeError("oversized reply")
+                s.sendall(data)
+                if trace is not None:
+                    trace.write(line)
+                    trace.write(data)
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--submission", default="/home/user/submission")
-    ap.add_argument("--seed", type=int, default=None)
+    ap = argparse.ArgumentParser(description="Local practice, at most ten starts per sandbox.")
+    ap.add_argument("--submission", type=Path, default=Path("/home/user/submission"))
+    ap.add_argument("--seed", type=int, help="vary plant and sensor draws, with no posted quota")
+    ap.add_argument("--start", type=int, default=0, help="first practice index, zero through nine")
     ap.add_argument("--episodes", type=int, default=5)
-    ap.add_argument("--trace", default=None,
-                    help="directory for per-episode ground-truth .npz dumps")
+    ap.add_argument("--trace", type=Path, help="directory for public requests and replies in JSON Lines")
     args = ap.parse_args()
-
+    if args.start < 0 or args.episodes < 1 or args.start + args.episodes > 10:
+        ap.error("use a nonempty range within practice indices 0 through 9")
+    if not (args.submission / "run.sh").is_file():
+        ap.error("missing run.sh in the submission directory")
     if args.trace:
-        os.makedirs(args.trace, exist_ok=True)
-    rng = rs.np.random.default_rng(args.seed if args.seed is not None else
-                                   int(time.time()))
+        args.trace.mkdir(parents=True, exist_ok=True)
     wire = Wire(args.submission)
-    wire.start()
+    rng = random.Random(args.seed)
+    failed = False
     try:
-        for i in range(args.episodes):
-            scene = draw_scene(i)
-            family = scene.get("_family", "?")
-            seed = practice_seed(i) if args.seed is None else int(rng.integers(0, 2 ** 63))
-            quota = practice_quota(i) if args.seed is None else None
-            scene["_quota"] = quota
-            prober = rs.Prober(scene, rs.np.random.default_rng(seed ^ 0x9E3779B9))
-            t0 = time.time()
-            trace = {"obs": [], "s": [], "info": []} if args.trace else None
+        for i in range(args.start, args.start + args.episodes):
+            before = wire.seconds
+            if wire.proc is None:
+                wire.start()
+            seed = None if args.seed is None else rng.getrandbits(63)
+            dest = (args.trace / f"ep{i:02d}.jsonl").open("wb") if args.trace else None
             try:
-                wire.reset()
-                res, total, passed = run_episode(
-                    wire, scene, seed, prober, rng, trace=trace)
-            except Exception as exc:
-                print("ep{:02d}:{}: ABORT ({})".format(i, family, exc))
-                try:
-                    wire.start()
-                except Exception as exc2:
-                    print("solver dead: {}".format(exc2))
-                    return
-                continue
-            if args.trace:
-                save_trace(os.path.join(
-                    args.trace, "ep{:02d}.npz".format(i)), trace, res)
-            credited = sum(1 for c in res.get("credit_t", []) if c <= rs.SHIFT_S)
-            dms = res.get("decision_ms") or [0.0]
-            print("ep{:02d}:{}: credited={} quota={} success={} ctrl_ms_mean={:.1f} "
-                  "ctrl_s={:.0f}".format(
-                      i, family, credited, quota,
-                      (quota is not None and credited >= quota
-                       and not res.get("breach") and not res.get("aborted")),
-                      sum(dms) / len(dms), sum(dms) / 1000.0))
-            print("ep{:02d}:{}: completed={}/{} breach={}@{} abort={} "
-                  "routes={} retries={} skips={} hold={} probes={}/{} "
-                  "min_margin={} reaches={} outages={} dark={} dropped={} "
-                  "({:.0f}s)".format(
-                      i, family, res.get("completed"), res.get("eligible"),
-                      res.get("breach"), res.get("breach_tick"),
-                      res.get("aborted"), res.get("route_log"),
-                      res.get("retries"), res.get("skips"),
-                      res.get("hold_ticks"), passed, total,
-                      res.get("min_margin"), res.get("n_reaches"),
-                      res.get("n_outages"), res.get("n_dark"),
-                      res.get("n_dropped"), time.time() - t0))
-            print("   min_clr: {}".format(res.get("min_clr")))
+                total = play(i, seed, wire.reply, dest)
+                print(f"ep{i:02d} transfers={total} controller_s={wire.seconds - before:.3f}", flush=True)
+            except (RuntimeError, ValueError, OSError, RecursionError) as exc:
+                failed = True
+                wire.stop()
+                print(f"ep{i:02d} interrupted ({exc})", flush=True)
+            finally:
+                if dest:
+                    dest.close()
     finally:
-        wire.stop()
+        wire.stop(clean=True)
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

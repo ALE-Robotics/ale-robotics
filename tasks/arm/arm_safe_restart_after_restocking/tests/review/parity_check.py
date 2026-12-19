@@ -1,39 +1,21 @@
-"""Parity check for the task skeleton.
-
-1. tests/restartsim.py == environment/sim/restartsim.py (the image's compiled
-   copy), the two kinematics.py copies are byte-identical, the payload
-   kinematics.py equals the generated extract of the sim, and the vendored
-   robotics_grader kit is byte-identical to shared/.
-2. run_practice.py's episode loop and verify.py's run_episode_wire give
-   identical per-episode outcomes for the same scene, seed and the reference
-   guard over the wire.
-"""
-
+"""Compare the fixed practice inputs and controller-visible requests with the grader."""
 import filecmp
 import hashlib
 import json
 import os
-import random
-import shutil
-import subprocess
 import sys
-import tempfile
 
 TASK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(TASK))))
 sys.path.insert(0, TASK)
 sys.path.insert(0, os.path.join(REPO, "shared"))
 sys.path.insert(0, os.path.join(TASK, "review"))
-sys.path.insert(0, os.path.normpath(os.path.join(
-    TASK, "..", "environment", "setup", "payload", "practice")))
-
+SERVICE = os.path.join(TASK, "..", "environment", "practice_service")
+sys.path.insert(0, SERVICE)
 import restartsim as rs  # noqa: E402
 from robotics_grader import ProbeLock  # noqa: E402
 import verify  # noqa: E402
-import run_practice  # noqa: E402
-
-KEYS = ["completed", "eligible", "breach", "breach_tick", "route_log",
-        "retries", "skips", "hold_ticks", "finish_tick", "credited"]
+import practiced  # noqa: E402
 
 
 def sha(path):
@@ -79,52 +61,55 @@ def check_identity():
     return ok
 
 
+class Observed(Exception):
+    pass
+
+
+def requests(row, service, count=18):
+    """Collect a stationary prefix through either driver without changing the shift duration."""
+    messages = []
+
+    def capture(message):
+        messages.append((json.dumps(message) + "\n").encode())
+        if message["type"] == "reset":
+            return {"ok": True}
+        if message["t"] + 1 == count:
+            raise Observed
+        return {"action": 0}
+
+    class Stationary:
+        def act(self, t, obs):
+            return capture({"type": "act", "t": int(t), "obs": obs})["action"]
+
+    seed = row["seed"]
+    try:
+        if service:
+            practiced.shift(row, seed, row["quota"], capture)
+        else:
+            scene = row["scene"]
+            lock = ProbeLock(verify.seed_rng(entropy=(seed << 8) | 1), rate=0.05)
+            prober = rs.Prober(scene, rs.np.random.default_rng([seed, 101]))
+            capture({"type": "reset"})
+            verify.run_episode_wire(Stationary(), lock, scene, seed, prober, row["quota"], vary=False)
+    except Observed:
+        return messages
+    raise RuntimeError("missing stationary prefix")
+
+
 def check_loop_parity():
-    """Same scene+seed+reference guard through both episode drivers."""
-    sub = tempfile.mkdtemp(prefix="parity-sub-")
-    for f in ("guard.py", "kinematics.py"):
-        shutil.copy(os.path.join(TASK, "..", "solution", f), sub)
-    with open(os.path.join(sub, "run.sh"), "w") as fh:
-        fh.write("#!/usr/bin/env bash\ncd \"$(dirname \"$0\")\"\n"
-                 "exec {} guard.py\n".format(sys.executable))
-    scene = json.load(open(os.path.join(TASK, "scenes", "clear.json")))
-    seed = 424242
-
-    # verify.py's loop (ProbeLock from the kit, real lock object)
-    lock = ProbeLock(random.Random(9), rate=0.05, pass_fraction=0.25)
-    wire1 = run_practice.Wire(sub)
-    wire1.start()
-    try:
-        wire1.reset()
-        prober = rs.Prober(scene, rs.np.random.default_rng(1))
-        res_v = verify.run_episode_wire(wire1, lock, scene, seed, prober, vary=False)
-        probes_v = (lock.total, lock.passed)
-    finally:
-        wire1.stop()
-
-    # run_practice.py's loop
-    wire2 = run_practice.Wire(sub)
-    wire2.start()
-    try:
-        wire2.reset()
-        rng = rs.np.random.default_rng(1)
-        prober = rs.Prober(scene, rs.np.random.default_rng(1))
-        res_p, total, passed = run_practice.run_episode(
-            wire2, scene, seed, prober, rng)
-    finally:
-        wire2.stop()
-    shutil.rmtree(sub, ignore_errors=True)
-
-    ok = True
-    for k in KEYS:
-        match = res_v.get(k) == res_p.get(k)
-        ok &= match
-        print("{} field {}: verify={!r} practice={!r}".format(
-            "PASS" if match else "FAIL", k, res_v.get(k), res_p.get(k)))
-    print("probes: verify={} practice={} (drivers draw their own probe "
-          "schedules; trajectories must match, counts need not)".format(
-              probes_v, (total, passed)))
-    return ok
+    """Read the installed practice sources and compare each ordinary request with the verifier."""
+    with open(os.path.join(SERVICE, "practice.json")) as fh:
+        rows = json.load(fh)
+    if len(rows) != 10 or sha(os.path.join(SERVICE, "seeds.py")) != sha(
+            os.path.join(TASK, "robotics_grader", "seeds.py")):
+        return False
+    for row in rows:
+        first = requests(row, False)
+        if first != requests(row, True):
+            return False
+        print("matching wire prefix", row["episode"], len(first),
+              hashlib.sha256(b"".join(first)).hexdigest())
+    return True
 
 
 def main():

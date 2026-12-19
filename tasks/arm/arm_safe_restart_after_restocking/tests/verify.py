@@ -1,12 +1,12 @@
 """The grader. Runs as ROOT in the verify stage, after the agent is gone.
 
 closed_loop: this process owns the simulator (restartsim.py, staged with tests/; the agent
-practises against a compiled build of the same file) and drives the submission's guard
+practises through a local service running the same file) and drives the submission's guard
 over the JSON-lines wire, one speed override s per 40 ms period.
 
 Hidden set: tests/scenes/hidden.json, a fixed list of episodes (scene, 64-bit seed,
-quota), family-stratified on the grader's salt (tests/review/gen_hidden.py draws the
-scenes, tests/review/make_quotas.py measures the quotas). Graded episodes draw the
+quota), stratified by family. See review/selection_rule.md and hidden/admission.json
+for source order, eligibility and quotas. Graded episodes draw the
 post-restart operator's build inside the published bounds (practice uses the nominal one).
 
 Shift: after the operator's access the planner works through a queue of transfers for

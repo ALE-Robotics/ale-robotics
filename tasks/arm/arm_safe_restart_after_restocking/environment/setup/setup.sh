@@ -28,3 +28,13 @@ for entry in payload/* payload/.[!.]*; do
   [ -e "$entry" ] || continue
   chown -R "$AGENT_USER:$AGENT_USER" "$HOME_DIR/$(basename "$entry")"
 done
+
+# Only the development sandbox starts the cell. The socket carries JSON requests.
+install -d -m 0755 -o restartlab -g restartlab /run/restartlab
+setsid runuser -u restartlab -- env -i HOME=/nonexistent PATH=/opt/venv/bin:/usr/bin:/bin LANG=C.UTF-8 \
+    /opt/venv/bin/python3 -I -B /opt/restartlab/practiced.py </dev/null >/dev/null 2>&1 &
+for _ in $(seq 1 100); do
+  if [ -S /run/restartlab/practice.sock ]; then break; fi
+  sleep 0.2
+done
+test -S /run/restartlab/practice.sock
