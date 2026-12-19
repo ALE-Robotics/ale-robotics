@@ -6,7 +6,7 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "coal_heading_gas_discharge_and_power_restoration"
 PINS = {
-    "tests/anchor.json": "68ce99297bc2de07324ac8ee0dcf24c5e62c240644613fd75814ec1979df36a3",
+    "tests/anchor.json": "d0f56b1a490eb0fe1ac3938497c02b6316f10f68c18eff304708ca6d03a402b9",
     "tests/cellkit/__init__.py": "44a4f741b2fb096763ca1077daa10b94abb4072c960d08b423f53aa0405df32d",
     "tests/cellkit/lockdown.py": "a713a867eaac37b9136cb2a4c6167720f6240ee92c780fc57fb0fe2f484c62e7",
     "tests/cellkit/netaudit.py": "e7ab773f22a95ad9a02100fa419293a0a75086f96d7f188dc240c9eb47922916",
