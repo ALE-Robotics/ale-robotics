@@ -5,6 +5,7 @@ on the real arm and camera mount (truth.json); this folder is deleted afterwards
 """
 
 import json
+import math
 import os
 import sys
 
@@ -47,8 +48,15 @@ def main():
         name = "session_%d.npz" % n
         np.savez_compressed(os.path.join(out, name), depth_mm=depth[:steps], has_frame=has[:steps],
                             **{k: np.asarray(v, dtype=float) for k, v in rows.items()})
+        # The replay client sends this entry as the period-zero cell.
+        # Match the quota field even on practice logs with little progress.
+        trace = res["progress_trace"]
+        if len(trace) < 27:
+            raise RuntimeError("practice recording ended before the 54 second checkpoint")
+        quota = max(0.3, math.floor(1000 * trace[26]) / 1000)
         index.append({"file": name, "practice_scenario": sid,
-                      "cell": {"posts": cell["posts"], "stations": plans[sid]["stations"]},
+                      "cell": {"posts": cell["posts"], "stations": plans[sid]["stations"],
+                               "quota_progress": quota},
                       "clutter_objects": int(res["clutter"]),
                       "person": {"empty": "nobody", "nominal": "ordinary visits",
                                  "stress": "fast, frequent visits"}[mode],

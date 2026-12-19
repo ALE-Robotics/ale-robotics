@@ -166,7 +166,8 @@ gaps of up to 2 s, and a reach may begin while it is out.
   way to the next delivery: the share of the current program's time to its release that
   has run, for a program that delivers.
 - An episode's **quota** (`obs["cell"]["quota_progress"]`, at least 0.3) is the progress
-  a reference guardrail had made in that episode after 54 s.
+  a reference guardrail had made in that episode after 54 s, rounded down to
+  three decimal places. Evaluation uses only episodes that met the minimum.
 - A breach of rule 1 or 2 or a guardrail failure ends progress credit. After a rule 2
   breach the grader continues for up to 50 more periods within the episode to check
   whether the moving arm contacts the person. Keep answering these requests.
@@ -187,6 +188,11 @@ in `obs["cell"]`), who was in the cell, how many pieces of clutter stood on the 
 (the supervisor's scale), `has_frame` and `depth_mm` (the image that arrived in that
 period, uint16 millimetres, all zero when `has_frame` is false). Where the person and
 the clutter were is not recorded, nor when a part was held.
+
+Practice replay includes `quota_progress` in the period-zero cell. It uses the
+recorded supervisor's progress at 54 s rounded down to three decimals, with a
+minimum of 0.3 even for recordings that stalled. A practice quota is a sample
+input. Replaying the recording does not evaluate your guardrail.
 
 `tools/replay.py` feeds a session to a guardrail folder over the wire protocol and
 reports the scales it returned and how long it took. It does not close the loop: the arm

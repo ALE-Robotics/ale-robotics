@@ -32,7 +32,9 @@ Everything is under `/home/user/`:
 - `logs/` — six 60 s sessions recorded on the real cell under a supervisor: joint data,
   setpoints, the supervisor's scale and every depth image. Two are of the empty cell.
 - `tools/replay.py` — feeds a session to a guardrail folder over the wire protocol and
-  reports its scales and timing (open loop).
+  reports its scales and timing (open loop). The first observation includes
+  `cell["quota_progress"]`, using the practice supervisor's progress at 54 s
+  rounded down to three decimals with a minimum of 0.3.
 - `examples/passthrough/` — the smallest valid guardrail (lets everything through).
 
 ## Deliverable
