@@ -75,9 +75,17 @@ class Wire(object):
         threading.Thread(target=self._pump, daemon=True).start()
 
     def _pump(self):
-        for line in self.proc.stdout:
-            self._lines.put(line)
-        self._lines.put(None)
+        # Use the same byte and queue limits as evaluation.
+        try:
+            while self._lines.qsize() < 8:
+                raw = self.proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                self._lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            self._lines.put(None)
 
     def _readline(self, deadline, what):
         try:
@@ -134,11 +142,13 @@ class Wire(object):
                     continue
                 try:
                     reply = json.loads(line)
-                except ValueError:
+                except (ValueError, RecursionError):
                     raise WireError("non-JSON on stdout: {!r} (stdout is the wire; send "
                                     "diagnostics to stderr)".format(line[:120]))
                 if not isinstance(reply, dict):
                     raise WireError("reply is not a JSON object: {!r}".format(line[:120]))
+                if message.get("type") == "reset" and reply.get("ok") is not True:
+                    raise WireError("expected a successful reset acknowledgement")
                 return reply
             raise WireError("{} blank lines to one request without a reply".format(MAX_BLANK_LINES))
         finally:
