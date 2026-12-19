@@ -23,7 +23,6 @@ import json
 import math
 import os
 import sys
-import time
 
 import numpy as np
 import pandas as pd
@@ -36,7 +35,6 @@ import wristmodel as WM  # noqa: E402
 
 TRIM = 6.0           # a frame further than this many robust sigmas from the model is left out
 TRIM_FLOOR = 0.002   # rad: never trim closer than this
-RECHECK_BY = float(os.environ.get("WRIST_RECHECK_BY", 510.0))   # s since the program started
 
 
 def load(bench, cache=None):
@@ -266,10 +264,7 @@ def identify(bench, cache=None, log=True):
         s["offset"] = clock_offset(s)
     taus = servo_lag(sessions)
     (pitch, jaw1, jaw2), (mse_p, mse_1, mse_2) = fit_models(sessions)
-    # the re-fits from the model need about half a minute: not when the program is late
-    if time.time() - vision._T0 > RECHECK_BY:
-        print("[fit] behind time: no re-fits from the model", file=sys.stderr, flush=True)
-    elif recheck(sessions, (mse_p, mse_1, mse_2), geo, log):
+    if recheck(sessions, (mse_p, mse_1, mse_2), geo, log):
         (pitch, jaw1, jaw2), (mse_p, mse_1, mse_2) = fit_models(sessions)
     params = dict(tau=taus, geometry=geo, offsets={s["name"]: s["offset"] for s in sessions},
                   pitch=pitch.as_dict(), jaw1=jaw1.as_dict(), jaw2=jaw2.as_dict(),

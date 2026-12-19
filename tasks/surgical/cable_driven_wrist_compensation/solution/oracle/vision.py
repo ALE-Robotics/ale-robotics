@@ -44,9 +44,6 @@ H_FD = 1e-2                 # finite-difference step of the angles, rad (edges m
 SIGMAS_TRACK = (3.0, 1.5)
 SIGMAS_FINAL = (1.5, 0.0)
 SPARSE = 3                  # the first pass fits every SPARSE-th frame
-# Behind time (a busy machine): past LATE_S seconds before the last pass, its fits take the
-# sharp stage only. The program must answer within 600 s; on an idle sandbox it never is.
-LATE_S = float(os.environ.get("WRIST_LATE_S", 360.0))
 SIGMAS_FULL = (1.5, 0.7, 0.0)
 POSE_SIGMA = 1.5
 
@@ -803,9 +800,6 @@ def angles(bench, workers=2):
             init = np.column_stack([np.interp(s.stamp, s.stamp[good], Q[good, j])
                                     for j in range(3)])
             sigmas = SIGMAS_FINAL
-            if time.time() - _T0 > LATE_S:
-                sigmas = SIGMAS_FINAL[-1:]
-                note("behind time: one-stage fits in the last pass")
             Q, RMS, SD = track_all(s, init=init, workers=workers, sigmas=sigmas, pool=pool)
         Q = usable(Q, RMS, SD)
         note("{}: re-fitted, kept pitch {:.1%} jaw1 {:.1%} jaw2 {:.1%}".format(
