@@ -2,7 +2,7 @@
   "metric": "accepted_unit_fraction",
   "direction": "higher",
   "value": 1.0,
-  "full_at": 1.0,
-  "source": "Previous panel measurement retained for the first full validation of this replacement panel. Measured on 4d0cda8580c096dcd1116b273a68b63aecc10f8b in validate-f7237ffa. Untouched earned 0.0 and the authenticated reference earned 1.0. All six units passed all three jobs with 144 bores completed and no jams. Earlier public-interface measurements included validate-20ff39ef, validate-b1bccb5c and validate-901446b3.",
-  "note": "Only the original panel is covered by the earlier measurement. Admission uses the registered procedure in tests/review/panel.py. The fresh full reference run will measure the replacement panel."
+  "full_at": 0.98,
+  "source": "Measured on the fixed panel at 54ad84e21eb663335aeea89d6e513184cd2b5142 by validate-45550917. The untouched task measured zero and the authenticated reference measured 1.0.",
+  "note": "The accepted fraction was six of six, with all cold, warm and serviced jobs complete. The reference receives the plate registration for one charged image via the authenticated lab interface. It measures and calibrates the rest of the cell. A repeatability allowance of two percent gives 1.0 times 0.98. One lost unit gives 5/6 and fails review. The metric itself is the reward."
 }
