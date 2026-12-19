@@ -1,0 +1,18 @@
+{
+ "i": 2,
+ "seed": 1548452981879765867,
+ "started_utc": "2026-12-11T05:49:32+00:00",
+ "frozen_ok": true,
+ "where": "host",
+ "cell": "belt-station/0.2.4",
+ "python": "3.12.14",
+ "numpy": "2.5.3",
+ "mujoco": "3.16.0",
+ "tool_sha256": "c59965931278d34394d3b34b0311de7a4f4dbaaf2e28776f15c7f20086fd0749",
+ "start_contact_depth_mm": 0.0,
+ "idle_1s_max_move_mm": 0.161,
+ "belt_lowest_mm": 209.0,
+ "engine_id": "EN-65867",
+ "start_ok": true,
+ "wall_s": 3.3
+}

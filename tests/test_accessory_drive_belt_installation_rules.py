@@ -1,0 +1,154 @@
+"""accessory_drive_belt_installation: the protective stop judges the load between two bodies (the normal forces of all
+their contact points summed, over 30 N for 3 ticks running), with the finger pads excepted against everything but the
+other arm, and a pair of bodies of the two arms counted once whichever of their geoms MuJoCo lists first; the
+refused-module list of instruction.md is netaudit's exact set; the program gets the grader's numerics pin.
+
+The safety watch (`Rules._safety_tick`) is taken from tests/beltcell/rules.py by name and run against a stand-in for
+the MuJoCo model and data (contacts with given normal forces). Stdlib only: rules.py imports mujoco and numpy, which the
+host venv does not have.
+"""
+import ast
+import re
+import types
+import unittest
+from pathlib import Path
+
+TASK = Path(__file__).resolve().parents[1] / "tasks/arm/accessory_drive_belt_installation"
+RULES = TASK / "tests/beltcell/rules.py"
+PHYSICS = TASK / "tests/beltcell/physics.py"
+NETAUDIT = TASK / "tests/cellkit/netaudit.py"
+RUNNER = TASK / "tests/cellkit/runner.py"
+TEST_SH = TASK / "tests/test.sh"
+INSTRUCTION = TASK / "instruction.md"
+
+
+def _module_constant(path, name):
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if isinstance(t, ast.Name) and t.id == name:
+                    return ast.literal_eval(node.value)
+                if isinstance(t, ast.Tuple) and name in [e.id for e in t.elts if isinstance(e, ast.Name)]:
+                    vals = ast.literal_eval(node.value)
+                    return vals[[e.id for e in t.elts].index(name)]
+    raise KeyError(name)
+
+
+def _safety_tick():
+    tree = ast.parse(RULES.read_text())
+    cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Rules")
+    fn = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "_safety_tick")
+    mod = ast.Module(body=[fn], type_ignores=[])
+    cls_ids = {k: _module_constant(PHYSICS, k) for k in ("CLS_LINK", "CLS_PAD", "CLS_BELT", "CLS_WORLD")}
+
+    def mj_contact_force(m, d, i, f6):
+        f6[0] = d.contact[i].fn
+
+    g = dict(cls_ids, SAFETY=_module_constant(RULES, "SAFETY"),
+             np=types.SimpleNamespace(zeros=lambda n: [0.0] * n),
+             mujoco=types.SimpleNamespace(mj_contactForce=mj_contact_force))
+    exec(compile(mod, str(RULES), "exec"), g)
+    return g["_safety_tick"], cls_ids
+
+
+class _Cell:
+    """geoms: name -> (body, class, arm); a tick = a list of (geom a, geom b, normal force)."""
+
+    def __init__(self, cls):
+        C = cls
+        self.geoms = {"L/link6": ("L/link6", C["CLS_LINK"], 1), "L/hand": ("L/hand", C["CLS_LINK"], 1),
+                      "L/pad": ("L/left_finger", C["CLS_PAD"], 1), "R/pad": ("R/left_finger", C["CLS_PAD"], 2),
+                      "L/finger": ("L/left_finger", C["CLS_LINK"], 1),
+                      "R/link4": ("R/link4", C["CLS_LINK"], 2), "eng/face": ("engine", C["CLS_WORLD"], 0),
+                      "C/groove": ("C", C["CLS_WORLD"], 0), "belt/7": ("belt/7", C["CLS_BELT"], 0)}
+        names = list(self.geoms)
+        bodies = sorted({b for b, _, _ in self.geoms.values()})
+        self.gid = {n: i for i, n in enumerate(names)}
+        model = types.SimpleNamespace(geom_bodyid=[bodies.index(self.geoms[n][0]) for n in names],
+                                      body=lambda i: types.SimpleNamespace(name=bodies[int(i)]))
+        self.data = types.SimpleNamespace(ncon=0, contact=[], time=0.0)
+        self.rules = types.SimpleNamespace(
+            sc=types.SimpleNamespace(model=model, data=self.data, geom_class=[self.geoms[n][1] for n in names],
+                                     geom_arm=[self.geoms[n][2] for n in names]),
+            _press={}, stopped=False, stop_what=None, events=[])
+        self.rules._ev = lambda e: self.rules.events.append(e)
+
+    def tick(self, tick_fn, contacts):
+        self.data.contact = [types.SimpleNamespace(geom1=self.gid[a], geom2=self.gid[b], fn=f) for a, b, f in contacts]
+        self.data.ncon = len(contacts)
+        self.data.time += 0.01
+        tick_fn(self.rules)
+        return self.rules.stopped
+
+
+class ProtectiveStop(unittest.TestCase):
+    def setUp(self):
+        self.tick, self.cls = _safety_tick()
+
+    def run_ticks(self, contacts, n=3):
+        cell = _Cell(self.cls)
+        out = [cell.tick(self.tick, contacts) for _ in range(n)]
+        return out, cell.rules
+
+    def test_two_20N_points_between_the_same_bodies_are_a_40N_press(self):
+        out, rules = self.run_ticks([("L/link6", "eng/face", 20.0), ("L/link6", "eng/face", 20.0)])
+        self.assertEqual(out, [False, False, True])           # 3 ticks running (30 ms)
+        self.assertIn("L/link6:engine:40N", rules.stop_what)
+
+    def test_the_load_is_judged_per_pair_of_bodies(self):
+        out, _ = self.run_ticks([("L/link6", "eng/face", 20.0), ("L/link6", "C/groove", 20.0), ("L/hand", "eng/face", 20.0)])
+        self.assertEqual(out, [False, False, False])
+        out, _ = self.run_ticks([("L/hand", "belt/7", 10.0)] * 3)                   # 30 N is not more than 30 N
+        self.assertEqual(out, [False, False, False])
+        out, _ = self.run_ticks([("L/hand", "belt/7", 10.0)] * 3 + [("L/hand", "belt/7", 0.5)])
+        self.assertEqual(out, [False, False, True])
+
+    def test_a_press_must_last_three_ticks(self):
+        cell = _Cell(self.cls)
+        press = [("R/link4", "eng/face", 25.0), ("R/link4", "eng/face", 25.0)]
+        seq = [cell.tick(self.tick, c) for c in (press, press, [], press, press)]
+        self.assertEqual(seq, [False] * 5)
+
+    def test_finger_pads_are_excepted_except_against_the_other_arm(self):
+        out, _ = self.run_ticks([("L/pad", "eng/face", 60.0), ("L/pad", "belt/7", 60.0)])
+        self.assertEqual(out, [False, False, False])
+        out, rules = self.run_ticks([("L/pad", "R/pad", 20.0), ("L/pad", "R/pad", 20.0)])
+        self.assertEqual(out, [False, False, True])
+        out, _ = self.run_ticks([("R/link4", "L/pad", 31.0)])
+        self.assertEqual(out, [False, False, True])
+
+    def test_a_press_between_the_two_arms_is_one_pair_whichever_geom_comes_first(self):
+        # a finger body carries a link mesh and box pads; MuJoCo lists the box first in a box-mesh contact, so a
+        # finger pressing a link of the other arm gives points with the finger's mesh first and with the other arm's
+        # link first: they are one pair of bodies
+        out, rules = self.run_ticks([("L/finger", "R/link4", 20.0), ("L/pad", "R/link4", 20.0)])
+        self.assertEqual(out, [False, False, True])
+        self.assertIn(":40N", rules.stop_what)
+        out, _ = self.run_ticks([("L/pad", "R/pad", 16.0), ("R/pad", "L/pad", 16.0)])       # pad on pad, either order
+        self.assertEqual(out, [False, False, True])
+
+
+class Documents(unittest.TestCase):
+    def test_the_refused_modules_are_listed_exactly(self):
+        mods = _module_constant(NETAUDIT, "NETWORK_MODULES")
+        calls = _module_constant(NETAUDIT, "PROCESS_CALLS")
+        text = re.sub(r"\s+", " ", INSTRUCTION.read_text())
+        listed = text.split("the complete list:", 1)[1].split("(`multiprocessing` and `logging`", 1)[0]
+        self.assertEqual(re.findall(r"`([A-Za-z0-9_.]+)`", listed), list(mods))
+        named = text.split("no call named", 1)[1].split("as a plain name", 1)[0]
+        self.assertEqual(re.findall(r"`([A-Za-z_]+)`", named), list(calls))
+        self.assertNotIn(", ...", text)
+
+    def test_the_program_gets_the_graders_numerics_pin(self):
+        pin = _module_constant(RUNNER, "NUMERICS_PIN")
+        sh = TEST_SH.read_text()
+        for k, v in pin.items():
+            self.assertRegex(sh, r"%s=(\"%s\"|%s)( |$|\n)" % (k, re.escape(v), re.escape(v)))
+            self.assertIn("%s=%s" % (k, v if " " not in v else '"%s"' % v), re.sub(r"`", "", INSTRUCTION.read_text()))
+        tree = ast.parse(RUNNER.read_text())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "child_env")
+        self.assertIn("env.update(NUMERICS_PIN)", ast.unparse(fn))
+
+
+if __name__ == "__main__":
+    unittest.main()
