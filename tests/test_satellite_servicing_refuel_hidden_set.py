@@ -28,7 +28,7 @@ PINS = {
     "environment/commission_service/sat_env.py": "bb4fff60355861c017ffa1c2bb0e72991e104e0ca38c733f686956c72a28faea",
     "tests/sat_grade.py": "916c868c643a15ee77d36ef07d648ec7ec0b470f79ca1f11f502d8a2c8d05d01",
     "tests/sat_sim.py": "c8eb4e2f54a303556d2f3dc6a6ff0fd053eb47d6f2bd2bcae86e1b6839cadfb0",
-    "tests/verify.py": "f919eb3edf8893bf4d07700b5e283c6571d2ce50580e179afb1c38d250488e58",
+    "tests/verify.py": "22f6ae24362fc0d1111b4c3758fe1400ad4af51f9fcf24d3c9be9e893a80d2c5",
 }
 
 

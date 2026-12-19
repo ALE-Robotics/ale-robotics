@@ -19,6 +19,7 @@ import json
 import os
 import select
 import socket
+import stat
 import subprocess
 import sys
 import time
@@ -33,9 +34,9 @@ class Line(object):
         self.sock, self.buf = sock, b""
 
     def read(self, timeout=600.0):
-        deadline = time.time() + timeout
+        deadline = time.monotonic() + timeout
         while b"\n" not in self.buf:
-            left = deadline - time.time()
+            left = deadline - time.monotonic()
             if left <= 0:
                 raise RuntimeError("the commissioning service did not answer")
             r, _, _ = select.select([self.sock], [], [], left)
@@ -58,14 +59,74 @@ def connect():
     return s, Line(s)
 
 
-def ctl_read(proc, timeout):
-    r, _, _ = select.select([proc.stdout], [], [], timeout)
-    if not r:
-        raise RuntimeError("the controller did not answer within %.0f s" % timeout)
-    line = proc.stdout.readline()
-    if not line:
-        raise RuntimeError("the controller exited")
-    return line
+MAX_SUBMISSION_BYTES = 200 * 1024 * 1024
+MAX_SUBMISSION_FILES = 5000
+MAX_LINE = 1 << 22
+
+
+def valid_tree(folder):
+    """Allow a bounded tree of regular files and directories with a top-level run.sh."""
+    found_entry = False
+    size = files = directories = 0
+    stack = [(folder, 0)]
+    try:
+        if not stat.S_ISDIR(os.lstat(folder).st_mode):
+            return False
+        while stack:
+            path, depth = stack.pop()
+            with os.scandir(path) as entries:
+                for item in entries:
+                    st = item.stat(follow_symlinks=False)
+                    if stat.S_ISDIR(st.st_mode):
+                        directories += 1
+                        if directories > 5000 or depth >= 64:
+                            return False
+                        stack.append((item.path, depth + 1))
+                    elif stat.S_ISREG(st.st_mode) and st.st_nlink == 1:
+                        files += 1
+                        size += st.st_size
+                        if files > MAX_SUBMISSION_FILES or size > MAX_SUBMISSION_BYTES:
+                            return False
+                        if depth == 0 and item.name == "run.sh":
+                            found_entry = True
+                    else:
+                        return False
+    except OSError:
+        return False
+    return found_entry
+
+
+class ControllerReplies:
+    """Read a full line by one deadline, preserving buffered data across replies."""
+
+    def __init__(self, proc):
+        self.fd = proc.stdout.fileno()
+        self.pending = bytearray()
+
+    def read(self, timeout):
+        deadline = time.monotonic() + timeout
+        offset = 0
+        while True:
+            end = self.pending.find(b"\n", offset)
+            if end >= 0:
+                line = self.pending[:end + 1]
+                del self.pending[:end + 1]
+                return line.decode("utf-8")
+            offset = len(self.pending)
+            if offset > MAX_LINE:
+                raise RuntimeError("controller reply exceeds 4 MiB")
+            left = deadline - time.monotonic()
+            if left <= 0 or not select.select([self.fd], [], [], left)[0]:
+                raise RuntimeError("controller reply timed out")
+            block = os.read(self.fd, min(65536, MAX_LINE + 1 - offset))
+            if not block:
+                raise RuntimeError("controller exited before completing a line")
+            self.pending.extend(block)
+
+    def reset(self):
+        reply = json.loads(self.read(30.0))
+        if not isinstance(reply, dict) or reply.get("ok") is not True:
+            raise RuntimeError("expected a successful reset acknowledgement")
 
 
 def main():
@@ -82,9 +143,10 @@ def main():
         return
     if not a.site:
         sys.exit("--site is required (see --status for the development clients)")
+    a.submission = os.path.abspath(a.submission)
+    if not valid_tree(a.submission):
+        sys.exit("invalid submission tree or missing run.sh in %s" % a.submission)
     entry = os.path.join(a.submission, "run.sh")
-    if not os.path.isfile(entry):
-        sys.exit("no run.sh in %s" % a.submission)
     logdir = os.path.expanduser("~/commission/logs")
     os.makedirs(logdir, exist_ok=True)
     logpath = a.log or os.path.join(logdir, "session_%s.jsonl" % time.strftime("%Y%m%d_%H%M%S"))
@@ -92,14 +154,15 @@ def main():
                LANG="C.UTF-8")
     proc = subprocess.Popen(["bash", entry], cwd=a.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             universal_newlines=True, bufsize=1, env=env, start_new_session=True)
+    replies = ControllerReplies(proc)
     ctl_s = 0.0
-    t0 = time.time()
+    t0 = time.monotonic()
     try:
         while True:
-            line = ctl_read(proc, 120.0 - (time.time() - t0))
+            line = replies.read(120.0 - (time.monotonic() - t0))
             if line.strip() == "READY":
                 break
-        ctl_s += time.time() - t0
+        ctl_s += time.monotonic() - t0
         s, c = connect()
         c.send({"type": "open", "site": a.site})
         hello = c.read(120.0)
@@ -107,22 +170,24 @@ def main():
             sys.exit("not opened: %s" % hello.get("error"))
         print("session %d on client %s (%d left after this one)" % (hello["session"], a.site, hello["sessions_left"]),
               file=sys.stderr)
-        t1 = time.time()
+        t1 = time.monotonic()
         proc.stdin.write(json.dumps({"type": "reset"}) + "\n")
         proc.stdin.flush()
-        ctl_read(proc, 30.0)
-        ctl_s += time.time() - t1
+        replies.reset()
+        ctl_s += time.monotonic() - t1
         msg = c.read()
         t = 0
         with open(logpath, "w") as lg:
             while True:
                 obs = msg["obs"]
-                t1 = time.time()
+                t1 = time.monotonic()
                 proc.stdin.write(json.dumps({"type": "act", "t": t, "obs": obs}) + "\n")
                 proc.stdin.flush()
-                reply = json.loads(ctl_read(proc, 30.0))
-                ctl_s += time.time() - t1
-                action = reply.get("action") if isinstance(reply, dict) else None
+                reply = json.loads(replies.read(30.0))
+                ctl_s += time.monotonic() - t1
+                if not isinstance(reply, dict) or "action" not in reply:
+                    raise RuntimeError("expected a controller action")
+                action = reply["action"]
                 rec = {"t": t, "action": action}
                 for k in ("nav", "fuel", "arm", "tool", "gripper_closed", "latch", "tool_temp", "transferred_s"):
                     rec[k] = obs.get(k)
