@@ -34,11 +34,14 @@ def test_verifier_preserves_other_layouts(monkeypatch, provenance, token, failed
     monkeypatch.setattr(verify, 'IsolatedSolver', Solver)
     monkeypatch.setattr(verify, 'TrustedReferenceSolver', Solver)
     layouts = []
+    records = []
 
     def run(seed, other_seed, solver, lock, **kwargs):
-        assert kwargs['observe'] is (verify.reference_observation if privileged else None)
+        assert kwargs['observe'] is (verify.authenticated_observation if privileged else None)
         index = len(layouts)
         layouts.append(seed)
+        records.append(kwargs["record_path"])
+        assert kwargs["record_path"].parent.is_dir()
         if index in failed:
             raise NumericalPhysicsError('injected bad acceleration')
         return {'left': 1, 'right': 2, 'actions': 3}
@@ -54,11 +57,12 @@ def test_verifier_preserves_other_layouts(monkeypatch, provenance, token, failed
     assert metrics['episodes_aborted'] == len(failed)
     assert metrics['completion_fraction'] == pytest.approx(3 * (64-len(failed)) / 832)
     assert metrics['privileged_reference'] == metrics['oracle_token'] == int(privileged)
-    diagnostics = json.loads(extra['diagnostic'])
-    for index in failed:
-        assert diagnostics[index]['aborted'] == 'NumericalPhysicsError'
-        assert diagnostics[index]['seed'] == layouts[index]
-        assert 'injected bad acceleration' in diagnostics[index]['message']
+    # The simulated failures leave no private episode data in the public verdict.
+    assert extra["diagnostic"] == f"64 rounds, {len(failed)} aborted"
+    assert len(set(layouts)) == len(set(records)) == 64
+    assert all(not path.parent.exists() for path in records)
+    assert not any(str(seed) in json.dumps(verdict) for seed in layouts)
+    assert "injected bad acceleration" not in json.dumps(verdict)
     if len(failed) == 64:
         assert verdict['rewards']['reward'] == 0
 
