@@ -1,9 +1,9 @@
 {
- "metric": "safe_shift_success",
- "direction": "higher",
- "value": 1.0,
- "full_at": 0.98,
- "source": "Authenticated guard on 60117d73f955, full engine run validate-996e4719 on 2026-12-19. All 15 shifts met their quota with no breach. All 15 credited counts matched the recorded quotas.",
- "note": "The reference checks the actual braking floor and sensor delay. The fixed scene and perturbation schedule makes each quota repeatable. A loss of one of fifteen shifts would yield at most 14/15, below the 0.98 validation line. This check does not alter the measured reward.",
- "reference_commit": "60117d73f95590843ba52999e01ab65d0a293c60"
+  "metric": "safe_shift_success",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Clean reference on the complete fixed panel, commit c1cc98e3b15f, 2026-12-19, run validate-80f7e464. The measured safe_shift_success was 1.0.",
+  "note": "The privileged reference on the fixed panel measured 1.0. The review line for a repeatable reference is 1.0 multiplied by 0.98, or 0.98. A full validation of the recorded version must reproduce the reference. The reward is the raw safe_shift_success.",
+  "reference_commit": "c1cc98e3b15ff53a122d1b566a07b3c889ff9c42"
 }
