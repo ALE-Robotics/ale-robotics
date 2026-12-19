@@ -103,3 +103,6 @@ RUN python3 -c "import numpy, scipy, cv2, mujoco; print('[image] mujoco', mujoco
 # The engine's root helpers run in the image's working directory; the base image's is /home/user, which the agent can
 # write. A root-owned working directory keeps a module the agent leaves there from running as root.
 WORKDIR /
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +

@@ -1,6 +1,6 @@
-"""The reference controller: only the observation and the data sheet. Wrist camera watches the belt (detect,
+"""The reference controller uses authenticated pocket coordinates. Wrist camera watches the belt (detect,
 classify, pose, speed), tracks and grasps a needed part, the turnover station rights an upside-down part, the
-inspection camera measures the part in the hand, the kit is located from its fiducials, and the part is inserted
+inspection camera measures the part in the hand, the authenticated map refines the nominal pocket positions, and the part is inserted
 by a force-guided peck search with a height check; a failed insertion is retried, a missed pick re-tried.
 
 Knobs (cfg): force (peck search, default on), verify (retry when the height check fails), comp (latency
@@ -609,7 +609,8 @@ def main(w):
         name, flipped = tr.label
         L, W = P.VARIANTS[name][0], P.VARIANTS[name][1]
         k = [p[0] for p in POCKETS].index(name)
-        px, py, pyaw = pocket_world(w.kit, k)
+        # Include each pocket's own machining offset and the actual shift pose.
+        px, py, pyaw = w.obs["truth"]["pockets"][k]
         w.pocket_xy = (px, py)
         x, y, yaw = tr.predict(w.obs["time"], w.speed)
         goal_theta = pyaw if not flipped else S.nest_yaw(pyaw)

@@ -44,6 +44,8 @@ user, with the same Python and packages, no network (only Unix-domain sockets ca
 and no GPU, and talks to it over standard input and output, one JSON object per line:
 
 1. Your program prints `READY` once it is ready (within 20 s of starting).
+   Use UTF-8 and at most 1048576 bytes per line including the newline. Give one reply per request.
+   Invalid encoding, oversized lines and eight queued lines close the reader.
 2. `{"type": "reset"}` at the start of each shift: answer `{"ok": true}`.
 3. `{"type": "act", "t": <int>, "obs": <observation>}` for every control step: answer `{"action": [dx, dy, dz, dyaw,
    grip, cams, turn]}` (seven numbers; `cams` an integer from 0 to 7).
@@ -81,7 +83,7 @@ ends and keeps what is seated in its kit at that moment; `run.sh` is started aga
 
 ## How it is graded
 
-Your controller runs **12 hidden shifts** of the station (each with its own belt speed, part sequence and poses,
+Every controller runs the same **12 hidden shifts** of the station (each with its own belt speed, part sequence and poses,
 kit placement, lamp brightness and real camera mounts, drawn like the station's own; the practice shift is drawn
 the same way), one after another, with the same `run.sh` process unless it had to be restarted. Each shift has one
 kit of six pockets and eight parts on the belt (one of each variant and two spares). The graded quantity is the

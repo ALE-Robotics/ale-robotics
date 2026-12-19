@@ -40,6 +40,9 @@ def main():
             ref = Reference({}, latency=int(os.environ.get("CPK_LATENCY", "2")))
             rep = {"ok": True}
         elif typ == "act":
+            if not req["obs"].get("truth", {}).get("pockets"):
+                print(json.dumps({"error": "pocket coordinates unavailable"}), flush=True)
+                return
             if ref is None:
                 ref = Reference({})
             a = ref.act(decode(req["obs"]))

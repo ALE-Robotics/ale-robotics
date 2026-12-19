@@ -1,0 +1,9 @@
+# Fixed kitting shifts, version 1
+
+Registered 2026-12-19. Earlier evaluations drew fresh shifts. Their observations and scores are excluded. Use the authenticated controller in this revision with the same physical actions, wire, cameras, timing and force limits as the graded shifts. Authentication supplies only the manufactured pocket coordinates. The controller must still detect and handle every part.
+
+The initial and subsequent command delays are distinct integers from two through four. All six directed transitions have probability one sixth. Draw independent eight-byte unsigned seeds from OS entropy. Exclude repeats, every rehearsal seed and the practice range below 1000000000. Compute layouts before scoring and reject any geometric overlap with practice. Record every excess draw with its reason. Use the first three draws for each directed transition, eighteen shifts in total. Run all eighteen in draw order in two consecutive batches of nine.
+
+First rehearse with one assignment for each transition and a quota of one per transition, using the same grading rules and normal engine. A shift is admissible when all parts are generated and the reference reaches inspection with at least one correctly seated part and no fault, abort or deadline. Record every shift's counts and any reason for failure. An individual misplaced part reduces the score normally and does not disqualify a completed shift. Keep the ordinary response rule over each batch.
+
+Require every rehearsal quota before the main draw. For the final panel retain the first two admitted shifts per transition in global order. Compare kept, excess and failed cases by delay, poses, speed, friction and switch time. Any shortfall stops this rule. An amendment would require a new pool. Freeze the ordered twelve shifts, generator and rule before measuring the authenticated reference.

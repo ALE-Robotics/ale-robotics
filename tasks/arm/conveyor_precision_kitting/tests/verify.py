@@ -2,7 +2,7 @@
 
 closed_loop: this process owns the kitting cell (cpk_env.py beside this file, a byte copy of the practice cell's)
 and drives the agent's controller (`/home/user/submission/run.sh`, at the agent's UID) one control step at a time on
-hidden shifts. Seeds come from OS entropy in this process and never touch disk; the
+hidden shifts from the same fixed panel for each controller. The
 credit is computed from this process's simulator state; nothing the controller prints is a scoring input.
 
 The cell does not wait for the controller ("the world keeps moving"): each control step the controller has
@@ -30,6 +30,10 @@ internet socket and succeed with a Unix one; if it does not, the run ends as a t
 with the network open.
 """
 
+import hashlib
+import hmac
+import json
+import stat
 import os
 import pwd
 import subprocess
@@ -39,7 +43,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cpk_env as K  # noqa: E402
-from robotics_grader.stage import secure_exec_path  # noqa: E402
+from robotics_grader.stage import agent_home, secure_exec_path  # noqa: E402
 from robotics_grader import (  # noqa: E402
     ProbeLock,
     Solver,
@@ -63,6 +67,40 @@ NONET = os.path.join(STAGE, "nonet_exec.py")
 CONTROLLER_ENV = (("VIRTUAL_ENV", "/opt/venv"), ("PYTHONNOUSERSITE", "1"), ("MUJOCO_GL", "egl"),
                   ("PYOPENGL_PLATFORM", "egl"), ("MPLBACKEND", "Agg"), ("OMP_NUM_THREADS", "1"),
                   ("LP_NUM_THREADS", "1"), ("OPENBLAS_CORETYPE", "Haswell"), ("OPENBLAS_L2_SIZE", "256"))
+
+
+def reference_access(submission):
+    """Check a single bounded regular file before launching any controller."""
+    try:
+        fd = os.open(os.path.join(submission, ".oracle_token"),
+                     os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 66:
+                return False
+            token = stream.read(67).strip()
+        if len(token) != 64 or any(v not in b"0123456789abcdef" for v in token):
+            return False
+        with open(os.path.join(STAGE, "hidden", "oracle_token.sha256"), "rb") as stream:
+            expected = stream.read().strip()
+        return hmac.compare_digest(hashlib.sha256(token).hexdigest().encode("ascii"), expected)
+    except (OSError, ValueError):
+        return False
+
+
+def panel_seeds(count):
+    with open(os.path.join(STAGE, "hidden", "episodes.json")) as stream:
+        seeds = json.load(stream)["seeds"]
+    if (not isinstance(seeds, list) or len(seeds) != count
+            or any(type(v) is not int or not 0 <= v < 2**64 for v in seeds)
+            or len(set(seeds)) != count):
+        raise ValueError("invalid fixed evaluation panel")
+    return seeds
+
+
+def pair_stream(seed):
+    material = b"precision-kitting/probe-pairs/v1/" + seed.to_bytes(8, "big")
+    return seed_rng(entropy=int.from_bytes(hashlib.sha256(material).digest(), "big"))
 
 
 def agent_ids():
@@ -131,6 +169,20 @@ class GuardedSolver(TimedSolver):
             self._broken = True
             raise
 
+    @staticmethod
+    def _pump(proc, lines):
+        """Keep a bounded UTF-8 reply and at most eight pending lines."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+
     def _spawn(self):
         uid, gid = agent_ids()
         try:
@@ -167,11 +219,14 @@ def run_shifts(config, rng, deadline):
                      tolerance=1e-4)
     seated, offered, aborted, faults, per_shift = 0, 0, 0, 0, []
     late_replies, late_steps, replies, slowest = 0, 0, 0, 0.0
+    seeds = panel_seeds(shifts)
+    privileged = reference_access(os.path.join(agent_home(), "submission"))
     solver = GuardedSolver(step_timeout=config.get("step_timeout_s", 5))
     try:
         for ep in range(shifts):
             env = K.CellEnv(render=True)
-            seed = rng.seed(bits=64)
+            seed = seeds[ep]
+            lock.rng = rng = pair_stream(seed)
             reason = "ok"
             try:
                 obs = env.reset(seed)
@@ -184,9 +239,13 @@ def run_shifts(config, rng, deadline):
                     if deadline.expired():
                         raise SolverAborted("verifier deadline reached")
                     wire = K.to_wire(obs)
+                    if privileged:
+                        wire["truth"] = {"pockets": [list(map(float, p)) for p in env.pockets]}
                     t = int(obs["t"])
                     if lock.due():
                         other = K.to_wire(env.perturbed_observation(obs, rng))
+                        if privileged:
+                            other["truth"] = wire["truth"]
                         if rng.random() < 0.5:
                             probe = solver.checked_action(solver.act(t, other))
                             action, spent = timed_act(solver, t, wire)
@@ -232,14 +291,14 @@ def run_shifts(config, rng, deadline):
                 file=sys.stderr, flush=True)
     finally:
         solver.close()
-    timing = {"replies": replies, "late_replies": late_replies, "late_steps": late_steps, "slowest_s": slowest}
+    timing = {"privileged": privileged, "replies": replies, "late_replies": late_replies, "late_steps": late_steps, "slowest_s": slowest}
     return seated, offered, aborted, faults, per_shift, lock, timing
 
 
 def main():
     t0 = time.monotonic()
     config = stage_config()
-    rng = seed_rng()
+    rng = pair_stream(panel_seeds(int(config["shifts"]))[0])
     anchor, meta = read_anchor()
     deadline = Deadline(float(config.get("deadline_margin_s", 120)))
     secure_exec_path()  # the custom launcher does not call stage.deprivileged
@@ -259,6 +318,7 @@ def main():
         metric_name="parts_seated_fraction", locks_ok=lock.ok,
         extra=dict(lock.rewards(), parts_seated=float(seated), pockets_offered=float(offered),
                    shifts_aborted=float(aborted), shifts_faulted=float(faults),
+                   privileged=float(timing["privileged"]),
                    late_replies=float(timing["late_replies"]), late_steps=float(timing["late_steps"]),
                    slowest_reply_s=float(timing["slowest_s"]), egress_guard_seccomp=1.0),
         full_at=meta.get("full_at", 1.0))

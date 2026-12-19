@@ -5,7 +5,7 @@ account can neither read nor list it); environment/setup/setup.sh starts it befo
 that restarts it should it ever exit. cpk_env.py here is a byte copy of tests/cpk_env.py, the grader's cell.
 
 It listens on /run/kitcell/practice.sock (mode 666). A connection is one practice shift, on one of the cell's
-practice seeds (never a graded shift: graded shifts draw 64-bit seeds from the grader's entropy). Requests are JSON
+practice seeds (never a graded shift: graded shifts use a separate fixed panel). Requests are JSON
 lines {"method": ..., "params": {...}}; replies {"result": ...} or {"error": ...}:
 
     reset            -> {"obs": <wire observation>, "shifts_left": n}      (counts one shift of the window)
