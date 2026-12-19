@@ -444,10 +444,9 @@ def run_episode(cfg, seed, rn, privileged, tag):
         server = CellServer(seed, privileged=privileged, nominal=False, config=cfg, log=log)
     except Exception:  # noqa: BLE001 - the cell depends on the seed only: a build failure is the task's
         fail("%s: the cell could not be built\n%s" % (tag, traceback.format_exc()))
-    # the program's own time (the wall clock minus the cell's simulation and rendering, cellkit.wire); the privileged
-    # reference program runs inside one call (reference_run) and has its own cap
-    program_cap = float(cfg.get("privileged_program_time_cap_s", 10800.0) if privileged
-                        else cfg.get("program_time_cap_s", 3600.0))
+    # Apply the ordinary controller budget to both launch paths. The legacy privileged
+    # limit in the historical configuration is intentionally unused.
+    program_cap = float(cfg.get("program_time_cap_s", 3600.0))
     silence = float(cfg.get("silence_s", 120.0))
     proc = dirs = before = None
     record_dir(LOGS)
