@@ -9,3 +9,7 @@ The rule and evaluations appear together in the initial package. Its history alo
 ## Excavation visibility
 
 The old background plane extended through the working grid at a depth of 3 cm. It hid the lower parts of trenches as the height field changed. The surrounding floor now consists of four non-contact surfaces aligned with the frame. The height field supplies the entire interior. The exercise and evaluation copies have the same fix. A fixed-pose check in all four development sites distinguishes 9 cm and 24 cm recesses. The controller, physics, scoring and admission data are unchanged. The hashes in the selection record identify the original admission run. The repository guard pins the corrected renderer.
+
+## Grip at first contact
+
+The first step that reaches the pads now enforces the same grip limit as a holding step. A later relaxation cannot undo a fracture. Releasing a bedded find ends its pull and resets both overload counters. The tests exercise interrupted pulls and slips as well as uninterrupted overload. The solver applies the same grip as it enters the holding phase. The candidate history describes the original draw and remains immutable. Keep the original order and verify all ten graded jobs with the corrected check. The checks in `review/check_grip.py` cover closure, holding, off-axis pressure, the flaw on either side and nozzle stand-off.

@@ -98,15 +98,16 @@ The **tool point** is at (0.20, 0, 0) in link 6 on both arms. A positive rotatio
   3 mm.
 - **Grab** (arm `g`): two soft padded jaws closing along the tool's y axis, symmetric about the tool point, opening
   0 .. 0.32 (`g.jaw`, the present opening). `grip` < 0 drives the opening to 0.32 x |grip| (-1 fully open); `grip` > 0
-  closes the jaws at 0.15 m/s and, when they meet a find, squeezes it with grip x 150 N. Opening them again
-  releases what they hold. The jaws are soft: what they hold follows them with some give.
-- **Grasp rule**: closing jaws take a find when, as their opening reaches the find's width across its axis: the jaws
+  closes the jaws at 0.15 m/s. The commanded force (grip x 150 N) applies on the first step of contact and on
+  each holding step. Reducing it on the next step cannot undo a break. Zero or negative grip releases the find. The jaws are soft: what they hold follows them with some give.
+- **Grasp rule**: closing jaws take a find when the opening crosses the width across the axis plus 4 mm of pad allowance. The jaws must
   close within 25 deg of square to the find's axis, the tool point is within 0.025 of the axis, along it within the
   find's grip band (section 5), and both fingertips have room (the silt beside each contact point is not more than
   0.02 above it). Jaws that close on a find without meeting this rule press on it at a point; a squeeze above 40 %
   of its grip limit then breaks it.
 - **Holding**: the jaws hold by friction: the find slips out when the load on it (its weight in water, its inertia,
-  the silt holding it) exceeds twice the squeeze times its friction coefficient (hidden per find, 0.45-0.80).
+  the silt holding it) exceeds twice the squeeze times its friction coefficient (hidden per find, 0.45-0.80)
+  for three consecutive physics steps of 4 ms each.
 - **Calibration plate on the grab arm**: a checkerboard of 4 x 3 squares of 0.020 on link 5, centred at (0.02, 0,
   0.055) in link 5's frame, its axes those of link 5, its pattern surface 0.0065 above the centre (facing link 5's
   +z). Square (i, j) as on the boards.
@@ -135,19 +136,19 @@ Each find has hidden properties of its own, independent of the other finds and o
   base. A sideways pull counts for about half as much as a pull straight up. A find that falls back onto the silt
   settles and is held again, lightly.
 - **Lift limit**: a pull on a bedded find (through the jaws) of more than its lift limit, 45-160 N and at least 3.5
-  times its weight in water, breaks it. **Every pull weakens it**: each time the pull rises above about 15 % of the
-  present limit and falls again, the limit drops, the more the harder the pull was (a pull to near the limit costs
+  times its weight in water, breaks it after three consecutive 4 ms physics steps above that limit.
+  **Every pull weakens it.** When a pull exceeds 15 % of the present limit then drops below 5 % or the jaws let go, the limit drops, the more the harder the pull was (a pull to near the limit costs
   up to a quarter of it).
 - **Grip limit**: a squeeze above its grip limit, 35-90 N, breaks it. **Flaw**: each find has one hairline flaw, a
   dark line on its surface: on a jar's or a bowl's side wall along its axis, on a sherd's face from its centre to its
-  rim. Jaws whose contact points lie within 30 deg (round the axis) of the flaw's line, or of its opposite side,
+  rim. Jaws whose contact points lie less than 30 deg (round the axis) from the flaw's line, or of its opposite side,
   break it at 25-45 % of its grip limit.
 - **Knocks**: a find hitting something hard (the frame, any part of an arm, another find, the vehicle's basket walls
   count soft) at a speed above its impact limit, 0.25-0.45 m/s, breaks it; against the basket's padding the limit is
   2.5 times higher, against the silt twice. Any part of either arm (a tool or a link) pressing on a bedded find with a
   contact force of more than 60 % of its grip limit breaks it.
 - **The dredge**: the nozzle's mouth closer to a find's surface than its stand-off (0.025-0.045) for 0.3 s with the
-  pump running pulls it apart.
+  pump above 0.05 pulls it apart. A setting of 0.05 or less or a return to safe range restarts the timer.
 
 A broken find is lost (it stays where it is, darker). The finds' masses, sizes and limits are such that each one
 can be carried by the jaws without slipping at three quarters of its grip limit (away from its flaw), with room to

@@ -1347,7 +1347,12 @@ class World:
 
     def _drop_grasp(self):
         if self.grasp is not None:
-            self.d.eq_active[self.grasp[0].grip_eq] = 0
+            fd = self.grasp[0]
+            self.d.eq_active[fd.grip_eq] = 0
+            if fd.held and fd.broken is None:
+                self._end_pull(fd)
+        # Consecutive over-limit physics steps belong to this grasp only.
+        self.slip_n = self.over_n = 0
         self.grasp = None
         self.grasp_F = np.zeros(3)
 
@@ -1481,6 +1486,11 @@ class World:
             th = math.atan2(float(yt @ e2), float(yt @ e1))
             dth = min(abs(wrap(th - f["flaw_angle"])), abs(wrap(th + math.pi - f["flaw_angle"])))
             G = f["grip_limit"] * (f["flaw_factor"] if dth < FLAW_ZONE else 1.0)
+            # A closing command applies its squeeze for this control step too.
+            # Check before enabling the weld, even if the next command will relax it.
+            if F > G:
+                self.fracture(fd, "squeezed with %.0f N on closure" % F)
+                return None
             jb = self.arm["g"]["last"]
             pj, Rj = self.d.xpos[jb], self.d.xmat[jb].reshape(3, 3)
             self.grasp = (fd, Rj.T @ (pf - pj), Rj.T @ Rf, G)
@@ -1512,7 +1522,6 @@ class World:
             self.slip_n = 0
             self._drop_grasp()
             self.event("%s slipped out of the jaws" % fd.f["id"])
-            self._end_pull(fd)
             return
         if fd.held:
             self.over_n = self.over_n + 1 if mag > fd.lift else 0

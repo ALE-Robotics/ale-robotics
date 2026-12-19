@@ -23,7 +23,7 @@ PINS = {
     "tests/review/selection_rule.md": "eee1c08e91b29624bfbe86182edd6efadc8e86239151c28310a034fb3def63a3",
     "tests/rov_env.py": "60d4cf53ea3ed1496434bd2d005130a0ccb8a6d7b12615c74f4c5f32ddf8810f",
     "tests/rov_grade.py": "a4a3a3f865915bac0ca3ccc0bad791b931ecce0794ed0ef9b595b5e501e5d572",
-    "tests/rov_sim.py": "59be0c2c93ea38e1b3cb14fa2bf1a3f9d1fb9cd274c6fdbfd199c33d67179fd2",
+    "tests/rov_sim.py": "035a09ddf0c9fc10f1f0ed67adfd01f32004232d7a264fa99eec454c4d0e48ca",
     "tests/sites.json": "c8a1e44b7a3d7c85bdf187e6fc5c5bf0750da81e1314e846145b06aa8a93795c",
     "tests/verify.py": "e9d4c51b666332a43d3066940715b73a8a779a43a10301d411ac7067e56294da",
 }
