@@ -623,6 +623,25 @@ def _restore_modes():
             pass
 
 
+def check_arithmetic(rn):
+    """Check a trusted fixture before loading any controller for scoring."""
+    env = rn.env({"home": "/tmp", "tmp": "/tmp", "lib": "/nonexistent"})
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "LP_NUM_THREADS"):
+        if env[name] != os.environ.get(name):
+            fail("inconsistent thread count for " + name)
+    cmd = runner.wrap_limits([sys.executable] + runner.PYTHON_FLAGS + ["-W", "error::ImportWarning", "-"],
+                             cpu_s=60, user=rn.name, nonet=True)
+    try:
+        with open(os.path.join(STAGE_DIR, "numerics_check.py"), "rb") as source:
+            child = subprocess.run(cmd, cwd="/", env=env, input=source.read(), timeout=60, check=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+        expected = load_json(os.path.join(STAGE_DIR, "numerics.json"))
+        if json.loads(child.stdout) != expected:
+            fail("controller arithmetic differs from the recorded fixture")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        fail("controller arithmetic could not be checked")
+
+
 def main():
     cfg = load_json(os.path.join(STAGE_DIR, "grader_config.json"))
     rewards = dict((k, 0.0) for k in GATES + CRITERIA)
@@ -700,6 +719,8 @@ def _main_locked(cfg, rewards, metrics):
     metrics["nonet_selftest_ok"] = 1.0 if nn_ok else 0.0
     if not nn_ok:
         fail("the no-network filter for the program does not work here: " + nn_why)
+    check_arithmetic(rn)
+    metrics["numerics_ok"] = 1.0
     agent = []
     step_calls = illegal = 0
     metrics["episode_retries"] = 0.0

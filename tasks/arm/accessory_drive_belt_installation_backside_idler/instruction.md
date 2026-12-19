@@ -43,10 +43,10 @@ per-run directory with a read-only copy of your submission folder (regular files
 this environment and nothing else: `PATH` (the verify stage's, `/opt/venv/bin` first), `HOME` and `TMPDIR` / `TMP` /
 `TEMP` (the run's empty folders), `LANG=C.UTF-8`, `MPLBACKEND=Agg`, `MUJOCO_GL=osmesa`, `PYOPENGL_PLATFORM=osmesa`,
 `PYTHONPATH` = the given library `~/given/lib`, `ARB_GIVEN_DIR` = a read-only copy of `~/given`, the thread counts
-`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `LP_NUM_THREADS` = `2`, and the numerics pin
-`OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256` and `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"` (the
-grader's own process runs with the same three, so OpenBLAS and numpy take the same kernels on every x86-64 CPU; export them in your shell to
-test under the same numerics); the launcher is `python3 -B -E -s -c <bootstrap> <lib> belt` (or `bash run.sh`), with
+`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1` and `LP_NUM_THREADS=2` for rendering.
+The grader and controller both use `OPENBLAS_CORETYPE=Haswell`, `OPENBLAS_L2_SIZE=256`, `OPENCV_IPP=avx2`
+and `NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"`. The grader checks the installed numerical
+libraries in a separate process under the same launch limits before scoring. The launcher is `python3 -B -E -s -c <bootstrap> <lib> belt` (or `bash run.sh`), with
 no network (a seccomp filter refuses every socket but a Unix-domain one, for the program and everything it starts),
 and every file the program writes, its stderr included, limited to 256 MiB (a larger write kills the process). A
 request line on the wire may be at most 4 MiB, and at most two requests may wait ahead of their replies; a longer line,
@@ -84,8 +84,7 @@ Tools: Python 3.12 (`/opt/venv/bin/python3`; call it by that path, the bare `pyt
 another interpreter) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, MuJoCo 3.16. No network in your session.
 Your sandbox has 4 CPUs and 12 GB of memory, no GPU (system tools inside it, such as `nproc` or `/proc/meminfo`, may
 show the host's larger totals); the grader's sandbox has the same, shared at verify between the grader, the cell and
-your program. The numerics pin above (`OPENBLAS_CORETYPE`, `OPENBLAS_L2_SIZE`, `NPY_DISABLE_CPU_FEATURES`) is also
-set in your session's environment.
+your program. The same numerical settings and thread counts also apply to your session.
 
 ## How you are graded (verify runs the hidden engines)
 
