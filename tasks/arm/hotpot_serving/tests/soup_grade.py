@@ -193,6 +193,8 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
                     on_step()
                 action = ask(lock, solver, env, t, obs, uid, truth, clock)
                 clock.s += image_cost * bin(E.check_action(action)["cams"]).count("1")    # the images it asks for
+                if over():
+                    raise SolverAborted("controller time budget exhausted")
                 obs, done, _info = ep.step(action)
                 t += 1
                 if env.unstable():
