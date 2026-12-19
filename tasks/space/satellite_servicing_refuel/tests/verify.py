@@ -427,11 +427,7 @@ def main():
                  controller_seconds=round(clock.s, 1),
                  oracle_token=1.0 if truth else 0.0,
                  **secured)
-    per_unit = {}
-    for r in records:
-        per_unit.setdefault(r["unit"], []).append(r["credit"])
-    for unit, vals in sorted(per_unit.items()):
-        extra["score_" + unit] = sum(vals) / len(vals)
+    # Report aggregate component scores only.
     for part, vals in sorted(G.parts(records).items()):
         if vals:
             extra["part_" + part] = sum(vals) / len(vals)

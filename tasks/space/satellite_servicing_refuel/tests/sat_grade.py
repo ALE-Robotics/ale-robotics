@@ -195,9 +195,6 @@ def run_episodes(solver, episodes, units, truth, log=None, config=CONFIG, clock=
         finally:
             env.close()
         rec.update(steps=int(env.t), wall=round(time.monotonic() - t0, 1))
-        if log:
-            log("episode {} ({}): credit={:.4f} steps={} {}".format(n, uid, rec["credit"], rec["steps"],
-                                                                    rec["reason"]))
         records.append(rec)
     return records, lock
 
