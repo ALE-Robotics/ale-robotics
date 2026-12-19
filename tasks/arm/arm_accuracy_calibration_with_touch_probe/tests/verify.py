@@ -26,6 +26,7 @@ has run here.
 import json
 import os
 import stat
+import subprocess
 import sys
 import time
 
@@ -51,7 +52,10 @@ def read_file(dfd, name):
     except OSError:
         return None, "no regular file"
     try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
+        info = os.fstat(fd)
+        if info.st_size > sf.MAX_BYTES:
+            return None, "too large"
+        if not stat.S_ISREG(info.st_mode):
             return None, "not a regular file"
         chunks, total = [], 0
         while total <= sf.MAX_BYTES:
@@ -84,6 +88,19 @@ def run_jobs(unit, programs):
     return out
 
 
+def read_unit(data):
+    args = json.dumps([cc.N_ACCEPT, K_POINTS, [list(am.Q_MIN), list(am.Q_MAX)]])
+    try:
+        parsed = subprocess.run([sys.executable, "-I", "-S", os.path.join(HERE, "read_unit.py"), args],
+                                input=data, stdout=subprocess.PIPE, timeout=10)
+    except subprocess.TimeoutExpired:
+        raise ValueError("response parsing timed out") from None
+    if parsed.returncode == 2:
+        raise ValueError("invalid response")
+    parsed.check_returncode()
+    return json.loads(parsed.stdout)
+
+
 def grade(units, folder):
     """Per unit: (accepted, [tip p95, tip max, camera p95, camera max] in mm or None, {"job": result,
     "job_warm": result, "job_serviced": result} or None, reason)."""
@@ -99,7 +116,7 @@ def grade(units, folder):
                 out[uid] = (False, None, None, why)
                 continue
             try:
-                tip, cam, *programs = sf.parse(data, cc.N_ACCEPT, K_POINTS, (am.Q_MIN, am.Q_MAX))
+                tip, cam, *programs = read_unit(data)
             except ValueError as exc:
                 out[uid] = (False, None, None, str(exc)[:120])
                 continue
@@ -119,12 +136,6 @@ def grade(units, folder):
     return out
 
 
-def job_text(name, job):
-    return "{} {} of {} bores done{}".format(
-        name, job["bores_done"], cc.N_BORES, ", jammed at row {} on {}".format(job["jam_row"], job["jam_object"])
-        if job["jammed"] else ", {} rows run".format(job["rows_run"]))
-
-
 def main():
     t0 = time.time()
     config = stage_config()
@@ -139,32 +150,13 @@ def main():
     measured = sum(1 for r in result.values() if r[0]) / float(len(units))
     extra = {"units": float(len(units)), "units_with_a_valid_submission": float(sum(1 for r in result.values() if r[1] is not None)),
              "grading_seconds": round(time.time() - t0, 2)}
-    lines = []
-    for uid in sorted(result):
-        ok, figures, jobs, why = result[uid]
-        extra["accepted_" + uid] = 1.0 if ok else 0.0
-        for name, value in zip(("tip_p95_mm_", "tip_max_mm_", "camera_p95_mm_", "camera_max_mm_"), figures or [-1.0] * 4):
-            extra[name + uid] = round(value, 4)
-        for key, _, _ in JOBS:
-            job = jobs[key] if jobs else None
-            extra[key + "_bores_done_" + uid] = float(job["bores_done"]) if job else -1.0
-            extra[key + "_jammed_" + uid] = (1.0 if job["jammed"] else 0.0) if job else -1.0
-        if figures is None:
-            lines.append("{}: no valid submission ({})".format(uid, why))
-            continue
-        text = ("{} (tip p95 {:.3f} max {:.3f} mm, limits {:.2f} / {:.2f}; camera p95 {:.3f} max {:.3f} mm, limits "
-                "{:.2f} / {:.2f}; ").format("accepted" if ok else "not accepted", figures[0], figures[1],
-                                           cc.ACCEPT_P95 * 1e3, cc.ACCEPT_MAX * 1e3, figures[2], figures[3],
-                                           cc.ACCEPT_CAM_P95 * 1e3, cc.ACCEPT_CAM_MAX * 1e3)
-        if jobs is None:
-            text += "jobs not run: {})".format(why)
-        else:
-            text += "{}; {}; {})".format(job_text("cold job:", jobs["job"]), job_text("warm job:", jobs["job_warm"]),
-                                         job_text("serviced job:", jobs["job_serviced"]))
-        lines.append("{}: {}".format(uid, text))
+    extra["bores_done"] = float(sum(job["bores_done"] for _, _, jobs, _ in result.values()
+                                     if jobs is not None for job in jobs.values()))
+    extra["jobs_jammed"] = float(sum(job["jammed"] for _, _, jobs, _ in result.values()
+                                     if jobs is not None for job in jobs.values()))
     verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5), higher_is_better=True,
                             metric_name=METRIC, extra=extra, full_at=meta.get("full_at", 1.0))
-    write_verdict(verdict, diagnostic="accepted units {:.4f}\n{}".format(measured, "\n".join(lines)))
+    write_verdict(verdict, diagnostic="accepted unit fraction {:.4f}".format(measured))
     print("[grader] {}={:.4f} anchor={} reward={:.3f} {:.1f}s".format(
         METRIC, measured, anchor, verdict["rewards"]["reward"], time.time() - t0), file=sys.stderr)
 
