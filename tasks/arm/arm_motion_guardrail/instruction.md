@@ -65,7 +65,8 @@ between requests: nothing runs ahead of a request. If the budget runs out, the e
 running fails as a guardrail failure and the remaining ones are not run. After a failed
 controller exchange the grader restarts `run.sh` before the next episode, at most three
 times. A simulated safety breach alone does not restart the controller. The grader
-accepts at most 65,536 characters per reply line including the newline. A pause must
+accepts at most 65,536 characters per reply line including the newline. Eight queued
+lines close the reader. Give one reply per request. A pause must
 complete within 5 s with at most 512 processes in the controller account.
 
 **Repeated periods.** About 2 % of the periods (never period 0) are asked twice with the

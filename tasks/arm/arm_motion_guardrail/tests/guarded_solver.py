@@ -47,7 +47,7 @@ class GuardedSolver(Solver):
     @staticmethod
     def _pump(proc, lines):
         try:
-            while True:
+            while lines.qsize() < 8:
                 line = proc.stdout.readline(MAX_LINE + 1)
                 if not line or len(line) > MAX_LINE:
                     break

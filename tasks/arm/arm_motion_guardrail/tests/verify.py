@@ -305,6 +305,26 @@ def scale_of(reply):
     return min(1.0, max(0.0, s))
 
 
+def probe_stream(episode):
+    """Draw pairs independently for each episode, including after a controller restart."""
+    return seed_rng(entropy=(episode["seed"] << 8) | 37)
+
+
+def controlled_episode(guard, truth, scenario, seed, cell, mode):
+    """Keep the simulator's event record if a controller fails during the stopping interval."""
+    failures = []
+
+    def scale(obs):
+        try:
+            return scale_of(guard(obs))
+        except SolverAborted as exc:
+            failures.append(exc)
+            return float("nan")
+
+    result = guardsim.run_episode(scale, truth, scenario, seed, cell, mode=mode)
+    return result, (failures[0] if failures else None)
+
+
 def main():
     t_start = time.monotonic()
     config = stage_config()
@@ -323,7 +343,7 @@ def main():
 
     budget = float(config.get("controller_budget_s", 3000))
     min_pairs = int(config.get("probe_min_pairs", 20))
-    lock = ProbeLock(seed_rng(), rate=float(config.get("probe_rate", 0.02)),
+    lock = ProbeLock(probe_stream(episodes[0]), rate=float(config.get("probe_rate", 0.02)),
                      pass_fraction=float(config.get("probe_pass_fraction", 0.25)),
                      canonical=lambda reply: [scale_of(reply)])
     privileged = oracle_token_ok(os.path.join(agent_home(), 'submission'))
@@ -377,6 +397,7 @@ def main():
     try:
         for i, ep in enumerate(episodes):
             mode, quota = ep["mode"], ep["quota"]
+            lock.rng = probe_stream(ep)
             if budget_exhausted:
                 results.append({"breach": None, "contact": False, "parts": 0, "progress": 0.0, "mode": mode,
                                 "quota": quota,
@@ -405,16 +426,16 @@ def main():
             ctrl_ep = clock.s
             try:
                 call(solver.reset)
-                res = guardsim.run_episode(lambda obs: scale_of(guard(obs)), truth, scenario, ep["seed"],
-                                           cell_i, mode=mode)
-                res["aborted"] = False
+                res, failure = controlled_episode(guard, truth, scenario, ep["seed"], cell_i, mode)
             except SolverAborted as exc:
-                log("episode %d aborted: %s" % (i, exc))
-                budget_exhausted = isinstance(exc, BudgetExhausted) or clock.s > budget
-                # Invalid action values and pause failures arise outside Solver.request.
-                solver._broken = True
-                res = {"breach": "guardrail failed", "contact": False, "parts": 0, "progress": 0.0, "aborted": True,
+                failure = exc
+                res = {"breach": "guardrail failed", "contact": False, "parts": 0, "progress": 0.0,
                        "min_margin": float("inf"), "mean_s": 0.0, "steps": step["t"]}
+            res["aborted"] = failure is not None
+            if failure is not None:
+                log("episode %d aborted: %s" % (i, failure))
+                budget_exhausted = isinstance(failure, BudgetExhausted) or clock.s > budget
+                solver._broken = True
             res.update(mode=mode, quota=quota, not_run=False)
             res["success"] = res["breach"] is None and not res["contact"] and float(res["progress"]) >= quota
             results.append(res)

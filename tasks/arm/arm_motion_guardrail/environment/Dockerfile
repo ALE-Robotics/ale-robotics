@@ -97,3 +97,6 @@ ENV MPLBACKEND=Agg
 # which is the exact failure the UV_PYTHON_INSTALL_DIR line above prevents.
 RUN python3 -c "import numpy, scipy, cv2; print('[image] numpy', numpy.__version__, 'scipy', scipy.__version__, 'cv2', cv2.__version__)" \
     && runuser -u user -- python3 -c "import numpy, scipy, cv2; print('[image] agent-UID import OK')"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
