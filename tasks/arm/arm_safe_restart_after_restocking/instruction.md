@@ -33,6 +33,8 @@ cwd `/home/user/submission`, under your account.
 {"type": "close"}                 -> {"ok": true}, then exit
 ```
 
+Use UTF-8 with at most 1048576 bytes per line including the newline. The reader closes on
+invalid encoding, an oversized line or eight queued lines. Give one reply per request.
 Print `READY` within 8 s and answer every request within the deadline in
 `docs/spec.md`. Keep stdout clean — diagnostics go to stderr. The same `t` may
 be queried more than once with a different `depth` frame (the grader probes

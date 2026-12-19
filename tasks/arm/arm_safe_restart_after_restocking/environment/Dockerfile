@@ -93,3 +93,6 @@ RUN python3 -c "import numpy; print('[image] numpy', numpy.__version__)" \
     && python3 -c "import restartsim; print('[image] compiled sim OK')" \
     && runuser -u user -- python3 -c "import numpy; print('[image] agent-UID import OK')" \
     && runuser -u user -- python3 -c "import restartsim; print('[image] agent-UID sim OK')"
+
+# The build tools may leave globally writable locks. Retain their owner access only.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +

@@ -200,6 +200,20 @@ NONET = os.path.join(TASK_DIR, "nonet_exec.py")
 class GuardedSolver(Solver):
     """Run the controller through the same filter tested before grading."""
 
+    @staticmethod
+    def _pump(proc, lines):
+        """Keep a bounded UTF-8 reply and at most eight pending lines."""
+        try:
+            while lines.qsize() < 8:
+                raw = proc.stdout.buffer.readline((1 << 20) + 1)
+                if not raw or len(raw) > 1 << 20:
+                    break
+                lines.put(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+
     def _spawn(self):
         user = pwd.getpwnam(agent_user())
         cmd = [sys.executable, "-I", NONET, "--uid", str(user.pw_uid), "--gid", str(user.pw_gid),

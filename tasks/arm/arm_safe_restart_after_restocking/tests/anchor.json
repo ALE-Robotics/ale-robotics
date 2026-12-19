@@ -2,8 +2,8 @@
  "metric": "safe_shift_success",
  "direction": "higher",
  "value": 1.0,
- "full_at": 0.93,
- "source": "The reference's (solution/guard.py) measured safe_shift_success on the 15 hidden episodes (tests/scenes/hidden.json), driven over the wire exactly as the grader drives a submission (tests/review/grade_local.py, probes on, graded operator builds), DigitalOcean amd64 droplets, 2026-11-29: 15/15 episodes met their quotas, 0 breaches, controller time 1750 s of the 2600 s budget. The quotas themselves are the same reference's credits by 90 s of job time (tests/review/make_quotas.py), so the reference meets each with the last 10 s of the shift to spare.",
- "note": "full_at 0.93 = 14 of 15: the reference's trajectory is deterministic on a machine that computes like the measuring one; one episode of slack covers a quota lost to a last-bit numerical difference elsewhere.",
- "reference_commit": null
+ "full_at": 0.98,
+ "source": "Authenticated guard on 60117d73f955, full engine run validate-996e4719 on 2026-12-19. All 15 shifts met their quota with no breach. All 15 credited counts matched the recorded quotas.",
+ "note": "The reference checks the actual braking floor and sensor delay. The fixed scene and perturbation schedule makes each quota repeatable. A loss of one of fifteen shifts would yield at most 14/15, below the 0.98 validation line. This check does not alter the measured reward.",
+ "reference_commit": "60117d73f95590843ba52999e01ab65d0a293c60"
 }
