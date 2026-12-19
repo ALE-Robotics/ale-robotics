@@ -6,7 +6,7 @@
 # reference takes 5,000 to 6,000 control steps for one (the allowance is 6,800 to 8,400).
 #
 # Two things make it hard. The cartons tile the pallet, so an order fits only with a few millimetres between
-# neighbours (the reference keeps inside the pallet's edges and leaves 4 mm; its planner finds no room with 8 mm). And the cell is never its drawing: in every
+# neighbours (the reference allows 4 mm between adjacent footprints). And the cell is never its drawing: in every
 # order the joint zeros (up to 0.5 degrees, about 20 mm at the pad), the camera mounts (30 mm, 1.5 degrees) and
 # the pallet's pose (25 mm, 2 degrees) differ, and nothing reports them. A controller has to calibrate itself
 # from survey marks and what it sees and feels, to about a millimetre.

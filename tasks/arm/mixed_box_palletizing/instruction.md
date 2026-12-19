@@ -200,7 +200,8 @@ any of the marks, an off-centre load or a heavier carton may or may not occur in
 to between 0.48 and 0.63 m^3 (the stack may be 1.00 m high, so up to two thirds of what the pallet can hold).
 
 The practice and hidden orders come from random draws that the reference controller shipped complete.
-The hidden set uses the eight largest orders by total carton volume among those successful hidden draws.
+Most hidden draws also require a geometric packing plan with the nominal cell before the physical trial.
+The hidden set uses the eight largest orders by total carton volume among the successful physical trials.
 The controller keeps every carton inside the pallet's edges and leaves 4 mm between neighbours. An 8 mm gap can make a tight row too long. Three cartons
 of 397 mm with two gaps of 8 mm are 1207 mm on a pallet of 1200 mm. The 5 mm that a carton may reach beyond an
 edge is all the room there is on top of that.

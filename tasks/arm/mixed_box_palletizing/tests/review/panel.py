@@ -22,17 +22,23 @@ def volume(order):
     return sum(math.prod(round(x * 1000) for x in CATALOG[k]["size"]) for k in order)
 
 
-def generate(phase, key):
+def generate(phase, key, recorded=None, excluded=None):
+    """Recreate the raw stream. Recorded rejection codes permit a lightweight audit."""
+    if recorded is None:
+        from offline import feasible
+
     assert len(KINDS) == 14 and len(key) == 32
     rows = []
     for i in range(65):
 
         def word(suffix):
-            label = f"pallet-v1/{phase}/{i}/{suffix}".encode()
+            label = f"pallet-v2/{phase}/{i}/{suffix}".encode()
             return int.from_bytes(hashlib.blake2b(label, key=key, digest_size=8).digest(), "big")
 
-        seed = ((2 + PHASES.index(phase)) << 61) + word("cell") % (1 << 61)
+        seed = ((6 + PHASES.index(phase)) << 60) + word("cell") % (1 << 60)
         j = 0
+        drops = ""
+        screened = i >= 5
         for attempt in range(1, 4097):
             order = []
             while len(order) < 16 + i % 5:
@@ -41,16 +47,30 @@ def generate(phase, key):
                 if u < (2**64 // 14) * 14:
                     order.append(KINDS[u % 14])
             v = volume(order)
-            if 480_000_000 <= v <= 630_000_000:
-                break
+            if not 480_000_000 <= v <= 630_000_000:
+                drops += "V"
+                continue
+            if screened:
+                if recorded is None:
+                    rejected = not feasible(order, CATALOG)
+                else:
+                    rejected = attempt < recorded[i]["attempts"]
+                if rejected:
+                    if excluded is not None:
+                        excluded.append((i, attempt, order))
+                    drops += "G"
+                    continue
+            break
         else:
-            raise RuntimeError("volume quota unfilled")
+            raise RuntimeError("order quota unfilled")
         rows.append(
             dict(
                 ordinal=i,
                 seed=seed,
                 order=order,
                 attempts=attempt,
+                screened=screened,
+                drops=drops,
                 volume_mm3=v,
                 geometry=geometry(order, CATALOG),
             )
@@ -64,8 +84,10 @@ def load(name):
 
 def draw(phase):
     key = os.urandom(32)
-    rows = generate(phase, key)
+    excluded = []
+    rows = generate(phase, key, excluded=excluded)
     old = json.loads((TESTS / "hidden/episodes.json").read_text())
+    old.extend(load("retired_pool")["rows"])
     if phase == "scored":
         old.extend(load("rehearsal")["rows"])
     practice = json.loads((TESTS.parent / "environment/setup/lab/practice.json").read_text())
@@ -74,7 +96,18 @@ def draw(phase):
     seeds = {o["seed"] for o in old}
     assert len({r["seed"] for r in rows} - seeds) == 65
     assert len({r["geometry"] for r in rows} - seen) == 65
-    print(json.dumps(dict(phase=phase, key=key.hex(), rows=rows), indent=1))
+    assert rows == generate(phase, key, rows)
+    counts = {kind: 0 for kind in KINDS}
+    for _, _, order in excluded:
+        for k in order:
+            counts[k] += 1
+    sizes = [volume(order) for _, _, order in excluded]
+    distribution = dict(
+        count=len(excluded), kinds=counts, total_volume_mm3=sum(sizes), largest_mm3=max(sizes, default=0)
+    )
+    print(
+        json.dumps(dict(phase=phase, key=key.hex(), rows=rows, geometric_rejections=distribution), indent=1)
+    )
 
 
 def replay(phase, start):
@@ -90,7 +123,7 @@ def replay(phase, start):
     workdir = v.stage_submission(uid, gid)
     assert v.oracle_token_ok(workdir)
     pool = load(phase)
-    assert pool["rows"] == generate(phase, bytes.fromhex(pool["key"]))
+    assert pool["rows"] == generate(phase, bytes.fromhex(pool["key"]), pool["rows"])
     for row in pool["rows"][start:]:
         name = str(row["ordinal"])
         lock = v.ProbeLock(None, rate=cfg["probe_rate"], pass_fraction=cfg["probe_pass_fraction"])
