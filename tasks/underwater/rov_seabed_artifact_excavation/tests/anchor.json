@@ -1,8 +1,8 @@
 {
- "metric": "mean_episode_credit",
- "direction": "higher",
- "value": 1.0,
- "full_at": 1.0,
- "source": "Token-gated reference on the fixed evaluation set, commit bf9287632ebb, run validate-e35011b1, 2026-12-18. The clean task image measured mean_episode_credit 1.0.",
- "note": "The privileged reference completed every work order on the fixed ten-episode panel. The original selection record is historical. See review/maintenance.md for the equivalence checks. Reward is the measured mean episode credit. Requiring all ten successes preserves the existing validation line."
+  "metric": "mean_episode_credit",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Clean reference on the complete fixed panel, commit cc8b7318d927, 2026-12-19, run validate-f129568d. The measured mean_episode_credit was 1.0.",
+  "note": "The privileged reference on the fixed panel measured 1.0. The review line for a repeatable reference is 1.0 multiplied by 0.98, or 0.98. A full validation of the recorded version must reproduce the reference. The reward is the raw mean_episode_credit."
 }
