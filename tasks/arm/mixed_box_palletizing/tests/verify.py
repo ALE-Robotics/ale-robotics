@@ -794,11 +794,11 @@ def main():
     first_start_failed = None
     try:
         run(state, config, workdir, episodes, catalog)
-    except (SolverMissing, SolverAborted) as exc:       # no run.sh, or no READY at the first start
-        first_start_failed = str(exc)[:200]
+    except (SolverMissing, SolverAborted):             # no run.sh, or no READY at the first start
+        first_start_failed = "controller startup failed before READY"
     except Exception as exc:  # noqa: BLE001 - clean up before reporting a task error
         state.grader_errors += 1
-        log("the run ended in {}: {}".format(type(exc).__name__, str(exc)[:200]))
+        log("the run ended in {}".format(type(exc).__name__))
     state.cleanup_ok = kill_agent_processes(uid) if root else True
     if watch is not None:
         watch.stop()

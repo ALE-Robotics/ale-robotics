@@ -16,7 +16,7 @@
 # with observations only. Graded (tests/verify.py, separate verifier sandbox): the controller is driven over a
 # stdio wire through eight hidden orders of hidden cartons; after each order the pallet goes through a tilt test.
 # The metric is the fraction of the orders that ship complete (every carton ships, undamaged, inside the real
-# pallet's edges); reward = clamp(metric / anchor / full_at, 0, 1) (tests/anchor.json). The reference is
+# pallet's edges). This fraction is the reward when the grading checks pass. The reference is
 # privileged: a token in its submission makes the grader add the truth (calibration, carton states) to its
 # observations; it plans online like any controller.
 
