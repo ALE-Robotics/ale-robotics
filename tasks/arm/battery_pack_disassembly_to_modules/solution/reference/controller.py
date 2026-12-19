@@ -5,7 +5,7 @@ head a fastener has) because the submission carries the reference's token. With 
 submission has to do, and nothing else: every motion, every tool and bit exchange, every fastener and every part goes
 through the same actions, rules and physics as any program's, and what it decides about a fastener while it turns
 (stalled, free, out) it decides from the nutrunner's torque and angle (how long to work a seized one loose it takes
-from `truth`, and the torque it may hold from the shank's yield point there). Without `truth` it ends the pack at once.
+from `truth`, and the torque limit from the shank's yield and shear ratings there). Without `truth` it ends the pack at once.
 A freed fastener on the bit is carried slowly (under the magnet's acceleration limit) and drawn straight out first.
 
 Structure: `Reference.act(t, obs)` answers one request. A step may be asked twice with the same `t` and slightly
@@ -312,9 +312,12 @@ class Reference(object):
         def press(limit):
             return (10.0 + 1.5 * limit + 8.0) if torx else 30.0
 
-        # the highest limit that harms nothing: below the shank's yield point (rule 9: its own, from `truth`) and
-        # the head's limit
-        safe = min(0.97 * f["yield"], th["head_limit"] - 1.0)
+        # A worked thread approaches 1.15 times assembly torque from above. On a
+        # weakened shank even the yield point can be below that floor. Allow a
+        # small permanent twist when necessary, while keeping at least 10 percent
+        # below shear. Even the weakest shank shears at 1.40 times assembly torque.
+        safe = min(max(0.97 * f["yield"], 1.18 * th["tighten"]),
+                   0.90 * f["shear"], th["head_limit"] - 1.0)
         limit = min(1.3 * th["tighten"], safe)
         stroke = press(limit) / SPRING
         yield from self.go(mk(DOCK_R, top + [0, 0, 0.012]), z_safe, yaw="free")
