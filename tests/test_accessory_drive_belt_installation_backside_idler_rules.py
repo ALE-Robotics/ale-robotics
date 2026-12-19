@@ -155,11 +155,11 @@ class FrozenSet(unittest.TestCase):
 
     def test_the_hidden_seeds_are_the_selection_records_kept_ones(self):
         import json
-        sel = json.loads((TASK / "tests/hidden/selection.json").read_text())
+        sel = json.loads((TASK / "tests/hidden/admission.json").read_text())["draw"]
         seeds = json.loads((TASK / "tests/hidden/seeds.json").read_text())["seeds"]
-        kept = sel["kept"]
-        for am in sel.get("amendments") or []:
-            kept = am.get("kept") or kept
+        sound = [r for r in sel["runs"] if r["start_ok"]]
+        self.assertEqual([r["index"] for r in sound[:6]], sel["kept"])
+        kept = [r["seed"] for r in sound[:6]]
         self.assertEqual(list(seeds), list(kept))
         self.assertEqual(len(set(seeds)), len(seeds))
 

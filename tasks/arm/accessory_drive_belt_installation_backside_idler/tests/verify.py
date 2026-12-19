@@ -669,7 +669,7 @@ def _main_locked(cfg, rewards, metrics):
         ok, why = False, "; ".join(EARLY["reasons"])
     metrics["suspicious_lines"] = float(suspicious)
     metrics["network_imports"] = float(len(net))
-    log("[grader] contract_ok=%s (%s); runner %s; lock latency %.0f ms" % (ok, why, rn.name or "self", metrics["stage_lock_latency_ms"]))
+    log("[grader] contract_ok=%s, lock latency %.0f ms" % (ok, metrics["stage_lock_latency_ms"]))
     n = int(cfg.get("episodes", 8))
     pinned_path = os.path.join(HIDDEN, "seeds.json")
     try:
@@ -706,14 +706,6 @@ def _main_locked(cfg, rewards, metrics):
     for i, seed in enumerate(ep_seeds):
         log("[grader] episode %d/%d" % (i + 1, n))
         s_a = _episode_with_retry(cfg, seed, rn, "ep%02d" % (i + 1), metrics, engine_id="EN-%05d" % (i + 1))
-        log("[grader]   score %.3f (%s) stopped %s sim %.1f s wall %.1f s (program %.1f s, cell %.1f s) frames %d end %s" % (
-            s_a["episode_score"], ",".join(k for k, v in (s_a.get("items") or {}).items() if not v) or "all items",
-            s_a["stopped"], s_a["sim_time_s"], s_a["episode_wall_s"],
-            s_a["program_time_s"], s_a["cell_work_s"], s_a["camera_frames_total"], s_a["end_reason"]))
-        log("[grader]   done_reason %s, stop %s, exit code %s, error replies %s, illegal calls %d" % (
-            s_a.get("done_reason"), s_a.get("stop_what"), s_a.get("exit_code"), s_a.get("error_replies"), s_a["illegal_call_count"]))
-        for ln in s_a.get("stderr_tail", [])[-5:]:
-            log("[grader]   | " + ln[:160])
         agent.append(s_a)
         step_calls += s_a["step_calls"]
         illegal += s_a["illegal_call_count"]
