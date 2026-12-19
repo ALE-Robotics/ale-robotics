@@ -410,25 +410,8 @@ class CellHost(object):
 
     def start(self, timeout):
         self.count += 1
-        path = os.path.join(self.work, "cell-{}.log".format(self.count))
-        self.last_log = path
-        err = open(path, "wb")
-        if ROOT:
-            os.chmod(path, 0o600)
-        try:
-            return cellproc.CellProcess(grader=True, env=self.env, python=self.python, user=self.user, cwd=self.work,
-                                        stderr=err, start_timeout=timeout, server=self.server)
-        finally:
-            err.close()
-
-    def log_tail(self, n=1500):
-        try:
-            with open(self.last_log, "rb") as f:
-                f.seek(0, 2)
-                f.seek(max(0, f.tell() - n))
-                return f.read().decode("utf-8", "replace")
-        except (OSError, AttributeError):
-            return ""
+        return cellproc.CellProcess(grader=True, env=self.env, python=self.python, user=self.user, cwd=self.work,
+                                    stderr=subprocess.DEVNULL, start_timeout=timeout, server=self.server)
 
     def cleanup(self):
         if ROOT:
@@ -450,7 +433,7 @@ def canary(host, config, log=lambda *a: None):
     try:
         return canary_once(host, config) + (0,)
     except CanaryCellFailed as exc:
-        log("the canary's cell failed ({}); a fresh cell is started, once".format(str(exc)[:700]))
+        log("the canary's cell failed ({}); a fresh cell is started, once".format(type(exc).__name__))
     try:
         return canary_once(host, config) + (1,)
     except CanaryCellFailed as exc:
@@ -465,7 +448,7 @@ def canary_once(host, config):
         cell = host.start(float(config.get("cell_start_timeout_s", 900)))
     except (cellproc.CellError, OSError) as exc:
         raise CanaryCellFailed("the cell did not start in the grading environment: {} | {}".format(
-            str(exc)[:600], host.log_tail()[-900:]))
+            type(exc).__name__, "details withheld"))
     t1 = time.monotonic()
     try:
         row = F.draw_row(CANARY["seed"], CANARY["cultivar"])
@@ -484,32 +467,12 @@ def canary_once(host, config):
                     0.0 if img is None else float(img.std())))
         step = cell.request({"cmd": "step", "action": {"move": {"type": "tcp", "delta": [0, 0, -0.02, 0, 0, 0], "ticks": 10}}}, timeout=120.0)
         if "obs" not in step or abs(step["obs"]["tcp"][2] - obs["tcp"][2] + 0.02) > 0.004:
-            fail("the cell's robot does not move as commanded in the grading environment: {}".format(str(step)[:300]))
+            fail("the cell's robot does not move as commanded in the grading environment: {}".format("command response invalid"))
     except cellproc.CellError as exc:
-        raise CanaryCellFailed("the cell failed its canary: {} | {}".format(str(exc)[:600], host.log_tail()[-900:]))
+        raise CanaryCellFailed("the cell failed its canary: {} | {}".format(type(exc).__name__, "details withheld"))
     finally:
         cell.close()
     return round(t1 - t0, 1), round(time.monotonic() - t1, 1)
-
-
-def keep_records(records):
-    """Every row's record (which trusses count, the cell's events, counts and times; no seed) for maintainers: in the
-    engine a root-only folder outside /opt/ale (the engine deletes the staged tests before it keeps a sandbox), in a
-    maintainer's own run beside the verdict. Never a reason to fail the grading."""
-    try:
-        if ROOT:
-            folder = "/opt/arb-verify/greenhouse_truss_tomato_harvesting"
-            os.makedirs(folder, mode=0o700, exist_ok=True)
-            os.chmod(folder, 0o700)
-            path = os.path.join(folder, "records.json")
-        else:
-            path = (os.environ.get("ROBOTICS_GRADER_VERDICT_PATH") or os.path.join(tempfile.gettempdir(), "verdict.json")) + ".records.json"
-        with open(path, "w") as f:
-            json.dump(records, f)
-        if ROOT:
-            os.chmod(path, 0o600)
-    except (OSError, TypeError, ValueError) as exc:
-        log("the rows' records were not kept: {}".format(type(exc).__name__))
 
 
 def main():
@@ -550,8 +513,6 @@ def main():
                          trusses_damaged=float(sum(r.get("damaged", 0) for r in records)),
                          plants_lost=float(sum(r.get("plants_lost", 0) for r in records)),
                          leaves_cut=float(sum(r.get("leaves_cut", 0) for r in records)),
-                         **{"margin_" + k: float(max([r.get("margins", {}).get(k, 0.0) for r in records] or [0.0]))
-                            for k in ("cut_y_mm", "cut_z_mm", "cut_force_ratio", "pad_ratio_max", "dv_max", "press_max")},
                          frames=float(sum(r.get("frames", 0) for r in records)),
                          steps=float(sum(r["steps"] for r in records)),
                          sim_seconds_max=float(max([r.get("sim_s", 0.0) for r in records] or [0.0])),
@@ -559,25 +520,18 @@ def main():
                          controller_seconds=round(float(run["clock"].s), 1),
                          controller_restarts=float(getattr(run["solver"], "restarts", 0) - getattr(run["solver"], "grader_restarts", 0)),
                          grader_restarts=float(getattr(run["solver"], "grader_restarts", 0)),
-                         probe_residual_true=float(max([r.get("probe_residual_true", 0.0) for r in records] or [0.0])),
-                         probe_residual_copy=float(max([r.get("probe_residual_copy", 0.0) for r in records] or [0.0])),
                          probe_copies=float(sum(r.get("probe_copies", 0) for r in records)),
                          probe_true_residual_larger=float(sum(r.get("probe_true_residual_larger", 0) for r in records)),
                          oracle_token=1.0 if run["truth"] else 0.0,
                          **secured)
             extra.update(more)
-            for r in records:
-                extra["yield_row_{}".format(r["index"])] = r["credit"]
+            extra["full_credit_units"] = float(sum(r["credit"] == 1.0 for r in records))
             verdict = ratio_rewards(measured, anchor, cap=config.get("scoring_cap", 1.5), higher_is_better=True,
                                     metric_name="mean_row_yield", locks_ok=lock.ok if lock is not None else True,
                                     extra=extra, full_at=meta.get("full_at", 1.0))
-            keep_records(records)
-            lines = ["row {}: yield {:.4f}, ended {}, {} of {} ready trusses delivered, {} steps, {} s simulated{}".format(
-                r["index"], r["credit"], r["ended"], r.get("delivered", 0), r.get("ready", 0), r["steps"],
-                r.get("sim_s", 0), ", ABORTED: " + r["aborted"] if r["aborted"] else "") for r in records]
             write_verdict(verdict, diagnostic=note + "mean_row_yield {:.5f}; probes {}/{} (lock {}); ".format(
                 measured, lock.passed if lock is not None else 0, lock.total if lock is not None else 0,
-                "ok" if lock is None or lock.ok else "FAILED") + "; ".join(lines))
+                "ok" if lock is None or lock.ok else "FAILED"))
             log("measured={:.5f} anchor={} reward={:.3f} lock={} ({}/{}, {} idle) egress={} "
                 "controller_time={:.0f}s wall={:.0f}s{}".format(
                     measured, anchor, verdict["rewards"]["reward"], lock is None or lock.ok,
@@ -609,9 +563,7 @@ def main():
         fail("a non-root agent account is required")
     cleared = clear_agent_account()
     if not cleared.get("cleared") and not cleared.get("skipped"):
-        fail("the agent's account could not be cleared before grading ({} process(es) keep coming back: {}); the "
-             "controller's confinement cannot be relied on in this sandbox".format(
-                 len(cleared.get("left", [])), "; ".join(cleared.get("left", []))[:300] or "?"))
+        fail("the agent's account could not be cleared before grading")
     secured["agent_account_cleared"] = 1.0 if cleared.get("cleared") else 0.0
     if ROOT and not kill_processes(uid):
         write_verdict(zero_verdict(reason="agent processes could not be stopped (cleanup_failed)",
@@ -669,7 +621,7 @@ def main():
             try:
                 G.run_rows(solver, rows, truth, config,
                            lambda: host.start(float(config.get("cell_start_timeout_s", 900))),
-                           log=log, clock=clock, stop_account=stop_account, progress=run)
+                           log=None, clock=clock, stop_account=stop_account, progress=run)
             finally:
                 try:
                     solver.close()
@@ -679,14 +631,14 @@ def main():
             if ROOT:
                 kill_processes(uid)
             fail("the cell failed twice on one row with nothing of the submission running: {} | {}".format(
-                str(exc)[:600], host.log_tail()[-900:]))
+                type(exc).__name__, "details withheld"))
         except (SolverMissing, SolverAborted) as exc:
             if ROOT:
                 kill_processes(uid)
             with verdict_lock:
                 if not written:
                     written.append(True)
-                    write_verdict(zero_verdict(reason=str(exc)[:200], anchored=anchor is not None, extra=secured))
+                    write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None, extra=secured))
             return
     finally:
         host.cleanup()
