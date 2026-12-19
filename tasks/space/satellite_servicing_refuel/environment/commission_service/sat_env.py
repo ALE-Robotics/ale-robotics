@@ -226,7 +226,7 @@ class SatEnv:
                        "tau": d.qfrc_actuator[s.arm_v] + rng.normal(0, NOISE["tau"], 7)},
                "tool": s.tool, "gripper_closed": bool(s.grip_closed), "latch": latch,
                "tool_temp": round(float(s.tool_temp() + rng.normal(0, NOISE["temp"])), 2),
-               "transferred_s": round(float(s.fill_done), 2)}
+               "transferred_s": round(float(s.fill_done), 3)}
         for cam in CAMS:
             obs["K_" + cam] = nominal_K(cam)
             if self.render_images and self.render_next & CAMERA_BITS[cam]:

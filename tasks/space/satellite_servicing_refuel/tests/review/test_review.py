@@ -171,7 +171,27 @@ def check_frames():
           % tuple(out))
 
 
+def check_transfer_ticks():
+    """A complete transfer passes at exactly the documented count, one tick less fails."""
+    from types import SimpleNamespace
+    sim = S.Sim.__new__(S.Sim)
+    sim.d = SimpleNamespace(eq_active=[False, False, True], xmat=np.array([np.eye(3)] * 2),
+                            xpos=np.zeros((2, 3)), ncon=0)
+    sim.eid = {"grip": 0, "tab": 1, "port": 2}
+    sim.bid = {"client": 0, "serv": 1}
+    sim.cap = {k: {"state": "reinstalled", "seat_torque": torque} for k, torque in S.T_SPEC.items()}
+    sim.weld_force = lambda _: (np.array([0., 0., 20.]), np.zeros(3))
+    sim.fill_done = 0.
+    sim.fail = None
+    for _ in range(round(S.TRANSFER_S / S.DT) - 1):
+        sim._checks()
+    assert sim.outcome() == (False, "transfer_incomplete")
+    sim._checks()
+    assert sim.fill_done == S.TRANSFER_S and sim.outcome()[0]
+
+
 def main():
+    check_transfer_ticks()
     check_budget()
     check_probe_copy()
     check_near_plane()

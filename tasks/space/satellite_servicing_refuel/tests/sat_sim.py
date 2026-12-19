@@ -760,7 +760,9 @@ class Sim:
             if side > SIDE_MAX:
                 self.fail = "seal_side_load"
             elif PRELOAD[0] <= fa <= PRELOAD[1]:
-                self.fill_done += DT
+                # Integrate by ticks. Summing 0.002 as a float can leave exactly
+                # 15,000 successful ticks below the specified 30 seconds.
+                self.fill_done = (round(self.fill_done / DT) + 1) * DT
         # strikes: any contact between servicer side and client bus / ring with large force
         for i in range(d.ncon):
             con = d.contact[i]
