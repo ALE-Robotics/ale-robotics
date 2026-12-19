@@ -6,7 +6,7 @@ offsets, servo lags and lost motion within the datasheet's tolerances). For each
 it replays the archived calibration recording made after a mount (case.py: two minutes of
 stock-firmware motion, the stereo endoscope's video rendered here, the endoscope pose the robot
 reports), hands it with a request of hidden trajectories to the program, run once at the
-agent's UID (`robotics_grader.deprivileged`), and plays the returned motor-command sequences
+agent's UID with a local-sockets-only launcher, and plays the returned motor-command sequences
 through that instrument back to back, in the request's order, from the state the recording left
 (nothing re-settles the wrist), each with fresh run-to-run friction and servo variation. It
 measures the RMS jaw-tip position error (mm) over all instruments, both jaws and every scored
@@ -52,7 +52,6 @@ import plant as P  # noqa: E402
 from review.panel_io import ROOT, check_config, require, sha, stage  # noqa: E402
 from review.select_panel import read, verify_panel  # noqa: E402
 from robotics_grader import (  # noqa: E402
-    deprivileged,
     measured_rewards,
     read_anchor,
     stage_config,
@@ -60,7 +59,7 @@ from robotics_grader import (  # noqa: E402
     zero_verdict,
 )
 from robotics_grader.account import account_processes, clear_agent_account  # noqa: E402
-from robotics_grader.stage import agent_home, agent_user  # noqa: E402
+from robotics_grader.stage import agent_home, agent_user, secure_exec_path  # noqa: E402
 
 NUMERICS_ENV = {
     "OPENBLAS_NUM_THREADS": "1",
@@ -146,6 +145,39 @@ def run_program(folder, config):
             os.chmod(folder, 0o700)
 
 
+def guarded_command(cwd, argv, env):
+    user = pwd.getpwnam(agent_user())
+    if not user.pw_uid or not user.pw_gid:
+        raise RuntimeError("expected an unprivileged account")
+    launcher = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nonet_exec.py")
+    values = dict(env, USER=user.pw_name, LOGNAME=user.pw_name)
+    return [sys.executable, "-I", launcher, "--uid", str(user.pw_uid), "--gid", str(user.pw_gid),
+            "--cwd", cwd, "--", "/usr/bin/env", *[f"{k}={v}" for k, v in values.items()], *argv]
+
+
+def check_launcher():
+    # Check the same account and socket policy before starting any submission.
+    secure_exec_path()
+    probe = """
+import errno, os, socket, sys
+if os.getuid() != int(sys.argv[1]) or os.getgid() != int(sys.argv[2]):
+    sys.exit(1)
+socket.socket(socket.AF_UNIX).close()
+for family in (socket.AF_INET, socket.AF_INET6):
+    try:
+        socket.socket(family).close()
+    except OSError as exc:
+        if exc.errno != errno.EPERM:
+            raise
+    else:
+        sys.exit(2)
+"""
+    user = pwd.getpwnam(agent_user())
+    cmd = [sys.executable, "-I", "-c", probe, str(user.pw_uid), str(user.pw_gid)]
+    subprocess.run(guarded_command("/", cmd, {}), check=True, timeout=60,
+                   stdin=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin"})
+
+
 def invoke(folder, resp, config):
     home = agent_home()
     submission = os.path.join(home, "submission")
@@ -156,9 +188,11 @@ def invoke(folder, resp, config):
                MUJOCO_GL="osmesa", PYOPENGL_PLATFORM="osmesa")
     budget = float(config["program_timeout_s"])
     started = time.monotonic()
-    proc = deprivileged(["bash", entry, folder, resp], cwd=submission, env=env,
-                        stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr,
-                        start_new_session=True)
+    secure_exec_path()
+    cmd = guarded_command(submission, ["/bin/bash", entry, folder, resp], env)
+    proc = subprocess.Popen(cmd, cwd="/", env={"PATH": "/usr/bin:/bin"},
+                            stdin=subprocess.DEVNULL, stdout=sys.stderr, stderr=sys.stderr,
+                            start_new_session=True)
     try:
         proc.wait(timeout=budget)
         note = "exited {} after {:.1f} s".format(proc.returncode, time.monotonic() - started)
@@ -217,6 +251,7 @@ def main():
         return
     if not clear_agent_account()["cleared"]:
         raise RuntimeError("verifier failed to clear the agent account")
+    check_launcher()
     privileged = oracle_token_ok(os.path.dirname(entry))
     try:
         with tempfile.TemporaryDirectory(prefix="wrist-grade-", dir="/tmp") as work:
