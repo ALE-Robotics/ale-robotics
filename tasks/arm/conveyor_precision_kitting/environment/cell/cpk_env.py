@@ -869,7 +869,6 @@ class CellEnv(object):
     def _physics(self, nsub):
         m, d = self.model, self.data
         gw = [self.grip_target, -self.grip_target]
-        near = self._parts_near_kit()
         fsum = np.zeros(len(self.part_bid))
         for _ in range(nsub):
             while self.next_release < len(self.part_bid) and self.time >= self.layout["release_t"][self.next_release]:
@@ -886,7 +885,9 @@ class CellEnv(object):
             mujoco.mj_step(m, d)
             self.time += TIMESTEP
             self.belt_travel += vb * TIMESTEP
-            if near:
+            # A part can first touch the kit midway through this control step.
+            # Count contact samples across the entire interval, including camera time.
+            if d.ncon and self.geom_kit[d.contact.geom[:d.ncon]].any():
                 fsum += self._part_kit_force()
         d.qpos[self.belt_q] = 0.0
         d.mocap_pos[self.stripes_mocap, 1] = -(self.belt_travel % STRIPE_PITCH)
@@ -894,15 +895,6 @@ class CellEnv(object):
         self.step_force = fsum / nsub
         if not np.all(np.isfinite(d.qpos)) or not np.all(np.isfinite(d.qvel)):
             self.fault = "non-finite state"
-
-    def _parts_near_kit(self):
-        d = self.data
-        kx, ky, _ = self.kit_pose
-        for b in self.part_bid:
-            p = d.xpos[b]
-            if abs(p[0] - kx) < 0.20 and abs(p[1] - ky) < 0.16 and p[2] < self.floor_z + 0.05:
-                return True
-        return False
 
     def _part_kit_force(self):
         d = self.data

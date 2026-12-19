@@ -7,8 +7,8 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/conveyor_precision_kitting"
 PINS = {
-    "environment/cell/cpk_env.py": "6647527edde00a4783ba61dec218e3fb3275797ac5dcecd1a456da1bd683e4f6",
-    "tests/cpk_env.py": "6647527edde00a4783ba61dec218e3fb3275797ac5dcecd1a456da1bd683e4f6",
+    "environment/cell/cpk_env.py": "089f03169ba33c6a1b9824674d72c937f6eac630b385c5e82bb875e66e26cf94",
+    "tests/cpk_env.py": "089f03169ba33c6a1b9824674d72c937f6eac630b385c5e82bb875e66e26cf94",
     "tests/grader_config.json": "3d5719a4a86cb5a98d63c6b0501c2846d7e362b9df2299c90abcc7a094bc752a",
     "tests/hidden/admission.json": "354d3c80c84fa01f4b0ab5092116e1c9bcf59978f70f98fedd250d68d66dffc5",
     "tests/hidden/candidates.json": "34f13ca41499326e3351b254e5ab8142fdfc4d5f0eddced6ea198a44a4cc3091",
