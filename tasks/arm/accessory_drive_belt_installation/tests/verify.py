@@ -18,7 +18,7 @@ station's two arms and leaves it tensioned by the engine's tensioner). This grad
      no-network seccomp filter), the module imports under the run regime (120 s, 120 CPU-s), >= 1 step call, no late
      write, no surviving process;
   3. takes the `episodes` hidden engine seeds pinned in hidden/seeds.json (a fixed hidden set, registered and selected
-     by tests/review/select_set.py, hidden/selection.json; a missing or short file is a task error) and runs the
+     by tests/review/inspect_cohort.py, hidden/admission.json; a missing or short file is a task error) and runs the
      agent's program per engine on the cell (beltcell.server.BeltCellServer) as `nobody` from a read-only copy under a
      random run tag; an episode in which the cell itself failed (a physics fault, a frame it could not render) is run
      once more from scratch and the second run counts, at most once per verify; an error raised inside a public call is
