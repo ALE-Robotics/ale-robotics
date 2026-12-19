@@ -106,7 +106,8 @@ at most 1048576 bytes (`MAX_BYTES`), a regular file (not a symbolic link); the t
 keys `tip`, `camera`, `job`, `job_warm` and `job_serviced`; no key twice; every list of exactly the stated length
 (`job`, `job_warm` and `job_serviced`: 1 to 200 rows of 6 each); every number a JSON integer or decimal of magnitude at most 100 (`LIMIT`), the
 jobs' inside the joint limits: no booleans, no strings, no `null`, no `NaN` or `Infinity`. Other files in
-`submission/` are ignored.
+`submission/` are ignored. Each unit file is decoded separately with 256 MiB of address space
+and a 10-second time limit. A file exceeding either limit fails that unit only.
 
 ## Grading
 
