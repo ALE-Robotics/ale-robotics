@@ -1,0 +1,54 @@
+{
+ "format": "hotpot_serving fixed set 1",
+ "episodes": [
+  {
+   "unit": "u2",
+   "seed": 1202945975194763523
+  },
+  {
+   "unit": "u1",
+   "seed": 4789325788931923455
+  },
+  {
+   "unit": "u3",
+   "seed": 11491732732832072182
+  },
+  {
+   "unit": "u4",
+   "seed": 12923654705157689924
+  },
+  {
+   "unit": "u4",
+   "seed": 8028688721349832339
+  },
+  {
+   "unit": "u0",
+   "seed": 7370698310040006105
+  },
+  {
+   "unit": "u2",
+   "seed": 14766128520470501651
+  },
+  {
+   "unit": "u5",
+   "seed": 7554904394398290242
+  },
+  {
+   "unit": "u1",
+   "seed": 7817476310876578330
+  },
+  {
+   "unit": "u3",
+   "seed": 18152179831196235524
+  },
+  {
+   "unit": "u5",
+   "seed": 12287616665507227039
+  },
+  {
+   "unit": "u0",
+   "seed": 16245574141422474591
+  }
+ ],
+ "source": "Selected 2026-12-19 by tests/review/select_set.py (the rule in its docstring), draw 1 of 1 (0 voided); key os.urandom(32), drawn 2026-12-19T12:14:09Z, written to tests/hidden/episode_selection.json before any candidate ran. Frozen at the draw (sha256 in the record): tests/soup_grade.py, tests/episode.py, tests/soup_env.py, tests/soup_sim.py, tests/units.json, tests/grader_config.json, solution/oracle/episode.py, solution/oracle/soup_env.py, solution/oracle/soup_sim.py, solution/oracle/oracle_main.py, solution/oracle/reference.py, solution/oracle/wire_world.py, solution/solve.sh. Per unit, candidate seeds from the key in a fixed order; kept: the reference scored credit 1.0 in 3 runs over the real wire (soup_grade.run_episodes, the oracle submission, the probe lock); the first 2 kept per unit. Tried 52, rejected 34: u0#0 (wire [0.0]); u0#1 (wire [0.667]); u0#2 (wire [0.667]); u0#3 (wire [0.0]); u0#4 (wire [0.333]); u0#5 (wire [0.333]); u0#6 (wire [0.167]); u0#7 (wire [0.333]); u0#8 (wire [0.0]); u0#9 (wire [0.333]); u0#10 (wire [0.333]); u0#13 (wire [0.333]); u1#1 (wire [0.333]); u1#3 (wire [0.333]); u2#1 (wire [0.333]); u2#2 (wire [0.667]); u2#3 (wire [0.667]); u2#4 (wire [0.167]); u2#5 (wire [0.667]); u3#0 (wire [0.0]); u3#1 (wire [0.667]); u3#2 (wire [0.0]); u3#3 (wire [0.333]); u3#7 (wire [0.667]); u4#0 (wire [0.333]); u4#1 (wire [0.333]); u4#2 (wire [0.333]); u4#3 (wire [0.167]); u4#5 (wire [0.667]); u4#6 (wire [0.667]); u4#7 (wire [0.0]); u4#10 (wire [0.0]); u5#1 (wire [0.0]); u5#2 (wire [0.667]). Bowls with pieces by place (left, middle, right): [12, 12, 12]. Graded order: a Fisher-Yates keyed by the same key."
+}
