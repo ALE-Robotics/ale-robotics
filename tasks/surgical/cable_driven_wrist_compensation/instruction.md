@@ -17,7 +17,8 @@ mounted instrument's calibration recording and the wrist trajectories the planne
 returns the motor commands that make that instrument follow them as closely as possible. It
 will meet instruments it has never seen.
 
-You have 3 hours.
+You have 3 hours on 2 CPU cores with 4096 MiB of memory. System tools can show larger
+host resources. The verifier has 6,600 seconds in total, including staging and simulation.
 
 ## What you have (in `/home/user`)
 
@@ -100,7 +101,10 @@ of 0.3 mm or more. The reward is that score.
 An episode that is missing from the response, has the wrong number of rows or contains a
 non-numeric or non-finite value is played with the stock firmware's commands for that trajectory instead
 (the datasheet's nominal relations). The grader reads the response left at exit or timeout.
-Keep it in a regular JSON file of at most 200 MiB. An absent or unreadable response uses
+Keep it in a single regular JSON file of at most 200 MiB, without links. The JSON reader
+has 30 seconds and 1 GiB of address space per file. A response exceeding either limit is
+unreadable. Use only the requested entries and supply each ID once. For duplicate IDs only
+the last entry is considered. An absent or unreadable response uses
 stock commands for that instrument. Processes must exit with your program. Surviving processes
 after cleanup zero the run. The drive clips commands to ±8 rad. If no commands are usable, the
 score is zero.

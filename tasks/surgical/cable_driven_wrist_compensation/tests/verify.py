@@ -66,6 +66,7 @@ NUMERICS_ENV = {
     "OMP_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",
     "OPENBLAS_CORETYPE": "Haswell",
+    "OPENBLAS_L2_SIZE": "256",
 }
 MAX_RESPONSE_BYTES = 200 * 1024 * 1024
 ZERO_SCORE_RMSE_MM = 0.3      # the tip error that scores 0 (instruction.md states it)
@@ -114,19 +115,25 @@ def oracle_token_ok(submission):
     return hmac.compare_digest(hashlib.sha256(data.strip()).hexdigest(), expected)
 
 
-def read_response(resp):
+def read_response(resp, folder):
     """Read only a bounded regular file in the dedicated output directory."""
     fd = os.open(resp, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb", buffering=0) as f:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_RESPONSE_BYTES:
             raise ValueError("invalid response file")
-        raw = f.read(MAX_RESPONSE_BYTES + 1)
-    if len(raw) > MAX_RESPONSE_BYTES:
-        raise ValueError("oversized response")
-    data = json.loads(raw)
-    return {item["id"]: item.get("motor_cmd") for item in data.get("episodes", [])
-            if isinstance(item, dict) and isinstance(item.get("id"), str)}
+        with open(os.path.join(folder, "request.json"), encoding="utf-8") as req:
+            lengths = {e["id"]: len(e["desired"]) for e in json.load(req)["episodes"]}
+        # Only requested IDs and well-formed finite command arrays can come back.
+        cmd = [sys.executable, "-I", "-S", str(ROOT / "parse_response.py"), json.dumps(lengths)]
+        try:
+            result = subprocess.run(cmd, stdin=f, stdout=subprocess.PIPE, timeout=30)
+        except subprocess.TimeoutExpired:
+            raise ValueError("response decoding timeout") from None
+    if result.returncode == 2:
+        raise ValueError("unreadable response")
+    result.check_returncode()
+    return json.loads(result.stdout)
 
 
 def run_program(folder, config):
@@ -213,7 +220,7 @@ def invoke(folder, resp, config):
     else:
         raise ResidualProcesses("agent processes survived an instrument")
     try:
-        return read_response(resp), note
+        return read_response(resp, folder), note
     except (OSError, ValueError, AttributeError, TypeError, RecursionError):
         return {}, note + ", no usable response"
 
@@ -267,7 +274,7 @@ def main():
 def grade(config, anchor, skip, cases, folders, privileged, staging_s):
 
     sq, bad, clipped, answered, notes, per_inst = [], 0, 0, 0, [], []
-    for i, (cs, folder) in enumerate(zip(cases, folders)):
+    for cs, folder in zip(cases, folders):
         commands, note = run_program(folder, config)
         commands = commands or {}
         inst_sq = []
@@ -288,10 +295,15 @@ def grade(config, anchor, skip, cases, folders, privileged, staging_s):
             inst_sq.append(tip_sq_errors(cs["inst"], joints, actual, skip))
         inst_sq = np.concatenate(inst_sq)
         sq.append(inst_sq)
-        per_inst.append(float(np.sqrt(inst_sq.mean())))
-        notes.append("instrument {}: program {}, tip RMSE {:.4f} mm".format(i, note, per_inst[-1]))
+        unit_rmse = float(np.sqrt(inst_sq.mean()))
+        if not np.isfinite(unit_rmse):
+            raise RuntimeError("nonfinite simulation result")
+        per_inst.append(unit_rmse)
+        notes.append("program " + note)
         print("[grader] " + notes[-1], file=sys.stderr, flush=True)
     measured = float(np.sqrt(np.concatenate(sq).mean()))
+    if not np.isfinite(measured) or not np.isfinite(staging_s):
+        raise RuntimeError("nonfinite verifier metric")
     n_eps = sum(len(cs["episodes"]) for cs in cases)
     if answered == 0:
         reason = "no episode had usable commands ({})".format("; ".join(notes))

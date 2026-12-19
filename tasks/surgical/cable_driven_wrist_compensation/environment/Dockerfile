@@ -39,6 +39,7 @@ COPY requirements.txt /tmp/requirements.txt
 RUN uv venv /opt/venv --python 3.12 \
     && uv pip install --python /opt/venv -r /tmp/requirements.txt \
     && chmod -R a+rX /opt/venv \
+    && { [ ! -f /opt/venv/.lock ] || chmod 0644 /opt/venv/.lock; } \
     && { [ ! -d /opt/uv-python ] || chmod -R a+rX /opt/uv-python; }
 # /opt/uv-python only exists when uv had to download a managed CPython; the ALE base
 # ships a standalone CPython 3.12 (at /opt/python, behind /usr/local/bin/python3), so uv
@@ -56,7 +57,7 @@ ENV MPLBACKEND=Agg
 # Single-threaded, CPU-independent BLAS kernels for every process: the grader plays the
 # submission's commands, and the same submission should compute the same commands on every
 # grading host.
-ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_CORETYPE=Haswell
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256
 
 # Fail the build early if the venv is broken — and prove the AGENT account can use it,
 # which is the exact failure the UV_PYTHON_INSTALL_DIR line above prevents.
