@@ -134,8 +134,11 @@ class TrustedReferenceSolver(IsolatedSolver):
             for name in ('physics', 'station'):
                 dst = folder / name
                 shutil.copytree('/opt/' + name, dst, symlinks=True)
-                os.chown(dst, 0, group)
-                os.chmod(dst, 0o750)
+                # Nested mesh directories are root-group-only in the image.
+                # Supply traversal permission only on this temporary copy.
+                for directory, _, _ in os.walk(dst, followlinks=False):
+                    os.chown(directory, 0, group)
+                    os.chmod(directory, 0o750)
             for name in sources:
                 os.chown(folder / name, 0, group)
                 os.chmod(folder / name, 0o640)

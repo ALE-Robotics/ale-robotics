@@ -121,6 +121,11 @@ class ReferenceTests(unittest.TestCase):
                 self.assertNotEqual(copied, installed)
                 self.assertEqual(copied.stat().st_mode & 0o777, 0o750)
                 self.assertEqual(copied.stat().st_uid, 0)
+                assets = copied / 'station' / 'assets'
+                self.assertEqual(assets.stat().st_gid, copied.stat().st_gid)
+                self.assertEqual(assets.stat().st_mode & 0o777, 0o750)
+                self.assertEqual(Path('/opt/station').stat().st_mode & 0o777, 0o700)
+                self.assertEqual(Path('/opt/physics').stat().st_mode & 0o777, 0o700)
                 status = Path('/proc', str(solver.proc.pid), 'status').read_text()
                 uid_line = next(line for line in status.splitlines() if line.startswith('Uid:'))
                 self.assertNotIn('0', uid_line.split()[1:])
