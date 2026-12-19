@@ -29,10 +29,8 @@ network_mode = "no-network"
 # (60 s); the pictures the budget lets it buy, at most 108000 at 94.7 ms, 10230 s; every step of
 # 24 full episodes, 1.8 M at 0.74 ms, 1330 s; building 24 labs, the numerics check and the egress
 # self-test, about 200 s. That is about 22700 s; 36000 s leaves room for a host about 2x slower
-# at the grader's own work. Beyond that, tests/verify.py's VerifierDeadline (35100 s,
-# grader_config.json `verifier_deadline_s`) writes the verdict with the episodes not finished
-# counted as not won, so a run always ends with a score. The reference spends 4700 to 5800 s
-# of its budget in 24 episodes, and its verify stage took about 1.5 h in the validator's run.
+# at the grader's own work. The engine timeout is an infrastructure boundary.
+# The solver budget is still 10800 s with the same per-image charge.
 [verifier]
 timeout_sec = 36000
 environment_mode = "separate"

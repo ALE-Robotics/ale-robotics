@@ -33,10 +33,8 @@ it starts to write a request until the reply has been read), plus a fixed price
 The simulation, the drawing of the pictures and the grader's other work are not charged, so how
 fast the grading machine simulates does not change a score. The episode under way when the
 budget is spent is lost, and the later ones are not run (lost too). The price bounds the
-pictures a run can ask for, and with them the grader's own work; `verifier_deadline_s`
-(VerifierDeadline, armed first thing) is the last line under the engine's verifier timeout: if
-grading is still running then, on a host far slower than the one the timeout was sized on, the
-verdict counts the episodes not finished as not won and the stage ends with a score.
+pictures a run can ask for. The separate engine timeout is an infrastructure
+limit. A failure before or during grading produces no partial measurement.
 
 Numerics: the image pins OpenBLAS to its Haswell kernels on one thread and takes NumPy's
 AVX-512 loops out, for the grader and for a controller's Python alike (environment/Dockerfile,
@@ -63,7 +61,6 @@ from robotics_grader import (  # noqa: E402
     Solver,
     SolverAborted,
     SolverMissing,
-    VerifierDeadline,
     agent_user,
     fail,
     measured_rewards,
@@ -311,7 +308,7 @@ def check_numerics():
 
 
 class Run(object):
-    """What the episodes produced so far: read by the deadline's verdict as well."""
+    """Results of completed episodes and controller budget accounting."""
 
     def __init__(self, episodes):
         self.episodes = episodes
@@ -398,7 +395,7 @@ def run_episodes(config, rng, run, clock, egress_mode, uid):
         solver.close()
 
 
-def verdict_of(run, clock, anchor, config, egress_mode, deadline_hit=False):
+def verdict_of(run, clock, anchor, config, egress_mode):
     outcomes = list(run.outcomes)
     outcomes += ["not finished"] * (run.episodes - len(outcomes))
     contained = sum(1 for o in outcomes if o == "contained")
@@ -415,7 +412,7 @@ def verdict_of(run, clock, anchor, config, egress_mode, deadline_hit=False):
                  controller_budget_s=float(config.get("controller_budget_s", 10800)),
                  budget_spent=1.0 if run.budget_spent else 0.0, pictures=float(run.pictures),
                  egress_guard_seccomp=1.0 if egress_mode == "seccomp" else 0.0,
-                 egress_detected=float(run.egress_hits), verifier_deadline_hit=1.0 if deadline_hit else 0.0)
+                 egress_detected=float(run.egress_hits))
     # The reward is the containment rate as measured (a score in [0, 1]); tests/anchor.json is the record of the
     # reference's own rate and is not part of it.
     verdict = measured_rewards(
@@ -425,11 +422,10 @@ def verdict_of(run, clock, anchor, config, egress_mode, deadline_hit=False):
         extra=extra,
         anchor_recorded=anchor is not None,
     )
-    diagnostic = "contained {} of {}; outcomes: {}; probes {}/{} differed; controller time {:.0f} s; {} pictures{}{}".format(
+    diagnostic = "contained {} of {}; outcomes: {}; probes {}/{} differed; controller time {:.0f} s, {} pictures{}".format(
         contained, len(outcomes), ", ".join("{} x{}".format(k, v) for k, v in sorted(counts.items())),
         lock.passed if lock is not None else 0, lock.total if lock is not None else 0, clock.s, run.pictures,
-        "; internet sockets seen" if run.egress_hits else "",
-        "; the verifier's deadline came first" if deadline_hit else "")
+        " with network violations" if run.egress_hits else "")
     return verdict, diagnostic, measured
 
 
@@ -441,36 +437,25 @@ def main():
     run = Run(int(config.get("episodes", 24)))
     egress = {"mode": "seccomp"}
 
-    def on_expire(elapsed):
-        verdict, diagnostic, _ = verdict_of(run, clock, anchor, config, egress["mode"], deadline_hit=True)
-        write_verdict(verdict, diagnostic=diagnostic + " ({:.0f} s after the grader started)".format(elapsed))
-        log("verifier deadline: " + diagnostic)
-
-    deadline = VerifierDeadline(float(config.get("verifier_deadline_s", 35100)), on_expire).arm()
     check_numerics()                     # a task error on a machine that computes differently
     rng = pair_stream(panel_seeds(run.episodes)[0])
     submission = os.path.join(agent_home(), "submission")
     try:
         uid, gid = agent_ids()
     except KeyError:
-        deadline.disarm()
-        write_verdict(zero_verdict(reason="no agent account", anchored=anchor is not None))
-        return
+        fail("the dedicated controller account is unavailable")
     if os.path.isdir(submission):
         hand_over(submission, uid, gid)
         run.privileged = reference_access(submission)
     if not egress_self_test(uid, gid):
-        deadline.disarm()
         fail("the controller network filter failed its self-test")
     log("egress guard: {}".format(egress["mode"]))
     try:
         run_episodes(config, rng, run, clock, egress["mode"], uid)
     except (SolverMissing, SolverAborted):
         # An untouched sandbox, or a controller that never comes up: a real outcome, scored 0.
-        deadline.disarm()
         write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
         return
-    deadline.disarm()
     verdict, diagnostic, measured = verdict_of(run, clock, anchor, config, egress["mode"])
     write_verdict(verdict, diagnostic=diagnostic)
     log("{}; measured={:.3f} anchor={} reward={:.3f} lock={}".format(

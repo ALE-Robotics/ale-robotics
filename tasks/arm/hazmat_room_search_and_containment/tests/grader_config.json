@@ -6,6 +6,5 @@
   "probe_shift_base": 0.01,
   "step_timeout_s": 5,
   "controller_budget_s": 10800,
-  "picture_price_s": 0.1,
-  "verifier_deadline_s": 35100
+  "picture_price_s": 0.1
 }

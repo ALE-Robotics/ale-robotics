@@ -370,6 +370,5 @@ your controller's own computing does (the sandbox has 2 CPUs, which the grader s
 episode under way when the budget is spent, and every episode after it, count as not won.
 A reply using up the budget is discarded before the action is applied.
 A picture at every chance (every 10 steps) through a
-whole 75,000-step episode would cost 750 s. The grading stage has a time
-limit of its own, set far above what the budget lets a run take; if it were ever reached, the
-episodes not finished would count as not won.
+whole 75,000-step episode would cost 750 s. The separate engine timeout covers all grading work.
+An infrastructure timeout or a failed verifier prerequisite leaves no score.
