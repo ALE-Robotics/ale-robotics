@@ -51,3 +51,6 @@ COPY --chown=root:restartlab --chmod=0440 sim/restartsim.py practice_service/pra
 RUN runuser -u restartlab -- /opt/venv/bin/python3 -I -B -c 'import sys; sys.path.insert(0,"/opt/restartlab"); import practiced as p; assert len(p.json.loads((p.ROOT / "practice.json").read_bytes())) == 10' \
     && runuser -u user -- test ! -r /opt/restartlab/practice.json \
     && runuser -u user -- test ! -r /opt/restartlab/restartsim.py
+
+# Restrict package installer locks before either sandbox starts.
+RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exec chmod go-w {} +
