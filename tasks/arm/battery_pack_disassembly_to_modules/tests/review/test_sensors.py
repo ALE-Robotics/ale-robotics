@@ -182,7 +182,8 @@ def leak_checks():
     key2 = bytes.fromhex(sel["cells_key_hex"])
     # every pack carries its cell's offsets, as rule 2 derives them, within the tolerance
     assert [p["cameras"] for p in hidden] == select_set.cells(key2, b"hidden", len(hidden))
-    assert [p["cameras"] for p in dev] == select_set.cells(key2, b"dev", len(dev))
+    dev_key = bytes.fromhex(sel.get("dev_keys", sel)["cells_key_hex"])
+    assert [p["cameras"] for p in dev] == select_set.cells(dev_key, b"dev", len(dev))
     cells = [p["cameras"] for p in hidden + dev]
     for cams in cells:
         for name, off in cams.items():

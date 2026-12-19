@@ -587,6 +587,7 @@ def round2_draws():
     hidden = json.load(open(os.path.join(task, "tests", "hidden", "packs.json")))["packs"]
     dev = json.load(open(os.path.join(task, "environment", "commission_service", "dev_packs.json")))["packs"]
     for name, packs in (("hidden", hidden), ("dev", dev)):
+        keys = sel.get("dev_keys", sel) if name == "dev" else sel
         for k, e in enumerate(packs):
             p = S.draw_entry(e)
             n_seized = sum(f["seized"] for f in p["fasteners"])
@@ -594,7 +595,7 @@ def round2_draws():
             assert sum(q.get("swollen", False) for q in p["parts"]) == (S.SWOLLEN[name][k])
             assert len(p["pads"]) == S.FOAM[name][k]
             for key, tag in (("seized_key_hex", b"seized"), ("swollen_key_hex", b"swollen"), ("foam_key_hex", b"foam")):
-                want = int.from_bytes(hashlib.blake2b(b"%s|%s|%d" % (tag, name.encode(), k), key=bytes.fromhex(sel[key]),
+                want = int.from_bytes(hashlib.blake2b(b"%s|%s|%d" % (tag, name.encode(), k), key=bytes.fromhex(keys[key]),
                                                       digest_size=8).digest(), "little")
                 assert e[tag.decode() + "_seed"] == want
     # 23. nothing of rules 5 to 7 is on file for the agent: no key and no seed in a file it can read, and without the

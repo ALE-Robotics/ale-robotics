@@ -12,6 +12,9 @@
     python3 select_set.py --draw-round3b   # rule 12, once: its key and every cell's transducer
     python3 select_set.py                  # re-derives both sets from the recorded keys and checks the files
 
+For the independent panel see panel_renewal.md. The commissioning packs use dev_keys if present.
+Rules below describe the original draws. The renewal takes all grading keys together.
+
 Rule 1, fixed before any pack was drawn or run:
 
 - A key of 32 random bytes (os.urandom) is drawn once and recorded in tests/hidden/selection.json.
@@ -320,7 +323,9 @@ def main():
     with open(SEL) as f:
         sel = json.load(f)
     key = bytes.fromhex(sel["key_hex"])
-    hidden, dev = with_cells(sel, b"hidden", draw(key, b"hidden", HIDDEN)), with_cells(sel, b"dev", draw(key, b"dev", DEV))
+    dev_keys = sel.get("dev_keys", sel)
+    hidden = with_cells(sel, b"hidden", draw(key, b"hidden", HIDDEN))
+    dev = with_cells(dev_keys, b"dev", draw(bytes.fromhex(dev_keys["key_hex"]), b"dev", DEV))
     if "--write" in sys.argv[1:] or "--refresh" in sys.argv[1:]:
         sel["series_version"] = S.VERSION
         with open(PACKS, "w") as f:
