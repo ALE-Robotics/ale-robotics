@@ -84,6 +84,13 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 # bays with their episodes (bench.json) and the ledger. The credit rule (tests/episode.py) and the episode filter
 # (solution/oracle/staging.py) are not in it. setup.sh starts it.
 RUN useradd --system --no-create-home --home-dir /opt/shelfbench-commission --shell /usr/sbin/nologin shelfbench
+# The dual mode: the graded episode's service (environment/setup/online/
+# graded_service.py) serves the agent's one graded episode as its own account, never root, never the agent, and not
+# `shelfbench`, whose service answers the agent's commissioning benches. Its one supplementary group is `shelfbench`, the
+# render bundle's group (below): the graded episode's cameras are drawn as this account. It cannot read the
+# commissioning service's folder (owner-only).
+RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin -G shelfbench \
+      shelfgrade
 COPY commission_service /opt/shelfbench-commission
 RUN rm -rf /opt/shelfbench-commission/state /opt/shelfbench-commission/__pycache__ \
     && mkdir -p /opt/shelfbench-commission/state \
@@ -117,6 +124,8 @@ RUN env MESA_SHADER_CACHE_DISABLE=true python3 -I /opt/task-assets/render_check.
       /opt/venv/bin/python3 -B -s -c "import sys; sys.path.insert(0, '/opt/shelfbench-commission'); import json, shelf_env as E; b = json.load(open('/opt/shelfbench-commission/bench.json')); env = E.ShelfEnv(b['units']['d0'], 'd0', render=True); o = env.reset(b['seeds']['d0'][0]); assert len(o['catalog']) == 6 and all(v.shape == (128, 128, 3) for v in o['catalog'].values()); o = env.step([0.0] * 7 + [0.0, 15]); assert o['left'].shape == (300, 400, 3) and o['wrist'].shape == (192, 256, 3) and o['overview'].shape == (480, 640, 3); assert all(o[c].std() > 8 and 20 < o[c].mean() < 235 for c in E.CAMS); env.close(); print('[image] the service account runs a bench and draws its four cameras and the catalog')" \
     && rm -rf /tmp/shelfbench-check /tmp/.cache /tmp/.config \
     && ! runuser -u user -- ls /opt/shelfbench-commission \
+    && ! runuser -u shelfgrade -- ls /opt/shelfbench-commission \
+    && runuser -u shelfgrade -- test -r /opt/task-assets/payload/render/textures.json \
     && ! runuser -u user -- cat /opt/shelfbench-commission/bench.json \
     && ! runuser -u user -- cat /opt/shelfbench-commission/shelf_world.py \
     && ! runuser -u user -- ls /opt/task-assets \
