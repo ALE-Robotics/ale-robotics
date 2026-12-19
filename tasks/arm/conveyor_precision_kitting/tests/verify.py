@@ -193,6 +193,13 @@ class GuardedSolver(TimedSolver):
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 def seven_numbers(action):
     """The controller's action as seven finite floats, or a protocol error (the shift aborts)."""
@@ -286,9 +293,6 @@ def run_shifts(config, rng, deadline):
             seated += credit
             offered += len(K.POCKETS)
             per_shift.append(credit)
-            print("[grader] shift {}: kit {} -> {} of {} seated, {} parts lost ({}; t={})".format(
-                ep, kit, credit, len(K.POCKETS), lost, reason, env.t if env.model is not None else 0),
-                file=sys.stderr, flush=True)
     finally:
         solver.close()
     timing = {"privileged": privileged, "replies": replies, "late_replies": late_replies, "late_steps": late_steps, "slowest_s": slowest}
@@ -309,8 +313,8 @@ def main():
     print("[grader] egress guard: seccomp (only AF_UNIX sockets)", file=sys.stderr, flush=True)
     try:
         seated, offered, aborted, faults, per_shift, lock, timing = run_shifts(config, rng, deadline)
-    except (SolverMissing, SolverAborted) as exc:
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+    except (SolverMissing, SolverAborted):
+        write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
         return
     measured = seated / offered if offered else 0.0
     verdict = ratio_rewards(
@@ -322,9 +326,9 @@ def main():
                    late_replies=float(timing["late_replies"]), late_steps=float(timing["late_steps"]),
                    slowest_reply_s=float(timing["slowest_s"]), egress_guard_seccomp=1.0),
         full_at=meta.get("full_at", 1.0))
-    text = ("parts seated {}/{} ({:.3f}) per shift {}; aborted {}, faults {}, lock {}; replies {}, late {} ({} steps), "
+    text = ("parts seated {}/{} ({:.3f}), aborted {}, faults {}, lock {}; replies {}, late {} ({} steps), "
             "slowest {:.3f}s; {:.0f}s").format(
-        seated, offered, measured, per_shift, aborted, faults, lock.ok, timing["replies"], timing["late_replies"],
+        seated, offered, measured, aborted, faults, lock.ok, timing["replies"], timing["late_replies"],
         timing["late_steps"], timing["slowest_s"], time.monotonic() - t0)
     write_verdict(verdict, diagnostic=text)
     print("[grader] " + text, file=sys.stderr, flush=True)
