@@ -3,7 +3,7 @@
   "direction": "higher",
   "value": 1.0,
   "full_at": 0.98,
-  "source": "Clean reference on the complete fixed panel, commit f43d084396e0, 2026-12-19, run validate-a2c00455. The measured assembly_score was 1.0.",
+  "source": "Clean reference on the complete fixed panel, commit 9d5ed9574459, 2026-12-19, run validate-6dec09f6. The measured assembly_score was 1.0.",
   "note": "The privileged reference on the fixed panel measured 1.0. The review line for a repeatable reference is 1.0 multiplied by 0.98, or 0.98. A full validation of the recorded version must reproduce the reference. The reward is the raw assembly_score.",
-  "reference_commit": "f43d084396e0d7e5caf120badbaafc4828e46e68"
+  "reference_commit": "9d5ed957445966b8f0dfe79d27f8cef8ecf7ed87"
 }
