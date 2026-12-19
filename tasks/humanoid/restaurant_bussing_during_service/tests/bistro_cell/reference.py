@@ -1715,6 +1715,10 @@ class Ref:
                 other = "right" if s == "left" else "left"
                 if self.held[other] and self.held[other] != "cart":
                     self.hold_aside(other)
+                # The approach and the other hand's motion can both lose a grip.
+                self.sync_held()
+                if not name or self.held[s] != name or name not in self.rel:
+                    continue
                 p, yaws = self.drop_target(name)
                 if not self.place(s, p, yaws=yaws, drop=0.0, above=0.06):
                     # (no pose over its slot: over the tub's middle)
@@ -2407,6 +2411,10 @@ class Ref:
             self._follow(path, a)
         self.goto(st[0], st[1], a, tol=0.02, yaw_tol=0.02)
         # down to the floor in front, upright, then let go
+        # A slip on the walk can remove the transform captured at pickup.
+        self.sync_held()
+        if self.held[side] != "cone" or "cone" not in self.rel:
+            return False
         rel_p, rel_R = self.rel["cone"]
         po, Ro = self.obj("cone")
         target = np.array([spot[0], spot[1], 0.004])
@@ -2875,6 +2883,10 @@ class Ref:
         else:
             self._follow(path, 0.0)
         self.goto(st[0], st[1], 0.0, tol=0.02, yaw_tol=0.02)
+        # A slip on the walk can remove the transform captured at pickup.
+        self.sync_held()
+        if self.held[side] != "cone" or "cone" not in self.rel:
+            return False
         rel_p, rel_R = self.rel["cone"]
         po, Ro = self.obj("cone")
         Rs_ = Ro @ rel_R.T
