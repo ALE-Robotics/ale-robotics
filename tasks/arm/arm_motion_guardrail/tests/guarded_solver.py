@@ -56,3 +56,10 @@ class GuardedSolver(Solver):
             pass
         finally:
             lines.put(None)
+
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
