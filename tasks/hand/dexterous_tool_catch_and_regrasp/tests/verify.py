@@ -189,6 +189,13 @@ class GuardedSolver(Solver):
         except OSError as exc:
             raise SolverAborted("solver could not be started: {}".format(exc))
 
+    def _exchange(self, message):
+        """The controller must acknowledge each new episode before the first action."""
+        reply = super()._exchange(message)
+        if message.get("type") == "reset" and reply.get("ok") is not True:
+            raise SolverAborted("expected a successful reset acknowledgement")
+        return reply
+
 
 class Deadline(object):
     """The verify phase's own deadline (falling back to task.toml) less a margin, so that
@@ -326,8 +333,6 @@ def run_all(config, rng, deadline):
             results.extend(done_throws)
             for _ in range(throws - len(done_throws)):
                 results.append({"score": 0.0, "caught": False, "tool": "unthrown", "zone": None})
-            print("[grader] run {}: {} throws, credit {:.3f} ({})".format(
-                ep, len(done_throws), sum(r["score"] for r in done_throws), reason), file=sys.stderr, flush=True)
     finally:
         solver.close()
     return results, stats, reply_times, lock
@@ -353,15 +358,12 @@ def main():
     print("[grader] egress guard: seccomp (only AF_UNIX sockets)", file=sys.stderr, flush=True)
     try:
         results, stats, reply_times, lock = run_all(config, rng, deadline)
-    except (SolverMissing, SolverAborted) as exc:
-        write_verdict(zero_verdict(reason=str(exc), anchored=anchor is not None))
+    except (SolverMissing, SolverAborted):
+        write_verdict(zero_verdict(reason="controller unavailable", anchored=anchor is not None))
         return
     credits = [float(r["score"]) for r in results]
     measured = float(np.mean(credits)) if credits else 0.0
     caught = sum(bool(r.get("caught")) for r in results)
-    per_tool = collections.defaultdict(list)
-    for r in results:
-        per_tool[r["tool"]].append(float(r["score"]))
     rt = np.array(reply_times) if reply_times else np.zeros(1)
     extra = dict(lock.rewards(), throws=float(len(results)), throws_caught=float(caught),
                  privileged=float(stats["privileged"]),
@@ -372,11 +374,10 @@ def main():
                  egress_guard_seccomp=1.0, agent_account_cleared=1.0 if cleared.get("cleared") else 0.0)
     verdict = measured_rewards(measured, metric_name="mean_throw_credit", locks_ok=lock.ok, extra=extra,
                                anchor_recorded=anchor is not None)
-    text = ("mean throw credit {:.3f} over {} throws; caught {}; functional {}; per tool {}; late replies {} "
+    text = ("mean throw credit {:.3f} over {} throws; caught {}; functional {}; late replies {} "
             "(+{} steps), missed {}, aborted runs {}; reply time p50 {:.1f} ms p99 {:.1f} ms max {:.1f} ms; "
             "lock {} ({}/{}); {:.0f}s").format(
         measured, len(results), caught, sum(c > 0.9 for c in credits),
-        {t: "{:.2f} (n={})".format(np.mean(v), len(v)) for t, v in sorted(per_tool.items())},
         stats["late"], stats["late_steps"], stats["missed"], stats["aborted_runs"],
         1e3 * np.percentile(rt, 50), 1e3 * np.percentile(rt, 99), 1e3 * rt.max(), lock.ok, lock.passed, lock.total,
         time.monotonic() - t0)
