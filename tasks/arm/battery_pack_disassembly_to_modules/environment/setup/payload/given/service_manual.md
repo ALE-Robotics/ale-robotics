@@ -385,7 +385,8 @@ free before it is lifted. Sort everything that comes off (section 9).
 
 - **Placement on the fixture.** The fixture's stops locate the tray within +/- 12 mm in x and y and +/- 1.5 degrees
   about z of the nominal position.
-- **Fastener positions.** Holes are drilled within 2 mm of their nominal positions.
+- **Fastener positions.** Hole centres are within 2 mm of nominal before each horizontal coordinate is rounded
+  to the nearest 0.01 mm.
 - **Head types** vary as described in section 5; some fasteners are corroded, some are missing.
 - **Sealant.** Packs resealed in service carry a dab of grey sealant on some fasteners (about 35 % of the lid's bolts,
   25 % of the busbars' and the brackets'): a dome standing on the seat, its centre 0.3 to 0.9 head radii off the
