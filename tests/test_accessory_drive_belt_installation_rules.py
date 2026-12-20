@@ -189,13 +189,27 @@ class FrozenSet(unittest.TestCase):
         needles = [str(s).encode() for s in seeds] + [tok.encode(), b"oracle_token", b"get_state_privileged"]
         for p in [TASK / "instruction.md"] + sorted((TASK / "environment").rglob("*")):
             if p.is_file():
+                self.assertFalse(p.is_symlink())
                 data = p.read_bytes()
+                private = TASK / "environment/setup/online"
+                if (TASK / "tests/offline_verify.py").is_file() and private in p.parents:
+                    # Only the root-only station is allowed to implement the private observation.
+                    self.assertFalse(private.is_symlink())
+                    self.assertIn("chmod -R go-rwx online", (private.parent / "setup.sh").read_text())
+                    self.assertTrue(tok.encode() not in data, str(p))
+                    if p == private / "episode.json":
+                        continue
+                    for secret in seeds:
+                        self.assertTrue(str(secret).encode() not in data, str(p))
+                    if p == private / "graded_service.py" or p == private / "cell/beltcell/server.py":
+                        continue
                 for n in needles:
-                    self.assertNotIn(n, data, str(p))
+                    self.assertTrue(n not in data, str(p))
 
     def test_the_instruction_states_the_sandbox(self):
         text = re.sub(r"\s+", " ", INSTRUCTION.read_text())
-        for s in ("4 CPUs", "12 GB", "256 MiB", "4 MiB", "4800 s", "OPENBLAS_L2_SIZE=256"):
+        memory = "12 GiB" if (TASK / "tests/offline_verify.py").is_file() else "12 GB"
+        for s in ("4 CPUs", memory, "256 MiB", "4 MiB", "4800 s", "OPENBLAS_L2_SIZE=256"):
             self.assertIn(s, text)
 
 
