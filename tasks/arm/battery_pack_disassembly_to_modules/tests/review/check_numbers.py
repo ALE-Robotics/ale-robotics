@@ -79,8 +79,20 @@ def main():
         ("every file of your account outside the submission folder and every SysV IPC object of your account are\nremoved",
          "scrub_account(uid, gid, workdir, snap)" in verify and "charge_files" not in verify),
     ]
+    # Compare the participant-facing interface with the failure rules in the program grader.
+    interface = open(os.path.join(TASK, "environment", "setup", "payload", "given", "cell", "cell_interface.md")).read()
+    interface = " ".join(interface.split())
+    shared = [
+        ("1048576 bytes of UTF-8", "len(raw) > MAX_REPLY" in verify and "including the newline" in interface),
+        ('a reset reply without `"ok": true`', 'reply.get("ok") is not True' in verify),
+        ("the program scores 0", "zero=not cleanup_ok" in verify),
+        ("verification ends with a task error and no score", "the cell failed twice on one pack" in verify),
+        ("The deadline is {:d} s".format(grader["verifier_deadline_s"]), 'if not run["clock"].waiting' in verify),
+        ("Otherwise a timeout is a task error", "verifier deadline outside a controller call" in verify),
+        ("about 12,500 s", "12,500 s with the canary" in toml),
+    ]
     flat = re.sub(r"\s+", " ", text)
-    bad = []
+    bad = ["interface or grader disagrees: %r" % phrase for phrase, ok in shared if not ok or phrase not in interface]
     for phrase, ok in want:
         if re.sub(r"\s+", " ", phrase) not in flat:
             bad.append("not in instruction.md: %r" % phrase)
@@ -96,7 +108,7 @@ def main():
     bad += ["%s is not what make_documents.py writes from the code" % n for n in names if before[n] != after[n]]
     for b in bad:
         print("PROBLEM:", b)
-    print("numbers ok: %d statements of the instruction against the code; %d generated documents current" % (len(want), len(names))
+    print("numbers ok: %d instruction checks, %d interface checks, %d generated documents current" % (len(want), len(shared), len(names))
           if not bad else "%d problem(s)" % len(bad))
     return 1 if bad else 0
 

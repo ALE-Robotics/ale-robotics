@@ -13,8 +13,7 @@ applies joint moves kinematically and can be told to fail.
 - a malformed action with a JSON integer too large for a float (the re-review's N1), applied or in a probe pair;
 - a cell failure: the controller (and what it started) is stopped before the fresh cell starts, its account's files
   outside the submission and its SysV IPC objects are removed and the submission is restored as staged, the restart
-  is not counted against the three, a second failure after the controller was started again is scored (the pack
-  counts 0, grading goes on), and a second failure with nothing of the submission left is a task error.
+  is not counted against the three. A second simulator failure is a task error even after a controller restart.
 """
 
 import json

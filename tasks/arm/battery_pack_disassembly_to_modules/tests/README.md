@@ -342,26 +342,16 @@ cell's messages).
   `controller_restarts` counts the controller's own). Since 2026-11-26 (the re-review's N2), as root, the account is
   also emptied before the retry (`verify.scrub_account`): every file of it outside the submission folder (a walk of
   the whole sandbox without a bound, links not followed, `/proc` and `/sys` left out), every SysV IPC object of it
-  (`/proc/sysvipc`, IPC_RMID), and the submission folder restored from a root-only copy taken when it was staged. So
-  nothing of the submission is left when the fresh cell starts: neither its files on a disk nor shared memory held
-  against the sandbox's memory, nor notes about the pack for a second attempt (a clean-up that itself fails, or a
-  submission that could not be copied at staging, is logged; the first makes the retry count as the controller's).
-  A second failure on that pack is
-  scored when it came after the controller was started again (its GPU memory, memory, disk or load beside the
-  cell) or when the controller could not be stopped completely: the pack counts 0 (`ended` `cell_failed`) and
-  grading goes on. A second failure with nothing of the submission left is a task error (the disk-charge rule of
-  2026-11-26 03:50 is gone with the reason it existed). This follows `longtail_manipulation_recovery` (a kitchen
-  that cannot be built because the controller's files filled the disk is a score, any other simulator failure a task
-  error) and `kitchen_appliance_tending` (an unstable simulation ends the episode as a score; a renderer failure,
-  which its paused controller cannot cause, is a task error). `review/test_grader.py` checks it against a stub cell
-  (the account's files and its SysV memory removed, the submission restored, links not followed).
+  (`/proc/sysvipc`, IPC_RMID), and the submission folder restored from a root-only copy taken when it was staged.
+  This prevents files and shared memory from persisting across retries. Failure to restore the staged program is a task error.
+  A second simulator failure on the same pack stops verification with a task error, even when the controller
+  has restarted. If the controller cannot be stopped completely, that pack counts zero. Subsequent packs
+  count zero while cleanup remains incomplete. A final cleanup failure zeros the program score.
 - More than 64 processes of the agent's account (the kit Solver's `max_processes`; since 2026-11-26 counted before
   every request by `GuardedSolver.request`, as upstream `cable_routing_through_clips` does) end the pack as a score
   and restart the controller. Threads are not counted (section 5).
-- The kit's `VerifierDeadline`, armed at the start with `verifier_deadline_s` (20,400 s, 1,200 s inside
-  `[verifier] timeout_sec`): if grading is still running then, the verdict is written from the packs graded so far,
-  the others count 0, and `verifier_deadline_expired` is 1. `review/test_grader.py` runs `verify.main` with the
-  deadline cut to 7 s.
+- The program grader arms `VerifierDeadline` at 20,400 s. Expiry during a controller call preserves completed
+  credits and sets `verifier_deadline_expired`. At any other point the grader stops with a task error.
 
 ## 4. The reference program and the anchor
 
@@ -548,12 +538,11 @@ value measured through `ale validate` of the third round's final version on an R
 - **Busy threads.** The process cap (64) counts processes, not threads, and the controller is neither paused nor
   in the idle class between requests, only at nice 19. The reviewer measured a nice-0 loop's share of one CPU at
   3.65, 2.33, 1.08 and 0.34 s in 4 s against 0, 15, 60 and 250 busy nice-19 loops, so a controller with hundreds of
-  busy threads can slow the cell's CPU physics; since 2026-11-26 the grader's deadline turns that into a score (the
-  packs graded by then) instead of a run without one. Pausing the account between requests, as
-  `kitchen_appliance_tending` and `longtail_manipulation_recovery` do, was not done.
+  busy threads can slow the cell's CPU physics. The deadline treatment depends on whether the grader is waiting
+  for a controller reply. See section 3.
 - **GPU memory and memory are shared, not partitioned.** The instruction asks a program to stay below 12 GB of GPU
   memory and 16 GB of memory (the cell took about 3.5 GB and 6 GB in the reviewer's run); nothing enforces it, and a
-  program that takes more risks the cell-failure rule (section 3: the pack counts 0).
+  program that asks for more can prevent the cell from running. Section 3 describes retry and failure handling.
 - **Numerics.** The image, commissioning cell and graded cell pin OpenBLAS to Haswell with a 256 KiB L2
   setting and one thread. The venv startup hook also sets those defaults after the launcher clears the environment.
   It disables the AVX-512 groups measured for NumPy 2.3.1 and pins OpenCV IPP to AVX2. PhysX and the renderer

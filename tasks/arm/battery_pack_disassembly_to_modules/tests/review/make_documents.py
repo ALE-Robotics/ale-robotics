@@ -626,7 +626,8 @@ grader's rule); if fewer than %g of the compared pairs, over all the packs, diff
 A pack ends early on your program's side in two ways; in both, what has been sorted so far still counts:
 
 - **Your program is given up on and started again:** a missed deadline (`READY` within 120 s of a start; each
-  request read and answered within 30 s), a closed output, a line that is not a JSON object, an answer without
+  request read and answered within 30 s), a closed output, a line that is not a JSON object or exceeds
+  1048576 bytes of UTF-8 including the newline, a reset reply without `"ok": true`, an answer without
   `action`, or more than %d processes of your account (counted before every request; threads are not
   counted). The pack ends where it is, your program is stopped with everything it started, and `run.sh` is
   started again for the next pack: at most three such restarts, after which the remaining packs are not worked on.
@@ -639,11 +640,13 @@ about 4 GB of GPU memory and 6 GB of memory: keep your program below 12 GB of GP
 cell fails while a pack runs, your program is stopped with everything it started, every file of your account outside
 the submission folder and every SysV IPC object of your account are removed, the submission folder is put back as it
 was handed over, and the pack is run again from the start in a fresh cell, with `run.sh` started again (that restart
-is not one of the three). If the cell fails a second time on that pack after your program was started again, or your
-program could not be stopped completely, the pack counts 0 and grading goes on with the next pack.
+is not one of the three). If the cell fails again on the same pack, verification ends with a task error and
+no score. If the grader cannot stop the controller completely before retrying, that pack counts 0.
+If final cleanup cannot stop all processes of your account, the program scores 0.
 
-**The grader's own deadline.** The grader stops %d s after it starts, whatever is running then: the packs graded
-by then count and the others count 0. Six packs at every limit of section 6 take about 15,000 s.
+**The program grader's deadline.** The deadline is %d s from program grading startup. If the grader is waiting
+for your controller at that point, completed packs count and the remaining packs count 0. Otherwise a timeout
+is a task error. Six packs at the limits of section 6 take about 12,500 s.
 
 ## 3. Actions
 
