@@ -22,9 +22,11 @@ memory_mb = 16384
 timeout_sec = 14400
 network_mode = "no-network"
 
-# 432 graded throws (36 runs of 12) of up to 450 control steps each at 50 Hz (physics, the arm's inverse kinematics and
-# two camera images rendered on the CPU per step), plus the controller's replies: 3045 s for the reference
-# (validate-b6398ebd), nearly all throws running their full 9 s; about 3.5x that.
+# Up to 432 throws of 450 steps. Allow 70 ms per step for simulation,
+# cameras and serialization, plus 1.5 s for each throw setup. The slowest
+# sampled initial step mean was 46 ms or less across 40 layouts.
+# Include 10620 s for controller exchanges and 2000 s for overhead.
+# 1.4 * (432 * 450 * 0.070 + 432 * 1.5 + 10620 + 2000) = 37626.4 s.
 [verifier]
 timeout_sec = 39600
 environment_mode = "separate"

@@ -1,8 +1,8 @@
 {
   "metric": "mean_throw_credit",
   "direction": "higher",
-  "value": 0.4244,
-  "full_at": 0.80,
-  "source": "the reference controller (solution/) measured by `ale validate` with a null anchor: validate-b6398ebd (432 throws, 36 runs of 12; mean_throw_credit 0.42442)",
-  "note": "mean_throw_credit = mean over all graded throws of the throw's credit: 0 for a dropped or not-held tool; otherwise catch_credit (0.1) + (1 - catch_credit) * handle * axis * palm * steady (tests/cell.py, ThrowJudge)."
+  "value": 0.43051805015470895,
+  "full_at": 0.9649,
+  "source": "Clean reference on the complete fixed panel, commit b46397608b36, 2026-12-19, run validate-113c7338. The measured mean_throw_credit was 0.43051805015470895.",
+  "note": "Full-panel measurements in order were [0.43051805015470895, 0.4360056495937202, 0.44328812064875883]. Each used the same 432 throws and the documented reply clock. The late reply counts were [180, 63, 211]. The first measurement sets the anchor. The reserve is the larger of 2 percent of that value and the observed range 0.01277007049404988 plus 1/432 for one whole throw. Rounding the remaining fraction down to four decimals gives 0.9649. The raw review line is 0.43051805015470895 times 0.9649, or 0.41540686659427867. The reward is the raw mean_throw_credit."
 }
