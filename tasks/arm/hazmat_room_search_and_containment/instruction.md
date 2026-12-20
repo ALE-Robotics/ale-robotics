@@ -24,8 +24,19 @@ on anything, and there are no practice labs. The first live lab your controller 
 first one it is graded on, and an episode cannot be repaired: once a carrier has spilled, that
 episode is lost.
 
-You have 3 hours, 2 CPUs and 4 GiB of memory. Whatever is in `/home/user/submission/` when the time ends is graded, so
-keep a working controller there.
+Prepare a program for 24 labs and operate **one graded lab live**. Each item counts for
+half of the reward. The program freezes when you start the live lab or when preparation
+closes, whichever comes first. Keep a complete, working version in `/home/user/submission/`
+before then. The live lab comes from the same set of 24. You cannot revise the frozen
+program with what you see there.
+
+Your session allows 6 hours. You have up to 3 hours to prepare, starting when the lab
+service opens shortly before you get control. **Start the graded lab before that window
+closes.** You then have up to 3 hours from the successful start to operate the cart.
+Starting early ends preparation early. Check `status()` for the time remaining in each
+window. Two CPUs and 4 GiB of memory are shared with the lab service. Allow it 1 GiB.
+During a full development run the service and monitoring processes together used about
+512 MiB at their sampled peaks. Your own tools also count toward the limit.
 
 ## The range
 
@@ -317,7 +328,64 @@ a variable is already set; grading uses this image and refuses to run on a machi
 not reproduce the range's recorded numerics. There is no network. Whatever you want to try on
 a lab, a drawer or a package you have to build yourself from this description.
 
-## What you submit
+## The graded episode in the lab
+
+The empty range and your own tools stay available throughout the session. There is no
+practice lab. Before you start, only the service status is available. A successful
+`start()` consumes the one graded attempt. It also freezes the program before you see
+the lab. Do not run the example unless you want to use your attempt.
+
+```python
+from graded_lab import connect_graded
+
+with connect_graded() as lab:
+    print(lab.status())
+    result = lab.start()
+    print(result["program_frozen"])
+    event = lab.observe()
+    if not event["ended"]:
+        current = event["observation"]
+        event = lab.step({"q": current["q"], "latch": 0, "look": 0})
+    print(event["t"], event["ended"])
+```
+
+Use `from graded_lab import connect_graded` in your home directory. `observe()`
+returns the current observation without advancing time. Each accepted `step(action)`
+advances the cart by one 0.02 s control step and returns the next observation.
+Both calls give you `t`, `observation` and `ended`. Actions and observations use the
+same format as the controller below. The camera still needs ten steps between pictures.
+There is no second, perturbed request in the live lab. Rejected requests do not advance
+the cart. The program's response deadlines and picture budget apply only when the
+separate verifier runs it. In the live lab the three-hour wall clock keeps running,
+including picture generation and time spent thinking. The live lab has the same
+60,000-step limit for two carriers and 75,000-step limit for three. The lab closes
+at the limit even if all carriers are safe but the room has yet to be restored.
+
+A live request may contain at most 4 MiB of UTF-8 including its newline.
+A longer request is refused and closes the connection without advancing the simulation.
+You can reconnect to the same attempt. The program output limit is separate.
+
+Only one connection can be active at a time. Closing a connection leaves the lab at the
+last step. To resume, reconnect and call `status()`, then `observe()` if the lab has
+started and is still running. A second `start()` is refused. The service may close a
+connection after 15 minutes of inactivity. `status()` reports `started`, `ended`,
+`steps`, `sim_time_s`, `start_window_left_s`, `graded_window_left_s` and the
+`program_frozen` result. Service errors raise `graded_lab.GradedError`.
+
+Use `finish()` to end the live item early. A win, spill, simulated time limit, explicit
+finish, service worker restart or expired live window closes the attempt. If the session
+ends first, the last recorded state applies. Nothing else moves after the last step.
+You earn the point for this item only on a completed win. An unstarted lab earns zero.
+
+## What you submit for the program item
+
+Only regular files you own and directories are copied into the frozen program. Keep the
+total at or below 64 MiB, with at most 20,000 entries and 32 levels. The copy skips
+symbolic links. A copy over a limit gives the program item zero, even if you later
+shrink it. A copy error at start refuses the start without consuming it. Check the
+remaining preparation time before retrying. If the session ends during preparation
+without a start, the program at session end is used. If the copy at preparation
+close fails, the program item earns zero. A later version cannot replace it.
 
 `/home/user/submission/run.sh`, started as `bash run.sh` with `/home/user/submission/` as its
 working directory, as your user, and whatever it needs beside it: when it is graded, nothing
@@ -353,11 +421,14 @@ controller is started again for the next episode (three restarts at most).
 
 ## How it is graded
 
-After your session the grader runs your controller on 24 hidden live episodes, each a new
-lab and set of packages drawn as described above. The score is the
-**containment rate**: the fraction of the 24 episodes that are won (every package secured in
-the shut vessel of its class and the lab left as it was), and the reward is that fraction
-itself.
+The verifier runs your frozen controller on 24 hidden episodes, each with a new lab and
+set of packages drawn as described above. The program score is its **containment rate**,
+the fraction won. The live score is 1 for winning the single graded lab and 0 otherwise.
+Your reward is **(program score + live score) / 2**. For example, winning 18 of the
+24 labs with the program and winning the live lab earns (0.75 + 1) / 2 = 0.875.
+Either item can earn credit independently. A missing program gives that item zero.
+
+### Program grading limits
 
 An episode lasts up to 75,000 control steps (60,000 with two packages). Your controller has a
 **time budget of 10,800 s** for the whole grading run, and it counts the controller's own time

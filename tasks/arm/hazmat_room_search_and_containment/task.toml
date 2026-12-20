@@ -1,7 +1,10 @@
 schema_version = "1.4+ale.1"
 
-# The agent leaves its controller (run.sh and what it needs) here.
-artifacts = ["/home/user/submission"]
+# The live record and the protected copy of the controller are restored for separate verification.
+# The agent starts the graded lab within 10800 seconds of the service opening. Starting it closes
+# preparation and freezes the program. The service also freezes the program at the end of the
+# preparation window if no lab was started. Both items contribute their raw scores, with equal weight.
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/hazmat_room_search_and_containment"
@@ -16,11 +19,15 @@ platform = "arm"
 cpus = 2
 memory_mb = 4096
 
+# In a complete development run, sampled service and supervisory resident memory was at most
+# 512 MiB in aggregate and the reference used up to 339 MiB. Shared pages count in each process.
+# The agent shares this sandbox with the lab for the duration of preparation and live operation.
 [agent]
-timeout_sec = 10800
+# Three hours to prepare the program plus three to operate one graded lab.
+timeout_sec = 21600
 network_mode = "no-network"
 
-# Separate verification: a fresh verifier sandbox with only /home/user/submission restored.
+# Separate verification runs the original program grader on the frozen copy and scores the live record.
 # 24 episodes of at most 75000 control steps each (1500 s at 50 Hz). The controller's own time
 # (READY, every reply, and a fixed 0.1 s for every picture) is charged to a budget of 10800 s
 # (tests/grader_config.json); the simulation and the drawing are not. The worst a submission can

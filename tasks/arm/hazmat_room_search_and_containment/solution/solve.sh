@@ -17,3 +17,4 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 exec python3 controller.py
 RUN
 echo "[oracle] submission ready at $SUB" >&2
+python3 -I -B "$HERE/play_graded.py"

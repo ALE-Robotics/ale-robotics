@@ -4,7 +4,7 @@
 # before the agent phase, within a fixed 1800 s. This folder is not part of the image's
 # build context.
 #
-# One job here: put the agent-visible material (the practice grader, the agent's own
+# One job here: put the agent-visible material (the empty cart range, the agent's own
 # editable copy of the environment) into the agent home, owned by the agent. Keep this
 # stage dynamic-only: package installation and fixed downloads belong in
 # environment/Dockerfile, and lint rejects them here.
@@ -28,3 +28,11 @@ for entry in payload/* payload/.[!.]*; do
   [ -e "$entry" ] || continue
   chown -R "$AGENT_USER:$AGENT_USER" "$HOME_DIR/$(basename "$entry")"
 done
+
+# The setup tree is private. Only the client in the payload belongs to the agent.
+test "$(id -u)" -eq 0
+if ! id -u labgrade >/dev/null 2>&1; then
+    useradd --system --no-create-home --shell /usr/sbin/nologin labgrade
+fi
+chmod -R go-rwx online
+python3 -I -B online/graded_service.py --config online/service.json
