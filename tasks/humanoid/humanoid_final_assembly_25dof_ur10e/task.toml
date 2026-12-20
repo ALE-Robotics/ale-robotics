@@ -15,9 +15,36 @@
 # (the true poses through two privileged reads; the arm moved only through the public calls) on the nominal layout.
 # The cell's hidden kit (tests/gt/) is not in the repository: the grader unpacks it at verify start from the asset
 # dataset (pinned by sha256 and file count), or from a maintainer's local copy tests/assets/gt.tar.xz.
+#
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward = their mean,
+# each item as measured (no item is divided by an anchor; tests/anchor.json, tests/anchor_offline.json = main's
+# anchor.json and tests/anchor_online.json are the reference's review records).
+# * The program item is main's grading above, unchanged (tests/offline_verify.py = main's verify.py with a verdict
+#   hook), of the program FROZEN at the earlier of the graded start and the preparation window's close (prep_s after
+#   the service's start): then (before a start is charged) the graded episode's service has its root supervisor copy
+#   /home/user/submission into /var/lib/arb-online/submission_snapshot (regular files and directories, no link
+#   followed, main's 60 MB cap), so the program keeps main's preparation time; the submission at the session's end is
+#   graded only when the session ends before the window closes, without a start, or there is no usable record.
+# * The live item is the graded episode the agent plays itself during its session, through the graded episode's service
+#   (environment/setup/online/graded_server.py, started by environment/setup/setup.sh: the offline grader's own cell, a
+#   byte copy of tests/arm, tests/render_seam and tests/cell_roots.py in environment/setup/online/cell, with the
+#   grader's configuration, the cell's hidden kit fetched at setup with the grader's pin and a root-owned copy of the
+#   givens checked against tests/given_hashes.json; served as the dedicated `arbcell` account over a Unix socket; the
+#   client ~/given/lib arm.assembly_humanoid.graded.connect_graded()): ONE hidden episode, graded-01, a 63-bit seed drawn
+#   once with OS entropy like the offline grader's (tests/online.json), the same rules and score as an offline
+#   episode; it can be started once, within prep_s = 21600 s (main's agent budget, shared by the program and the
+#   preparation) of the service's start, and ends at the agent's finish, at the cell's own end (1293 s simulated),
+#   graded_s = 10800 s after its start, or when the session ends (the last record applies). Its record goes to
+#   /var/lib/arb-online, which the agent can neither read nor write. There is no practice facility.
+# The oracle (solution/solve.sh) leaves main's reference program (with its token) in the submission, then starts the
+# graded episode with the oracle token and runs the privileged reference program through the client.
 
 schema_version = "1.4+ale.1"
-artifacts = ["/home/user/submission"]
+# The agent's program (graded as frozen at the graded start; the separate verifier gets the restored folder, used only
+# when the session ended before the preparation window closed) and the graded episode's record directory (its record
+# and the frozen program; written by the graded episode's service, collected by the engine as root and restored
+# root-owned in the verifier).
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/humanoid_final_assembly_25dof_ur10e"
@@ -50,7 +77,10 @@ cpus = 8
 memory_mb = 24576
 gpus = 0
 
-# [agent] timeout_sec: 6 h.
+# [agent] timeout_sec: 6 h on main. Dual mode: prep_s + graded_s = 21600 + 10800 s: main's 6 h for the program and the
+# preparation (the start window, counted from the service's start), then 3 h for the graded episode. setup (no field:
+# the engine bounds it at a fixed 1800 s): the agent's givens, the service's copy of them, the cell's hidden kit (a
+# download of seconds) and the graded episode's cell (its build, about 30 s, before the service serves).
 # [verifier] timeout_sec: THE BUDGET OF RECORD WITH ONE AMENDED INPUT: the pace is the slowest complete program
 # measured in the task image during the quality control (a program that fastens the arms first: the largest of its
 # three episodes' 3.9167 / 4.2421 / 4.0459 wall s / simulated s, at mean 1-minute host loads of 46 to 59), in place of
@@ -65,11 +95,13 @@ gpus = 0
 # overshoot past the wall cap and the trace's save per episode)) x 1.30 = 31687 s (8.8 h); a worst-case cap, not the
 # reference's verify time. The privileged wall cap (the reference's own) keeps the reference's pace: 4826 s.
 [agent]
-timeout_sec = 21600
+timeout_sec = 32400
 network_mode = "no-network"
 
 # Separate verification: the grader runs as root in a fresh verifier sandbox from the task image that the agent never
-# touched, with only the declared artifact (the submission) restored into it. environment/setup/setup.sh does not run
+# touched, with only the declared artifacts (the submission and the graded episode's record directory) restored into
+# it. The verifier's timeout and resources are main's: main's grading of the program runs again; reading the graded
+# episode's record takes seconds. environment/setup/setup.sh does not run
 # there: tests/test.sh builds the grader's root-owned copy of the givens itself, and the grader unpacks the cell's
 # hidden kit. The agent's program runs during verify, beside the cell and its camera renderer: 24 GB.
 [verifier]
