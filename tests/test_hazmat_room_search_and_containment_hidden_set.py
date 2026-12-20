@@ -20,7 +20,8 @@ PINS = {
     "tests/numerics.json": "e0db86900943e961db018d7772fcad388833e8ed00b9f1ca547ba481c2cd3039",
     "tests/numerics_check.py": "0c96afc555a205acfe752ab1c23fd81385dc0f16696f0110f2f184de8492de6b",
     "tests/review/selection_rule.md": "7048bcbfb792e34818ba7efef23247ccda6452794f0412c42381b816b5f70ee4",
-    "tests/verify.py": "7b4aa1670f15eba4878596cac983d01f9c7c95a33af65ac0056d150f655f45cc",
+    "tests/verify.py": "b6d7a536e48ceb0591c45a96d64154b6fefc8f1e6ad84395cbe68a771e0048f8",
+    "tests/offline_verify.py": "deb3afe36fa2cc0f50da8efade04086f4f4a04e382a6d830313f6f71edaac7af",
 }
 
 
