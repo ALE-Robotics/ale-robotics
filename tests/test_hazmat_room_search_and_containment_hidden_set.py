@@ -8,7 +8,7 @@ from pathlib import Path
 TASK = Path(__file__).resolve().parents[1] / "tasks/arm/hazmat_room_search_and_containment"
 PINS = {
     "tests/arm_model.py": "f38f72be20a19cdc031611112fc901ae9b7bf34839c2199bd62274b5e35bc998",
-    "tests/cart_model.py": "ab067d61fa7032332a6e192206cc20f567c9cb6ccbb4cd302e67f8d86076b6e5",
+    "tests/cart_model.py": "f89e047bcae773ae8415026d30dcbe516eaccd5ab3985f69ebb3e51b1d2c956e",
     "tests/grader_config.json": "e0820479a362bcacee7bbc1218fc0d5658f4a99f7e92479c5c169948458db066",
     "tests/hidden/admission.json": "c539784225b80e8f7b587f1c2fdfd3a7a92a68bb3c3bd3d1dd7a7e1cb6dedf7d",
     "tests/hidden/candidates.json": "5ef10845756ee7d10fd3947176f47c9b4dbc8f7235137b49f219a102ebf213e9",

@@ -173,6 +173,11 @@ def take_picture(model, data, camera, colours, stamp_s):
     Colour (uint8) is the hit surface's own colour, shaded by the angle between the surface
     (its normal taken from the depth picture's own slopes) and a fixed light; a surface's
     three colour channels keep their ratios whatever the shade."""
+    # Implicit-fast advances qpos after computing camera and scene transforms.
+    # Refresh both on an isolated snapshot so a picture cannot advance the lab.
+    import copy
+    data = copy.copy(data)
+    mujoco.mj_fwdPosition(model, data)
     R = data.cam_xmat[camera].reshape(3, 3)
     origin = data.cam_xpos[camera].copy()
     vec = np.ascontiguousarray(CAM_RAYS @ R.T)
