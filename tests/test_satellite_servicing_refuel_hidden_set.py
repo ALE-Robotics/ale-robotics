@@ -7,8 +7,8 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks/space/satellite_servicing_refuel"
 PINS = {
-    "environment/commission_service/sat_sim.py": "c8eb4e2f54a303556d2f3dc6a6ff0fd053eb47d6f2bd2bcae86e1b6839cadfb0",
-    "solution/oracle/sat_sim.py": "c8eb4e2f54a303556d2f3dc6a6ff0fd053eb47d6f2bd2bcae86e1b6839cadfb0",
+    "environment/commission_service/sat_sim.py": "ddb3458695190e6ba941870713674d9821610991fdc721c4861bea540876cd31",
+    "solution/oracle/sat_sim.py": "ddb3458695190e6ba941870713674d9821610991fdc721c4861bea540876cd31",
     "tests/clients.json": "18888ef521435fe973521d5a1590cc2be99988e88ed966ec4aac7e11badd5809",
     "tests/episode.py": "c89fcb2b6f3a2f4ba7b57318401958cdce760a9f0bf89dcd5385c5e056cae7d3",
     "tests/grader_config.json": "ab63ed863eaa612d35bb9a911b53b0a8e6c7ee6c4e2292f50e7f6f0a5ce0fbfa",
@@ -27,7 +27,7 @@ PINS = {
     "tests/sat_env.py": "bb4fff60355861c017ffa1c2bb0e72991e104e0ca38c733f686956c72a28faea",
     "environment/commission_service/sat_env.py": "bb4fff60355861c017ffa1c2bb0e72991e104e0ca38c733f686956c72a28faea",
     "tests/sat_grade.py": "47d1d6e093d51b9182b0aa3126d0f6a98fc334aece6cf16319e4d878d4cfaed0",
-    "tests/sat_sim.py": "c8eb4e2f54a303556d2f3dc6a6ff0fd053eb47d6f2bd2bcae86e1b6839cadfb0",
+    "tests/sat_sim.py": "ddb3458695190e6ba941870713674d9821610991fdc721c4861bea540876cd31",
     "tests/verify.py": "aae84178fb713b6e7754107d87f6f7eba8061f317d6f003e81ce5202afbc981f",
 }
 
