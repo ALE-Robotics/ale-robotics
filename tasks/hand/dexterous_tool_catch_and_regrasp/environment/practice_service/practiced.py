@@ -101,8 +101,10 @@ def serve_one(conn):
             try:
                 req = json.loads(line)
                 method = req.get("method")
-                params = req.get("params") or {}
-            except (ValueError, AttributeError):
+                params = req.get("params", {})
+                if not isinstance(params, dict):
+                    raise ValueError("expected an object")
+            except (ValueError, AttributeError, RecursionError):
                 reply({"error": "malformed request"})
                 continue
             if method == "reset":

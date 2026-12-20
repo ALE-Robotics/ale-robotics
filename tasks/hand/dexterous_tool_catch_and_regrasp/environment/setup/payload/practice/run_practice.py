@@ -56,6 +56,19 @@ def decode(d):
     return np.frombuffer(base64.b64decode(d["b64"]), np.uint8).reshape(d["shape"])
 
 
+def check_action(reply):
+    """The grader validates even a late action that it will discard."""
+    action = reply.get("action") if isinstance(reply, dict) else None
+    if not isinstance(action, dict):
+        raise RuntimeError("expected an action object")
+    for key, size in (("wrist_pos", 3), ("wrist_rotvec", 3), ("fingers", 16)):
+        values = action.get(key)
+        if (not isinstance(values, list) or len(values) != size
+                or any(type(v) not in (int, float) or not -1e6 <= v <= 1e6 for v in values)):
+            raise RuntimeError(f"{key} must contain {size} finite numbers of magnitude at most 1000000")
+    return action
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--submission", default=os.path.expanduser("~/submission"))
@@ -85,54 +98,66 @@ def main():
                 reply = json.loads(line)
                 return (reply, elapsed) if timed else reply
 
-    t0 = time.time()
-    while True:
-        line = read_reply()
-        if not line:
-            raise SystemExit("your controller exited before READY")
-        if line.strip() == "READY":
-            break
-    print("READY after %.1fs" % (time.time() - t0))
-    cell = PracticeCell()
-    r = cell.call("reset")
-    print("practice runs left after this one:", r["runs_left"])
-    obs, done, frames, times, late, missed = r["obs"], False, [], [], 0, 0
-    logf = open(a.log, "w") if a.log else None
-    ask({"type": "reset"})
-    prev = r["hold"]  # the action in force before your first reply: the home pose, open fingers (as the grader)
-    k = 0
-    while not done:
-        if a.video:
-            frames.append(np.concatenate([decode(obs["img_side"]), decode(obs["img_head"])], 1))
-        rep, el = ask({"type": "act", "t": k, "obs": obs}, timed=True)
-        times.append(el)
-        action = rep["action"]
-        n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)
-        if n_late >= LATE_LIMIT:
-            missed += 1
-            steps = [prev] * LATE_LIMIT
-        else:
-            late += n_late > 0
-            steps = [prev] * n_late + [action]
-            prev = action
-        if logf:
-            logf.write(json.dumps({"t": k, "obs": {kk: v for kk, v in obs.items() if not kk.startswith("img_")},
-                                   "action": action, "reply_s": el}) + "\n")
-        for act in steps:
-            r = cell.call("step", action=act)
-            k += 1
-            if r["throw"] is not None:
-                print("throw:", json.dumps(r["throw"]), flush=True)
-            done = r["done"]
-            if done:
-                break
-            obs = r["obs"]
-    res = cell.call("close")
+    logf = None
     try:
-        ask({"type": "close"})
-    except Exception:  # noqa: BLE001
-        pass
-    proc.terminate()
+        t0 = time.time()
+        while True:
+            line = read_reply()
+            if not line:
+                raise SystemExit("your controller exited before READY")
+            if line.strip() == "READY":
+                break
+        print("READY after %.1fs" % (time.time() - t0))
+        cell = PracticeCell()
+        r = cell.call("reset")
+        print("practice runs left after this one:", r["runs_left"])
+        obs, done, frames, times, late, missed = r["obs"], False, [], [], 0, 0
+        logf = open(a.log, "w") if a.log else None
+        ack = ask({"type": "reset"})
+        if not isinstance(ack, dict) or ack.get("ok") is not True:
+            raise RuntimeError("expected a successful reset acknowledgement")
+        prev = r["hold"]  # the action in force before your first reply: the home pose, open fingers (as the grader)
+        k = 0
+        while not done:
+            if a.video:
+                frames.append(np.concatenate([decode(obs["img_side"]), decode(obs["img_head"])], 1))
+            rep, el = ask({"type": "act", "t": k, "obs": obs}, timed=True)
+            times.append(el)
+            action = check_action(rep)
+            n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)
+            if n_late >= LATE_LIMIT:
+                missed += 1
+                steps = [prev] * LATE_LIMIT
+            else:
+                late += n_late > 0
+                steps = [prev] * n_late + [action]
+                prev = action
+            if logf:
+                logf.write(json.dumps({"t": k, "obs": {kk: v for kk, v in obs.items() if not kk.startswith("img_")},
+                                       "action": action, "reply_s": el}) + "\n")
+            for act in steps:
+                r = cell.call("step", action=act)
+                k += 1
+                if r["throw"] is not None:
+                    print("throw:", json.dumps(r["throw"]), flush=True)
+                done = r["done"]
+                if done:
+                    break
+                obs = r["obs"]
+        res = cell.call("close")
+        try:
+            ask({"type": "close"})
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        if logf is not None:
+            logf.close()
+        proc.terminate()
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
     credits = [t["credit"] for t in res["throws"]]
     print("credits:", credits, "-> mean %.3f" % (sum(credits) / max(len(credits), 1)))
     tt = np.array(times) * 1e3
