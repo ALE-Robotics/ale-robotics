@@ -5,7 +5,7 @@
 
 Each check drives `packcell/rules.py` the way the cell does (a bit's tip pose, an axial force, a spindle command per
 0.05 s tick) and looks at what the rule decides: a matching bit frees a fastener in its number of turns, a stalled
-spindle does no harm, a loose bit, a misaligned bit and a cammed-out Torx bit strip the head, the extractor removes
+spindle does no harm, partial engagement and Torx cam-out differ below the stripping threshold, the extractor removes
 a stripped fastener, the live-parts check, the locks, the grip, the credit, the action schema, the probe's copy and
 the conversion of a pose near a half turn.
 """
@@ -101,8 +101,52 @@ def downward_states(n, seed):
     return big_true, big_copy, larger
 
 
+def check_torx_response():
+    """Single synthetic ticks. No robot, images or field-pack input."""
+    # Compression (mm), offset (mm), setting (N m), gain, bias, sign, spins, strips.
+    cases = [
+        (2.25, 0, 0.50, 1, 0, -1, True, False),
+        (2.25, 0, 0.50, 0.88, -0.30, -1, True, False),
+        (2.25, 0, 0.50, 1.12, 0.30, -1, True, False),
+        (2.25, 1, 0.50, 1, 0, -1, False, False),
+        (3.00, 0, 0.50, 1, 0, -1, False, False),
+        (1.75, 0, 0.50, 1, 0, -1, True, False),
+        (2.25, 0, 1.00, 1, 0, -1, True, True),
+        (2.25, 1, 1.00, 1, 0, -1, True, True),
+        (2.25, 0, 0.99, 0.88, -0.30, -1, True, True),
+        (2.25, 0, 1.00, 1.12, 0.30, -1, True, False),
+        (2.25, 0, 0.50, 1, 0, 1, False, False),
+    ]
+    nr = S.TOOLS["nutrunner"]
+    assert S.TICK == 0.05 and S.SUBSTEPS == 6 and nr["spring_N_per_m"] == 4000 and nr["stroke"] == 0.025
+    assert nr["speed_max_rpm"] == 300 and nr["torque_max"] == 60
+    for i, (mm, off, setting, gain, bias, sign, spins, strips) in enumerate(cases, 1):
+        r = fresh()
+        fid = pick(r, "T30")
+        f = r.fast[fid]
+        assert not f["stripped"] and not f["sheared"] and f["breakaway"] > 2, i
+        sp = wire.check_action({"spindle": {"speed_rpm": sign * 240, "torque_limit": setting}})["spindle"]
+        speed = sp["speed_rpm"] * math.pi / 30
+        # Mirror cell.step's in-range conversion. This checks the rule, not the physical spring.
+        limit = max(0.0, (sp["torque_limit"] - bias) / gain)
+        force = nr["spring_N_per_m"] * mm / 1000
+        start = r.angle
+        [(torque, observed)] = run(r, fid, "T30", 0, limit, force, offset=(off / 1000, 0), speed=speed)
+        assert math.isfinite(torque) and 0 <= torque <= limit + 1e-10, i
+        assert round(observed * 30 / math.pi, 2) == (sign * 240 if spins else 0), i
+        assert math.isclose(math.degrees(r.angle - start), sign * 72 if spins else 0, abs_tol=1e-7), i
+        assert bool(f["stripped"]) == strips and not f["sheared"] and f["status"] == "seated" and f["turned"] == 0, i
+        if mm == 2.25 and off == 0 and sign < 0:
+            assert 8 <= force < 10 + 1.5 * limit and r.windup == 0, i
+        if mm == 3 or sign > 0:
+            # fresh() uses a rigid shank. Its stall has zero elastic windup.
+            assert f["compliance"] == 0 and r.windup == 0 and f["tmax"] == limit == torque, i
+            assert observed == 0 and f["engaged_lat"] is not None, i
+    return len(cases)
+
+
 def main():
-    checks = 0
+    checks = check_torx_response()
     # 1. the right bit, square, pressed on: out after the thread's turns, never stripped
     for head in sorted(S.HEADS):
         r = fresh()

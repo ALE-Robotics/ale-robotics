@@ -328,8 +328,8 @@ Lid and busbar fasteners are M6, bracket fasteners M8.
 - **Loosening.** A fastener breaks away at its breakaway torque over the first 30 degrees and then runs out at about
   12 % of the assembly torque. After the number of turns in the table it is free; it stays on the bit (the bits are
   magnetic) until it is ejected.
-- **Corroded fasteners** (rust-brown head, a rust stain around it) need the higher breakaway torque. A nutrunner
-  whose torque limit is below a fastener's breakaway torque stalls at the limit without turning it.
+- **Corroded fasteners** (rust-brown head, a rust stain around it) need the higher breakaway torque. A fully engaged bit
+  that stays seated stalls below breakaway without turning the fastener, provided the shank holds.
 - **The shank's strength.** A fully engaged bit that holds a fastener's shear torque, loosening or tightening, twists
   its shank off: the head comes away on the bit (eject it like a fastener), the stub stays in the thread and holds
   its part for good (the line's rework station drills it out; this cell cannot). A sheared fastener counts nothing,
@@ -354,11 +354,13 @@ Lid and busbar fasteners are M6, bracket fasteners M8.
 - **What the nutrunner reads.** Its torque transducer reads to within 0.08 N m plus 0.5 % of the reading (one
   standard deviation, every sample) about its own calibration line (`tool_catalog.md`, section 2), its angle encoder
   to within 0.1 degrees; the trace has one sample per control tick.
-- **Tightening by mistake.** A seated fastener does not turn further: the spindle stalls at its limit, which does no
-  harm below the head's limit and the fastener's yield point.
-- **The wrong bit, or a bit that is not square on the head, strips the head at once** (section 3 of
-  `tool_catalog.md` has the tolerances). A stripped head no longer takes its bit. The extractor bit EX removes a
-  fastener with a rounded hexagon; a reamed Torx recess is smooth, nothing grips it, and its part stays held for good.
+- **Tightening by mistake.** A fully engaged bit on a seated fastener stalls unless the shank shears.
+  Below both the head's limit and the shank's yield point this does no harm.
+- **Partial engagement and Torx cam-out.** See `tool_catalog.md`, sections 2 and 3. Below the stripping
+  threshold at the bit, partial engagement stalls the spindle. During loosening a Torx bit that cams out
+  continues to spin without turning the fastener. Neither condition strips the head below that threshold.
+  At or above it both strip the head immediately. The extractor EX can remove a rounded hexagon.
+  A stripped head no longer takes its bit. Nothing grips a reamed Torx recess, so its part stays held.
 - **Carrying a freed fastener.** The bits are magnetic, but a freed fastener's shank is still in its hole: draw it out
   straight along its axis, 15 mm (M6) or 20 mm (M8), before the bit moves sideways (by 1.5 mm or more it catches the
   hole's edge and falls off). On the way out the magnet holds it while the tool's centre point (as the robot's

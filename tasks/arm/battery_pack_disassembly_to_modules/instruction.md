@@ -14,8 +14,8 @@ see it:
 - the **variant** (4, 5 or 6 modules; another lid, another layout), which is not marked on the pack;
 - the pack's **placement** on the fixture (within 12 mm and 1.5 degrees) and every **fastener's position** (within
   2 mm of the manual's nominal one before rounding each horizontal coordinate to the nearest 0.01 mm).
-  A bit engages only within 0.5 to 1.2 mm, and a bit that is on a head without driving it strips the head
-  the moment it is loaded
+  A bit engages only within 0.5 to 1.2 mm. At the stripping threshold, partial engagement or
+  Torx cam-out strips the head immediately
   (no reading warns first);
 - every fastener's **head type** (hexagon or Torx, per fastener);
 - **corroded** fasteners, which need more torque than a clean one's breakaway, and **missing** ones;
@@ -38,16 +38,19 @@ And you see it through real sensors. Every cell's cameras sit off their nominal 
 centimetres off. Two surveyed calibration plates lie on the fixture, and the robot's kinematic model is exact. The
 depth images are an active-stereo sensor's: noisy (about 2.5 mm at the fixture from the overhead camera, 0.3 mm from
 the wrist camera close up), quantized, with no reading on dark and shiny surfaces, at edges and in the stereo pair's
-shadows (`cell_interface.md`, section 5). Every cell's nutrunner has a torque transducer of its own: it reads a
-gain of 0.88 to 1.12 times the torque plus an offset of -0.3 to 0.3 N m, and the spindle stops where that reading
-meets the limit you command (`tool_catalog.md`, section 2). A cell's camera mounting and transducer are its own: a
+shadows (`cell_interface.md`, section 5). Each nutrunner has a fixed calibration. A gain of 0.88 to 1.12 and an
+offset of -0.3 to 0.3 N m relate the commanded torque limit to the limit at the bit
+(`tool_catalog.md`, section 2). A cell's camera mounting and transducer are its own. A
 development cell shows what the series of cells is like, not what a graded cell's values are.
 
-A bit one size off (a 13 mm socket on a 10 mm hexagon, a T30 bit in a T40 recess), the extractor on a sound head, a
-bit that is on a head but not square on it, or a Torx bit not pressed hard enough for the torque it holds strips the
-head at once when it is loaded (a torque limit of 1 N m or more); a stall above the head's limit wears it through in
-half a second; any other bit turns freely on it and harms nothing. A reamed Torx recess cannot be extracted: its part
-stays held. A freed fastener rides out on the magnetic bit only when it is drawn straight out of its hole first and
+Partial engagement includes a 13 mm socket on a 10 mm hexagon, a T30 bit in a T40 recess, the extractor on
+an intact head and a seated bit just outside full alignment. A partially engaged bit strips the head immediately at a
+torque limit at the bit of 1 N m or more. Below that limit partial engagement stalls the spindle.
+During loosening, an aligned Torx bit can cam out under insufficient pressure. In that case the spindle turns
+without turning the fastener, even below the damage threshold. At or above the threshold the recess is stripped immediately.
+See `tool_catalog.md`, section 3, for bit compatibility, axial force and direction. Stalling above the head's limit
+wears it through in half a second. A reamed Torx recess cannot be extracted. Its part stays held.
+A freed fastener rides out on the magnetic bit only when it is drawn straight out of its hole first and
 carried gently (`service_manual.md`, section 5); one that falls onto a busbar shorts it.
 
 Some mistakes cannot be undone, and the facility treats four of them as **safety events**: a tool touching a live

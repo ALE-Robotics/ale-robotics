@@ -274,8 +274,8 @@ Lid and busbar fasteners are M6, bracket fasteners M8.
 - **Loosening.** A fastener breaks away at its breakaway torque over the first %g degrees and then runs out at about
   %d %% of the assembly torque. After the number of turns in the table it is free; it stays on the bit (the bits are
   magnetic) until it is ejected.
-- **Corroded fasteners** (rust-brown head, a rust stain around it) need the higher breakaway torque. A nutrunner
-  whose torque limit is below a fastener's breakaway torque stalls at the limit without turning it.
+- **Corroded fasteners** (rust-brown head, a rust stain around it) need the higher breakaway torque. A fully engaged bit
+  that stays seated stalls below breakaway without turning the fastener, provided the shank holds.
 - **The shank's strength.** A fully engaged bit that holds a fastener's shear torque, loosening or tightening, twists
   its shank off: the head comes away on the bit (eject it like a fastener), the stub stays in the thread and holds
   its part for good (the line's rework station drills it out; this cell cannot). A sheared fastener counts nothing,
@@ -300,11 +300,13 @@ Lid and busbar fasteners are M6, bracket fasteners M8.
 - **What the nutrunner reads.** Its torque transducer reads to within %g N m plus %g %% of the reading (one
   standard deviation, every sample) about its own calibration line (`tool_catalog.md`, section 2), its angle encoder
   to within %g degrees; the trace has one sample per control tick.
-- **Tightening by mistake.** A seated fastener does not turn further: the spindle stalls at its limit, which does no
-  harm below the head's limit and the fastener's yield point.
-- **The wrong bit, or a bit that is not square on the head, strips the head at once** (section 3 of
-  `tool_catalog.md` has the tolerances). A stripped head no longer takes its bit. The extractor bit EX removes a
-  fastener with a rounded hexagon; a reamed Torx recess is smooth, nothing grips it, and its part stays held for good.
+- **Tightening by mistake.** A fully engaged bit on a seated fastener stalls unless the shank shears.
+  Below both the head's limit and the shank's yield point this does no harm.
+- **Partial engagement and Torx cam-out.** See `tool_catalog.md`, sections 2 and 3. Below the stripping
+  threshold at the bit, partial engagement stalls the spindle. During loosening a Torx bit that cams out
+  continues to spin without turning the fastener. Neither condition strips the head below that threshold.
+  At or above it both strip the head immediately. The extractor EX can remove a rounded hexagon.
+  A stripped head no longer takes its bit. Nothing grips a reamed Torx recess, so its part stays held.
 - **Carrying a freed fastener.** The bits are magnetic, but a freed fastener's shank is still in its hole: draw it out
   straight along its axis, %d mm (M6) or %d mm (M8), before the bit moves sideways (by %g mm or more it catches the
   hole's edge and falls off). On the way out the magnet holds it while the tool's centre point (as the robot's
@@ -443,48 +445,53 @@ A straight electric nutrunner with a sprung, floating spindle and exchangeable m
         ["tool centre point", "the bit's tip, %s mm from the flange along the tool axis with the spindle unloaded" % mm(NR["tcp_z"])],
         ["spindle float", "%s mm; spring %g N per mm of compression (`stroke_mm` in the observation)" % (mm(NR["stroke"]), NR["spring_N_per_m"] / 1000.0)],
         ["speed", "up to %g rpm either way; a negative speed loosens" % NR["speed_max_rpm"]],
-        ["torque limit", "settable from 0 to %g N m; the spindle stalls at the limit" % NR["torque_max"]],
+        ["torque limit", "settable from 0 to %g N m on the transducer scale (section 2)" % NR["torque_max"]],
         ["readings", "torque (N m, the cell's transducer: below), speed (rpm), angle (degrees, cumulative, signed), stroke (mm)"],
         ["bit and spindle diameter", "below %s mm over the last %s mm" % (mm(2 * 0.011), mm(NR["spindle_len"] + NR["bit_len"]))],
         ["body", "diameter %s mm, from %s to %s mm from the flange" % (mm(2 * NR["body"]["r"]), mm(NR["body"]["z0"]), mm(NR["body"]["z1"]))],
     ]) + """
 
-**The torque transducer is the cell's own.** Each NR-60 in the line has its own transducer, and the spindle's
-controller works from its reading: while the spindle runs, the reading is a gain of %g to %g times the torque on the
-bit plus an offset of %g to %g N m, the same throughout a cell's life and different from cell to cell, and the
-spindle stalls where the reading meets the commanded torque limit (so a commanded limit L holds the torque
-(L - offset) / gain). With the spindle standing the reading is 0. A development cell's transducer shows what the
-line's transducers are like, not what a graded cell's gain and offset are. Every torque in the service manual is a
-torque on the bit, not a reading.
+**The torque transducer is the cell's own.** Its calibration is gain times torque at the bit plus offset.
+The gain ranges from %g to %g and the offset from %g to %g N m. Both are constant within a cell and may
+differ between cells. For a limit L clipped to the range in the table, the torque limit at the bit is
+`max(0, (L - offset) / gain)`. The controller uses this calibrated limit before measurement noise is added.
+Zero torque gives a zero reading. A powered spindle can sustain torque at zero speed.
+The service manual gives torques at the bit. Each development cell illustrates one calibration.
 
 **Bits.** S10 and S13: sockets for 10 and 13 mm hexagons. T30 and T40: Torx bits. EX: an extractor for stripped
 heads. The bit is exchanged in the bit station of the tool stand: the bit's tip in the station position, tool axis
 straight down, within %s mm and %g degrees, at rest; `bit:<name>` then takes %g s. The nutrunner starts every pack
 with S10.
 
-What a turning bit does on a head:
+The table describes intact heads. “Strips it” assumes the damage threshold in section 3 is reached.
 
 """ % (S.TRANSDUCER_CELL["gain"][0], S.TRANSDUCER_CELL["gain"][1], S.TRANSDUCER_CELL["offset"][0], S.TRANSDUCER_CELL["offset"][1],
        mm(S.CELL["dock_tol"]["pos"]), S.CELL["dock_tol"]["angle_deg"], D["bit_change_s"]) + table(["bit"] + ["on " + h for h in sorted(S.HEADS)], fits) + """
 
 ## 3. Engaging a fastener
 
-The bit drives a fastener when all of this holds:
+Full engagement on an intact head requires all of the following.
 
 - it is the head's own bit (table above);
 - the bit's axis is within %s mm of the fastener's axis for the 10 mm socket, %s mm for the 13 mm socket (its larger
   lead-in chamfer), %s mm for a Torx bit, and the two axes are within %g degrees of each other;
-- the bit is pressed on the head with at least %g N (the spindle's spring: stroke times the spring rate); a Torx bit
-  in addition needs %g N plus %g N for every N m it holds, turning or stalled at its limit, or it cams out of the
-  recess;
-- the torque limit is at least what the fastener needs (the service manual's torque table).
+- the bit is pressed on the head with at least %g N (spring rate times spindle compression).
 
-A bit that is on the head but outside these tolerances (up to %s mm off for a socket, %s mm for a Torx bit, up to
-%g degrees), a bit one size too large or too small in the "strips it" cells, or a Torx bit that cams out, is on the
-head without driving it. Run with a torque limit of %g N m or more, it strips the head at once: a socket rounds the
-hexagon's corners, a Torx bit reams the recess out, and no reading warns before it happens. Below that limit the
-spindle only stalls on the head, and the reading looks the same as on a head the bit drives. Further off than that,
-or with a bit that does not fit at all, the bit turns freely (torque about %g N m) and nothing happens to the head.
+Turning a fastener out requires enough torque at the bit to overcome its resistance. Below breakaway,
+a fully engaged bit on a tight fastener stalls if it stays seated and the shank holds. When loosening
+(negative rpm), a Torx bit also needs %g N plus %g N for every N m it holds at the bit, even at a stall.
+Below this additional force the bit cams out. The spindle keeps turning in the loosening direction and
+the fastener does not turn. The extra Torx force requirement applies only to loosening. Tightening
+(positive rpm) still requires seating. The service manual gives the torque table in section 5.
+
+**Partial engagement** occurs when the correct seated bit is outside full alignment but no more
+than %s mm off for a socket or %s mm for a Torx bit and within %g degrees, or in the table's “strips it”
+combinations within those outer tolerances. At a torque limit at the bit of %g N m or more, partial
+engagement in either direction or Torx cam-out during loosening strips the head immediately, without
+advance warning. Below this threshold neither strips the head. Partial engagement stalls the spindle,
+whereas a Torx bit that cams out continues to spin. Beyond the outer tolerances, with insufficient
+seating force or with a “turns freely” combination, the bit does not drive the fastener. Free rotation
+requires enough torque to overcome spindle drag (about %g N m).
 
 A spindle that is stalled at its limit on a fastener it should drive is doing no harm, as long as the limit is below
 the head's limit and the fastener's yield point (the service manual, section 5; at its shear torque the shank twists
@@ -493,7 +500,7 @@ off).
 **The extractor EX** bites into a rounded hexagon (S10, S13): within %s mm and %g degrees, pressed on with at least
 %g N, with the torque limit at %g times the fastener's breakaway torque (below its shear torque, which holds for the
 extractor too); it turns the fastener out at half the spindle's speed. In a reamed Torx recess it finds nothing to
-bite on and turns freely; such a fastener stays in for good. On a sound head it strips it.
+bite on and turns freely; such a fastener stays in for good. On an intact head the partial engagement rule applies.
 
 **A freed fastener** stays on the bit. `eject` lets it fall; do that over a fasteners bin. With a fastener on the
 bit the nutrunner engages nothing else and the bit cannot be exchanged.

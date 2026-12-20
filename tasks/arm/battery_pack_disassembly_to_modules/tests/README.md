@@ -137,7 +137,7 @@ committed before its draw (`review/select_set.py`, rules 5 to 7):
 - *Seized fasteners and the shank's strength* (`series.SEIZED`, `series.WORK`; rules only). A thread has a shear
   torque (M6 20, M8 46 N m): a fully engaged bit that holds it either way twists the shank off; the head rides out on
   the bit and the stub holds its part for good (`rules._shear`). Clean and corroded fasteners break away below it.
-  The head's limit now holds when loosening too, and a Torx bit cams out at a stall when it is not pressed hard
+  The head's limit now holds when loosening too, and a Torx bit cams out during loosening when it is not pressed hard
   enough for the torque it holds. A development pack has one seized fastener, a hidden pack two to four (any group,
   a bracket's twice as likely, clean-looking or rusty as drawn): its breakaway is 1.15 to 1.6 times the shear torque,
   and it comes loose only by working (a loosening stall at 85 % of the shear torque or more for 0.5 s, then a
@@ -175,10 +175,10 @@ precursor that can be observed, with conditions of the job taken from the merged
 
 - *Rule 8, precision engagement, damage at once.* The 10 mm socket drives within 0.8 mm (was 2.0), the 13 mm socket
   within 1.2 mm (amended after the fresh-agent proxies' hidden runs: section 6), a Torx bit within 0.5 mm (was 1.2),
-  all within 2 degrees (was 3). A bit that is on a head without driving it (outside those, one size off,
-  a Torx bit pressed too lightly), run at a torque limit of 1 N m or more, strips the head at once; below 1 N m the
-  spindle only stalls, the same reading as on a head it drives, so no reading tells a partial engagement before it
-  is too late. A reamed Torx recess takes no extractor (its part stays held); a rounded hexagon still does. With holes
+  all within 2 degrees (was 3). Partial engagement stalls the spindle below the 1 N m limit at the bit.
+  A Torx bit camming out under insufficient pressure during loosening keeps spinning without turning
+  the fastener. At or above that calibrated threshold both conditions strip the head at once.
+  A reamed Torx recess takes no extractor. A rounded hexagon still does. With holes
   within 2 mm of nominal, every head's centre has to be measured to sub-millimetre (a close wrist frame, the outline
   fitted where sealant does not hide it, the camera's own mounting known to 0.2 mm), or found by touch under a pad.
 - *Rule 9, every shank its own, read through a real transducer.* A corroded or seized fastener's shank has lost
@@ -191,7 +191,7 @@ precursor that can be observed, with conditions of the job taken from the merged
   and its shear torque lies 14 to 22 % above the yield point; only a measured yield point finds them. A fixed limit is safe for no fastener of unknown strength (the episode's 19.5 N m shears
   every weakened M6 shank whose breakaway lies above its strength, and many corroded ones now do).
 - *Rule 12, a cell's own nutrunner.* Each cell's torque transducer reads 0.88 to 1.12 times the torque plus -0.3 to
-  0.3 N m, and the spindle stalls where that reading meets the commanded limit: the manual's torques are torques on
+  0.3 N m, and the setting limits torque at the bit after calibration. The manual gives torques on
   the bit, and a limit commanded from the table holds a different torque in every cell. A development cell shows what
   the cells are like, not what a graded cell's values are (the sentence `arm/lab_sample_handling` uses). What
   calibrates a cell on site: the free-running drag (0.15 N m) and a fastener running out (12 % of its assembly
@@ -238,16 +238,17 @@ precursor that can be observed, with conditions of the job taken from the merged
 
 - *Fasteners are rule-based constraints.* A fastener's body sits on its seat (its head is a real collider the bit
   presses on, through the spindle's spring); it turns only by the rule: the mounted bit is the head's own, the bit's
-  axis is within 2.0 mm (socket) or 1.2 mm (Torx) and 3 degrees of the fastener's, the axial force (spindle stroke
-  times spring rate) is at least 8 N (Torx: 10 N + 1.5 N per N m), and the torque limit reaches the fastener's
-  breakaway torque; then loosening turns accumulate and after 7 (M6) or 9 (M8) turns the fastener is out and rides
-  on the bit until `eject` turns it into a falling rigid body (whose body is pushed out of an overlap at 0.3 m/s
-  at most, so one let go into a pile settles on it instead of being thrown off: section 5). A loose bit (a 13 mm socket on a 10 mm hexagon, a
-  T30 in a T40 recess), an engagement outside the tolerances (up to 3.5 / 2.5 mm, 8 degrees), a cammed-out Torx bit
-  and a tightening run above the head's limit wear the head; at wear 1 it is stripped and only the extractor bit
-  removes it. Since 2026-11-26 a fully engaged bit that holds the thread's shear torque (either way, the extractor
+  axis is within 0.8 mm for S10, 1.2 mm for S13 or 0.5 mm for Torx and within 2 degrees. Seating requires
+  at least 8 N of axial force (spindle stroke times spring rate). During loosening a Torx bit also needs
+  10 N plus 1.5 N per N m held. Once the fastener breaks loose, loosening turns accumulate and after
+  7 (M6) or 9 (M8) turns the fastener rides on the bit until `eject` turns it into a falling rigid body
+  (whose body is pushed out of an overlap at 0.3 m/s at most, so one let go into a pile settles on it
+  instead of being thrown off, section 5). See rule 8 above for the damage threshold. Below it, partial
+  engagement stalls the spindle and Torx cam-out during loosening keeps it spinning. At or above it
+  either condition strips the head immediately. Only a rounded hexagon can be extracted.
+  Since 2026-11-26 a fully engaged bit that holds the thread's shear torque (either way, the extractor
   too) twists the shank off (the head is captured, the stub keeps the part held, neither counts), a stall above the
-  head's limit wears the head when loosening as well, a Torx bit cams out at a stall when the force is short of the
+  head's limit wears the head when loosening as well, a Torx bit cams out during loosening when the force is short of the
   torque it holds, and a seized fastener's breakaway falls only by working cycles (`rules._work`). Thread
   engagement, the fastener rising as it turns and the socket sliding over the head are not
   simulated: the bit's collider is a capsule whose round end stands on the head's flat top (a flat-ended

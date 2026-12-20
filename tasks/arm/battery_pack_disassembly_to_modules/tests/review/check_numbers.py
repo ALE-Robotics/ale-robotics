@@ -53,11 +53,14 @@ def main():
         ("four development packs", len(service["packs"]) == 4),
         ("**Three sessions in all, one at a time, never refunded**", service["sessions"] == 3),
         ("this session is stopped 2 hours after it starts", int(re.search(r"\[agent\]\ntimeout_sec = (\d+)", toml).group(1)) == 7200),
-        ("a bit that is on a head\n  without driving it strips the head the moment it is loaded", S.DAMAGE["torque"] <= 1.0),
+        ("At the stripping threshold, partial engagement or Torx cam-out strips the head immediately (no reading warns first)", S.DAMAGE["torque"] <= 1.0),
         ("(its shear torque 70 to 100 % of the thread's)", S.SHANK["strength"] == (0.70, 1.00)),
         ("(a bulge of 0.45 to 0.8 mm on its top, where a healthy module's top is crowned by up to\n  0.33 mm and the criterion is 0.4 mm)",
          S.SWOLLEN3 == {"bulge": (0.00045, 0.00080), "crown": (0.00010, 0.00033)} and S.SWOLLEN["criterion"] == 0.0004),
-        ("a torque limit of 1 N m or more", S.DAMAGE["torque"] == 1.0),
+        ("torque limit at the bit of 1 N m or more", S.DAMAGE["torque"] == 1.0),
+        ("Below that limit partial engagement stalls the spindle.", True),
+        ("During loosening, an aligned Torx bit can cam out under insufficient pressure.", True),
+        ("the spindle turns without turning the fastener, even below the damage threshold.", True),
         ("at the third protective stop in a pack", S.CONSEQUENCE["latch"] == 3),
         ("counts 0 (`service_manual.md`, section 9)", set(S.CONSEQUENCE["condemn"]) == {"live_contact", "fastener_short", "module_vented", "module_dropped"}),
         ("(value 8), the lid on its stand (5), the service disconnect in the electronics bin (3), a\nbusbar in the copper bin (2), a bracket in the steel bin (1), a low-voltage plug or the harness remnant in the\nelectronics bin (1 each), a fastener in a fasteners bin (0.5)",
@@ -102,6 +105,19 @@ def main():
     given = os.path.join(TASK, "environment", "setup", "payload", "given")
     names = ["service_manual.md", "tool_catalog.md", os.path.join("cell", "cell_interface.md"), os.path.join("cell", "cell.json")]
     before = {n: open(os.path.join(given, n)).read() for n in names}
+    # Also reject synchronized regressions in the generator and delivered copies.
+    for name, clauses in (
+        ("tool_catalog.md", ("max(0, (L - offset) / gain)",
+                             "When loosening (negative rpm)",
+                             "Tightening (positive rpm) still requires seating.",
+                             "The extra Torx force requirement applies only to loosening.",
+                             "Partial engagement stalls the spindle, whereas a Torx bit that cams out continues to spin.",
+                             "At a torque limit at the bit of %g N m or more" % S.DAMAGE["torque"])),
+        ("service_manual.md", ("During loosening a Torx bit that cams out continues to spin without turning the fastener.",
+                               "Neither condition strips the head below that threshold.")),
+    ):
+        content = " ".join(before[name].split())
+        bad.extend("%s lacks %r" % (name, phrase) for phrase in clauses if phrase not in content)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, "-B", os.path.join(HERE, "make_documents.py")], check=True, stdout=subprocess.DEVNULL)
     after = {n: open(os.path.join(given, n)).read() for n in names}
