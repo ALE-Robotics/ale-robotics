@@ -10,7 +10,7 @@
   "cell_dir": "labcell",
   "cell_sha256": {
     "arm_model.py": "f38f72be20a19cdc031611112fc901ae9b7bf34839c2199bd62274b5e35bc998",
-    "cart_model.py": "ab067d61fa7032332a6e192206cc20f567c9cb6ccbb4cd302e67f8d86076b6e5",
+    "cart_model.py": "f89e047bcae773ae8415026d30dcbe516eaccd5ab3985f69ebb3e51b1d2c956e",
     "graded_lab.py": "15ab1e77db0eb303b6f762ff3863f9eeb30b41b2098e9800b0ecb86dc019e9a7",
     "lab_sim.py": "c2520d8b0d2b2359ca9ff7cd65b3513d8aed0370311274be0ee78eeef701a81c"
   },

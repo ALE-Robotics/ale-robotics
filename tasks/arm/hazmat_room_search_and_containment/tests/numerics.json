@@ -1,5 +1,5 @@
 {
- "fingerprint": "7f1238d6bfc664fef0ffa695e8261f89404653833e02cdb5e24afcef30fc8728",
+ "fingerprint": "46e607fbdc9e376eb34924f47cf7ed55ec28e06814120a26843ee21730d895f8",
  "math": {
   "big": "c7969dbab7b56aa3",
   "exp_float32": "a9c05a8b21704f53",
@@ -21,7 +21,7 @@
   "trig_float64": "fa0456f886dc5f31"
  },
  "seed": 20261201,
- "simulation": "6813bb8cb902f9abff42da7dea3ffa8c83c205c23c8f13e0388c43ccedc6508b",
+ "simulation": "fa85444bc0b17c9439f030606f3142bcd8afd30c4d1e0970234fb105d7f058d8",
  "steps": 300,
  "what": "fingerprint: sha256 of `simulation` (the sha256 of qpos, qvel, the wrench and the pictures after each of the script's control steps) and of `math` (hashes of NumPy and SciPy results from a Python started as a controller is): tests/numerics_check.py"
 }

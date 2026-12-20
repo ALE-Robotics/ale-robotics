@@ -17,7 +17,7 @@ PINS = {
     "tests/hidden/rehearsal.json": "75e55c00fe671cd577232d894176675dc87e828a9c7b052e8d52b3cd18aae618",
     "tests/lab_sim.py": "c2520d8b0d2b2359ca9ff7cd65b3513d8aed0370311274be0ee78eeef701a81c",
     "tests/nonet_exec.py": "f959b15c69a01e60a79c6f3c2cf83e8b84e40e061dc038d78b1e1e30746c96fc",
-    "tests/numerics.json": "e0db86900943e961db018d7772fcad388833e8ed00b9f1ca547ba481c2cd3039",
+    "tests/numerics.json": "a9aa562007193de809e448fa8fe9914bd9d3d39f7e74784848e03955643f706d",
     "tests/numerics_check.py": "0c96afc555a205acfe752ab1c23fd81385dc0f16696f0110f2f184de8492de6b",
     "tests/review/selection_rule.md": "7048bcbfb792e34818ba7efef23247ccda6452794f0412c42381b816b5f70ee4",
     "tests/verify.py": "b6d7a536e48ceb0591c45a96d64154b6fefc8f1e6ad84395cbe68a771e0048f8",
@@ -64,3 +64,16 @@ def _check_panel(task):
 
 def test_fixed_evaluation_set():
     _check_panel(TASK)
+
+
+def test_camera_model_in_all_three_modes():
+    """A camera change must reach practice, live service and replay together."""
+    setup = TASK / "environment/setup"
+    service = json.loads((setup / "online/service.json").read_text())
+    expected = PINS["tests/cart_model.py"]
+    assert service["cell_dir"] == "labcell"
+    assert service["cell_sha256"]["cart_model.py"] == expected
+    for path in ("payload/cart_model.py", "online/labcell/cart_model.py"):
+        model = setup / path
+        assert not model.is_symlink(), path
+        assert hashlib.sha256(model.read_bytes()).hexdigest() == expected, path
