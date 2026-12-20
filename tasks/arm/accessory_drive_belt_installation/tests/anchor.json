@@ -1,8 +1,6 @@
 {
-  "metric": "belt_acceptance",
+  "metric": "dual_mode_score",
   "direction": "higher",
-  "value": 1.0,
-  "full_at": 0.98,
-  "source": "Clean reference on the complete fixed panel, commit 864b3da730a3, 2026-12-19, run validate-db4eedcc. The measured belt_acceptance was 1.0.",
-  "note": "The privileged reference on the fixed panel measured 1.0. The review line for a repeatable reference is 1.0 multiplied by 0.98, or 0.98. A full validation of the recorded version must reproduce the reference. The reward is the raw belt_acceptance."
+  "value": null,
+  "full_at": 0.98
 }
