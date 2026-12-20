@@ -1,6 +1,7 @@
 {
   "metric": "belt_acceptance",
   "direction": "higher",
-  "value": null,
-  "full_at": 0.98
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Both components measured in validate-fc3b1b63 on e3ad6a9e55d86dac17e67564a0e29ade7ab3f7fa."
 }
