@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "restaurant_bussing_during_service"
@@ -122,7 +123,7 @@ def _check_panel(task):
                 retained[row["block"], row["index"]] = row["score"]
         selected = [tuple(pair) for pair in receipt["selected"]]
         assert len(selected) == len(retained) == 3 and set(selected) == set(retained)
-        assert receipt["mean"] == sum(retained[pair] for pair in selected) / len(selected)
+        assert receipt["mean"] == math.fsum(retained[pair] for pair in selected) / len(selected)
         if stage == "official":
             assert seeds == [blocks[b][i - 1] for b, i in selected]
             anchor = json.loads((task / "tests/anchor.json").read_bytes())
