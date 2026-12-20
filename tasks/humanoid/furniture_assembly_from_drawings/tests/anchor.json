@@ -1,8 +1,8 @@
 {
- "metric": "assembly_score",
+ "metric": "dual_mode_score",
  "direction": "higher",
  "value": 1.0,
  "full_at": 1.0,
- "source": "measured 2026-11-25 by ale validate (run validate-e83915e2, from a clean checkout of the previous revision of this task, whose cell, reference and scoring this revision keeps unchanged): the oracle (privileged reference assembler, nominal layout) scored assembly_score 1.0 in each of the 6 episodes (credit 9/9, no safety violation); the same reference scored 1.0 on 24 of 24 random layouts outside the gate (tests/review/reference_random_layouts.json)",
- "note": "assembly_score is already on [0, 1]"
+ "source": "measured 2026-12-03 by ale validate validate-33a824c5 (engine 01de168, from a clean checkout of 334b03e7, the dual mode on main's revision of #243): the oracle scored dual_mode_score 1.0 = (offline_measured 1.0, main's privileged reference program frozen at the graded start, assembly_score 1.0 on its 6 episodes, credit 9/9 in each, no safety violation; online_measured 1.0, the privileged reference assembler on graded-02, credit 9/9) / 2; the untouched pass scored 0.0. Confirmed again after the merge of main 2bf6d813 (#267: the cell manual's text; #275: the one-hand hold's torque limit stated as the 2.5 N m the cell applies, every slip decision as before; the engine pin 43abab5) by validate-c5b036af (2026-12-05, engine 43abab50, a clean checkout of b414e811 made with umask 022): the oracle measured dual_mode_score 1.0 = (offline_measured 1.0, main's privileged reference program frozen at the graded start, assembly_score 1.0 on its 6 episodes, credit 9/9 in each, no safety violation, describe_given_ok 1 with main's new describe.json; online_measured 1.0, graded-02 credit 9/9) / 2, reward_exact 1.0; the untouched pass scored 0.0; the verify took 1670 s",
+ "note": "dual mode: reward = (offline_measured + online_measured) / 2, each item its measured score; anchor_offline.json (main's anchor.json, byte-identical) and anchor_online.json are the items' review records; full_at is main's; no score is computed from any of the three"
 }

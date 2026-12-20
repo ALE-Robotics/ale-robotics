@@ -16,6 +16,9 @@ cover everything around it.
   do. The short version is the repository's
   [`CONTRIBUTING.md`](../CONTRIBUTING.md); sign-up, roles and credit are in the project's
   contribution guidelines (linked from there).
+- [`dual-mode-scoring.md`](dual-mode-scoring.md) — static tasks are scored on two items in one
+  session: the program the agent leaves, graded offline, and one hidden graded episode it plays
+  live; the rules (O1-O13, DM1-DM11), the files of a dual task, and the 28 tasks.
 - [`task-assets.md`](task-assets.md) — large agent-visible files (photo sets, scans, meshes): the Hugging Face
   dataset they live in, named once in [`task-assets.toml`](../task-assets.toml); wiring a task, uploading, and
   redirecting every task to a renamed dataset or a mirror.

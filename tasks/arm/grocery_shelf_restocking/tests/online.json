@@ -1,0 +1,15 @@
+{
+ "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one episode of the offline grader's fixed hidden set (hidden/episodes.json: 12 episodes in the grader's order), drawn once with OS entropy; the episode, its unit and its seed live root-only in environment/setup/online/episode.json, where the graded episode's service reads them. seed_sha256 = sha256 of the seed's decimal string.",
+ "format": "arb-online-record/1",
+ "task": "grocery_shelf_restocking",
+ "episode": "ep09",
+ "seed_sha256": "f28a44fb5e1c61996fd4f2f9598bbeea6ea0a9b2eabb424f29ac7ad92ec38c7f",
+ "draw": {
+  "when_utc": "2026-12-03T15:45:37Z",
+  "from": "hidden/episodes.json['episodes'] (sha256 07af3479fa0d9906a113e9ad7e9afb5d9e7b4d7ac2dc135b8669876397ad3a14), the offline grader's 12 hidden episodes in order",
+  "how": "python3: secrets.randbelow(12) (OS entropy), once; index 9 -> ep09 (unit u2)"
+ },
+ "record": "/var/lib/arb-online/record.json",
+ "prep_s": 14400,
+ "graded_s": 10800
+}
