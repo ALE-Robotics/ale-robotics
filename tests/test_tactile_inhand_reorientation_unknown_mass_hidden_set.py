@@ -6,7 +6,12 @@ from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "hand/tactile_inhand_reorientation_unknown_mass"
 PINS = {
-    "tests/verify.py": "19580558362f5974596399296603f1c36e7d256866dfdb277800d76d282daac9",
+    "tests/verify.py": "1fef4e2744699671d6ce42c0795e364a34f2f773cc36a0dda0e5d583e6bf64c3",
+    "tests/offline_verify.py": "dda829b2286d1f4870daff10b1e89fc970b7a32be0eabd16d5c91dfd4eb0f8bf",
+    "tests/anchor_offline.json": "4a3373c468ba238cfb74d9ced87ef2ab674443bb74dceea4ca8b1a896017a10a",
+    "environment/setup/online/graded_service.py": "65732e6f93ef1c452814deacfeb0650fe28938c357a724197f35f4a27a254d91",
+    "environment/setup/online/handcell/graded_hand.py": "54aeab8996039bb951ddd848e3e49cc0018f18ea66c2d1361a199674e26f01ef",
+    "environment/setup/online/service.json": "b10771cddb98ca08f7118f99ad0f29c8f1b87d2e1a053ba11584ec488616a379",
     "tests/nonet_exec.py": "593d545820eeae2766b1abc8b0cb149e0cca9fb9e306a4e38fe5db3e27cd5c4d",
     "tests/numerics.json": "2b9174f48c6dcd1fde1b6b7b638aba8ae6ce6dc76e9ed72d4ddc36dfc02f21d7",
     "tests/submission_tree.py": "2ed9d6d7d586f24f2fdfb2e7225b64a154a1c74c9fed31aaf3a331bcc4d7847c",

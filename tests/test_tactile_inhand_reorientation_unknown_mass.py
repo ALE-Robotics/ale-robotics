@@ -8,7 +8,7 @@ no image).
   * the training ground's budget and trial length: the service's constants and the instruction;
   * the vendored kit is byte-identical to shared/robotics_grader;
   * the numerics pin: the variables the run regime sets are the ones the image and the checks name;
-  * the metric: anchor.json's `reorientation_score`, higher, and verify.py's aggregation.
+  * the metric: the original program item, the independent live item and their arithmetic mean.
 """
 import hashlib
 import json
@@ -43,13 +43,19 @@ def test_the_training_ground_cell_is_the_graders_cell_minus_the_hidden_hand():
     assert '"hand_seed": 7999500270599402466' in tcfg
     assert "7999500270599402466" not in gcfg          # the training seed never enters tests/
     assert '"hand_seed": 0xA17E' in gcfg              # the hidden hand stays with the grader
-    assert "0xA17E" not in tcfg                       # and never enters the environment
+    assert "0xA17E" not in tcfg                       # and stays out of the training hand
 
 
-def test_no_hidden_material_in_the_environment():
+def test_hidden_hand_only_in_protected_service():
     env = _files(TASK / "environment")
     assert not any("seeds.json" in k or "selection" in k for k in env)
+    config = "setup/online/handcell/inhandcell/config.py"
+    assert (TASK / "environment" / config).read_bytes() == (TASK / "tests/inhandcell/config.py").read_bytes()
+    setup = _text("environment/setup/setup.sh")
+    assert setup.index("chmod -R go-rwx online") < setup.index("online/graded_service.py")
     for k in env:
+        if k == config:
+            continue
         if k.endswith((".py", ".json", ".sh", ".md")):
             body = (TASK / "environment" / k).read_text(encoding="utf-8", errors="replace")
             assert "0xA17E" not in body, k
@@ -117,8 +123,12 @@ def test_the_kit_is_byte_identical():
 
 def test_the_metric_and_the_pin():
     anchor = json.loads(_text("tests/anchor.json"))
-    assert anchor["metric"] == "reorientation_score" and anchor["direction"] == "higher"
-    verify = _text("tests/verify.py")
+    assert anchor["metric"] == "dual_mode_score" and anchor["direction"] == "higher"
+    for kind in ("offline", "online"):
+        item = json.loads(_text("tests/anchor_" + kind + ".json"))
+        assert item["metric"] == "reorientation_score" and item["direction"] == "higher"
+    assert "combined = (off_measured + on_measured) / 2.0" in _text("tests/verify.py")
+    verify = _text("tests/offline_verify.py")
     assert 'metric_name="reorientation_score"' in verify
     for var in ("OPENBLAS_CORETYPE", "NPY_DISABLE_CPU_FEATURES", "OPENBLAS_NUM_THREADS"):
         assert var in _text("tests/test.sh")
@@ -133,7 +143,24 @@ def test_the_metric_and_the_pin():
 
 
 def test_the_oracle_token_is_attached_only_by_hash():
-    verify = _text("tests/verify.py")
+    verify = _text("tests/offline_verify.py")
     assert 'oracle_token.sha256' in verify and '_gt' in verify
     assert (TASK / "tests/hidden/oracle_token.sha256").read_text().strip() == \
         hashlib.sha256((TASK / "solution/oracle/oracle_token").read_bytes().strip()).hexdigest()
+
+def test_live_service_uses_the_program_cell_and_only_exposes_the_client():
+    online = TASK / "environment/setup/online"
+    cfg = json.loads((online / "service.json").read_bytes())
+    protected = online / "handcell"
+    assert _files(protected) == cfg["cell_sha256"]
+    assert (online / cfg["cell_config"]).read_bytes() == (TASK / "tests/grader_config.json").read_bytes()
+    assert cfg["user"] != cfg["agent_user"]
+    assert cfg["prep_s"] == 28800 and cfg["graded_s"] == 10800
+    assert cfg["snapshot_max_bytes"] == 200 << 20
+    assert cfg["snapshot_max_entries"] == 10000 and cfg["snapshot_max_depth"] == 64
+    for file in cfg["cell_sha256"]:
+        if file != "graded_hand.py":
+            assert (protected / file).read_bytes() == (TASK / "tests" / file).read_bytes()
+    assert "online/episode.json" not in _text("environment/setup/setup.sh")
+    assert not (TASK / "environment/setup/payload/online").exists()
+    assert not (TASK / "environment/setup/payload/episode.json").exists()
