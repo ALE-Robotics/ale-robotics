@@ -11,3 +11,4 @@ mkdir -p "$SUB"
 cp "$HERE"/oracle/*.py "$SUB/"
 cp "$HERE/oracle_token" "$SUB/.oracle_token"
 echo "[oracle] submission ready at $SUB" >&2
+python3 -I -B "$HERE/play_graded.py"

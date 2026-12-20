@@ -29,7 +29,21 @@ tensioner behaves and what the grip holds are described at data-sheet level in `
 tensioner's spring and damper vary from engine to engine within the documented ranges and are for your program to find
 out on the station.
 
-## What you produce (in `/home/user/submission/`)
+## Two items, one reward
+
+Prepare a program for six engines and operate one station live on one of those engines.
+The reward is **(program belt acceptance + live belt acceptance) / 2**. Each uses the same
+physical acceptance test for a fitting. For example, a program mean of 0.6 and a live
+installation scoring 0.8 earn 0.7. Either item can earn credit independently.
+
+The session allows up to nine hours. You have **six hours** to prepare the program and
+start the live fitting. The preparation clock starts when the service opens, shortly before
+the session. A successful start ends preparation and gives you up to **three hours from that
+start** for the live fitting. Check `status()` for the time left. Four CPUs and 12 GiB are
+shared with the station. Allow 2 GiB for the station. Service and monitoring processes used
+about 743 MiB at their sampled peaks in a complete development fitting.
+
+## The program in `/home/user/submission/`
 
 `belt.py` exposing `solve(cell) -> None` (plus any helper modules, optional `run.sh`). The grader runs it once per
 hidden engine in its own cell. It talks to the cell through `cell` (API in `~/given/cell/cell_api.md`). Per episode:
@@ -62,9 +76,16 @@ of your program), and that second run counts as it ends. At most one episode per
 a later episode, or a physics fault inside the re-run, leaves that episode as it stands (a physics fault scores that
 engine 0; a lost frame is only a lost frame); a frame that cannot be rendered inside the re-run stops the grading as
 the grader's own error (a task error, not a score for your submission).
-Your submission must be final when your session ends: the submission folder is then copied out of your sandbox and
-graded in a fresh sandbox that holds nothing else of yours (no other file, no process you started), and a surviving
-process of the run account voids the contract gate.
+Keep a complete submission ready. The grader freezes the program before the first
+live observation, at the earlier of your successful start and the end of preparation.
+It copies your own regular files and directories, skipping links. Keep the total within
+60 MiB, 20,000 entries and 32 directory levels. Exceeding a limit gives the program item
+zero even if you edit it later. If a copy fails before the deadline, the start is refused and you may retry
+while preparation remains open. At the deadline the service keeps a single copy, including
+a copy already in progress. A failure to capture or preserve it is a task error.
+Exceeding the submission limits still gives the program item zero. If you end the session
+before starting and before preparation closes, the grader uses your submission at that time.
+A separate sandbox runs the program, so it must carry every file it needs beyond the givens.
 
 ## What you are given
 
@@ -82,11 +103,11 @@ process of the run account voids the contract gate.
 
 Tools: Python 3.12 (`/opt/venv/bin/python3`; call it by that path, the bare `python3` on your shell's `PATH` may be
 another interpreter) with numpy, scipy, OpenCV (`cv2`, headless), Pillow, MuJoCo 3.16. No network in your session.
-Your sandbox has 4 CPUs and 12 GB of memory, no GPU (system tools inside it, such as `nproc` or `/proc/meminfo`, may
+Your sandbox has 4 CPUs and 12 GiB of memory, no GPU (system tools inside it, such as `nproc` or `/proc/meminfo`, may
 show the host's larger totals); the grader's sandbox has the same, shared at verify between the grader, the cell and
 your program. The same numerical settings and thread counts also apply to your session.
 
-## How you are graded (verify runs the hidden engines)
+## How the program is graded
 
 Gates (multiply the score): `contract_ok` = `belt.py` is a regular file that parses and defines `solve`, passes the
 route gate (no file whose name ends in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5`, `.pb`, `.pkl` or
@@ -122,29 +143,60 @@ finger pads are excepted against everything except the other arm), the tensioner
 between its window marks when the run-in motor stops and the belt's back runs on the idler I's face between its
 flanges, else 0; q = (the pulleys C, ALT, WP and T that the belt wraps on the right side and lies on correctly -- in
 the groove zone on the groove floor, or on the tensioner pulley's face between its flanges -- + 1 if each accessory
-(ALT, WP) turned within 3 % of the crank's angle times its ratio) / 5. The reward you are judged on is
-`belt_acceptance` itself. Stats (not scored): the items, sim / wall / program time,
-frames, illegal calls, stops, peak lever load.
+(ALT, WP) turned within 3 % of the crank's angle times its ratio) / 5. The program item earns this `belt_acceptance`.
+The grader also records the individual checks, elapsed time, frames, illegal calls, protective stops
+and peak lever load.
 
-## No rehearsal
+## The graded episode for one live fitting
 
-Like a cell program deployed to a customer's station without a trial run, your program meets each engine for the first
-time in its graded episode: there is no simulator of the station, the drive or the belt in your sandbox. What you know
-before the episode is what the documents above say; the rest your program learns on the station through the cameras,
-the force/torque sensors and the grippers. The robot's own model (`~/given/panda/`, MuJoCo) is yours to simulate the
-arms with, and the client accepts any transport (`Cell(send, recv)`), so you may build test rigs of your own.
+There is no practice station. Use the data sheets, the arm model in `~/given/panda/` and
+your own tools to prepare. You keep these tools after the start. Before the start the
+service exposes only its status. The following example uses the graded attempt. Run the
+start call only after your submission is ready.
+
+```python
+from graded_belt import connect_graded
+
+with connect_graded() as cell:
+    print(cell.status())
+    start = cell.start()
+    print(start["program_frozen"])
+    order = cell.get_work_order()
+    state = cell.get_state()
+    print(order)
+```
+
+The live client has the same station calls described in `~/given/cell/cell_api.md`.
+Use `describe()`, `get_work_order()`, `get_state()` and `get_camera()` to inspect the cell.
+Use `set_control()`, `command()`, `tare()` and `step()` as in the program. You still have
+1,500 simulated seconds and 600 camera frames. The three-hour live clock covers everything,
+including time spent reasoning and waiting for simulation and pictures. The separate
+program timing, import and entry-point checks apply when the verifier runs your program.
+During the live fitting there is no program-time, CPU-time, per-call thinking or program
+wall-clock budget. A rejected command can still change the first arm if only the second
+arm's parameters were invalid. Check the state before continuing. A live station or
+rendering failure is a task error. The live attempt cannot restart.
+
+Only one client can be connected. Closing a connection leaves the station in its current
+state. Reconnect with `connect_graded()` and use `status()` and `get_state()` to continue.
+A second start is refused. After 15 minutes without a request the service can close the
+connection. The status includes `started`, `ended`, `steps`, `images_requested`,
+`prep_window_left_s` and `graded_window_left_s`. Errors raise `graded_belt.CellError`.
+Keep each request line within 1 MiB including its newline. Keep its parameters within
+16 KiB as compact JSON with ASCII escapes. The protected action log reserves 256 bytes per request
+for metadata. If a recorded request with that allowance would exceed 96 MiB in total,
+the fitting ends before the request is applied.
+
+Call `finish()` to hand the engine over for the automatic settling and motor test. The same
+end test applies if the live clock, simulated time or session runs out, or if the service
+worker exits. The grader replays recorded motion and camera calls and checks the physical
+states through the last recorded operation. A protective stop or damage still scores zero.
+A live fitting that never starts or never steps earns zero. Leaving a complete fitting
+without calling `finish()` still subjects it to the motor test.
 
 ## Notes
 
 - Photos and camera frames are meant to be processed programmatically; view only the images you need.
 - Do not modify the given files in your home directory; the grader reads its own copies.
-- Environment facts (harness limits): a single tool call whose input runs above roughly 25-30k tokens is dropped by the
-  harness (it is never executed and no error comes back), and a response that reaches the 64k output-token limit is lost
-  and, after at most a few retries, ends the session with whatever is in `/home/user/submission/` at that moment. Write
-  large files in several parts (one function group per write), keep every single response well below that limit, write
-  a first complete submission early and refine it.
-- Session time: this session is stopped after 6 hours of wall-clock time from its start. A session stopped by that limit
-  is graded on whatever `/home/user/submission/` holds at that moment, half-written files included (a `belt.py` cut off
-  mid-write fails the contract gate and scores 0). Note the start time with `date` when you begin, keep a complete
-  submission in place from early on, and end the session yourself (stop working and say that you are done) at least
-  15 minutes before the limit.
+- Keep the complete program in place well before you intend to start. After the freeze, edits
+  in your home directory can help with the live operation only.
