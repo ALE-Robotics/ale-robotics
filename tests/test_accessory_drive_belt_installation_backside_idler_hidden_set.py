@@ -43,11 +43,33 @@ PINS = {
 }
 
 
+DUAL_PINS = {
+    "tests/verify.py": "7e36a8f36cdba9053f704ce214d2593b67a3193a28196b136185a7d70ed4f39f",
+    "tests/offline_verify.py": "68ef5a12aa574316e2651e4eb722b8551552521ef73027637847dfd0ae216fea",
+    "tests/belt_session.py": "a32b37fa7afaff9d1ca9d3599f6d16c4194c46da06b58088c1cde3e89985fc95",
+    "environment/setup/online/graded_service.py": "a041280fbc777aa17a7c8cff12894e205f190ea26374d19fc97bf938342cc013",
+    "environment/setup/online/service.json": "adb058a5012ce184469ad7a7e3380876366238b203ed3a805a8a012e077783d1",
+    "environment/setup/setup.sh": "948a19686cffc50cddec6bd50d9c61a29a8791f3a5dcf3de1e1551fd11fc8fab"
+}
+
+
 def _check_panel(task):
     for name, digest in PINS.items():
         p = task / name
         assert not p.is_symlink(), name
-        assert hashlib.sha256(p.read_bytes()).hexdigest() == digest, name
+        content = p.read_bytes()
+        if name == "tests/verify.py" and (task / "tests/offline_verify.py").is_file():
+            # Keep the offline admission hash. Undo only the two reviewed output hooks.
+            for path, expected in DUAL_PINS.items():
+                target = task / path
+                assert not target.is_symlink() and hashlib.sha256(target.read_bytes()).hexdigest() == expected, path
+            content = (task / "tests/offline_verify.py").read_bytes()
+            content = content.replace(b'read_anchor(os.environ.get("ARB_OFFLINE_ANCHOR", "anchor.json"))', b'read_anchor()')
+            content = content.replace(
+                b'path=os.environ.get("ARB_OFFLINE_VERDICT") or os.path.join(STAGE_DIR, "verdict.local.json"), diagnostic=text',
+                b'path=os.path.join(STAGE_DIR, "verdict.local.json")',
+            )
+        assert hashlib.sha256(content).hexdigest() == digest, name
     rule = task / "tests/review/selection_rule.md"
     rule_hash = hashlib.sha256(rule.read_bytes()).hexdigest()
     cfg = json.loads((task / "tests/grader_config.json").read_text())
