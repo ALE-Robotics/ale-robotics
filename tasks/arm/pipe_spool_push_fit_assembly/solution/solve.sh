@@ -24,3 +24,11 @@ exec /opt/venv/bin/python3 -I oracle_main.py
 SH
 chmod +x "$SUB/run.sh"
 echo "[oracle] submission ready at $SUB" >&2
+# Dual mode, for both items in this order (the program must be in place before
+# the graded start freezes it): 1. main's reference above writes the reference controller and its token into the
+# submission; 2. play_graded.py starts the graded episode with the same token (the graded episode's service compares
+# its sha256 with the one it holds; at that start it freezes the submission folder, which then holds step 1's
+# controller), plays it with the same reference (oracle/wire_world.py) through ~/commission/client.py, which says done
+# as it does at grading, and finishes it.
+/opt/venv/bin/python3 -B "$HERE/play_graded.py"
+echo "[oracle] the graded episode is played and finished" >&2
