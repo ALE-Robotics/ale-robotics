@@ -1,14 +1,12 @@
 # tactile_inhand_reorientation_unknown_mass (dexterous in-hand reorientation of parts with UNKNOWN mass, on a
 # LEAP 16-DoF hand; platform "hand"; tests/README.md).
 #
-# A cupped LEAP right hand holds a small machined part. The agent writes the hand's AUTONOMOUS controller: at each
-# 50 Hz control tick it gets the joint readings, the 4x4 tactile pads on each fingertip, a wrist camera frame and the
-# next target orientation, and answers a 16-dof position command (or flags a hold). Each hidden episode gives the
-# part's unknown mass distribution and friction (drawn per object, never revealed) and four target orientations to
-# reach and hold in sequence; a drop or a fingertip load above the crush limit ends the episode early. Score =
-# the mean over the 12 fixed hidden objects of the mean per-target credit (tests/hidden/seeds.json, selected by the
-# pre-registered rule of tests/hidden/selection.json; the hidden hand's nuisance parameters differ from the training
-# hand's). The oracle is a predictive-sampling MPC that reads the cell's ground truth via a 256-bit token.
+# A cupped LEAP right hand holds a small machined part. At 50 Hz the hand supplies joint readings,
+# tactile pads, a wrist camera stream and a sequence of four targets. Each command sets 16 joints.
+# The controller freezes at the successful start of a live episode or at the preparation deadline.
+# The separate verifier grades it over the original twelve parts, then combines that mean with
+# performance on one of those parts operated live. Each score keeps the original units.
+
 # Realism rule: the agent gets what a robotics engineer would have: the hand's data sheet and nominal model, a public
 # object catalogue (nominal dims, mass range, crush load, symmetries, rest orientations), three practice objects with
 # full truth and recorded scripted manipulations, the training ground (a black-box service: six trials among 24 parts on the training
@@ -16,8 +14,9 @@
 # skeleton; the cell's code, the hidden hand and every ground truth stay out of reach.
 
 schema_version = "1.4+ale.1"
-# Where the agent leaves its work (run.sh and its helper modules).
-artifacts = ["/home/user/submission"]
+# The program and the live episode contribute equal shares of the reward.
+# Store both the program and its protected snapshot and live record for verification.
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/tactile_inhand_reorientation_unknown_mass"
@@ -36,16 +35,19 @@ memory_mb = 16384
 # setup (no field: the engine bounds it at a fixed 1800 s): the givens in the agent home and the training ground.
 # Each of the twelve episodes allows 600 s of controller time within a wall cap of 1800 s.
 # The total grading cap includes 600 s of overhead. The verifier has an additional 1200 s.
+# The hand service shares the agent machine. In one full development episode the sum of
+# sampled service and supervisory resident memory peaked at 644 MiB after rounding up.
+# The reference process used up to 407 MiB. Shared mappings can be counted more than once.
 [agent]
-timeout_sec = 28800
+# Eight hours to prepare plus three hours to operate the hand live.
+timeout_sec = 39600
 network_mode = "no-network"
 
 [verifier]
 timeout_sec = 23400
-# Separate verification: the grader runs as root in a fresh verifier sandbox from the task image that the agent never
-# touched, with only the declared artifact (the submission) restored into it, so nothing else the agent left reaches
-# it. environment/setup/setup.sh does not run there: tests/test.sh builds the grader's environment itself. The agent's
-# program runs during verify, so the verifier gets the agent's resources (CPU rendering: no GPU).
+# A fresh verifier receives the two declared artifacts. It runs the frozen program with
+# the same original limits and reads the protected record of the live manipulation.
+
 environment_mode = "separate"
 
 [verifier.environment]

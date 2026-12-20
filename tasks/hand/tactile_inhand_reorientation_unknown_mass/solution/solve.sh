@@ -21,3 +21,7 @@ exec /opt/venv/bin/python3 -I oracle_main.py
 SH
 chmod +x "$SUB/run.sh"
 echo "[oracle] submission ready at $SUB" >&2
+export OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENCV_IPP=avx2
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2
+exec /opt/venv/bin/python3 -I -B "$HERE/play_graded.py"

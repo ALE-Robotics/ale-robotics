@@ -1,8 +1,7 @@
 {
- "direction": "higher",
- "full_at": 1.0,
- "metric": "reorientation_score",
- "note": "The reorientation score is the mean of twelve episode scores, with four equal target credits per episode. The verifier awards the measured score directly. A deterministic reference repeated the full precision value on the fixed panel, so full_at is 1.0. Selection version 2 and its first amendment remain unchanged.",
- "source": "Token-gated reference on the fixed evaluation set, commit 5415737022c2, run validate-d0740c56, 2026-12-18. The clean task image measured reorientation_score 0.994314019134984.",
- "value": 0.994314019134984
+  "metric": "dual_mode_score",
+  "direction": "higher",
+  "full_at": 1.0,
+  "value": null,
+  "source": "Pending reference measurement on the dual task."
 }

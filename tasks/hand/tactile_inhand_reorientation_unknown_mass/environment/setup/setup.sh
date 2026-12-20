@@ -31,6 +31,7 @@ echo "[setup] givens staged in $HOME_DIR (owner $AGENT_USER)" >&2
 SERVICE=/opt/arb/inhand/ground
 [ -f "$SERVICE/ground.py" ] || { echo "[setup] the image lacks the training ground ($SERVICE)" >&2; exit 1; }
 /usr/bin/install -d -o inhandcell -g inhandcell -m 755 /run/inhand "$SERVICE/state"
+/usr/bin/install -o root -g inhandcell -m 0640 online/ground.py "$SERVICE/ground.py"
 /bin/rm -f /run/inhand/ground.sock
 /usr/bin/setsid /usr/sbin/runuser -u inhandcell -- /usr/bin/env -i PATH=/usr/bin:/bin HOME="$SERVICE" \
     MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 \
@@ -40,3 +41,10 @@ SERVICE=/opt/arb/inhand/ground
 for _ in $(/usr/bin/seq 1 120); do [ -S /run/inhand/ground.sock ] && break; /bin/sleep 0.5; done
 [ -S /run/inhand/ground.sock ] || { echo "[setup] the training ground did not come up" >&2; exit 1; }
 echo "[setup] training ground listening on /run/inhand/ground.sock" >&2
+
+# Only the small connection helper belongs in the agent home.
+if ! id -u handgrade >/dev/null 2>&1; then
+    useradd --system --no-create-home --shell /usr/sbin/nologin handgrade
+fi
+chmod -R go-rwx online
+/opt/venv/bin/python3 -I -B online/graded_service.py --config online/service.json

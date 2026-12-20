@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify stage: runs as root, cwd = this staged folder, after the agent phase, in a SEPARATE verifier sandbox (task.toml
 # [verifier] environment_mode = "separate"): a fresh sandbox from the task image that the agent never touched, holding
-# only the declared artifact (/home/user/submission, restored root-owned); environment/setup/setup.sh never runs here.
+# the submission and protected service artifacts, restored root-owned; environment/setup/setup.sh never runs here.
 # The engine uploads this folder with modes 0644 / 0755, so the FIRST thing done here -- before the interpreter starts --
 # is to close the folder and its parent to every other account.
 #

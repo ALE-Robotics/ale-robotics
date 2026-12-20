@@ -14,10 +14,21 @@ part within the tolerances the catalogue gives.** The parts all have the same co
 catalogue shape it holds, where the part is or how it is turned: it has to find out from the hand's own
 sensors.
 
-You are the engineer who brings this hand into service. You have **8 hours** of wall time for the whole
-job. Your sandbox has 8 CPU cores and 16 GB of memory (processes that exceed it are killed), no GPU and
-no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, MuJoCo
-3.14.0); call it by that path.
+Prepare a controller for 12 parts and operate one of those parts live. Each item earns half of
+the reward. **The controller freezes at the first successful start of the graded episode
+or at the end of preparation, whichever comes first.** Finish the program before starting.
+The program cannot learn from the part you see live.
+
+Your session lasts up to **11 hours**. You have **8 hours to prepare** from the moment
+the hand service opens, shortly before you take control. **Start the graded episode
+before this window closes.** Starting early ends preparation early. You have up to
+**3 hours from that start** to operate the hand.
+
+You share 8 CPUs and 16 GiB of memory with the services. Leave at least 1 GiB for them.
+In a full development trial the sampled service and supervisor processes used up to
+644 MiB together. Your own processes and any active practice trials also use memory.
+Running out can kill a process. There is no network or GPU. Use
+`/opt/venv/bin/python3` for Python 3.12, NumPy, SciPy and MuJoCo 3.14.0.
 
 ## What is in your home directory
 
@@ -31,7 +42,8 @@ no network. Python 3.12 is `/opt/venv/bin/python3` (NumPy, SciPy, MuJoCo
 | `training/` | The client of the cell's training ground (below): `client.py` (drive a trial from your own script) and `run_trial.py` (test your controller over the same wire). |
 | `practice_grader/` | `submission_checks.py`: practice checks on files, size and imports. Only practice limits imports, model files and training calls. `check_wire.py` replays recorded observations through your controller over the grading wire and reports protocol errors and reply times. Neither runs physics or scores anything. |
 | `helpers/wire_skeleton.py` | Optional boilerplate for the grading wire. |
-| `session_time.sh` | `bash ~/session_time.sh` prints how much of your 8 hours is used and left. |
+| `graded_hand.py` | Connect to the graded episode, inspect the time left and operate the hand. |
+| `session_time.sh` | `bash ~/session_time.sh` estimates the total time left. Check `status()` for the shorter service deadlines. |
 
 ## Frames, sensors and commands
 
@@ -105,11 +117,72 @@ Two events end an episode early:
   crush load (`catalog.json`, 20 N) for more
   than 3 consecutive steps. The episode ends at once; the credits already earned stand and the rest score 0.
 
-`episode_score` is the mean of the four credits. Your result, **`reorientation_score`**, is the mean of the
-episode scores over the **12 graded episodes** (6 shapes x 2 parts, each with its own parameters, starting
-pose and targets, in a fixed hidden order). Your reward is the reorientation score on [0, 1].
+`episode_score` is the mean of the four target credits. Your program score,
+`reorientation_score`, is the mean over 12 fixed graded parts, two per shape. Each
+has its own parameters, starting pose and targets. The live score is the episode
+score on one of those parts, selected in advance. Both scores are in [0, 1].
 
-## Deliverable and grading
+**Your reward is (program score + live score) / 2.** For example, a program mean
+of 0.60 and a live score of 0.75 earn 0.675. The two items earn credit independently.
+A missing program gives zero for the program item. An unstarted episode gives
+zero for the live item.
+
+## The graded episode
+
+Use `~/graded_hand.py` in your home directory. Calling `status()` is safe at any time.
+It reports `started`, `ended`, `steps`, `sim_time_s`, `start_window_left_s`,
+`graded_window_left_s` and `program_frozen`. **A successful `start()` consumes your
+only graded attempt.** It freezes your program before you see the part and closes
+practice, including further requests in an open trial.
+
+```python
+from graded_hand import connect_graded
+
+with connect_graded() as hand:
+    print(hand.status())
+```
+
+Run the following only when you want to start the attempt.
+
+```python
+with connect_graded() as hand:
+    started = hand.start()
+    print(started["program_frozen"])
+    frame = hand.observe()
+    if not frame["ended"]:
+        q = frame["observation"]["q"]
+        frame = hand.step({"q": q, "hold": False})
+    print(frame["t"], frame["ended"])
+```
+
+`observe()` reads the current frame without moving. Each successful `step(action)`
+advances the hand by 20 ms. The action is the inner object with 16 finite commands
+and an optional boolean `hold`. Observations have the same fields and camera cadence
+as the program item. There are no perturbed repeat queries in the live item.
+A malformed request earns no step. Service refusals raise `graded_hand.GradedError`.
+Keep each request within 64 KiB, including its wrapper and newline.
+
+Only one connection can be active. Closing it leaves the hand at the current step.
+After 15 minutes of inactivity you may need to reconnect. Check `status()` and use
+`observe()` to resume an active episode. A second start is refused. Time spent
+thinking, rendering and reconnecting counts against the three hours. The program
+item's request deadlines and controller time budget apply only to program grading.
+
+Call `finish()` to stop early. A drop, crush, completion, worker restart or expired
+live window also ends the attempt. Completed credits stand and the remaining
+targets score zero. If the session ends first, the last recorded state applies.
+The live episode cannot be reset.
+
+## The frozen program
+
+The service copies your submission at the freeze. Stop changing files while it
+copies them. Only regular files you own and directories belong in the submission.
+The copy skips symbolic links. Its limits are 200 MiB, 10,000 total entries and 64
+directory levels. The verifier also checks the separate file and directory limits
+below. Exceeding a copy limit gives the program item zero even if you later shrink
+the folder. A copy error that refuses the start leaves the attempt available
+until the start deadline. If the session ends before either freeze, the program
+present at session end is used.
 
 Leave a controller in `/home/user/submission/` with an executable `run.sh`. The grader starts it as
 `bash run.sh` with that folder as working directory, as your user, with no network (only AF_UNIX sockets
@@ -141,9 +214,9 @@ episode ends before that action is applied. Completed credits stand and the rest
 An episode lasts at most 4196 steps, so 600 s is
 about 0.14 s per step on average.
 
-**Every episode is graded from scratch.** Before each episode the grader stops every process of your
+**Every program episode is graded from scratch.** Before each episode the grader stops every process of your
 account, deletes every file your account owns outside the submission folder, replaces the submission
-folder with a fresh copy of the one you left and launches `bash run.sh` again (it must print `READY`
+folder with a fresh copy of the frozen program and launches `bash run.sh` again (it must print `READY`
 again). Nothing your controller writes or learns in one graded episode is available in the next: whatever
 it should know has to be in the submission you leave. So `run.sh` must work when started again: no fixed
 ports, PID files or locks. Processes your controller leaves behind are stopped.
@@ -165,7 +238,10 @@ with exactly this environment, and `run_trial.py` does the same: `HOME=/home/use
 MKL_NUM_THREADS=1 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR" OPENCV_IPP=avx2`, and
 `OPENCV_CPU_DISABLE=AVX512-SKX` on a machine with AVX-512.
 
-## The training ground (no rehearsal of the graded parts)
+## The training ground
+
+You can practice on other parts before you start the graded episode. The practice
+service closes on a successful start. The three recorded examples remain readable.
 
 The cell has a training ground in your sandbox: the same cell, with the same sensors, rules, limits and
 budgets, on **24 training parts** (4 of each shape) drawn from the same distribution as the graded parts,
@@ -194,7 +270,6 @@ The cell's simulator, its code and its state are not readable from your account.
 
 ## Session time
 
-Your session ends after 8 hours whatever state your work is in, and if it runs out while you are still
-working, nothing is graded at all. Have a working controller in `/home/user/submission/` early (one that
-loads, answers every request in time and does no harm already scores what it scores), improve it from
-there, and stop with time to spare. `bash ~/session_time.sh` tells you how much is left.
+Keep a working `run.sh` in the submission directory early. Finish your last practice
+trial and check `start_window_left_s` before starting the live episode. Leave time
+to finish it and return control before the session ends.
