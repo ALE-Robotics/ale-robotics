@@ -494,7 +494,8 @@ def site_interface(C):
         the observation it carries, and advance your own state once per `t`, not once per request. A program whose motions
         do not depend on the robot's readings it is sent (a replayed list of actions, absolute joint targets worked out in
         advance) is recognised by this and scores nothing: compute each displacement from the `tcp_target` or `q_target` of
-        the observation you answer. Requests that command no motion of the arm or the cart are not compared. Two replies
+        the observation you answer. For repeated observations, the grader skips pairs where both actions are idle.
+        An idle action commands no motion of the arm or the cart. Two replies
         differ when one of the $n_canon numbers the grader reads from an action differs by more than $pair_tol
         (`$replies_differ` is the grader's rule); if fewer than $pass_fraction of the compared pairs, over all the row
         sections, differ, the reward is 0. `$launcher` prints the count of a session.""")
@@ -502,9 +503,11 @@ def site_interface(C):
         counts:""")
     d.ul([
         """**Your program is given up on and started again:** a missed deadline (`READY` within $ready_s s of a start; each
-        request read and answered within $step_s s), a closed output, a line that is not a JSON object, an answer without
-        `action`, or more than $max_processes processes of your account (counted before every request; threads are not
-        counted). The row section ends where it is, your program is stopped with everything it started, and `run.sh` is
+        request read and answered within $step_s s), a closed output, a line that is not a JSON object, a reset reply
+        without `"ok": true`, an action reply without `action`, or more than $max_processes processes of your account
+        (counted before every request, excluding threads). Keep each output line within 1048576 bytes of UTF-8,
+        including the newline. An oversized line closes the wire. The row section ends where it is, your program is stopped
+        with everything it started, and `run.sh` is
         started again for the next row section: at most $restarts such restarts, after which the remaining row sections are
         not worked on.""",
         """**The row section ends and your program goes on:** an `action` that is not valid (a malformed field or a value
@@ -514,13 +517,15 @@ def site_interface(C):
         fails while a row section runs, your program is stopped with everything it started, every file of your account
         outside the submission folder and every SysV IPC object of your account are removed, the submission folder is put
         back as it was handed over, and the row section is run again from the start in a fresh cell, with `run.sh` started
-        again (that restart is not one of the $restarts). If the cell fails a second time on that row section after your
-        program was started again, or your program could not be stopped completely, the row section counts 0 and grading
-        goes on with the next one.""")
+        again (that restart is not one of the $restarts). If the cell itself fails a second time on the same
+        row section, verification stops with a task error. If your program cannot be stopped completely before a
+        restart, the row section counts 0. If any process of your account cannot be stopped when grading ends, the run
+        scores 0.""")
     if C["verifier_deadline_s"]:
         d.v["deadline"] = g(C["verifier_deadline_s"])
-        d.p("""**The grader's own deadline.** The grader stops $deadline s after it starts, whatever is running then: the
-            row sections graded by then count and the others count 0.""")
+        d.p("""**The grader's own deadline.** The grader stops $deadline s after it starts. If it is waiting for your
+            controller, completed row sections count and the rest count nothing. A deadline outside a controller call
+            is a task error.""")
 
     d.raw("## 3. Actions")
     d.p("An action is a JSON object; every key is optional:")

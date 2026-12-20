@@ -142,6 +142,23 @@ def main():
     for m in re.finditer(r"\d+(?:\.\d+)?", flat):
         if not any(a <= m.start() and m.end() <= b for a, b in covered):
             bad.append("a number of instruction.md that no statement here holds to the code: %r" % flat[max(0, m.start() - 50):m.end() + 30])
+    # A generated manual can agree with its template while disagreeing with the instructions.
+    # Check the complete consequences, including which failures stop verification without a score.
+    manual = docs[os.path.join(M.GIVEN, "site", "site_interface.md")]
+    rules = (
+        'a reset reply without `"ok": true`',
+        "Keep each output line within 1048576 bytes of UTF-8, including the newline. An oversized line closes the wire.",
+        "For repeated observations, the grader skips pairs where both actions are idle.",
+        "If the cell itself fails a second time on the same row section, verification stops with a task error.",
+        "If your program cannot be stopped completely before a restart, the row section counts 0.",
+        "If any process of your account cannot be stopped when grading ends, the run scores 0.",
+        "The grader stops %s s after it starts. If it is waiting for your controller, completed row sections count "
+        "and the rest count nothing. A deadline outside a controller call is a task error." % M.g(C["verifier_deadline_s"]),
+    )
+    for name, text in (("instruction.md", flat), ("site_interface.md", " ".join(manual.split()))):
+        for rule in rules:
+            if rule not in text:
+                bad.append("%s is missing the grading rule %r" % (name, rule))
     # the sections the instruction points at
     for ref, doc, heading in SECTIONS:
         if ref not in flat:

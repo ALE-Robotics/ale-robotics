@@ -64,18 +64,21 @@ or which comes first. Only the answer to the true observation is executed. Answe
 it carries, and advance your own state once per `t`, not once per request. A program whose motions do not depend on
 the robot's readings it is sent (a replayed list of actions, absolute joint targets worked out in advance) is
 recognised by this and scores nothing: compute each displacement from the `tcp_target` or `q_target` of the
-observation you answer. Requests that command no motion of the arm or the cart are not compared. Two replies differ
-when one of the 14 numbers the grader reads from an action differs by more than 0.0001
-(`rowcell_client.replies_differ` is the grader's rule); if fewer than 0.1 of the compared pairs, over all the row
-sections, differ, the reward is 0. `~/commission/run_session.py` prints the count of a session.
+observation you answer. For repeated observations, the grader skips pairs where both actions are idle. An idle action
+commands no motion of the arm or the cart. Two replies differ when one of the 14 numbers the grader reads from an
+action differs by more than 0.0001 (`rowcell_client.replies_differ` is the grader's rule); if fewer than 0.1 of the
+compared pairs, over all the row sections, differ, the reward is 0. `~/commission/run_session.py` prints the count of
+a session.
 
 A row section ends early on your program's side in two ways; in both, what has been delivered so far still counts:
 
 - **Your program is given up on and started again:** a missed deadline (`READY` within 120 s of a start; each request
-  read and answered within 30 s), a closed output, a line that is not a JSON object, an answer without `action`, or
-  more than 64 processes of your account (counted before every request; threads are not counted). The row section ends
-  where it is, your program is stopped with everything it started, and `run.sh` is started again for the next row
-  section: at most three such restarts, after which the remaining row sections are not worked on.
+  read and answered within 30 s), a closed output, a line that is not a JSON object, a reset reply without `"ok":
+  true`, an action reply without `action`, or more than 64 processes of your account (counted before every request,
+  excluding threads). Keep each output line within 1048576 bytes of UTF-8, including the newline. An oversized line
+  closes the wire. The row section ends where it is, your program is stopped with everything it started, and `run.sh`
+  is started again for the next row section: at most three such restarts, after which the remaining row sections are
+  not worked on.
 - **The row section ends and your program goes on:** an `action` that is not valid (a malformed field or a value out
   of range) or that the cell rejects, the row section's budget of your program's own time used up, or its step limit
   reached (section 7). The same program, still running, gets the next `reset`.
@@ -84,12 +87,12 @@ A row section ends early on your program's side in two ways; in both, what has b
 while a row section runs, your program is stopped with everything it started, every file of your account outside the
 submission folder and every SysV IPC object of your account are removed, the submission folder is put back as it was
 handed over, and the row section is run again from the start in a fresh cell, with `run.sh` started again (that
-restart is not one of the three). If the cell fails a second time on that row section after your program was started
-again, or your program could not be stopped completely, the row section counts 0 and grading goes on with the next
-one.
+restart is not one of the three). If the cell itself fails a second time on the same row section, verification stops
+with a task error. If your program cannot be stopped completely before a restart, the row section counts 0. If any
+process of your account cannot be stopped when grading ends, the run scores 0.
 
-**The grader's own deadline.** The grader stops 13200 s after it starts, whatever is running then: the row sections
-graded by then count and the others count 0.
+**The grader's own deadline.** The grader stops 13200 s after it starts. If it is waiting for your controller,
+completed row sections count and the rest count nothing. A deadline outside a controller call is a task error.
 
 ## 3. Actions
 
