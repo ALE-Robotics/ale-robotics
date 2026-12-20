@@ -179,8 +179,11 @@ class KitchenPauseRecheck(_Base, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         folder = TASKS / "kitchen_appliance_tending/tests"
+        # the grader's pause code; on the dual-mode branch main's tests/verify.py lives on byte for byte as
+        # tests/offline_verify.py (the dual tests/verify.py runs it for the program item)
+        grader = folder / "offline_verify.py" if (folder / "offline_verify.py").is_file() else folder / "verify.py"
         try:
-            cls.V = _load("kitchen_verify", folder / "verify.py", folder)
+            cls.V = _load("kitchen_verify", grader, folder)
         except ImportError as exc:                   # the grader imports the simulation at module level
             raise unittest.SkipTest("the kitchen grader's imports are not installed here ({})".format(exc))
 
@@ -198,7 +201,10 @@ class LongtailPauseRecheck(_Base, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         folder = TASKS / "longtail_manipulation_recovery/tests"
-        cls.V = _load("longtail_verify_recheck", folder / "verify.py", folder)
+        # main's grader: tests/offline_verify.py in the dual mode, where it is
+        # main's tests/verify.py byte for byte and tests/verify.py scores both items; tests/verify.py elsewhere
+        grader = folder / "offline_verify.py"
+        cls.V = _load("longtail_verify_recheck", grader if grader.is_file() else folder / "verify.py", folder)
 
     def pauser(self):
         solver = object.__new__(self.V.GuardedSolver)
