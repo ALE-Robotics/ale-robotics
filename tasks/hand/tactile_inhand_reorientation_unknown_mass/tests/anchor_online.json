@@ -2,6 +2,8 @@
   "metric": "reorientation_score",
   "direction": "higher",
   "full_at": 1.0,
-  "value": null,
-  "source": "Pending reference measurement on the dual task."
+  "value": 0.9813921493451928,
+  "source": "Privileged reference on commit 48d114edfde46d90e23481a97fe8e32badf7778e, run validate-68b7b64a.",
+  "reference_commit": "48d114edfde46d90e23481a97fe8e32badf7778e",
+  "note": "The recorded value defines the review threshold with full_at. The reward is the raw measurement."
 }
