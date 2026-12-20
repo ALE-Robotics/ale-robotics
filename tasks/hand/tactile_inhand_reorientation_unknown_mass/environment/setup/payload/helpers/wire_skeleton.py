@@ -1,6 +1,6 @@
 """Boilerplate for the grading wire (optional to use; it contains no control logic).
 
-    import sys; sys.path.insert(0, "/home/user/helpers")
+    # Copy this file beside your Python entry point in submission/ before grading.
     from wire_skeleton import serve
 
     class MyController(object):
@@ -15,8 +15,9 @@ Repeated step indices: the grader may query the same `t` more than once with dif
 observations and applies only one reply (it does not say which). `serve` keeps a copy of the
 controller state from before the first query of each `t`, answers every query of that `t` from a
 fresh copy of it, and when step `t + 1` arrives keeps the candidate whose observation is closest
-to the new one (the 16 joint readings, `q`). Diagnostics go to stderr; stdout carries protocol
-messages only.
+to the new one (the 16 joint readings, `q`). Ties keep the first candidate. This heuristic
+cannot establish which reply the cell used. Keep controller state safe to deepcopy, including
+any random generators. Diagnostics go to stderr. Stdout carries protocol messages only.
 """
 
 import copy
@@ -67,7 +68,9 @@ def serve(controller_factory):
                     work = ctrl
                 else:
                     work = copy.deepcopy(snapshot)
+                measured = {"q": tuple(obs["q"])}
                 action = work.act(obs)
+                candidates.append((measured, work))
                 q = [float(v) for v in action["q"]]
                 print(json.dumps({"action": {"q": q,
                                              "hold": bool(action.get("hold", False))}}),
