@@ -755,7 +755,7 @@ class Sim:
             F, _ = self.weld_force("port")
             cR = d.xmat[self.bid["client"]].reshape(3, 3)
             ax = cR[:, 2]
-            fa = abs(F @ ax)
+            fa = F @ ax  # outward reaction on the hand is compression at the port
             side = np.linalg.norm(F - (F @ ax) * ax)
             if side > SIDE_MAX:
                 self.fail = "seal_side_load"
