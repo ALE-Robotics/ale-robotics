@@ -27,7 +27,7 @@ import pytest
 
 sys.dont_write_bytecode = True                 # no __pycache__ beside the task's service
 
-SERVICE =(Path(__file__).resolve().parents[1]
+SERVICE = (Path(__file__).resolve().parents[1]
            / "tasks/arm/robotic_arm_full_assembly_openarm_panda/environment/setup/online/service.py")
 TOKEN = "test-oracle-token"
 _KEEP = []                                     # listeners and services stay open: their daemon threads stay idle
