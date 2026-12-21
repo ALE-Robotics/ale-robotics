@@ -68,6 +68,7 @@ class Session(object):
             return
         self._serial += 1
         state = ep.render_state(self._serial)
+        state["post_history_length"] = self._frames.maxlen
         jpeg = self.renderer.render(state)
         self._frames.append((self._serial, jpeg, ep.privileged() if self.with_privileged else None, state, ep.t))
         self._rendered_step = ep.t
@@ -133,6 +134,7 @@ class Session(object):
             src = model.project(tips["right"][None, :], pose, scope)[0]
             moved["smoke_px"] = [float(src[0]), float(src[1])] if src[2] > 0 else None
         self._serial += 1
+        moved["post_source_serial"] = state["serial"]
         moved["serial"] = int(self._serial)
         out = dict(obs)
         out["image"] = base64.b64encode(self.renderer.render(moved)).decode("ascii")

@@ -5,6 +5,9 @@ Image space only, numpy + OpenCV, inside the renderer process. None of it is a s
 judged on the simulator's state (episode.py).
 """
 
+import copy
+from collections import OrderedDict
+
 import cv2
 import numpy as np
 
@@ -51,6 +54,7 @@ class Post(object):
         self.smoke_fine = cv2.resize(n2, (w * 2, h * 2), interpolation=cv2.INTER_CUBIC)
         self.xx, self.yy = xx, yy
         self._smear_id, self._smear = 0, None
+        self._history = OrderedDict()
         self.gain = 1.0                 # the camera's automatic exposure (a slow gain towards a target level)
         self.noise = [self.rng.standard_normal((h, w, 3), dtype=np.float32) for _ in range(6)]
         self.wb = np.array(look["white_balance"], np.float32)[None, None, :]
@@ -80,6 +84,25 @@ class Post(object):
         lin = lin * (1.0 + lin * 0.18) / (1.0 + lin)
         table = np.power(np.clip(lin * 1.72, 0.0, 1.0), 1.0 / 2.2) * 255.0
         return table.astype(np.float32)[rgb]
+
+    def finish_capture(self, rgb, state):
+        """Process real frames in sequence and a probe from its displayed frame's pre-exposure state."""
+        source = state.get("post_source_serial")
+        if source is not None:
+            gain, rng = self._history[source]
+            branch = copy.copy(self)
+            branch.gain = gain
+            branch.rng = copy.deepcopy(rng)
+            # Smear maps are a deterministic cache keyed by smear id. Rebuild locally if used.
+            branch._smear_id, branch._smear = 0, None
+            return branch.finish(rgb, state)
+
+        keep = state.get("post_history_length")
+        if keep is not None:
+            self._history[state["serial"]] = (self.gain, copy.deepcopy(self.rng))
+            while len(self._history) > keep:
+                self._history.popitem(last=False)
+        return self.finish(rgb, state)
 
     def finish(self, rgb, state):
         img = self._expose(rgb) * self.wb

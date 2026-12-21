@@ -177,7 +177,7 @@ class Server(object):
         t0 = time.perf_counter()
         self.scene.apply(state)
         rgb, tries = self._fresh(state["serial"])
-        frame = self.post.finish(rgb, state)
+        frame = self.post.finish_capture(rgb, state)
         self.stats["frames"] += 1
         jpeg = self.post.deliver(frame)
         head = {"ok": True, "tries": tries, "ms": round(1000.0 * (time.perf_counter() - t0), 1), "jpeg_len": len(jpeg)}
