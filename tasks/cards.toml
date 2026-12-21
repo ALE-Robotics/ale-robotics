@@ -65,6 +65,12 @@ summary = "A fixed dual-arm robot must turn each rigid or soft parcel on a movin
 platforms = ["arm"]
 stages = ["behavior"]
 
+[dual_arm_parcel_sorting_platform_multi_stage_workflow]
+title = "Design, build and deploy a dual-arm parcel robot"
+summary = "Size, design, assemble, describe, control and simulate a dual-arm robot of your own from a customer's requirements, then deploy it to turn parcels label-up at a sorting station."
+platforms = ["arm"]
+stages = ["end-to-end"]
+
 [cable_routing_through_clips]
 title = "Route a cable on a harness board with a Panda"
 summary = "A Franka Panda must route a cable through the clips and round the posts of a harness board from two cameras and a wrist force sensor, on boards it has never seen, without overloading the connector."
