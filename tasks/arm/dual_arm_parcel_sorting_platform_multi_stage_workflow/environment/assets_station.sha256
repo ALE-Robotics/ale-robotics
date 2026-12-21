@@ -1,0 +1,5 @@
+# endpoint: https://huggingface.co
+# repo: ale-robo/ale-robotics-assets
+# revision: b71437d6c297011127672103d0ccdd2612b04153
+# prefix: tasks/arm/dual_arm_parcel_sorting_platform_multi_stage_workflow/payload
+239825f7a62ef84c82ffd519267eddbb2af5bc9db4914bef426eceb3674c32af  render/parcelcell_render_v3.tar

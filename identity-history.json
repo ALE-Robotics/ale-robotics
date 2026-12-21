@@ -150,6 +150,12 @@
     "spec_hash": "sha256:472d0e693dc5010a5d406716d9f5158cd1bcacc1493d3bad88e468e72ac6a5d5"
   },
   {
+    "content_digest": "sha256:ba01dcf572523aa0759fa32ee0179531b2045169132b0d0a5a609d979d5169e3",
+    "since": "2026-12-21T01:32:11Z",
+    "slug": "arm_motion_guardrail",
+    "spec_hash": "sha256:d91c0fad5900fe366a4469808a9068d7faaa3eb703d15ed1a83cc13e5e8d5cb9"
+  },
+  {
     "content_digest": "sha256:3b81f9da5d52e8089eb133184d2fa0fb3719d5e8a73bb43e9d83d07ffe4e9f3f",
     "since": "2026-12-03T05:07:18Z",
     "slug": "bimanual_cad_design_from_photos",
@@ -670,6 +676,12 @@
     "since": "2026-11-23T08:13:04Z",
     "slug": "dual_arm_parcel_sorting_on_conveyor",
     "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
+  },
+  {
+    "content_digest": "sha256:b1b16bbf546f012824924159c4140af8dbb23b034db0d1e2c01a954dd1c2e777",
+    "since": "2026-12-21T05:04:54Z",
+    "slug": "dual_arm_parcel_sorting_platform_multi_stage_workflow",
+    "spec_hash": "sha256:39d7232cffa42490512108d5f3769592545367aecf07847474e62e50a442a155"
   },
   {
     "content_digest": "sha256:95ba4ec204eb1b206f689fea9ec387b1c62b91988510cd065bfca95b6bb3241a",
