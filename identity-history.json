@@ -3144,6 +3144,12 @@
     "spec_hash": "sha256:9d494a347ded2e22d05def2c28c4eceb27d7e983547e908ee96a786da8eb6eed"
   },
   {
+    "content_digest": "sha256:5d928dbc0adc9b081de74d43c1698637dc2c307c7be58c43fd63899f7438057d",
+    "since": "2026-12-21T15:51:25Z",
+    "slug": "uav_assembly_agipix_xarm7",
+    "spec_hash": "sha256:de38da052a607cc92178a6f9f659bea1a477d8f2e9628df94e8605c27972a84a"
+  },
+  {
     "content_digest": "sha256:104803ab318ef3c730a0dc050bf133c9b4b8eab71cd2d0b635e8bab10e5137d3",
     "since": "2026-12-19T17:55:24Z",
     "slug": "uav_assembly_agipix_xarm7",
