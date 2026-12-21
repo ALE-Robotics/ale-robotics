@@ -1,0 +1,346 @@
+{
+ "bay": {
+  "x": [
+   -0.7,
+   0.14
+  ],
+  "y": [
+   -1.0,
+   1.0
+  ],
+  "z": [
+   0.0,
+   2.3
+  ]
+ },
+ "belt": {
+  "modes": [
+   "running",
+   "indexing"
+  ],
+  "speed_range_m_s": [
+   0.05,
+   0.35
+  ],
+  "travel": [
+   0.0,
+   1.0,
+   0.0
+  ]
+ },
+ "cameras": {
+  "head": {
+   "depth_range_m": [
+    0.2,
+    4.0
+   ],
+   "drawing": {
+    "pos": [
+     0.15,
+     0.0,
+     1.32
+    ],
+    "xyaxes": [
+     0.0,
+     -1.0,
+     0.0,
+     0.8,
+     -0.0,
+     0.6
+    ]
+   },
+   "fovy_deg": 66.0,
+   "size": [
+    640,
+    400
+   ],
+   "tolerance": {
+    "angle_deg": 1.5,
+    "position_m": 0.01
+   }
+  },
+  "infeed": {
+   "depth_range_m": [
+    0.2,
+    4.0
+   ],
+   "drawing": {
+    "pos": [
+     0.38,
+     -0.75,
+     1.75
+    ],
+    "xyaxes": [
+     -1.0,
+     0.0,
+     0.0,
+     -0.0,
+     -1.0,
+     -0.0
+    ]
+   },
+   "fovy_deg": 62.0,
+   "size": [
+    640,
+    480
+   ],
+   "tolerance": {
+    "angle_deg": 1.5,
+    "position_m": 0.015
+   }
+  }
+ },
+ "conveyor_tolerance": {
+  "across_m": 0.005,
+  "along_m": 0.008,
+  "height_m": 0.004,
+  "yaw_deg": 0.2
+ },
+ "floor_plate": {
+  "thickness_m": 0.01,
+  "x": [
+   -0.4,
+   0.32
+  ],
+  "y": [
+   -0.4,
+   0.4
+  ]
+ },
+ "focal_rel": 0.01,
+ "format": "mstwin-station/2",
+ "hardware_boxes": [
+  [
+   "infeed_camera_body",
+   [
+    0.38,
+    -0.75,
+    1.7823
+   ],
+   [
+    0.045,
+    0.014,
+    0.0321
+   ]
+  ],
+  [
+   "infeed_camera_bracket",
+   [
+    0.38,
+    -0.738,
+    1.82
+   ],
+   [
+    0.022,
+    0.022,
+    0.0025
+   ]
+  ],
+  [
+   "infeed_camera_rod",
+   [
+    0.38,
+    -0.715,
+    2.125
+   ],
+   [
+    0.015,
+    0.015,
+    0.295
+   ]
+  ],
+  [
+   "belt_drive_unit",
+   [
+    0.38,
+    0.98,
+    0.7625
+   ],
+   [
+    0.217,
+    0.126,
+    0.0785
+   ]
+  ],
+  [
+   "belt_drive_motor_cover",
+   [
+    0.684,
+    0.975,
+    0.75
+   ],
+   [
+    0.062,
+    0.085,
+    0.074
+   ]
+  ],
+  [
+   "belt_drive_motor",
+   [
+    0.674,
+    1.18,
+    0.75
+   ],
+   [
+    0.064,
+    0.12,
+    0.0632
+   ]
+  ],
+  [
+   "belt_drive_motor_terminal",
+   [
+    0.674,
+    1.13,
+    0.825
+   ],
+   [
+    0.04,
+    0.045,
+    0.022
+   ]
+  ]
+ ],
+ "head_camera": {
+  "housing": {
+   "centre": [
+    0.078,
+    0.0,
+    1.3045
+   ],
+   "half_size": [
+    0.0866,
+    0.044,
+    0.0425
+   ]
+  },
+  "pos": [
+   0.15,
+   0.0,
+   1.32
+  ],
+  "rod": {
+   "centre": [
+    0.16,
+    0.0,
+    1.8835
+   ],
+   "half_size": [
+    0.015,
+    0.015,
+    0.5365
+   ]
+  },
+  "xyaxes": [
+   0.0,
+   -1.0,
+   0.0,
+   0.8,
+   0.0,
+   0.6
+  ]
+ },
+ "installation_draw": {
+  "angle_share": [
+   0.55,
+   0.95
+  ],
+  "focal_share": [
+   0.3,
+   0.9
+  ],
+  "position_share": [
+   0.4,
+   0.9
+  ]
+ },
+ "keep_outs_published": [
+  {
+   "centre": [
+    0.078,
+    0.0,
+    1.3045
+   ],
+   "half_size": [
+    0.0866,
+    0.044,
+    0.0425
+   ],
+   "kind": "install",
+   "name": "head_camera_housing",
+   "what": "the head camera's housing (station structure, solid)"
+  },
+  {
+   "centre": [
+    0.16,
+    0.0,
+    1.8835
+   ],
+   "half_size": [
+    0.015,
+    0.015,
+    0.5365
+   ],
+   "kind": "install",
+   "name": "head_camera_rod",
+   "what": "the drop rod that carries the head camera's housing; it hangs from the overhead gantry (whose underside is at z 2.42, above the bay)"
+  },
+  {
+   "centre": [
+    0.1275,
+    0.0,
+    0.525
+   ],
+   "half_size": [
+    0.0125,
+    1.0,
+    0.525
+   ],
+   "kind": "install",
+   "name": "conveyor_side_zone",
+   "what": "space at the front of the bay kept clear for the conveyor's near side (its guards reach into the bay there), deep enough for the conveyor anywhere within its installation tolerance"
+  },
+  {
+   "centre": [
+    0.47,
+    0.0,
+    0.76
+   ],
+   "half_size": [
+    0.33,
+    1.35,
+    0.11
+   ],
+   "kind": "structure",
+   "name": "conveyor_underside_volume",
+   "what": "a volume to stay out of under and behind the conveyor along its whole length: it holds station structure that the pictures do not show in full (the drive at the discharge end with its motor on the far side, the frame's underside, the leg frames' cap plates); it is larger than that structure on every side by an amount not stated; its near face lies on the robot bay's end"
+  }
+ ],
+ "lines": {
+  "exit_y": 1.32,
+  "indexing_zone_y": [
+   -0.15,
+   0.1
+  ],
+  "scan_y": 0.95,
+  "set_down_y": [
+   -1.15,
+   -1.0
+  ]
+ },
+ "note": "the station's drawing (works side only), frame S; how it stands as installed is the installation block of station/station_config.json",
+ "station": {
+  "belt_center_x": 0.38,
+  "belt_friction": 0.9,
+  "belt_height": 0.9,
+  "belt_width": 0.44,
+  "leg_style": "posts",
+  "lip_full_window": true,
+  "lip_height": 0.03,
+  "near_guide_down_height": 0.09,
+  "near_guide_up_height": 0.09,
+  "visible_half_len": 1.3,
+  "work_window_half": 0.42
+ }
+}
