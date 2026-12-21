@@ -150,6 +150,12 @@
     "spec_hash": "sha256:472d0e693dc5010a5d406716d9f5158cd1bcacc1493d3bad88e468e72ac6a5d5"
   },
   {
+    "content_digest": "sha256:ba01dcf572523aa0759fa32ee0179531b2045169132b0d0a5a609d979d5169e3",
+    "since": "2026-12-21T01:32:11Z",
+    "slug": "arm_motion_guardrail",
+    "spec_hash": "sha256:d91c0fad5900fe366a4469808a9068d7faaa3eb703d15ed1a83cc13e5e8d5cb9"
+  },
+  {
     "content_digest": "sha256:3b81f9da5d52e8089eb133184d2fa0fb3719d5e8a73bb43e9d83d07ffe4e9f3f",
     "since": "2026-12-03T05:07:18Z",
     "slug": "bimanual_cad_design_from_photos",
