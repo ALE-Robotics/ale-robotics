@@ -90,7 +90,7 @@ RUN find /opt/venv /tmp /home/user -xdev -type f -name '*.lock' -perm -0002 -exe
 
 # Derive the supported NumPy dispatch groups from the installed Isaac Sim wheel.
 ENV OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENCV_IPP=avx2
-COPY install_numerics.py /tmp/endocam_install.py
+COPY --chmod=0644 install_numerics.py /tmp/endocam_install.py
 RUN python3 -I -B /tmp/endocam_install.py install \
     && runuser -u user -- env -i PATH=/opt/venv/bin:/usr/bin:/bin HOME=/home/user \
         /opt/venv/bin/python3 -I -B -W error::ImportWarning /tmp/endocam_install.py check \
