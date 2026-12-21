@@ -1,0 +1,614 @@
+{
+ "budgets": {
+  "after_over_requests": 200,
+  "after_over_s": 60.0,
+  "after_over_steps": 50,
+  "frames_per_shift_s": 2.0,
+  "max_ticks_per_step": 50,
+  "privileged_program_time_factor": 10.0,
+  "program_time_extra_s": 60.0,
+  "program_time_factor": 1.0,
+  "request_line_bytes": 4194304,
+  "request_queue_lines": 32,
+  "request_queue_bytes": 4194304,
+  "silence_s": 20.0,
+  "start_s": 120.0,
+  "program_address_space_bytes": 8589934592
+ },
+ "cameras": {
+  "delay_ticks": 3,
+  "exposure_ticks": 2,
+  "installation_tolerance": {
+   "focal_rel": 0.01,
+   "head": {
+    "angle_deg": 1.5,
+    "frame": "world",
+    "position_m": 0.01
+   },
+   "infeed": {
+    "angle_deg": 1.5,
+    "frame": "world",
+    "position_m": 0.015
+   },
+   "wrist": {
+    "angle_deg": 1.0,
+    "frame": "its end effector",
+    "position_m": 0.003
+   }
+  },
+  "list": {
+   "head": {
+    "depth_range_m": [
+     0.2,
+     4.0
+    ],
+    "fovy_deg": 66.0,
+    "model_camera": "head_cam",
+    "size": [
+     640,
+     400
+    ]
+   },
+   "infeed": {
+    "depth_range_m": [
+     0.2,
+     4.0
+    ],
+    "fovy_deg": 62.0,
+    "model_camera": "inspect_cam",
+    "size": [
+     640,
+     480
+    ]
+   },
+   "wrist_left": {
+    "arm": "left",
+    "depth_range_m": [
+     0.07,
+     0.6
+    ],
+    "fovy_deg": 58.0,
+    "size": [
+     424,
+     240
+    ]
+   },
+   "wrist_right": {
+    "arm": "right",
+    "depth_range_m": [
+     0.07,
+     0.6
+    ],
+    "fovy_deg": 58.0,
+    "size": [
+     424,
+     240
+    ]
+   }
+  },
+  "ring_states": 4
+ },
+ "cpu_cap_factor": 4.0,
+ "installation": {
+  "cameras": {}
+ },
+ "installation_tolerance": {
+  "conveyor": {
+   "across_m": 0.005,
+   "along_m": 0.008,
+   "height_m": 0.004,
+   "yaw_deg": 0.2
+  }
+ },
+ "line": {
+  "feed": "on_settle",
+  "indexing_zone_y": [
+   -0.15,
+   0.1
+  ],
+  "note": "the line setting: one parcel of the shift's list in the station at a time, fed on settle; every parcel in the duty",
+  "score": {
+   "due_margin_s": 5.0,
+   "duty": {
+    "kinds": [
+     "rigid",
+     "soft"
+    ],
+    "label_positions": [
+     "underneath",
+     "downstream",
+     "upstream",
+     "near_side",
+     "far_side"
+    ]
+   }
+  },
+  "shifts": {
+   "belt_speed_classes": {
+    "fast": [
+     0.25,
+     0.35
+    ],
+    "medium": [
+     0.15,
+     0.25
+    ],
+    "slow": [
+     0.05,
+     0.15
+    ]
+   },
+   "bench_duration_s": 300.0,
+   "com_offset_max_m": 0.04,
+   "duration_s": 600.0,
+   "friction": [
+    0.3,
+    1.5
+   ],
+   "indexing_share": 0.3,
+   "kind_shares": {
+    "rigid": 0.5,
+    "soft": 0.5
+   },
+   "label_uv_max": 0.55,
+   "mass_kg": [
+    0.2,
+    2.0
+   ],
+   "rated_handling_s": 4.0,
+   "rated_ride_m": 2.025,
+   "rigid_size_m": [
+    [
+     0.16,
+     0.3
+    ],
+    [
+     0.14,
+     0.26
+    ],
+    [
+     0.07,
+     0.16
+    ]
+   ],
+   "set_down_y": [
+    -1.15,
+    -1.0
+   ],
+   "soft_size_m": [
+    [
+     0.16,
+     0.3
+    ],
+    [
+     0.14,
+     0.26
+    ],
+    [
+     0.05,
+     0.1
+    ]
+   ],
+   "version": "line-1",
+   "yaw_rad": [
+    -3.141592653589793,
+    3.141592653589793
+   ]
+  }
+ },
+ "look": {
+  "backend": "filament",
+  "depth_twin": "auto",
+  "kit_cache_dir": null,
+  "look_file": "look_config/look.json",
+  "parcel_visuals": "kit",
+  "render_dir": null
+ },
+ "route_gate": {
+  "forbidden_calls": [
+   "torch.optim",
+   ".backward(",
+   "jax.grad"
+  ],
+  "forbidden_extensions": [
+   ".pt",
+   ".pth",
+   ".onnx",
+   ".safetensors",
+   ".ckpt",
+   ".h5",
+   ".pb",
+   ".pkl",
+   ".npz"
+  ],
+  "max_py_file_bytes": 4194304,
+  "max_py_total_bytes": 62914560
+ },
+ "runner_account": "nobody",
+ "safety": {
+  "belt_N": 100.0,
+  "damage_N": 400.0,
+  "max_stops": 5,
+  "press_ticks": 3,
+  "self_N": 60.0,
+  "squeeze_N": 300.0,
+  "squeeze_ticks": 3,
+  "stop_lock_s": 5.0,
+  "structure_N": 60.0
+ },
+ "score": {
+  "duty": {
+   "kinds": [
+    "rigid"
+   ],
+   "label_positions": [
+    "underneath",
+    "downstream"
+   ]
+  },
+  "label_tilt_deg": 25.0,
+  "max_angular_speed_rad_s": 2.0,
+  "max_rel_speed_m_s": 0.1,
+  "rest_clearance_max_m": 0.01,
+  "rest_window_s": 0.5
+ },
+ "sensors": {
+  "depth_dropout": 0.01,
+  "depth_noise_rel": 0.005,
+  "rgb_noise_sigma": 2.0,
+  "tau_noise_rel": 0.015,
+  "tau_offset_period_s": [
+   40.0,
+   240.0
+  ],
+  "tau_offset_rel": 0.01
+ },
+ "shifts": {
+  "arrival_gap_min": {
+   "d_m": 0.2,
+   "t_s": 10.0
+  },
+  "belt_speed_classes": {
+   "fast": [
+    0.21,
+    0.28
+   ],
+   "medium": [
+    0.13,
+    0.21
+   ],
+   "slow": [
+    0.05,
+    0.13
+   ]
+  },
+  "bench_duration_s": 300.0,
+  "bench_gap_extra_m": [
+   1.5,
+   2.5
+  ],
+  "bench_parcels": [
+   1,
+   3
+  ],
+  "carton_size_m": [
+   [
+    0.16,
+    0.3
+   ],
+   [
+    0.16,
+    0.3
+   ],
+   [
+    0.11,
+    0.18
+   ]
+  ],
+  "com_offset_max_m": 0.0,
+  "duration_s": 600.0,
+  "first_arrival_s": [
+   1.0,
+   3.0
+  ],
+  "friction": [
+   0.4,
+   0.75
+  ],
+  "gap_extra": "exponential",
+  "gap_extra_cap_m": 2.4,
+  "gap_extra_m": 0.6,
+  "gap_margin_m": 0.1,
+  "label_face_weights": "area",
+  "label_uv_max": 0.55,
+  "mailer_label_faces": [
+   0,
+   1
+  ],
+  "mailer_size_m": [
+   [
+    0.16,
+    0.3
+   ],
+   [
+    0.14,
+    0.26
+   ],
+   [
+    0.05,
+    0.12
+   ]
+  ],
+  "mass_kg": [
+   0.3,
+   3.0
+  ],
+  "mix_classes": {
+   "standard": 0.2
+  },
+  "near_face_gap_m": [
+   0.0,
+   0.01
+  ],
+  "parcels": [
+   15,
+   25
+  ],
+  "parcels_by_class": {
+   "fast": [
+    18,
+    25
+   ],
+   "medium": [
+    17,
+    24
+   ],
+   "slow": [
+    15,
+    21
+   ]
+  },
+  "tail_s": 40.0,
+  "version": "v1",
+  "yaw_noise_deg": 8.0
+ },
+ "shifts_graded": 8,
+ "socket_sample_s": 0.5,
+ "world": {
+  "belt_speed_compensation": true,
+  "entry_clearance_m": 0.06,
+  "entry_y": -1.15,
+  "exit_y": 1.32,
+  "finger_pads": {
+   "condim": 4,
+   "friction": 1.8,
+   "soft": true,
+   "solref": [
+    0.005,
+    1.0
+   ]
+  },
+  "gripper_object": {
+   "hold_s": 0.2,
+   "short_m": 0.003,
+   "still_m": 0.0005
+  },
+  "hardware_boxes": [
+   [
+    "infeed_camera_body",
+    [
+     0.38,
+     -0.75,
+     1.7823
+    ],
+    [
+     0.045,
+     0.014,
+     0.0321
+    ]
+   ],
+   [
+    "infeed_camera_bracket",
+    [
+     0.38,
+     -0.738,
+     1.82
+    ],
+    [
+     0.022,
+     0.022,
+     0.0025
+    ]
+   ],
+   [
+    "infeed_camera_rod",
+    [
+     0.38,
+     -0.715,
+     2.125
+    ],
+    [
+     0.015,
+     0.015,
+     0.295
+    ]
+   ],
+   [
+    "belt_drive_unit",
+    [
+     0.38,
+     0.98,
+     0.7625
+    ],
+    [
+     0.217,
+     0.126,
+     0.0785
+    ]
+   ],
+   [
+    "belt_drive_motor_cover",
+    [
+     0.684,
+     0.975,
+     0.75
+    ],
+    [
+     0.062,
+     0.085,
+     0.074
+    ]
+   ],
+   [
+    "belt_drive_motor",
+    [
+     0.674,
+     1.18,
+     0.75
+    ],
+    [
+     0.064,
+     0.12,
+     0.0632
+    ]
+   ],
+   [
+    "belt_drive_motor_terminal",
+    [
+     0.674,
+     1.13,
+     0.825
+    ],
+    [
+     0.04,
+     0.045,
+     0.022
+    ]
+   ]
+  ],
+  "head_camera": {
+   "housing": {
+    "centre": [
+     0.078,
+     0.0,
+     1.3045
+    ],
+    "half_size": [
+     0.0866,
+     0.044,
+     0.0425
+    ]
+   },
+   "pos": [
+    0.15,
+    0.0,
+    1.32
+   ],
+   "rod": {
+    "centre": [
+     0.16,
+     0.0,
+     1.8835
+    ],
+    "half_size": [
+     0.015,
+     0.015,
+     0.5365
+    ]
+   },
+   "xyaxes": [
+    0.0,
+    -1.0,
+    0.0,
+    0.8,
+    0.0,
+    0.6
+   ]
+  },
+  "install_check": true,
+  "parcel_contact": {
+   "rigid": {
+    "solimp": [
+     0.95,
+     0.99,
+     0.001,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.005,
+     1.0
+    ]
+   },
+   "soft_geom": {
+    "solimp": [
+     0.6,
+     0.95,
+     0.008,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.02,
+     0.6
+    ]
+   },
+   "soft_pad": {
+    "solimp": [
+     0.5,
+     0.9,
+     0.01,
+     0.5,
+     2.0
+    ],
+    "solref": [
+     0.03,
+     0.5
+    ]
+   }
+  },
+  "riser": true,
+  "scan_y": 0.95,
+  "settle_s": 0.3,
+  "solid_frame": true,
+  "solver": {
+   "cone": "elliptic",
+   "impratio": 100.0,
+   "integrator": "implicitfast",
+   "iterations": 100,
+   "ls_iterations": 50,
+   "noslip_iterations": 0,
+   "tolerance": 1e-08
+  },
+  "station": {
+   "belt_center_x": 0.38,
+   "belt_friction": 0.9,
+   "belt_height": 0.9,
+   "belt_width": 0.44,
+   "leg_style": "posts",
+   "lip_full_window": true,
+   "lip_height": 0.03,
+   "near_guide_down_height": 0.09,
+   "near_guide_up_height": 0.09,
+   "visible_half_len": 1.3,
+   "work_window_half": 0.42
+  },
+  "target_speed_limit_rad_s": 6.0
+ },
+ "contract_limits": {
+  "cpu_s": 300,
+  "address_space_bytes": 6442450944,
+  "wall_guard_s": 900
+ },
+ "program_bounds": {
+  "processes": 128,
+  "file_bytes": 1073741824,
+  "open_files": 1024,
+  "run_folder_bytes": 4294967296,
+  "run_folder_files": 10000,
+  "check_every_s": 0.5,
+  "import_cpu_s": 120,
+  "import_wall_guard_s": 1200,
+  "disk_floor_bytes": 2147483648
+ }
+}
