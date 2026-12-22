@@ -49,10 +49,38 @@
 #     after a cell failure (a second one is a task error).
 # The oracle's episodes run the reference program inside one privileged call (tests/grader_config.json
 # privileged_program_time_cap_s each).
+#
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two scoring items, reward = their mean,
+# each item as measured (no item is divided by an anchor; tests/anchor.json, tests/anchor_offline.json = main's
+# anchor.json and tests/anchor_online.json are the reference's review records).
+# * The program item is main's grading above, unchanged (tests/offline_verify.py = main's verify.py with two hooks: the
+#   anchor file that names the metric and the file its verdict goes to), of the program FROZEN at the earlier of the
+#   graded start and the start window's close (prep_s after the service's start): then (before a start is charged) the
+#   graded episode's service has its root supervisor copy /home/user/submission into
+#   /var/lib/arb-online/submission_snapshot (regular files and folders of the agent's account, no link followed, main's
+#   60 MB cap), so the program keeps main's preparation time; the submission at the session's end is graded only when
+#   the session ends before the window closes, without a start, or there is no usable record.
+# * The live item is the graded episode the agent plays itself during its session, through the graded episode's service
+#   (environment/setup/online/graded_service.py, started by environment/setup/setup.sh: the offline grader's own cell
+#   and scoring, which the image's practice ground holds byte for byte, with the privileged reference program
+#   (online/reference), the grader's configuration and limits, and the graded site's plate bundle fetched at setup with
+#   the grader's pin; served as the dedicated `voidgrade` account over a Unix socket; the client ~/given/lib
+#   voidcell.graded.connect_graded()): ONE site of the fixed hidden set, h07 with its pinned seed, drawn once with OS
+#   entropy (tests/online.json), the same station, rules and score as a scored episode; it can be started once, within
+#   prep_s = 14400 s (main's agent budget, shared by the program and the preparation) of the service's start, and ends at
+#   the agent's finish, at the station's own end (the simulated time limit), graded_s = 10800 s after its start, or when
+#   the session ends (the last record applies). Its record goes to /var/lib/arb-online, which the agent can neither read
+#   nor write. The practice ground closes at the start (O13: the start writes /run/voidgrade/flags/started).
+# The oracle (solution/solve.sh) leaves main's reference submission (with its token) in the submission, then starts the
+# graded episode with the oracle token and runs the same calls, the privileged reference_run among them, through the
+# client.
 
 schema_version = "1.4+ale.1"
-# Where the agent leaves its work (operate.py and its helper modules).
-artifacts = ["/home/user/submission"]
+# Where the agent leaves its work (operate.py and its helper modules; graded as frozen at the graded start; the
+# separate verifier gets the restored folder, used only when the session ended before the start window closed) and the
+# graded episode's record directory (its record and the frozen program; written by the graded episode's service,
+# collected by the engine as root and restored root-owned in the verifier).
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/tensegrity_collapsed_warehouse_void_search"
@@ -69,15 +97,20 @@ tags = ["search-and-rescue", "collapsed-building", "void-search", "tensegrity", 
 cpus = 8
 memory_mb = 16384
 
+# [agent] timeout_sec (dual mode) = prep_s + graded_s = 14400 + 10800 s: main's 4 h for the program and the preparation
+# (the start window, counted from the service's start), then 3 h for the graded episode. setup (no field: the engine
+# bounds it at a fixed 1800 s) now also downloads the hidden plates' tarball (92 MB) for the graded site's bundle and
+# builds the graded episode's cell.
 [agent]
-timeout_sec = 14400
+timeout_sec = 25200
 network_mode = "no-network"
 
 [verifier]
 timeout_sec = 22600
 # Separate verification: the grader runs as root in a fresh verifier sandbox from the task image that the agent never
-# touched, with only the declared artifact (the submission) restored into it, so nothing else the agent left (a file,
-# a process, a program planted on root's PATH) reaches it. environment/setup/setup.sh does not run there: tests/test.sh
+# touched, with only the declared artifacts (the submission and the graded episode's record directory) restored into
+# it, so nothing else the agent left (a file, a process, a program planted on root's PATH) reaches it. The verifier's
+# timeout and resources are main's: main's grading of the program runs again; reading the record takes seconds. environment/setup/setup.sh does not run there: tests/test.sh
 # builds the grader's root-owned copy of the givens itself. The agent's program runs during verify, so the verifier
 # gets the agent's resources (CPU rendering: no GPU).
 environment_mode = "separate"

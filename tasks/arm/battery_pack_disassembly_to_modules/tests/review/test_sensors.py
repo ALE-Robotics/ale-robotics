@@ -225,14 +225,14 @@ def leak_checks():
     nums = set(re.findall(r"-?\d+\.\d+", text))
     found = [v for cams in cells for off in cams.values() for v in off if abs(v) >= 0.1 and ("%g" % v) in nums]
     # A single rounded offset can coincide with a dimension already printed in the manual.
-    # Freeze the reviewed text corpus, including the numerical defaults and deadline policy.
+    # Freeze the reviewed corpus, including the surveyed receiver camera specification.
     if found:
         import hashlib
         digest = hashlib.sha256()
         for path in sorted(visible_files()):
             with open(path, "rb") as f:
                 digest.update(os.path.relpath(path, TASK).encode() + b"\x00" + hashlib.sha256(f.read()).digest())
-        assert digest.hexdigest() == "fb7198c72838ff4984c255c4f2231ba2f905ab6475a75f6c1f40167a7774db60", "review scalar overlap in changed documents"
+        assert digest.hexdigest() == "3120a6e3f51cf7f7eb3c8dbb79c74af24dbc666bb32cab1071c1bd4d61bf529a", "review scalar overlap in changed documents"
     for cams in cells:
         for off in cams.values():
             pattern = r"\s*,\s*".join(re.escape(str(v)) for v in off)

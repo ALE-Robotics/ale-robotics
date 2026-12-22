@@ -1,0 +1,8 @@
+{
+ "metric": "void_search_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.95,
+ "source": "measured 2026-12-03 in the task image (a local run of the graded episode's service, environment/setup/online, with the oracle driving it through the agent-side client): the privileged reference (reference_run) on the graded episode h07 scored S 1.0 (c1 = c2 = c3 = 1, retrieved, F 1.0) in 1134.18 s simulated and 470 s of wall clock, the same simulated time as its admission run on that site (hidden/limits.json); the same in ale validate validate-33e486b4 (engine 01de168, the dual mode at 4280bd94): online_measured 1.0 on h07, 1134.18 s simulated, 461 s of wall clock",
+ "note": "the live item: the score S of the one graded episode as main scores one episode, already on [0, 1]"
+}

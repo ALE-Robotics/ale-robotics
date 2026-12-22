@@ -239,6 +239,21 @@ NumPy, SciPy and OpenCV results from a Python started as the program is and refu
 from the recorded ones. `tasks/arm/pantry_jar_refilling` is the worked example (`environment/Dockerfile`,
 `tests/numerics_check.py`, `tests/numerics.json`).
 
+### Static tasks: an offline item and an online item
+
+A task is static when the robot can hold still safely and the world does not change by itself
+while it waits: fixed-base manipulation, assembly cells, a mobile robot that can stop and stand,
+hover or keep station (measure it: no drift with no command or after the task's own zero
+command, nothing that advances on wall-clock time). **Every static task is scored on two items
+in one session and one verify stage**: the program the agent leaves, graded offline on the
+hidden set exactly as above, and one hidden graded episode the agent plays itself, live, through
+a service it can neither read nor write. The reward is the mean of the two measured scores,
+`dual_mode_score`; the program is frozen at the earlier of the graded start and the close of
+the preparation window, so it never gets more time than offline. The rules, the files and the
+worked examples are in [`dual-mode-scoring.md`](dual-mode-scoring.md). A dynamic task (control
+at the system's own rate, or a world that moves by itself) and a task with no live episode stay
+offline only.
+
 ## 6. Validate: the gate and the record of the reference solution
 
 Your reference solution is review material: it shows that the task can be solved. It need

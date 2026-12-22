@@ -17,9 +17,9 @@ summary = "A Franka Panda must open four wooden puzzle boxes whose lids are held
 platforms = ["arm"]
 stages = ["behavior"]
 
-[battery_pack_disassembly_to_modules]
-title = "Take a battery pack apart to module level"
-summary = "Program a UR20 cell with a nutrunner and a gripper to take hybrid battery packs apart to module level, reading every fastener's place, head and state from RGB-D cameras and the nutrunner's torque."
+[arm_motion_guardrail]
+title = "Guard an LLM-planned arm from a wrist camera"
+summary = "A safety layer between an unchecked task planner and a UR5e must let the pick-and-place job through while a person reaches into the cell, judged on depth images alone."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -64,6 +64,12 @@ title = "Turn parcels label-up with a dual-arm robot"
 summary = "A fixed dual-arm robot must turn each rigid or soft parcel on a moving belt so its shipping label faces up at the line's scanner, within 5 s of delay, seeing the station only through four cameras."
 platforms = ["arm"]
 stages = ["behavior"]
+
+[dual_arm_parcel_sorting_platform_multi_stage_workflow]
+title = "Design, build and deploy a dual-arm parcel robot"
+summary = "Size, design, assemble, describe, control and simulate a dual-arm robot of your own from a customer's requirements, then deploy it to turn parcels label-up at a sorting station."
+platforms = ["arm"]
+stages = ["end-to-end"]
 
 [cable_routing_through_clips]
 title = "Route a cable on a harness board with a Panda"
@@ -460,3 +466,9 @@ title = "Calibrate a warehouse robot's sensors from logs"
 summary = "Write a program that recovers a warehouse robot's camera and IMU mounts, sensor clocks and IMU biases from its driving logs, and flags faulty stretches, on robots it has never seen."
 platforms = ["ground"]
 stages = ["robot-description"]
+
+[battery_pack_disassembly_to_modules]
+title = "Take a battery pack apart to module level"
+summary = "Program a UR20 cell with a nutrunner and a gripper to take hybrid battery packs apart to module level, reading every fastener's place, head and state from RGB-D cameras and the nutrunner's torque."
+platforms = ["arm"]
+stages = ["behavior"]
