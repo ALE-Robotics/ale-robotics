@@ -44,6 +44,28 @@ def psu_xz(i):
     return 0.0745 * (1 - col), zb + (H.PSU_H + 0.003) * (1 - row)
 
 
+def _seated_power_cord(inlet, outlet, slot, feed_side):
+    """Dress a seated cord above or below its PSU row before turning towards the PDU."""
+    x, y, z = inlet
+    row_side = 1 if slot < H.PSUS // 2 else -1
+    outside_z = z + row_side * (H.PSU_H / 2 + 0.012)
+    outside_x = feed_side * (psu_xz(0)[0] + H.PSU_W / 2 + 0.010)
+    corners = np.array([(x, y + 0.046, z),
+                        (x + feed_side * 0.017, y + 0.053, outside_z),
+                        (outside_x, y + 0.099, outside_z), outlet])
+    # Round the two bends inside their adjacent straight runs. Never sweep back into a service bay.
+    points = [corners[0]]
+    for start, bend, stop in zip(corners, corners[1:], corners[2:]):
+        before, after = start - bend, stop - bend
+        trim = min(0.012, np.linalg.norm(before) / 3, np.linalg.norm(after) / 3)
+        a = bend + trim * before / np.linalg.norm(before)
+        b = bend + trim * after / np.linalg.norm(after)
+        for t in np.linspace(0, 1, 5):
+            points.append((1 - t)**2 * a + 2 * t * (1 - t) * bend + t**2 * b)
+    points.append(corners[-1])
+    return points
+
+
 def _port(meta, pid, kind, parent, pos, quat, seat, **kw):
     rec = {"kind": kind, "parent": parent, "pos": [float(v) for v in pos], "quat": [float(v) for v in quat],
            "seat": seat}
@@ -156,7 +178,8 @@ def add_node(B, rack, row, idx, meta, *, tray_out=0.0, cover_open=0.0, levers_op
         outlet = (sx * 0.250, 1.195, 0.62 + 0.05 * i)
         pts = [(lpos[0], lpos[1] + 0.046, zp), (lpos[0], lpos[1] + 0.09, zp - 0.02), (lpos[0] * 0.5 + sx * 0.12, 1.14, zp + 0.04 + 0.03 * i),
                (sx * 0.235, 1.16, 0.55 + 0.05 * i), outlet]
-        P.add_look(B, lseat, "plug", extra=[(M.cable(_to_local(pts, lpos, pq), 0.0042, samples=5, segments=8), "black")])
+        route = _seated_power_cord(lpos, outlet, i, sx)
+        P.add_look(B, lseat, "plug", extra=[(M.tube(_to_local(route, lpos, pq), 0.0042, segments=8), "black")])
         _port(meta, lpid, "plug", rack.name, lpos, pq, lseat.name, host=host, slot=i + 1, feed=feed, needs="%s/psu%d" % (host, i + 1),
               anchor=[float(v) for v in outlet], cable_len=float(sum(np.linalg.norm(np.subtract(pts[k + 1], pts[k])) for k in range(len(pts) - 1))))
     zio = z1 - H.U / 2 - 0.001

@@ -283,7 +283,10 @@ class RearWork:
         travel = P.KINDS[kind]["travel"]
         # out along the axis, slowly while the guide holds it (the guide's grip on a sliding part grows with its
         # speed), then clear of the port
-        out_to = g + ax * (travel + 0.03)
+        # A neighbouring C19 body projects 48 mm beyond the bay face. Keep the long PSU
+        # square until its back corners have cleared those seated bodies.
+        clearance = 0.085 if kind == "psu" else 0.03
+        out_to = g + ax * (travel + clearance)
         S._stream_pose(side, out_to, q, v_max=0.08)
         if S.holds(side) == px:
             S.reach(side, out_to, q, timeout=3.0, check_held=False)
@@ -327,7 +330,8 @@ class RearWork:
                 1000 * float(np.linalg.norm(c.d.xpos[b] - o)), tl, np.round(off, 3)))
         if P.KINDS[kind]["mass"] > 1.0:          # (a light part's latch is reached with the stance's own reach)
             self._room_to_push(side, o - ax * 0.010 - Rs_new @ off, q, self.last_rec.get("arm_qN"))
-        s_pre = max(0.05, P.KINDS[kind]["travel"] + 0.03)              # square to the port outside it first
+        clearance = 0.085 if kind == "psu" else 0.03
+        s_pre = max(0.05, P.KINDS[kind]["travel"] + clearance)              # square to the port outside it first
         S.arm_to(side, o + ax * s_pre - Rs_new @ off, q, self.last_rec.get("arm_qN"), check_held=False)
         cmd = S.site(side)
         if self.debug:
