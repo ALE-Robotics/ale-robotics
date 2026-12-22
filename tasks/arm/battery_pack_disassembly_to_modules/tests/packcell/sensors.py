@@ -142,11 +142,11 @@ def step(spec, K, z):
 
 def profile(depth, rgb, rng):
     """Coaxial optical profiler. Return sampled axial distances and missing returns."""
-    # The receiver samples the central field, using identical ray coordinates to the wrist
-    # camera. All objects along the sightline occlude the beam, including the handle.
+    # The receiver spans the wrist field using its ray coordinates, excluding a border
+    # for the beam footprint. The nearest visible object occludes surfaces behind it.
     height, width = depth.shape
-    u = np.arange(width // 4, 3 * width // 4, 4)
-    v = np.arange(height // 4, 3 * height // 4, 4)
+    u = np.arange(2, width - 1, 4)
+    v = np.arange(2, height - 1, 4)
     yy, xx = np.meshgrid(v, u, indexing="ij")
     z = depth[yy, xx]
     signal = rgb[yy, xx].mean(axis=2)
