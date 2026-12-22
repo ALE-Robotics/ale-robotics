@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 TASK = Path(__file__).resolve().parents[1] / "tasks" / "humanoid" / "gpu_cluster_break_fix_shift"
@@ -110,6 +111,18 @@ SERVICE_ACCESS_REQUALIFICATION = r'''{
 '''
 
 
+HISTORICAL_REFERENCE_RECORD = r'''{
+ "metric": "shift_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "source": "Measured by the privileged reference in validate-166e5c2b on 0e394e3e427c6ca256a7904eef0ca2c9ecec0b9c, using the three fixed shifts in tests/hidden/seeds.json. The full verification reproduced the mean in tests/hidden/v2_official_receipt.json.",
+ "note": "shift_score is already on [0, 1]: the shift mean of the cell's stage score (the shift's points less the incident charges, over 10), a shift with a safety violation scoring 0. The reward is the measured score. The review threshold uses the measured reference and full_at. The reference repeats to four decimal places. The review line is 1.0 × 0.98 = 0.98. The reward is the unscaled measurement."
+}
+'''
+CURRENT_REFERENCE_SHA256 = "7b34ff13670c1b555189533bbb7a01c8a7985ef6df68c2639e4a9bf400790858"
+
+
 def _check_panel(task):
     # The first pins and frozen receipts describe the historical selection.
     # The successor rechecked the same 32 cases, using three updated inputs.
@@ -121,7 +134,9 @@ def _check_panel(task):
         "tests/dc_cell/equipment.py", "tests/dc_cell/refrear.py", "tests/given_hashes.json"
     }
     assert all(PINS[name] == expected for name, expected in old_inputs.items())
-    for name, expected in {**PINS, **new_inputs}.items():
+    anchor_path = "tests/anchor.json"
+    assert hashlib.sha256(HISTORICAL_REFERENCE_RECORD.encode()).hexdigest() == PINS[anchor_path]
+    for name, expected in {**PINS, **new_inputs, anchor_path: CURRENT_REFERENCE_SHA256}.items():
         path = task / name
         assert not path.is_symlink(), name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, name
@@ -176,10 +191,11 @@ def _check_panel(task):
         if stage == "official":
             assert qualified["frozen_utc"] > successor["panels"]["rehearsal"]["frozen_utc"]
             anchor = json.loads((task / "tests/anchor.json").read_bytes())
-            assert qualified["mean"] >= anchor["value"] * anchor["full_at"]
+            previous = json.loads(HISTORICAL_REFERENCE_RECORD)
+            assert previous["value"] == receipt["mean"]
+            assert abs(anchor["value"] - qualified["mean"]) <= math.ulp(anchor["value"])
+            assert anchor["value"] * anchor["full_at"] == previous["value"] * previous["full_at"]
             assert seeds == [blocks[b][i - 1] for b, i in selected]
-            anchor = json.loads((task / "tests/anchor.json").read_bytes())
-            assert anchor["value"] == receipt["mean"]
 
     files = json.loads((task / "tests/given_hashes.json").read_bytes())
     for name, expected in files.items():

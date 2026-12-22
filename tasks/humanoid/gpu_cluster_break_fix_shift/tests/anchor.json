@@ -1,8 +1,8 @@
 {
  "metric": "shift_score",
  "direction": "higher",
- "value": 1.0,
- "full_at": 0.98,
- "source": "Measured by the privileged reference in validate-166e5c2b on 0e394e3e427c6ca256a7904eef0ca2c9ecec0b9c, using the three fixed shifts in tests/hidden/seeds.json. The full verification reproduced the mean in tests/hidden/v2_official_receipt.json.",
- "note": "shift_score is already on [0, 1]: the shift mean of the cell's stage score (the shift's points less the incident charges, over 10), a shift with a safety violation scoring 0. The reward is the measured score. The review threshold uses the measured reference and full_at. The reference repeats to four decimal places. The review line is 1.0 × 0.98 = 0.98. The reward is the unscaled measurement."
+ "value": 0.9833333333333334,
+ "full_at": 0.9966101694915254,
+ "source": "Measured on 2026-12-22 by the privileged reference in validate-7db3ad6d on c6b65dbb38206c52036cbc758c11ca1acadff654, using the original three fixed shifts. The independent official requalification reproduced the same mean to four decimal places.",
+ "note": "shift_score is the equal-weight mean of the three safety-gated shift scores. Each shift earns its native points after incident charges, divided by ten. The measured reference is recorded without scaling the reward. The previous reference measured 1.0 and its review fraction was 0.98. The effective minimum remains 0.98: the current fraction is that minimum divided by the newly measured reference value. Both products are identical in the benchmark's floating-point arithmetic."
 }
