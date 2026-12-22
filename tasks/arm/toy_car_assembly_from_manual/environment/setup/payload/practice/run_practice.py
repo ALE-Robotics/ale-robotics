@@ -26,6 +26,8 @@ more than 1e-4); the grader needs at least 30 % of its pairs to differ.
 """
 
 import argparse
+from contextlib import contextmanager, suppress
+import signal
 import base64
 import json
 import os
@@ -72,7 +74,7 @@ class Controller(object):
 
     def __init__(self, submission):
         self.proc = subprocess.Popen(["bash", "run.sh"], cwd=submission, stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(CONTROLLER_ENV))
+                                     stdout=subprocess.PIPE, text=True, start_new_session=True, bufsize=1, env=dict(CONTROLLER_ENV))
         self.lines = queue.Queue()
         threading.Thread(target=self._pump, daemon=True).start()
 
@@ -108,7 +110,12 @@ class Controller(object):
                 return time.time() - t0
 
     def ask(self, msg):
-        self.proc.stdin.write(json.dumps(msg) + "\n")
+        encoded = json.dumps(msg) + "\n"
+        with time_limit(STEP_TIMEOUT_S):
+            return self._exchange(encoded)
+
+    def _exchange(self, encoded):
+        self.proc.stdin.write(encoded)
         self.proc.stdin.flush()
         t0 = time.time()
         while True:
@@ -130,8 +137,9 @@ class Controller(object):
             pass
         try:
             self.proc.wait(timeout=10)
-        except Exception:  # noqa: BLE001
+        except subprocess.TimeoutExpired:
             self.proc.kill()
+            self.proc.wait()
 
 
 def decode(d):
@@ -154,6 +162,35 @@ def save_frames(obs, t, frames):
         Image.fromarray(decode(obs[cam])).save(os.path.join(frames, "%s_%04d.png" % (cam, t)))
 
 
+@contextmanager
+def time_limit(seconds):
+    """Bound a complete blocking exchange on the practice launcher's main thread."""
+    def expired(signum, frame):
+        raise TimeoutError(f"controller did not respond within {seconds:g} s")
+
+    previous = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+@contextmanager
+def controller_process(proc):
+    """Clean up the controller and its children even on a failed handshake."""
+    try:
+        yield proc
+    finally:
+        with suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+        proc.stdout.close()
+        with suppress(BrokenPipeError):
+            proc.stdin.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--submission", default=os.path.expanduser("~/submission"))
@@ -165,48 +202,51 @@ def main():
     if a.frames:
         os.makedirs(a.frames, exist_ok=True)
     ctl = Controller(a.submission)
-    print("READY after %.1f s" % ctl.wait_ready(), flush=True)
-    cell = PracticeCell()
-    r = cell.call("reset")
-    print("practice episodes left after this one:", r["episodes_left"], flush=True)
-    obs, done = r["obs"], False
-    rng = random.Random()
-    repeats = differing = 0
-    ctl.ask({"type": "reset"})
-    t = 0
-    try:
-        while not done:
-            if a.frames and t % a.every == 0:
-                save_frames(obs, t, a.frames)
-            pair = rng.random() < REPEAT_RATE
-            if pair:                                       # the grader's repeated t: real and perturbed, random order
-                pert = cell.call("probe")["obs"]
-                if rng.random() < 0.5:
-                    rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
-                    rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+    with controller_process(ctl.proc):
+        print("READY after %.1f s" % ctl.wait_ready(), flush=True)
+        cell = PracticeCell()
+        r = cell.call("reset")
+        print("practice episodes left after this one:", r["episodes_left"], flush=True)
+        obs, done = r["obs"], False
+        rng = random.Random()
+        repeats = differing = 0
+        ack = ctl.ask({"type": "reset"})
+        if not isinstance(ack, dict) or ack.get("ok") is not True:
+            raise RuntimeError("expected a successful reset acknowledgement")
+        t = 0
+        try:
+            while not done:
+                if a.frames and t % a.every == 0:
+                    save_frames(obs, t, a.frames)
+                pair = rng.random() < REPEAT_RATE
+                if pair:                                       # the grader's repeated t: real and perturbed, random order
+                    pert = cell.call("probe")["obs"]
+                    if rng.random() < 0.5:
+                        rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
+                        rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+                    else:
+                        rep = ctl.ask({"type": "act", "t": t, "obs": obs})
+                        rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
                 else:
                     rep = ctl.ask({"type": "act", "t": t, "obs": obs})
-                    rep_pert = ctl.ask({"type": "act", "t": t, "obs": pert})
-            else:
-                rep = ctl.ask({"type": "act", "t": t, "obs": obs})
-            for one in ([rep, rep_pert] if pair else [rep]):
-                if "action" not in one:
-                    raise SystemExit("reply without an action at t=%d: %s" % (t, one))
-            if pair:
-                repeats += 1
-                differing += int(differ(rep_pert["action"], rep["action"]))
-            r = cell.call("step", action=rep["action"])
-            obs, done = r["obs"], r["done"]
-            t += 1
-            if t % 200 == 0:
-                print("t=%d" % t, flush=True)
-    finally:
-        res = cell.call("close")
+                for one in ([rep, rep_pert] if pair else [rep]):
+                    if "action" not in one:
+                        raise SystemExit("reply without an action at t=%d: %s" % (t, one))
+                if pair:
+                    repeats += 1
+                    differing += int(differ(rep_pert["action"], rep["action"]))
+                r = cell.call("step", action=rep["action"])
+                obs, done = r["obs"], r["done"]
+                t += 1
+                if t % 200 == 0:
+                    print("t=%d" % t, flush=True)
+        finally:
+            res = cell.call("close")
         ctl.close()
-    print(json.dumps({"steps": res["steps"], "mates_with_kit_parts": res["mates_with_kit_parts"],
-                      "rolls": res["rolls"], "repeated_t_pairs": repeats, "pairs_with_different_replies": differing,
-                      "lock_would_pass": repeats == 0 or differing >= PASS_FRACTION * repeats,
-                      "note": "practice car and layout only"}))
+        print(json.dumps({"steps": res["steps"], "mates_with_kit_parts": res["mates_with_kit_parts"],
+                          "rolls": res["rolls"], "repeated_t_pairs": repeats, "pairs_with_different_replies": differing,
+                          "lock_would_pass": repeats == 0 or differing >= PASS_FRACTION * repeats,
+                          "note": "practice car and layout only"}))
 
 
 if __name__ == "__main__":

@@ -120,9 +120,7 @@ def serve_one(conn):
                 reply({"error": "malformed request: one JSON object per line"})
                 continue
             method = req.get("method")
-            params = req.get("params")
-            if params is None:
-                params = {}
+            params = req.get("params", {})
             if not isinstance(params, dict):
                 reply({"error": "malformed request: params must be a JSON object"})
                 continue
