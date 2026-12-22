@@ -85,6 +85,27 @@ class Post(object):
         table = np.power(np.clip(lin * 1.72, 0.0, 1.0), 1.0 / 2.2) * 255.0
         return table.astype(np.float32)[rgb]
 
+    def checkpoint(self):
+        """Small JSON state for the private renderer pipe, excluding images and scene data."""
+        return {
+            "gain": self.gain,
+            "noise": self.rng.bit_generator.state,
+            "history": [[serial, gain, rng.bit_generator.state]
+                        for serial, (gain, rng) in self._history.items()],
+        }
+
+    def restore(self, saved):
+        """Resume the last accepted exposure after recreating the scene from its original seed."""
+        self.gain = saved["gain"]
+        self.rng.bit_generator.state = saved["noise"]
+        self._history.clear()
+        for serial, gain, state in saved["history"]:
+            rng = copy.deepcopy(self.rng)
+            rng.bit_generator.state = state
+            self._history[serial] = (gain, rng)
+        # The smear map is a deterministic cache keyed by smear id and scene seed.
+        self._smear_id, self._smear = 0, None
+
     def finish_capture(self, rgb, state):
         """Process real frames in sequence and a probe from its displayed frame's pre-exposure state."""
         source = state.get("post_source_serial")

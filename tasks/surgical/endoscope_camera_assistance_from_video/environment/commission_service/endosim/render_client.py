@@ -38,6 +38,7 @@ class Renderer(object):
         self.around_restart = around_restart
         self.proc = None
         self.spec = None
+        self._post_checkpoint = None
         self.started = None
         self.render_ms, self.frames, self.extra_renders = 0.0, 0, 0
         self._start()
@@ -126,11 +127,12 @@ class Renderer(object):
             if self.around_restart:
                 self.around_restart[1]()
         if self.spec is not None:
-            self._call({"cmd": "load", "spec": self.spec}, 600.0)
+            self._call({"cmd": "load", "spec": self.spec, "resume": self._post_checkpoint}, 600.0)
 
     # -- commands --------------------------------------------------------------------------------------------------
     def load(self, spec):
         self.spec = spec
+        self._post_checkpoint = None
         try:
             return self._call({"cmd": "load", "spec": spec}, 600.0)[0]
         except RendererError as exc:
@@ -145,6 +147,8 @@ class Renderer(object):
         except RendererError as exc:
             self._recover(exc)
             head, payload = self._call(msg, self.render_timeout)
+        # Commit only complete replies. A lost reply can be retried from the preceding exposure.
+        self._post_checkpoint = head["post_checkpoint"]
         self.frames += 1
         self.render_ms += float(head.get("ms", 0.0))
         self.extra_renders += int(head.get("tries", 1)) - 1
@@ -163,10 +167,12 @@ class Renderer(object):
                 return self._call({"cmd": "canary"}, 900.0)[0]
         finally:
             self.spec = None
+            self._post_checkpoint = None
 
     def restart(self, why):
         """A fresh renderer (counted as a restart), e.g. before a second canary after one that found the frames wrong."""
         self.spec = None
+        self._post_checkpoint = None
         self._recover(RendererError(why))
 
     def info(self):

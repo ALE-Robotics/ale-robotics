@@ -263,9 +263,13 @@ def main():
                 _send({"ok": True})
                 break
             if cmd == "load":
-                _send(server.load(msg["spec"]))
+                loaded = server.load(msg["spec"])
+                if msg.get("resume") is not None:
+                    server.post.restore(msg["resume"])
+                _send(loaded)
             elif cmd == "render":
                 head, payload = server.render(msg["state"], raw=bool(msg.get("raw")))
+                head["post_checkpoint"] = server.post.checkpoint()
                 _send(head, payload)
             elif cmd == "canary":
                 _send(server.canary())
