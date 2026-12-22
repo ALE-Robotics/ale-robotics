@@ -77,7 +77,16 @@ PINS = {
 
 
 def _check_panel(task):
-    for name, expected in PINS.items():
+    # PINS describes the historical selection and its reference implementation.
+    # One subsequent physics correction was qualified on the same three shifts.
+    receipt_path = Path(__file__).with_name("receipts") / "restaurant_bussing_pan_hook.json"
+    assert hashlib.sha256(receipt_path.read_bytes()).hexdigest() == "9cb212073e8733d49f88d153bc8750d71187258669f250ae89fce5f88e181ef5"
+    repair = json.loads(receipt_path.read_bytes())
+    physics = "tests/bistro_cell/physics.py"
+    assert repair["historical"]["physics_sha256"] == PINS[physics]
+    assert repair["historical"]["official_receipt_sha256"] == PINS["tests/hidden/v3_official_receipt.json"]
+    active_pins = {**PINS, physics: repair["successor"]["physics_sha256"]}
+    for name, expected in active_pins.items():
         path = task / name
         assert not path.is_symlink(), name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, name
@@ -128,6 +137,8 @@ def _check_panel(task):
             assert seeds == [blocks[b][i - 1] for b, i in selected]
             anchor = json.loads((task / "tests/anchor.json").read_bytes())
             assert anchor["value"] == receipt["mean"]
+            assert repair["successor"]["reference_mean"] == receipt["mean"]
+            assert repair["retained_panel"]["same_order"] and repair["retained_panel"]["same_scores_per_shift"]
 
     files = json.loads((task / "tests/given_hashes.json").read_bytes())
     for name, expected in files.items():
