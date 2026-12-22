@@ -76,12 +76,59 @@ PINS = {
 }
 
 
+# Requalification on the retained panel; archived independently as validate-1b8feb86.
+PAN_HOOK_REQUALIFICATION = '''{
+  "task": "restaurant_bussing_during_service",
+  "change": "Use the signed pan-body lip axis for hook capture.",
+  "historical": {
+    "commit": "e3b55872f7ffb2bcf8373872446186ddd87fa3a2",
+    "physics_sha256": "98ae43c91af2cba45e03ccf51abe856cf3747440a71803d23e5cdc9c1c1a2f8d",
+    "official_receipt_sha256": "b8cf9c987c5d18a94b57290bde67074397a57633031cace4f12bef23ea36e7b7",
+    "reference_mean": 0.5342043596062157
+  },
+  "successor": {
+    "commit": "e47ba785e7877892ce911acaaf5ae62a5b0a71f0",
+    "task_tree": "019dafd3578c2efd3d5746b29fb5827f96ed54a4",
+    "physics_sha256": "0695d07b0176f30e71ffc98499146b6f6f7ec3c90cc2e9d4dd5328f75cea93de",
+    "native_run": "validate-1b8feb86",
+    "native_verification_sha256": "26e3f6d2887ce60908adc0c3666bd8804c6e3eeda474d64a3a00f371fc7dd274",
+    "engine_commit": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c",
+    "validated_utc": "2026-12-22T10:24:38Z",
+    "reference_mean": 0.5342043596062157
+  },
+  "retained_panel": {
+    "size": 3,
+    "same_order": true,
+    "same_scores_per_shift": true,
+    "positive_finite_scores": 3,
+    "completed_reference_calls": 3,
+    "normal_finishes": 3,
+    "safe_closes": 3,
+    "positive_table_components": 3,
+    "all_five_ordinary_cameras": 3,
+    "internal_errors": 0,
+    "illegal_calls": 0,
+    "score_errors": 0
+  },
+  "camera_checks": {
+    "usable_rgb_depth_pairs_original": 15,
+    "usable_rgb_depth_pairs_successor": 15,
+    "total_per_revision": 15,
+    "matches_historical_rgb_range_and_depth_coverage_per_revision": [
+      13,
+      13
+    ],
+    "identical_pixel_digest_between_revisions": false
+  }
+}
+'''
+
+
 def _check_panel(task):
     # PINS describes the historical selection and its reference implementation.
     # One subsequent physics correction was qualified on the same three shifts.
-    receipt_path = Path(__file__).with_name("receipts") / "restaurant_bussing_pan_hook.json"
-    assert hashlib.sha256(receipt_path.read_bytes()).hexdigest() == "9cb212073e8733d49f88d153bc8750d71187258669f250ae89fce5f88e181ef5"
-    repair = json.loads(receipt_path.read_bytes())
+    assert hashlib.sha256(PAN_HOOK_REQUALIFICATION.encode()).hexdigest() == "9cb212073e8733d49f88d153bc8750d71187258669f250ae89fce5f88e181ef5"
+    repair = json.loads(PAN_HOOK_REQUALIFICATION)
     physics = "tests/bistro_cell/physics.py"
     assert repair["historical"]["physics_sha256"] == PINS[physics]
     assert repair["historical"]["official_receipt_sha256"] == PINS["tests/hidden/v3_official_receipt.json"]
