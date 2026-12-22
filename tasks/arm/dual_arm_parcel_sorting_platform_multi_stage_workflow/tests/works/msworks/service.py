@@ -1,7 +1,12 @@
 """The works service: start it once, as root, from the task's setup, before the agent's session.
 
     env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME=/nonexistent \\
-        <python> -I -B <package>/run_service.py --config <works.json> --episode-id "$ALE_EPISODE_ID"
+        <python> -I -B <package>/run_service.py
+
+with the configuration's path in the environment variable MSWORKS_CONFIG and the engine's episode id in ALE_EPISODE_ID:
+every account can read a process's command line, only root the environment of a root process (so the setup does not
+write them as arguments of `env` either). `--config <works.json>` and `--episode-id <id>` name the two on the command
+line instead (tests, a development start); with `--config` neither variable is read.
 
 It returns once the service serves (exit 0) or failed to
 start (exit 1); the service itself is a detached daemon (setsid, stdio on /dev/null) that runs through the session.
@@ -234,13 +239,21 @@ def _wait_ready(r, cfg):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="the works service (the real regime starts as root from the setup)")
-    ap.add_argument("--config", required=True)
+    ap.add_argument("--config", default=None, help="the configuration file (default: the file the environment "
+                    "variable MSWORKS_CONFIG names, and then the episode id is ALE_EPISODE_ID's)")
     ap.add_argument("--dev-root", default=None, help="the development regime: every path under this folder")
     ap.add_argument("--foreground", action="store_true", help="keep the supervisor in this process")
     ap.add_argument("--episode-id", default=None, help="the engine's episode id (setup's ALE_EPISODE_ID): the ledger "
                     "is bound to it")
     args = ap.parse_args(argv)
-    return start(args.config, dev_root=args.dev_root, foreground=args.foreground, episode_id=args.episode_id)
+    config, episode_id = args.config, args.episode_id
+    if config is None:                                 # the task's setup: nothing of it on the command line
+        config = os.environ.get("MSWORKS_CONFIG") or None
+        if episode_id is None:
+            episode_id = os.environ.get("ALE_EPISODE_ID")
+    if config is None:
+        ap.error("no configuration: --config, or the environment variable MSWORKS_CONFIG")
+    return start(config, dev_root=args.dev_root, foreground=args.foreground, episode_id=episode_id)
 
 
 if __name__ == "__main__":

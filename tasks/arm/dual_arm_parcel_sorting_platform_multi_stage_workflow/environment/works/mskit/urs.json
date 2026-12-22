@@ -2,7 +2,7 @@
  "format": "ms-urs/1",
  "issue": 1,
  "title": "Requirement specification of the label-facing station's dual-arm platform: the station's rated duty",
- "frame": "S: origin on the floor at the centre of the robot's floor plate, x toward the belt, y along the belt's travel (downstream positive), z up",
+ "frame": "S: origin on the floor at the centre of the robot's floor plate, x toward the belt, y along the belt's travel as drawn (downstream positive), z up",
  "rated_duty": {
   "parcels": "rigid cartons 0.16 to 0.30 m long (along the belt), 0.14 to 0.26 m wide and 0.11 to 0.18 m tall, 0.3 to 2.0 kg, set down square (within 8 deg of a quarter turn) on the belt's centre line upstream of the work window",
   "belt": "a running belt at 0.15 to 0.30 m/s, its centre line at x 0.38 of the station frame",

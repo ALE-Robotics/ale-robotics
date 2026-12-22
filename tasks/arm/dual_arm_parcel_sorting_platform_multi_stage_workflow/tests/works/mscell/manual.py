@@ -42,7 +42,8 @@ def bindings():
     from .facility import BUDGETS
     from .inspection import MAX_MATES
     from .kitdata import CELL_STANDARD
-    from .view.boards import BENCH_BOARD, FIXTURE_BOARD, HAND_PLATE
+    from .view.boards import BENCH_BOARD, FIXTURE_BOARD, HAND_PLATE, board_ref
+    from .view.render.scale_refs import nominal
     from .wire import LIMITS as WL
     b = {}
 
@@ -93,6 +94,8 @@ def bindings():
     put("bb_y", bb["pos"][1], "view.boards.BENCH_BOARD")
     put("bb_yaw", bb["yaw_deg"], "view.boards.BENCH_BOARD")
     put("bb_t", bb["thickness_mm"], "view.boards.BENCH_BOARD")
+    put("bb_m", nominal(board_ref("bench_board", bb["cols"], bb["rows"], bb["square_mm"], thickness_mm=bb["thickness_mm"]))["white_margin_mm"],
+        "view.boards.BENCH_BOARD as view.agent_render draws it: render.scale_refs.nominal white_margin_mm")
     fb = FIXTURE_BOARD
     put("fb_c", fb["cols"], "view.boards.FIXTURE_BOARD")
     put("fb_r", fb["rows"], "view.boards.FIXTURE_BOARD")
@@ -101,6 +104,7 @@ def bindings():
     put("fb_t", fb["thickness_mm"], "view.boards.FIXTURE_BOARD")
     put("fb_off_mm", (BL["fixture_margin_m"] + fb["gap_m"]) * 1e3 + 0.5 * (fb["cols"] * fb["square_mm"] + 2 * fb["margin_mm"]),
         "view.agent_render.fixture_board_pos: benchplan.LIMITS.fixture_margin_m + FIXTURE_BOARD gap_m + half its long side")
+    put("fb_side_mm", fb["side_m"] * 1e3, "view.boards.FIXTURE_BOARD.side_m (m -> mm)")
     hp = HAND_PLATE
     put("hp_c", hp["cols"], "view.boards.HAND_PLATE")
     put("hp_r", hp["rows"], "view.boards.HAND_PLATE")
@@ -189,6 +193,10 @@ def bindings():
     put("jig_v_mm", JL["speed_m_s"] * 1e3, "jigcheck.JIG_LIMITS.speed_m_s")
     put("jig_hold_s", JL["hold_s"], "jigcheck.JIG_LIMITS.hold_s")
     put("jig_pen_mm", JL["max_penetration_mm"], "jigcheck.JIG_LIMITS.max_penetration_mm")
+    put("jig_pre_contact_mm", JL["pre_contact_m"] * 1e3, "jigcheck.JIG_LIMITS.pre_contact_m (m -> mm)")
+    put("jig_follow_mm", JL["follow_m"] * 1e3, "jigcheck.JIG_LIMITS.follow_m (m -> mm)")
+    put("jig_follow_deg", JL["follow_deg"], "jigcheck.JIG_LIMITS.follow_deg")
+    put("jig_after_s", JL["after_ticks"] * tick_s, "jigcheck.JIG_LIMITS.after_ticks x the tick")
     # the kit's limits and the rests (benchplan.LIMITS)
     put("b10_shoulder_mm", BL["reach_shoulder_max_m"] * 1e3, "benchplan.LIMITS.reach_shoulder_max_m (m -> mm)")
     put("b10_shoulder_z_mm", BL["panda_shoulder_z_m"] * 1e3, "benchplan.LIMITS.panda_shoulder_z_m (m -> mm)")
@@ -203,8 +211,8 @@ def bindings():
     put("b10_cell_s", BL["cell_settle_s"], "benchplan.LIMITS.cell_settle_s")
     put("b10_cell_mm", BL["cell_settle_mm"], "benchplan.LIMITS.cell_settle_mm")
     put("b10_cell_deg", BL["cell_settle_deg"], "benchplan.LIMITS.cell_settle_deg")
-    put("b10_annulus_lo", BL["reach_annulus_m"][0], "benchplan.LIMITS.reach_annulus_m")
-    put("b10_annulus_hi", BL["reach_annulus_m"][1], "benchplan.LIMITS.reach_annulus_m")
+    put("b10_centre_lo", BL["reach_annulus_m"][0] + BL["centre_inset_m"], "benchplan.LIMITS.reach_annulus_m + centre_inset_m")
+    put("b10_centre_hi", BL["reach_annulus_m"][1] - BL["centre_inset_m"], "benchplan.LIMITS.reach_annulus_m - centre_inset_m")
     # the grasp rule (reach.REACH_LIMITS)
     put("b10_mm", RL["tol_pos_mm"], "reach.REACH_LIMITS.tol_pos_mm")
     put("b10_deg", RL["tol_ang_deg"], "reach.REACH_LIMITS.tol_ang_deg")
@@ -404,6 +412,11 @@ design on the same code without costing a kit (the section "Practice" below).
   sliding {pad_mu}, torsional {pad_torsion_mm} mm x the normal force; grip force {grip_kp} N/m x squeeze
   / {grip_div} per finger (at most {grip_finger_n} N per finger), the squeeze being the object's width less the target width; the opening
   moves at most {grip_rate} m/s.
+  Every `command` that carries a `width` starts the opening's command again from the fingers' present opening
+  (`gripper_width` of `get_state`), whatever its target was before; from there it moves towards the new width at that
+  rate, and the squeeze is counted from that moving command. So a hand that holds a unit and is sent a width again, even
+  the same width, grips the unit with almost no squeeze at first, and its grip builds up again over the ticks. A
+  `command` without `width` leaves the opening's command as it was.
 * **Force / torque sensors** at the origin of each Panda's `hand`, in the hand's axes: noise about {ft_f} N / {ft_t} N m rms per
   reading, an unknown bias up to about {ft_bf} N / {ft_bt} N m that differs between runs; they read the hand's own weight.
 
@@ -425,30 +438,37 @@ board's (-x, +y) corner, and the square at that corner is black. Positions and a
 
 | board | squares | where (exact) |
 |---|---|---|
-| bench board | {bb_c} x {bb_r} of {bb_s} mm ({bb_t} mm plate) | flat on the bench, centred at ({bb_x}, {bb_y}) m, its x axis turned {bb_yaw} deg about z from the cell's x: its x along the cell's +y, its y along the cell's -x |
-| fixture board | {fb_c} x {fb_r} of {fb_s} mm ({fb_t} mm plate, {fb_m} mm margin) | flat on the bench behind the robot standing in the fixture (on the cell's +x side, away from the two Pandas): its centre {fb_off_mm} mm beyond the cell's +x edge of the collision pieces of the whole robot at its design pose in the fixture, on the fixture's y; it moves with the fixture; its x axis along the cell's +y, its y along the cell's -x |
+| bench board | {bb_c} x {bb_r} of {bb_s} mm ({bb_t} mm plate, {bb_m} mm margin) | flat on the bench, centred at ({bb_x}, {bb_y}) m, its x axis turned {bb_yaw} deg about z from the cell's x: its x along the cell's +y, its y along the cell's -x |
+| fixture board | {fb_c} x {fb_r} of {fb_s} mm ({fb_t} mm plate, {fb_m} mm margin) | flat on the bench behind the robot standing in the fixture (on the cell's +x side, away from the two Pandas): its centre {fb_off_mm} mm beyond the cell's +x edge of the collision pieces of the whole robot at its design pose in the fixture, {fb_side_mm} mm from the fixture's y towards the cell's +y; it moves with the fixture; its x axis along the cell's +y, its y along the cell's -x |
 | hand plates | {hp_c} x {hp_r} of {hp_s} mm ({hp_t} mm plate, {hp_m} mm margin), one on each Panda hand | on the hand's -x face, printed face facing -x: the centre of its back at ({hp_x}, {hp_y}, {hp_z}) m in the hand frame, its x axis along the hand's y; mounting tolerance about {hp_jit_mm} mm / {hp_jit_deg} deg |
 
-The boards are drawn only: no collision, no mass. A unit, the base unit or the robot standing in the fixture can cover a
-part of the bench board or of the fixture board; seen from the top camera a robot standing in the fixture can hide the
-fixture board, which a hand camera above it still sees.
+The fixture board lies further towards the cell's +y than the bench board: the two plates never overlap, whatever the
+design and in every run. The boards are drawn only: no collision, no mass. A unit, the base unit or the robot standing in
+the fixture can hide a part of the bench board or of the fixture board from a camera; seen from the top camera a robot
+standing in the fixture can hide the whole fixture board, which a hand camera above it still sees. How near above it each
+Panda can bring its hand camera depends on the design; one of the two may see it from farther away only: the `right` Panda
+stands nearer to it. At a run's start, with the base unit alone in the fixture, the top camera may still see it.
 
 ## The units on the bench
 
 * Every loose unit of the kit rests on the bench in a stable orientation that the works chose for it (a rest that stays
-  put and leaves a pair of faces a gripper can hold), within reach of the Panda of its side, off the Pandas' bases, the
-  robot's footprint and the datum boards. The works choose the rests once for the release: every kit and every practice kit of the
-  release lays its units out around the same rests, each run by a draw of its own: places differ by up to about {lay_xy_mm} mm and turns about the vertical by up to about {lay_yaw} deg,
+  put and leaves a pair of faces a gripper can hold), within reach of the Panda of its side (a unit's side is the arm that its root body
+  belongs to, else that of the mate that brings it; a unit of neither arm has no side), off the Pandas' bases, the
+  robot's footprint and the datum boards (a unit can lie on a part of the bench board's white margin, on none of its
+  squares, and never on the fixture board). The works choose each unit's rest (the way it lies) and its bench place (where it lies) once
+  for the release: every kit and every practice kit of the release lays its units out in these rests around these bench
+  places, each run by a draw of its own: places differ by up to about {lay_xy_mm} mm and turns about the vertical by up to about {lay_yaw} deg,
   the footprints apart (below). A unit weighs at most {unit_mass_max} kg.
-* **The layout's draw**: each unit, with its riser, is moved from its rest by a point drawn evenly within a disc of the radius above
+* **The layout's draw**: each unit, with its riser, is moved from its bench place by a point drawn evenly within a disc of the radius above
   and turned about the vertical within the turn above; these amounts are the largest: a draw in which two footprints would
-  meet is drawn again, after a series of failed draws with half the amounts, and after {lay_tries} failed draws every unit
-  lies at its rest unmoved. A footprint is the outline of a unit's collision pieces seen from above with its riser's
+  meet is drawn again, and so is one in which a footprint enters a box that the plan keeps free (the Pandas' bases, the robot,
+  the boards) or leaves the bench's margin. After a series of failed draws the draw goes on with half the amounts (halved
+  again after each further series), and after {lay_tries} failed draws every unit lies at its bench place unmoved. A footprint is the outline of a unit's collision pieces seen from above with its riser's
   blocks, on a {lay_grid_mm} mm grid; each footprint grown by {lay_gap_mm} mm meets no other grown footprint, and every footprint stays
   {lay_margin_mm} mm inside the bench's edge. Before a run's time starts the bench settles for {settle_s} s with the Pandas folded back;
   `get_state` then reads `sim_time` {zero}.
 * **Risers**: a unit whose rest is lower than {riser_below_mm} mm lies across a riser under its ends, so that a finger reaches
-  under its edges; a unit that has no such rest stands on its rim on one (a cradle). A riser is two aluminium blocks
+  under its edges; a unit none of whose rests leaves a pair of faces to grip may stand on its rim on one (a cradle). A riser is two aluminium blocks
   ({riser_x_mm} x {riser_y_mm} x {riser_z_mm} mm, {riser_g} g each) joined rigidly into one free body: pushed, it moves as one piece. For the
   safety rules a riser counts as a unit (a Panda link pressing on it, a unit pressed on it, it pressed on the bench); its
   speed is not watched, and it is never counted lost or dropped.
@@ -670,19 +690,24 @@ drawn for practice only: no practice run shares them with a graded kit.
 ## What the design review checks about assembly, and what it does not
 
 The design review (stage `hardware-design`) judges the kit it compiles from your release by the conditions below (the
-standard prints them with their numbers) and refuses the release when one of them fails; nothing else refuses it. They
+standard prints them with their numbers) and refuses the release when one of them fails; nothing else in the review's assembly part refuses it. They
 are kinematic and static, judged at one layout of the bench, and say nothing of how a unit moves between its rest and
 its place: a release that passes them carries no promise that a unit stays put in the hand through your carry.
 
-* **The kit's limits**: per loose unit a mass of at most {unit_mass_max} kg, a stable rest of its hull with a likelihood of at
-  least {b10_min_p}, and in its rests a pair of opposite faces of its hull at most {b10_w_hi_mm} mm apart; per mate, its face at its
+* **The kit's limits**: per loose unit a mass of at most {unit_mass_max} kg, at least one collision piece, and in at least
+  one of the rests tried (below) a pair of opposite faces of its hull at most {b10_w_hi_mm} mm apart; per mate, its face at its
   design pose at most {b10_shoulder_mm} mm from the shoulder of the Panda of its side (its base axis, {b10_shoulder_z_mm} mm above the bench).
-* **A rest per loose unit**: of the unit's stable rests (at most {b10_rests}, those with such a pair first, then the likeliest;
-  when none has one, the unit on its rim in a cradle, at most {b10_cradle} turns) the first for which the grasp rule below passes
-  and which, dropped alone on the bench, settles within {b10_settle_mm} mm and {b10_settle_deg} deg of where it was put ({b10_settle_r_mm} mm and
-  {b10_settle_r_deg} deg on a riser) in {b10_settle_s} s and then stays. With every unit placed (its centre between {b10_annulus_lo} and {b10_annulus_hi} m of
-  its Panda's base axis, the footprints apart), the whole bench settles in the cell for {b10_cell_s} s with every unit within
-  {b10_cell_mm} mm and {b10_cell_deg} deg.
+* **A rest per loose unit**: of the unit's stable rests with a likelihood of at least {b10_min_p} (the likeliest {b10_rests} at most;
+  when none of them has such a pair, the unit on its rim in a cradle too, in at most {b10_cradle} turns; those with such a
+  pair and those low enough for a riser are tried first) the first for which the grasp rule below passes and which, dropped alone
+  on the bench, settles within {b10_settle_mm} mm and {b10_settle_deg} deg of where it was put ({b10_settle_r_mm} mm and {b10_settle_r_deg} deg on a riser) in
+  {b10_settle_s} s and then stays.
+* **A bench place per loose unit**: the units are placed on the bench one after another, the largest first, a placed unit never
+  moved, by a fixed procedure in which nothing is drawn: each with its centre of mass between {b10_centre_lo} and {b10_centre_hi} m of its
+  Panda's base axis, at the first point and turn at which its footprint fits: on the bench, within reach, clear of what is
+  kept free and of the units placed before it (rule `B10` of the standard, "THE PLACES", prints the order and every
+  condition). So a unit can be refused although another arrangement would fit. With every unit placed, the whole bench
+  settles in the cell for {b10_cell_s} s with every unit within {b10_cell_mm} mm and {b10_cell_deg} deg.
 * **The grasp rule, per rest**: a grasp of the cell's hand from above where the unit lies (its approach within {b10_tilt} deg
   of straight down, the tool point at least {b10_floor_mm} mm above the bench; on a riser above the riser's foot, the riser
   {b10_riser_mm} mm high), the fingers closing along an axis of the unit's box or that axis turned by {b10_turns} deg either way
@@ -692,7 +717,7 @@ its place: a release that passes them carries no promise that a unit stays put i
   {b10_pref_lo_mm} to {b10_pref_hi_mm} mm first, then the nearest to the centre of mass; at most {b10_grasps} grasps of a rest go to the
   kinematics. A grasp passes when, in this order:
   * **(c) the hold of a unit kept still**: the moment of the unit's weight about the pads' closing line, at the rest, at
-    the place and on the turn between (the upward direction carried along the great circle from the rest to the place,
+    the unit's design place and on the turn between (the upward direction carried along the great circle from the rest to the place,
     {turn_samples} steps), at most {hold_k_mm} mm x one finger's force at the grasp's width (x {hold_margin}). One finger's force is the
     gripper's law: {grip_kp} N/m x the width / {grip_div}, at most {grip_fmax} N: {ff_w1} mm: {ff_f1} N, {ff_w2} mm: {ff_f2} N, {ff_w3} mm:
     {ff_f3} N, {ff_w4} mm: {ff_f4} N. So for a unit of {unit_kg} kg the condition allows its centre of mass at most {ff_d1}, {ff_d2}, {ff_d3}
@@ -710,13 +735,26 @@ its place: a release that passes them carries no promise that a unit stays put i
     limit of the unit it holds. The robot built so far is here the base unit and the units whose mates come earlier in
     the build order, of the unit's side or of no side, all at their design poses.
 * **Each mate locks**: a jig brings each unit, in the kit's build order, along the mate's insertion from {jig_pre_mm} mm back
-  at {jig_v_mm} mm/s and holds it; the cell's own fastening must fasten it within {jig_hold_s} s, with no contact deeper than
-  {jig_pen_mm} mm on the way. Only the first {hold_n} joints of each arm from the base are held while the robot is built (the
+  at {jig_v_mm} mm/s, with no contact of the unit deeper than {jig_pre_contact_mm} mm where it starts and none deeper than {jig_pen_mm} mm on
+  the way; the cell's own fastening must fasten it within {jig_hold_s} s of its arrival. The wait ends when the mate fastens or
+  after those {jig_hold_s} s, and the mate is judged {jig_after_s} s later. The jig lets a seat's unit go on its arrival: from then on
+  only the cell's capture and the bodies it touches hold it. A flange's unit stays on the jig to the end of the wait, in
+  which the jig follows the unit's place on its carrier by at most {jig_follow_mm} mm and {jig_follow_deg} deg a tick. The
+  capture is a soft hold ("Fastening" above) and a contact of the unit pushes against it: a contact at its place, even
+  one much shallower than those {jig_pen_mm} mm, can keep the unit off its place, or keep it moving, and the mate then does not fasten. A
+  unit that does not fasten is no longer held by the jig after the wait and stays in the cell (while it is still
+  captured it keeps the capture's soft hold and can still fasten later; its mate stays refused), and the later mates are
+  inserted with the robot and that unit as they then stand.
+  Only the first {hold_n} joints of each arm from the base are held while the robot is built (the
   power hold above); the others are unpowered, so a design whose assembly posture (its design zero) loads them beyond
   their friction does not hold its units still and its mates do not lock: the jig check refuses it.
-* **A refusal** is one line: the unit or the mate, the condition that failed and its numbers first (for a unit, the
-  condition at which its candidates came furthest). The first unit refused ends the judging of the bench: the units
-  after it are reported as not judged.
+* **A refusal** is one line: the unit or the mate, the condition that failed and its numbers first (for a unit with a
+  rest that the grasp rule refuses, the condition at which its candidates came furthest; for one whose rests all pass it,
+  when the rest nearest to the drop's limits settles and does not stay, how far the unit moved afterwards and its speed at
+  the end). The rests, and then the bench places, are judged unit by unit. The first unit refused ends the judging of the
+  bench, and the refusal does not list the units left unjudged: a unit that it does not refuse has not passed, it was not
+  judged to the end. For a unit without a bench place the refusal gives the distances searched, how many bench places were
+  looked at, how many of them each condition dropped, and the units placed before it with their rank.
 
 **The notes.** For every loose unit, in the build order, the review's report gives a row of numbers about the grasp that
 serves the unit in the review's build. A note never refuses and never changes the verdict; a row whose unit has no such
