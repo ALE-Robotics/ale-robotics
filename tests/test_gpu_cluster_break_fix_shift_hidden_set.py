@@ -69,8 +69,59 @@ PINS = {
 }
 
 
+SERVICE_ACCESS_REQUALIFICATION = r'''{
+  "original_commit": "d789eded728abb17086566115f7e563cd519db47",
+  "tested_commit": "052ee078bea1648d68984175a934e5b4cc02553e",
+  "image": "sha256:a6a9c2dc849c6d9e2f1e1a3cffbf6e2b4c7983930d06ac9406ff6b42d86f3a5d",
+  "registration_sha256": "54afc3aa7dce1e82e528a600db6c788e8657f664728fd4d365d817ff91db2aa3",
+  "development_sha256": "ebc61993b743e3751743d54fb9cd40d6950e1615e71bd04e5c13759c4c074e8d",
+  "clearance_sha256": "c0f08cda666f53e35fca22a2b24cb448bef962b9c5ebf201c6a0f3f3c39db164",
+  "historical_inputs": {
+    "tests/dc_cell/equipment.py": "eb1159201f8a0ede736bb7597bf4c9955eac4596f38c24bddd23eaca6f67c761",
+    "tests/dc_cell/refrear.py": "44bdf77e2a8dcdd622ed06189800eafab85297f532877c74ee552269886299a1",
+    "tests/given_hashes.json": "bc592d9e6331bf98314278331790d6076f691e6b1eb1012005d0e98b753f7806"
+  },
+  "qualified_inputs": {
+    "tests/dc_cell/equipment.py": "e3ed3ef1e86e2a666cdf00234be56bf950edd1940dfe643ee192d18306c44ad4",
+    "tests/dc_cell/refrear.py": "f3ce9d38758e9c584358dea4776249a201ce681f98aad99baa2d8b9502e76d92",
+    "tests/given_hashes.json": "6da950fb724738826ad67396a9479cb07e33811a56a4577be681ee8e1ce87bed"
+  },
+  "panels": {
+    "rehearsal": {
+      "historical_receipt_sha256": "8bf7a3890b412b3d6a198725b95d9da9a1da87c84b1103a663d6110888f56e2b",
+      "frozen_sha256": "0e1456fd02b47efa22362f9d5e229621acd370a5a7044c275c1a59c9d7c811a3",
+      "native_logs_sha256": "2453042974fdc11c6be09cc9c2f17e3a8c5c838a0ccd09b348a734c051f6ee4e",
+      "frozen_utc": "2026-12-22T13:14:59.773463+00:00",
+      "admitted": [2, 3, 10, 12, 13, 15, 16],
+      "scores": [0.925, 0.95, 0.95, 0.0, 0.925, 0.925, 0.925, 0.925, 0.925, 1.0, 0.61, 1.0, 1.0, 0.925, 1.0, 1.0],
+      "mean": 0.9666666666666667
+    },
+    "official": {
+      "historical_receipt_sha256": "2751fe7b6237ca2fa894424c300d7fefd981acfd0873091b3448585d6658bea8",
+      "frozen_sha256": "ee501b3b0e54af2fb8a0abf23d15fa086ad243dd31100efb89da5f74e0bc0259",
+      "native_logs_sha256": "6a2c3c8e49edd665f03de94d1bcc19fe9e5ad01563e56aa9a891e9ecfb668c06",
+      "frozen_utc": "2026-12-22T14:21:52.768404+00:00",
+      "admitted": [3, 6, 7, 8, 14, 15],
+      "scores": [0.925, 0.0, 1.0, 0.885, 0.635, 1.0, 0.95, 1.0, 0.56, 0.925, 0.925, 0.925, 0.925, 0.95, 1.0, 0.925],
+      "mean": 0.9833333333333334
+    }
+  }
+}
+'''
+
+
 def _check_panel(task):
-    for name, expected in PINS.items():
+    # The first pins and frozen receipts describe the historical selection.
+    # The successor rechecked the same 32 cases, using three updated inputs.
+    assert hashlib.sha256(SERVICE_ACCESS_REQUALIFICATION.encode()).hexdigest() == "16d14cd5c3dcbc9a54955f977d8173e159f2b3708280fe2600e02b8ffaaffdc4"
+    successor = json.loads(SERVICE_ACCESS_REQUALIFICATION)
+    old_inputs = successor["historical_inputs"]
+    new_inputs = successor["qualified_inputs"]
+    assert set(old_inputs) == set(new_inputs) == {
+        "tests/dc_cell/equipment.py", "tests/dc_cell/refrear.py", "tests/given_hashes.json"
+    }
+    assert all(PINS[name] == expected for name, expected in old_inputs.items())
+    for name, expected in {**PINS, **new_inputs}.items():
         path = task / name
         assert not path.is_symlink(), name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, name
@@ -115,7 +166,17 @@ def _check_panel(task):
         selected = [tuple(pair) for pair in receipt["selected"]]
         assert len(selected) == len(retained) == 3 and set(selected) == set(retained)
         assert receipt["mean"] == sum(retained[pair] for pair in selected) / len(selected)
+        qualified = successor["panels"][stage]
+        assert qualified["historical_receipt_sha256"] == PINS[f"tests/hidden/v2_{stage}_receipt.json"]
+        assert qualified["admitted"] == [r["index"] for r in receipt["rows"] if r["admit"]]
+        scores = qualified["scores"]
+        assert len(scores) == len(receipt["rows"]) == 16
+        assert all(0.0 <= score <= 1.0 for score in scores)
+        assert qualified["mean"] == sum(scores[i - 1] for _, i in selected) / len(selected)
         if stage == "official":
+            assert qualified["frozen_utc"] > successor["panels"]["rehearsal"]["frozen_utc"]
+            anchor = json.loads((task / "tests/anchor.json").read_bytes())
+            assert qualified["mean"] >= anchor["value"] * anchor["full_at"]
             assert seeds == [blocks[b][i - 1] for b, i in selected]
             anchor = json.loads((task / "tests/anchor.json").read_bytes())
             assert anchor["value"] == receipt["mean"]
