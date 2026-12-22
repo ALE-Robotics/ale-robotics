@@ -1,0 +1,135 @@
+{
+  "format": "ms-asbuilt-profile/1",
+  "about": "How one manufactured robot differs from its released design. Every item is a state of a real kind that a lot report, a tolerance class or a works procedure states; the design itself is never changed. 'draw' says how the plant draws the value (uniform in a symmetric band, uniform in [lo, hi], or log-uniform as a factor of the catalogue's nominal); 'document' is the sentence the works print for the engineer.",
+  "items": {
+    "module_zero_deg": {
+      "draw": {
+        "kind": "symmetric",
+        "half": 3.0
+      },
+      "applies": "every joint module",
+      "reason": "A module's absolute encoder is zeroed at the output flange's index mark against a jig pointer, read by eye: the zeroing procedure's tolerance class is +-3 deg.",
+      "document": "Encoder zero: each joint module's encoder is zeroed at its output flange's index mark on a jig; with the part bolted on at its index position, the module's reading at the design zero of the joint lies within +-3 deg of 0."
+    },
+    "module_torque_scale": {
+      "draw": {
+        "kind": "uniform",
+        "lo": 0.9,
+        "hi": 1.05
+      },
+      "applies": "every joint module",
+      "reason": "The torque a module delivers per unit of its own torque figure follows its lot's torque constant and gearbox efficiency; the module maker's lot reports state -10 % to +5 % against the catalogue.",
+      "document": "Delivered torque: the joint torque a module delivers is 0.90 to 1.05 times the torque figure it commands and reports (lot spread of the torque constant and the gearbox efficiency)."
+    },
+    "module_torque_offset": {
+      "draw": {
+        "kind": "symmetric_frac_of_peak",
+        "half": 0.004
+      },
+      "applies": "every joint module",
+      "reason": "Residual offset of the drive's current sensing after its own calibration: up to 0.4 % of the module's peak torque.",
+      "document": "Torque offset: up to +-0.4 % of the module's peak torque is delivered at a zero torque command."
+    },
+    "module_friction": {
+      "draw": {
+        "kind": "log_factor",
+        "lo": 0.6,
+        "hi": 1.6
+      },
+      "applies": "every joint module (Coulomb friction about the joint)",
+      "reason": "Gearbox friction varies from unit to unit with grease, run-in and bearing preload; the lot report states 0.6 to 1.6 times the catalogue's nominal.",
+      "document": "Joint friction: Coulomb friction 0.6 to 1.6 times the catalogue's nominal value of the module."
+    },
+    "module_damping": {
+      "draw": {
+        "kind": "factor",
+        "lo": 0.6,
+        "hi": 1.5
+      },
+      "applies": "every joint module (viscous damping about the joint)",
+      "reason": "Viscous loss of the gearbox and the grease: 0.6 to 1.5 times nominal in a lot.",
+      "document": "Joint damping: 0.6 to 1.5 times the catalogue's nominal value."
+    },
+    "module_armature": {
+      "draw": {
+        "kind": "factor",
+        "lo": 0.95,
+        "hi": 1.05
+      },
+      "applies": "every joint module (reflected rotor inertia)",
+      "reason": "Rotor inertia is a manufacturing constant of the motor: +-5 %.",
+      "document": "Reflected rotor inertia: within +-5 % of the catalogue."
+    },
+    "joint_stop_deg": {
+      "draw": {
+        "kind": "symmetric",
+        "half": 1.0
+      },
+      "applies": "each end of each joint's range (the hard stops)",
+      "reason": "As-machined hard stops of a joint sit within +-1 deg of the documented range.",
+      "document": "Hard stops: each mechanical stop lies within +-1 deg of the documented end of the joint's range."
+    },
+    "body_mass_frac": {
+      "draw": {
+        "kind": "symmetric",
+        "half_structural": 0.03,
+        "half_module": 0.01
+      },
+      "applies": "every body (structural parts; module cases and rotors)",
+      "reason": "Structural parts: wall-thickness and fastener tolerance, +-3 % of the computed mass; bought modules: +-1 % of the data sheet's mass.",
+      "document": "Masses: structural parts within +-3 % of their computed mass, joint modules within +-1 % of the data sheet."
+    },
+    "body_com_mm": {
+      "draw": {
+        "kind": "symmetric",
+        "half": 1.5
+      },
+      "applies": "every body with mass, per axis",
+      "reason": "The centre of mass of a part shifts with its mass tolerance and fasteners: +-1.5 mm per axis.",
+      "document": "Centres of mass: within +-1.5 mm per axis of the computed centre."
+    },
+    "link_harness": {
+      "draw": {
+        "kind": "uniform",
+        "lo": 0.01,
+        "hi": 0.04,
+        "place": "uniform inside the link's design bounding box"
+      },
+      "applies": "every moving link",
+      "reason": "The cable harness and its ties are not part of the design release; on a link they weigh 10 to 40 g.",
+      "document": "Cable harness: each moving link carries 10 to 40 g of cable and ties that the design does not model."
+    },
+    "mate_flange": {
+      "draw": {
+        "kind": "symmetric",
+        "clock_deg": 0.4,
+        "radial_mm": 0.1,
+        "tilt_deg": 0.05
+      },
+      "applies": "every part bolted onto a module's output flange",
+      "reason": "Bolt clearance on the flange's bolt circle lets the part turn by up to +-0.4 deg about the axis and shift by 0.1 mm; face flatness tilts it by up to 0.05 deg.",
+      "document": "Flange joints: a part bolted to a module's output sits within +-0.4 deg about the axis, 0.1 mm across it and 0.05 deg in tilt of its design pose."
+    },
+    "mate_seat": {
+      "draw": {
+        "kind": "symmetric",
+        "shift_mm": 0.15,
+        "turn_deg": 0.15
+      },
+      "applies": "every part seated in a carrier",
+      "reason": "Fit clearance of a seat: 0.15 mm and 0.15 deg.",
+      "document": "Seats: a seated part sits within 0.15 mm and 0.15 deg of its design pose."
+    },
+    "camera_mount": {
+      "draw": {
+        "kind": "shell",
+        "position_mm": 3.0,
+        "angle_deg": 1.0,
+        "min_frac": 0.4
+      },
+      "applies": "each wrist camera",
+      "reason": "A camera clamped in its bracket in the end effector: a shift in a direction drawn on the sphere, 0.4 to 1.0 of the 3 mm tolerance, and a turn about an axis drawn on the sphere, 0.4 to 1.0 of the 1 deg tolerance, in the end effector's frame (the station's installation tolerance of its wrist cameras).",
+      "document": "Wrist cameras: within 3 mm and 1 deg of the drawing's pose, in the end effector's frame."
+    }
+  }
+}

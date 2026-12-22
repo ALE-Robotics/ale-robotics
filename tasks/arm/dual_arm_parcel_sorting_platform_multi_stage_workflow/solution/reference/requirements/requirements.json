@@ -1,0 +1,21 @@
+{
+ "format": "ms-requirements/1",
+ "work_window_S": {
+  "x": [
+   0.24,
+   0.52
+  ],
+  "y": [
+   -0.42,
+   0.42
+  ],
+  "z": [
+   0.95,
+   1.1
+  ]
+ },
+ "payload_kg": 1.5,
+ "push_N": 30.0,
+ "tool_speed_m_s": 0.5,
+ "cycle_s": 5.0
+}
