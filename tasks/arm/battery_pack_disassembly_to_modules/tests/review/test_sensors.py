@@ -232,7 +232,7 @@ def leak_checks():
         for path in sorted(visible_files()):
             with open(path, "rb") as f:
                 digest.update(os.path.relpath(path, TASK).encode() + b"\x00" + hashlib.sha256(f.read()).digest())
-        assert digest.hexdigest() == "ab3c8519cb6097dceef8f56ae6179531e3fc6db2f2db3b2625740640a364f953", "review scalar overlap in changed documents"
+        assert digest.hexdigest() == "fb7198c72838ff4984c255c4f2231ba2f905ab6475a75f6c1f40167a7774db60", "review scalar overlap in changed documents"
     for cams in cells:
         for off in cams.values():
             pattern = r"\s*,\s*".join(re.escape(str(v)) for v in off)
@@ -356,7 +356,25 @@ def appearance_checks():
     return 1
 
 
+def check_profile():
+    z = np.full((120, 180), .4)
+    rgb = np.full(z.shape + (3,), 90, dtype=np.uint8)
+    z[10:35, 12:38] = .7
+    rgb[63:80, 80:95] = 0
+    row = sensors.profile(z, rgb, np.random.default_rng(1022))
+    counts = np.asarray(row["axial_counts"])
+    uv = np.ix_(np.arange(row["v0"], z.shape[0]-1, row["stride_px"]),
+                np.arange(row["u0"], z.shape[1]-1, row["stride_px"]))
+    assert counts.shape == z[uv].shape
+    assert not counts[(z[uv] > .55) | (rgb[uv].mean(axis=2) < 18)].any()
+    valid = counts > 0
+    assert valid.mean() > .8
+    error = counts[valid]*row["unit_m"] - z[uv][valid]
+    assert abs(np.median(error)) < .000035 and .000008 < np.std(error) < .000018
+
+
 def main():
+    check_profile()
     checks = noise_checks() + sealant_checks() + appearance_checks() + leak_checks()
     print("ok: %d checks" % checks)
 

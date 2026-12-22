@@ -851,7 +851,12 @@ loops on what it measures.
        plates, sheet, so["dark"][1], so["dark"][0], so["bright"][0], so["bright"][1],
        S.APPEARANCE["gain"][0], S.APPEARANCE["gain"][1], S.APPEARANCE["kelvin"][0], S.APPEARANCE["kelvin"][1],
        S.APPEARANCE["lamp"][0], S.APPEARANCE["lamp"][1], D["sim_cap_s"], D["frame_budget"], GRADER["max_steps"], GRADER["controller_budget_s"],
-       round(1000 * SW["vent_m"]), SW["level_deg"], len(DEV["packs"]), len(DEV["packs"]), DEV["sessions"], DEV["idle_s"])
+       round(1000 * SW["vent_m"]), SW["level_deg"], len(DEV["packs"]), len(DEV["packs"]), DEV["sessions"], DEV["idle_s"]) + """
+
+### Wrist optical displacement profile
+
+Each requested wrist frame includes `profile`, a simulated coaxial optical displacement instrument. It samples the wrist field at a four-pixel stride, beginning at pixel (2, 2) and excluding the outermost pixel border. For array element `axial_counts[j][i]`, the public wrist pixel is at `(u0 + stride_px*i, v0 + stride_px*j)`. A positive count times `unit_m` is axial distance in metres. Zero marks a missing return. Its working interval is 280–550 mm. Edge, very dark and saturated returns can be missing. Nearer objects occlude the surface behind them. A 5 µm digitizing step, independent 12 µm standard deviation and a common per-exposure zero offset of up to 25 µm are simulated. To zero the instrument, fit a plane to visible flat reference material in the same exposure and report surface offsets relative to that plane. Use the published wrist intrinsics to reconstruct points. Profile data arrive with the same frame budget, timestamp and wrist pose as RGB-D.
+"""
 
 
 def robot_json():
