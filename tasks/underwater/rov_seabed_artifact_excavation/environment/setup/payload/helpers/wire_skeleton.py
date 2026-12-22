@@ -73,8 +73,10 @@ def serve(controller_factory):
                     work = ctrl
                 else:
                     work = copy.deepcopy(snapshot)
+                # Keep the received coordinates even if act transforms its input in place.
+                measured = {tool: {"pos": tuple(obs[tool]["pos"][:3])} for tool in ("d", "g")}
                 action = work.act(obs)
-                candidates.append((obs, work))
+                candidates.append((measured, work))
                 act = {"thr": [float(a) for a in action["thr"]],
                        "d": {k: [float(a) for a in v] for k, v in action["d"].items()},
                        "g": {k: [float(a) for a in v] for k, v in action["g"].items()},
