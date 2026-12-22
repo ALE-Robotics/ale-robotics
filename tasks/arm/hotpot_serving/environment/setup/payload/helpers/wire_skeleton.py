@@ -72,8 +72,10 @@ def serve(controller_factory):
                     work = ctrl
                 else:
                     work = copy.deepcopy(snapshot)
+                # Keep the received coordinates even if act transforms its input in place.
+                measured = {side: {"ee_pos": tuple(obs[side]["ee_pos"][:3])} for side in ("l", "r")}
                 action = work.act(obs)
-                candidates.append((obs, work))
+                candidates.append((measured, work))
                 act = {"l": [float(a) for a in action["l"]], "r": [float(a) for a in action["r"]],
                        "cams": int(action.get("cams", 0))}
                 print(json.dumps({"action": act}), file=out, flush=True)
