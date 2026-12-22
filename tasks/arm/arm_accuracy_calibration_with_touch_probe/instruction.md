@@ -145,14 +145,16 @@ object per line each way.
 
 ```python
 import sys; sys.path.insert(0, "/home/user")
-from labclient import LabClient, LabError, decode_image
+from labclient import LabClient
+
 with LabClient() as lab:
-    print(lab.hello())                                        # free
-    print(lab.budget())                                       # trials remaining (free)
-    obs = lab.reset("u1")                                     # costs one trial: u1's measuring session
-    obs, done = lab.step({"do": "probe", "q": [...]})
-    obs, done = lab.step({"do": "image"}); picture = decode_image(obs["image"])   # (960, 1280) uint8
+    print(lab.hello())
+    print(lab.budget())
 ```
+
+This example only reads lab information and leaves all trials available. When your measurement program is ready,
+call `lab.reset("p1")` to open the practice session or select the intended graded unit. Keep that connection open
+throughout the session. A probe action takes six numeric joint angles in radians.
 
 `python3 /home/user/labclient.py hello` and `... budget` do the same from the shell; `... raw '<request>'` sends one
 request on a connection that closes when the command exits.

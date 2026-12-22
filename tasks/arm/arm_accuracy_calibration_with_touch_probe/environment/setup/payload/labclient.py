@@ -3,14 +3,13 @@
 
 Python 3 standard library only; numpy is used only if you pass numpy arrays or ask for them.
 
-    from labclient import LabClient, LabError
+    from labclient import LabClient
     with LabClient() as lab:
-        print(lab.hello())                 # ops, unit ids, a session's budget, limits
+        print(lab.hello())                 # operations, units and limits (free)
         print(lab.budget())                # trials remaining (free)
-        obs = lab.reset("p1")              # costs ONE trial; opens a measuring session on the unit
-        obs, _ = lab.step({"do": "move", "q": [...], "speed": 1.0})
-        obs, _ = lab.step({"do": "probe", "q": [...]})
-        obs, _ = lab.step({"do": "image"}); picture = decode_image(obs["image"])
+
+When your measurement program is ready, call lab.reset("p1") on its open connection
+to start the practice session. Keep that connection open until you finish measuring.
 
 Command line:
     python3 labclient.py hello | budget
