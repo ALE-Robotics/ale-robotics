@@ -8,10 +8,10 @@ position and yaw (`cell.mine("plan")` / `survey`) plus its installation offset (
 
 | type | units | enclosure D x W x H (depth, width, height) | on a skid of |
 |---|---|---|---|
-| PJG high-voltage cabinet (flameproof HV vacuum switchgear) | F0 | 0.92 x 1.05 x 1.80 | - |
-| KBZ feeder switch (flameproof vacuum feeder) | KBZ1, KBZ2 | 0.84 x 0.64 x 0.74 | 0.46 |
-| QBZ starter (flameproof vacuum starter) | QBZ_BELT, QBZ_AUX, R1 | 0.74 x 0.56 x 0.66 | 0.50 |
-| ZBZ lighting and signal unit | ZBZ_LIGHT, R2 | 0.60 x 0.46 x 0.56 | 0.62 |
+| PJG high-voltage cabinet (flameproof HV vacuum switchgear) | F0 | 1.05 x 0.92 x 1.80 | - |
+| KBZ feeder switch (flameproof vacuum feeder) | KBZ1, KBZ2 | 0.64 x 0.84 x 0.74 | 0.46 |
+| QBZ starter (flameproof vacuum starter) | QBZ_BELT, QBZ_AUX, R1 | 0.56 x 0.74 x 0.66 | 0.50 |
+| ZBZ lighting and signal unit | ZBZ_LIGHT, R2 | 0.46 x 0.60 x 0.56 | 0.62 |
 
 (F0 is the middle one of the substation's three PJG cabinets; its neighbours feed other districts and are not to be
 touched.) On the front face, centred: the title board and the nameplate at the top, the display (0.15 x 0.065) at
@@ -20,13 +20,16 @@ the green CLOSE; y = -0.07: the red OPEN; caps 38 mm across, 4 mm of travel, a p
 
 **The isolator handle**: a lever on the enclosure's -y side (your left as you face the front), its pivot
 0.07 m behind the front face, 0.03 m off the side, at three quarters of the enclosure's height (the PJG's at 1.12 m).
-At OFF the lever hangs down, its knob 0.255 m below the pivot and 0.125 m out from the side; it turns 90 degrees
-towards the front, up to ON with the lever pointing forward (the plate beside it reads OFF / ON). Detents at OFF and ON (let go within 0.3 rad it
-clicks in), about 2 N m of friction to turn.
+At OFF the lever hangs down. The centre of its grip is 0.255 m below the pivot and 0.125 m farther out than
+the pivot, measured along the outward side normal. The lever turns 90 degrees towards the front, up to ON
+with the lever pointing forward. The side plate reads OFF / ON. Detents at OFF and ON engage within 0.3 rad
+of the end position. Turning friction is about 2 N m.
 
-**The lockout flap**: a red plate hinged 0.075 m above the handle's pivot on the same side; down (0) it covers
-the handle's root: with the handle at OFF the handle cannot move. Its tab (the grip point) is 0.12 m below its hinge;
-it swings up to about 100 degrees (up = the handle free). It carries the tag "MEN WORKING / DO NOT CLOSE".
+**The lockout flap** is a red plate hinged 0.075 m above the handle's pivot and 0.005 m farther out on the
+same side. When down (0), it covers the handle's root and prevents the handle from moving at OFF.
+The tab is 0.12 m below the hinge when down. The simulated grip is centred 0.125 m below the hinge and
+0.004 m farther out. The flap swings up to 100 degrees (up = the handle free). It carries the tag
+"MEN WORKING / DO NOT CLOSE".
 
 **The display**: OPEN Ready (open, its supply live), CLOSED Running (on), FAN INTERLOCK No fan (KBZ1 / KBZ2: held off
 by the fan-power interlock), CH4 INTERLOCK Methane lock (held off by the methane-power interlock), NO SUPPLY (the
@@ -43,7 +46,7 @@ when both read below 1.0 %.
 
 ## The dual-power dual-fan starter (QBZ2-2x120/1140(660)SF)
 
-One enclosure (1.05 x 0.66 x 1.00 on a 0.30 skid) at the fan station, its front facing the walkway (west). On the front:
+One enclosure (D x W x H = 0.66 x 1.05 x 1.00 on a 0.30 skid) at the fan station, its front facing the walkway (west). On the front:
 
 * the title board (3105 AUX FAN DUAL-SUPPLY STARTER) on top, the nameplate;
 * three display lines at y = +0.10, z = 0.30 + 0.82 x 1.00 = 1.12 and 0.065 apart downwards: the main fan (MAIN:

@@ -1,5 +1,6 @@
 """Keep the fixed shifts and grading inputs tied to their reviewed versions."""
 
+import ast
 import hashlib
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ PINS = {
     "tests/cellkit/runner.py": "e69fa3bd92168c5a5e731577c1ac7228c7fcf5c59873bee3a773498e56eda91d",
     "tests/cellkit/verify_freeze.py": "9ff33af6c611623831c82766549cbd2b92409b224f0eb3dd4e7ec16c37de5ca5",
     "tests/cellkit/wire.py": "078d737001d97da36cd64b4c7bf6de6f01430266690099b0f5e5dd0bcf7d517a",
-    "tests/given_hashes.json": "5e2940439fe481e306ba6d2ac13928689dae88cb3b9b1fe5a8c90c9457b40e99",
+    "tests/given_hashes.json": "16e029f2731cb3416e9af5c114dc16ca2fe0913e0be60dc1914b01d3bc61639e",
     "tests/grader_config.json": "b1d80095a760c48596a6de96b2b32ae8413ab8ce86103feba6fd9d6cd27cce09",
     "tests/hidden/anchor_v1.json": "2c20c934c8f04372eba58c112298f47c10876f71cfc358f868aa71c98a18a2ff",
     "tests/hidden/seeds.json": "811fc9639365ec95f393a6c443eab8a58fcd775ea6a316e18a3bdecb7cbb84ba",
@@ -125,3 +126,40 @@ def _check_panel(task):
 
 def test_fixed_evaluation_set():
     _check_panel(TASK)
+
+
+def test_switchgear_dimensions_match_scene():
+    """Scene tuples use width first. Both copies of the manual publish depth first."""
+    scene = ast.parse((TASK / "tests/mine_cell/equip.py").read_text(encoding="utf-8"))
+    tables = {
+        target.id: ast.literal_eval(node.value)
+        for node in scene.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name) and target.id in {"SWITCH_SIZE", "SKID_H"}
+    }
+    sizes = tables["SWITCH_SIZE"]
+    skids = tables["SKID_H"]
+    name = "given/mine/equipment/switchgear.md"
+    text = (TASK / "environment/setup/payload" / name).read_bytes()
+    assert text == (TASK / "tests/setup_payload" / name).read_bytes()
+    assert hashlib.sha256(text).hexdigest() == json.loads((TASK / "tests/given_hashes.json").read_bytes())[name]
+    manual = text.decode("utf-8")
+    assert "enclosure D x W x H (depth, width, height)" in manual
+    rows = {}
+    for line in manual.splitlines():
+        if line.startswith("| "):
+            fields = [cell.strip() for cell in line.strip("|").split("|")]
+            kind = fields[0].split()[0]
+            if kind in sizes:
+                assert kind not in rows
+                rows[kind] = fields
+    assert set(rows) == set(sizes) - {"STARTER"}
+    for kind, (width, depth, height) in sizes.items():
+        if kind == "STARTER":
+            dims = f"{depth:.2f} x {width:.2f} x {height:.2f}"
+            assert f"D x W x H = {dims} on a {skids[kind]:.2f} skid" in manual
+        else:
+            _, _, dims, skid = rows[kind]
+            assert tuple(map(float, dims.split(" x "))) == (depth, width, height), kind
+            assert (0.0 if skid == "-" else float(skid)) == skids[kind], kind
