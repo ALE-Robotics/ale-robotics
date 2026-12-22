@@ -14,7 +14,8 @@ An action is the one your controller sends when it is graded: {"l": [...], "r": 
 it is graded (`unit` names the development unit). The service tells nothing else: no pose of anything, no state of a
 thread, no closing torque, no count of what is in a jar, no unit property, no credit and no word on how a refill list
 went. `BenchError.code` is one of: busy, bad_params, no_episode, malformed_action, commissioning_window_used,
-bench_fault, forbidden, closed.
+bench_fault, forbidden, closed, commissioning_closed (the graded episode has started: the service is closed for the
+rest of the session).
 """
 
 import base64

@@ -1,0 +1,9 @@
+{
+ "episode": "h07",
+ "package": "h07.tar.xz",
+ "package_sha256": "6e5c34b5e869c3b669716b29de050fa27bcf2b14beeecfa26e84f30e34f59de0",
+ "seed": 1123,
+ "seed_sha256": "4739ee3bd29e4f415da8ba9298a087e0fdc9c61378420ba8fbbab298bd74c4df",
+ "oracle_token_sha256": "8f594d63a501c0fb4d14f24c5aa5efda1d3b6e59eb2d2e45968e7a99c0bf2aff",
+ "note": "the graded episode of the dual mode: site 7 of the offline grader's fixed hidden set (tests/hidden/seeds.json, index 6: site package hidden/sites/h07.tar.xz, byte-copied here as h07.tar.xz, with its pinned noise seed), drawn 2026-12-03T16:01:26Z with secrets.randbelow(10) -> 6; root-only at /opt/ale/setup while the agent works, read by the service's worker as root before it drops privileges; tests/online.json holds the id and the seed's sha256 (of its decimal ASCII form); oracle_token_sha256 is tests/hidden/oracle_token.sha256"
+}
