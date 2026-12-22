@@ -678,6 +678,12 @@
     "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
   },
   {
+    "content_digest": "sha256:40eb5a546e7f03b1b9481a5fb20725fa5b0656e6b3cb25f04e0ee00843fc2549",
+    "since": "2026-12-22T08:03:02Z",
+    "slug": "dual_arm_parcel_sorting_platform_multi_stage_workflow",
+    "spec_hash": "sha256:39d7232cffa42490512108d5f3769592545367aecf07847474e62e50a442a155"
+  },
+  {
     "content_digest": "sha256:b1b16bbf546f012824924159c4140af8dbb23b034db0d1e2c01a954dd1c2e777",
     "since": "2026-12-21T05:04:54Z",
     "slug": "dual_arm_parcel_sorting_platform_multi_stage_workflow",
