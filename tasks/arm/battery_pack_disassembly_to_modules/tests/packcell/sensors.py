@@ -138,3 +138,27 @@ def stationary_sigma(spec, z):
 def step(spec, K, z):
     """The data sheet's depth step (metres) at distance z: one disparity step of `subpixel` pixel."""
     return z * z * spec["subpixel"] / (float(K[0][0]) * spec["baseline_m"])
+
+
+def profile(depth, rgb, rng):
+    """Coaxial optical profiler. Return sampled axial distances and missing returns."""
+    # The receiver samples the central field, using identical ray coordinates to the wrist
+    # camera. All objects along the sightline occlude the beam, including the handle.
+    height, width = depth.shape
+    u = np.arange(width // 4, 3 * width // 4, 4)
+    v = np.arange(height // 4, 3 * height // 4, 4)
+    yy, xx = np.meshgrid(v, u, indexing="ij")
+    z = depth[yy, xx]
+    signal = rgb[yy, xx].mean(axis=2)
+    # Drop discontinuities across the three-pixel spot, saturated returns and deep shadow.
+    near = [depth[yy+dy, xx+dx] for dy, dx in ((0,-1),(0,1),(-1,0),(1,0))]
+    valid = (z >= .28) & (z <= .55) & (signal >= 18) & (signal <= 235)
+    for neighbor in near:
+        valid &= np.isfinite(neighbor) & (abs(neighbor-z) < .002)
+    # A common zero shift per exposure is removed by measuring the local reference plane.
+    offset = rng.uniform(-.000025,.000025)
+    noise = rng.normal(0.,.000012,z.shape)
+    values = np.zeros(z.shape, dtype=np.int32)
+    values[valid] = np.rint((z[valid] + offset + noise[valid]) / .000005).astype(np.int32)
+    return {"u0": int(u[0]), "v0": int(v[0]), "stride_px": 4,
+            "unit_m": .000005, "axial_counts": values.tolist()}

@@ -108,6 +108,7 @@ class Cell(object):
         self.rng = np.random.default_rng([int(pack["seed"]) & 0xFFFFFFFF, int(pack["seed"]) >> 32, 0x5EED])
         # the depth sensors' noise and dropouts: a stream of their own, so that frames leave the wrench's noise as it is
         self.cam_rng = np.random.default_rng([int(pack["seed"]) & 0xFFFFFFFF, int(pack["seed"]) >> 32, 0xDE97])
+        self.profile_rng = np.random.default_rng([int(pack["seed"]) & 0xFFFFFFFF, int(pack["seed"]) >> 32, 0xFAC3])
         self.tick_n, self.frames_used, self.stops, self.lock_ticks, self.busy_ticks = 0, 0, 0, 0, 0
         self.ended, self.grasp_joint, self.grip_target = None, None, S.TOOLS["gripper"]["open_max"]
         self.spindle_torque, self.spindle_speed, self.stroke = 0.0, 0.0, 0.0
@@ -239,6 +240,8 @@ class Cell(object):
             if img.ndim != 3 or img.shape[0] != c["height"] or img.shape[1] != c["width"] or d.shape[:2] != img.shape[:2]:
                 raise RuntimeError("camera %s returned no frame (rgb %s, depth %s)" % (name, img.shape, d.shape))
             d = np.where(np.isfinite(d) & (d < 6.5), d, 0.0)
+            if name == "wrist":
+                profile = sensors.profile(d, img[..., :3], self.profile_rng)
             # what the sensor makes of the true depth: noise, quantization, lost readings (sensors.py, series.SENSORS)
             d = sensors.measure(d, img[..., :3], S.camera_K(name), S.SENSORS[name], self.cam_rng,
                                 light_gain=(self.pack.get("appearance") or {}).get("gain", 1.0))
@@ -254,6 +257,7 @@ class Cell(object):
                 # the nominal mounting (the cell's own offset is not on the wire): wire.perturbed builds it so too
                 T = self.flange_T @ S.camera_mount("wrist")
                 out[name]["pose"] = wire.pose6(T)
+                out[name]["profile"] = profile
             self.frames_used += 1
         self.wall["render"] += time.time() - t0
         return out
