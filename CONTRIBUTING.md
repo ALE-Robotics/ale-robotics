@@ -67,6 +67,15 @@ measured when the task was reviewed (`value`) and the fraction of that a later
 re-validation must still reach (`full_at`). No score is computed from that record, and the
 agent never sees it.
 
+**A static task has two scoring items.** When the robot can hold still safely and the world
+does not change by itself while it waits (fixed-base manipulation, assembly cells, a mobile
+robot that can stop and stand, hover or keep station), the task is scored on the program the
+agent leaves, graded offline on the hidden set, and on one hidden graded episode the agent
+plays itself, live; the reward is the mean of the two measured scores. Every static task
+carries both items. [`docs/dual-mode-scoring.md`](docs/dual-mode-scoring.md) says how to tell
+a static task from a dynamic one and what the dual form needs; a dynamic task stays offline
+only.
+
 Keep the template's `[verifier] environment_mode = "separate"`: the grader then scores in a
 fresh sandbox the agent never touched, with only your declared `artifacts` restored, instead
 of as root beside the agent's files (where a program planted on root's PATH would run as root
