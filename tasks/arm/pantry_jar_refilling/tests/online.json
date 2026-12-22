@@ -1,0 +1,17 @@
+{
+ "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one episode of the offline grader's fixed hidden set (hidden/episodes.json: 12 episodes in the grader's order), drawn once with OS entropy; the episode, its unit and its seed live root-only in environment/setup/online/episode.json, where the graded episode's service reads them. seed_sha256 = sha256 of the seed's decimal string.",
+ "format": "arb-online-record/1",
+ "task": "pantry_jar_refilling",
+ "episode": "ep04",
+ "seed_sha256": "a5296143e69fbe4b56e6b794ff0d5cf7b0d7df3af649f016af71a3445d1c5a26",
+ "draw": {
+  "when_utc": "2026-12-03T15:41:27Z",
+  "from": "hidden/episodes.json['episodes'] (sha256 fdfe7e380daef8483a5a5d88f4e83331aa172b2f71f88732672602ce5877f8a2), the offline grader's 12 hidden episodes of version 2 (draw 3 of tests/hidden/episode_selection.json) in its order",
+  "how": "python3: secrets.randbelow(12) (OS entropy), once; index 4 -> ep04 (unit u0)",
+  "why_redrawn": "main's version 2 (#242) drew the hidden set again: none of the earlier set's twelve seeds is in it, the earlier graded episode (ep06, unit u1, drawn 2026-11-24) among them (pitfall 30)",
+  "why_plain": "the commissioning benches are development units drawn apart from the scored units (none of them a scored unit), so nothing the agent can practise on covers a hidden unit: the plain draw (pitfall 4's unseen-instance draw is for tasks whose practice covers the hidden instances)"
+ },
+ "record": "/var/lib/arb-online/record.json",
+ "prep_s": 7200,
+ "graded_s": 10800
+}

@@ -1,0 +1,60 @@
+{
+ "direction": "higher",
+ "full_at": 1.0,
+ "metric": "workflow_score",
+ "rule": "the reward is this metric: 0.5 x the mean of the six gates' q (stages 1 to 6) + 0.5 x q7 (the deployment), where every stage from the first gate that did not pass on counts 0 (q7 counts only when stages 1 to 6 passed) and an error of the task scores 0. With the reference token the deployment's rated set is graded and q7 = clamp((rated facing score / stage7_record.value) / stage7_record.full_at, 0, 1); without it q7 is the facing score of the graded line set as measured, not normalised.",
+ "source": "Measured on 2026-12-21 by the benchmark's gate (ale validate, validate-b66d5fcf; vendor/ale 43abab5, engine 0.1.1) on a clean checkout of this task: the privileged reference solution (solution/: the reference run through the seven gates of the works and the deployment shift at the station) scored reward 1.0 with seven gates of seven passed, and the untouched sandbox scored 0.0. workflow_score is the reward itself. Two things changed after that run. First, wording: two documents of the works (environment/works/mskit/INTERFACE.md and environment/works/mscell/README.md, each with its copy under tests/works/), two comment lines of environment/Dockerfile, one sentence of tests/NOTICE.md and this text. Second, a move out of git: files that this folder held in git at that run are now fetched from the benchmark's asset dataset instead, each byte-equal to the file held then: 538 of the agent's 587 given files under environment/setup/payload/given/ (the other 49 stay there in git), the works' meshes and fonts, and the files of the hidden data's part store (as one archive). The fetched files are checked against sha256 pins: the list environment/assets.sha256, which grew from 204 rows to 675 (the 204 unchanged) and names another commit of the dataset, and, all three new with the move, tests/works_fetched.sha256, tests/grader_config.json and its copy environment/setup/hidden_fetch.json. The second copies that the folder held under tests/ (of the works' meshes and fonts, of the agent's given files in tests/setup_payload, and of the part store) are no longer shipped, and the one-row asset list environment/assets_station.sha256 is merged into environment/assets.sha256. The following files, which fetch, lay out, check or describe the fetched files, changed with the move or are new: environment/Dockerfile, environment/setup/setup.sh, environment/setup/hidden_fetch.py (new), tests/test.sh, tests/README.md and tests/NOTICE.md; this text changed too. Every other program, the hidden data other than the part store, and solution/ are byte-equal to those of that run. The reference solution's own measured value on this task; nothing else enters it.",
+ "stage7_record": {
+  "direction": "higher",
+  "full_at": 0.98,
+  "measurement": {
+   "code": {
+    "msplant": "5892af4bc19cd24dd46fd5acc1cadfe34dc831888b03e19714a9bcb4addccb9e",
+    "msstation": "c99f31e886c82b7c4d6dc4a9abea692f69328aed68b81d876f70606035b9df21",
+    "msworks": "5864987f5e7e51ba3e83667c542d19968526d7700b3805147c3cdfae462d5f23"
+   },
+   "kind": "the frozen reference program with the token on every shift of the rated set, through the station's grading path (the runner account, the no-network filter, the program's bounds, a grader worker per shift), 2 fresh processes",
+   "pins": {
+    "MALLOC_ARENA_MAX": "2",
+    "MKL_NUM_THREADS": "1",
+    "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_CORETYPE": "Haswell",
+    "OPENBLAS_L2_SIZE": "256",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OPENCV_FOR_THREADS_NUM": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+   },
+   "program_sha256": "ecc48ad78b814fd492f2017adc6bd6eb080b3ee7c908d7ae60ac873ad402a0af",
+   "rated_set_sha256": "94dc90ef69bf9828a1aff291a9ed13e34580e3ededd5c1d2b4a7ec20a1fdfe69",
+   "reference_sha256": "701f0948cf7e4f900e1d67f7070e090d546717a4899c337cfdc5fdcded7d6262",
+   "requirements_sha256": "d2aeb0b0cbd8b457eeb90e84e26e906edd1a9a32aa8dcb25a15b963be19fc413",
+   "runs": 2,
+   "runs_equal": true,
+   "shift_scores": [
+    0.791667,
+    0.806452,
+    0.805556,
+    0.821429,
+    0.852941,
+    0.875,
+    0.83871,
+    0.894737
+   ],
+   "tool_sha256": "b73f41838c3365a6ee7733d517faed0e7c85f20458bdb846f761ca2a03a3fa2e",
+   "unit": {
+    "catalogue_sha256": "7396aa3cc50b60dd1fa785314247e5b3895cee25dc3c87900b3eca7adcc9872d",
+    "kit_sha256": "87f50977e59b9c8fb1795bd6f34d1a2532d0b0002207a9e901e711f0ea974470",
+    "robot_xml_sha256": "d8229c73668232680a5eb23b88519836eccfa0d08bd8db2dfb391ffb3ad89cdd",
+    "tar_sha256": "fc0699b42eac8ef7921b535ce799291b0747882899f5fb0e987bf5fa603ab237"
+   },
+   "utc": "2026-12-20T20:35:52Z/2026-12-20T21:16:02Z"
+  },
+  "metric": "facing_score",
+  "rule": "with the reference token the rated set is graded and q7 = clamp((rated facing score / value) / full_at, 0, 1); without it q7 is the facing score of the graded line set, not normalised",
+  "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-20T20:35:52Z to 2026-12-20T21:16:02Z UTC), equal shift by shift: mean facing score 0.835811",
+  "value": 0.835811
+ },
+ "value": 1.0
+}
