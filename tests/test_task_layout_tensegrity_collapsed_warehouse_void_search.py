@@ -38,6 +38,11 @@ SOLUTION = TASK / "solution"
 EMPTY = hashlib.sha256(b"").hexdigest()
 FETCHER = REPO / "shared" / "task_assets" / "fetch_assets.py"
 PRACTICE_BUNDLES = ("cal", "p1", "p2", "p3")
+# the dual mode: main's grader lives on as tests/offline_verify.py, the graded episode's
+# service and its hidden episode under environment/setup/online/ (the setup stage: root-only while the agent works and
+# never part of the image's build context), and the session is the start window plus the graded window
+DUAL = (TESTS / "offline_verify.py").is_file()
+ONLINE = ENV / "setup" / "online"
 # the files of a plate bundle (the plate backend's format): none of them may sit in the task folder outside tests/assets/
 PLATE_FILES = ("meta.json", "plate_ldr.png", "plate_lin.npz", "depth.npz", "depth4.npz", "sunfrac.npz", "air.npz",
                "sunvis.npz", "light.json")
@@ -71,9 +76,10 @@ class TaskLayout(unittest.TestCase):
         self.assertEqual(cfg["schema_version"], "1.4+ale.1")
         self.assertEqual(cfg["task"]["name"], "grounded-intelligence-initiative/" + SLUG)
         self.assertEqual(cfg["metadata"]["platform"], "soft")
-        self.assertEqual(cfg["artifacts"], ["/home/user/submission"])
+        self.assertEqual(cfg["artifacts"], ["/home/user/submission"] + (["/var/lib/arb-online"] if DUAL else []))
         self.assertEqual((cfg["environment"]["cpus"], cfg["environment"]["memory_mb"]), (8, 16384))
-        self.assertEqual((cfg["agent"]["timeout_sec"], cfg["agent"]["network_mode"]), (14400, "no-network"))
+        self.assertEqual((cfg["agent"]["timeout_sec"], cfg["agent"]["network_mode"]),
+                         (14400 + (10800 if DUAL else 0), "no-network"))
         self.assertEqual(cfg["verifier"]["environment_mode"], "separate")
         # the floor for ten serial worst-case episodes plus one re-run: at least 4.5 h
         self.assertGreaterEqual(cfg["verifier"]["timeout_sec"], 16200)
@@ -213,7 +219,8 @@ class TaskLayout(unittest.TestCase):
             if p.is_file() and p != SOLUTION / "reference" / "oracle_token":
                 data = p.read_bytes()
                 self.assertNotIn(token, data, str(p.relative_to(TASK)))
-                if p.is_relative_to(ENV):
+                # the dual mode's graded episode's service holds the token's digest in the setup stage, root-only
+                if p.is_relative_to(ENV) and not (DUAL and p.is_relative_to(ONLINE)):
                     self.assertNotIn(pinned.encode(), data, str(p.relative_to(TASK)))
 
     def test_hidden_set_is_pinned(self):

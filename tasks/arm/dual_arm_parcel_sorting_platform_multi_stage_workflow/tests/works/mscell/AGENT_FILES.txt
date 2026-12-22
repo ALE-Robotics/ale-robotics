@@ -1,0 +1,25 @@
+# What of the assembly cell goes to the agent. Everything else of this package stays where the agent's account cannot
+# read it: the cell's code, its tests, its configuration and the works' hidden data.
+#
+# One item a line ('#' starts a comment):
+#   <source path, relative to the packages' folder> <destination, relative to given/>
+#   generate <module> <folder, relative to given/> <the files it writes there, relative to that folder> ...
+#       (python -m <module> <given>/<folder> writes them, printed from the code's constants)
+#   asset <source, relative to the works' hidden folder> <destination folder, relative to given/>
+#
+# the client of cell.sock and practice.sock (the Python standard library and numpy, PIL when installed; it imports
+# nothing of this package)
+mscell/client.py lib/mscell_client/__init__.py
+# the cell's manual (bench, Pandas, fixture, datum boards, units on the bench, cameras, fastening, power hold,
+# safety, what the cell's hand held as measured, a run's ends, budgets, the inspection, practice, what the design review
+# checks about assembly and what it does not) and every call of cell.sock and practice.sock
+generate mscell.manual . assembly/manual.md assembly/api.md
+# the Panda model the cell runs (panda.xml and its meshes), unchanged
+asset cell/panda assembly/panda/
+#
+# Delivered during the session (not given): gate03.on_kit's note works/assembly/kit-<n>/README.txt at each kit; the
+# kit itself (kit.json, its meshes and collision pieces) is delivered by the design review when a release passes.
+# Never given: every other file of this package (kitdata, cell, coupling, controller, layout, cameras, draws,
+# episode, benchplan, reach, jigcheck, kitcheck, assembly_part, notes, ruletext, inspection, release, wire, facility,
+# gate03, practice, manual, view/, tests/),
+# the bench plan of a kit, the run's drawn layout, camera mounts and sensor errors, the privileged mode's digest.
