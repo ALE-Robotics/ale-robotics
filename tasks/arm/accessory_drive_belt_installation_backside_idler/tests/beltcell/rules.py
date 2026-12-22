@@ -205,15 +205,29 @@ class Rules(object):
         return [i for i in range(d.nefc) if d.efc_type[i] == mujoco.mjtConstraint.mjCNSTR_EQUALITY and int(d.efc_id[i]) in ids]
 
     def grip_load(self, side):
-        """(force N, torque N m) the hold carries (weld: force rows / torque rows; lever pins: their resultant)."""
+        """Force in N and moment in N m at the belt grip, or the resultant force at the lever pins."""
         h = self.held[side]
         d = self.sc.data
         if h is None:
             return 0.0, 0.0
         if h[0] == "belt":
-            rows = self._eq_rows([self.grip_eq[side]])
-            f = np.asarray(d.efc_force[rows], float)
-            return (float(np.linalg.norm(f[:3])) if len(f) >= 3 else 0.0), (float(np.linalg.norm(f[3:6])) if len(f) >= 6 else 0.0)
+            eq = self.grip_eq[side]
+            rows = self._eq_rows([eq])
+            if not rows:  # newly attached, before the first constrained step
+                return 0.0, 0.0
+            if len(rows) != 6:
+                raise RuntimeError("Incomplete belt weld")
+            force = float(np.linalg.norm(d.efc_force[rows[:3]]))
+            # A weld's angular residual r is the scaled vector part of the
+            # relative quaternion. Its angular Jacobian J satisfies
+            # J J^T = (scale^2 I - r r^T) / 4. The moment is |J^T lambda|.
+            scale = float(self.sc.model.eq_data[eq, 10])
+            lam = d.efc_force[rows[3:]]
+            residual = d.efc_pos[rows[3:]]
+            squared = scale * scale * float(lam @ lam) - float(lam @ residual) ** 2
+            if not (math.isfinite(force) and math.isfinite(squared)):
+                raise ValueError("Nonfinite belt weld load")
+            return force, 0.5 * math.sqrt(max(0.0, squared))
         tot = np.zeros(3)
         for e in self.pin_eq[side]:
             rows = self._eq_rows([e])
