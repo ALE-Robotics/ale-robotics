@@ -63,7 +63,9 @@ def _task_dir():
 
 TASK = _task_dir()
 TESTS = TASK / "tests"
-VERIFY = TESTS / "verify.py"
+# the task's grader of the program; in the dual mode main's grader lives on byte for byte,
+# with its two documented hooks, as tests/offline_verify.py, which the dual tests/verify.py runs for the program item
+VERIFY = TESTS / "offline_verify.py" if (TESTS / "offline_verify.py").is_file() else TESTS / "verify.py"
 RUN_WIRE = TESTS / "review" / "cell" / "run_wire.py"
 PAYLOAD = TASK / "environment" / "setup" / "payload"
 MIRROR = TESTS / "setup_payload"

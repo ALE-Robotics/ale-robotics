@@ -1,0 +1,19 @@
+# What of the works service goes to the agent. Everything else of this package stays where the agent's account cannot
+# read it: the service, the prelude, the verifier's side, the dummy plugins, the tests and the task's configuration.
+#
+# One item a line ('#' starts a comment):
+#   <source path, relative to this package> <destination, relative to given/>
+#   generate <module> <folder, relative to given/> <the files it writes there, relative to that folder>
+#       (python -m <module> <given>/<folder> writes them; msworks.manual reads the task's works.json from --config or
+#       from the environment variable MSWORKS_CONFIG and refuses to write without one)
+#
+# the client of the works' control socket (standard library only; it imports nothing else of this package); its
+# command line: python -m msworks_client
+client/__init__.py lib/msworks_client/__init__.py
+client/wire.py lib/msworks_client/wire.py
+client/__main__.py lib/msworks_client/__main__.py
+# the works' manual: the stages, hand-in folders, calls, attempts and caps, reports, codes, deliveries, freezes, the
+# session clock, the deployment's declaration (printed from the stage table, the configuration and the gates' limits)
+generate msworks.manual works manual.md
+#
+# Delivered during the session (not given): every file a gate or hook hands over lands in works/<stage-key>/.

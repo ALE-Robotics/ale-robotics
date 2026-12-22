@@ -1,0 +1,23 @@
+{
+ "format": "ms-bom/1",
+ "joints": {
+  "l_j1": "DM-J8009P-2EC",
+  "l_j2": "DM-J8009P-2EC",
+  "l_j3": "DM-J4340P-2EC",
+  "l_j4": "DM-J4340-2EC",
+  "l_j5": "DM-J4310-2EC",
+  "l_j6": "DM-J4310-2EC",
+  "l_j7": "DM-J4310-2EC",
+  "r_j1": "DM-J8009P-2EC",
+  "r_j2": "DM-J8009P-2EC",
+  "r_j3": "DM-J4340P-2EC",
+  "r_j4": "DM-J4340-2EC",
+  "r_j5": "DM-J4310-2EC",
+  "r_j6": "DM-J4310-2EC",
+  "r_j7": "DM-J4310-2EC"
+ },
+ "end_effectors": {
+  "left": "EE-2F-L",
+  "right": "EE-2F-R"
+ }
+}

@@ -24,7 +24,10 @@ import unittest
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parents[1] / "tasks/soft/tensegrity_collapsed_warehouse_void_search/tests"
-VERIFY = TESTS / "verify.py"
+# main's grader, whose verify-start lockdown this tests: in the dual mode it is
+# tests/offline_verify.py (main's verify.py with two hooks); the dual tests/verify.py stops the agent account itself and
+# then runs it as a process of its own, whose own lockdown runs on the program it grades
+VERIFY = TESTS / "offline_verify.py" if (TESTS / "offline_verify.py").is_file() else TESTS / "verify.py"
 FREEZE = TESTS / "cellkit" / "verify_freeze.py"
 
 

@@ -1,0 +1,23 @@
+# What of this package the engineer receives, and where. Nothing else of the package is readable by the engineer's
+# account. One item a line ('#' starts a comment):
+#   <path in this package> <destination under given/>
+#   generate <module> <folder under given/> <the files it writes, relative to given/> ...
+#       (python -m <module> <given>/<folder> writes them)
+#   asset <name> <destination folder under given/>
+#       (an asset group the task's build makes or fetches; "survey" is the survey pack written by
+#       python -m mstwin.survey --secret-file <task secret> --hidden <hidden folder> --render-dir <the station's
+#       render set> --out <folder>: survey.json, photos/, fixed/, clips/, station_datasheet.md)
+#
+# the twin's contract (written by python -m mstwin.contract_doc) and its machine form
+contract.md twin/contract.md
+contract.json twin/contract.json
+# the truth-free checker of a twin hand-in and what it imports
+check_twin.py tools/check_twin.py
+handin_child.py tools/handin_child.py
+standard.py tools/standard.py
+childcall.py tools/childcall.py
+contract.json tools/contract.json
+# the station's data sheet (the conveyor's and the cameras' product data)
+generate mstwin.datasheet . site/datasheet.md
+# the survey pack
+asset survey site/survey/

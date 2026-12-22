@@ -1,0 +1,12 @@
+# What of the station package goes to the engineer, and where. One line per file: <source> <destination>; the source
+# is relative to this package's folder, the destination to the engineer's given/ folder. Nothing else of this
+# package is readable by the engineer's account.
+docs/manual.md site/manual.md
+docs/api.md site/api.md
+site_public.json site/site_public.json
+client.py lib/msstation_client/client.py
+docs/client_init.py lib/msstation_client/__init__.py
+install.py tools/msstation/install.py
+site_public.json tools/msstation/site_public.json
+docs/tools_init.py tools/msstation/__init__.py
+agent_tools/run_shift.py tools/msstation/run_shift.py

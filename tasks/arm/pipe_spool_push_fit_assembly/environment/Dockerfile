@@ -84,6 +84,13 @@ RUN mkdir -p /home/user/submission && chown -R user:user /home/user/submission
 # spool_looks.py, spool_look.json), the development units (bench.json) and the ledger. The credit rule
 # (tests/episode.py) is not in it. setup.sh starts it.
 RUN useradd --system --no-create-home --home-dir /opt/spoolbench-commission --shell /usr/sbin/nologin spoolbench
+# The dual mode: the graded episode's service (environment/setup/online/
+# graded_service.py) serves the agent's one graded episode as its own account, never root, never the agent, and not
+# `spoolbench`, whose service answers the agent's commissioning benches. Its one supplementary group is `spoolbench`, the
+# render bundle's group (below): the graded episode's cameras are drawn as this account. It cannot read the
+# commissioning service's folder (owner-only).
+RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin -G spoolbench \
+      spoolgrade
 COPY commission_service /opt/spoolbench-commission
 RUN rm -rf /opt/spoolbench-commission/state /opt/spoolbench-commission/__pycache__ \
     && mkdir -p /opt/spoolbench-commission/state \
@@ -117,6 +124,8 @@ RUN env MESA_SHADER_CACHE_DISABLE=true python3 -I /opt/task-assets/render_check.
       /opt/venv/bin/python3 -B -s -c "import sys; sys.path.insert(0, '/opt/spoolbench-commission'); import json, spool_env as E; u = json.load(open('/opt/spoolbench-commission/bench.json'))['units']; env = E.SpoolEnv(u['d0'], 'd0', render=True); o = env.reset(1); o = env.step({'l': [0.0] * 6 + [-1.0], 'r': [0.0] * 6 + [-1.0], 'cams': 31}); assert o['overhead'].shape == (480, 640, 3) and o['wrist_l'].shape == (240, 320, 3); assert all(o[c].ndim == 3 and o[c].std() > 8 and 20 < o[c].mean() < 235 for c in E.CAMS); env.close(); print('[image] the service account runs a bench and draws its five cameras')" \
     && rm -rf /tmp/spoolbench-check /tmp/.cache /tmp/.config \
     && ! runuser -u user -- ls /opt/spoolbench-commission \
+    && ! runuser -u spoolgrade -- ls /opt/spoolbench-commission \
+    && runuser -u spoolgrade -- test -r /opt/task-assets/payload/render/room.json \
     && ! runuser -u user -- cat /opt/spoolbench-commission/bench.json \
     && ! runuser -u user -- cat /opt/spoolbench-commission/spool_sim.py \
     && ! runuser -u user -- ls /opt/task-assets \
