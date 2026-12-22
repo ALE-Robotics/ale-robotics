@@ -676,7 +676,7 @@ def build(stage, pack, robot_usd, render=True):
                 b.box(path + "/top", (ml - 0.02, mw - 0.02, 0.002), (0, 0, mh / 2 + 0.001), "module_top")
                 # the top plate's bump (series.SWOLLEN): a healthy module's crown, a swollen one's bulge; drawn only
                 bp = part["bump"]
-                b.bump(path + "/bump", bp["a"], bp["b"], bp["h"], (bp["dx"], 0.0, mh / 2 + 0.00205), "module_top")
+                b.bump(path + "/bump", bp["a"], bp["b"], bp["h"], (bp["dx"], 0.0, mh / 2 + 0.002), "module_top")
                 hz = S.MODULE["handle_z"]
                 for i, hx in enumerate((-0.044, 0.044)):
                     b.box(path + "/strap_post%d" % i, (0.012, 0.03, hz - 0.006 - mh / 2), (hx, 0, (hz - 0.006 + mh / 2) / 2), "strap")
