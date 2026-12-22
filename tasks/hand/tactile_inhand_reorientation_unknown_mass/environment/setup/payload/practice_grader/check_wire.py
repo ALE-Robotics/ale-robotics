@@ -2,16 +2,19 @@
 
     /opt/venv/bin/python3 ~/practice_grader/check_wire.py LOG.jsonl [--submission ~/submission]
 
-LOG.jsonl: one {"t": int, "obs": {...}} per line (a practice log in
-~/practice/<part>/ holds exactly this in its "ticks" list). The controller
-is started like the grader starts it (bash run.sh in a fresh copy of the
-submission, READY within 120 s, each reply within 30 s, one JSON object per
-line, replies at most 64 KiB, only AF_UNIX sockets, the numerics pin) and
-each recorded observation is sent as {"type": "act", "t": t, "obs": obs}.
-Reports protocol errors, the slowest replies and whether every action was a
-valid {"q": [16 finite numbers], "hold": bool}. No physics and no score.
+Pass a bundled practice log, the file from training/run_trial.py --record,
+or one {"t": int, "obs": {...}} per line without a header. The first two
+formats start with a metadata line. Only the tick and observation are sent.
+Both --submission DIR and --submission=DIR select the submission folder.
+
+The checker runs bash run.sh in a fresh copy and sends reset, recorded
+observations and close over the practice wire. It checks READY and reply
+lines and reports reply times and invalid actions. This is a protocol check.
+It does not simulate physics, enforce the total controller budget or score
+the actions.
 """
 
+import argparse
 import json
 import os
 import shutil
@@ -29,19 +32,45 @@ STEP_S = 30.0
 MAX_LINE = 65536
 
 
+def observations(path):
+    """Read a practice recording or a plain observation stream in order."""
+    first = True
+    with open(path, encoding="utf-8") as stream:
+        for line_no, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError(f"line {line_no} must be an object")
+            if first:
+                first = False
+                if ("t" not in row and "obs" not in row
+                        and {"shape", "ending"} <= row.keys()
+                        and ("manipulation" in row or "part" in row)):
+                    continue
+            if type(row.get("t")) is not int or not isinstance(row.get("obs"), dict):
+                raise ValueError(f"line {line_no} requires an integer t and an observation object")
+            yield row["t"], row["obs"]
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sub = next((a.split("=", 1)[1] for a in sys.argv[1:]
-                if a.startswith("--submission=")),
-               os.path.expanduser("~/submission"))
-    if not args:
-        print(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("recording", metavar="LOG.jsonl")
+    parser.add_argument("--submission", default=os.path.expanduser("~/submission"))
+    args = parser.parse_args()
+    sub = args.submission
+    try:
+        rows = list(observations(args.recording))
+        if not rows:
+            raise ValueError("log has no observations")
+    except (OSError, ValueError) as exc:
+        print("Invalid recording:", exc, file=sys.stderr)
         return 2
     ok, why, _ = SC.check_submission(sub)
     if not ok:
         print("REFUSED:", why)
         return 1
-    rows = [json.loads(l) for l in open(args[0]) if l.strip()]
     tmp = tempfile.mkdtemp(prefix="checkwire-")
     work = os.path.join(tmp, "submission")
     shutil.copytree(sub, work, symlinks=True)
@@ -85,25 +114,28 @@ def main():
         rep = json.loads(read_line(STEP_S, "reset"))
         if not isinstance(rep, dict) or rep.get("ok") is not True:
             raise WireError("reset refused: %r" % rep)
-        for row in rows:
+        for tick, obs in rows:
             t0 = time.monotonic()
             proc.stdin.write(json.dumps(
-                {"type": "act", "t": int(row["t"]), "obs": row["obs"]}) + "\n")
+                {"type": "act", "t": tick, "obs": obs}) + "\n")
             proc.stdin.flush()
             rep = json.loads(read_line(STEP_S, "act"))
             dt = time.monotonic() - t0
             slowest.append(dt)
             if not isinstance(rep, dict) or not SC.valid_action(rep.get("action")):
-                errors.append((row["t"], "bad action: %r" % (rep,)[:160]))
+                errors.append((tick, "bad action: %r" % (rep,)[:160]))
         proc.stdin.write(json.dumps({"type": "close"}) + "\n")
         proc.stdin.flush()
-        read_line(STEP_S, "close")
+        rep = json.loads(read_line(STEP_S, "close"))
+        if not isinstance(rep, dict) or rep.get("ok") is not True:
+            raise WireError("close refused")
     except WireError as e:
         errors.append((None, str(e)))
     except (ValueError, OSError) as e:
         errors.append((None, "protocol error: %s" % e))
     finally:
         proc.kill()
+        proc.wait()
         shutil.rmtree(tmp, ignore_errors=True)
     slowest.sort(reverse=True)
     print(json.dumps({
