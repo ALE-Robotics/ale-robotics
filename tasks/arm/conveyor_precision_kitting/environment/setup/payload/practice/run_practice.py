@@ -20,6 +20,8 @@ instruction).
 """
 
 import argparse
+from contextlib import contextmanager, suppress
+import signal
 import json
 import os
 import subprocess
@@ -31,7 +33,37 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from client import PracticeCell, decode  # noqa: E402
 
+READY_TIMEOUT_S = 20.0
 REPLY_TIMEOUT_S = 5.0
+
+
+@contextmanager
+def time_limit(seconds):
+    """Bound a complete blocking exchange on the practice launcher's main thread."""
+    def expired(signum, frame):
+        raise TimeoutError(f"controller did not respond within {seconds:g} s")
+
+    previous = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+@contextmanager
+def controller_process(proc):
+    """Clean up the controller and its children even on a failed handshake."""
+    try:
+        yield proc
+    finally:
+        with suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+        proc.stdout.close()
+        with suppress(BrokenPipeError):
+            proc.stdin.close()
 
 
 def main():
@@ -41,76 +73,79 @@ def main():
     ap.add_argument("--log", default="", help="write every observation (without images) and action to this .jsonl")
     a = ap.parse_args()
     proc = subprocess.Popen(["bash", "run.sh"], cwd=a.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            text=True, bufsize=1)
+                            text=True, start_new_session=True, bufsize=1)
 
-    def read_reply():
-        raw = proc.stdout.buffer.readline((1 << 20) + 1)
-        if len(raw) > 1 << 20:
-            raise RuntimeError("reply exceeds 1048576 bytes")
-        return raw.decode("utf-8")
+    with controller_process(proc):
+        def read_reply():
+            raw = proc.stdout.buffer.readline((1 << 20) + 1)
+            if len(raw) > 1 << 20:
+                raise RuntimeError("reply exceeds 1048576 bytes")
+            return raw.decode("utf-8")
 
-    def ask(msg):
-        proc.stdin.write(json.dumps(msg) + "\n")
-        proc.stdin.flush()
-        while True:
-            line = read_reply()
-            if not line:
-                raise RuntimeError("your controller exited")
-            if line.strip():
-                return json.loads(line)
+        def ask(msg):
+            encoded = json.dumps(msg) + "\n"
+            with time_limit(REPLY_TIMEOUT_S):
+                proc.stdin.write(encoded)
+                proc.stdin.flush()
+                while True:
+                    line = read_reply()
+                    if not line:
+                        raise RuntimeError("your controller exited")
+                    if line.strip():
+                        return json.loads(line)
 
-    t0 = time.time()
-    while True:
-        line = read_reply()
-        if not line:
-            raise SystemExit("your controller exited before READY")
-        if line.strip() == "READY":
-            break
-    print("READY after %.1fs" % (time.time() - t0))
-    cell = PracticeCell()
-    r = cell.call("reset")
-    print("practice shifts left after this one:", r["shifts_left"])
-    obs, done, frames = r["obs"], False, []
-    logf = open(a.log, "w") if a.log else None
-    late, late_steps, slowest, n = 0, 0, 0.0, 0
-    try:
-        ack = ask({"type": "reset"})
-        if not isinstance(ack, dict) or ack.get("ok") is not True:
-            raise RuntimeError("expected a successful reset acknowledgement")
-        while not done:
-            if a.video:
-                ims = [decode(obs[c]) for c in ("overview", "wrist", "inspect") if obs[c]["shape"][0] > 0]
-                if ims:
-                    frames.append(ims)
-            t1 = time.monotonic()
-            rep = ask({"type": "act", "t": obs["t"], "obs": obs})
-            spent = time.monotonic() - t1
-            n += 1
-            slowest = max(slowest, spent)
-            if spent > REPLY_TIMEOUT_S:
-                print("reply later than %.0f s at t=%d: the shift is aborted" % (REPLY_TIMEOUT_S, obs["t"]))
-                break
-            action = rep["action"]
-            rr = cell.call("step", action=action)
-            k = int(rr["info"].get("hold_steps") or 0)
-            if k:
-                late += 1
-                late_steps += k
-            if logf:
-                logf.write(json.dumps({"t": obs["t"], "action": action, "reply_s": round(spent, 4),
-                                       "obs": {k2: v for k2, v in obs.items() if k2 not in ("overview", "wrist", "inspect")}}) + "\n")
-            obs, done, info = rr["obs"], rr["done"], rr["info"]
-            if done and info.get("ended") and info["ended"] != "the shift is over":
-                print("the cell ended the shift:", info["ended"])
-            if obs["t"] % 200 == 0:
-                print("t=%d time=%.1fs" % (obs["t"], obs["time"]), flush=True)
-    finally:
-        res = cell.call("close")
+        t0 = time.time()
+        with time_limit(READY_TIMEOUT_S):
+            while True:
+                line = read_reply()
+                if not line:
+                    raise SystemExit("your controller exited before READY")
+                if line.strip() == "READY":
+                    break
+        print("READY after %.1fs" % (time.time() - t0))
+        cell = PracticeCell()
+        r = cell.call("reset")
+        print("practice shifts left after this one:", r["shifts_left"])
+        obs, done, frames = r["obs"], False, []
+        logf = open(a.log, "w") if a.log else None
+        late, late_steps, slowest, n = 0, 0, 0.0, 0
+        try:
+            ack = ask({"type": "reset"})
+            if not isinstance(ack, dict) or ack.get("ok") is not True:
+                raise RuntimeError("expected a successful reset acknowledgement")
+            while not done:
+                if a.video:
+                    ims = [decode(obs[c]) for c in ("overview", "wrist", "inspect") if obs[c]["shape"][0] > 0]
+                    if ims:
+                        frames.append(ims)
+                t1 = time.monotonic()
+                rep = ask({"type": "act", "t": obs["t"], "obs": obs})
+                spent = time.monotonic() - t1
+                n += 1
+                slowest = max(slowest, spent)
+                if spent > REPLY_TIMEOUT_S:
+                    print("reply later than %.0f s at t=%d: the shift is aborted" % (REPLY_TIMEOUT_S, obs["t"]))
+                    break
+                action = rep["action"]
+                rr = cell.call("step", action=action)
+                k = int(rr["info"].get("hold_steps") or 0)
+                if k:
+                    late += 1
+                    late_steps += k
+                if logf:
+                    logf.write(json.dumps({"t": obs["t"], "action": action, "reply_s": round(spent, 4),
+                                           "obs": {k2: v for k2, v in obs.items() if k2 not in ("overview", "wrist", "inspect")}}) + "\n")
+                obs, done, info = rr["obs"], rr["done"], rr["info"]
+                if done and info.get("ended") and info["ended"] != "the shift is over":
+                    print("the cell ended the shift:", info["ended"])
+                if obs["t"] % 200 == 0:
+                    print("t=%d time=%.1fs" % (obs["t"], obs["time"]), flush=True)
+        finally:
+            res = cell.call("close")
         try:
             ask({"type": "close"})
-        except Exception:  # noqa: BLE001
+        except (OSError, RuntimeError, ValueError):
             pass
-        proc.terminate()
     print("kit inspection:", res["kit"], "-> %d of %d pockets seated; %d parts lost" % (
         sum(1 for s in res["kit"] if s == "seated"), len(res["kit"]), res["lost"]))
     print("replies %d, late %d (%d hold steps), slowest %.3f s" % (n, late, late_steps, slowest))
