@@ -2,6 +2,35 @@
 
 Grader-side; never staged into the agent's home.
 
+**Dual mode (since 2026-12-03; docs/dual-mode-scoring.md).** One session, one verify, two
+scoring items, reward = their mean, each item as measured (nothing is divided by an anchor):
+
+- **The program item** is main's grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks
+  (`VERDICT_SINK` takes its verdict instead of writing it; `main(finish=False)` leaves the stage modes and the freezer to
+  the caller), imported by the new `verify.py` and run on the program frozen at the earlier of the graded start and the
+  preparation window's close (`/var/lib/arb-online/submission_snapshot`, restored as a declared artifact and checked
+  against the record's digest). Main's hidden episodes, budgets, gates, network guard, kit download and record apply as
+  they are. The item is main's measured `assembly_score`.
+- **The online item** is the graded episode the agent plays itself, live, through
+  `environment/setup/online/graded_server.py`: one 63-bit seed drawn once with OS entropy like main's per-episode
+  seeds (`graded-01`, 2026-12-03T15:46:38Z, `secrets.randbits(63)`; `online.json` holds its digest), the grader's own
+  cell (`environment/setup/online/cell/` is a byte copy of `arm/`, `render_seam/` and `cell_roots.py`; the record names
+  the copy's digest, which `verify.py` compares with this folder's), its hidden kit fetched at setup with
+  `grader_config.json`'s pin, and a root-owned copy of the givens checked against `given_hashes.json`, built and scored
+  as `run_episode` and `episode_value` build and score an episode (the graded episode's own drawn layout; the oracle's
+  token turns on the two privileged reads there, not the nominal layout). The service builds the cell as root, then
+  serves as the account `arbcell` behind `/run/arb-graded/graded.sock`; its record goes to `/var/lib/arb-online` (0700,
+  `arbcell`), unreadable by the agent, and the camera worker's frames to `/var/lib/arb-online-work`. Before the start
+  every call but `status` and `start` answers `not_started`. Not carried over from the program run: the wall-clock cap,
+  the silence rule, the CPU-time backstop and the contract gate. A failure of the cell's camera renderer during the
+  graded episode is recorded and is a task error in `verify.py`, as it is in main's grader.
+- **No practice facility**, so nothing closes at the start (O13).
+- **The oracle** (`solution/solve.sh`) installs main's reference submission, then plays the graded episode with the
+  reference program and the oracle token (`solution/reference/graded_oracle.py`).
+- **Memory** (DM10, measured in the task image): the graded episode's service holds about 1.1 GB before its first
+  frame and about 6.6 GB once its camera session is open; with the agent's own camera view (5.2 GB) and work the
+  sandbox's 24 GB of main hold both.
+
 ## What is here
 
 - `test.sh` builds the root-owned copy of the given files and runs `verify.py` as root.
