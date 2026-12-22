@@ -7,7 +7,9 @@
 # launcher sets the program's own preference to the highest, innermost, before the program runs; nothing of this
 # exemption reaches it). Lowering the preference needs the resource capability: a sandbox without it keeps the
 # grader at the default (the program, raised to the highest, is still taken first) and says so on stderr. Then this folder and its parent are closed to every other account, the grader's own copy of
-# the works (works/ here, the same bytes as the image's /opt/msworks) is laid out for the works' accounts (the parser
+# the works (works/ here, the image's /opt/msworks less the files the image fetched: the catalogue's meshes and the
+# parcel kit's fonts, which are taken out of the image's /opt/msworks and checked against works_fetched.sha256; a
+# missing or differing file ends this script before verify.py starts) is laid out for the works' accounts (the parser
 # children run as the parser account and import from it), and verify.py authenticates the record, re-computes the
 # gates that can be re-computed, grades the deployment and writes the verdict with the progress record.
 set -euo pipefail
@@ -23,6 +25,16 @@ fi
 WORKS=/opt/msworks-verify
 rm -rf "$WORKS"
 cp -r "$STAGE/works" "$WORKS"
+# the works' fetched files, from this sandbox's own image (root-only there), each checked against its sha256
+FILL="$STAGE/works_fetched.sha256"
+[ -f "$FILL" ] && [ "$(wc -l < "$FILL")" -eq 329 ] \
+  || { echo "[verify] works_fetched.sha256 is missing or does not list the 329 fetched files" >&2; exit 3; }
+while read -r _sum rel; do
+  mkdir -p "$(dirname "$WORKS/$rel")"
+  cp "/opt/msworks/$rel" "$WORKS/$rel" || { echo "[verify] the image lacks /opt/msworks/$rel" >&2; exit 3; }
+done < "$FILL"
+(cd "$WORKS" && sha256sum --strict --quiet -c "$FILL") \
+  || { echo "[verify] the works' fetched files differ from works_fetched.sha256" >&2; exit 3; }
 find "$WORKS" -name '__pycache__' -type d -prune -exec rm -rf {} +
 chown -R root:root "$WORKS"
 chmod -R u+rwX,go-rwx "$WORKS"
