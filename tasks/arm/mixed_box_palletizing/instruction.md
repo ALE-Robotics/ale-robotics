@@ -126,11 +126,10 @@ The controller runs at 10 Hz. Observation (a JSON object):
 | `steps_left` | control steps left in the order |
 | `images` | for `infeed`, `pallet`, `buffer`: `rgb` (uint8, H x W x 3) and `depth` (uint8, H x W x 2: the low and the high byte of the depth in millimetres along the optical axis, 0 = no reading), each `{"dtype": "uint8", "shape": [...], "b64": <raw row-major bytes, base64>}`. An image is empty (H = W = 0) unless the previous action asked for its camera; the first observation of an order carries all three |
 
-The nesting, with the numbers of one observation shortened (here the previous action asked for the infeed camera
-only, so the other two images are empty):
+Example observation with rounded readings and abbreviated image data. The previous action requested only the infeed camera.
 
 ```json
-{"t": 37, "q": [0.61, 0.12, 0.44, -0.61], "dq": [0.0, 0.0, 0.0, 0.0], "tcp": [1.21, 0.85, 1.02, 0.0],
+{"t": 37, "q": [0.61, 0.12, 0.44, -0.61], "dq": [0.0, 0.0, 0.0, 0.0], "tcp": [1.389374, 0.971060, 0.750828, 0.0],
  "wrench": [0.1, -0.2, -9.8, 0.0, 0.0, 0.0], "vacuum": 0, "sealed": 0, "in_reach": 1, "infeed_present": 1,
  "delivered": 1, "total": 18, "steps_left": 7563,
  "images": {
