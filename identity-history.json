@@ -2394,6 +2394,12 @@
     "spec_hash": "sha256:2cdb12dced10ea1abc0cb022ef25a8ee6284edad3a3090b54a383461c29ef9af"
   },
   {
+    "content_digest": "sha256:04553400e01b2bec738c8487dd765cd55dd91fa37a33a8ed71b9241a477df4c9",
+    "since": "2026-12-21T10:34:06Z",
+    "slug": "robotic_arm_full_assembly_openarm_panda",
+    "spec_hash": "sha256:8a7a7341130a3f8d36883741287a1b8947178a965adc7edae7d0d54db75c4dc4"
+  },
+  {
     "content_digest": "sha256:7fa70fc6055ce6f5a291ced9fecba1c2c67497955eb8442ce6cd8e94f297a34a",
     "since": "2026-12-19T17:55:24Z",
     "slug": "robotic_arm_full_assembly_openarm_panda",
