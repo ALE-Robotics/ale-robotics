@@ -1,0 +1,201 @@
+{
+ "format": "msoracle-rated-set/2",
+ "generator_probe_sha256": "222921e35d80b92119eed43996cce6c23dd71383a303c216121bd0c53a1e9e07",
+ "note": "the rated set: eight shifts drawn once by the registered rule",
+ "rule": "rated-set-3",
+ "rule_sha256": "381db58c748032e4c4b2c1dc2727a30a6a061b2e58ee25ee1d4f947a719e1f07",
+ "shifts": [
+  {
+   "belt_class": "rated_slow",
+   "belt_speed": 0.191,
+   "classes": {
+    "U": 17,
+    "W": 24,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 15,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 17,
+    "underneath": 9,
+    "upstream": 0
+   },
+   "n_parcels": 41,
+   "package": "shifts/rated_01.json",
+   "seed": 8259932870247134352,
+   "sha256": "ea556a0005a772c8b88bf705be6becab4d2d03cab2792cf089d93605555e9a20",
+   "slot": 1,
+   "tag": "rated_01"
+  },
+  {
+   "belt_class": "rated_medium",
+   "belt_speed": 0.217,
+   "classes": {
+    "U": 14,
+    "W": 31,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 16,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 14,
+    "underneath": 15,
+    "upstream": 0
+   },
+   "n_parcels": 45,
+   "package": "shifts/rated_02.json",
+   "seed": 1181143424541472365,
+   "sha256": "42110e14d915e452300fdc9a1a7e4bdb5d867acaaa9d79b9c374bb373908ec29",
+   "slot": 2,
+   "tag": "rated_02"
+  },
+  {
+   "belt_class": "rated_fast",
+   "belt_speed": 0.263,
+   "classes": {
+    "U": 15,
+    "W": 36,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 17,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 15,
+    "underneath": 19,
+    "upstream": 0
+   },
+   "n_parcels": 51,
+   "package": "shifts/rated_03.json",
+   "seed": 2850151493967983287,
+   "sha256": "cb2d193bbfd2f0ddcb69088b64790c597587c18e43d4c3e7abffcb17507cdca5",
+   "slot": 3,
+   "tag": "rated_03"
+  },
+  {
+   "belt_class": "rated_medium",
+   "belt_speed": 0.2,
+   "classes": {
+    "U": 14,
+    "W": 28,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 10,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 14,
+    "underneath": 18,
+    "upstream": 0
+   },
+   "n_parcels": 42,
+   "package": "shifts/rated_04.json",
+   "seed": 3217399411497243782,
+   "sha256": "48c0b632453f9a4da8266d1131b63ef22043286344ca5ab915556e677c335134",
+   "slot": 4,
+   "tag": "rated_04"
+  },
+  {
+   "belt_class": "rated_fast",
+   "belt_speed": 0.263,
+   "classes": {
+    "U": 17,
+    "W": 34,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 18,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 17,
+    "underneath": 16,
+    "upstream": 0
+   },
+   "n_parcels": 51,
+   "package": "shifts/rated_05.json",
+   "seed": 4142879976297736609,
+   "sha256": "d22598281e342429d074d29f076ad07f3225d2d51dfa150e654205f7098b52ac",
+   "slot": 5,
+   "tag": "rated_05"
+  },
+  {
+   "belt_class": "rated_slow",
+   "belt_speed": 0.176,
+   "classes": {
+    "U": 14,
+    "W": 24,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 6,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 14,
+    "underneath": 18,
+    "upstream": 0
+   },
+   "n_parcels": 38,
+   "package": "shifts/rated_06.json",
+   "seed": 9153812321883176984,
+   "sha256": "9e8c87af64befedc181b69e393ad6c4e715f0c277ab08d972e84fcfe3b9fb979",
+   "slot": 6,
+   "tag": "rated_06"
+  },
+  {
+   "belt_class": "rated_medium",
+   "belt_speed": 0.214,
+   "classes": {
+    "U": 13,
+    "W": 31,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 21,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 13,
+    "underneath": 10,
+    "upstream": 0
+   },
+   "n_parcels": 44,
+   "package": "shifts/rated_07.json",
+   "seed": 1630798188060586060,
+   "sha256": "c391335574c90228218caa303faffc5d372fb8cc33ee3701a473dbdeb5d73289",
+   "slot": 7,
+   "tag": "rated_07"
+  },
+  {
+   "belt_class": "rated_fast",
+   "belt_speed": 0.264,
+   "classes": {
+    "U": 13,
+    "W": 38,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "label_positions": {
+    "downstream": 22,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 13,
+    "underneath": 16,
+    "upstream": 0
+   },
+   "n_parcels": 51,
+   "package": "shifts/rated_08.json",
+   "seed": 7816999584560945350,
+   "sha256": "761236c59db9a6b560466391e877645cb3c9aebffcdfca3a9b13a30a0534141a",
+   "slot": 8,
+   "tag": "rated_08"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "note": "the dual mode's graded episode, read by graded_service.py's worker only (as root, before it drops privileges; /opt/ale/setup is root-only while the agent works). It is entry 18 (0-based) of the offline grader's fixed hidden set of version 2 (tests/hidden/states.json, format 2: 21 failure states in the grader's order, each with its job's own time limit and its own robot unit), drawn once on 2026-12-03T15:44:52Z with OS entropy (secrets.randbelow(21) -> 18); the same episode serves every model. It replaces the draw of 2026-11-24 (h22 of the 27 states of version 1), which main's version 2 voided by replacing the hidden set. state = that entry, unchanged, with its sensor_seed (the robot unit of kitchen_sim's sensor layer: the service hands it to its kitchen process over stdin only, as the grader does, and never logs or records it); step_budget = the job's own time limit (states.json step_budget[PickPlaceDrawerToCounter]). Its three files (online/state/, byte copies of tests/hidden/) are copied by setup.sh into the service's own folder for its kitchen process. seed_sha256 = sha256 of the RoboCasa seed's decimal string (tests/online.json holds it for the verifier's cross-check); oracle_token_sha256 = tests/oracle_token.sha256 (the reference's token, hashed over the token file's bytes as the grader hashes it).",
+ "episode": "h29",
+ "index": 18,
+ "state": {
+  "id": "h29",
+  "task": "PickPlaceDrawerToCounter",
+  "seed": 760741304,
+  "split": "target",
+  "prefix": "h29_prefix.npz",
+  "qpos": "h29_state.npz",
+  "card": "h29_card.json",
+  "roles": {
+   "counter_main_main_group": "support"
+  },
+  "sensor_seed": 13979105774116920993
+ },
+ "step_budget": 750,
+ "seed_sha256": "4c3f1072682b9915d66594016e789d3e7de4638ecd69ab4da2179817cbc5b446",
+ "oracle_token_sha256": "d01c7702b16d8208d4e445345ef87e9882eb3f7c4847ef05bf3a2e92a96fe9a3"
+}

@@ -1,0 +1,8 @@
+{
+ "metric": "assembly_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 1.0,
+ "source": "measured 2026-12-03 in the task image (a local run of the graded episode's service, environment/setup/online, with the oracle driving it through the agent-side client): the privileged reference program on the graded episode graded-01 (its own drawn layout, not the nominal one) scored episode_score 1.0 (5 / 5 mates locked at their design bolt positions, no safety violation, 368.1 s simulated, 828 s of wall clock, 2 camera frames); the same in ale validate validate-15de3855 (engine 01de168, the dual mode at d0968953): online_measured 1.0, 5 / 5 mates, no safety violation, 368.13 s simulated, 838 s of wall clock",
+ "note": "the live item: the score of the one graded episode as main scores one episode (the counted mates' weight / 7.0, x 0.3 after a counted safety violation), already on [0, 1]"
+}

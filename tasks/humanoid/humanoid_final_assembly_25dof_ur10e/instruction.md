@@ -24,6 +24,23 @@ photograph carries which kind of fact, and no more. In every run the stand, the 
 nest stand slightly differently, the base sits slightly differently in its clamp, and the overhead camera is mounted
 and calibrated differently.
 
+## How you are scored: two items, each half of the score
+
+1. **The program.** You write a program that builds the humanoid (`/home/user/submission/assemble.py`); after your
+   session the grader runs it on **3 hidden episodes** (below).
+2. **The graded episode.** During this session you build the humanoid in **one hidden episode** yourself, through the
+   graded episode's service, with whatever programs and scripts you like (below).
+
+Each item is its measured score, a number from 0 to 1: the program's score as the grader measures it on its hidden
+episodes, and the graded episode's score as the cell measures it when the episode ends. Your reward is the mean of the
+two: (the program's score + the graded episode's score) / 2. Nothing is divided by a reference value.
+
+**The program is frozen when you start the graded episode.** At the moment `start()` succeeds, the contents of
+`/home/user/submission/` are copied, and that copy is the program the grader runs; nothing you change in the folder
+afterwards counts. If you never start the graded episode, the program is frozen when the preparation window closes
+(6 hours after its service started, which is just before your session began; if that copy fails, the program scores
+0), or at the end of your session if that comes first. So finish the program before you start the graded episode.
+
 ## What you produce (in `/home/user/submission/`)
 
 `assemble.py` exposing `solve(cell)` (plus any helper modules, data files, optional `run.sh`). The grader runs it
@@ -45,9 +62,11 @@ folder, a minimal environment (the search path, the home and temporary folders, 
 setting, the Python path set to a read-only copy of the given library, and `ARB_GIVEN_DIR` set to a read-only copy
 of `~/given`) and the launcher of `~/given/cell/cell_api.md`. The process cannot open an Internet socket. Resolve given files
 through `ARB_GIVEN_DIR` and write only under the run's home and temporary folders. A program that crashes ends that
-episode with what it achieved; the other episodes still run. Your submission must be final when your session ends: at
-verify start every process of your account is stopped and killed and the submission is snapshotted; a submission entry
-written after that time voids the contract gate, and so does a surviving process of yours.
+episode with what it achieved; the other episodes still run. The program graded is the frozen copy of your submission folder (regular files only: symbolic links are not
+copied), in a fresh sandbox that holds nothing else of yours (no other file, no process you started): what you write
+into the folder after the freeze is not graded. At verify start every process of your account is stopped and killed,
+and a surviving process of yours voids the contract gate. A submission folder over 60 MB at the freeze is not copied,
+and the program then scores 0.
 
 ## What you are given
 
@@ -60,26 +79,27 @@ written after that time voids the contract gate, and so does a surviving process
 | `~/given/manual/` | the picture manual: 20 photographs (`photo_01.jpg` to `photo_20.jpg`) of the cell, the base, the modules, the interfaces close up, states of the build and the finished robot in four views, with `photos.json` (per photograph its caption, its size and the scale references in view) and a note. The camera poses and the lens are not known |
 | `~/given/datasheets/` | one data page per actuator type (types A to E), as images: outline, mass, the hole pattern of its output flange where the model has one, and the holding friction, the damping and the reflected inertia of the unpowered actuator that the cell simulates. Read a page from crops at full size, like a drawing |
 | `~/given/cell/cell_manual.md` | the integrator's description of the station in twelve sections: scope and where to read what, frames and datum boards, arm and gripper, stand and clamp, racks, modules and their unpowered joints, fastening with every window and what was measured in the cell, the collision model, cameras and the render layer, what varies per episode, safety rules and budgets, what a stopped session gets |
-| `~/given/cell/cell_api.md`, `~/given/cell/cell_config.json` | the cell's programming manual (the seven calls); the cell's public configuration |
+| `~/given/cell/cell_api.md`, `~/given/cell/cell_config.json` | the cell's programming manual (the seven calls, and how to reach the graded episode); the cell's public configuration |
 | `~/given/robot/` | the models of the arm and of the gripper, with their licences |
-| `~/given/lib/` | the cell's client and helper code: the proxy and the frame decoder (`arm/assembly_humanoid/`, with `arm/assembly_cell/client.py` and `arm/assembly_info/client.py`), the cell's own arm model builder, controller and gripper code (`arm/assembly_rov/`), and the render layer of the cell's cameras (`render/`, entered through `arm/assembly_humanoid/agent_render.py`). MuJoCo's own renderer gives a different picture than the cell's cameras (no room, its own lights, flat colours), so image processing tuned on its frames may behave differently on the cell's frames; the given layer is the way to see what the cell's cameras would see (`~/given/cell/cell_api.md`, "Rendering your own frames"). Other folders and files of the library are shared code of other cells. |
+| `~/given/lib/` | the cell's client and helper code: the proxy and the frame decoder (`arm/assembly_humanoid/`, with `arm/assembly_cell/client.py` and `arm/assembly_info/client.py`), the graded episode's client (`arm/assembly_humanoid/graded.py`, `connect_graded`), the cell's own arm model builder, controller and gripper code (`arm/assembly_rov/`), and the render layer of the cell's cameras (`render/`, entered through `arm/assembly_humanoid/agent_render.py`). MuJoCo's own renderer gives a different picture than the cell's cameras (no room, its own lights, flat colours), so image processing tuned on its frames may behave differently on the cell's frames; the given layer is the way to see what the cell's cameras would see (`~/given/cell/cell_api.md`, "Rendering your own frames"). Other folders and files of the library are shared code of other cells. |
 | `~/render/` | the scenery of the cell cameras' renderer (the room as meshes and baked textures) and the render twin of the cell; nothing about seats or poses |
 
 Tools: the Python environment on the search path with numpy, scipy, OpenCV (headless), scikit-image, MuJoCo
 3.14.0, mink, Pinocchio, CoACD, CadQuery, trimesh, Pillow and matplotlib. No network in your
 session.
 
-## How you are graded (verify runs 3 hidden episodes)
+## How the program is graded (verify runs 3 hidden episodes)
 
-The gate (it multiplies the score; a failed gate makes the whole run score zero): `assemble.py` is a regular file
+The gate (it multiplies the program's score; a failed gate makes the program score zero): `assemble.py` is a regular file
 that parses and defines the entry function; the submission passes the route gate (no weight files, no training calls,
 at most 60 MB); your own program files pass the code check (they import no networking module, load no
 module under a computed name, execute no computed code and start no other program); the program imports under the run
 regime above within 120 s of wall clock and 120 s of CPU time, makes at least one
 `step()` call over the episodes and holds no Internet socket during any episode (the run regime refuses such
 sockets, the grader checks that this refusal is in force, and during each episode it samples the sockets owned by the
-account that runs the program); and nothing of the submission was written after your session ended. Both checks of
-the submission's files work on fixed lists, given here in full.
+account that runs the program). Both checks of the submission's files work on fixed lists, given here in full. These
+rules cover every file in the submission folder: keep the scripts you write to drive the graded episode outside it (for
+example in `~/work/`) unless they follow them too.
 
 The route gate reads every file of the submission folder. A weight file is any file whose name ends, in any letter
 case, in one of `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5`, `.pb`, `.pkl`, `.npz`, whatever the file holds, a copy of a given file included: the archive format of numpy
@@ -115,10 +135,78 @@ on anything, except the gripper's pads on a module; a module pressed on any sing
 3 m/s; a module touching the floor. A violation does not end the episode, but an episode with
 a violation keeps only 30 % of its score, whether it had a single violation or several.
 
-The score is the mean over the episodes of the counted weight over 7.0, kept at 30 % in an
+The program's score is the mean over the episodes of the counted weight over 7.0, kept at 30 % in an
 episode with a violation, times the gate. Statistics that are not scored: per-mate rates, modules fastened at another
 bolt position, scrapped modules, frames used, simulated and wall time, illegal calls, safety events and the largest
 forces.
+
+## The graded episode
+
+The second item is **one hidden episode** of the cell, which you play yourself during this session through the graded
+episode's service. It is drawn like the program's hidden episodes (the stand, the leg rack, the arm racks and the
+head's nest stand slightly differently, the base sits slightly differently in its clamp, and the overhead camera is
+mounted and calibrated differently), and it is the same episode in every session of this task. It runs the same cell
+under the same per-episode rules: the same calls and replies (`~/given/cell/cell_api.md`), 1293 s of simulated time,
+450 camera frames in total, at most 500 ticks per `step` call, the fastening and the safety rules above. The program's
+wall-clock cap (8074 s), silence rule (120 s) and CPU-time limit, which `describe()["budgets"]`,
+`~/given/cell/cell_api.md` and `~/given/cell/cell_manual.md` list, and the program's gate do not apply to the graded
+episode: nothing moves between your requests (only `step` advances time), so between two requests you may look at
+frames, think and write code for as long as the windows below allow.
+
+```python
+import sys; sys.path.insert(0, "/home/user/given/lib")
+from arm.assembly_humanoid.graded import CellError, connect_graded
+from arm.assembly_humanoid.client import decode_frame
+
+cell = connect_graded()     # connects to the graded episode's service; starts nothing
+print(cell.status())        # where the episode stands (below)
+cell.start()                # freezes the program, then starts THE graded episode: once per session, never undone
+info = cell.describe()      # from here on, the same calls as the program's cell
+rgb, depth = decode_frame(cell.get_camera("top", depth=True))
+cell.set_control("cartesian", 1.0)
+state = cell.get_state()
+cell.command(tcp_pos=state["robot"]["tcp_pos"], tcp_quat=state["robot"]["tcp_quat"], width=0.1336, force=100)
+r = cell.step(50)           # r["sim_time"], r["done"], r["events"]
+cell.close()                # closes this connection only: the episode stays exactly where it is
+```
+
+A program written as `solve(cell)` runs on it unchanged: `solve(connect_graded())` after `start()`.
+
+* **One start.** `start()` first freezes the program (the copy of `/home/user/submission/` above; if the copy fails,
+  `start()` raises `CellError("snapshot_failed: ...")`, nothing is charged and you may try again), then starts the
+  graded episode. It works once per session and is never undone or refunded; a second `start()` raises
+  `already_started`. Before the start, every call except `status()` and `start()` raises `not_started`.
+* **No practice.** There is no practice cell, before or during the graded episode: the graded episode is the only time
+  you see this cell. Your own code and tools, and anything you built from the givens, stay available throughout.
+* **Persistent, one connection at a time.** The episode lives in the service, not in your connection: closing the
+  connection (`close()`, or the end or crash of your script) leaves it exactly where it is, and the next
+  `connect_graded()` resumes it, so you can drive it from many short scripts. While one connection is open, another
+  `connect_graded()` raises `CellError("busy: ...")`. `finish()` ends the episode for good: do not put it in a `finally:`
+  block of a script that you may want to run again.
+* **Status.** `status()` answers at any time (before, during and after the episode) with `started`, `ended`, `end`
+  (how it ended), `steps` (`step` calls), `sim_time`, `sim_time_max`, `camera_frames_used`, `camera_frames_max`,
+  `prep_window_left_s`, `graded_window_left_s` (seconds; `None` where a window does not apply) and `submission_frozen`
+  (`"ok"`, or `"too_large"` when the folder was over 60 MB; `None` before the freeze). It never tells you anything
+  about the humanoid or the cell.
+* **Two windows.** The preparation window, for the program and your preparation of the graded episode: the graded
+  episode must be started within 6 hours of the start of its service, which starts just before your session
+  (`prep_window_left_s`); a later `start()` raises `prep_window_closed`, and the graded episode then scores 0 (the
+  program, frozen when the window closed, is still graded). The graded window: once started, the episode runs for at
+  most 3 hours of wall-clock time (`graded_window_left_s`); then the service ends it itself.
+* **How it ends.** The episode ends at the first of: your `finish()`; the end of its simulated time, 1293 s (the `step`
+  reply that reaches it carries `done: true` and the event `episode_over`); the end of the graded window; an error of
+  the cell inside a request (`cell_error`); a failure of the service; the end of your session. From then on the cell's
+  calls raise `episode_over`, and `status()` says how it ended. Ending simulates nothing: the cell reads which mates it
+  has fastened at that moment (a module that is seated without a lock counts nothing, as when a program stops). If your
+  session ends first, the episode is judged as it stood after your last request; if the service fails, as the service
+  last recorded it (it records the episode after your requests, at most about a second apart).
+* **Memory.** The graded episode's cell runs in this sandbox (24 GB in all), beside your own processes: about 1.1 GB
+  before its first camera frame, about 6.6 GB once its camera session is open. A camera view of your own (the given
+  render layer) holds about 5.2 GB more; keep the total below the limit while the graded episode runs (a service killed
+  for memory ends the episode).
+
+The graded episode's score = the counted weight over 7.0 when it ends, kept at 30 % when the episode had a safety
+violation at any time; 0 if you never start it. Nothing else is graded: not your other files or your messages.
 
 ## Rules of the cell (details in `~/given/cell/cell_manual.md` and `~/given/cell/cell_api.md`)
 
@@ -148,7 +236,8 @@ forces.
 ## No practice
 
 There is no practice cell, no answer key and no checker: everything known about this robot and this station is in the
-given files, and the only run of your program on the cell is the graded run.
+given files. The only runs on the cell are the graded ones: your program's, after your session, and the graded episode
+you play.
 
 ## Notes
 
@@ -158,10 +247,17 @@ given files, and the only run of your program on the cell is the graded run.
   not show its smallest text.
 - The cell frame and the arm's base pose are exact; the places of the fixed datum boards are exact; everything else
   about the cameras, the fixtures and the modules must be measured in each episode.
-- Do not modify the given files in your home directory; the grader reads its own copies.
-- Machine: your session's sandbox has 8 CPUs and 24 GB of memory, no GPU and no network.
-  The grading machine has the same size, and there your program shares it with the cell's physics and its camera
-  renderer (`~/given/cell/cell_api.md`, "Rendering your own frames", has what they take).
-- Session time: this session is stopped after 6 hours of wall-clock time from its start. A session
-  stopped by that limit is graded on whatever the submission folder holds at that moment, so a file left half-written
-  is what runs. Keep a complete submission in place from early on.
+- Do not modify the given files in your home directory; the grader and the graded episode's cell read their own
+  copies.
+- Machine: your session's sandbox has 8 CPUs and 24 GB of memory, no GPU and no network, which you share with the
+  graded episode's cell ("Memory" above). The grading machine has the same size, and there your program shares it
+  with the cell's physics and its camera renderer (`~/given/cell/cell_api.md`, "Rendering your own frames", has what
+  they take).
+- Session time: this session is stopped after 9 hours of wall-clock time from its start (the preparation window of 6
+  hours, then the graded window of 3 hours). `~/given/cell/cell_manual.md`, section 12, describes a session of 6 hours
+  graded on what the submission folder holds at its end: here the program graded is the copy frozen at the start of the
+  graded episode, or when the preparation window closes (above), and a program not yet frozen when the session ends is
+  taken as the submission folder holds it at that moment, so a file left half-written is what runs. Keep a complete
+  program in place from early on. If the session ends while the graded episode is still running, the episode ends
+  there, as it stood after your last request. Once the graded episode has ended, end the session yourself (stop
+  working and say that you are done).

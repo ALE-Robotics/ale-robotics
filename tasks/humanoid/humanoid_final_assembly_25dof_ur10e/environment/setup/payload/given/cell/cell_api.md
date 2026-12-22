@@ -61,6 +61,20 @@ line longer than 4194304 characters, an exit) ends its own episode with what it 
 episodes still run. The line limit is the configuration's `max_request_bytes`: the given proxy writes its lines in
 ASCII, one byte per character.
 
+## The graded episode
+
+Besides the program, you play one hidden episode of this cell yourself during your session (the instruction says how
+it is drawn and scored). `arm.assembly_humanoid.graded.connect_graded()` connects to its service over a Unix socket
+(`/run/arb-graded/graded.sock`, or `$ARB_GRADED_SOCKET`) and returns a `GradedCell`: the seven calls above, plus
+`status()`, `start()` and `close()`; a `solve(cell)` runs on it unchanged. Before `start()` every call except
+`status()` raises `CellError("not_started: ...")`. The episode keeps the per-episode rules of this cell (1293 s of
+simulated time, 450 camera frames over both cameras, at most 500 ticks per `step`, the safety rules, the same
+`describe()`); the program's wall-clock cap (8074 s), its silence rule (120 s) and its CPU-time backstop do not apply
+to it, although `describe()["budgets"]` lists them: nothing moves between your requests. It lives in the service, not in
+your connection: closing the connection (`close()`, or the end of your script) leaves it where it is and the next
+`connect_graded()` resumes it; one connection at a time (another one raises `CellError("busy: ...")`); `finish()` ends
+it for good. An error of the service raises `CellError("<code>: <detail>")`; the cell's own errors are the ones above.
+
 ## A short exchange
 
 ```python

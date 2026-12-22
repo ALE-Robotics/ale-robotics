@@ -98,6 +98,16 @@ RUN rm -rf /opt/jarbench-commission/state /opt/jarbench-commission/__pycache__ \
     && chmod -R u+rwX,go-rwx /opt/jarbench-commission \
     && chown -R root:jarbench /opt/task-assets && chmod -R u=rwX,g=rX,o= /opt/task-assets
 
+# The dual mode: the graded episode's service
+# (environment/setup/online/graded_service.py, started by setup.sh from the root-only setup stage, where its episode
+# and its byte copies of the grader's simulator stay) serves the agent's one graded episode as its own account, never
+# root, never the agent, and not `jarbench`, whose service answers the agent's commissioning benches. The account
+# reads neither the service's folder above nor the render bundle (its worker draws the first images as root, before
+# it drops to this account).
+RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin jargrade \
+    && ! runuser -u jargrade -- ls /opt/jarbench-commission > /dev/null 2>&1 \
+    && ! runuser -u jargrade -- ls /opt/task-assets > /dev/null 2>&1
+
 # No job schedulers: nothing the agent leaves may run later as anyone.
 RUN (apt-get purge -y cron anacron at >/dev/null 2>&1 || true) \
     && rm -rf /etc/cron.d /etc/cron.daily /etc/cron.hourly /var/spool/cron /var/spool/at \
