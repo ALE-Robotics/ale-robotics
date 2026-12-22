@@ -33,7 +33,7 @@ see it:
 - the **look** of the pack: grime, dust and labels on the lid, dull heads, and the hall's light (brightness and colour);
 - a **harness remnant** that may lie on the lid or inside the pack over fasteners and has to go first.
 
-And you see it through real sensors. Every cell's cameras sit off their nominal mounting by an offset of their own
+And you see it through real sensors. Every cell's overhead and wrist cameras sit off their nominal mounting by an offset of their own
 (up to 15 mm and 1.5 degrees overhead, 4 mm and 1 degree on the wrist): through the nominal poses a point is
 centimetres off. Two surveyed calibration plates lie on the fixture, and the robot's kinematic model is exact. The
 depth images are an active-stereo sensor's: noisy (about 2.5 mm at the fixture from the overhead camera, 0.3 mm from
@@ -183,3 +183,5 @@ when the controller passes the repeated-observation check. A program that does n
 - Session time: this session is stopped 2 hours after it starts (the commissioning slot the line gives you). Note
   the start time with `date`, keep a complete submission in place from early on, and finish at least 15 minutes
   before the limit.
+
+The optional `receivers` RGB-D view covers the bins, six rack bays and lid stand. Request it through the ordinary `cams` list and use the surveyed mounting in `~/given/cell/cell.json`. Each requested view consumes one frame.

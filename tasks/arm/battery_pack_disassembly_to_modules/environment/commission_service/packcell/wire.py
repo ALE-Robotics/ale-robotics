@@ -38,7 +38,7 @@ DEFAULTS = {
         "omni:rtx:post:tonemap:exposureKey": 0.25, "omni:rtx:rt:ecoMode:enabled": False,
     },
 }
-CAMS = ("overhead", "wrist")
+CAMS = ("overhead", "wrist", "receivers")
 CMDS = ("eject", "tool_release", "tool_lock", "done") + tuple("bit:" + b for b in S.BITS)
 MOVES = ("hold", "tcp", "joint")
 

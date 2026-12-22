@@ -177,12 +177,15 @@ of 0.1 mm, 0 where there is no reading. `packcell_client.decode_rgb` and `decode
 
 - `overhead`: 1440 x 1080 pixels, fx = fy = 1712.81, cx = 720, cy = 540, no distortion; nominally mounted on the cell (base frame) at [0.86, 0.0, 1.25] (m), camera axes (x right, y down, z forward) as the columns of R = [[0.0, -1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0]].
 - `wrist`: 960 x 720 pixels, fx = fy = 1394.02, cx = 480, cy = 360, no distortion; nominally mounted on the flange (in the flange frame) at [0.07, 0.0, 0.045] (m), camera axes (x right, y down, z forward) as the columns of R = [[0.0, -0.9816, -0.1908], [1.0, 0.0, 0.0], [0.0, -0.1908, 0.9816]].
+- `receivers`: 1440 x 1080 pixels, fx = fy = 990.99, cx = 720, cy = 540, no distortion; nominally mounted on the cell (base frame) at [-0.12, 0.05, 1.65] (m), camera axes (x right, y down, z forward) as the columns of R = [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]].
 
 A pixel (u, v) with depth d is the camera-frame point ((u - cx) d / fx, (v - cy) d / fy, d). Depth is registered
 to the colour image: the same pixel grid and intrinsics. The intrinsics are exact (the cameras' factory
 calibration).
 
-**The mounting above is nominal.** A cell's cameras are mounted by hand, and each sits off its nominal pose by an
+**Receiving stations.** Request `receivers` for a fixed top view of the bins, module rack and lid stand. Each request uses one of the existing frame credits. The sensor uses the overhead depth model. Its surveyed pose is in `cell.json`. The tool, fingers and other deposited parts may occlude an object.
+
+**Fixture and wrist mounts.** The overhead and wrist cameras are mounted by hand, and each sits off its nominal pose by an
 offset of its own: up to 15 mm along and 1.5 degrees about each of its own axes for the overhead camera, up to 4 mm
 and 1 degree for the wrist camera (against its nominal place on the flange). The true pose is the nominal pose
 times the offset (a translation and a rotation in the camera's own frame). The offset belongs to the cell: it is
@@ -205,7 +208,7 @@ not in the way); the wrist camera sees one when the robot brings it over it. A w
 camera's nominal pose when the frame was taken: the flange's pose at the measured joint angles times the nominal
 mounting. It does not contain the cell's offset.
 
-**Depth.** Both cameras are active-stereo RGB-D cameras. From their data sheets (also in `cell.json`, `depth`):
+**Depth.** The cameras are active-stereo RGB-D cameras. From their data sheets (also in `cell.json`, `depth`):
 
 |  | overhead | wrist |
 |---|---|---|

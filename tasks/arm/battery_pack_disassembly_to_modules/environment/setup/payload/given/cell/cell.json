@@ -348,6 +348,76 @@
      245
     ]
    }
+  },
+  "receivers": {
+   "parent": "world",
+   "pos": [
+    -0.12,
+    0.05,
+    1.65
+   ],
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   ],
+   "pose_is": "surveyed",
+   "mount_tolerance": {
+    "mm": 0.0,
+    "deg": 0.0
+   },
+   "K": [
+    [
+     990.994982739245,
+     0.0,
+     720.0
+    ],
+    [
+     0.0,
+     990.994982739245,
+     540.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "width": 1440,
+   "height": 1080,
+   "depth": {
+    "range_m": [
+     0.5,
+     3.0
+    ],
+    "noise_sigma_m_per_m2": 0.0009,
+    "baseline_m": 0.1,
+    "disparity_step_px": 0.0625,
+    "correlation_px": 2.0,
+    "lateral_blur_px": 1.0,
+    "edge_px": 2.0,
+    "dark_luma": [
+     12,
+     40
+    ],
+    "dim_luma": 80,
+    "bright_rgb": [
+     215,
+     245
+    ]
+   }
   }
  },
  "calibration_plates": {

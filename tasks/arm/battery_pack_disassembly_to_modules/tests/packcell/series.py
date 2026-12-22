@@ -69,9 +69,18 @@ CAMERAS = {
 }
 
 
+# The receiving-station camera is surveyed after installation. It does not draw a pack mounting offset.
+OBSERVATION_CAMERAS = {
+    **CAMERAS,
+    "receivers": {"parent": "world", "pos": [-0.12, 0.05, 1.65],
+                  "R": [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]],
+                  "width": 1440, "height": 1080, "hfov_deg": 72.0, "clip": [0.3, 5.0]},
+}
+
+
 def camera_R(name):
     """Rotation of camera `name` in its parent frame (columns: the camera's x, y, z axes)."""
-    c = CAMERAS[name]
+    c = OBSERVATION_CAMERAS[name]
     if "R" in c:
         return np.array(c["R"], dtype=float).T
     b = math.radians(c["tilt_deg"])
@@ -81,7 +90,7 @@ def camera_R(name):
 
 
 def camera_K(name):
-    c = CAMERAS[name]
+    c = OBSERVATION_CAMERAS[name]
     f = 0.5 * c["width"] / math.tan(math.radians(c["hfov_deg"]) / 2)
     return [[f, 0.0, c["width"] / 2.0], [0.0, f, c["height"] / 2.0], [0.0, 0.0, 1.0]]
 
@@ -131,7 +140,7 @@ def camera_mount(name, offset=None):
     """Camera `name` in its parent frame (4x4, OpenCV axes): the nominal mounting of CAMERAS, times the cell's
     mounting `offset` when one is given (the true camera)."""
     from . import kin
-    T = kin.pose(camera_R(name), np.array(CAMERAS[name]["pos"], dtype=float))
+    T = kin.pose(camera_R(name), np.array(OBSERVATION_CAMERAS[name]["pos"], dtype=float))
     return T @ mount_offset_T(offset) if offset is not None else T
 
 
@@ -737,10 +746,11 @@ def public_cell():
     of a pack is in here."""
     from . import wire
     cams = {}
-    for name, c in CAMERAS.items():
-        sd = SENSORS[name]
+    for name, c in OBSERVATION_CAMERAS.items():
+        sd = SENSORS["overhead" if name == "receivers" else name]
+        tolerance = MOUNT_TOL.get(name, {"mm": 0.0, "deg": 0.0})
         cams[name] = {"parent": c["parent"], "pos": c["pos"], "R": [[round(float(v), 9) for v in row] for row in camera_R(name)],
-                      "pose_is": "nominal", "mount_tolerance": {"mm": MOUNT_TOL[name]["mm"], "deg": MOUNT_TOL[name]["deg"]},
+                      "pose_is": "surveyed" if name == "receivers" else "nominal", "mount_tolerance": dict(tolerance),
                       "K": camera_K(name), "width": c["width"], "height": c["height"],
                       "depth": {"range_m": sd["range_m"], "noise_sigma_m_per_m2": sd["sigma_k"], "baseline_m": sd["baseline_m"],
                                 "disparity_step_px": sd["subpixel"], "correlation_px": sd["corr_px"], "lateral_blur_px": sd["blur_px"],

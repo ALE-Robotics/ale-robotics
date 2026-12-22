@@ -539,8 +539,8 @@ def build(stage, pack, robot_usd, render=True):
 
     # ------------------------------------------------------------------ cameras
     if render:
-        for name, c in S.CAMERAS.items():
-            path = "/World/Cams/overhead" if c["parent"] == "world" else R + "/ee_link/wrist_cam"
+        for name, c in S.OBSERVATION_CAMERAS.items():
+            path = "/World/Cams/" + name if c["parent"] == "world" else R + "/ee_link/wrist_cam"
             cam = UsdGeom.Camera.Define(stage, path)
             hap = 20.955
             cam.CreateHorizontalApertureAttr(hap)

@@ -747,7 +747,9 @@ A pixel (u, v) with depth d is the camera-frame point ((u - cx) d / fx, (v - cy)
 to the colour image: the same pixel grid and intrinsics. The intrinsics are exact (the cameras' factory
 calibration).
 
-**The mounting above is nominal.** A cell's cameras are mounted by hand, and each sits off its nominal pose by an
+**Receiving stations.** Request `receivers` for a fixed top view of the bins, module rack and lid stand. Each request uses one of the existing frame credits. The sensor uses the overhead depth model. Its surveyed pose is in `cell.json`. The tool, fingers and other deposited parts may occlude an object.
+
+**Fixture and wrist mounts.** The overhead and wrist cameras are mounted by hand, and each sits off its nominal pose by an
 offset of its own: up to %g mm along and %g degrees about each of its own axes for the overhead camera, up to %g mm
 and %g degree for the wrist camera (against its nominal place on the flange). The true pose is the nominal pose
 times the offset (a translation and a rotation in the camera's own frame). The offset belongs to the cell: it is
@@ -767,7 +769,7 @@ not in the way); the wrist camera sees one when the robot brings it over it. A w
 camera's nominal pose when the frame was taken: the flange's pose at the measured joint angles times the nominal
 mounting. It does not contain the cell's offset.
 
-**Depth.** Both cameras are active-stereo RGB-D cameras. From their data sheets (also in `cell.json`, `depth`):
+**Depth.** The cameras are active-stereo RGB-D cameras. From their data sheets (also in `cell.json`, `depth`):
 
 %s
 

@@ -188,26 +188,29 @@ class Cell(object):
         import omni.replicator.core as rep
         self.rep = rep
         self.cams = {}
-        pinned = {}
-        for name, c in S.CAMERAS.items():
-            rp = rep.create.render_product(self.index["cam_" + name], (c["width"], c["height"]), name="packcell_" + name)
-            rgb = rep.AnnotatorRegistry.get_annotator("rgb")
-            dep = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
-            rgb.attach([rp])
-            dep.attach([rp])
-            prim = self._prim(rp.path if hasattr(rp, "path") else str(rp))
-            done = {}
-            for key, val in self.cfg["render_settings"].items():
-                a = prim.GetAttribute(key) if prim and prim.IsValid() else None
-                if a is not None and a.IsValid():
-                    a.Set(val)
-                    done[key] = val
-            pinned[name] = done
-            self.cams[name] = (rgb, dep)
-        self.render_pinned = pinned
+        self.render_pinned = {}
+        for name in S.CAMERAS:
+            self._attach_camera(name)
         for _ in range(3):
             self._render_once()
-        self.log("renderer ready in %.1f s; pinned %s" % (time.time() - t0, {k: len(v) for k, v in pinned.items()}))
+        self.log("renderer ready in %.1f s; pinned %s" % (time.time() - t0, {k: len(v) for k, v in self.render_pinned.items()}))
+
+    def _attach_camera(self, name):
+        c = S.OBSERVATION_CAMERAS[name]
+        rp = self.rep.create.render_product(self.index["cam_" + name], (c["width"], c["height"]), name="packcell_" + name)
+        rgb = self.rep.AnnotatorRegistry.get_annotator("rgb")
+        depth = self.rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
+        rgb.attach([rp])
+        depth.attach([rp])
+        prim = self._prim(rp.path if hasattr(rp, "path") else str(rp))
+        applied = {}
+        for key, value in self.cfg["render_settings"].items():
+            attr = prim.GetAttribute(key) if prim and prim.IsValid() else None
+            if attr is not None and attr.IsValid():
+                attr.Set(value)
+                applied[key] = value
+        self.render_pinned[name] = applied
+        self.cams[name] = (rgb, depth)
 
     def _render_once(self):
         self.settings.set_bool("/app/player/playSimulations", False)      # a render must not advance the physics
@@ -230,11 +233,17 @@ class Cell(object):
         import cv2
         t0 = time.time()
         self._sync_looks()
+        new_cameras = [name for name in names if name not in self.cams]
+        for name in new_cameras:
+            self._attach_camera(name)
+        if new_cameras:
+            for _ in range(3):
+                self._render_once()
         self._render_once()
         out = {}
         for name in names:
             rgb, dep = self.cams[name]
-            c = S.CAMERAS[name]
+            c = S.OBSERVATION_CAMERAS[name]
             img = np.asarray(rgb.get_data())
             d = np.asarray(dep.get_data(), dtype=np.float32)
             if img.ndim != 3 or img.shape[0] != c["height"] or img.shape[1] != c["width"] or d.shape[:2] != img.shape[:2]:
@@ -243,7 +252,7 @@ class Cell(object):
             if name == "wrist":
                 profile = sensors.profile(d, img[..., :3], self.profile_rng)
             # what the sensor makes of the true depth: noise, quantization, lost readings (sensors.py, series.SENSORS)
-            d = sensors.measure(d, img[..., :3], S.camera_K(name), S.SENSORS[name], self.cam_rng,
+            d = sensors.measure(d, img[..., :3], S.camera_K(name), S.SENSORS["overhead" if name == "receivers" else name], self.cam_rng,
                                 light_gain=(self.pack.get("appearance") or {}).get("gain", 1.0))
             d16 = np.clip(np.round(d * 1e4), 0, 65535).astype(np.uint16)          # 0.1 mm per count, 0 = no reading
             ok1, png = cv2.imencode(".png", cv2.cvtColor(img[..., :3], cv2.COLOR_RGB2BGR), [cv2.IMWRITE_PNG_COMPRESSION, 1])
