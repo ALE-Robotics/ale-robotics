@@ -6,8 +6,9 @@
  "given/camera_datasheet.md": "38de4b352fb7d4b32bc2f8ad1fb6c56bb3fc42c4c5497ec16c21adde302820a6",
  "given/lib/voidcell/__init__.py": "e48d04b5a6bd4b1b907a3af95bf1e2e9a7989e7d71fe0cace37b8ecc38bf8f0d",
  "given/lib/voidcell/client.py": "a903e92d8b4026912d330fbd642718dc90ca9629ee4822c6e4fc2e349fea2646",
+ "given/lib/voidcell/graded.py": "98db08f00e53b1a918f33dc1b863846f21a5c74af386b1f7f0a3c9c3bee37de9",
  "given/robot_handbook.md": "b8040c26f12a8010b8582c4dc7aeaa81d47f878c5682c27a07a896db93541203",
  "given/site_briefing.md": "3a7b4b5f1c403d1fe1457990bdc0653e078851994bb39a3bf088cea7f7ef7133",
- "given/station_api.md": "8838628b7a2e5a80fd215b248564ea551767a37fd423682b0af1c9a01a558c46",
+ "given/station_api.md": "a75bf3282a74340716ff57996db652ea0f9436238562e4d58a7741212f78dc0b",
  "training/run_mission.py": "a681cf0dc6feeed15349e046aabfa18354fb0c14defaceef0731ec212e9ea512"
 }

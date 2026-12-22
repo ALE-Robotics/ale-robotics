@@ -128,7 +128,14 @@ class SensorSeeds(unittest.TestCase):
     def test_no_hidden_seed_in_an_agent_visible_file(self):
         hidden = {str(s["sensor_seed"]) for s in STATES["states"]} | {str(s["seed"]) for s in STATES["states"]}
         texts = [INSTRUCTION]
+        # Dual mode: environment/setup/online/ holds the graded episode's
+        # state for its service; the setup stage is root-only while the agent works (/opt/ale/setup) and setup.sh
+        # leaves that folder root's alone, so it is not agent-visible (tests/test_longtail_manipulation_recovery_dual.py
+        # checks the rest of environment/ for the graded state's seeds as well).
+        online = TASK / "environment/setup/online"
         for p in (TASK / "environment").rglob("*"):
+            if online in p.parents:
+                continue
             if p.is_file() and p.suffix in (".py", ".json", ".md", ".txt", ".sh", ".toml", ""):
                 try:
                     texts.append(p.read_text())

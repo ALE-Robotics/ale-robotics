@@ -1,0 +1,110 @@
+{
+ "format": "mstwin-study/3",
+ "draws": 40,
+ "pass_rule": {
+  "pass_at": 0.6,
+  "critical_floor": 0.6
+ },
+ "model": {
+  "exact": [
+   "the work window",
+   "the robot's bay",
+   "the published structure volumes",
+   "the head camera's housing and rod",
+   "the conveyor's product figures (relative to its belt)"
+  ],
+  "surveyed": [
+   "the conveyor's placement (across, along, in height and its heading)",
+   "every part's faces across the belt",
+   "the rails' and guides' tops",
+   "the leg frames' places",
+   "the infeed camera's mount",
+   "the tape-marked lines"
+  ]
+ },
+ "rounding_mm": 5,
+ "classes": {
+  "careful": {
+   "photo_px": 0.7,
+   "views": 3,
+   "origin_mm": 0.5,
+   "frame_deg": 0.04,
+   "corner_px": 0.25,
+   "part_mm": 0.73,
+   "conveyor_mm": 0.62,
+   "conveyor_deg": 0.05
+  },
+  "documents": {
+   "photo_px": 0.7,
+   "views": 3,
+   "origin_mm": 0.5,
+   "frame_deg": 0.04,
+   "corner_px": 0.25,
+   "part_mm": 0.73,
+   "conveyor_mm": 0.62,
+   "conveyor_deg": 0.05
+  },
+  "rough": {
+   "photo_px": 4.0,
+   "views": 3,
+   "origin_mm": 3.0,
+   "frame_deg": 0.3,
+   "corner_px": 1.5,
+   "part_mm": 4.16,
+   "conveyor_mm": 3.65,
+   "conveyor_deg": 0.344
+  },
+  "rounds5": {
+   "photo_px": 0.7,
+   "views": 3,
+   "origin_mm": 0.5,
+   "frame_deg": 0.04,
+   "corner_px": 0.25,
+   "part_mm": 0.73,
+   "conveyor_mm": 0.62,
+   "conveyor_deg": 0.05
+  },
+  "rounds5_geometry": {
+   "photo_px": 0.7,
+   "views": 3,
+   "origin_mm": 0.5,
+   "frame_deg": 0.04,
+   "corner_px": 0.25,
+   "part_mm": 0.73,
+   "conveyor_mm": 0.62,
+   "conveyor_deg": 0.05
+  },
+  "typical": {
+   "photo_px": 1.5,
+   "views": 3,
+   "origin_mm": 1.0,
+   "frame_deg": 0.1,
+   "corner_px": 0.6,
+   "part_mm": 1.56,
+   "conveyor_mm": 1.27,
+   "conveyor_deg": 0.118
+  }
+ },
+ "runs": [
+  {
+   "passed": {
+    "careful": 40,
+    "documents": 0,
+    "rough": 0,
+    "rounds5": 0,
+    "rounds5_geometry": 0,
+    "typical": 9
+   }
+  },
+  {
+   "passed": {
+    "careful": 38,
+    "documents": 0,
+    "rough": 0,
+    "rounds5": 0,
+    "rounds5_geometry": 0,
+    "typical": 8
+   }
+  }
+ ]
+}

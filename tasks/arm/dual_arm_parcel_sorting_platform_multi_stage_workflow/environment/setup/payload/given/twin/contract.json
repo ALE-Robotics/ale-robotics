@@ -1,0 +1,78 @@
+{
+ "format": "mstwin-contract/2",
+ "simulator": "MuJoCo 3.17.0",
+ "files": {
+  "required": ["station.xml", "site.json"],
+  "max_files": 200,
+  "max_total_bytes": 52428800,
+  "max_xml_bytes": 2097152,
+  "max_site_json_bytes": 65536,
+  "asset_extensions": [".stl", ".obj", ".msh", ".png"]
+ },
+ "elements": {
+  "allowed": ["mujoco", "compiler", "option", "flag", "size", "visual", "global", "quality", "headlight", "map",
+              "scale", "rgba", "statistic", "default", "asset", "mesh", "texture", "material", "worldbody", "body",
+              "frame", "geom", "site", "camera", "light", "joint", "inertial", "actuator", "velocity", "general",
+              "contact", "exclude"],
+  "file_attributes": {"mesh": ["file"], "texture": ["file", "fileright", "fileleft", "fileup", "filedown",
+                                                    "filefront", "fileback"]},
+  "dir_attributes": {"compiler": ["meshdir", "texturedir", "assetdir"]},
+  "forbidden_attributes": {"camera": ["focal", "focalpixel", "principal", "principalpixel", "sensorsize", "target"],
+                           "body": ["mocap"]},
+  "camera_mode_allowed": ["fixed"],
+  "max_depth": 64,
+  "max_elements": 20000
+ },
+ "numbers": {
+  "max_chars": 32,
+  "refused_words": ["nan", "inf", "infinity"],
+  "hex_refused": true
+ },
+ "names": {
+  "belt_body": "belt",
+  "belt_joint": "belt_slide",
+  "belt_geom": "belt_surface",
+  "belt_actuator": "belt_drive",
+  "floor_geom": "floor",
+  "sites": ["setdown_zone", "indexing_zone", "scan_line"],
+  "zone_sites": ["setdown_zone", "indexing_zone"],
+  "cameras": {"infeed": [640, 480], "head": [640, 400]}
+ },
+ "caps": {
+  "bodies": 400,
+  "geoms": 4000,
+  "collision_geoms": 400,
+  "meshes": 256,
+  "collision_mesh_vertices": 4096,
+  "collision_mesh_vertices_total": 200000,
+  "joints": 1,
+  "actuators": 1,
+  "extent_m": 20.0,
+  "model_arena_bytes": 268435456,
+  "model_buffer_bytes": 536870912,
+  "size_counts": 100000
+ },
+ "ranges": {
+  "fovy_deg_open": [0.0, 180.0],
+  "camera_resolution_px": [1, 10000]
+ },
+ "limits": {
+  "child_cpu_s": 240,
+  "child_address_space_bytes": 4294967296,
+  "compile_cpu_s": 60,
+  "output_bytes": 67108864,
+  "runs_on_a_limit": 2
+ },
+ "collision_geom_types": ["plane", "box", "sphere", "capsule", "cylinder", "ellipsoid", "mesh"],
+ "site_json": {
+  "format": "mstwin-site/1",
+  "camera_keys": ["width", "height", "fx", "fy", "cx", "cy", "T_S_cam"],
+  "travel_vs_joint_axis_deg": 0.1,
+  "camera_vs_mjcf_px": 1.5,
+  "max_depth": 8,
+  "max_int_digits": 12,
+  "ranges": {"width": [1, 10000], "height": [1, 10000], "fx": [1.0, 10000.0], "fy": [1.0, 10000.0],
+             "cx": [-10000.0, 10000.0], "cy": [-10000.0, 10000.0], "T_S_cam": [-20.0, 20.0],
+             "travel_direction": [-20.0, 20.0]}
+ }
+}
