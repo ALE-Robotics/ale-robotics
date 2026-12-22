@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Setup — runs as trusted root, cwd = this staged folder (/opt/ale/setup, root-only), before the agent phase:
 # stage the agent-visible payload (the equipment sheets, the benches' measured jar values, the commissioning client
-# and runner, the wire skeleton, the session-time script) into the agent home, write the session's time stamp, and
-# start the commissioning service. Nothing hidden is in this folder.
+# and runner, the wire skeleton, the session-time script, the graded episode's client and runner) into the agent home,
+# write the session's time stamp, start the commissioning service, and start the graded episode's service (dual mode,
+# below). The only hidden material in this folder is online/episode.json (the graded episode), which only that
+# service's worker reads; online/cell/ holds its byte copies of the grader's simulator.
 set -euo pipefail
 umask 022
 export HOME=/root PYTHONNOUSERSITE=1
@@ -37,3 +39,25 @@ setsid runuser -u jarbench -- /usr/bin/env -i PATH=/usr/bin:/bin /bin/bash /opt/
   < /dev/null > /dev/null 2>&1 &
 for _ in $(seq 1 120); do [ -S /run/jarbench/commission.sock ] && break; sleep 0.5; done
 [ -S /run/jarbench/commission.sock ] || { echo "[setup] the commissioning service did not come up" >&2; exit 1; }
+
+# The dual mode: the graded episode's service (online/graded_service.py), ONE
+# episode of the grader's hidden set (online/episode.json) that the agent plays itself through ~/graded/client.py's
+# connect_graded(). It runs the grader's own simulator: online/cell/ holds byte copies of tests/jar_sim.py,
+# jar_render.py, jar_look.json, jar_env.py and episode.py, root-only here; the worker checks them against
+# online/service.json's digests and imports them as root. Started as root, it reads the episode, builds it (the first
+# observation's images drawn from the render bundle, which root reads), then serves as its own account `jargrade`
+# (environment/Dockerfile) through /run/jarcell-graded/graded.sock and writes the episode's record, and the submission
+# folder frozen at the graded start (or at the close of the start window), to /var/lib/arb-online (owner jargrade,
+# 0700), which task.toml declares an artifact and tests/verify.py grades. At the graded start it writes
+# /run/jarcell-graded/flags/started, which closes the commissioning service above (O13). It starts after the
+# session's time stamp, so that session_time.sh never shows more of the start window than the service grants. The
+# command returns once the service serves.
+GRADED="$PWD/online"
+id -u jargrade > /dev/null 2>&1 || { echo "[setup] the image lacks the account jargrade" >&2; exit 1; }
+chown -R root:root "$GRADED"
+chmod -R go-rwx "$GRADED"
+env -i PATH=/opt/venv/bin:/usr/bin:/bin LANG=C.UTF-8 HOME=/nonexistent \
+    /opt/venv/bin/python3 -I -B "$GRADED/graded_service.py" --config "$GRADED/service.json" < /dev/null > /dev/null 2>&1 \
+  || { echo "[setup] the graded episode's service did not come up (/var/lib/arb-online/service.log)" >&2; exit 1; }
+[ -S /run/jarcell-graded/graded.sock ] || { echo "[setup] the graded episode's service has no socket" >&2; exit 1; }
+echo "[setup] graded episode's service listening on /run/jarcell-graded/graded.sock" >&2

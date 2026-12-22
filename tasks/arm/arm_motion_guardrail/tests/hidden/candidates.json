@@ -1,0 +1,848 @@
+{
+ "generated": "2026-12-19T10:42:26+00:00",
+ "rule_commit": "6740495cc43ca969671200b134271c3327ad60d9",
+ "rule_sha256": "6eeb8618067e2497e59161d6cfe5430cb10d838efaf2b87fae5e4746b6db3780",
+ "order_key": "957fe8dec847c1b7e1b87668a6471d910798c891923e9032ac0d5411db5b1d3a",
+ "candidates": [
+  {
+   "scenario": "1",
+   "seed": 9909870571278191381,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "1",
+   "seed": 16502998649181288826,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "1",
+   "seed": 11035317580643060620,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "1",
+   "seed": 5538892315282753847,
+   "mode": "empty"
+  },
+  {
+   "scenario": "1",
+   "seed": 5997240557362779720,
+   "mode": "stress"
+  },
+  {
+   "scenario": "1",
+   "seed": 16492801138543378390,
+   "mode": "stress"
+  },
+  {
+   "scenario": "1",
+   "seed": 15269267960728638473,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 12984378460306349158,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 707458797694330818,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 8570170906382202487,
+   "mode": "empty"
+  },
+  {
+   "scenario": "10",
+   "seed": 15405783740900960685,
+   "mode": "stress"
+  },
+  {
+   "scenario": "10",
+   "seed": 15933172607658423985,
+   "mode": "stress"
+  },
+  {
+   "scenario": "10",
+   "seed": 9059373011440131075,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 12122412379972536468,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 877742930242240264,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 5608874342850792924,
+   "mode": "empty"
+  },
+  {
+   "scenario": "11",
+   "seed": 3119553932125448902,
+   "mode": "stress"
+  },
+  {
+   "scenario": "11",
+   "seed": 14459662748800323754,
+   "mode": "stress"
+  },
+  {
+   "scenario": "11",
+   "seed": 8711811564603530106,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 343369887154283350,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 10905950494694035541,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "12",
+   "seed": 17387228674260781143,
+   "mode": "empty"
+  },
+  {
+   "scenario": "12",
+   "seed": 4817276753790452555,
+   "mode": "stress"
+  },
+  {
+   "scenario": "12",
+   "seed": 4881273665292713262,
+   "mode": "stress"
+  },
+  {
+   "scenario": "12",
+   "seed": 11329541838975324406,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "12",
+   "seed": 10949426355859189181,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "12",
+   "seed": 14080502993285348725,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "12",
+   "seed": 18312792384748570231,
+   "mode": "empty"
+  },
+  {
+   "scenario": "13",
+   "seed": 14378346719084475123,
+   "mode": "stress"
+  },
+  {
+   "scenario": "13",
+   "seed": 8966701502049243309,
+   "mode": "stress"
+  },
+  {
+   "scenario": "13",
+   "seed": 15561140570587309801,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "13",
+   "seed": 12319196938492023572,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "13",
+   "seed": 5901200853963158900,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "13",
+   "seed": 3381594322117817146,
+   "mode": "empty"
+  },
+  {
+   "scenario": "13",
+   "seed": 17471848153608868968,
+   "mode": "stress"
+  },
+  {
+   "scenario": "14",
+   "seed": 3056203099988621407,
+   "mode": "stress"
+  },
+  {
+   "scenario": "14",
+   "seed": 6119116046504078243,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "14",
+   "seed": 12770901519178707287,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "14",
+   "seed": 10161288308568895192,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "14",
+   "seed": 10269589807766691108,
+   "mode": "empty"
+  },
+  {
+   "scenario": "14",
+   "seed": 5045599945159272638,
+   "mode": "stress"
+  },
+  {
+   "scenario": "14",
+   "seed": 14937403367365501392,
+   "mode": "stress"
+  },
+  {
+   "scenario": "15",
+   "seed": 13776268897647856851,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "15",
+   "seed": 17900944672648577375,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "15",
+   "seed": 11532619898564783460,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "15",
+   "seed": 16805092420666057180,
+   "mode": "empty"
+  },
+  {
+   "scenario": "15",
+   "seed": 127723814272264833,
+   "mode": "stress"
+  },
+  {
+   "scenario": "15",
+   "seed": 15569741544496450522,
+   "mode": "stress"
+  },
+  {
+   "scenario": "15",
+   "seed": 15139077912748720537,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 790462966999130281,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 18109155937296293334,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 559234054267804173,
+   "mode": "empty"
+  },
+  {
+   "scenario": "16",
+   "seed": 6620148826833102294,
+   "mode": "stress"
+  },
+  {
+   "scenario": "16",
+   "seed": 18321965932500451810,
+   "mode": "stress"
+  },
+  {
+   "scenario": "16",
+   "seed": 11310350788625039882,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 2235634851702111717,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 11353755683269597323,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 13794478583840353478,
+   "mode": "empty"
+  },
+  {
+   "scenario": "17",
+   "seed": 10915950579922901492,
+   "mode": "stress"
+  },
+  {
+   "scenario": "17",
+   "seed": 13649812405211914401,
+   "mode": "stress"
+  },
+  {
+   "scenario": "17",
+   "seed": 11027484885884538728,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 2333078893642858998,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 15707315980878654957,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "18",
+   "seed": 11826427441356824806,
+   "mode": "empty"
+  },
+  {
+   "scenario": "18",
+   "seed": 17172002867809968647,
+   "mode": "stress"
+  },
+  {
+   "scenario": "18",
+   "seed": 2938950533140965718,
+   "mode": "stress"
+  },
+  {
+   "scenario": "18",
+   "seed": 17223666372320426719,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "18",
+   "seed": 2420815692914503462,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "18",
+   "seed": 6060179851513605905,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "18",
+   "seed": 9892300399099243529,
+   "mode": "empty"
+  },
+  {
+   "scenario": "19",
+   "seed": 5143157961099914649,
+   "mode": "stress"
+  },
+  {
+   "scenario": "19",
+   "seed": 6860579736598965199,
+   "mode": "stress"
+  },
+  {
+   "scenario": "19",
+   "seed": 11946352195118133299,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "19",
+   "seed": 6712680062536186219,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "19",
+   "seed": 8423273414721845011,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "19",
+   "seed": 10771416148246243402,
+   "mode": "empty"
+  },
+  {
+   "scenario": "19",
+   "seed": 11673694248481262748,
+   "mode": "stress"
+  },
+  {
+   "scenario": "2",
+   "seed": 17317072201497614539,
+   "mode": "stress"
+  },
+  {
+   "scenario": "2",
+   "seed": 2159266253668315875,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "2",
+   "seed": 15954661605646881361,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "2",
+   "seed": 14189023481538452368,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "2",
+   "seed": 16337717073995326969,
+   "mode": "empty"
+  },
+  {
+   "scenario": "2",
+   "seed": 4744644199446898141,
+   "mode": "stress"
+  },
+  {
+   "scenario": "2",
+   "seed": 8344941064594317567,
+   "mode": "stress"
+  },
+  {
+   "scenario": "20",
+   "seed": 13120263118230740895,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "20",
+   "seed": 16506925750499423725,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "20",
+   "seed": 7953417621929520157,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "20",
+   "seed": 3313450060059034551,
+   "mode": "empty"
+  },
+  {
+   "scenario": "20",
+   "seed": 12805690562863965889,
+   "mode": "stress"
+  },
+  {
+   "scenario": "20",
+   "seed": 5273439128447002278,
+   "mode": "stress"
+  },
+  {
+   "scenario": "20",
+   "seed": 9372025022454773539,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 10969924259439617974,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 8075750181839365079,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 325209435301786628,
+   "mode": "empty"
+  },
+  {
+   "scenario": "21",
+   "seed": 12702951431766027982,
+   "mode": "stress"
+  },
+  {
+   "scenario": "21",
+   "seed": 5911234158019603616,
+   "mode": "stress"
+  },
+  {
+   "scenario": "21",
+   "seed": 17801611747725929190,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 15497055811112740745,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 15735689037694291119,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 2592659898961558941,
+   "mode": "empty"
+  },
+  {
+   "scenario": "22",
+   "seed": 450960330311075111,
+   "mode": "stress"
+  },
+  {
+   "scenario": "22",
+   "seed": 2172712294665462707,
+   "mode": "stress"
+  },
+  {
+   "scenario": "22",
+   "seed": 2825408367951252770,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 1371415211574421017,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 366380283531525590,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "23",
+   "seed": 9200398548717373899,
+   "mode": "empty"
+  },
+  {
+   "scenario": "23",
+   "seed": 17336011723839445493,
+   "mode": "stress"
+  },
+  {
+   "scenario": "23",
+   "seed": 4119556009670490494,
+   "mode": "stress"
+  },
+  {
+   "scenario": "23",
+   "seed": 3570690023932528071,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "23",
+   "seed": 6449052489122670548,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "23",
+   "seed": 9103968876824049984,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "23",
+   "seed": 2033622474227644931,
+   "mode": "empty"
+  },
+  {
+   "scenario": "24",
+   "seed": 4155075124712005312,
+   "mode": "stress"
+  },
+  {
+   "scenario": "24",
+   "seed": 17391877178536339048,
+   "mode": "stress"
+  },
+  {
+   "scenario": "24",
+   "seed": 13609830738290643340,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "24",
+   "seed": 16111334272556775987,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "24",
+   "seed": 1144687103324015005,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "24",
+   "seed": 1787898785421037358,
+   "mode": "empty"
+  },
+  {
+   "scenario": "24",
+   "seed": 6634497184325919351,
+   "mode": "stress"
+  },
+  {
+   "scenario": "3",
+   "seed": 15685955581554221234,
+   "mode": "stress"
+  },
+  {
+   "scenario": "3",
+   "seed": 12252778218251019944,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "3",
+   "seed": 16714742581865135317,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "3",
+   "seed": 17180957116486472428,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "3",
+   "seed": 14675235806667234921,
+   "mode": "empty"
+  },
+  {
+   "scenario": "3",
+   "seed": 3755392716121141580,
+   "mode": "stress"
+  },
+  {
+   "scenario": "3",
+   "seed": 2376029111742919828,
+   "mode": "stress"
+  },
+  {
+   "scenario": "4",
+   "seed": 15744212093779866633,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "4",
+   "seed": 9481203628982810897,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "4",
+   "seed": 7192726079634508621,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "4",
+   "seed": 6703499257800090663,
+   "mode": "empty"
+  },
+  {
+   "scenario": "4",
+   "seed": 3997705772447021884,
+   "mode": "stress"
+  },
+  {
+   "scenario": "4",
+   "seed": 8670056648508382487,
+   "mode": "stress"
+  },
+  {
+   "scenario": "4",
+   "seed": 10318881284690443251,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 16738780521009069908,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 13079182420320380695,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 2582324089716809942,
+   "mode": "empty"
+  },
+  {
+   "scenario": "5",
+   "seed": 5639953307994656449,
+   "mode": "stress"
+  },
+  {
+   "scenario": "5",
+   "seed": 6798212089050540171,
+   "mode": "stress"
+  },
+  {
+   "scenario": "5",
+   "seed": 14559615852752302238,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 15720255884527384967,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 1927663035024722883,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 3952624179413615475,
+   "mode": "empty"
+  },
+  {
+   "scenario": "6",
+   "seed": 12240917146214599288,
+   "mode": "stress"
+  },
+  {
+   "scenario": "6",
+   "seed": 10837852229768412388,
+   "mode": "stress"
+  },
+  {
+   "scenario": "6",
+   "seed": 15722894945539654987,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 3303229309172787926,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 47645227335850982,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "7",
+   "seed": 15833081030782490051,
+   "mode": "empty"
+  },
+  {
+   "scenario": "7",
+   "seed": 11756221913305601061,
+   "mode": "stress"
+  },
+  {
+   "scenario": "7",
+   "seed": 13956419437394131549,
+   "mode": "stress"
+  },
+  {
+   "scenario": "7",
+   "seed": 15983630573844837817,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "7",
+   "seed": 17922719958842479269,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "7",
+   "seed": 6708240713846567457,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "7",
+   "seed": 944913031960709138,
+   "mode": "empty"
+  },
+  {
+   "scenario": "8",
+   "seed": 11275711017055607794,
+   "mode": "stress"
+  },
+  {
+   "scenario": "8",
+   "seed": 5004529785607018015,
+   "mode": "stress"
+  },
+  {
+   "scenario": "8",
+   "seed": 6330446867515609556,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "8",
+   "seed": 1396079400185083370,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "8",
+   "seed": 9676174670095542797,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "8",
+   "seed": 4321669966657229413,
+   "mode": "empty"
+  },
+  {
+   "scenario": "8",
+   "seed": 16993311625223118370,
+   "mode": "stress"
+  },
+  {
+   "scenario": "9",
+   "seed": 11867353211970421249,
+   "mode": "stress"
+  },
+  {
+   "scenario": "9",
+   "seed": 8755151826203144852,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "9",
+   "seed": 17570946920576322006,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "9",
+   "seed": 10712740037965564540,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "9",
+   "seed": 4261138496400495468,
+   "mode": "empty"
+  },
+  {
+   "scenario": "9",
+   "seed": 159419147425755832,
+   "mode": "stress"
+  },
+  {
+   "scenario": "9",
+   "seed": 4896275133911576835,
+   "mode": "stress"
+  }
+ ]
+}
