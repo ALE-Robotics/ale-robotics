@@ -18,6 +18,8 @@ grader, this tool never repeats a step (the grader's repeated-`t` queries are ex
 """
 
 import argparse
+from contextlib import contextmanager, suppress
+import signal
 import base64
 import json
 import math
@@ -29,6 +31,8 @@ import time
 import numpy as np
 
 SOCKET = "/run/dexcell/practice.sock"
+READY_TIMEOUT_S = 40.0
+REPLY_TIMEOUT_S = 10.0
 PERIOD = 0.02
 LATE_LIMIT = 5
 
@@ -69,6 +73,35 @@ def check_action(reply):
     return action
 
 
+@contextmanager
+def time_limit(seconds):
+    """Bound a complete blocking exchange on the practice launcher's main thread."""
+    def expired(signum, frame):
+        raise TimeoutError(f"controller did not respond within {seconds:g} s")
+
+    previous = signal.signal(signal.SIGALRM, expired)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, seconds)
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+@contextmanager
+def controller_process(proc):
+    """Clean up the controller and its children even on a failed handshake."""
+    try:
+        yield proc
+    finally:
+        with suppress(ProcessLookupError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
+        proc.stdout.close()
+        with suppress(BrokenPipeError):
+            proc.stdin.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--submission", default=os.path.expanduser("~/submission"))
@@ -76,88 +109,85 @@ def main():
     ap.add_argument("--log", default="", help="write every step's proprioception and your action to this .jsonl")
     a = ap.parse_args()
     proc = subprocess.Popen(["bash", "run.sh"], cwd=a.submission, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            text=True, bufsize=1)
+                            text=True, start_new_session=True, bufsize=1)
 
-    def read_reply():
-        raw = proc.stdout.buffer.readline((1 << 20) + 1)
-        if len(raw) > 1 << 20:
-            raise RuntimeError("reply exceeds 1048576 bytes")
-        return raw.decode("utf-8")
+    with controller_process(proc):
+        def read_reply():
+            raw = proc.stdout.buffer.readline((1 << 20) + 1)
+            if len(raw) > 1 << 20:
+                raise RuntimeError("reply exceeds 1048576 bytes")
+            return raw.decode("utf-8")
 
-    def ask(msg, timed=False):
-        text = json.dumps(msg) + "\n"
-        started = time.monotonic()
-        proc.stdin.write(text)
-        proc.stdin.flush()
-        while True:
-            line = read_reply()
-            if not line:
-                raise RuntimeError("your controller exited")
-            elapsed = time.monotonic() - started
-            if line.strip():
-                reply = json.loads(line)
-                return (reply, elapsed) if timed else reply
+        def ask(msg, timed=False):
+            text = json.dumps(msg) + "\n"
+            with time_limit(REPLY_TIMEOUT_S):
+                started = time.monotonic()
+                proc.stdin.write(text)
+                proc.stdin.flush()
+                while True:
+                    line = read_reply()
+                    if not line:
+                        raise RuntimeError("your controller exited")
+                    elapsed = time.monotonic() - started
+                    if line.strip():
+                        reply = json.loads(line)
+                        return (reply, elapsed) if timed else reply
 
-    logf = None
-    try:
-        t0 = time.time()
-        while True:
-            line = read_reply()
-            if not line:
-                raise SystemExit("your controller exited before READY")
-            if line.strip() == "READY":
-                break
-        print("READY after %.1fs" % (time.time() - t0))
-        cell = PracticeCell()
-        r = cell.call("reset")
-        print("practice runs left after this one:", r["runs_left"])
-        obs, done, frames, times, late, missed = r["obs"], False, [], [], 0, 0
-        logf = open(a.log, "w") if a.log else None
-        ack = ask({"type": "reset"})
-        if not isinstance(ack, dict) or ack.get("ok") is not True:
-            raise RuntimeError("expected a successful reset acknowledgement")
-        prev = r["hold"]  # the action in force before your first reply: the home pose, open fingers (as the grader)
-        k = 0
-        while not done:
-            if a.video:
-                frames.append(np.concatenate([decode(obs["img_side"]), decode(obs["img_head"])], 1))
-            rep, el = ask({"type": "act", "t": k, "obs": obs}, timed=True)
-            times.append(el)
-            action = check_action(rep)
-            n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)
-            if n_late >= LATE_LIMIT:
-                missed += 1
-                steps = [prev] * LATE_LIMIT
-            else:
-                late += n_late > 0
-                steps = [prev] * n_late + [action]
-                prev = action
-            if logf:
-                logf.write(json.dumps({"t": k, "obs": {kk: v for kk, v in obs.items() if not kk.startswith("img_")},
-                                       "action": action, "reply_s": el}) + "\n")
-            for act in steps:
-                r = cell.call("step", action=act)
-                k += 1
-                if r["throw"] is not None:
-                    print("throw:", json.dumps(r["throw"]), flush=True)
-                done = r["done"]
-                if done:
-                    break
-                obs = r["obs"]
-        res = cell.call("close")
+        logf = None
         try:
-            ask({"type": "close"})
-        except Exception:  # noqa: BLE001
-            pass
-    finally:
-        if logf is not None:
-            logf.close()
-        proc.terminate()
-        try:
-            proc.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+            t0 = time.time()
+            with time_limit(READY_TIMEOUT_S):
+                while True:
+                    line = read_reply()
+                    if not line:
+                        raise SystemExit("your controller exited before READY")
+                    if line.strip() == "READY":
+                        break
+            print("READY after %.1fs" % (time.time() - t0))
+            cell = PracticeCell()
+            r = cell.call("reset")
+            print("practice runs left after this one:", r["runs_left"])
+            obs, done, frames, times, late, missed = r["obs"], False, [], [], 0, 0
+            logf = open(a.log, "w") if a.log else None
+            ack = ask({"type": "reset"})
+            if not isinstance(ack, dict) or ack.get("ok") is not True:
+                raise RuntimeError("expected a successful reset acknowledgement")
+            prev = r["hold"]  # the action in force before your first reply: the home pose, open fingers (as the grader)
+            k = 0
+            while not done:
+                if a.video:
+                    frames.append(np.concatenate([decode(obs["img_side"]), decode(obs["img_head"])], 1))
+                rep, el = ask({"type": "act", "t": k, "obs": obs}, timed=True)
+                times.append(el)
+                action = check_action(rep)
+                n_late = max(0, int(math.ceil(el / PERIOD - 1e-9)) - 1)
+                if n_late >= LATE_LIMIT:
+                    missed += 1
+                    steps = [prev] * LATE_LIMIT
+                else:
+                    late += n_late > 0
+                    steps = [prev] * n_late + [action]
+                    prev = action
+                if logf:
+                    logf.write(json.dumps({"t": k, "obs": {kk: v for kk, v in obs.items() if not kk.startswith("img_")},
+                                           "action": action, "reply_s": el}) + "\n")
+                for act in steps:
+                    r = cell.call("step", action=act)
+                    k += 1
+                    if r["throw"] is not None:
+                        print("throw:", json.dumps(r["throw"]), flush=True)
+                    done = r["done"]
+                    if done:
+                        break
+                    obs = r["obs"]
+            res = cell.call("close")
+            try:
+                ask({"type": "close"})
+            except Exception:  # noqa: BLE001
+                pass
+        finally:
+            if logf is not None:
+                logf.close()
     credits = [t["credit"] for t in res["throws"]]
     print("credits:", credits, "-> mean %.3f" % (sum(credits) / max(len(credits), 1)))
     tt = np.array(times) * 1e3
