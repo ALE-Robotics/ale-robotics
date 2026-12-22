@@ -332,7 +332,14 @@ class RearWork:
             self._room_to_push(side, o - ax * 0.010 - Rs_new @ off, q, self.last_rec.get("arm_qN"))
         clearance = 0.085 if kind == "psu" else 0.03
         s_pre = max(0.05, P.KINDS[kind]["travel"] + clearance)              # square to the port outside it first
-        S.arm_to(side, o + ax * s_pre - Rs_new @ off, q, self.last_rec.get("arm_qN"), check_held=False)
+        if kind == "psu":
+            # Lower the long case along the aisle side before aligning it with the inlet.
+            # A joint-space reach from the upright carry pose can swing it across the fibre panel.
+            aisle = o + ax * (s_pre + 0.095) - Rs_new @ off
+            S._stream_pose(side, aisle, q, v_max=0.18)
+            S._stream_pose(side, o + ax * s_pre - Rs_new @ off, q, v_max=0.10)
+        else:
+            S.arm_to(side, o + ax * s_pre - Rs_new @ off, q, self.last_rec.get("arm_qN"), check_held=False)
         cmd = S.site(side)
         if self.debug:
             pa = c.d.xmat[b].reshape(3, 3) @ np.asarray(P.KINDS[kind]["axis"], float)

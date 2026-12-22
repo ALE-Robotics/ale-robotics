@@ -48,11 +48,15 @@ def _seated_power_cord(inlet, outlet, slot, feed_side):
     """Dress a seated cord above or below its PSU row before turning towards the PDU."""
     x, y, z = inlet
     row_side = 1 if slot < H.PSUS // 2 else -1
-    outside_z = z + row_side * (H.PSU_H / 2 + 0.012)
-    outside_x = feed_side * (psu_xz(0)[0] + H.PSU_W / 2 + 0.010)
+    # The two feeds have three depth lanes each. Cords to the lower PDU outlets
+    # run farther out along the plug direction so neighbouring cords can cross in projection.
+    lane = (H.PSUS - 1 - slot) // 2
+    depth = 0.032 * lane
+    outside_z = z + row_side * (0.034 + 0.0015 * (slot % 3))
+    outside_x = feed_side * (0.128 + 0.004 * lane)
     corners = np.array([(x, y + 0.046, z),
-                        (x + feed_side * 0.017, y + 0.053, outside_z),
-                        (outside_x, y + 0.099, outside_z), outlet])
+                        (x + feed_side * 0.017, y + 0.053 + depth, outside_z),
+                        (outside_x, y + 0.062 + depth, outside_z), outlet])
     # Round the two bends inside their adjacent straight runs. Never sweep back into a service bay.
     points = [corners[0]]
     for start, bend, stop in zip(corners, corners[1:], corners[2:]):
