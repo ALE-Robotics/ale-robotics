@@ -464,7 +464,10 @@ class Clips:
         u = C - A
         L = float(np.linalg.norm(u))
         u /= L
-        if abs(float(u[2])) < math.cos(math.radians(CLIPS[tool]["tilt_deg"])):
+        # The pan hangs lip down: its local x points from the lip to the back wall.
+        # Its handle is built at a 28 degree angle to that axis.
+        vertical = float(R[2, 0]) if tool == "crumb_pan" else abs(float(u[2]))
+        if vertical < math.cos(math.radians(CLIPS[tool]["tilt_deg"])):
             return False
         jaw = self.anchor(tool)
         s = float((jaw - A) @ u)
