@@ -2784,6 +2784,12 @@
     "spec_hash": "sha256:b3c6df02c6687dea5949ed462e45c6709ec6e489230bd3682d38ae8b5595d1e5"
   },
   {
+    "content_digest": "sha256:fadef49f4dbfa3bab82650842d9bd4fc754c942f5029b20288b102df80d2684e",
+    "since": "2026-12-21T15:52:19Z",
+    "slug": "rov_final_assembly_and_trim_single_arm",
+    "spec_hash": "sha256:2c7f9a75663d717e5e4f50de402bb3199e064d5ec01946174f15efdf46e9dd48"
+  },
+  {
     "content_digest": "sha256:7ec9e440c8356d8870f2b4d32af24cbde412bc1e80a4781c381885b33031eeb8",
     "since": "2026-12-19T17:55:24Z",
     "slug": "rov_final_assembly_and_trim_single_arm",
