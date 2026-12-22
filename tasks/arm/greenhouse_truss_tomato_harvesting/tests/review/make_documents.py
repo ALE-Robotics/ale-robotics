@@ -669,6 +669,7 @@ def site_interface(C):
         i times the pitch to that plus the patch's side, and y likewise with j; the black card reaches the margin beyond
         the patches. $seen A wrist frame's `pose` is the wrist camera's nominal pose when the frame was taken: the
         flange's pose at the measured joint angles times the nominal mounting. It does not contain the unit's offset.""")
+    d.p("The supplied overview_calibration.py accepts ordinary decoded overview images in OpenCV BGR order and the contents of site.json. For each row, solve_mount(images, site) uses the printed checkerboard and colour card to calibrate the mounting. With this mounting, cart_position(image, site, mount) reports rail travel in metres and the number of qualifying surveyed markers. Either operation returns None when the image evidence is insufficient.")
     d.p("**The colour card's patches** are matt; each one's diffuse reflectance (linear RGB) is:")
     d.raw(table(["patch (i, j)", "red", "green", "blue"],
                 [["(%d, %d)" % (n % cc["patches"][0], n // cc["patches"][0])] + [g(v) for v in a] for n, a in enumerate(cc["albedo"])]))

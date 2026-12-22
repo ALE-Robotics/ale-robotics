@@ -254,6 +254,11 @@ the plate about 1.7 m away (a square about 11 pixels wide), the card about 1.9 m
 A wrist frame's `pose` is the wrist camera's nominal pose when the frame was taken: the flange's pose at the measured
 joint angles times the nominal mounting. It does not contain the unit's offset.
 
+The supplied overview_calibration.py accepts ordinary decoded overview images in OpenCV BGR order and the contents of
+site.json. For each row, solve_mount(images, site) uses the printed checkerboard and colour card to calibrate the
+mounting. With this mounting, cart_position(image, site, mount) reports rail travel in metres and the number of
+qualifying surveyed markers. Either operation returns None when the image evidence is insufficient.
+
 **The colour card's patches** are matt; each one's diffuse reflectance (linear RGB) is:
 
 | patch (i, j) | red | green | blue |
