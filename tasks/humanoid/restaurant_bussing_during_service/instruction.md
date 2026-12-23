@@ -95,8 +95,10 @@ code (`exec` / `eval` / `compile` of a non-literal) and start no other program, 
 weight file (a name ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5` or `.pb`) and is at most 60 MB,
 and no process of the program outlives its episode. A safety violation zeros the shift (cell_manual.md section 10).
 
-The simulator checks contact above 150 N on a robot link other than the hands for 0.2 s, release of a loose
-object above 1.5 m/s, and an unheld loose object moving above 4 m/s after a 2 s grace period following release. Guest contact above 5 N for 30 ms also zeros the shift.
+Robot contact zeros the shift if the largest non-hand link force exceeds 150 N on each of 20 consecutive
+10 ms ticks (0.2 s). The link can change between ticks. See cell_manual.md section 10 for force aggregation.
+Other violations include releasing a loose object above 1.5 m/s, an unheld loose object moving above 4 m/s
+after a 2 s grace period following release, and guest contact above 5 N for 30 ms.
 
 `service_score` = the mean over the 3 shifts (three fixed hidden shifts) of the checklist's credit less the damage
 charges, / 10, read from the dining room's state when the shift ends (a program that stops early is scored then; the

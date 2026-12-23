@@ -132,7 +132,20 @@ def _check_panel(task):
     physics = "tests/bistro_cell/physics.py"
     assert repair["historical"]["physics_sha256"] == PINS[physics]
     assert repair["historical"]["official_receipt_sha256"] == PINS["tests/hidden/v3_official_receipt.json"]
-    active_pins = {**PINS, physics: repair["successor"]["physics_sha256"]}
+    # The safety clarification changes only the manual entry in the historical manifest.
+    manifest = "tests/given_hashes.json"
+    manual = "given/cell/cell_manual.md"
+    current = "0ae45f88fcb6bcdbd61e1c5df382274d69e0a82290558ca346b3b491f7d82461"
+    previous = "bfaa2f32ffbd2f9fd88121903d487d5c03f6e691c26ef3a669e2d80b74b0f4f9"
+    raw = (task / manifest).read_bytes()
+    assert json.loads(raw)[manual] == current and raw.count(current.encode()) == 1
+    historical = raw.replace(current.encode(), previous.encode())
+    assert hashlib.sha256(historical).hexdigest() == PINS[manifest]
+    for folder in ("environment/setup/payload", "tests/setup_payload"):
+        path = task / folder / manual
+        assert not path.is_symlink() and hashlib.sha256(path.read_bytes()).hexdigest() == current
+    active_pins = {**PINS, physics: repair["successor"]["physics_sha256"],
+                   manifest: "0e450da1f0dbb93af5316881680e8a858bab1decf5323684d8c7d96375055613"}
     for name, expected in active_pins.items():
         path = task / name
         assert not path.is_symlink(), name

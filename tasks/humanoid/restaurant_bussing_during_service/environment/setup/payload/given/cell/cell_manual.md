@@ -249,7 +249,11 @@ reported, only drawn in the camera images.
 
 ## 10. Safety (a violation makes the episode score 0; the episode goes on)
 
-* a robot link other than the hands pressing on anything with more than 150 N for 0.2 s;
+* robot contact above 150 N for 20 consecutive 10 ms ticks (0.2 s). Each tick, the simulator sums the
+  magnitudes of normal contact forces separately for each non-hand robot link and takes the largest sum.
+  It handles guest contacts separately. The link with the largest sum can change between ticks.
+  A maximum of 150 N or less resets the counter. For example, 10 ticks over the limit on one forearm
+  immediately followed by 10 over the limit on the other trigger a violation.
 * a loose object let go of (or slipping) while moving faster than 1.5 m/s (thrown);
 * a loose object not held, and not let go of in the last 2 s, moving faster than 4 m/s (struck);
 * **anything touching a guest** (the robot, what it holds, the cart it pushes) with more than 5 N for 30 ms.
