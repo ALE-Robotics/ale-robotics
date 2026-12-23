@@ -21,10 +21,10 @@ cell steps while it is answered; the robot holds its commands meanwhile): `order
 
 `cell.mine("plan")` returns a JSON object. On success, `switches` maps each switch ID
 to an object with `title` (string), `xy_drawing` (an array of two numbers, x then y)
-and `loads` (an array of load IDs). The two arrays `power_cut_before_discharge` and
+and `loads` (an array of downstream switch or load IDs). The two arrays `power_cut_before_discharge` and
 `power_restore_order` contain switch IDs. Use those IDs as keys in `switches`.
 
-`loads_drawing` maps each load ID to an array of two numbers, x then y.
+`loads_drawing` maps each terminal load ID to an array of two numbers, x then y.
 `mixing_point.hook_drawing` contains three numbers, x, y and z. These coordinates
 are nominal drawing positions. Installation tolerances still apply.
 
