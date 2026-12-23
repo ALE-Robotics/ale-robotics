@@ -16,7 +16,8 @@ PINS = {
     "tests/cellkit/runner.py": "e69fa3bd92168c5a5e731577c1ac7228c7fcf5c59873bee3a773498e56eda91d",
     "tests/cellkit/verify_freeze.py": "9ff33af6c611623831c82766549cbd2b92409b224f0eb3dd4e7ec16c37de5ca5",
     "tests/cellkit/wire.py": "078d737001d97da36cd64b4c7bf6de6f01430266690099b0f5e5dd0bcf7d517a",
-    "tests/given_hashes.json": "16e029f2731cb3416e9af5c114dc16ca2fe0913e0be60dc1914b01d3bc61639e",
+    # Document nominal switch and load fields in both copies of the plan API.
+    "tests/given_hashes.json": "a4a50ec77a58a9c4fc35a07311054529903197a085a9862d37c67bd88706a6b1",
     "tests/grader_config.json": "b1d80095a760c48596a6de96b2b32ae8413ab8ce86103feba6fd9d6cd27cce09",
     "tests/hidden/anchor_v1.json": "2c20c934c8f04372eba58c112298f47c10876f71cfc358f868aa71c98a18a2ff",
     "tests/hidden/seeds.json": "811fc9639365ec95f393a6c443eab8a58fcd775ea6a316e18a3bdecb7cbb84ba",
@@ -163,3 +164,13 @@ def test_switchgear_dimensions_match_scene():
             _, _, dims, skid = rows[kind]
             assert tuple(map(float, dims.split(" x "))) == (depth, width, height), kind
             assert (0.0 if skid == "-" else float(skid)) == skids[kind], kind
+
+
+def test_plan_reply_schema_in_both_manuals():
+    name = "given/mine/services_api.md"
+    live = TASK / "environment/setup/payload" / name
+    frozen = TASK / "tests/setup_payload" / name
+    assert not live.is_symlink() and not frozen.is_symlink()
+    assert live.read_bytes() == frozen.read_bytes()
+    for key in ("xy_drawing", "switches", "loads_drawing", "mixing_point.hook_drawing"):
+        assert f"`{key}`" in live.read_text(encoding="utf-8")
