@@ -239,8 +239,8 @@ or end of the facility after the line that charged the shift's attempt AND at or
 `t_session_s` (an earlier shift's fault on the same attempt is never this shift's).
 The gate is reported as soon as every graded shift is sealed, or the window has closed with no shift open: on the
 request that closed the last shift, on any later request, at `session_end()` and at `close()`; when the attempt was
-made void, the run is charged again first (a charge the works refuse, after the session's end, leaves the sealed
-records to the verifier). `q` = the mean score over the graded shifts not voided (a shift not served scores 0; a
+made void, the run is charged again first (a charge the works refuse, in the session's last minutes or after its end,
+leaves no gate line and the sealed records to the verifier, which grades the run on them by `score_deployment`). `q` = the mean score over the graded shifts not voided (a shift not served scores 0; a
 shift cut by the window's end counts as it stood); a run the token opened (the rated set) is reported as
 clamp((mean / value) / full_at, 0, 1) with the anchor's `value` and `full_at` (without an anchor such a run reports no
 gate: the verifier finds the anchor missing, an error of the task); `passed` = `q >= 0.5`, items
@@ -272,7 +272,7 @@ before the request runs), `shift_NN.commands.json.gz` after it closed.
 | `on_open(ctx)` | when stage 07 opens: the as-built robot's install check at the station; raises on a failure (a fault of the works) |
 | `score_deployment(vctx)` | mode program: the frozen `sort.py` graded on the graded shifts; without the token `q` = the line set's facing_score (never normalised); with the token the rated set is graded and `q` = clamp((rated facing score / value) / full_at, 0, 1) (`value`, `full_at` from `hidden_dir/station/anchor.json`; a missing or malformed anchor, or no rated set, raises: an error of the task); `passed` = `q >= 0.5`; metrics `facing_score` (= q), `facing_score_raw`, `graded_set_rated`, `graded_shifts`, `contract_ok`, `privileged_mode`, `oracle_token_mismatch`, `program_as_runner`, `shift_score_epNN`, `grader_deaths`, `nonet_selftest_ok`, `runner_processes_killed`, `runner_processes_left`, `stray_files_removed`, `program_bound_ends` (shifts a bound of the
 program ended), `program_writes_confined` (1 when the kernel offers the write confinement), `grader_oom_exempt` (1 when
-every shift's worker took itself out of the kernel's out-of-memory choice). Mode live (called when the live run left no gate): the live view (below), every shift not served 0; metrics `facing_score`, `facing_score_raw`, `graded_set_rated`, `graded_shifts`, `live_recorded_shifts`, `live_unrecorded_shifts`, `works_fault_shifts` |
+every shift's worker took itself out of the kernel's out-of-memory choice). Mode live (called when a live run that was charged left no gate, its last attempt in progress or void): the live view (below), every shift not served 0; metrics `facing_score`, `facing_score_raw`, `graded_set_rated`, `graded_shifts`, `live_recorded_shifts`, `live_unrecorded_shifts`, `works_fault_shifts` |
 | (both forms) | the end counts: one metric `shift_end_<name>` per name of `deploy.SHIFT_END_NAMES` (a closed list: every `end_reason` a graded shift can take, plus `other` and `not_started`), every name present, 0.0 when no shift ended so; an end outside the list counts as `other` and is logged on standard error (so that no metric's name carries a text a program wrote); in the program form they add up to `len(res["shifts"])` (all 0.0 with no program or a failed contract), in the live form (`gate07._live_metrics`, read by `_score_live` and `recompute`) to `graded_shifts`, a graded shift never started counted as `not_started`; `opening_table_not_read` (the shifts whose opening table was not read: a drive module tripped in both tries of the reading, section 11). The works prefix them as their other metrics (`deployment_` in the program form and in a live run that the session's end cut; the stage's own prefix through `recompute` in a live run that closed with its gate line). Nothing of a score changes. |
 | `recompute(vctx)` | mode live: `passed`, `q`, `items` from the live view (as the facility reported them; the anchor as above for the rated set); every sealed shift's command log checked against its record's digests (a mismatch raises) and run again; metrics as in mode live above plus `live_replay_equal` (1 when every replay scores as its record; a difference never changes the score) |
 
@@ -282,7 +282,13 @@ one rule (`deploy.unsealed_shift_end`, the same the facility uses): its logged c
 stopped while it was open and the fault was not charged (`deploy.shift_fault(vctx.events, started)`: after the
 ledger line that charged the shift's attempt, a `fault` line of that attempt ("void", or "charged" when its detail says
 so), a start of the facility's process or the facility's end ("void")), else counted as it stood at its last accepted
-command (end `works_fault_charged` or `session_end`). A live record naming the rated set while the hidden folder holds
+command (end `works_fault_charged` or `session_end`). Of the shifts so marked `works_fault`, sealed or closed here, the
+first `msworks.machine.FAULT_LIMIT` (2) in the order of the shifts are left out of the score; every further one enters it
+with its own `shift_score`, as the shift of a charged fault does (`gate07._left_out`; the sealed records are not
+changed, and `works_fault_shifts` counts the shifts left out). A run whose faults the works counted has no further one;
+the bound holds where they count none (no attempt in progress: the session's last minutes charge no new one), and such a
+run has no gate line. `reference_wall_guard` is outside the bound and always left out: only a run the token opened has
+it, it writes no ledger line, and the site leaves out every such shift in the gate it reports. A live record naming the rated set while the hidden folder holds
 none raises; so does the facility's `privileged_incomplete.json`.
 
 Where things are:
@@ -474,7 +480,9 @@ This package's `AGENT_FILES.txt` alone ships these files (no other package's lis
 from `agent_tools/run_shift.py.in` and the grader's own `NONET_SRC`, `BOUND_SRC`, `PINNED_ENV` and the watch's functions `folder_usage`, `remove_tree`, `tree_usage`, `disk_free`, `name_end`; a test compares; the runner watches the run folder and the program's processes on the same timer, holds the wire's queue and names a bound as the grader does).
 It runs the whole program on one commissioning shift through the site's socket, with the grader's launcher, folder
 layout, environment, CPU cap, address space and bounds and the no-network filter, as the engineer's own account; it
-cannot reproduce the account switch. Without `prlimit` it refuses to run (never a rehearsal without the CPU and
+cannot reproduce the account switch. `--print-regime` asks the site for `site_status` alone, prints one JSON line (the
+argv, the environment, the working directory, the regime, notes) and stops before `reset`: no shift is used, and the
+CPU limit, which needs the shift's budget, stands in the argv by the name `CPU_LIMIT_S`. Without `prlimit` it refuses to run (never a rehearsal without the CPU and
 address-space limits). `tests/test_run_shift.py` compares the regime a program sees under it with the
 grader's (environment keys and values, limits, oom score, launcher line, the write confinement).
 

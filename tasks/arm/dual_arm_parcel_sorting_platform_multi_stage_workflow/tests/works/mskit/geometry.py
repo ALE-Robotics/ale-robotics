@@ -142,6 +142,22 @@ def check_canonical_stl(path, max_bytes=64 << 20):
     return None
 
 
+def _raise_if_refused(e):
+    """a refused allocation that a library raised as another exception (gateutil.allocation_refused) leaves as
+    MemoryError, the works' memory limit: never a finding about the file"""
+    from . import gateutil
+    if gateutil.allocation_refused(e):
+        raise MemoryError(str(e)[:200])
+
+
+def _library_words(e, limit):
+    """" (<the first line of a library's message, its first `limit` characters>)" where an item may show it
+    (gateutil.shown_message: no path in it), else "" """
+    from . import gateutil
+    msg = gateutil.shown_message((str(e).splitlines() or [""])[0][:limit])
+    return " (%s)" % msg if msg else ""
+
+
 def piece_problem(mesh):
     """None when a collision piece is a usable convex body (at least four points not in one plane, a hull of positive
     volume), else what is wrong"""
@@ -156,7 +172,8 @@ def piece_problem(mesh):
     except MemoryError:
         raise                   # the works' memory limit: never a default
     except Exception as e:  # noqa: BLE001 - qhull refuses flat or degenerate point sets
-        return "its points span no volume (%s)" % str(e).splitlines()[0][:80]
+        _raise_if_refused(e)
+        return "its points span no volume" + _library_words(e, 80)
     if not (h.volume > 1e-12):
         return "its convex hull has no volume (%.3g m^3)" % h.volume
     return None
@@ -170,7 +187,8 @@ def _load_step(path):
     except MemoryError:
         raise                   # the works' memory limit: never a default
     except Exception as e:  # noqa: BLE001 - the STEP reader's refusal of the file
-        raise MeshError("the STEP reader cannot read the file (%s)" % str(e).splitlines()[0][:120] if str(e) else "the STEP reader cannot read the file")
+        _raise_if_refused(e)
+        raise MeshError("the STEP reader cannot read the file" + _library_words(e, 120))
     shapes = wp.vals()
     if not shapes:
         raise MeshError("no solid in the STEP file")
@@ -676,7 +694,8 @@ def clip_hull_above(h, z0):
         c = trimesh.convex.convex_hull(pts)
     except MemoryError:
         raise                   # the works' memory limit: never a default
-    except Exception:  # noqa: BLE001 - a flat remainder: no piece
+    except Exception as e:  # noqa: BLE001 - a flat remainder: no piece
+        _raise_if_refused(e)
         return None
     if not (float(c.volume) > 1e-10):
         return None

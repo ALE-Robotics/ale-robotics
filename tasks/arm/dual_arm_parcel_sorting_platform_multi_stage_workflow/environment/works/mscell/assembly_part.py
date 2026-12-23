@@ -20,7 +20,10 @@ The result keeps what may be printed apart from what stays with the works:
   result["public"] = {"passed", "findings": [{"rule", "rule_id", "unit", "mate", "condition", "value", "numbers",
                       "limit"}], "units": [one row per loose unit in mate order: {"unit", "judged", "passed",
                       "condition", "value", "reason"}], "not_judged": [unit], "jig": {mate: {"state", "locked",
-                      "penetration_mm", "drift_mm", "drift_deg"}}, "notes": [row of `notes.NOTE_KEYS`], "cpu_s"}
+                      "penetration_mm", "pre_contact_mm", "drift_mm", "drift_deg", "earlier_not_fastened" (the mates
+                      before it that were not fastened at their design positions when its insertion began), "end_note"
+                      (of a mate that did not fasten: what else the end of the jig's wait shows, or None)}},
+                      "notes": [row of `notes.NOTE_KEYS`], "cpu_s"}
   result["hidden"] = {"plan", "plan_report", "rests", "world", "cost"}
 `on_unit(row)` is called with each unit's row of "units" as soon as the blocking part has judged it.
 """
@@ -31,7 +34,7 @@ __all__ = ["review", "PUBLIC_KEYS", "FINDING_KEYS", "UNIT_KEYS", "JIG_KEYS", "HI
 PUBLIC_KEYS = ("passed", "findings", "units", "not_judged", "jig", "notes", "cpu_s")
 FINDING_KEYS = ("rule", "rule_id", "unit", "mate", "condition", "value", "numbers", "limit")
 UNIT_KEYS = ("unit", "judged", "passed", "condition", "value", "reason")
-JIG_KEYS = ("state", "locked", "penetration_mm", "drift_mm", "drift_deg")
+JIG_KEYS = ("state", "locked", "penetration_mm", "pre_contact_mm", "drift_mm", "drift_deg", "earlier_not_fastened", "end_note")
 HIDDEN_KEYS = ("plan", "plan_report", "rests", "world", "cost")
 
 
@@ -56,8 +59,6 @@ def _finding(f, check=None):
     k = kc_finding(rule, f)
     out = {"rule": rule, "rule_id": RULE_IDS.get(rule, "B9"), "unit": f.get("unit"), "mate": f.get("mate"),
            "condition": _condition(dict(f, rule=rule)), "value": k["value"], "numbers": f.get("numbers"), "limit": f.get("limit")}
-    if out["numbers"] is None and f.get("depth_mm") is not None:
-        out["numbers"] = {"depth_mm": f["depth_mm"]}
     return out
 
 
@@ -76,7 +77,8 @@ def _jig_public(jr):
     for mid, r in (jr.get("mates") or {}).items():
         dr = r.get("drift_after") or {}
         out[mid] = {"state": r.get("state"), "locked": bool(r.get("achieved")), "penetration_mm": r.get("penetration_mm"),
-                    "drift_mm": dr.get("mm"), "drift_deg": dr.get("deg")}
+                    "pre_contact_mm": r.get("pre_contact_mm"), "drift_mm": dr.get("mm"), "drift_deg": dr.get("deg"),
+                    "earlier_not_fastened": list(r.get("earlier_not_fastened") or []), "end_note": r.get("end_note")}
     return out
 
 
