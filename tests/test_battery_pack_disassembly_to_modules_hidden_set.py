@@ -11,7 +11,9 @@ FROZEN = {
     "tests/hidden/packs.json": "21b0570ced22f315a5a1348964602ef86209694b0302e901712f89307c2345b3",
     "tests/hidden/selection.json": "4a156eab924a2c3dd5ae329b4deaa639be37209c8348c6842aee5a744b9c30b4",
     "tests/review/select_set.py": "9974fa8cf6e5a182ab2ecce9a9bb2b1280ed2b4ab80655007e41c432a91fc34d",
-    "tests/packcell/series.py": "fd508ef3c89298781a58c4f779828f23a4cdd4d619ef6175a46963e075d8f26c",
+    # 2d3a824c added a surveyed receiver view outside the randomized CAMERAS
+    # table. Keep the pack draws, selection and dev inputs pinned independently.
+    "tests/packcell/series.py": "c67b2af4a8cd47f71a3a99d061eecb4807c0d1d803bcdb62e89e2dba3433339f",
     "environment/commission_service/dev_packs.json": "757306cbad6e27e3e73621429a1ebe9c760b8458bdb676b1fbf0ce6ba1e1eee2",
 }
 
