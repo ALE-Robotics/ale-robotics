@@ -185,6 +185,12 @@ summary = "Lace pairs of children's sneakers criss-cross, box them and send them
 platforms = ["arm"]
 stages = ["behavior"]
 
+[toy_car_assembly_from_manual]
+title = "Build a wooden toy car with a Panda"
+summary = "Program a Franka Panda to read a picture manual, select matching parts from mixed kits and assemble a wooden car that rolls on all four wheels."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [driving_safety_supervisor]
 title = "Supervise a self-driving car for safety"
 summary = "Watch an automated car's camera and planner, let the planner drive while it is safe and take over when it is not, on hidden CARLA routes."
