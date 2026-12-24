@@ -1080,6 +1080,12 @@
     "spec_hash": "sha256:f46e4001618a22393af73d1a23ac01adb6b6e992fa0c6982c47e3cfafad259de"
   },
   {
+    "content_digest": "sha256:b18597ca3534270df60d704b8f9be78197035dec3e636097fa44e7d3b4b79f41",
+    "since": "2026-12-24T05:48:49Z",
+    "slug": "hazmat_room_search_and_containment",
+    "spec_hash": "sha256:0814a5124b991decde8b01157a16b01973557ea6c1896f470ca9aff69bfa86da"
+  },
+  {
     "content_digest": "sha256:1649ddd426408a96cf00033f7bd949a2572401451fe5e531e023af1548ecb101",
     "since": "2026-12-03T05:07:18Z",
     "slug": "hot3d_sharpa_retarget",
