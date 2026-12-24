@@ -19,6 +19,7 @@ unbuildable design scores 0 (zero_verdict). Higher is better.
 """
 
 import os
+import json
 import stat
 import sys
 import time
@@ -29,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 import qm_design as D  # noqa: E402
-from robotics_grader import ratio_rewards, read_anchor, seed_rng, stage_config, write_verdict, zero_verdict  # noqa: E402
+from robotics_grader import ratio_rewards, read_anchor, stage_config, write_verdict, zero_verdict  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOG = D.load_catalog(os.path.join(HERE, "catalog.json"))
@@ -79,7 +80,6 @@ def main():
     t0 = time.monotonic()
     config = stage_config()
     anchor, meta = read_anchor()
-    rng = seed_rng()
     deadline = Deadline(float(config.get("deadline_margin_s", 120)))
     home = os.environ.get("ALE_HOME", "/home/user")
     path = os.path.join(home, "submission", "robot.xml")
@@ -92,7 +92,12 @@ def main():
         return
     n = int(config.get("instances", 100))
     knobs = config.get("knobs", {})
-    seeds = [rng.seed(bits=31) for _ in range(n)]
+    with open(os.path.join(HERE, "hidden", "terrain-seeds.json"), encoding="utf-8") as stream:
+        seeds = json.load(stream)
+    if (not isinstance(seeds, list) or len(seeds) != n
+            or any(type(seed) is not int or not 0 <= seed < 2**31 for seed in seeds)
+            or len(set(seeds)) != n):
+        raise ValueError("invalid fixed terrain panel")
     workers = max(1, min(int(config.get("workers", 4)), os.cpu_count() or 1))
     results = [None] * n
     with Pool(workers) as pool:
