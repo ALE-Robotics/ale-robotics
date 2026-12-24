@@ -984,6 +984,12 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:5f3a4ea9b101aed42196802167eebb3b603dfdc5c0db041ac92941ca8c3a1cfc",
+    "since": "2026-12-24T07:47:24Z",
+    "slug": "gpu_cluster_break_fix_shift",
+    "spec_hash": "sha256:339569dfeb94ab98ef53fc4fef311d29e4761097cffd3e332ccbf3c1ee40ba32"
+  },
+  {
     "content_digest": "sha256:1a774be3050638bc77edd349db5fd6a614b55f4309edea26402d552f7c22b426",
     "since": "2026-12-19T17:55:24Z",
     "slug": "grocery_shelf_restocking",
