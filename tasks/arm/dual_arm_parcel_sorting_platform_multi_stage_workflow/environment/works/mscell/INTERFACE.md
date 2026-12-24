@@ -111,7 +111,10 @@ bytes (`benchplan.kit_digest`), never by its parsed tables; whoever re-writes a 
 - `"units"`: one row per loose unit in mate order (`UNIT_KEYS`): `{"unit", "judged", "passed", "condition", "value",
   "reason"}` (a unit after the bench plan's first refusal: judged false, its reason);
 - `"not_judged"`: [units];
-- `"jig"`: {mate: `{"state", "locked", "penetration_mm", "drift_mm", "drift_deg"}`} when a plan stood;
+- `"jig"`: {mate: `{"state", "locked", "penetration_mm", "pre_contact_mm", "drift_mm", "drift_deg",
+  "earlier_not_fastened"` (the mates before it that were not fastened at their design positions when its insertion
+  began), `"end_note"` (of a mate that did not fasten: the other failed tests and the deepest contact at the end of the
+  jig's wait, else None)`}`} when a plan stood;
 - `"notes"`: one row per loose unit in mate order (`notes.NOTE_KEYS`, below);
 - `"cpu_s"`.
 Nothing under "public" holds a pose, a rest, a grasp, an approach or a waiting unit's name or place (the content tests
@@ -178,17 +181,22 @@ cell's hand gives a hand pose at the unit's place that the Panda of its side rea
 B3 rests that stay put in physics, B5 room on the bench, B6 risers, the whole bench settled); (3)
 `jigcheck.jig_check(kit_dir, panda_dir)` (B7, every mate of `kitdata.mate_order`). A step runs only when the steps
 before it found nothing. The same functions can be called one by one (their own outputs: `plan_for_kit` -> `(plan,
-report)`; `jig_check` -> `{"passed", "mates", "findings": [{mate, item, ...}], ...}`).
+report)`; `jig_check` -> `{"passed", "mates", "findings": [{mate, item, "condition", "text", "numbers", "limit", ...}],
+...}`; the words of a failed fastening are the coupling's own tests, `jigcheck.fastening_tests` and
+`jigcheck.capture_tests`).
 
 **Every refusal of the cell's rules, at both levels, is one line** (`reach.refusal_line`, at most
 `reach.FINDING_TEXT_MAX` = 200 characters, never cut on the kits measured): `{"unit", "mate"?, "rule", "level"?, "value":
 "<unit or mate>: <condition>: <that condition's numbers first> ...", "numbers": {the same as a table}, "limit": {the
 condition's own limits}}`. No refusal carries a rest, a riser, a grasp pose, an approach direction, the Panda the plan
-chose, a list of rests, or a count of layouts that no layout decided (only a failed pick-up says in how many of the
-layouts tried). The makers: `reach.finding` (record level, conditions hold | hand | reach | posture),
+chose, a list of rests, or a count of layouts that no layout decided (layouts are drawn and counted at the
+construct level only, where a failed pick-up says in how many of them it failed; the record level draws none). The
+makers: `reach.finding` (record level, conditions hold | hand | reach | posture),
 `reach.construct_finding` (construct level, firm grasp | hand | reach | posture), `benchplan.refusal` (B1 mass, B3
 collision pieces and stable rest, B4 graspable pair, B8 a mate's reach at its face), `benchplan.settle_refusal` (B3 a rest that
-does not settle: the closest drop's figures, never the rests), `benchplan.space_refusal` (B5 room on the bench),
+does not settle or does not stay: the figures of the candidate nearest to the limits, never the rests), `benchplan.space_refusal` (B5 room on the bench: the
+band searched, the places looked at with the count that each condition dropped, `benchplan.DROPS`, and the units placed
+before with their rank, never a place),
 `benchplan.settle_in_cell_refusals` (B5 the whole bench settled), `kitcheck._finding` (B7 the jig's findings).
 
 **Rule B8's face of a seat** (`seatface.seat_face(kit, mate, D)`, through `benchplan.mate_face`; `D` the bodies' poses

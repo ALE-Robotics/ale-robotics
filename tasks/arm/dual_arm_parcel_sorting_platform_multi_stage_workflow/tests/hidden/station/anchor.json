@@ -4,8 +4,8 @@
  "measurement": {
   "code": {
    "msplant": "5892af4bc19cd24dd46fd5acc1cadfe34dc831888b03e19714a9bcb4addccb9e",
-   "msstation": "c99f31e886c82b7c4d6dc4a9abea692f69328aed68b81d876f70606035b9df21",
-   "msworks": "5864987f5e7e51ba3e83667c542d19968526d7700b3805147c3cdfae462d5f23"
+   "msstation": "36bfca6184fbf6376f4cb6982e19ead81cd44a19d40876e6e04248c97499bad3",
+   "msworks": "8183926d0790eec68546131b24e189beb76a548b8f19ae91c30da472efa3bbd6"
   },
   "kind": "the frozen reference program with the token on every shift of the rated set, through the station's grading path (the runner account, the no-network filter, the program's bounds, a grader worker per shift), 2 fresh processes",
   "pins": {
@@ -43,10 +43,10 @@
    "robot_xml_sha256": "d8229c73668232680a5eb23b88519836eccfa0d08bd8db2dfb391ffb3ad89cdd",
    "tar_sha256": "fc0699b42eac8ef7921b535ce799291b0747882899f5fb0e987bf5fa603ab237"
   },
-  "utc": "2026-12-20T20:35:52Z/2026-12-20T21:16:02Z"
+  "utc": "2026-12-22T20:11:44Z/2026-12-22T21:05:52Z"
  },
  "metric": "facing_score",
  "rule": "with the reference token the rated set is graded and q7 = clamp((rated facing score / value) / full_at, 0, 1); without it q7 is the facing score of the graded line set, not normalised",
- "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-20T20:35:52Z to 2026-12-20T21:16:02Z UTC), equal shift by shift: mean facing score 0.835811",
+ "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-22T20:11:44Z to 2026-12-22T21:05:52Z UTC), equal shift by shift: mean facing score 0.835811",
  "value": 0.835811
 }

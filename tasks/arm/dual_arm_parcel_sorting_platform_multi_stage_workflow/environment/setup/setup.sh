@@ -51,11 +51,13 @@ mkdir -p "$HOME_DIR/works"
 chown -R "$AGENT_USER:$AGENT_USER" "$HOME_DIR/handin" "$HOME_DIR/works"
 echo "[setup] givens staged in $HOME_DIR/given (owner $AGENT_USER)" >&2
 
-EPISODE=()
-[ -n "${ALE_EPISODE_ID:-}" ] && EPISODE=(--episode-id "$ALE_EPISODE_ID")
-env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME=/nonexistent \
-    /opt/venv/bin/python3 -I -B /opt/msworks/msworks/run_service.py --config "$HERE/works.json" \
-    "${EPISODE[@]}" < /dev/null
+# the service gets the configuration's path and the episode's id by its environment, which only root can read (here
+# through a pipe): a command line, which every account can read, holds neither
+printf '%s\0' "$HERE/works.json" "${ALE_EPISODE_ID:-}" \
+  | env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME=/nonexistent /bin/bash -c '
+      IFS= read -r -d "" MSWORKS_CONFIG && IFS= read -r -d "" ALE_EPISODE_ID || exit 1
+      export MSWORKS_CONFIG ALE_EPISODE_ID
+      exec /opt/venv/bin/python3 -I -B /opt/msworks/msworks/run_service.py < /dev/null'
 for _ in $(seq 1 240); do [ -S /run/msworks/works.sock ] && break; sleep 0.5; done
 [ -S /run/msworks/works.sock ] || { echo "[setup] the works service did not come up" >&2; exit 1; }
 echo "[setup] works service listening on /run/msworks/works.sock" >&2
