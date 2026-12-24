@@ -1,0 +1,46 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_room": {
+  "position": [
+   2.6500988011896975,
+   2.343473787926825,
+   1.2073373153827553
+  ],
+  "rotation": [
+   [
+    -0.9999891242679987,
+    0.0036375598129988937,
+    -0.002918818995315794
+   ],
+   [
+    0.004663210426521522,
+    0.7900699985999309,
+    -0.6129989003096359
+   ],
+   [
+    7.625115436375469e-05,
+    -0.6130058445650512,
+    -0.790078368717211
+   ]
+  ]
+ },
+ "sim_time": 1165.6,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "33_scope_rx_gpn_a05_osfp5_left_hand_head_rgb.png",
+  "depth_mm": "33_scope_rx_gpn_a05_osfp5_left_hand_head_depth_mm.png"
+ },
+ "what": "scope rx:gpn-a05/osfp5 left hand"
+}
