@@ -27,7 +27,7 @@ def main():
             # obs["card"] is present at t = 0 (instruction, object and receptacle catalogue images, kitchen map, intrinsics)
             for name, entry in obs["images"].items():
                 rgb = decode(entry["rgb"])            # uint8 HxWx3, row 0 at the top
-                depth_mm = decode(entry["depth_mm"]) if "depth_mm" in entry else None   # uint16, millimetres
+                depth_mm = decode(entry["depth_mm"]) if "depth_mm" in entry else None   # uint16 mm, 0 = no reading
             action = [0.0] * 12
             action[6] = -1.0                          # gripper open
             action[11] = -1.0                         # arm mode (no base motion)

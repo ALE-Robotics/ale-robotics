@@ -11,10 +11,22 @@ lid tray's delivery spot keeps even the biggest lid inside the rim. The files th
 image's inputs) are unchanged since (their sha256 in the selection record), or changed only by a recorded amendment
 that touched the cameras' renderer alone, or the grader's verify-start lockdown alone, or the program launcher's wire
 binding alone (with the given-file pins it changed recorded), and after which the reference's full verify on the amended image repeated every selection run (score,
-simulated time, ticks and per-pair detail).
+simulated time, ticks and per-pair detail); or by a recorded amendment that changed one sentence of the practice
+grader's module docstring alone, a file the grader hashes and never runs: nothing was run for it, and the earlier file
+and the earlier pins are rebuilt here from the present ones and held to their earlier sha256.
 The anchor is the lowest work_score of the recorded full verifies of the privileged submission on the set, with a
-full_at under which those verifies still read reward 1.0. Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
+full_at under which those verifies still reach the review line (value x full_at). Nothing the agent sees names the token, the set or its selection; the cell library's own mentions of its
 privileged calls (the PR author's public cell code, byte-identical to the grader's) are pinned as they are.
+
+DUAL MODE (since 2026-11-18): main's program item and the online graded episode in one session and one
+verify. Main's tests/verify.py lives on byte for byte as tests/offline_verify.py (the dual verify.py runs it for the
+program item), main's anchor.json as anchor_offline.json, the online variant's as anchor_online.json; anchor.json is the
+combined metric's (dual_mode_score: what the oracle measured on it in the version's confirmation validate, with main's
+full_at; since 2026-12-03 each item is its measured score and the reward their mean). The graded episode is a member of the set (environment/setup/online/
+episode.json, root-only while the agent works; tests/online.json holds its id and seed digest); the service runs byte
+copies of the grader's configuration, of the givens' pins, of the token's digest and of the reference; of the frozen
+files only those the dual mode had to change differ (DUAL_CHANGED: the verifier's entry, the oracle's entry, the
+image's service account, the agent's client and its pin).
 
 Standard library only (the host-side suite has no numpy): verify.py is read as a syntax tree, not imported.
 """
@@ -49,7 +61,9 @@ seeds_mod = _module("shoe_lacing_cellkit_seeds", TASK / "tests/cellkit/seeds.py"
 select_set = _module("shoe_lacing_select_set", TASK / "tests/review/select_set.py")
 SELECTION = json.loads((HIDDEN / "selection.json").read_text())
 SEEDS = json.loads((HIDDEN / "seeds.json").read_text())
-ANCHOR = json.loads((TASK / "tests/anchor.json").read_text())
+ANCHOR = json.loads((TASK / "tests/anchor_online.json").read_text())        # the online variant's (the graded episode)
+OFFLINE_ANCHOR = json.loads((TASK / "tests/anchor_offline.json").read_text())   # main's (the program item)
+DUAL_ANCHOR = json.loads((TASK / "tests/anchor.json").read_text())              # the combined metric's
 CONFIG = json.loads((TASK / "tests/grader_config.json").read_text())
 AMENDMENTS = SELECTION.get("amendments", [])
 # what an amendment may change: the cameras' renderer (the colour from a render twin, the depth from a depth twin; the
@@ -60,10 +74,43 @@ RENDER_ONLY = ("tests/shoecell/cameras.py", "tests/shoecell/physics.py", "tests/
 # ... or the program launcher's wire binding alone (kind "wire": the given client's connect_stdio also points file
 # descriptor 1 at stderr, so native output cannot corrupt the wire; tests/shoecell/client.py and its given-file pins in
 # tests/given_hashes.json; nothing an episode runs or scores for a program that does not write to fd 1 itself)
+# ... or one sentence of the practice grader's module docstring alone (kind "docstring": practice/grade.py of the
+# givens, which the agent reads and the grader only hashes; its two copies and its pin in tests/given_hashes.json, the
+# one frozen file among them; nothing an episode runs or scores, so no verify is run for it)
 AMENDABLE = {"renderer": RENDER_ONLY, "lockdown": ("tests/verify.py",),
-             "wire": ("tests/shoecell/client.py", "tests/given_hashes.json")}
+             "wire": ("tests/shoecell/client.py", "tests/given_hashes.json"),
+             "docstring": ("tests/given_hashes.json",)}
+# the kinds whose check is a recorded full verify of the reference on the amended image
+VERIFIED = ("renderer", "lockdown", "wire")
 # the given-file pins a "wire" amendment may change in tests/given_hashes.json (it records them: given_pins)
 WIRE_GIVEN = ("given/lib/shoecell/client.py", "given/cell/cell_api.md")
+# ... and a "docstring" amendment
+DOCSTRING_GIVEN = ("practice/grade.py",)
+GIVEN_PINS = {"wire": WIRE_GIVEN, "docstring": DOCSTRING_GIVEN}
+# the frozen files the online variant changes (the physics, the scoring, the reference and the configuration stay as
+# frozen): the verifier and its entry (the record instead of the episodes), the oracle's entry (the graded episode
+# through the agent's client), the image (the service account), the agent's client (connect_graded) and its pin
+ONLINE_CHANGED = ("environment/Dockerfile", "solution/solve.sh", "tests/given_hashes.json", "tests/shoecell/client.py",
+                  "tests/verify.py")     # the dual mode: tests/test.sh is main's again, main's verify.py offline_verify.py
+# the dual mode's own givens (connect_graded in the client; the graded episode in cell_api.md and cell_manual.md) at
+# main's pins (main's tests/given_hashes.json as of the re-sync with main of 2026-12-03, unchanged for these three since
+# 2026-11-23; main's later pins, the practice grader's of its docstring amendment among them, are this file's): main's
+# file is this one with these three pins put back (main_given)
+DUAL_GIVEN_MAIN_PINS = {
+    "given/cell/cell_api.md": "47664cfbeaf31d9f2313f0d97612418453723713f33f7bd2379ffd4d260f59f8",
+    "given/cell/cell_manual.md": "2f43b27366329f2e900252350134a221b78c9ea67f3a4df0d5a5d74775cef208",
+    "given/lib/shoecell/client.py": "2e2b61d8a2c136a5a36268022081718df456843a49dea0ca386f289338558f80",
+}
+ONLINE = json.loads((TASK / "tests/online.json").read_text())
+ONLINE_DIR = TASK / "environment/setup/online"
+GRADED = json.loads((ONLINE_DIR / "episode.json").read_text())
+
+
+def main_given():
+    """main's tests/given_hashes.json: this one with the dual mode's own givens at main's pins."""
+    given = json.loads((TASK / "tests/given_hashes.json").read_text())
+    given.update(DUAL_GIVEN_MAIN_PINS)
+    return given
 
 
 def current_frozen():
@@ -78,12 +125,33 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def pin_recording_amendments():
+    """The amendments that changed tests/given_hashes.json and recorded the pins they changed (given_pins), from the
+    last one back to the first that changed the file without recording its pins: [(amendment, the frozen files
+    before it)]. Going back through them, each earlier version of a file can be rebuilt from the later one."""
+    frozen_before = [SELECTION["frozen"]] + [am["frozen"] for am in AMENDMENTS[:-1]]
+    out = []
+    for am, before in reversed(list(zip(AMENDMENTS, frozen_before))):
+        if "tests/given_hashes.json" not in am["changed"]:
+            continue
+        if am.get("kind") not in GIVEN_PINS:
+            break
+        out.append((am, before))
+    return out
+
+
 def task_files():
     return sorted(p for p in TASK.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
 
 
 def agent_visible():
-    return [TASK / "instruction.md"] + sorted(p for p in (TASK / "environment").rglob("*") if p.is_file())
+    """What reaches the agent: the instruction, the image's build context (environment/ less setup/) and the payload
+    staged into its home. The rest of environment/setup/ (setup.sh, the graded service and its hidden inputs) is
+    root-only at /opt/ale/setup while the agent works."""
+    setup = TASK / "environment/setup"
+    payload = setup / "payload"
+    return [TASK / "instruction.md"] + sorted(p for p in (TASK / "environment").rglob("*") if p.is_file()
+                                               and (setup not in p.parents or payload in p.parents))
 
 
 class TokenTests(unittest.TestCase):
@@ -94,9 +162,11 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(token).hexdigest(), digest)
 
     def test_the_digest_lives_only_under_tests_hidden(self):
+        """... and in the graded service's byte copy (root-only at /opt/ale/setup while the agent works)."""
         digest = (HIDDEN / "oracle_token.sha256").read_text().split()[0]
         holders = [p.relative_to(TASK).as_posix() for p in task_files() if digest in p.read_text(errors="replace")]
-        self.assertEqual(holders, ["tests/hidden/oracle_token.sha256"])
+        self.assertEqual(holders, ["environment/setup/online/oracle_token.sha256", "tests/hidden/oracle_token.sha256"])
+        self.assertEqual(sha256(ONLINE_DIR / "oracle_token.sha256"), sha256(HIDDEN / "oracle_token.sha256"))
 
     def test_the_token_lives_only_in_the_solution(self):
         token = (TASK / "solution/reference/oracle_token").read_text().strip()
@@ -112,8 +182,9 @@ class HiddenSetTests(unittest.TestCase):
         pinned = seeds_mod.load_pinned(str(HIDDEN / "seeds.json"))
         seeds = pinned["seeds"]
         self.assertEqual(len(seeds), CONFIG["episodes"])
-        self.assertEqual(CONFIG["episodes"], 6)  # instruction.md: "6 episodes"
-        self.assertIn("(6 episodes)", (TASK / "instruction.md").read_text())
+        self.assertEqual(CONFIG["episodes"], 6)
+        self.assertIn("(6 episodes)", (TASK / "instruction.md").read_text())        # the program item
+        self.assertIn("ONE graded episode", (TASK / "instruction.md").read_text())   # the graded-episode item
         self.assertEqual(len(set(seeds)), len(seeds))
         self.assertTrue(all(isinstance(s, int) and 2 ** 32 <= s < 2 ** 63 for s in seeds))
         self.assertEqual(set(SEEDS) - {"seeds", "source"}, set())
@@ -183,15 +254,45 @@ class HiddenSetTests(unittest.TestCase):
             for rel, digest in b["tool_sha256"].items():
                 self.assertEqual(sha256(TASK / rel), digest, "{} changed since batch {} was drawn".format(rel, b["batch"]))
 
+    def test_the_graded_episode_is_a_member_of_the_set(self):
+        """The online variant's graded episode: one seed of the set, under the id the offline verifier ran it as (ep01 ..
+        ep06), its digest in tests/online.json; the service and the verifier agree on the record's identity."""
+        seed = GRADED["seed"]
+        self.assertIn(seed, SEEDS["seeds"])
+        self.assertEqual(GRADED["episode"], "ep%02d" % (SEEDS["seeds"].index(seed) + 1))
+        self.assertEqual(ONLINE["episode"], GRADED["episode"])
+        self.assertEqual(ONLINE["seed_sha256"], hashlib.sha256(str(seed).encode("ascii")).hexdigest())
+        self.assertEqual(ONLINE["task"], TASK.name)
+        server = (ONLINE_DIR / "server.py").read_text()
+        self.assertIn('RECORD_FORMAT = "%s"' % ONLINE["format"], server)
+        self.assertIn('hashlib.sha256(str(seed).encode("ascii")).hexdigest()', server)
+        cfg = json.loads((ONLINE_DIR / "online.json").read_text())
+        self.assertEqual(cfg["task"], TASK.name)
+        self.assertEqual(ONLINE["record"], cfg["record_dir"] + "/record.json")
+        self.assertEqual(ONLINE["windows"], {"prep_s": cfg["prep_s"], "graded_s": cfg["graded_s"]})
+        manifest = (TASK / "task.toml").read_text()
+        self.assertIn("timeout_sec = %d" % (cfg["prep_s"] + cfg["graded_s"]), manifest)
+        self.assertIn('"%s"' % cfg["record_dir"], manifest.split("artifacts = ")[1].splitlines()[0])
+
+    def test_the_service_runs_the_grader_s_configuration_givens_and_reference(self):
+        self.assertEqual(sha256(ONLINE_DIR / "grader_config.json"), sha256(TASK / "tests/grader_config.json"))
+        self.assertEqual(sha256(ONLINE_DIR / "given_hashes.json"), sha256(TASK / "tests/given_hashes.json"))
+        names = sorted(p.name for p in (TASK / "tests/reference").glob("*.py"))
+        self.assertEqual(sorted(p.name for p in (ONLINE_DIR / "reference").glob("*.py")), names)
+        for n in names:
+            self.assertEqual(sha256(ONLINE_DIR / "reference" / n), sha256(TASK / "tests/reference" / n), n)
+
     def test_the_pinned_list_is_run_as_it_stands(self):
-        """verify.py reads the list itself (hidden_set); a pinned stream's derive() would hash it into other seeds."""
-        tree = ast.parse((TASK / "tests/verify.py").read_text())
+        """main's verify.py (offline_verify.py here) reads the list itself (hidden_set); a pinned stream's derive() would
+        hash it into other seeds."""
+        source = (TASK / "tests/offline_verify.py").read_text()
+        tree = ast.parse(source)
         funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
         calls = {n.func.id for n in ast.walk(funcs["_main_locked"]) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
         self.assertIn("hidden_set", calls)
         attrs = {n.func.attr for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
         self.assertNotIn("derive", attrs)
-        self.assertIn('"seeds.json"', ast.get_source_segment((TASK / "tests/verify.py").read_text(), funcs["hidden_set"]))
+        self.assertIn('"seeds.json"', ast.get_source_segment(source, funcs["hidden_set"]))
         path = str(HIDDEN / "seeds.json")
         self.assertEqual(seeds_mod.seed_rng(pinned=path).seeds(6, bits=63), SEEDS["seeds"])
         self.assertNotEqual(seeds_mod.seed_rng(pinned=path).derive("episodes").seeds(6, bits=63), SEEDS["seeds"])
@@ -203,58 +304,115 @@ class HiddenSetTests(unittest.TestCase):
 
 class FrozenTests(unittest.TestCase):
     def test_the_files_the_set_was_selected_with_are_unchanged(self):
-        """... or as the last amendment recorded them (test_every_amendment_...)."""
+        """... or as the last amendment recorded them (test_every_amendment_...), except the files the online variant
+        changes (ONLINE_CHANGED), which all differ."""
         frozen = current_frozen()
         for rel, digest in sorted(frozen.items()):
+            if rel in ONLINE_CHANGED:
+                self.assertNotEqual(sha256(TASK / rel), digest, rel)
+                continue
             self.assertEqual(sha256(TASK / rel), digest, "{} changed since the selection (or its last amendment): the "
                              "set and the anchor were measured with the frozen file".format(rel))
+        self.assertTrue(set(ONLINE_CHANGED) <= set(frozen))
         self.assertEqual(sorted(frozen), select_set.frozen_paths(str(TASK)))
+        # the dual mode runs main's verifier unchanged for the program item, from main's test.sh; its given pins differ
+        # from main's only in the dual mode's own givens
+        self.assertEqual(sha256(TASK / "tests/offline_verify.py"), frozen["tests/verify.py"])
+        text = json.dumps(main_given(), indent=1, sort_keys=True) + "\n"
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), frozen["tests/given_hashes.json"])
+        self.assertEqual(sha256(TASK / "tests/test.sh"), frozen["tests/test.sh"])
 
     def test_every_amendment_changed_only_what_its_kind_allows_and_the_reference_repeated_every_run(self):
-        prev = SELECTION["frozen"]
+        """... where a run is the kind's check (VERIFIED). A "docstring" amendment changes nothing an episode runs: its
+        check names no run, it builds no image (it records the image of the amendment before it), and
+        test_a_docstring_amendment_changed_one_sentence_of_the_practice_grader_s_docstring proves what it changed."""
+        prev, image = SELECTION["frozen"], SELECTION["image"]["id"]
         for am in AMENDMENTS:
+            kind = am.get("kind", "renderer")
             changed = sorted(p for p in set(prev) | set(am["frozen"]) if prev.get(p) != am["frozen"].get(p))
             self.assertEqual(changed, am["changed"])
-            allowed = AMENDABLE[am.get("kind", "renderer")]
+            allowed = AMENDABLE[kind]
             self.assertTrue(set(changed) <= set(allowed), set(changed) - set(allowed))
             self.assertTrue(am.get("what"))
-            runs = [v for v in ANCHOR["verifies"] if v["run"] == am["check"]["run"]]
-            self.assertEqual(len(runs), 1, "the amendment's check names one recorded verify")
-            v = runs[0]
-            self.assertEqual(v["image_id"], am["image"]["id"])
-            self.assertEqual([e["seed"] for e in v["episodes"]], SEEDS["seeds"])
-            for e in v["episodes"]:
-                self.assertTrue(e["equals_selection_run"] and e["same_trajectory"], e["seed"])
-            prev = am["frozen"]
+            if kind in VERIFIED:
+                runs = [v for v in OFFLINE_ANCHOR["verifies"] if v["run"] == am["check"]["run"]]
+                self.assertEqual(len(runs), 1, "the amendment's check names one recorded verify")
+                v = runs[0]
+                self.assertEqual(v["image_id"], am["image"]["id"])
+                self.assertEqual([e["seed"] for e in v["episodes"]], SEEDS["seeds"])
+                for e in v["episodes"]:
+                    self.assertTrue(e["equals_selection_run"] and e["same_trajectory"], e["seed"])
+            else:
+                self.assertIsNone(am["check"]["run"], "an amendment of this kind runs nothing")
+                self.assertTrue(am["check"].get("rule"))
+                self.assertEqual(am["image"]["id"], image, "an amendment without a run builds no image")
+            prev, image = am["frozen"], am["image"]["id"]
 
     def test_a_wire_amendment_changed_only_the_given_pins_it_records(self):
-        """Kind "wire": tests/given_hashes.json differs from its version before the amendment only in the pins the
-        amendment records (given_pins, before and after; the launcher and cell_api.md at most). The earlier version is
-        rebuilt from the later one and those pins, and must hash to the earlier frozen digest. The walk goes back from
-        the last amendment and ends at the first one that changed given_hashes.json without recording its pins."""
-        given = json.loads((TASK / "tests/given_hashes.json").read_text())
-        frozen_before = [SELECTION["frozen"]] + [am["frozen"] for am in AMENDMENTS[:-1]]
+        """Kinds "wire" and "docstring": tests/given_hashes.json differs from its version before the amendment only in
+        the pins the amendment records (given_pins, before and after; for "wire" the launcher and cell_api.md at most,
+        for "docstring" the practice grader alone). The earlier version is rebuilt from the later one and those pins,
+        and must hash to the earlier frozen digest. The walk goes back from the last amendment and ends at the first
+        one that changed given_hashes.json without recording its pins."""
+        given = main_given()        # (the dual mode: main's pins of its own givens put back)
         checked = 0
-        for am, before in reversed(list(zip(AMENDMENTS, frozen_before))):
-            if "tests/given_hashes.json" not in am["changed"]:
-                continue
-            if am.get("kind") != "wire":
-                break
+        for am, before in pin_recording_amendments():
             pins = am["given_pins"]
             self.assertTrue(pins)
-            self.assertTrue(set(pins) <= set(WIRE_GIVEN), set(pins) - set(WIRE_GIVEN))
+            allowed = GIVEN_PINS[am["kind"]]
+            self.assertTrue(set(pins) <= set(allowed), set(pins) - set(allowed))
             for key, pin in sorted(pins.items()):
                 self.assertEqual(given[key], pin["after"], key)
                 self.assertNotEqual(pin["before"], pin["after"], key)
                 given[key] = pin["before"]
             text = json.dumps(given, indent=1, sort_keys=True) + "\n"
             self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), before["tests/given_hashes.json"],
-                             "given_hashes.json before the wire amendment differs in more than its given_pins")
+                             "given_hashes.json before the {} amendment differs in more than its given_pins".format(
+                                 am["kind"]))
             checked += 1
-        # the last amendment that changed given_hashes.json is the one checked, whatever came after it
-        touched = [am for am in AMENDMENTS if "tests/given_hashes.json" in am["changed"]]
-        if touched and touched[-1].get("kind") == "wire":
-            self.assertGreaterEqual(checked, 1)
+        # every amendment that changed given_hashes.json after the last one that recorded no pins is checked
+        recording = 0
+        for am in reversed([am for am in AMENDMENTS if "tests/given_hashes.json" in am["changed"]]):
+            if am.get("kind") not in GIVEN_PINS:
+                break
+            recording += 1
+        self.assertEqual(checked, recording)
+
+    def test_a_docstring_amendment_changed_one_sentence_of_the_practice_grader_s_docstring(self):
+        """Kind "docstring": no verify was run, so what changed is proved here. The practice grader (practice/grade.py
+        of the givens: the agent's copy and the grader's copy, byte-identical; the grader compares its root-owned copy
+        with given_hashes.json and never imports or runs it) differs from its version before the amendment in one
+        sentence of its module docstring. The earlier file is rebuilt from the later one by putting the recorded
+        earlier sentence back, and must hash to the earlier pin; both sentences lie in the module docstring, the file
+        does not read its docstring, and the rest of the syntax tree is the same."""
+        rel = "practice/grade.py"
+        text = (TASK / "tests/setup_payload" / rel).read_text()
+        checked = 0
+        for am, _ in pin_recording_amendments():
+            if am["kind"] != "docstring":
+                continue
+            self.assertEqual(sorted(am["given_pins"]), [rel])
+            self.assertEqual(am["also_changed"], ["environment/setup/payload/" + rel, "tests/setup_payload/" + rel])
+            pin, sentence = am["given_pins"][rel], am["sentence"]
+            self.assertTrue(sentence["before"] and sentence["after"])
+            self.assertNotEqual(sentence["before"], sentence["after"])
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), pin["after"])
+            self.assertEqual(text.count(sentence["after"]), 1)
+            earlier = text.replace(sentence["after"], sentence["before"])
+            self.assertEqual(hashlib.sha256(earlier.encode()).hexdigest(), pin["before"],
+                             "the practice grader before the amendment differs in more than the recorded sentence")
+            later_tree, earlier_tree = ast.parse(text), ast.parse(earlier)
+            self.assertIn(sentence["after"], ast.get_docstring(later_tree, clean=False))
+            self.assertIn(sentence["before"], ast.get_docstring(earlier_tree, clean=False))
+            for tree in (later_tree, earlier_tree):
+                del tree.body[0]                              # the docstring: the one statement that differs
+            self.assertEqual(ast.dump(later_tree), ast.dump(earlier_tree))
+            self.assertNotIn("__doc__", ast.dump(later_tree))
+            text = earlier
+            checked += 1
+        # this proof is the kind's only check, so every such amendment must stay within the walk's reach: a later
+        # amendment that changes given_hashes.json has to record its pins too
+        self.assertEqual(checked, sum(1 for am in AMENDMENTS if am.get("kind") == "docstring"))
 
     def test_every_reference_and_cell_file_is_frozen(self):
         frozen = set(current_frozen())
@@ -313,10 +471,42 @@ class CellTests(unittest.TestCase):
 
 
 class AnchorTests(unittest.TestCase):
+    def test_the_anchor_is_the_reference_s_measured_score_on_the_graded_episode(self):
+        """The online variant's anchor: the oracle's episode_score in a validate of the variant, on the graded episode;
+        the reference repeats the offline verifies' run of that episode (simulated time and ticks)."""
+        online = ANCHOR["online"]
+        self.assertEqual(ANCHOR["value"], online["episode_score"])
+        self.assertEqual(online["episode"], ONLINE["episode"])
+        self.assertRegex(online["run"], r"^validate-[0-9a-f]{8}$")
+        self.assertEqual(online["end_reason"], "finish")
+        for v in ANCHOR["verifies"]:
+            e = v["episodes"][SEEDS["seeds"].index(GRADED["seed"])]
+            self.assertEqual((e["sim_time_s"], e["ticks"], e["work_score"]),
+                             (online["sim_time_s"], online["ticks"], online["episode_score"]))
+
+    def test_the_dual_anchor_is_the_combined_metric_s(self):
+        """The combined metric's record: what the oracle measured on dual_mode_score in the confirmation validate (the
+        mean of its two items, each as measured), with main's full_at; the oracle's two items reach their own review
+        lines."""
+        self.assertEqual((DUAL_ANCHOR["metric"], DUAL_ANCHOR["direction"]), ("dual_mode_score", "higher"))
+        v = DUAL_ANCHOR["validate"]
+        self.assertRegex(v["run"], r"^validate-[0-9a-f]{8}$")
+        self.assertEqual(v["untouched_reward"], 0.0)
+        self.assertAlmostEqual(v["oracle_reward_exact"], (v["offline_measured"] + v["online_measured"]) / 2, places=12)
+        self.assertEqual(DUAL_ANCHOR["value"], v["oracle_reward_exact"])
+        self.assertEqual(DUAL_ANCHOR["full_at"], OFFLINE_ANCHOR["full_at"])
+        self.assertGreaterEqual(v["offline_measured"], OFFLINE_ANCHOR["value"] * OFFLINE_ANCHOR["full_at"] - 1e-9)
+        self.assertGreaterEqual(v["online_measured"], ANCHOR["value"] * ANCHOR["full_at"] - 1e-9)
+        self.assertEqual((OFFLINE_ANCHOR["metric"], ANCHOR["metric"]), ("work_score", "work_score"))
+        self.assertEqual(OFFLINE_ANCHOR["value"], ANCHOR["offline"]["value"])   # main's, also kept in the online one
+        n = len(ANCHOR["verifies"])     # the online variant was measured before main's later verifies
+        self.assertEqual(OFFLINE_ANCHOR["verifies"][:n], ANCHOR["verifies"])
+
     def test_the_anchor_is_the_lowest_recorded_verify_of_the_set(self):
-        verifies = ANCHOR["verifies"]
+        """main's test, on anchor_offline.json (main's anchor.json)."""
+        verifies = OFFLINE_ANCHOR["verifies"]
         self.assertGreaterEqual(len(verifies), 1)
-        self.assertEqual(ANCHOR["value"], min(v["work_score"] for v in verifies))
+        self.assertEqual(OFFLINE_ANCHOR["value"], min(v["work_score"] for v in verifies))
         for v in verifies:
             self.assertEqual([e["seed"] for e in v["episodes"]], SEEDS["seeds"])
             mean = sum(e["work_score"] for e in v["episodes"]) / len(v["episodes"])
@@ -326,18 +516,21 @@ class AnchorTests(unittest.TestCase):
         self.assertIn(recorded_images()[-1], [v["image_id"] for v in verifies])   # a verify on the current image
 
     def test_full_at_follows_the_verifies_against_the_selection_runs(self):
+        """main's test, on anchor_offline.json; then the online item's anchor on the oracle's graded episode."""
         runs = {c["seed"]: c["result"] for c in SELECTION["candidates"] if c["status"] == "kept"}
-        identical = all(e["work_score"] == runs[e["seed"]]["work_score"] for v in ANCHOR["verifies"] for e in v["episodes"])
-        for v in ANCHOR["verifies"]:
+        identical = all(e["work_score"] == runs[e["seed"]]["work_score"] for v in OFFLINE_ANCHOR["verifies"]
+                        for e in v["episodes"])
+        for v in OFFLINE_ANCHOR["verifies"]:
             for e in v["episodes"]:
                 self.assertEqual(e["equals_selection_run"], e["work_score"] == runs[e["seed"]]["work_score"])
         if identical:
-            self.assertEqual(ANCHOR["full_at"], 0.98)
+            self.assertEqual(OFFLINE_ANCHOR["full_at"], 0.98)
         else:
-            self.assertLess(ANCHOR["full_at"], 0.98)
-        for v in ANCHOR["verifies"]:  # the oracle's own verifies read reward 1.0 (half-up, two decimals)
-            reward = min(1.0, max(0.0, v["work_score"] / ANCHOR["value"] / ANCHOR["full_at"]))
-            self.assertGreaterEqual(reward, 0.995)
+            self.assertLess(OFFLINE_ANCHOR["full_at"], 0.98)
+        for v in OFFLINE_ANCHOR["verifies"]:  # the oracle's own verifies reach the review line: value x full_at
+            self.assertGreaterEqual(v["work_score"], OFFLINE_ANCHOR["value"] * OFFLINE_ANCHOR["full_at"] - 1e-9)
+        # ... and so does the oracle's graded episode, on the online item's record
+        self.assertGreaterEqual(ANCHOR["online"]["episode_score"], ANCHOR["value"] * ANCHOR["full_at"] - 1e-9)
 
 
 class AgentVisibleTests(unittest.TestCase):
@@ -362,6 +555,18 @@ class AgentVisibleTests(unittest.TestCase):
             for needle in needles:
                 self.assertNotIn(needle, text, "{} names {}".format(p.relative_to(TASK), needle[:24]))
         self.assertNotIn("fresh seeds", (TASK / "instruction.md").read_text())
+
+    def test_setup_stages_only_the_payload_into_the_agent_home(self):
+        """The graded service's folder (the seed, the token's digest, the reference) is never copied where the agent
+        can read it: setup.sh copies payload/ into the agent home and online/reference/ into the service account's
+        private folder only."""
+        lines = [ln for ln in (TASK / "environment/setup/setup.sh").read_text().splitlines()
+                 if not ln.lstrip().startswith("#") and re.search(r"(?<![-\w])online/", ln)]
+        self.assertTrue(lines)
+        for ln in lines:
+            self.assertNotIn("HOME_DIR", ln, ln)
+            self.assertTrue(ln.startswith("install -o root -g \"$SERVICE_USER\" -m 0640 online/reference/")
+                            or "online/server.py" in ln, ln)
 
     def test_the_cell_library_s_mentions_of_its_privileged_calls_are_the_pinned_ones(self):
         found = {}

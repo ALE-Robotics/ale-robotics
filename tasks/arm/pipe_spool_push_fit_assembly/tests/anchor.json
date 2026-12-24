@@ -1,8 +1,8 @@
 {
-  "metric": "mean_episode_credit",
-  "direction": "higher",
-  "value": 1.0,
-  "full_at": 0.98,
-  "source": "Own measurement, 2026-11-26, on the fixed hidden set (tests/hidden/episodes.json: 12 episodes, one per unit, draw 4 of tests/hidden/episode_selection.json) with this build's grader: at the selection the privileged reference (solution/solve.sh, token truth) scored credit 1.0 on every kept episode in three runs over the real wire (863-1056 steps in the set; its own time about 1.5 s an episode of the 9000 s budget). The `ale validate` runs of this build through the pinned engine (vendor/ale bfb7505) are named in the pull request: oracle reward 1.0 and untouched 0.0.",
-  "note": "Measured, not drawn. The set holds only episodes on which the reference scored credit 1.0 in three runs over the real wire when it was selected (tests/hidden/episode_selection.json draw 4: 28 candidates tried, 20 kept, the first kept per unit; draw 1 was voided when the O-ring's tolerance changed, draw 2 when the parts were laid loose and the elbows stood up, draw 3 when the cameras' renderer, the camera rig's contact boxes and the probe copy's wrench changed). full_at 0.98: the runs showed no spread; one joint missing in one episode (0.2 of one episode, 0.017 of the metric) still leaves the reference at reward 1.0 after the engine's rounding."
+ "metric": "dual_mode_score",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "dual mode: dual_mode_score = (offline_measured + online_measured) / 2, the mean of the task's two items, each its measured score (no anchor in it): the program item is main's mean_episode_credit over the 12 hidden episodes (main's reward, its record anchor_offline.json) and the graded-episode item the credit of the one live graded episode, ep06 (its record anchor_online.json). This file is the review record of what the reference solution measures on the combined metric; full_at is main's: the review line is 0.98.",
+ "source": "the reference solution's measured value on the combined metric, from the dual mode's confirmation validate validate-eb4e2b5e on version 2.2 (main's #271 merged in; pinned engine 01de168, a clean checkout of commit 047f19f3, Docker with 4 CPUs and 12,288 MB, the network blocked; 2026-12-04): the program item, main's reference frozen at the graded start (14 files), measured mean_episode_credit 1.0 over the 12 hidden episodes (12 of 12 at credit 1.0, each ended by the reference's own done, 792 to 1422 steps, probe pairs 125 of 125, the controller's own time 22 s of 9000 s, the verify stage's grading 391 s); the graded episode ep06 (unit u9), credit 1.0 (967 actions, then the 20 still steps of its declared end: 987 steps; three joints counted, the shape right, twist error 0.33 deg); dual_mode_score 1.0, the engine's check passed; untouched 0.0. On version 2.1 (commit 6d10ac89) validate-9a0fac46 measured the same. Never a published figure."
 }

@@ -1,0 +1,1999 @@
+{
+ "format": "pantry_jar_refilling development units 1",
+ "rule": "tests/review/dev_units.py (module docstring)",
+ "drawn_utc": "2026-11-24T23:13:27Z",
+ "key": "2cb51fe5e5273f02a56639501f41ec071fee64a1603e7516efff012445c35c70",
+ "source": "os.urandom(32)",
+ "round": 0,
+ "rounds": [
+  {
+   "round": 0,
+   "status": "passed",
+   "at_1": {
+    "d0": 8,
+    "d1": 8,
+    "d2": 7
+   },
+   "checked_utc": "2026-11-25T04:34:31Z",
+   "runs": [
+    {
+     "unit": "d0",
+     "episode": 0,
+     "credit": 1.0,
+     "steps": 3899,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.712
+      },
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.141
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       199
+      ],
+      [
+       "lid down 1",
+       513
+      ],
+      [
+       "pieces 1",
+       614
+      ],
+      [
+       "close 1",
+       1034
+      ],
+      [
+       "let go 1",
+       1883
+      ],
+      [
+       "hold 0",
+       1914
+      ],
+      [
+       "open 0",
+       2028
+      ],
+      [
+       "lid down 0",
+       2315
+      ],
+      [
+       "pieces 0",
+       2402
+      ],
+      [
+       "close 0",
+       2837
+      ],
+      [
+       "let go 0",
+       3835
+      ],
+      [
+       "done",
+       3878
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 1,
+     "credit": 1.0,
+     "steps": 4039,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.213
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.136
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       203
+      ],
+      [
+       "lid down 2",
+       463
+      ],
+      [
+       "pieces 2",
+       549
+      ],
+      [
+       "close 2",
+       1155
+      ],
+      [
+       "let go 2",
+       2132
+      ],
+      [
+       "hold 1",
+       2163
+      ],
+      [
+       "open 1",
+       2279
+      ],
+      [
+       "lid down 1",
+       2702
+      ],
+      [
+       "pieces 1",
+       2792
+      ],
+      [
+       "close 1",
+       3171
+      ],
+      [
+       "let go 1",
+       3976
+      ],
+      [
+       "done",
+       4018
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 2,
+     "credit": 1.0,
+     "steps": 3719,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.011
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.965
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       165
+      ],
+      [
+       "lid down 2",
+       432
+      ],
+      [
+       "pieces 2",
+       514
+      ],
+      [
+       "close 2",
+       951
+      ],
+      [
+       "let go 2",
+       1713
+      ],
+      [
+       "hold 1",
+       1746
+      ],
+      [
+       "open 1",
+       1803
+      ],
+      [
+       "lid down 1",
+       2226
+      ],
+      [
+       "pieces 1",
+       2309
+      ],
+      [
+       "close 1",
+       2954
+      ],
+      [
+       "let go 1",
+       3655
+      ],
+      [
+       "done",
+       3698
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 3,
+     "credit": 1.0,
+     "steps": 3982,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.15
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.183
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       221
+      ],
+      [
+       "lid down 2",
+       487
+      ],
+      [
+       "pieces 2",
+       569
+      ],
+      [
+       "close 2",
+       1507
+      ],
+      [
+       "let go 2",
+       2152
+      ],
+      [
+       "hold 1",
+       2188
+      ],
+      [
+       "open 1",
+       2302
+      ],
+      [
+       "lid down 1",
+       2722
+      ],
+      [
+       "pieces 1",
+       2811
+      ],
+      [
+       "close 1",
+       3212
+      ],
+      [
+       "let go 1",
+       3918
+      ],
+      [
+       "done",
+       3961
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 4,
+     "credit": 1.0,
+     "steps": 4219,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.088
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.155
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       203
+      ],
+      [
+       "lid down 0",
+       464
+      ],
+      [
+       "pieces 0",
+       552
+      ],
+      [
+       "close 0",
+       1148
+      ],
+      [
+       "let go 0",
+       2166
+      ],
+      [
+       "hold 2",
+       2197
+      ],
+      [
+       "open 2",
+       2258
+      ],
+      [
+       "lid down 2",
+       2546
+      ],
+      [
+       "pieces 2",
+       2632
+      ],
+      [
+       "close 2",
+       3425
+      ],
+      [
+       "let go 2",
+       4156
+      ],
+      [
+       "done",
+       4198
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 5,
+     "credit": 1.0,
+     "steps": 3954,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.263
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.175
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       221
+      ],
+      [
+       "lid down 2",
+       487
+      ],
+      [
+       "pieces 2",
+       570
+      ],
+      [
+       "close 2",
+       1407
+      ],
+      [
+       "let go 2",
+       2072
+      ],
+      [
+       "hold 1",
+       2110
+      ],
+      [
+       "open 1",
+       2238
+      ],
+      [
+       "lid down 1",
+       2672
+      ],
+      [
+       "pieces 1",
+       2763
+      ],
+      [
+       "close 1",
+       3086
+      ],
+      [
+       "let go 1",
+       3891
+      ],
+      [
+       "done",
+       3933
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 6,
+     "credit": 1.0,
+     "steps": 4918,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.696
+      },
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.124
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       220
+      ],
+      [
+       "lid down 0",
+       487
+      ],
+      [
+       "pieces 0",
+       570
+      ],
+      [
+       "close 0",
+       1307
+      ],
+      [
+       "let go 0",
+       3123
+      ],
+      [
+       "hold 1",
+       3156
+      ],
+      [
+       "open 1",
+       3270
+      ],
+      [
+       "lid down 1",
+       3690
+      ],
+      [
+       "pieces 1",
+       3774
+      ],
+      [
+       "close 1",
+       4131
+      ],
+      [
+       "let go 1",
+       4854
+      ],
+      [
+       "done",
+       4897
+      ]
+     ]
+    },
+    {
+     "unit": "d0",
+     "episode": 7,
+     "credit": 1.0,
+     "steps": 3704,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.2
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.915
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       167
+      ],
+      [
+       "lid down 2",
+       433
+      ],
+      [
+       "pieces 2",
+       515
+      ],
+      [
+       "close 2",
+       1172
+      ],
+      [
+       "let go 2",
+       1871
+      ],
+      [
+       "hold 1",
+       1905
+      ],
+      [
+       "open 1",
+       2021
+      ],
+      [
+       "lid down 1",
+       2444
+      ],
+      [
+       "pieces 1",
+       2534
+      ],
+      [
+       "close 1",
+       2934
+      ],
+      [
+       "let go 1",
+       3640
+      ],
+      [
+       "done",
+       3683
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 0,
+     "credit": 1.0,
+     "steps": 8208,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.685
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.157
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       220
+      ],
+      [
+       "lid down 0",
+       700
+      ],
+      [
+       "pieces 0",
+       786
+      ],
+      [
+       "close 0",
+       1669
+      ],
+      [
+       "let go 0",
+       4509
+      ],
+      [
+       "hold 1",
+       4543
+      ],
+      [
+       "open 1",
+       4617
+      ],
+      [
+       "lid down 1",
+       5277
+      ],
+      [
+       "pieces 1",
+       5360
+      ],
+      [
+       "close 1",
+       6043
+      ],
+      [
+       "let go 1",
+       8144
+      ],
+      [
+       "done",
+       8187
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 1,
+     "credit": 1.0,
+     "steps": 7019,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.436
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.771
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       221
+      ],
+      [
+       "lid down 0",
+       701
+      ],
+      [
+       "pieces 0",
+       786
+      ],
+      [
+       "close 0",
+       1468
+      ],
+      [
+       "let go 0",
+       3658
+      ],
+      [
+       "hold 1",
+       3696
+      ],
+      [
+       "open 1",
+       3823
+      ],
+      [
+       "lid down 1",
+       4484
+      ],
+      [
+       "pieces 1",
+       4567
+      ],
+      [
+       "close 1",
+       4942
+      ],
+      [
+       "let go 1",
+       6955
+      ],
+      [
+       "done",
+       6998
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 2,
+     "credit": 1.0,
+     "steps": 5496,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "sugar": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.923
+      },
+      "berry": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.698
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       203
+      ],
+      [
+       "lid down 1",
+       810
+      ],
+      [
+       "pieces 1",
+       893
+      ],
+      [
+       "close 1",
+       1312
+      ],
+      [
+       "let go 1",
+       3198
+      ],
+      [
+       "hold 2",
+       3229
+      ],
+      [
+       "open 2",
+       3343
+      ],
+      [
+       "lid down 2",
+       3819
+      ],
+      [
+       "pieces 2",
+       3913
+      ],
+      [
+       "close 2",
+       4489
+      ],
+      [
+       "let go 2",
+       5432
+      ],
+      [
+       "done",
+       5475
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 3,
+     "credit": 1.0,
+     "steps": 6058,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.141
+      },
+      "berry": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.884
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       221
+      ],
+      [
+       "lid down 2",
+       677
+      ],
+      [
+       "pieces 2",
+       761
+      ],
+      [
+       "close 2",
+       1577
+      ],
+      [
+       "let go 2",
+       2541
+      ],
+      [
+       "hold 0",
+       2578
+      ],
+      [
+       "open 0",
+       2705
+      ],
+      [
+       "lid down 0",
+       3225
+      ],
+      [
+       "pieces 0",
+       3376
+      ],
+      [
+       "close 0",
+       4190
+      ],
+      [
+       "let go 0",
+       5973
+      ],
+      [
+       "done",
+       6037
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 4,
+     "credit": 1.0,
+     "steps": 8381,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.75
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.362
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       220
+      ],
+      [
+       "lid down 1",
+       835
+      ],
+      [
+       "pieces 1",
+       916
+      ],
+      [
+       "close 1",
+       1840
+      ],
+      [
+       "let go 1",
+       3691
+      ],
+      [
+       "hold 0",
+       3725
+      ],
+      [
+       "open 0",
+       3839
+      ],
+      [
+       "lid down 0",
+       4340
+      ],
+      [
+       "pieces 0",
+       4441
+      ],
+      [
+       "close 0",
+       5105
+      ],
+      [
+       "let go 0",
+       8299
+      ],
+      [
+       "done",
+       8360
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 5,
+     "credit": 1.0,
+     "steps": 7252,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.685
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.29
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       220
+      ],
+      [
+       "lid down 1",
+       835
+      ],
+      [
+       "pieces 1",
+       916
+      ],
+      [
+       "close 1",
+       1764
+      ],
+      [
+       "let go 1",
+       3247
+      ],
+      [
+       "hold 0",
+       3280
+      ],
+      [
+       "open 0",
+       3408
+      ],
+      [
+       "lid down 0",
+       4020
+      ],
+      [
+       "pieces 0",
+       4109
+      ],
+      [
+       "close 0",
+       5166
+      ],
+      [
+       "let go 0",
+       7172
+      ],
+      [
+       "done",
+       7231
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 6,
+     "credit": 1.0,
+     "steps": 7592,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.78
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.242
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       200
+      ],
+      [
+       "lid down 0",
+       676
+      ],
+      [
+       "pieces 0",
+       762
+      ],
+      [
+       "close 0",
+       1424
+      ],
+      [
+       "let go 0",
+       3986
+      ],
+      [
+       "hold 1",
+       4017
+      ],
+      [
+       "open 1",
+       4131
+      ],
+      [
+       "lid down 1",
+       4791
+      ],
+      [
+       "pieces 1",
+       4875
+      ],
+      [
+       "close 1",
+       5450
+      ],
+      [
+       "let go 1",
+       7529
+      ],
+      [
+       "done",
+       7571
+      ]
+     ]
+    },
+    {
+     "unit": "d1",
+     "episode": 7,
+     "credit": 1.0,
+     "steps": 6343,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.97
+      },
+      "berry": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.012
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       221
+      ],
+      [
+       "lid down 2",
+       677
+      ],
+      [
+       "pieces 2",
+       761
+      ],
+      [
+       "close 2",
+       1863
+      ],
+      [
+       "let go 2",
+       2828
+      ],
+      [
+       "hold 0",
+       2867
+      ],
+      [
+       "open 0",
+       2981
+      ],
+      [
+       "lid down 0",
+       3482
+      ],
+      [
+       "pieces 0",
+       3583
+      ],
+      [
+       "close 0",
+       4273
+      ],
+      [
+       "let go 0",
+       6278
+      ],
+      [
+       "done",
+       6322
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 0,
+     "credit": 1.0,
+     "steps": 5166,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.71
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.104
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       221
+      ],
+      [
+       "lid down 1",
+       835
+      ],
+      [
+       "pieces 1",
+       916
+      ],
+      [
+       "close 1",
+       1342
+      ],
+      [
+       "let go 1",
+       2939
+      ],
+      [
+       "hold 0",
+       2976
+      ],
+      [
+       "open 0",
+       3090
+      ],
+      [
+       "lid down 0",
+       3506
+      ],
+      [
+       "pieces 0",
+       3591
+      ],
+      [
+       "close 0",
+       4435
+      ],
+      [
+       "let go 0",
+       5102
+      ],
+      [
+       "done",
+       5145
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 1,
+     "credit": 1.0,
+     "steps": 7796,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.283
+      },
+      "mint": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.485
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       221
+      ],
+      [
+       "lid down 1",
+       835
+      ],
+      [
+       "pieces 1",
+       917
+      ],
+      [
+       "close 1",
+       1784
+      ],
+      [
+       "let go 1",
+       4289
+      ],
+      [
+       "hold 2",
+       4328
+      ],
+      [
+       "open 2",
+       4456
+      ],
+      [
+       "lid down 2",
+       4983
+      ],
+      [
+       "pieces 2",
+       5085
+      ],
+      [
+       "close 2",
+       5938
+      ],
+      [
+       "let go 2",
+       7733
+      ],
+      [
+       "done",
+       7775
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 2,
+     "credit": 1.0,
+     "steps": 5184,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.958
+      },
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.467
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       221
+      ],
+      [
+       "lid down 0",
+       536
+      ],
+      [
+       "pieces 0",
+       638
+      ],
+      [
+       "close 0",
+       1126
+      ],
+      [
+       "let go 0",
+       1930
+      ],
+      [
+       "hold 2",
+       1969
+      ],
+      [
+       "open 2",
+       2097
+      ],
+      [
+       "lid down 2",
+       2613
+      ],
+      [
+       "pieces 2",
+       2703
+      ],
+      [
+       "close 2",
+       3295
+      ],
+      [
+       "let go 2",
+       5120
+      ],
+      [
+       "done",
+       5163
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 3,
+     "credit": 1.0,
+     "steps": 5740,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.123
+      },
+      "mint": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.74
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       164
+      ],
+      [
+       "lid down 2",
+       647
+      ],
+      [
+       "pieces 2",
+       730
+      ],
+      [
+       "close 2",
+       1209
+      ],
+      [
+       "let go 2",
+       3640
+      ],
+      [
+       "hold 0",
+       3674
+      ],
+      [
+       "open 0",
+       3788
+      ],
+      [
+       "lid down 0",
+       4228
+      ],
+      [
+       "pieces 0",
+       4313
+      ],
+      [
+       "close 0",
+       5000
+      ],
+      [
+       "let go 0",
+       5676
+      ],
+      [
+       "done",
+       5719
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 4,
+     "credit": 1.0,
+     "steps": 5203,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.245
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.4
+      }
+     },
+     "phases": [
+      [
+       "hold 0",
+       0
+      ],
+      [
+       "open 0",
+       221
+      ],
+      [
+       "lid down 0",
+       537
+      ],
+      [
+       "pieces 0",
+       640
+      ],
+      [
+       "close 0",
+       1479
+      ],
+      [
+       "let go 0",
+       2269
+      ],
+      [
+       "hold 1",
+       2307
+      ],
+      [
+       "open 1",
+       2434
+      ],
+      [
+       "lid down 1",
+       3081
+      ],
+      [
+       "pieces 1",
+       3165
+      ],
+      [
+       "close 1",
+       3752
+      ],
+      [
+       "let go 1",
+       5122
+      ],
+      [
+       "done",
+       5182
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 5,
+     "credit": 0.5,
+     "steps": 5480,
+     "declared": true,
+     "penalized": true,
+     "jars": {
+      "berry": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.091
+      },
+      "sugar": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.367
+      }
+     },
+     "phases": [
+      [
+       "hold 1",
+       0
+      ],
+      [
+       "open 1",
+       220
+      ],
+      [
+       "lid down 1",
+       834
+      ],
+      [
+       "pieces 1",
+       915
+      ],
+      [
+       "close 1",
+       1541
+      ],
+      [
+       "let go 1",
+       3252
+      ],
+      [
+       "hold 0",
+       3286
+      ],
+      [
+       "open 0",
+       3413
+      ],
+      [
+       "lid down 0",
+       3854
+      ],
+      [
+       "pieces 0",
+       3942
+      ],
+      [
+       "close 0",
+       4747
+      ],
+      [
+       "let go 0",
+       5416
+      ],
+      [
+       "done",
+       5459
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 6,
+     "credit": 1.0,
+     "steps": 6733,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "sugar": {
+       "done": true,
+       "pieces_in": 4,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.351
+      },
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 0.615
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       200
+      ],
+      [
+       "lid down 2",
+       677
+      ],
+      [
+       "pieces 2",
+       761
+      ],
+      [
+       "close 2",
+       1421
+      ],
+      [
+       "let go 2",
+       3454
+      ],
+      [
+       "hold 1",
+       3485
+      ],
+      [
+       "open 1",
+       3599
+      ],
+      [
+       "lid down 1",
+       4259
+      ],
+      [
+       "pieces 1",
+       4344
+      ],
+      [
+       "close 1",
+       5099
+      ],
+      [
+       "let go 1",
+       6653
+      ],
+      [
+       "done",
+       6712
+      ]
+     ]
+    },
+    {
+     "unit": "d2",
+     "episode": 7,
+     "credit": 1.0,
+     "steps": 6541,
+     "declared": true,
+     "penalized": false,
+     "jars": {
+      "sugar": {
+       "done": true,
+       "pieces_in": 2,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.298
+      },
+      "mint": {
+       "done": true,
+       "pieces_in": 3,
+       "wrong_in": 0,
+       "sealed": true,
+       "seat_peak": 1.515
+      }
+     },
+     "phases": [
+      [
+       "hold 2",
+       0
+      ],
+      [
+       "open 2",
+       203
+      ],
+      [
+       "lid down 2",
+       680
+      ],
+      [
+       "pieces 2",
+       765
+      ],
+      [
+       "close 2",
+       1393
+      ],
+      [
+       "let go 2",
+       3540
+      ],
+      [
+       "hold 1",
+       3571
+      ],
+      [
+       "open 1",
+       3686
+      ],
+      [
+       "lid down 1",
+       4322
+      ],
+      [
+       "pieces 1",
+       4405
+      ],
+      [
+       "close 1",
+       4768
+      ],
+      [
+       "let go 1",
+       6460
+      ],
+      [
+       "done",
+       6520
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "units": {
+  "d0": {
+   "jars": [
+    {
+     "kind": "mint",
+     "lid_r": 0.029,
+     "jar_r": 0.028,
+     "jar_h": 0.1003,
+     "mass": 0.772,
+     "mu": 0.622,
+     "tau": 0.474,
+     "turns": 1.0
+    },
+    {
+     "kind": "berry",
+     "lid_r": 0.031,
+     "jar_r": 0.0282,
+     "jar_h": 0.1158,
+     "mass": 0.734,
+     "mu": 0.508,
+     "tau": 0.367,
+     "turns": 1.5
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.033,
+     "jar_r": 0.0312,
+     "jar_h": 0.1259,
+     "mass": 0.476,
+     "mu": 0.644,
+     "tau": 0.449,
+     "turns": 1.0
+    }
+   ]
+  },
+  "d1": {
+   "jars": [
+    {
+     "kind": "mint",
+     "lid_r": 0.035,
+     "jar_r": 0.0336,
+     "jar_h": 0.1105,
+     "mass": 0.4,
+     "mu": 0.563,
+     "tau": 0.697,
+     "turns": 2.0
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.029,
+     "jar_r": 0.0264,
+     "jar_h": 0.1353,
+     "mass": 0.322,
+     "mu": 0.739,
+     "tau": 0.613,
+     "turns": 2.5
+    },
+    {
+     "kind": "berry",
+     "lid_r": 0.027,
+     "jar_r": 0.0248,
+     "jar_h": 0.1273,
+     "mass": 0.862,
+     "mu": 0.696,
+     "tau": 0.284,
+     "turns": 2.0
+    }
+   ]
+  },
+  "d2": {
+   "jars": [
+    {
+     "kind": "berry",
+     "lid_r": 0.033,
+     "jar_r": 0.0315,
+     "jar_h": 0.1046,
+     "mass": 0.644,
+     "mu": 0.434,
+     "tau": 0.2,
+     "turns": 1.5
+    },
+    {
+     "kind": "sugar",
+     "lid_r": 0.035,
+     "jar_r": 0.0329,
+     "jar_h": 0.1378,
+     "mass": 0.541,
+     "mu": 0.776,
+     "tau": 0.593,
+     "turns": 2.5
+    },
+    {
+     "kind": "mint",
+     "lid_r": 0.031,
+     "jar_r": 0.0284,
+     "jar_h": 0.1215,
+     "mass": 0.351,
+     "mu": 0.468,
+     "tau": 0.774,
+     "turns": 2.0
+    }
+   ]
+  }
+ },
+ "written_utc": "2026-11-25T04:35:44Z"
+}

@@ -1,0 +1,541 @@
+{
+ "rule": {
+  "commit": "dda524c8ccf082fa43ff48dd026e3597adefd65e",
+  "date": "2026-12-19T12:18:33-05:00"
+ },
+ "draw": {
+  "commit": "090bd4a9c67c7c64b9df51843419a5fad4c7191e",
+  "date": "2026-12-19T12:18:33-05:00"
+ },
+ "rule_sha256": "b80ebf25208dfbccc123bd33ed770ebb34bfe6ff723a32885866b10f0db92765",
+ "generator_sha256": "d1d19449aee9e6bdff8a1da4b539b007ea2b2b69945f5c4eb4cb71ef143e63a0",
+ "candidate_sha256": "adbc6eb057aca7cb0eb3c7eeaccd7a3aba5abbc144793dbb863f4512806ba29a",
+ "results": [
+  {
+   "ordinal": 0,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 48,
+   "changed": 35
+  },
+  {
+   "ordinal": 1,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 43,
+   "changed": 35
+  },
+  {
+   "ordinal": 2,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 47,
+   "changed": 35
+  },
+  {
+   "ordinal": 3,
+   "complete": false,
+   "cause": "6 x outside the pallet",
+   "pairs": 52,
+   "changed": 29
+  },
+  {
+   "ordinal": 4,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 49,
+   "changed": 32
+  },
+  {
+   "ordinal": 5,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 43,
+   "changed": 28
+  },
+  {
+   "ordinal": 6,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 44,
+   "changed": 35
+  },
+  {
+   "ordinal": 7,
+   "complete": false,
+   "cause": "1 x damaged, 3 x outside the pallet",
+   "pairs": 51,
+   "changed": 35
+  },
+  {
+   "ordinal": 8,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 55,
+   "changed": 39
+  },
+  {
+   "ordinal": 9,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 41,
+   "changed": 29
+  },
+  {
+   "ordinal": 10,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 44,
+   "changed": 32
+  },
+  {
+   "ordinal": 11,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 31,
+   "changed": 18
+  },
+  {
+   "ordinal": 12,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 51,
+   "changed": 36
+  },
+  {
+   "ordinal": 13,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 52,
+   "changed": 38
+  },
+  {
+   "ordinal": 14,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 59,
+   "changed": 37
+  },
+  {
+   "ordinal": 15,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 50,
+   "changed": 36
+  },
+  {
+   "ordinal": 16,
+   "complete": false,
+   "cause": "10 x not upright, 7 x outside the pallet",
+   "pairs": 59,
+   "changed": 47
+  },
+  {
+   "ordinal": 17,
+   "complete": true,
+   "cause": "",
+   "pairs": 47,
+   "changed": 30
+  },
+  {
+   "ordinal": 18,
+   "complete": false,
+   "cause": "8 x outside the pallet",
+   "pairs": 58,
+   "changed": 39
+  },
+  {
+   "ordinal": 19,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 49,
+   "changed": 35
+  },
+  {
+   "ordinal": 20,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 54,
+   "changed": 42
+  },
+  {
+   "ordinal": 21,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 55,
+   "changed": 33
+  },
+  {
+   "ordinal": 22,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 52,
+   "changed": 39
+  },
+  {
+   "ordinal": 23,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 70,
+   "changed": 47
+  },
+  {
+   "ordinal": 24,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 57,
+   "changed": 42
+  },
+  {
+   "ordinal": 25,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 42,
+   "changed": 33
+  },
+  {
+   "ordinal": 26,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 42,
+   "changed": 30
+  },
+  {
+   "ordinal": 27,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 36,
+   "changed": 27
+  },
+  {
+   "ordinal": 28,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 61,
+   "changed": 43
+  },
+  {
+   "ordinal": 29,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 55,
+   "changed": 40
+  },
+  {
+   "ordinal": 30,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 48,
+   "changed": 39
+  },
+  {
+   "ordinal": 31,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 50,
+   "changed": 38
+  },
+  {
+   "ordinal": 32,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 37,
+   "changed": 28
+  },
+  {
+   "ordinal": 33,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 47,
+   "changed": 33
+  },
+  {
+   "ordinal": 34,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 61,
+   "changed": 41
+  },
+  {
+   "ordinal": 35,
+   "complete": true,
+   "cause": "",
+   "pairs": 40,
+   "changed": 31
+  },
+  {
+   "ordinal": 36,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 48,
+   "changed": 39
+  },
+  {
+   "ordinal": 37,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 56,
+   "changed": 39
+  },
+  {
+   "ordinal": 38,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 52,
+   "changed": 42
+  },
+  {
+   "ordinal": 39,
+   "complete": true,
+   "cause": "",
+   "pairs": 61,
+   "changed": 42
+  },
+  {
+   "ordinal": 40,
+   "complete": true,
+   "cause": "",
+   "pairs": 48,
+   "changed": 35
+  },
+  {
+   "ordinal": 41,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 53,
+   "changed": 43
+  },
+  {
+   "ordinal": 42,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 48,
+   "changed": 31
+  },
+  {
+   "ordinal": 43,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 50,
+   "changed": 36
+  },
+  {
+   "ordinal": 44,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 59,
+   "changed": 45
+  },
+  {
+   "ordinal": 45,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 43,
+   "changed": 31
+  },
+  {
+   "ordinal": 46,
+   "complete": false,
+   "cause": "6 x outside the pallet",
+   "pairs": 45,
+   "changed": 30
+  },
+  {
+   "ordinal": 47,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 49,
+   "changed": 29
+  },
+  {
+   "ordinal": 48,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 58,
+   "changed": 35
+  },
+  {
+   "ordinal": 49,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 59,
+   "changed": 46
+  },
+  {
+   "ordinal": 50,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 41,
+   "changed": 33
+  },
+  {
+   "ordinal": 51,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 53,
+   "changed": 36
+  },
+  {
+   "ordinal": 52,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 55,
+   "changed": 38
+  },
+  {
+   "ordinal": 53,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 48,
+   "changed": 35
+  },
+  {
+   "ordinal": 54,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 64,
+   "changed": 50
+  },
+  {
+   "ordinal": 55,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 57,
+   "changed": 42
+  },
+  {
+   "ordinal": 56,
+   "complete": false,
+   "cause": "6 x outside the pallet",
+   "pairs": 46,
+   "changed": 37
+  },
+  {
+   "ordinal": 57,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 45,
+   "changed": 35
+  },
+  {
+   "ordinal": 58,
+   "complete": false,
+   "cause": "4 x outside the pallet",
+   "pairs": 34,
+   "changed": 27
+  },
+  {
+   "ordinal": 59,
+   "complete": false,
+   "cause": "5 x outside the pallet",
+   "pairs": 67,
+   "changed": 51
+  },
+  {
+   "ordinal": 60,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 46,
+   "changed": 31
+  },
+  {
+   "ordinal": 61,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 33,
+   "changed": 26
+  },
+  {
+   "ordinal": 62,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 40,
+   "changed": 32
+  },
+  {
+   "ordinal": 63,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 42,
+   "changed": 33
+  },
+  {
+   "ordinal": 64,
+   "complete": false,
+   "cause": "6 x outside the pallet",
+   "pairs": 61,
+   "changed": 47
+  }
+ ],
+ "profiles": {
+  "all": {
+   "orders": 65,
+   "length": {
+    "16": 13,
+    "17": 13,
+    "18": 13,
+    "19": 13,
+    "20": 13
+   },
+   "volume_litres": {
+    "minimum": 481.933743,
+    "mean": 551.1385,
+    "maximum": 625.173382
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 6.2598,
+    "maximum": 13.5
+   },
+   "cartons": 1170,
+   "fragile": 343,
+   "offset": 78
+  },
+  "complete": {
+   "orders": 4,
+   "length": {
+    "18": 1,
+    "16": 2,
+    "20": 1
+   },
+   "volume_litres": {
+    "minimum": 492.068356,
+    "mean": 506.0535,
+    "maximum": 521.980722
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 5.4286,
+    "maximum": 13.5
+   },
+   "cartons": 70,
+   "fragile": 11,
+   "offset": 0
+  },
+  "incomplete": {
+   "orders": 61,
+   "length": {
+    "16": 11,
+    "17": 13,
+    "18": 12,
+    "19": 13,
+    "20": 12
+   },
+   "volume_litres": {
+    "minimum": 481.933743,
+    "mean": 554.0949,
+    "maximum": 625.173382
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 6.3127,
+    "maximum": 13.5
+   },
+   "cartons": 1100,
+   "fragile": 332,
+   "offset": 78
+  }
+ },
+ "kept": [],
+ "reason": "Only four complete shipments. All 65 retired after rehearsal."
+}

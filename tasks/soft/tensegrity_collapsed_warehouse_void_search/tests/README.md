@@ -1,5 +1,47 @@
 # tensegrity_collapsed_warehouse_void_search: maintainers' notes
 
+**Dual mode (since 2026-12-03; docs/dual-mode-scoring.md).** One session, one verify, two
+scoring items, reward = their mean, each item as measured (nothing is divided by an anchor):
+
+- **The program item** is main's grading, unchanged: `offline_verify.py` is main's `verify.py` with two hooks
+  (`ARB_OFFLINE_ANCHOR` names `anchor_offline.json`, main's `anchor.json`, which names the metric; `ARB_OFFLINE_VERDICT`
+  takes its verdict), run by the new `verify.py` as a process of its own on the program frozen at the earlier of the
+  graded start and the start window's close (`/var/lib/arb-online/submission_snapshot`, restored as a declared artifact
+  and checked against the record's digest, then placed root-owned at `/home/user/submission`). Main's hidden set,
+  budgets, gates, network audit and re-run rule apply as they are. The item is main's measured `void_search_score`.
+- **The online item** is the graded episode the agent drives itself, live, through
+  `environment/setup/online/graded_service.py`: site `h07` of `hidden/seeds.json` with its pinned noise seed (drawn
+  2026-12-03T16:01:26Z with `secrets.randbelow(10)` -> 6; `online.json`), the grader's own cell and scoring (the image's
+  practice ground holds the same bytes as `voidcell/` and `voidscore/`; `setup.sh` copies them to `/opt/voidgrade`, and
+  the service's worker checks every file against `environment/setup/online/cell_manifest.json`), the privileged
+  reference (`online/reference/`, a byte copy of `reference/`), `grader_config.json` and `hidden/limits.json` as byte
+  copies, and the site's plate bundle, which `setup.sh` installs from the pinned tarball of `grader_config.json`
+  (`online/fetch_plates.py`; only h07's bundle is kept). The episode is built and scored as `verify.py` on main builds
+  and scores one (mode hidden, the acceptance file's scorer). The service builds it as root, then serves as the account
+  `voidgrade` behind `/run/voidgrade/graded.sock`; its record goes to `/var/lib/arb-online` (0700, `voidgrade`),
+  unreadable by the agent, and names the cell it ran (the manifest's digest, the configuration's, the limits', the
+  oracle digest, the package's and the plates' pin), which `verify.py` compares with this folder's. Before the start
+  every station call answers `not_started` (`mission` included); the service's own status call is `graded_status`,
+  because `status` is a station call. The record's `episode_score` is the episode's S as if it ended at that moment (the
+  cell's own `finalize()`, with the cell's end flag held for the call and restored). Not carried over from the program
+  run: the program time, the silence limit, the CPU time, the contract, the after-the-end allowance. A station failure
+  inside the live episode (`internal_errors_live`, a frame it could not render) is a task error: main re-runs such an
+  episode, a live one cannot be. `anchor_online.json`: the reference's S on `h07`.
+- **Practice closes at the graded start** (O13): the start writes `/run/voidgrade/flags/started`; the practice ground
+  (`environment/practice_ground/practiced.py`) ends its open episodes with the reason `practice_closed` and answers
+  every later connection `practice_closed`; `practice_status.json` says so.
+- **The oracle** (`solution/solve.sh`) installs main's reference submission, then plays the graded episode with the
+  oracle token (`solution/reference/online_oracle.py`: the same call sequence as the offline oracle's episodes, then
+  `finish`).
+- **Static check** (2026-12-03, the cell in the task image on hidden sites h01-h10 and practice site p1): with no
+  command the robot holds still (0.02-0.05 mm of drift in 300-600 s simulated on the floor); after a zero command it
+  settles and holds (a `stop()` with nothing running: nothing; `set_targets` of the rest shape: 0.3-0.5 mm in 120 s; a
+  completed roll: 0.3-1.1 mm; a roll aborted by `stop()`: the robot finishes its fall onto a face, about 65 mm, then
+  rests); stopped mid-route under the slab, pressed against a rubble box or against a heap: 0.2-2.6 mm in the first
+  120 s, then still; with gravity turned to emulate an inclined floor it creeps (about 0.6 mm per simulated second at
+  5 degrees, 1.7 at 12-15, rolling away at 20), a slope no site has; and the same calls with and without pauses of 3 s
+  give the same replies and state digests, camera frames included. Nothing else in a site has a joint.
+
 **Version 2.0.** Versions 1.0 (2026-11-17) and 1.1 (2026-11-19) came before it; their files and records are kept by
 the maintainers. Platform `soft`, stage `behavior`. Hidden side: this folder is never staged into
 the agent's sandbox, so names that the agent must not see may appear here; the attribution is in `NOTICE.md`.
@@ -131,8 +173,8 @@ version 2): S = F x (0.05 c1 + 0.15 c2 + 0.80 c3).
   executing; otherwise 0.85.
 * No negative marks; the robot cannot be damaged; touching rubble or a heap costs nothing.
 
-`void_search_score` = `contract_ok` x the mean of S over the ten sites; reward = clamp(score / `value` / `full_at`,
-0, 1) with the two numbers of `anchor.json`. The two visible points and the retrieval alone give 0.20; all three
+`void_search_score` = `contract_ok` x the mean of S over the ten sites, and the reward is that score itself (until
+2026-12-03: clamp(score / `value` / `full_at`, 0, 1) with the two numbers of `anchor.json`). The two visible points and the retrieval alone give 0.20; all three
 points without the retrieval 0.85. On every selected site no pose that touches a wall or a block and no pose the
 camera sees earns anything of point 3 (predicate G8a, one of the admission's G rows): point 3 stands at least 0.62 m
 from every solid and every site edge by rule.
@@ -519,7 +561,7 @@ files that decide a score, with their sha256:
 | `tests/given_hashes.json` | `fd4c09d1e86ba5ad25e0d2427d34e971299ab5bd20098ae1501297719dbd55a2` |
 | `environment/practice_ground/sites.json` | `65a4dd272421d688e690cb8e86c865a3f9b538936621eac830291029720fa7ca` |
 | `environment/practice_ground/cal/cal.tar.xz` | `4d430654a65a6fd922fe93849ed34fc31b1deee28b44d6beb464ef2e62aac9f3` |
-| `instruction.md` | `38118f8fc72d71b94469c492371b44beb3e9c5944cb5047ff2d90d0ea2c2e4fd` |
+| `instruction.md` | `485b45258a003a6043636fe03ff9cba0e684fff657064dadf274a7f2bf02b803` |
 | `task.toml` | `2bc399dee936d67669fb6c521f7fa91afff9e14054dd4270babc7d8207f03fab` |
 | `tests/reference/` (tree) | `2c50629f70d7218e11e8aee693bd7d7d4476ba393da8de6e5b8f5a0e6630630c` |
 | `tests/voidcell/` (tree) | `5ddb6656e80e59978db66570766e94086eea63dc41c5a24fdb61917d90f4227a` |

@@ -77,7 +77,9 @@ def _load(name, path, folder):
     return mod
 
 
-V = _load("longtail_verify", TASK / "tests/verify.py", TASK / "tests")
+# Dual mode: main's grader is tests/offline_verify.py, byte-identical to
+# main's tests/verify.py (tests/verify.py runs it for the controller item and scores the graded episode).
+V = _load("longtail_verify", TASK / "tests/offline_verify.py", TASK / "tests")
 G = _load("longtail_practice_grade", TASK / "environment/setup/payload/practice_grader/grade.py",
           TASK / "environment/setup/payload")
 
@@ -285,7 +287,7 @@ class MetricTest(unittest.TestCase):
         state = {"id": "x", "task": "t", "seed": 0, "split": "s", "prefix": "p", "qpos": "q"}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(V, "SimWorker", Sim):
             with self.assertRaises(V.SolverAborted):
-                V.run_state({"step_budget": 5}, state, Solver(), {"_logdir": tmp}, False, stats)
+                V.run_state({"step_budget": {"t": 5}}, state, Solver(), {"_logdir": tmp}, False, stats)
         self.assertAlmostEqual(stats["controller_s"], 1.5)
 
 

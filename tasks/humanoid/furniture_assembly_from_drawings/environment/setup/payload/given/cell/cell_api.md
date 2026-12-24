@@ -1,17 +1,19 @@
 # Cell API (`cell`), version furniture-cell/1.0
 
 Your program `/home/user/submission/assemble.py` exposes `solve(cell) -> None`. `cell` is a proxy
-(`furniture_client.client.Cell`, in `~/given/lib/furniture_client/`): every method is one JSON-lines request
-`{"id": n, "method": ..., "params": {...}}` answered by `{"id": n, "result": {...}}` or `{"id": n, "error": "..."}`
-(the proxy raises `CellError` on an error). Nothing moves between requests: only `step` advances time.
+(`furniture_client.client.Cell`, in `~/given/lib/furniture_client/`), the same whether the grader's launcher,
+`connect_practice()` (a practice episode) or `connect_graded()` (the graded episode) connected it, so the same code
+drives all three: every method is one JSON-lines request `{"id": n, "method": ..., "params": {...}}` answered by
+`{"id": n, "result": {...}}` or `{"id": n, "error": "..."}` (the proxy raises `CellError` on an error). Nothing moves
+between requests: only `step` advances time.
 
 | call | returns | notes |
 |---|---|---|
-| `describe()` | the static facts: robots, joint names and ranges, control limits, grasp-site definition, grip rule and limits, cameras (intrinsics; the ceiling cameras' exact poses; the head cameras' mount), camera budget, room survey, budgets, safety thresholds | static for the episode; no part poses |
+| `describe()` | the static facts: robots, joint names and ranges, control limits, grasp-site definition, grip rule and limits, cameras (intrinsics; the ceiling cameras' exact poses; the head cameras' mount), camera budget, room survey, budgets, safety thresholds | static for the episode; no part poses; also given as `~/given/cell/describe.json` (its `room.sideboard` is the manual's base cabinet) |
 | `get_state()` | `sim_time`, `done`, `robots: {a: {...}, b: {...}}` with `base_pose` [x, y, yaw] (localised, noisy), `stand_height`, `base_moving`, `q` {joint name: angle} for the waist, arms and hands, `hands: {left/right: {closed, tactile_N, grasp_pose_in_robot [x, y, z, qw, qx, qy, qz], ik_residual}}` | see `cell_manual.md` section 6 |
 | `command(robot, **targets)` | `{"ok": true, "notes": [...]}` | `robot` is `"a"` or `"b"`; any subset of the targets below; each target is held until replaced |
 | `step(n_ticks)` | `sim_time`, `done`, `events` | advances `n_ticks` x 10 ms (1 <= n_ticks <= 500); `events`: only `safety:<what>` and `episode_over` |
-| `get_camera(name, depth=True)` | `camera`, `frame_index`, `width`, `height`, `format` (`png`), `rgb_png_b64`, `intrinsics`, `pose_in_room` {`position`, `rotation` (3 x 3, columns = the image's x right, y down, z forward axes in the room)}, `sim_time`, and with depth `sensor_depth_u16_mm_b64`, `depth_unit_m` (0.001), `depth_invalid_value` (0) | `name`: `ceiling_west`, `ceiling_east`, `a/head`, `b/head`; at most 900 frames per episode, then `{"error": "camera_budget"}` |
+| `get_camera(name, depth=True)` | `camera`, `frame_index`, `width`, `height`, `format` (`png`), `rgb_png_b64`, `intrinsics`, `pose_in_room` {`position`, `rotation` (3 x 3, columns = the image's x right, y down, z forward axes in the room)}, `sim_time`, and with depth `sensor_depth_u16_mm_b64`, `depth_unit_m` (0.001), `depth_invalid_value` (0) | `name`: `ceiling_west`, `ceiling_east`, `a/head`, `b/head`; at most 900 frames per episode, then `{"error": "camera_budget"}`; `{"error": "camera_unavailable"}` if the renderer fails |
 | `finish()` | `{"ok": true}` | ends the episode; the grader then reads the furniture's state |
 
 `command` targets (cell_manual.md section 5):
@@ -34,13 +36,23 @@ nothing. Any other method answers `{"error": "forbidden"}`, does nothing and is 
 
 ## Running a program
 
-* Graded episodes: the grader launches your program itself (see the instruction): the client's `main()` imports
-  `assemble` from the current directory and calls `solve(cell)` on a cell connected to the program's stdin / stdout,
-  then calls `finish()`. `print()` goes to stderr.
+* The program's hidden episodes: the grader launches your program itself (see the instruction), from the copy of the
+  submission folder frozen when the graded episode starts: the client's `main()` imports `assemble` from the current
+  directory and calls `solve(cell)` on a cell connected to the program's stdin / stdout, then calls `finish()`.
+  `print()` goes to stderr.
+* The graded episode: you drive it yourself through `furniture_client.client.connect_graded()`, a separate service
+  (`/run/furniture-graded/graded.sock`) that holds the one graded episode of your session. It answers `status()` at
+  any time, `start()` once (it freezes the program first), and the calls above once the episode is started. The
+  episode lives in the service: closing the connection leaves it where it is, the next `connect_graded()` resumes it,
+  and `finish()` ends it for good. The program's budgets of program time and silence do not apply to it. The
+  instruction gives the rules (the windows, how the episode ends).
 * Practice: `furniture_client.client.connect_practice()` connects to the practice cell, a separate service
   (`/run/furniture-cell/practice.sock`) that runs one fresh practice episode per connection with exactly the graded
-  rules and budgets (episodes drawn like the graded ones, never the same), at most 60 practice episodes in your session
-  (`cell._call("status")` tells how many are used). Example:
+  rules and budgets (episodes drawn like the graded ones, never the same), **6 practice episodes** in your session
+  (`cell._call("status")` tells how many are used; an episode is counted when a connection makes its first call other
+  than `status`; a `finish` sent before any other call closes the connection and costs nothing). Practice ends for good
+  when the graded episode starts: an open practice episode then ends, and the practice cell answers `practice_closed`
+  for the rest of the session. Example:
 
 ```python
 import sys; sys.path.insert(0, "/home/user/given/lib")

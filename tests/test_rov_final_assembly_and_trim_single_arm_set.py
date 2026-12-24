@@ -6,10 +6,11 @@ layout seed, a dome end, a work order, the vehicle's per-unit deviation and a la
 every reset; a malformed set, and a layout the cell builds differently, are task errors whose messages name no value of
 the set; every agent process starts through netguard; the hidden kit is pinned by sha256 and file count (the development
 copy tests/assets/gt.tar.xz, when present, has that sha256); the reference token's sha256 is the one under
-tests/hidden/; the score block of grader_config.json is the trim table's acceptance; the anchor saturates at 0.97 on a
-hardware-free metric; once the set is frozen it holds four distinct seeds in [0, 2**63), one per stratum in order, each
-dome end twice, deviations inside the trim table's published range, and nothing agent-visible (instruction.md,
-environment/) holds a value of the set or the token.
+tests/hidden/; the score block of grader_config.json is the trim table's acceptance; the record of the reference
+solution has `full_at` 0.97 (a re-validation must reach 0.97 of the recorded value) on a hardware-free metric; once
+the set is frozen it holds four distinct seeds in [0, 2**63), one per stratum in order, each dome end twice,
+deviations inside the trim table's published range, and nothing agent-visible (instruction.md, environment/) holds
+a value of the set or the token.
 
 Stdlib only: the grader's set functions are taken from tests/verify.py by name (it imports numpy and MuJoCo at module
 level, which the host venv does not have). Tests that need the frozen set skip until it exists (the hidden-set package
@@ -31,12 +32,15 @@ _HERE = Path(__file__).resolve()
 _CANDIDATES = [_HERE.parents[1] / "tasks" / "underwater" / SLUG, _HERE.parents[2] / SLUG]
 TASK = next((p for p in _CANDIDATES if (p / "tests" / "verify.py").is_file()), _CANDIDATES[0])
 TESTS = TASK / "tests"
-VERIFY = TESTS / "verify.py"
+# the dual mode keeps main's grader byte for byte as tests/offline_verify.py and main's anchor as
+# tests/anchor_offline.json; tests/verify.py and tests/anchor.json are then the dual mode's own
+DUAL = (TESTS / "offline_verify.py").is_file()
+VERIFY = TESTS / ("offline_verify.py" if DUAL else "verify.py")
 HIDDEN = TESTS / "hidden"
 SET_PATH = HIDDEN / "episodes.json"
 SELECTION_PATH = HIDDEN / "selection.json"
 CONFIG = json.loads((TESTS / "grader_config.json").read_text())
-ANCHOR = json.loads((TESTS / "anchor.json").read_text())
+ANCHOR = json.loads((TESTS / ("anchor_offline.json" if DUAL else "anchor.json")).read_text())
 TABLE = json.loads((TESTS / "trim_table.json").read_text())
 TEXT_EXT = (".md", ".txt", ".json", ".py", ".sh", ".toml", ".yaml", ".yml", ".xml", ".csv", ".mtl", ".cfg", ".ini")
 CONSTS = ("SET_FORMAT", "STRATA", "DOME_ENDS", "SEED_LIMIT", "WATER_T_RANGE_C", "WATER_SP_RANGE", "UNIT_RE")
@@ -88,6 +92,10 @@ def _agent_visible_texts():
     env = TASK / "environment"
     for dp, dns, fns in os.walk(env):
         dns[:] = [d for d in dns if d != "__pycache__"]
+        if Path(dp) == env / "setup":
+            # the dual mode's graded-episode service (environment/setup/online/) is root-only while the agent works
+            # (/opt/ale/setup) and never enters the image: not agent-visible
+            dns[:] = [d for d in dns if d != "online"]
         for fn in fns:
             q = Path(dp) / fn
             if q.suffix.lower() in TEXT_EXT or fn.startswith(("Dockerfile", "requirements")):
