@@ -582,6 +582,12 @@
     "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
   },
   {
+    "content_digest": "sha256:0539893beebbf1f9cce51fc8673f5a19773cea4b0dac9527e09acba4a99a5b53",
+    "since": "2026-12-24T07:47:24Z",
+    "slug": "dexterous_tool_catch_and_regrasp",
+    "spec_hash": "sha256:6ad3126e0aba909d3f8af25699ee5e93194cea536fe088aa3480550caef3ef47"
+  },
+  {
     "content_digest": "sha256:e207606e44b634c3cb9b80fb660bdfd276eed8d5be231f6ccdca64c8ecbc2e4f",
     "since": "2026-12-03T23:09:12Z",
     "slug": "driving_safety_supervisor",
