@@ -484,3 +484,9 @@ title = "Calibrate a warehouse robot's sensors from logs"
 summary = "Write a program that recovers a warehouse robot's camera and IMU mounts, sensor clocks and IMU biases from its driving logs, and flags faulty stretches, on robots it has never seen."
 platforms = ["ground"]
 stages = ["robot-description"]
+
+[battery_pack_disassembly_to_modules]
+title = "Take a battery pack apart to module level"
+summary = "Program a UR20 cell with a nutrunner and a gripper to take hybrid battery packs apart to module level, reading every fastener's place, head and state from RGB-D cameras and the nutrunner's torque."
+platforms = ["arm"]
+stages = ["behavior"]
