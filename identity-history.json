@@ -330,6 +330,12 @@
     "spec_hash": "sha256:a5209933f0fdb657c20d5a095e7110e569df4350fd43a1942bbfc1f29a25ccf5"
   },
   {
+    "content_digest": "sha256:26a34b26a70adec634f6e4c83f34a17c3800b53eb07c8a49ad9d13e84e33cb1a",
+    "since": "2026-12-25T16:17:28Z",
+    "slug": "cable_driven_wrist_compensation",
+    "spec_hash": "sha256:f7b6d400e9edab029b82db6c5fa9bb339493aece9c875349c40b10978e1fa2c2"
+  },
+  {
     "content_digest": "sha256:d1faa753d64160d9689391e208b004f324cdea13d25b652ba65e7c742b242b08",
     "since": "2026-12-19T17:55:24Z",
     "slug": "cable_routing_through_clips",
