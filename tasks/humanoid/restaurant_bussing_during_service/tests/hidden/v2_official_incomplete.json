@@ -1,0 +1,150 @@
+{
+ "status": "retired",
+ "selected": [],
+ "rows": [
+  {
+   "block": 1,
+   "status": "evaluated",
+   "end_reason": "finish",
+   "simulated_seconds": 4015.28,
+   "index": 1,
+   "score": 0.5141260505305664,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 3.4055,
+    "spill": 1.75,
+    "dish_return": 0.7857,
+    "closing": 0.7
+   },
+   "frames": {
+    "ceiling_sw": [
+     248,
+     423780
+    ],
+    "ceiling_nw": [
+     237,
+     415116
+    ],
+    "ceiling_center": [
+     255,
+     543731
+    ],
+    "ceiling_service": [
+     225,
+     472487
+    ],
+    "head": [
+     234,
+     299149
+    ]
+   },
+   "elapsed": 1210.57,
+   "safety_causes": [],
+   "items": 70,
+   "broken": 3
+  },
+  {
+   "block": 1,
+   "status": "evaluated",
+   "end_reason": "finish",
+   "simulated_seconds": 2524.1,
+   "index": 2,
+   "score": 0.3078,
+   "safe": true,
+   "controller": false,
+   "admit": false,
+   "parts": {
+    "tables": 2.028,
+    "spill": 2.0,
+    "dish_return": 0.3,
+    "closing": 0.0
+   },
+   "frames": {
+    "ceiling_sw": [
+     255,
+     418405
+    ],
+    "ceiling_nw": [
+     248,
+     405995
+    ],
+    "ceiling_center": [
+     255,
+     544533
+    ],
+    "ceiling_service": [
+     255,
+     469877
+    ],
+    "head": [
+     239,
+     298561
+    ]
+   },
+   "elapsed": 899.14,
+   "safety_causes": [],
+   "items": 60,
+   "broken": 2
+  },
+  {
+   "block": 1,
+   "status": "evaluated",
+   "end_reason": "finish",
+   "simulated_seconds": 3966.29,
+   "index": 3,
+   "score": 0.3771215069461137,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 2.5462,
+    "spill": 1.75,
+    "dish_return": 0.475,
+    "closing": 0.0
+   },
+   "frames": {
+    "ceiling_sw": [
+     243,
+     419599
+    ],
+    "ceiling_nw": [
+     255,
+     406471
+    ],
+    "ceiling_center": [
+     255,
+     544241
+    ],
+    "ceiling_service": [
+     255,
+     472353
+    ],
+    "head": [
+     245,
+     298991
+    ]
+   },
+   "elapsed": 1321.37,
+   "safety_causes": [],
+   "items": 80,
+   "broken": 2
+  },
+  {
+   "block": 2,
+   "index": 1,
+   "status": "unused"
+  },
+  {
+   "block": 2,
+   "index": 2,
+   "status": "unused"
+  },
+  {
+   "block": 2,
+   "index": 3,
+   "status": "unused"
+  }
+ ]
+}

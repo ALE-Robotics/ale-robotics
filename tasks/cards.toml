@@ -329,6 +329,12 @@ summary = "Correct the maker's model file of a 25-actuator humanoid to one unit 
 platforms = ["humanoid"]
 stages = ["robot-description"]
 
+[restaurant_bussing_during_service]
+title = "Clear and reset tables during lunch service"
+summary = "Program a Unitree G1 to clear tables as diners leave, clean spills, set places and deliver used dishes to the kitchen without disturbing guests."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
 [quadruped_cad_design_from_photos]
 title = "Model a quadruped in CAD"
 summary = "Rebuild the lost CAD of a student-modified 12-joint quadruped in FreeCAD from photos of its teardown, so it can be re-printed and simulated."
