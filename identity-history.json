@@ -1998,6 +1998,12 @@
     "spec_hash": "sha256:eb4760a3a5232e9d56a45752e4472d0cab5887213597c7d333359a4b53814df2"
   },
   {
+    "content_digest": "sha256:6afdb6560866084778e4b414bceedd86d6bd0d800fa80026b059f75ae4a6e45e",
+    "since": "2026-12-25T16:24:19Z",
+    "slug": "quadruped_morphology_for_terrain",
+    "spec_hash": "sha256:807e8c8daaedb07af2ad73728f7e12eae061408ea4f519630049de7b4b9fdb27"
+  },
+  {
     "content_digest": "sha256:35450e217e241e3344ff4cb1b7550d352b4139b699ceb389ebb8698025546c15",
     "since": "2026-12-03T05:07:18Z",
     "slug": "quadruped_requirements_replica_from_photos",
