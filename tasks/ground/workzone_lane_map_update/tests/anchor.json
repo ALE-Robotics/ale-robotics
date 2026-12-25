@@ -1,0 +1,8 @@
+{
+  "metric": "workzone_update_success",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 1.0,
+  "source": "Clean reference on the complete fixed panel, commit 177ddc15bedc, 2026-12-19, run validate-db514154. The measured workzone_update_success was 1.0.",
+  "note": "A deterministic evaluation compares the static answer with the true route constraints. The reference must satisfy every changed and unchanged site. The two fractions multiply and the review line is 1."
+}
