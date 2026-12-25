@@ -1524,6 +1524,12 @@
     "spec_hash": "sha256:38b19175b3b7233a66d299ab48e844f08b76fad5e43ac42e54577a3ef7b6fd16"
   },
   {
+    "content_digest": "sha256:a4e04aa7ab4804e41a1acc57593c607f3fbcbca94e00f31436c05ec507b00094",
+    "since": "2026-12-24T19:19:44Z",
+    "slug": "mixed_box_palletizing",
+    "spec_hash": "sha256:2937b435f6f283c88299064e89d3d42df470632aa4f04700c9525cb7b177f6e6"
+  },
+  {
     "content_digest": "sha256:53da547bf703b775c5844f5e05011a276da2d9c8bd954a17950b0d518c94a285",
     "since": "2026-12-03T05:07:18Z",
     "slug": "multisensor_rig_calibration_from_logs",
@@ -2224,6 +2230,12 @@
     "since": "2026-11-18T03:18:59Z",
     "slug": "racecar_time_trial_on_unseen_track",
     "spec_hash": "sha256:afcc680c0eeca640a9fcaa5afbca8cbf1523686c0feabc9c4be50a0b77036d86"
+  },
+  {
+    "content_digest": "sha256:c4f09f5fc6bc38b06d789aded6b2e8fcee6b05ff206e914703f5c9ebca373cad",
+    "since": "2026-12-25T08:02:42Z",
+    "slug": "restaurant_bussing_during_service",
+    "spec_hash": "sha256:28f226987bb735c24f583c63121f55313e627f51f84454eafd7999d3ce35d764"
   },
   {
     "content_digest": "sha256:dd7ab65d9324047f455a3ac7eae0368243833ac171785cb326fb50039891946a",
@@ -3412,5 +3424,11 @@
     "since": "2026-11-01T19:12:18Z",
     "slug": "visual_low_level_flight_control",
     "spec_hash": "sha256:3e40de5802d358684778ed2c61632f886a58cbb8f7c1cb490443c9688b84f478"
+  },
+  {
+    "content_digest": "sha256:f38803dafdef2cdd05081bb6c0ef41c7159aa382a3d916ea190adb5ced789368",
+    "since": "2026-12-25T06:34:58Z",
+    "slug": "workzone_lane_map_update",
+    "spec_hash": "sha256:db53845e611c2b1934d85771c344e0d3e34b1220663606bdd32a8d34154c82fb"
   }
 ]
