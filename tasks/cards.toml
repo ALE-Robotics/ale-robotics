@@ -508,3 +508,9 @@ title = "Update a lane map through roadworks"
 summary = "Reconstruct drivable lane connections and centerlines from overlapping inspection images of temporary roadworks."
 platforms = ["ground"]
 stages = ["environment"]
+
+[quadruped_morphology_for_terrain]
+title = "Design a quadruped's body for rough terrain"
+summary = "Choose a quadruped's body, actuators, leg lengths and feet from a parts catalog and write its robot description, so a fixed gait crosses steps, ramps, rubble and pipes within budget and mass limits."
+platforms = ["quadruped"]
+stages = ["hardware-design"]
