@@ -13,3 +13,11 @@ The old background plane extended through the working grid at a depth of 3 cm. I
 ## Grip at first contact
 
 The first step that reaches the pads now enforces the same grip limit as a holding step. A later relaxation cannot undo a fracture. Releasing a bedded find ends its pull and resets both overload counters. The tests exercise interrupted pulls and slips as well as uninterrupted overload. The solver applies the same grip as it enters the holding phase. The candidate history describes the original draw and remains immutable. Keep the original order and verify all ten graded jobs with the corrected check. The checks in `review/check_grip.py` cover closure, holding, off-axis pressure, the flaw on either side and nozzle stand-off.
+
+## Drawn structure on 2026-12-24
+
+The visible parts of the vehicle did not hold together: the grab's pads opened to 320 mm on a 120 mm palm, the arms' mounts sank 35 mm into the hull, the clamp's jaws cut into the rail, and the clamp, the wrist camera and the calibration plate had gaps or overlaps at their mounts. The vehicle now has a drawn structure of its own (see NOTICE.md). The grab's jaws ride on carriages along a rail as wide as their stroke. The clamp's jaws slide on guide rods and stop on the rail wherever it lies in the mouth. The hull is cut back round the arms' pedestals, and every bracket meets its neighbour.
+
+The drawn parts have no contact and no mass. The shapes that carry contact or mass are unchanged; those whose look was replaced are only hidden from the cameras, and the altimeter and the velocity log still see the hull as before. The two vehicle lamps moved back from x = 0.70 to x = 0.50, because the grab arm used to pass through the starboard one; the manual and geometry.json give the new position. The images therefore change slightly. On the ten graded jobs and four development jobs the reference's joint states and its altimeter, navigation and wrench readings are identical to the last bit before and after.
+
+`review/check_mechanism.py` checks the support of every visible part over the full jaw, clamp and arm ranges, the clearances over the travel, and that the drawn parts leave masses and the scene extent alone. Contact between the arms and the vehicle is not modelled, before or now, so a controller can still pass an arm through the basket or the skid.

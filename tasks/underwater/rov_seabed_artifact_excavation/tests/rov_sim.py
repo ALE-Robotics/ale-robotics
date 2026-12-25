@@ -51,6 +51,7 @@ HF_RANGE = 0.60
 HULL = ((-0.05, 0.0, 0.05), (0.75, 0.48, 0.30))
 SKID = ((-0.05, 0.0, -0.35), (0.70, 0.45, 0.10))
 SADDLE = ((0.85, 0.0, -0.38), (0.03, 0.10, 0.02))
+LAMP_POS = (0.50, 0.40, 0.25)  # the vehicle's lamps, +-y: on the float's front face, clear of the arms
 CLAMP_PT = np.array([0.85, 0.0, -0.43])      # rail centreline when seated in the saddle (vehicle frame)
 BASKET_IN = ((0.40, 1.00), (-1.02, -0.56), (-0.30, -0.12))   # inner box x, y, z (vehicle frame)
 MOUNTS = {"d": np.array([0.72, 0.30, -0.05]), "g": np.array([0.72, -0.30, -0.05])}
@@ -93,6 +94,11 @@ TETHER_R = 18.0
 BATTERY_HOTEL = 1.0 / 3600.0   # fraction per second
 BATTERY_THRUST = 1.0 / 2400.0  # per second at full thrust on every axis (scaled by sum of |u|/u_max, /6)
 BATTERY_PUMP = 1.0 / 3000.0
+
+# Geom groups. 0: what the sonar rays see, 1: drawn only, 3: seen by the rays but not drawn. Every geom that carries a
+# contact or a mass is in 0 or 3; the vehicle's drawn structure (_vehicle_shell, _arm_shell, _grab_head) is in 1, has
+# no contact and no mass, and so changes neither the dynamics nor a reading.
+G_DRAWN, G_UNSEEN = 1, 3
 
 KINDS = ("jar", "bowl", "sherd")
 FLAT = ("bowl", "sherd")
@@ -333,12 +339,116 @@ def _box(body, name, pos, half, rgba, ct, ca, mass=None, group=0):
     return body.add_geom(**kw)
 
 
-def _cyl_from_to(body, name, a, b, r, rgba, ct, ca, kind=mujoco.mjtGeom.mjGEOM_CYLINDER, mass=None):
+def _cyl_from_to(body, name, a, b, r, rgba, ct, ca, kind=mujoco.mjtGeom.mjGEOM_CYLINDER, mass=None, group=0):
     kw = dict(name=name, type=kind, size=[r, 0, 0], fromto=list(a) + list(b), rgba=list(rgba), contype=ct,
-              conaffinity=ca)
+              conaffinity=ca, group=group)
     if mass is not None:
         kw["mass"] = mass
     return body.add_geom(**kw)
+
+
+# The drawn structure of the vehicle: this task's own design, MuJoCo primitives only, no imported asset.
+YELLOW, DARK, STEEL, BLACK = (0.95, 0.72, 0.08, 1), (0.22, 0.22, 0.24, 1), (0.62, 0.64, 0.66, 1), (0.10, 0.10, 0.11, 1)
+SADDLE_GREY, HEAD_GREY = (0.30, 0.30, 0.32, 1), (0.25, 0.25, 0.27, 1)
+
+
+def _shell_box(body, name, x, y, z, rgba):
+    """A drawn box given by its x, y and z ranges."""
+    lo, hi = np.array([x, y, z], float).T
+    return _box(body, name, (lo + hi) / 2, (hi - lo) / 2, rgba, 0, 0, mass=0.0, group=G_DRAWN)
+
+
+def _shell_cyl(body, name, a, b, r, rgba):
+    return _cyl_from_to(body, name, a, b, r, rgba, 0, 0, mass=0.0, group=G_DRAWN)
+
+
+def _vehicle_shell(veh):
+    """The vehicle's drawn body: a float over a frame, cut back at the front (inside the hull's contact box) so that
+    the arms slew clear of it; the deck that carries the arms' pedestals, the nose that carries the main camera, the
+    clamp's mount and jaws, the basket's outriggers, the lamps and the thruster rings. Neighbours meet face to face."""
+    _shell_box(veh, "v_float", (-0.80, 0.46), (-0.48, 0.48), (0.02, 0.35), YELLOW)
+    _shell_box(veh, "v_frame", (-0.80, 0.46), (-0.45, 0.45), (-0.25, 0.02), DARK)
+    _shell_box(veh, "v_deck", (0.46, 0.62), (-0.42, 0.42), (-0.25, -0.18), DARK)
+    _shell_box(veh, "v_nose", (0.46, 0.70), (-0.08, 0.08), (-0.18, 0.18), YELLOW)
+    _shell_box(veh, "v_cam", (0.70, 0.75), (-0.04, 0.04), (0.06, 0.14), BLACK)
+    for side, sy in (("d", 1), ("g", -1)):
+        x, y, _ = MOUNTS[side]
+        _shell_box(veh, "v_pedestal_" + side, (0.50, x + 0.05), (y - 0.05, y + 0.05), (-0.18, -0.12), STEEL)
+        lx, ly, lz = LAMP_POS
+        _shell_cyl(veh, "v_lamp_" + side, (0.46, sy * ly, lz), (lx - 0.004, sy * ly, lz), 0.036, BLACK)
+        _shell_cyl(veh, "v_lens_" + side, (lx - 0.004, sy * ly, lz), (lx, sy * ly, lz), 0.030, (0.95, 0.95, 0.90, 1))
+    for k, (x, y) in enumerate(((0.28, 0.36), (0.28, -0.36), (-0.66, 0.36), (-0.66, -0.36))):
+        _shell_cyl(veh, "v_thruster%d" % k, (x, y, 0.35), (x, y, 0.38), 0.09, BLACK)
+        _shell_cyl(veh, "v_thruster%d_hub" % k, (x, y, 0.38), (x, y, 0.386), 0.03, STEEL)
+    # the clamp: a flange and a neck from the skid to the bracket, two jaws on guide rods in the saddle
+    x0, x1 = SKID[0][0] + SKID[1][0], 0.70
+    _shell_box(veh, "v_clamp_flange", (x0, x0 + 0.012), (-0.12, 0.12), (-0.43, -0.27), HEAD_GREY)
+    _shell_box(veh, "v_clamp_neck", (x0 + 0.012, x1), (-0.06, 0.06), (-0.36, -0.30), DARK)
+    cx, cz = CLAMP_PT[0], CLAMP_PT[2]
+    for k, sgn in (("a", 1), ("b", -1)):
+        for nm, x, y, z, c in _clamp_jaw_parts(k):
+            _shell_box(veh, "v_jaw_%s_%s" % (k, nm), sorted((cx + sgn * (CLAMP_OPEN + x[0]), cx + sgn * (CLAMP_OPEN + x[1]))),
+                       y, (cz + z[0], cz + z[1]), c)
+    # the basket: two outriggers from the skid's side under its floor and a stringer forward of them
+    z = BASKET_IN[2][0] - 0.024
+    y_skid = SKID[0][1] - SKID[1][1]
+    for k, x in enumerate((0.42, 0.60)):
+        _shell_box(veh, "v_outrigger%d" % k, (x - 0.02, x + 0.02), (BASKET_IN[1][0], y_skid), (z - 0.03, z), STEEL)
+    _shell_box(veh, "v_stringer", (0.62, BASKET_IN[0][1]), (-0.82, -0.76), (z - 0.03, z), STEEL)
+
+
+CLAMP_OPEN = 0.090             # from the clamp point to an open jaw's pad face: clear of any rail the clamp takes
+CLAMP_JAW_Y = 0.056           # the jaws' middle along the saddle: its port half, clear of the dredge arm's reach across
+CLAMP_PAD = 0.026              # half width of a pad along the rail
+
+
+def _clamp_jaw_parts(k):
+    """Drawn clamp jaw k: (name, x, y, z ranges, colour), x from its pad's face outward, z from the clamp point. A plate
+    with a pad, cranked outward so that it can pass under the saddle, on two guide rods that run in the saddle."""
+    y0 = CLAMP_JAW_Y
+    r = {"a": 0.024, "b": 0.010}[k]                       # the two jaws' rods pass each other in the saddle
+    return [("pad", (0.0, 0.007), (y0 - CLAMP_PAD, y0 + CLAMP_PAD), (-0.036, 0.020), BLACK),
+            ("plate", (0.007, 0.016), (y0 - 0.032, y0 + 0.032), (-0.040, 0.024), HEAD_GREY),
+            ("shelf", (0.016, 0.050), (y0 - 0.032, y0 + 0.032), (0.012, 0.024), HEAD_GREY),
+            ("hanger", (0.042, 0.050), (y0 - 0.032, y0 + 0.032), (0.024, 0.056), HEAD_GREY),
+            ("rod_p", (-0.070, 0.042), (y0 + r - 0.006, y0 + r + 0.006), (0.042, 0.054), STEEL),
+            ("rod_s", (-0.070, 0.042), (y0 - r - 0.006, y0 - r + 0.006), (0.042, 0.054), STEEL)]
+
+
+def _arm_shell(bodies, side, col):
+    """The drawn joints of an arm: the slew drum on its pedestal, the shoulder, elbow and wrist hubs, the yaw hub."""
+    b1, b2, b3, b4, b5, b6 = bodies
+    _shell_cyl(b1, side + "_v_slew", (0, 0, -0.07), (0, 0, 0.045), 0.042, STEEL)
+    for b, nm, r, h in ((b2, "shoulder", 0.056, 0.056), (b3, "elbow", 0.052, 0.055), (b4, "wrist", 0.046, 0.050)):
+        _shell_cyl(b, "%s_v_%s" % (side, nm), (0, -h, 0), (0, h, 0), r, col)
+        for e, sy in (("p", 1), ("s", -1)):
+            _shell_cyl(b, "%s_v_%s_cap_%s" % (side, nm, e), (0, sy * h, 0), (0, sy * (h + 0.004), 0), 0.6 * r, DARK)
+    _shell_cyl(b5, side + "_v_yaw", (0, 0, -0.045), (0, 0, 0.040), 0.052, col)
+    if side == "d":
+        _shell_cyl(b6, "d_v_collar", (0, 0, 0), (0.025, 0, 0), 0.047, STEEL)
+
+
+def _grab_head(b5, b6, fingers):
+    """The grab's drawn head on link 6: a flange, a crosshead as wide as the jaws' stroke with a rail along its front
+    and end stops, and on each finger a carriage that stays on the rail over the whole stroke; the wrist camera's
+    housing on a post on the crosshead; the calibration plate's foot on link 5."""
+    end = JAW_MAX / 2 + 0.040                         # past a carriage's outer edge with the jaws wide open
+    _shell_cyl(b6, "g_v_flange", (0, 0, 0), (0.014, 0, 0), 0.045, STEEL)
+    _shell_box(b6, "g_v_crosshead", (0.014, 0.040), (-end, end), (-0.020, 0.020), HEAD_GREY)
+    for nm, z in (("top", (0.020, 0.030)), ("bottom", (-0.030, -0.020))):
+        _shell_box(b6, "g_v_hub_" + nm, (0.014, 0.040), (-0.06, 0.06), z, HEAD_GREY)
+    _shell_box(b6, "g_v_rail", (0.040, 0.048), (-end, end), (-0.012, 0.012), STEEL)
+    for k, sgn in (("a", 1), ("b", -1)):
+        _shell_box(b6, "g_v_stop_" + k, (0.014, 0.060), sorted((sgn * end, sgn * (end + 0.006))), (-0.020, 0.020), STEEL)
+        fb, y = fingers[k], sorted((sgn * 0.001, sgn * 0.036))
+        _shell_box(fb, "g_v_carriage_" + k, (-0.012, 0.0), y, (-0.026, 0.026), DARK)
+        for nm, z in (("top", (0.012, 0.026)), ("bottom", (-0.026, -0.012))):
+            _shell_box(fb, "g_v_gib_%s_%s" % (nm, k), (-0.020, -0.012), y, z, DARK)
+        _shell_box(fb, "g_v_rib_" + k, (0.0, 0.07), sorted((sgn * 0.024, sgn * 0.034)), (-0.018, 0.018), DARK)
+    x, _, z = CAM_WRIST_NOM["pos"]
+    _shell_box(b6, "g_v_cam_post", (0.016, 0.034), (-0.012, 0.012), (0.030, z - 0.018), STEEL)
+    _shell_box(b6, "g_v_cam", (0.003, x + 0.006), (-0.022, 0.022), (z - 0.018, z + 0.018), BLACK)
+    _shell_box(b5, "g_v_plate_foot", (-0.015, 0.055), (-0.02, 0.02), (0.040, TOOL_PLATE["pos"][2] - 0.004), STEEL)
 
 
 def checker_plate(body, name, center, R, nx, ny, sq):
@@ -401,7 +511,8 @@ def _arm(spec, veh, side, site):
             pass
         else:
             b.add_geom(name="%s_link%d" % (side, i + 1), type=mujoco.mjtGeom.mjGEOM_SPHERE, size=[0.055, 0, 0],
-                       rgba=list(col), contype=4 if i > 0 else 0, conaffinity=8 if i > 0 else 0, mass=ARM_MASS[i])
+                       rgba=list(col), contype=4 if i > 0 else 0, conaffinity=8 if i > 0 else 0, mass=ARM_MASS[i],
+                       group=0 if i == 1 else G_UNSEEN)
             if L > 0:
                 _cyl_from_to(b, "%s_linkc%d" % (side, i + 1), (0, 0, 0), nxt, 0.04, col, 0, 0, mass=0.1)
         bodies.append(b)
@@ -412,11 +523,14 @@ def _arm(spec, veh, side, site):
                      8, mass=ARM_MASS[5])
         _cyl_from_to(last, "d_mouth", (TOOL_OFF["d"] - 0.01, 0, 0), (TOOL_OFF["d"], 0, 0), 0.045,
                      (0.9, 0.35, 0.05, 1), 4, 8, mass=0.05)
-        _cyl_from_to(last, "d_hose", (0.02, 0, 0.04), (-0.25, 0, 0.12), 0.025, (0.1, 0.1, 0.1, 1), 0, 0, mass=0.05)
-        last.add_site(name="d_tool", pos=[TOOL_OFF["d"], 0, 0])
-        last.add_site(name="d_ft", pos=[0, 0, 0])
+        _cyl_from_to(last, "d_hose", (0.02, 0, 0.04), (-0.25, 0, 0.12), 0.025, (0.1, 0.1, 0.1, 1), 0, 0, mass=0.05,
+                     group=G_UNSEEN)                  # its mass only: the spoil line runs inside the arm
+        last.add_site(name="d_tool", pos=[TOOL_OFF["d"], 0, 0], group=G_UNSEEN)
+        last.add_site(name="d_ft", pos=[0, 0, 0], group=G_UNSEEN)
     else:
-        _box(last, "g_palm", (0.03, 0, 0), (0.03, 0.06, 0.035), (0.25, 0.25, 0.27, 1), 0, 0, mass=ARM_MASS[5])
+        _box(last, "g_palm", (0.03, 0, 0), (0.03, 0.06, 0.035), (0.25, 0.25, 0.27, 1), 0, 0, mass=ARM_MASS[5],
+             group=G_UNSEEN)
+        fingers = {}
         for k, sgn in (("a", 1), ("b", -1)):
             fb = last.add_body(name="g_finger_" + k, pos=[0.06, 0, 0])
             fb.gravcomp = 1.0
@@ -424,8 +538,9 @@ def _arm(spec, veh, side, site):
                          range=[0.0, JAW_MAX / 2], limited=1, armature=0.5, damping=50.0)
             _box(fb, "g_pad_" + k, (0.09, sgn * 0.012, 0), (0.09, 0.012, 0.03), (0.10, 0.35, 0.55, 1), 0, 0,
                  mass=0.3)
-        last.add_site(name="g_tool", pos=[TOOL_OFF["g"], 0, 0])
-        last.add_site(name="g_ft", pos=[0, 0, 0])
+            fingers[k] = fb
+        last.add_site(name="g_tool", pos=[TOOL_OFF["g"], 0, 0], group=G_UNSEEN)
+        last.add_site(name="g_ft", pos=[0, 0, 0], group=G_UNSEEN)
         cw = site["cams"]["wrist"]
         p = np.array(CAM_WRIST_NOM["pos"]) + np.array(cw["dpos"])
         Rn = _cam_R_forward(CAM_WRIST_NOM["pitch_deg"])
@@ -434,10 +549,13 @@ def _arm(spec, veh, side, site):
         last.add_light(name="lamp_w", pos=[0.03, 0, 0.05], dir=[1, 0, -0.25], type=mujoco.mjtLightType.mjLIGHT_SPOT, castshadow=0,
                        cutoff=55, exponent=3, diffuse=[0.6, 0.6, 0.55], specular=[0.1, 0.1, 0.1],
                        attenuation=[1.0, 0.0, 0.6])
-        _box(last, "g_cam_housing", (0.0, 0, 0.075), (0.03, 0.025, 0.02), (0.2, 0.2, 0.2, 1), 0, 0, mass=0.05)
+        _box(last, "g_cam_housing", (0.0, 0, 0.075), (0.03, 0.025, 0.02), (0.2, 0.2, 0.2, 1), 0, 0, mass=0.05,
+             group=G_UNSEEN)
         l5 = bodies[4]
         checker_plate(l5, "toolplate", TOOL_PLATE["pos"], np.eye(3), TOOL_PLATE["nx"], TOOL_PLATE["ny"],
                       TOOL_PLATE["sq"])
+        _grab_head(l5, last, fingers)
+    _arm_shell(bodies, side, col)
     return bodies
 
 
@@ -561,17 +679,17 @@ def build_model(site):
     veh.inertia = list(VEH_INERTIA)
     veh.ipos = [0.0, 0.0, 0.0]
     veh.explicitinertial = True
-    hull_c, skid_c = (0.95, 0.72, 0.08, 1), (0.22, 0.22, 0.24, 1)
-    _box(veh, "hull", HULL[0], HULL[1], hull_c, 2, 8, mass=1.0)
-    _box(veh, "skid", SKID[0], SKID[1], skid_c, 2, 8, mass=1.0)
-    _box(veh, "clamp_bracket", (0.78, 0.0, -0.33), (0.08, 0.06, 0.03), skid_c, 2, 8, mass=1.0)
-    _box(veh, "saddle", SADDLE[0], SADDLE[1], (0.3, 0.3, 0.32, 1), 2, 8, mass=1.0)
+    _box(veh, "hull", HULL[0], HULL[1], YELLOW, 2, 8, mass=1.0, group=G_UNSEEN)     # contact box; drawn: _vehicle_shell
+    _box(veh, "skid", SKID[0], SKID[1], DARK, 2, 8, mass=1.0)
+    _box(veh, "clamp_bracket", (0.78, 0.0, -0.33), (0.08, 0.06, 0.03), DARK, 2, 8, mass=1.0)
+    _box(veh, "saddle", SADDLE[0], SADDLE[1], SADDLE_GREY, 2, 8, mass=1.0)
     for k, sgn in (("a", 1), ("b", -1)):
         jb = veh.add_body(name="clampjaw_" + k, pos=[0.85 + sgn * 0.045, 0, -0.40])
         jb.gravcomp = 1.0
         jb.add_joint(name="clampj_" + k, type=mujoco.mjtJoint.mjJNT_HINGE, axis=[0, sgn * 1.0, 0], range=[0, 0.6],
                      limited=1, armature=0.2, damping=20.0)
-        _box(jb, "clampjaw_" + k, (0.0, 0, -0.035), (0.006, 0.09, 0.035), (0.3, 0.3, 0.32, 1), 0, 0, mass=0.5)
+        _box(jb, "clampjaw_" + k, (0.0, 0, -0.035), (0.006, 0.09, 0.035), SADDLE_GREY, 0, 0, mass=0.5, group=G_UNSEEN)
+    _vehicle_shell(veh)
     (x0, x1), (y0, y1), (z0, z1) = BASKET_IN
     bc = (0.15, 0.40, 0.20, 1)
     xc, yc = (x0 + x1) / 2, (y0 + y1) / 2
@@ -583,20 +701,15 @@ def build_model(site):
                           ("bw_ym", (xc, y0 - 0.01, (z0 + z1) / 2), (hx + 0.02, 0.01, (z1 - z0) / 2)),
                           ("bw_yp", (xc, y1 + 0.01, (z0 + z1) / 2), (hx + 0.02, 0.01, (z1 - z0) / 2))):
         _box(veh, "basket_" + nm, pos, half, bc, 2, 8, mass=0.5)
-    _box(veh, "basket_strut", (xc, -0.52, -0.22), (0.05, 0.05, 0.03), skid_c, 0, 0, mass=0.5)
-    for k, (x, y) in enumerate(((0.55, 0.42), (0.55, -0.42), (-0.70, 0.42), (-0.70, -0.42))):
-        _cyl_from_to(veh, "thruster%d" % k, (x, y, 0.28), (x, y, 0.38), 0.09, (0.12, 0.12, 0.12, 1), 0, 0, mass=0.5)
     gain = site["optics"]["lamp_gain"]
-    for k, y in (("p", 0.40), ("s", -0.40)):
-        veh.add_light(name="lamp_" + k, pos=[0.70, y, 0.25], dir=[1.0, -0.25 * y, -0.95], type=mujoco.mjtLightType.mjLIGHT_SPOT,
+    for k, y in (("p", LAMP_POS[1]), ("s", -LAMP_POS[1])):
+        veh.add_light(name="lamp_" + k, pos=[LAMP_POS[0], y, LAMP_POS[2]], dir=[1.0, -0.25 * y, -0.95], type=mujoco.mjtLightType.mjLIGHT_SPOT,
                       castshadow=0, cutoff=55, exponent=2, diffuse=[0.9 * gain, 0.88 * gain, 0.80 * gain],
                       specular=[0.1, 0.1, 0.1], attenuation=[1.0, 0.0, 0.35])
-        _box(veh, "lamp_housing_" + k, (0.70, y, 0.25), (0.04, 0.04, 0.03), (0.85, 0.85, 0.85, 1), 0, 0, mass=0.2)
     cm = site["cams"]["main"]
     p = np.array(CAM_MAIN_NOM["pos"]) + np.array(cm["dpos"])
     Rc = _cam_R_forward(CAM_MAIN_NOM["pitch_deg"]) @ axis_angle_mat(cm["drot"])
     veh.add_camera(name="main", pos=list(p), quat=list(mat_quat(Rc)), fovy=_render_fovy("main", site))
-    _box(veh, "main_housing", (0.72, 0, 0.10), (0.03, 0.04, 0.04), (0.2, 0.2, 0.2, 1), 0, 0, mass=0.2)
     for side in ("d", "g"):
         _arm(spec, veh, side, site)
     # actuators
@@ -1020,6 +1133,9 @@ class World:
         self.fingq = [m.jnt_qposadr[m.joint("g_fj_a").id], m.jnt_qposadr[m.joint("g_fj_b").id]]
         self.clampa = [m.actuator("clampa_a").id, m.actuator("clampa_b").id]
         self.clamp_eq = m.equality("clamp").id
+        self.clampq = [m.jnt_qposadr[m.joint("clampj_a").id], m.jnt_qposadr[m.joint("clampj_b").id]]
+        self.jaw_parts = [(k, sgn, [(m.geom("v_jaw_%s_%s" % ("ab"[k], nm)).id, 0.5 * (x[0] + x[1]))
+                                    for nm, x, _y, _z, _c in _clamp_jaw_parts("ab"[k])]) for k, sgn in enumerate((1, -1))]
         self.finds = []
         for k, f in enumerate(site["finds"]):
             self.finds.append(Find(k, f, m.body("find%d" % k).id, m.equality("hold%d" % k).id,
@@ -1290,6 +1406,30 @@ class World:
         d.eq_active[self.clamp_eq] = 1
         self.clamped = True
         self.event("clamp engaged on a rail")
+
+    def _draw_clamp(self):
+        """Place the drawn clamp jaws: they slide in with the clamp's stroke until their pads meet the rail that lies
+        between them, wherever in the mouth it lies (without one, each other). Drawn geoms only: no contact, no mass."""
+        m, d = self.m, self.d
+        Rv, pv = self.veh_R(), self.veh_pos()
+        rail = None
+        for k in range(4):
+            g = m.geom("rail%d" % k).id
+            u = Rv.T @ d.geom_xmat[g].reshape(3, 3)[:, 2]
+            o = Rv.T @ (d.geom_xpos[g] - pv) - CLAMP_PT
+            if abs(u[1]) > 0.7:                       # it crosses the mouth: its point and slope at the jaws
+                o = o + (CLAMP_JAW_Y - o[1]) / u[1] * u
+                if abs(o[0]) < CLAMP_OPEN and abs(o[2]) < 0.06:
+                    rail = (float(o[0]), abs(float(u[0] / u[1])))
+        for k, sgn, parts in self.jaw_parts:
+            shut = 0.001
+            if rail is not None:
+                shut = min(CLAMP_OPEN, sgn * rail[0] + RAIL_R * math.hypot(1.0, rail[1]) + CLAMP_PAD * rail[1])
+            f = min(1.0, max(0.0, float(d.qpos[self.clampq[k]]) / 0.5))
+            face = CLAMP_OPEN + f * (shut - CLAMP_OPEN)
+            for g, x in parts:
+                m.geom_pos[g, 0] = CLAMP_PT[0] + sgn * (face + x)
+                d.geom_xpos[g] = pv + Rv @ m.geom_pos[g]
 
     # ----- physics
     def _hydro(self, u_cur):
@@ -1659,6 +1799,7 @@ class World:
         self.time += CTRL_DT
         if self.silt.dirty:
             m.hfield_data[:] = self.silt.hfield()
+        self._draw_clamp()
         pv = self.veh_pos()
         if float(np.linalg.norm(pv - np.asarray(self.site["tms"]))) > TETHER_R:
             self.lose("the tether's reach was exceeded")

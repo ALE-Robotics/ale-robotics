@@ -34,8 +34,9 @@ in `~/given/geometry.json` (machine-readable, the same numbers). Frames are righ
 ## 3. The vehicle
 
 - **Body**: hull box centre (-0.05, 0, 0.05), half sizes (0.75, 0.48, 0.30); skid box centre (-0.05, 0, -0.35), half
-  sizes (0.70, 0.45, 0.10) (its bottom at z = -0.45). Mass about 1300 kg including its added mass. Trimmed slightly
-  buoyant (it rises slowly, by 10-20 N net) and self-righting in roll and pitch.
+  sizes (0.70, 0.45, 0.10) (its bottom at z = -0.45). These boxes are the body's contact envelope; the body you see
+  in the images is cut back inside the hull box at the front, round the arms' mounts. Mass about 1300 kg including its
+  added mass. Trimmed slightly buoyant (it rises slowly, by 10-20 N net) and self-righting in roll and pitch.
 - **Thrusters**: the action's `thr` is a body-frame force and moment setpoint (Fx, Fy, Fz, Mx, My, Mz), clipped to
   +-(700, 550, 550, 120, 120, 260); the thrusters follow it with a lag of about 0.3 s. The water's drag on the
   hull grows with the speed through the water, partly with its square: at 0.2 m/s of relative water about 65 N in
@@ -49,7 +50,7 @@ in `~/given/geometry.json` (machine-readable, the same numbers). Frames are righ
   the next try). `vehicle.clamp_engaged` reports whether they hold. `clamp: 0` releases.
 - **Skid basket**: a padded basket outboard on the starboard side of the nose; its inner box spans vehicle x 0.40 ..
   1.00, y -1.02 .. -0.56, z -0.30 (the padded floor) .. -0.12 (the rim).
-- **Lamps**: two on the vehicle at (0.70, +-0.40, 0.25), aimed forward and down, and one on the grab arm's wrist;
+- **Lamps**: two on the vehicle at (0.50, +-0.40, 0.25), aimed forward and down, and one on the grab arm's wrist;
   `lamp` (0..1) sets their level.
 - **Battery**: `vehicle.battery` (1 = full). The hotel load drains it all the time; the thrusters and the dredge pump
   more. Empty, the dive is lost (section 9).

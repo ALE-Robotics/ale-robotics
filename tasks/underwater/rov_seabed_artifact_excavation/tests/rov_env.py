@@ -188,7 +188,7 @@ class RovEnv:
     def _ray(self, org, vec, rmax):
         w = self.w
         gid = np.array([-1], dtype=np.int32)
-        grp = np.array([1, 0, 0, 0, 0, 0], dtype=np.uint8)
+        grp = np.array([1, 0, 0, 1, 0, 0], dtype=np.uint8)
         r = mujoco.mj_ray(w.m, w.d, np.asarray(org, float), np.asarray(vec, float), grp, 1, w.veh, gid)
         if r < 0 or r > rmax:
             return rmax
@@ -198,7 +198,7 @@ class RovEnv:
         w = self.w
         p, R = w.tool("d")
         org = p + R[:, 0] * 0.012
-        grp = np.array([1, 0, 0, 0, 0, 0], dtype=np.uint8)
+        grp = np.array([1, 0, 0, 1, 0, 0], dtype=np.uint8)
         gid = np.array([-1], dtype=np.int32)
         r = mujoco.mj_ray(w.m, w.d, org, R[:, 0].copy(), grp, 1, w.arm["d"]["last"], gid)
         if r < 0 or r > 2.0:
