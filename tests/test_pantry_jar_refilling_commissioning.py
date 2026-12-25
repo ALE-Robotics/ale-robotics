@@ -207,9 +207,12 @@ class CommissioningService(unittest.TestCase):
         for node in ast.walk(tree):
             if isinstance(node, ast.Dict):
                 keys |= {k.value for k in node.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+        # dual mode: the status file also says whether the service has
+        # closed at the graded start (commissioning_closed, rule O13)
         self.assertEqual(keys, {"id", "result", "error", "detail", "obs", "unit", "episode", "steps_left", "done",
                                 "ended", "closed", "window_steps", "steps_used", "resets", "reset_steps",
-                                "max_benches", "benches_open", "units", "episodes", "l", "r", "cams"})
+                                "max_benches", "benches_open", "units", "episodes", "l", "r", "cams",
+                                "commissioning_closed"})
 
     def test_the_observation_carries_no_truth(self):
         tree = ast.parse((TASK / "tests/jar_env.py").read_text())
@@ -308,9 +311,10 @@ class AgentSide(unittest.TestCase):
     def test_agent_has_no_simulator(self):
         files = sorted(p.relative_to(PAYLOAD).as_posix() for p in PAYLOAD.rglob("*")
                        if p.is_file() and "__pycache__" not in p.parts)
+        # dual mode: the graded episode's client and runner as well
         self.assertEqual(files, ["NOTICE.md", "bench_units.json", "commission/__init__.py", "commission/client.py",
-                                 "commission/run_bench.py", "helpers/wire_skeleton.py", "session_time.sh",
-                                 "task_card.md"])
+                                 "commission/run_bench.py", "graded/client.py", "graded/run_graded.py",
+                                 "helpers/wire_skeleton.py", "session_time.sh", "task_card.md"])
         for rel in files:
             text = (PAYLOAD / rel).read_text().replace("bench_units.json", "")
             for word in ("import mujoco", "MjSpec", "MjModel", "mj_step", "JarEnv", "jar_sim", "jar_env", "episode.py",

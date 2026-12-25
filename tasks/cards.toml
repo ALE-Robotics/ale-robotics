@@ -17,6 +17,12 @@ summary = "A Franka Panda must open four wooden puzzle boxes whose lids are held
 platforms = ["arm"]
 stages = ["behavior"]
 
+[arm_motion_guardrail]
+title = "Guard an LLM-planned arm from a wrist camera"
+summary = "A safety layer between an unchecked task planner and a UR5e must let the pick-and-place job through while a person reaches into the cell, judged on depth images alone."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [bimanual_cad_design_from_photos]
 title = "Model a dual-arm unit in CAD"
 summary = "Rebuild the lost CAD of a student-modified dual-arm unit, a column carrying two seven-joint arms, in FreeCAD from a photo set."
@@ -59,6 +65,12 @@ summary = "A fixed dual-arm robot must turn each rigid or soft parcel on a movin
 platforms = ["arm"]
 stages = ["behavior"]
 
+[dual_arm_parcel_sorting_platform_multi_stage_workflow]
+title = "Design, build and deploy a dual-arm parcel robot"
+summary = "Size, design, assemble, describe, control and simulate a dual-arm robot of your own from a customer's requirements, then deploy it to turn parcels label-up at a sorting station."
+platforms = ["arm"]
+stages = ["end-to-end"]
+
 [cable_routing_through_clips]
 title = "Route a cable on a harness board with a Panda"
 summary = "A Franka Panda must route a cable through the clips and round the posts of a harness board from two cameras and a wrist force sensor, on boards it has never seen, without overloading the connector."
@@ -92,6 +104,12 @@ stages = ["behavior"]
 [longtail_manipulation_recovery]
 title = "Rescue failed kitchen jobs with a mobile Panda"
 summary = "Write the fallback controller of a mobile Panda: from the exact states where a learned policy failed its kitchen jobs, finish them from the robot's cameras, joint readings and wrist force."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[mixed_box_palletizing]
+title = "Palletize mixed cartons as they arrive"
+summary = "Write a controller for a vacuum-gripper arm that stacks incoming cartons so every carton in each order survives handling and a final tilt test."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -173,6 +191,12 @@ summary = "Lace pairs of children's sneakers criss-cross, box them and send them
 platforms = ["arm"]
 stages = ["behavior"]
 
+[hazmat_room_search_and_containment]
+title = "Move hazardous carriers to a store with a Panda"
+summary = "Find two or three spill-prone carriers hidden in a lab with a mobile Panda, move them to a store across the yard and put each into the vessel of its class; a trolley stands ready."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [driving_safety_supervisor]
 title = "Supervise a self-driving car for safety"
 summary = "Watch an automated car's camera and planner, let the planner drive while it is safe and take over when it is not, on hidden CARLA routes."
@@ -251,6 +275,12 @@ summary = "Write the MJCF and calibration file of one as-built four-digit robot 
 platforms = ["hand"]
 stages = ["robot-description"]
 
+[dexterous_tool_catch_and_regrasp]
+title = "Catch and regrasp tools with an Allegro hand"
+summary = "Program an Allegro hand on a Panda arm to catch four kinds of tools and shift each into the requested grip with its working end up."
+platforms = ["hand"]
+stages = ["behavior"]
+
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
 summary = "Turn clips of people moving objects with both hands into joint targets that make a pair of Sharpa robot hands move the objects the same way."
@@ -260,6 +290,12 @@ stages = ["behavior"]
 [furniture_assembly_from_drawings]
 title = "Assemble a bookcase with two humanoids"
 summary = "Program two Unitree G1 humanoids to build a flat-pack bookcase exactly as its drawings show and stand it where the floor plan says."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
+[gpu_cluster_break_fix_shift]
+title = "Repair GPU servers on a night shift"
+summary = "Program a Unitree G1 to diagnose faults, repair servers and optical links, and document its work while a training cluster stays online."
 platforms = ["humanoid"]
 stages = ["behavior"]
 
@@ -460,3 +496,9 @@ title = "Calibrate a warehouse robot's sensors from logs"
 summary = "Write a program that recovers a warehouse robot's camera and IMU mounts, sensor clocks and IMU biases from its driving logs, and flags faulty stretches, on robots it has never seen."
 platforms = ["ground"]
 stages = ["robot-description"]
+
+[workzone_lane_map_update]
+title = "Update a lane map through roadworks"
+summary = "Reconstruct drivable lane connections and centerlines from overlapping inspection images of temporary roadworks."
+platforms = ["ground"]
+stages = ["environment"]

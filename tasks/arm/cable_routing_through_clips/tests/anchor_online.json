@@ -1,0 +1,8 @@
+{
+ "metric": "mean_route_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 1.0,
+ "note": "the dual mode's graded-episode item: the credit of the ONE graded board the agent routes itself (1 for the whole route made in order with the connector undamaged, judged on the settled cable, else 0: harness_env.evaluate after harness_sim.Cell.finish), judged by tests/verify.py from the service's call log replayed in the grader's own cell; the reward of this item is that credit as measured (scores as measured, benchmark #261). This file is the review record of what the reference measures on it; no score is computed from it. full_at as main's.",
+ "source": "the privileged reference (solution/solve.sh: main's reference, oracle/oracle_main.py's Oracle on the token's truth) played by the oracle through the agent-side client on the graded board hidden-05: measured credit 1.0 (the route made in order, 3 of 3 fixtures, the connector's 0.1 s mean pull at most 7.83 N; 741 steps, then the hand-over; no pictures, no fault), the same steps and peak pull as that board's run at the selection (tests/hidden/episode_selection.json: candidate 5, 741 steps, 7.83 N), so the graded episode reproduces the offline episode step for step; the replay of its call log in the grader's cell agreed fingerprint for fingerprint. Confirmed by the dual mode's validate, validate-40106eb7 (engine 01de168, commit c43c9662): online_measured 1.0."
+}

@@ -8,7 +8,17 @@
 # wire on a fixed hidden set of 12 episodes.
 
 schema_version = "1.4+ale.1"
-artifacts = ["/home/user/submission"]
+# DUAL MODE (docs/dual-mode-scoring.md): one session, one verify, two items, the
+# reward their mean, each as measured. The program item is main's, unchanged: the controller in /home/user/submission/
+# on the 12 hidden episodes (tests/offline_verify.py, main's tests/verify.py), on the program frozen when the agent
+# starts the graded episode (the graded episode's root supervisor copies /home/user/submission into the root-only
+# /var/lib/arb-online/submission_snapshot/ before the start is charged), or when the start window closes without a
+# start, or the session-end submission if the session ends before that. The online item is one graded episode, the
+# hidden unit u0 with its seed, played live through the graded episode's service (environment/setup/online/).
+# tests/verify.py grades both (the record and the call log, replayed in the grader's cell; then main's grading) and
+# writes one reward. The declared artifacts: where the agent leaves its controller, and the graded episode's record,
+# call log and frozen program (the service's directory, which the agent can neither read nor write).
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/cabinet_door_hanging"
@@ -23,8 +33,12 @@ memory_mb = 12288
 # 2 h; no trials on the hidden units (the full simulator with two practice units is in the agent's home). The
 # cameras' Filament renderer left a practice episode's wall time where it was: a stub that asks for all five images
 # every tenth step, 340 s before and 380 s now; a saved controller that asks for few, 168 s and 165 s.
+# Dual mode: [agent] timeout_sec = prep_s + graded_s: main's 2 h for the controller and the agent's preparation (the
+# window in which the graded episode must be started, counted from the service's start, a little before the session's)
+# plus the 3 h graded window that follows the start (the default; one episode of at most 6000 steps takes minutes of
+# simulation).
 [agent]
-timeout_sec = 7200
+timeout_sec = 18000
 network_mode = "no-network"
 
 # 12 episodes (one per hidden unit), each at most 6000 control steps. The 9000 s budget (grader_config.json) is the
@@ -34,6 +48,9 @@ network_mode = "no-network"
 # one at a load average of 46, against the 0.1 s an image is charged at; a controller that spent its whole budget on
 # images asks for 90000, at most 8100 s beyond their price; a render process per episode, 12 x 10 s.
 # (7200 + 9000 + 8100 + 120 + 60) x 1.35 = 33050 s.
+# Dual mode: main's verifier. Main's offline grading runs again; the graded episode's replay adds at most 6000 steps
+# without images (210 s at 35 ms, 600 s at 100 ms) and one swing test: (7200 + 600 + 9000 + 8100 + 180) x 1.32 =
+# 33100 s, the margin 1.32 in place of 1.35.
 [verifier]
 timeout_sec = 33100
 environment_mode = "separate"

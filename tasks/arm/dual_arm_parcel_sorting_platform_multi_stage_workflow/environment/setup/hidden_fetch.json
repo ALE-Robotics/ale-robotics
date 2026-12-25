@@ -1,0 +1,10 @@
+{
+ "hidden_part_store": {
+  "url": "https://huggingface.co/datasets/ale-robo/ale-robotics-assets/resolve/88994160c6a4de3cb7626c306443abb34f2b0d3c/tasks/arm/dual_arm_parcel_sorting_platform_multi_stage_workflow/verifier/part_store.tar.xz",
+  "sha256": "789e8e36f179aa098c53ac59617fc67157c478cbc379a13fb34ba958d62d4a0b",
+  "bytes": 9187504,
+  "files": 3170,
+  "tree_sha256": "fdbc0b8f8ac82b74179ceeaf7afeeccb0c0c3e097d1c1801ee8488e1dad00dba",
+  "note": "The session's setup (environment/setup/setup.sh, with hidden_fetch.py and hidden_fetch.json, a byte copy of this file) fetches this archive, the hidden data's part store, and checks its sha256, its size, its members and its files; the grader does not read this file or the archive. The entry stands in this file because the benchmark's asset check reads a dataset address of this kind in this file only."
+ }
+}

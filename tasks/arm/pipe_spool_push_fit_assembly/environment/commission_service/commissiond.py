@@ -22,6 +22,15 @@ Wire: one JSON object per line. Request {"id": ..., "method": ..., "params": {..
 or {"id": ..., "error": code, "detail": text}. Methods: status, reset {unit, episode}, step {action}, look {cams}
 (the cameras now, no step; the arms' readings are the last observation's), probe (a perturbed copy of the last
 observation, as the grader's repeated requests carry), close.
+
+Commissioning ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a
+controller is commissioned before it is graded, never during its graded run. The graded episode's service
+(environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded episode
+(before anything of it is served), in a directory only that service's account can write. From then on this service
+ends every open bench (a bench waiting for its next request looks at the flag at least once a second; the bench's
+pending steps are booked) and answers every request but `close`, on an open connection or a new one, with
+{"error": "commissioning_closed"}, then closes the connection; commission_status.json says commissioning_closed. A flag
+that cannot be checked counts as set.
 """
 
 import fcntl
@@ -62,6 +71,21 @@ SILENCE_S = float(BENCH["silence_s"])
 MAX_LINE = 1 << 16
 FLUSH = 50
 PUBLIC = ("status", "reset", "step", "look", "probe", "close")
+GRADED_FLAG = "/run/spoolbench-graded/flags/started"
+FLAG_POLL_S = 1.0
+CLOSED = ("the graded episode has started: commissioning has ended for this session (commissioning ends when the "
+          "graded episode starts)")
+
+
+def commissioning_closed():
+    """True once the graded episode has started (GRADED_FLAG exists); a flag that cannot be checked counts as set."""
+    try:
+        os.stat(GRADED_FLAG)
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
 
 
 def episode_seed(unit, number):
@@ -107,7 +131,8 @@ def write_status(open_benches):
         json.dump({"window_steps": WINDOW_STEPS, "steps_used": led["steps_used"],
                    "steps_left": max(0, WINDOW_STEPS - led["steps_used"]), "resets": led["resets"],
                    "reset_steps": RESET_STEPS, "max_benches": MAX_BENCHES, "benches_open": open_benches,
-                   "units": sorted(UNITS), "episodes": EPISODES, "cycle_steps": CYCLE_STEPS}, f)
+                   "units": sorted(UNITS), "episodes": EPISODES, "cycle_steps": CYCLE_STEPS,
+                   "commissioning_closed": commissioning_closed()}, f)
     os.chmod(tmp, 0o644)
     os.replace(tmp, STATUS)
 
@@ -127,10 +152,16 @@ class Bench(object):
 
     # -- the wire
     def read(self):
+        deadline = time.monotonic() + SILENCE_S
         while b"\n" not in self.buf:
-            ready, _, _ = select.select([self.conn], [], [], SILENCE_S)
-            if not ready:
+            if self.env is not None and commissioning_closed():
+                self.end_bench()                # O13: the graded episode has started; the open bench ends now
+            left = deadline - time.monotonic()
+            if left <= 0:
                 return None
+            ready, _, _ = select.select([self.conn], [], [], min(left, FLAG_POLL_S))
+            if not ready:
+                continue
             chunk = self.conn.recv(65536)
             if not chunk or len(self.buf) + len(chunk) > MAX_LINE:
                 return None
@@ -159,6 +190,14 @@ class Bench(object):
 
     def left(self):
         return max(0, WINDOW_STEPS - ledger()["steps_used"] - self.pending)
+
+    def end_bench(self):
+        """O13: the bench ends where it stands (its steps booked, its render process closed); no request reaches it."""
+        self.flush(force=True)
+        if self.env is not None:
+            self.env.close()
+        self.env = None
+        self.done = True
 
     def passed(self):
         return bool(self.env is not None and self.env.t >= CYCLE_STEPS)
@@ -246,6 +285,10 @@ class Bench(object):
                 if method == "close":
                     self.send(rid, result={"closed": True})
                     break
+                if commissioning_closed():      # O13: no request is served once the graded episode has started
+                    self.end_bench()
+                    self.send(rid, error="commissioning_closed", detail=CLOSED)
+                    break
                 if method == "status":
                     led = ledger()
                     self.send(rid, result={"window_steps": WINDOW_STEPS,
@@ -286,21 +329,24 @@ def main():
     os.chmod(SOCK, 0o666)
     srv.listen(16)
     children = set()
+    closers = set()                             # O13: connections answered commissioning_closed (never a bench)
     write_status(0)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     while True:
         ready, _, _ = select.select([srv], [], [], 2.0)
-        for pid in list(children):
-            try:
-                if os.waitpid(pid, os.WNOHANG)[0] == pid:
-                    children.discard(pid)
-            except ChildProcessError:
-                children.discard(pid)
+        for pids in (children, closers):
+            for pid in list(pids):
+                try:
+                    if os.waitpid(pid, os.WNOHANG)[0] == pid:
+                        pids.discard(pid)
+                except ChildProcessError:
+                    pids.discard(pid)
         write_status(len(children))
         if not ready:
             continue
         conn, _ = srv.accept()
-        if len(children) >= MAX_BENCHES:
+        closed = commissioning_closed()         # O13: such a connection is answered (by a child) and not counted
+        if not closed and len(children) >= MAX_BENCHES:
             time.sleep(0.5)                     # a bench that has just been closed frees its place
             for pid in list(children):
                 try:
@@ -308,7 +354,7 @@ def main():
                         children.discard(pid)
                 except ChildProcessError:
                     children.discard(pid)
-        if len(children) >= MAX_BENCHES:
+        if not closed and len(children) >= MAX_BENCHES:
             try:
                 conn.sendall((json.dumps({"id": None, "error": "busy", "detail": "{} benches are in use".format(
                     MAX_BENCHES)}) + "\n").encode("utf-8"))
@@ -329,7 +375,7 @@ def main():
                     pass
                 os._exit(0)
         conn.close()
-        children.add(pid)
+        (closers if closed else children).add(pid)
 
 
 if __name__ == "__main__":
