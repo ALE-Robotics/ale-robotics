@@ -1,0 +1,7 @@
+{
+  "metric": "dual_mode_score",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Both components measured in validate-de545431 on b9988f792dbc7be9586e0fd9442c40937e4080a9."
+}
