@@ -104,10 +104,9 @@ def main():
         pending = {i: pool.apply_async(run_instance, ((data, sd, knobs),)) for i, sd in enumerate(seeds)}
         for i, res in pending.items():
             left = deadline.left()
-            try:
-                results[i] = res.get(timeout=None if left is None else max(left, 1.0))
-            except Exception as exc:  # noqa: BLE001 (a run past the deadline or a crash scores 0 for that run)
-                results[i] = (0.0, "fault", "not finished: %s" % type(exc).__name__)
+            # A physics fault is returned by the simulator. A worker exception or
+            # expired host deadline invalidates verification of the entire panel.
+            results[i] = res.get(timeout=None if left is None else max(left, 0.0))
     prog = [float(r[0]) for r in results]
     measured = float(np.mean(prog))
     goals = sum(r[1] == "goal" for r in results)
