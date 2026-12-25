@@ -3418,5 +3418,11 @@
     "since": "2026-11-01T19:12:18Z",
     "slug": "visual_low_level_flight_control",
     "spec_hash": "sha256:3e40de5802d358684778ed2c61632f886a58cbb8f7c1cb490443c9688b84f478"
+  },
+  {
+    "content_digest": "sha256:f38803dafdef2cdd05081bb6c0ef41c7159aa382a3d916ea190adb5ced789368",
+    "since": "2026-12-25T06:34:58Z",
+    "slug": "workzone_lane_map_update",
+    "spec_hash": "sha256:db53845e611c2b1934d85771c344e0d3e34b1220663606bdd32a8d34154c82fb"
   }
 ]
