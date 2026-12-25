@@ -2232,6 +2232,12 @@
     "spec_hash": "sha256:afcc680c0eeca640a9fcaa5afbca8cbf1523686c0feabc9c4be50a0b77036d86"
   },
   {
+    "content_digest": "sha256:c4f09f5fc6bc38b06d789aded6b2e8fcee6b05ff206e914703f5c9ebca373cad",
+    "since": "2026-12-25T08:02:42Z",
+    "slug": "restaurant_bussing_during_service",
+    "spec_hash": "sha256:28f226987bb735c24f583c63121f55313e627f51f84454eafd7999d3ce35d764"
+  },
+  {
     "content_digest": "sha256:dd7ab65d9324047f455a3ac7eae0368243833ac171785cb326fb50039891946a",
     "since": "2026-12-03T05:07:18Z",
     "slug": "robocasa_object_dynamics_from_video",
