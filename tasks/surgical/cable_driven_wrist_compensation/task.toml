@@ -1,0 +1,34 @@
+schema_version = "1.4+ale.1"
+
+# The agent leaves its compensator (run.sh, code, fitted parameters) here.
+artifacts = ["/home/user/submission"]
+
+[task]
+name = "grounded-intelligence-initiative/cable_driven_wrist_compensation"
+
+[metadata]
+platform = "surgical"
+
+# Per instrument: silhouette fits of about 1750 stereo frames (MuJoCo renders the instrument's
+# meshes with software OpenGL), an identification and a feed-forward inverse, on the CPU. The
+# reference method takes about 3 to 6 minutes per instrument on 2 CPUs.
+[environment]
+cpus = 2
+memory_mb = 4096
+
+[agent]
+timeout_sec = 10800
+network_mode = "no-network"
+
+# Separate verification: a fresh verifier sandbox with only /home/user/submission restored.
+# The fixed bundles are staged in the verifier. Allow nine instrument slots including
+# one spare, 600 s for the program and 30 s to decode each response. Reserve another
+# 900 s for staging, simulation and cleanup. 9 x 630 + 900 = 6570 s, plus 37% margin.
+[verifier]
+timeout_sec = 9000
+environment_mode = "separate"
+
+[verifier.environment]
+cpus = 2
+memory_mb = 4096
+gpus = 0
