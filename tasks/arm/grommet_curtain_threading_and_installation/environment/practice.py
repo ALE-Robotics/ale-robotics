@@ -20,7 +20,9 @@ def run(submission, steps):
         if child.stdout.readline().strip() != "READY":
             raise ValueError("run.sh must print READY on startup")
         try:
-            request({"type": "reset"})
+            ack = request({"type": "reset"})
+            if not isinstance(ack, dict) or ack.get("ok") is not True:
+                raise ValueError("reset requires a true acknowledgment")
             for t in range(steps):
                 reply = request({"type": "act", "t": t, "obs": encode_observation(capture())})
                 if reply.get("done") is True:

@@ -40,7 +40,9 @@ def checked_action(env, value):
 def run_episode(env, solver, *, steps, privileged=False):
     from mujoco_scene import encode_observation
 
-    solver.reset()
+    ack = solver.request({"type": "reset"})
+    if not isinstance(ack, dict) or ack.get("ok") is not True:
+        raise SolverAborted("reset requires a true acknowledgment")
     with env.rgbd_cameras(privileged=privileged) as capture:
         for t in range(steps):
             reply = solver.request({"type": "act", "t": t, "obs": encode_observation(capture())})

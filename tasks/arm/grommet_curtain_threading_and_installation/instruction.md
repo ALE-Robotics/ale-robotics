@@ -6,6 +6,14 @@ Thread the rod through consecutive eyelets starting from either end of the curta
 
 The robot, rod, curtain and brackets have the same initial configuration in every practice and evaluation rollout.
 
+## Runtime
+
+You have one hour with eight CPUs, 32 GiB of memory and an RTX 5090. Separate verification runs
+under a two-hour wall-clock limit. Startup, simulation, rendering, data transfer and controller
+replies share that time. For all 7,200 steps the entire loop needs to average less than one second
+per step. The per-request deadline also applies. Send a JSON boolean `true` in the `ok` field
+when you acknowledge a reset.
+
 ## Deliverable
 
 Write a self-contained controller in `/home/user/submission/` with `run.sh` as its entry point. The verifier runs `bash run.sh` from that directory. Keep diagnostics on stderr. Stdout carries one protocol response per line.
@@ -20,7 +28,7 @@ Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 
 The control period is 0.05 simulated seconds. The episode allows up to 7,200 control steps (360 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
 
-Reply with `{"done":true}` once the robot has released the rod and the scene has settled. The verifier scores the current scene immediately and sends `close`. Keep the controller running until it receives that request. An episode that reaches 7,200 actions is scored on the scene after the last action.
+Reply with `{"done":true}` once the robot has released the rod and the scene has settled. The verifier scores the current scene immediately and sends `close`. A true `done` ends the episode before any accompanying action can be applied. Keep the controller running until it receives that request. An episode that reaches 7,200 actions is scored on the scene after the last action.
 
 ## Observations
 
@@ -90,6 +98,12 @@ Run a short rollout with `python3 /opt/curtain/practice.py /home/user/submission
 
 ## Scoring
 
-The final scene determines the score. Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts. Each counted eyelet is worth 0.1, up to 0.6.
+The final scene determines the score. Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts. Each counted eyelet is worth 0.1, up to 0.6. The rod axis must intersect the eyelet plane strictly inside the opening and strictly between the rod ends. The absolute dot product of the unit rod axis and eyelet normal must be at least 0.2.
 
-Installation adds 0.4 when each bracket supports the rod with at least 0.2 N of upward force, each fingertip is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex, and at least one threaded eyelet remains between the brackets. A full score requires all six correctly threaded eyelets and successful installation.
+Installation adds 0.4 when all three conditions hold.
+
+- Each bracket supports the rod with at least 0.2 N of upward force on its seat. The overlapping part of the backing rail counts as part of the seat. The extension toward the wall does not count.
+- Each fingertip link origin is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex.
+- For at least one threaded eyelet the intersection of the rod axis and its plane lies strictly between the brackets' inner faces.
+
+A full score requires all six correctly threaded eyelets and successful installation.

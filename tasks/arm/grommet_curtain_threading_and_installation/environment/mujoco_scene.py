@@ -67,6 +67,9 @@ class CurtainScene:
         self.eyelets = np.array([self.model.body(name).id for name in EYELETS])
         node_xy = self.model.body_pos[self.model.flex_vertbodyid, :2]
         self._seat_ids = [self.model.geom(f"{side}_bracket_seat").id for side in ("left", "right")]
+        # The backing rails and seats share part of the same support surface.
+        self._seat_for_mount = {self.model.geom(f"{side}_bracket_mount").id: seat
+                                for side, seat in zip(("left", "right"), self._seat_ids, strict=True)}
         self.control_steps = round(CONTROL_DT / self.model.opt.timestep)
         if not np.isclose(self.control_steps * self.model.opt.timestep, CONTROL_DT):
             raise ValueError("The control period must be a whole number of MuJoCo timesteps")
@@ -228,10 +231,21 @@ class CurtainScene:
             first, second = map(int, contact.geom)
             if first < 0 or second < 0 or contact.efc_address < 0:
                 continue
-            if first in self._seat_ids and m.geom_bodyid[second] == self.rod:
-                seat, sign = first, 1
-            elif second in self._seat_ids and m.geom_bodyid[first] == self.rod:
-                seat, sign = second, -1
+            if m.geom_bodyid[second] == self.rod:
+                support, sign = first, 1
+            elif m.geom_bodyid[first] == self.rod:
+                support, sign = second, -1
+            else:
+                continue
+            if support in self._seat_for_mount:
+                seat = self._seat_for_mount[support]
+                # Count the mount only where it overlaps the seat. The rail
+                # extending toward the wall is outside the receiving slot.
+                local = d.geom_xmat[seat].reshape(3, 3).T @ (contact.pos - d.geom_xpos[seat])
+                if np.any(np.abs(local[:2]) > m.geom_size[seat, :2] + 1e-9):
+                    continue
+            elif support in self._seat_ids:
+                seat = support
             else:
                 continue
             mujoco.mj_contactForce(m, d, idx, wrench)

@@ -525,12 +525,12 @@ class Manipulate:
 
     def sixth(self):
         self.cadence=1.28
-        # When the last bore hangs well below its neighbor, steering through both would
-        # require a steep downward pitch. Take the exposed rim while the shaft is stable.
-        if self.eyes[5, 2] > .047 and self.eyes[4, 2] - self.eyes[5, 2] > 1.5 * self.bore_radius:
-            yield from self.recover_ring(5)
-            return
-        yield from self.stage_last_pitch()
+        # Lower the fifth rim while it is still supported. An immediate release
+        # can pull the shaft out of the lower jaw when the last fold swings.
+        lower = self.eyes[5, 2] > .047 and self.eyes[4, 2] - self.eyes[5, 2] > 1.5 * self.bore_radius
+        if lower:
+            yield from self.relax_last_fold()
+        yield from self.stage_last_pitch(allow_level=not lower)
         yield from self.advance_free_six()
         if self.threaded_prefix() == 5:
             yield from self.final_ring()
@@ -799,7 +799,7 @@ class Manipulate:
             self.a[[11,19]] = .033 * ease((k + 1) / 14) + .052 * ease((k - 38) / 23)
             self.a[3] = q[3] - .12 * ease((k - 9) / 35)
             for side in SIDES:self.servo(side,q=q[SL[side]])
-            target=base+ease((k-26)/67)*np.array([-.34,.31]);self.a[:2]=rot2(-self.fb[2])@np.clip(2*(target-self.fb[:2]),-.23,.23)
+            target=base+ease((k-26)/67)*np.array([-.34, 0.]);self.a[:2]=rot2(-self.fb[2])@np.clip(2*(target-self.fb[:2]),-.23,.23)
             yield self.a
         self.a[:3]=0.
 
@@ -1059,9 +1059,10 @@ class Manipulate:
                 return
             if k >= 12:
                 travel = np.clip(travel + np.clip(.12 * (clearance + .005 - exposed), -.0006, .0012), -.012, .125)
-            raise_by = .022 * ease((k + 1) / 30)
-            rotation = Rotation.from_rotvec(unit(np.cross(flat, UP)) * raise_by / .78).as_matrix() @ wrist[:3, :3]
-            target = tip + travel * flat + raise_by * UP - rotation @ arm_to_tip
+            # Ease the end down to let the folds slide clear of the end grasp.
+            tip_dz = -.030 * ease((k + 1) / 30)
+            rotation = Rotation.from_rotvec(unit(np.cross(flat, UP)) * tip_dz / .78).as_matrix() @ wrist[:3, :3]
+            target = tip + travel * flat + tip_dz * UP - rotation @ arm_to_tip
             self.servo('right', pose_matrix(target, rotation), position_tol=.011, rotation_tol=.18)
             yield self.a
         # The preferred overhang gives room for transport. A shorter overhang
