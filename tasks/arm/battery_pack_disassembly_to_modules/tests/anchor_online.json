@@ -2,6 +2,6 @@
   "metric": "mean_pack_credit",
   "direction": "higher",
   "full_at": 0.98,
-  "value": null,
-  "source": "Awaiting a measured reference on the dual form."
+  "value": 1.0,
+  "source": "Privileged reference solution measured online_measured = 1.0 on the fixed graded episode (1067 steps, 818.9 s simulated time, 0 stops) in clean validate-fc80d1d4 at 37310b54f2f1 on RTX 4090."
 }
