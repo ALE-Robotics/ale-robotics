@@ -3048,6 +3048,12 @@
     "spec_hash": "sha256:0cd9a5c4fe6c01ef8b613db177188cdfb9d5d2248ed2a2e4d187c99774aed35e"
   },
   {
+    "content_digest": "sha256:e2baed11ca482a03b04038f1064126bb3c5a88c3f05b240438db24a4585a503c",
+    "since": "2026-12-26T08:19:31Z",
+    "slug": "tactile_inhand_reorientation_unknown_mass",
+    "spec_hash": "sha256:71b5c1b66edd2e21ca3d1cb07e2781c741e7f7646c5c56b0eed5aa2dc7443da6"
+  },
+  {
     "content_digest": "sha256:68fa65a9c10418b4c6764722c964010cbd37483e8fed52e923012c3d687a3bb4",
     "since": "2026-12-03T11:40:47Z",
     "slug": "tensegrity_cad_design_from_photos",
