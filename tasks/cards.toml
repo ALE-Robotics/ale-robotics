@@ -437,6 +437,12 @@ summary = "Write a program that calibrates each newly mounted dVRK needle driver
 platforms = ["surgical"]
 stages = ["control"]
 
+[satellite_servicing_refuel]
+title = "Capture and refuel a tumbling satellite"
+summary = "Write a controller for a free-floating spacecraft to capture a tumbling satellite, open its fuel port, transfer fuel and reseat both caps without damaging the seals."
+platforms = ["space"]
+stages = ["behavior"]
+
 [hazard_bay_build]
 title = "Rebuild a hazard bay, design and run its fleet"
 summary = "Rebuild a plant's hazard bay in Isaac Sim from photos, design a fleet of flying and ground robots from a catalog, and program it through the job."
