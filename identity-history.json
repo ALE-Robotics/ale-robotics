@@ -3460,5 +3460,11 @@
     "since": "2026-12-25T06:34:58Z",
     "slug": "workzone_lane_map_update",
     "spec_hash": "sha256:db53845e611c2b1934d85771c344e0d3e34b1220663606bdd32a8d34154c82fb"
+  },
+  {
+    "content_digest": "sha256:f5f143d4ae4cb3835e5cb4570465551e1a945fee52f4bb2cf734e6c4b3444c84",
+    "since": "2026-12-26T09:49:28Z",
+    "slug": "yam_multi_object_precision_tossing",
+    "spec_hash": "sha256:abc013bf37b6438a4b3af41937b7061a2e60cde914a5e9683a1699033675ef78"
   }
 ]
