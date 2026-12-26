@@ -29,3 +29,18 @@ def test_distinct_instances():
     seeds = {unit["seed"] for unit in hidden}
     assert len(hidden) == len(seeds) == 6
     assert seeds.isdisjoint(unit["seed"] for unit in practice)
+
+
+def test_fixed_live_registration():
+    online = json.loads((TASK / "tests/online.json").read_bytes())
+    episode = json.loads((TASK / "environment/setup/online/episode.json").read_bytes())
+    panel = (TASK / "tests/hidden/packs.json").read_bytes()
+    units = json.loads(panel)["packs"]
+    assert online["draw"]["source_sha256"] == hashlib.sha256(panel).hexdigest()
+    assert online["draw"]["count"] == len(units) == 6
+    assert type(online["index"]) is int and 0 <= online["index"] < len(units)
+    assert units[online["index"]] == episode["entry"]
+    assert episode["entry"]["seed"] == episode["seed"]
+    assert episode["seed_sha256"] == hashlib.sha256(str(episode["seed"]).encode("ascii")).hexdigest()
+    for key in ("format", "task", "episode", "seed_sha256"):
+        assert online[key] == episode[key]
