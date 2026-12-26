@@ -1176,6 +1176,12 @@
     "spec_hash": "sha256:4e6ee4fd9027232b7798674798dd1711adfe51b9b8cb3fdeabd297eaf248b09d"
   },
   {
+    "content_digest": "sha256:e1b9a42ff60767f8843412eb3be2d6cd7243d2ea7915fa7ef9f8f08375996879",
+    "since": "2026-12-26T10:46:23Z",
+    "slug": "hotpot_serving",
+    "spec_hash": "sha256:7c8935a87498fab3db72ab24c911b58b654df953dcc95421d1cbf733b553d021"
+  },
+  {
     "content_digest": "sha256:096bf3ee2d7fbd4ffefe920eec35a253243b9451e66fef4b2e01bdd1abe52ff2",
     "since": "2026-12-19T17:55:24Z",
     "slug": "house_cleaning_with_tools",
