@@ -1,0 +1,6394 @@
+{
+ "format": "hotpot_serving episode selection 1",
+ "rule": "tests/review/panel.py and tests/review/select_set.py",
+ "frozen": {
+  "tests/soup_grade.py": "452e8cafeaa7827ef0757a5759f570792c35e06975007125e50ae49cfa1bff92",
+  "tests/episode.py": "e0c797ba01c5b99dc4d2893e234d5fe72bc92ad522e1ee645fb3fff6bcdba984",
+  "tests/soup_env.py": "9bed8f5da63cc32292a6775047af32d7053a50210e4f8c774256ca9c1e11d31e",
+  "tests/soup_sim.py": "fb9fa215fe799498ef7cd691f464d01bb3c75198b7b5711a91786329cdb0c9a4",
+  "tests/units.json": "54b5d9b8954c064074933770bcbb2794b2556bebd50e7bc6a71eed6554ff4481",
+  "tests/grader_config.json": "a84d477f8b3fc1092d37de7fab2a1bdbe76cad9401d9090ed9991b34615bf710",
+  "solution/oracle/episode.py": "e0c797ba01c5b99dc4d2893e234d5fe72bc92ad522e1ee645fb3fff6bcdba984",
+  "solution/oracle/soup_env.py": "9bed8f5da63cc32292a6775047af32d7053a50210e4f8c774256ca9c1e11d31e",
+  "solution/oracle/soup_sim.py": "fb9fa215fe799498ef7cd691f464d01bb3c75198b7b5711a91786329cdb0c9a4",
+  "solution/oracle/oracle_main.py": "167f02c95c58404d8aa4c532454360b1f06df04c3f1162c15da3a25b394b44d1",
+  "solution/oracle/reference.py": "2edff2668f394ca8dd26621862014d713db58d596750628d948e8d1bdcdb32cb",
+  "solution/oracle/wire_world.py": "ed74be31e1bf7e2e59a49053e66c781d6e86ed5f7da2ef98460d248de7364616",
+  "solution/solve.sh": "6dd07186577834e59cdeeb057b77ffaf36e8c6c7d715f6024dd9f391162e5794"
+ },
+ "frozen_commit": "ffafd165788ae57d3d4d1d875a3f53ea85e88e41",
+ "candidates": [
+  {
+   "unit": "u0",
+   "index": 0,
+   "seed": 13776095509156850764,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 2
+      },
+      "soup_ml": 160
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 6319,
+     "sim_fault": false,
+     "probes": 72,
+     "probes_passed": 72,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 157.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 167.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 146.7
+      }
+     },
+     "halved": true,
+     "wall_s": 279.0
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 1,
+   "seed": 10300185761263880588,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 180
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 190
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 4735,
+     "sim_fault": false,
+     "probes": 46,
+     "probes_passed": 46,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 178.0
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 187.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 196.6
+      }
+     },
+     "halved": false,
+     "wall_s": 202.5
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 2,
+   "seed": 8099837970881210050,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 190
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6834,
+     "sim_fault": false,
+     "probes": 79,
+     "probes_passed": 79,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 187.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 206.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 146.9
+      }
+     },
+     "halved": false,
+     "wall_s": 304.8
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 3,
+   "seed": 13907043939428210615,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 190
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 8000,
+     "sim_fault": false,
+     "probes": 89,
+     "probes_passed": 89,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 167.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 0.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 187.3
+      }
+     },
+     "halved": true,
+     "wall_s": 331.3
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 4,
+   "seed": 16685768758439277799,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 230
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6112,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 106.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 227.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 148.3
+      }
+     },
+     "halved": false,
+     "wall_s": 305.1
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 5,
+   "seed": 7987793131585404476,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 200
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6128,
+     "sim_fault": false,
+     "probes": 59,
+     "probes_passed": 59,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 196.0
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 167.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 146.8
+      }
+     },
+     "halved": false,
+     "wall_s": 297.8
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 6,
+   "seed": 13499409874335723441,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.1667,
+     "reason": "ok",
+     "steps": 8000,
+     "sim_fault": false,
+     "probes": 87,
+     "probes_passed": 87,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 193.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 177.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 0.0
+      }
+     },
+     "halved": true,
+     "wall_s": 343.9
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 7,
+   "seed": 5341325054446848592,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     },
+     "yellow": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 140
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6689,
+     "sim_fault": false,
+     "probes": 71,
+     "probes_passed": 71,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 136.0
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 226.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 137.5
+      }
+     },
+     "halved": true,
+     "wall_s": 307.2
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 8,
+   "seed": 12034443790799113532,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 200
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 120
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 5879,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 168.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 197.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 118.2
+      }
+     },
+     "halved": true,
+     "wall_s": 238.5
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 9,
+   "seed": 2549355544292507198,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 230
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 100
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 5856,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 227.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 166.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 96.8
+      }
+     },
+     "halved": true,
+     "wall_s": 240.9
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 10,
+   "seed": 1045540752304626880,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 100
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6245,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 97.7
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 168.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 146.8
+      }
+     },
+     "halved": false,
+     "wall_s": 265.0
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 11,
+   "seed": 7370698310040006105,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 220
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 130
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 110
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5926,
+     "sim_fault": false,
+     "probes": 59,
+     "probes_passed": 59,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 218.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 229.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5926,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 218.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 244.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5926,
+     "sim_fault": false,
+     "probes": 64,
+     "probes_passed": 64,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 218.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 255.4
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 12,
+   "seed": 16245574141422474591,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 120
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 130
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 110
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6916,
+     "sim_fault": false,
+     "probes": 69,
+     "probes_passed": 69,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 116.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 126.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 305.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6916,
+     "sim_fault": false,
+     "probes": 74,
+     "probes_passed": 74,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 116.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 126.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 302.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6916,
+     "sim_fault": false,
+     "probes": 70,
+     "probes_passed": 70,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 116.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 126.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 107.8
+      }
+     },
+     "halved": false,
+     "wall_s": 296.4
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 13,
+   "seed": 4813011181518821446,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 250
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6910,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 106.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 178.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 246.9
+      }
+     },
+     "halved": false,
+     "wall_s": 331.4
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 14,
+   "seed": 16236741065184899021,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 220
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6041,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 207.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 137.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 218.1
+      }
+     },
+     "halved": false,
+     "wall_s": 268.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6041,
+     "sim_fault": false,
+     "probes": 64,
+     "probes_passed": 64,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 207.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 137.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 218.1
+      }
+     },
+     "halved": false,
+     "wall_s": 264.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6041,
+     "sim_fault": false,
+     "probes": 62,
+     "probes_passed": 62,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 207.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 137.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 218.1
+      }
+     },
+     "halved": false,
+     "wall_s": 260.7
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u0",
+   "index": 15,
+   "seed": 182736512127597728,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 130
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 100
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5906,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 167.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 96.2
+      }
+     },
+     "halved": false,
+     "wall_s": 252.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5906,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 167.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 96.2
+      }
+     },
+     "halved": false,
+     "wall_s": 246.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5906,
+     "sim_fault": false,
+     "probes": 43,
+     "probes_passed": 43,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 126.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 167.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 96.2
+      }
+     },
+     "halved": false,
+     "wall_s": 237.8
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u1",
+   "index": 0,
+   "seed": 7817476310876578330,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 220
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 160
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 2
+      },
+      "soup_ml": 220
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5857,
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 216.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 217.0
+      }
+     },
+     "halved": false,
+     "wall_s": 240.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5857,
+     "sim_fault": false,
+     "probes": 58,
+     "probes_passed": 58,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 216.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 217.0
+      }
+     },
+     "halved": false,
+     "wall_s": 245.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5857,
+     "sim_fault": false,
+     "probes": 57,
+     "probes_passed": 57,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 216.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 217.0
+      }
+     },
+     "halved": false,
+     "wall_s": 296.8
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u1",
+   "index": 1,
+   "seed": 11396280214837304760,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 160
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 120
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6806,
+     "sim_fault": false,
+     "probes": 73,
+     "probes_passed": 73,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 226.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 116.1
+      }
+     },
+     "halved": true,
+     "wall_s": 297.5
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u1",
+   "index": 2,
+   "seed": 4789325788931923455,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5719,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 227.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 227.0
+      }
+     },
+     "halved": false,
+     "wall_s": 256.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5719,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 227.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 227.0
+      }
+     },
+     "halved": false,
+     "wall_s": 291.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5719,
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 227.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 227.0
+      }
+     },
+     "halved": false,
+     "wall_s": 246.3
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u1",
+   "index": 3,
+   "seed": 15552570293096031104,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 120
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 130
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 5661,
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 117.0
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 176.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 128.3
+      }
+     },
+     "halved": true,
+     "wall_s": 260.7
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 0,
+   "seed": 1202945975194763523,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 120
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 120
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6636,
+     "sim_fault": false,
+     "probes": 74,
+     "probes_passed": 74,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 147.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 117.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 116.4
+      }
+     },
+     "halved": false,
+     "wall_s": 322.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6636,
+     "sim_fault": false,
+     "probes": 75,
+     "probes_passed": 75,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 147.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 117.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 116.4
+      }
+     },
+     "halved": false,
+     "wall_s": 288.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6636,
+     "sim_fault": false,
+     "probes": 71,
+     "probes_passed": 71,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 1
+       },
+       "soup_ml": 147.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 117.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 116.4
+      }
+     },
+     "halved": false,
+     "wall_s": 302.3
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 1,
+   "seed": 854065822114479553,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 3
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 210
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 5660,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 3
+       },
+       "soup_ml": 106.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 208.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 207.3
+      }
+     },
+     "halved": true,
+     "wall_s": 240.6
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 2,
+   "seed": 4953400164213451587,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 130
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 120
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6412,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 126.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 198.3
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 117.6
+      }
+     },
+     "halved": false,
+     "wall_s": 273.2
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 3,
+   "seed": 14661556951627778074,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 180
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 160
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 230
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 5544,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 178.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 157.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 227.5
+      }
+     },
+     "halved": false,
+     "wall_s": 255.6
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 4,
+   "seed": 6516991596012824034,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 160
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 190
+     },
+     "yellow": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 220
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.1667,
+     "reason": "ok",
+     "steps": 5802,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 156.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 187.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 217.9
+      }
+     },
+     "halved": true,
+     "wall_s": 282.5
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 5,
+   "seed": 1353502718564960634,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 220
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 240
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6504,
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 217.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 236.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 226.3
+      }
+     },
+     "halved": false,
+     "wall_s": 284.8
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 6,
+   "seed": 14766128520470501651,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 120
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 140
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5610,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 116.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 137.5
+      }
+     },
+     "halved": false,
+     "wall_s": 245.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5610,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 116.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 137.5
+      }
+     },
+     "halved": false,
+     "wall_s": 253.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5610,
+     "sim_fault": false,
+     "probes": 64,
+     "probes_passed": 64,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 116.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 137.5
+      }
+     },
+     "halved": false,
+     "wall_s": 249.5
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u2",
+   "index": 7,
+   "seed": 16851058259421142038,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 230
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5995,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 107.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 227.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 197.9
+      }
+     },
+     "halved": false,
+     "wall_s": 308.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5995,
+     "sim_fault": false,
+     "probes": 69,
+     "probes_passed": 69,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 107.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 227.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 197.9
+      }
+     },
+     "halved": false,
+     "wall_s": 302.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5995,
+     "sim_fault": false,
+     "probes": 64,
+     "probes_passed": 64,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 107.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 227.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 197.9
+      }
+     },
+     "halved": false,
+     "wall_s": 308.5
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 0,
+   "seed": 9756488526858018063,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 100
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 240
+     },
+     "yellow": {
+      "items": {
+       "fishball": 3,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 190
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 8000,
+     "sim_fault": false,
+     "probes": 91,
+     "probes_passed": 91,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 98.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 187.0
+      }
+     },
+     "halved": true,
+     "wall_s": 347.9
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 1,
+   "seed": 12826828437134088688,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 210
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6331,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 168.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 176.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 207.4
+      }
+     },
+     "halved": false,
+     "wall_s": 291.0
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 2,
+   "seed": 2571527153125157630,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 250
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 220
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 8000,
+     "sim_fault": false,
+     "probes": 81,
+     "probes_passed": 81,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 247.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 29.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 0.0
+      }
+     },
+     "halved": true,
+     "wall_s": 313.5
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 3,
+   "seed": 17416827855513111248,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 190
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 240
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6743,
+     "sim_fault": false,
+     "probes": 84,
+     "probes_passed": 84,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 186.0
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 137.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 236.3
+      }
+     },
+     "halved": true,
+     "wall_s": 279.4
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 4,
+   "seed": 18152179831196235524,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 190
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 210
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 250
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6391,
+     "sim_fault": false,
+     "probes": 71,
+     "probes_passed": 71,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 187.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 207.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 246.5
+      }
+     },
+     "halved": false,
+     "wall_s": 301.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6391,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 187.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 207.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 246.5
+      }
+     },
+     "halved": false,
+     "wall_s": 294.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6391,
+     "sim_fault": false,
+     "probes": 69,
+     "probes_passed": 69,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 187.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 207.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 246.5
+      }
+     },
+     "halved": false,
+     "wall_s": 296.1
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 5,
+   "seed": 11491732732832072182,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 160
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6454,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 147.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 146.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.6
+      }
+     },
+     "halved": false,
+     "wall_s": 285.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6454,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 147.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 146.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.6
+      }
+     },
+     "halved": false,
+     "wall_s": 270.9
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6454,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 147.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 146.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 156.6
+      }
+     },
+     "halved": false,
+     "wall_s": 271.1
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 6,
+   "seed": 8490196701445430355,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 240
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 250
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4878,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 136.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 236.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 247.8
+      }
+     },
+     "halved": false,
+     "wall_s": 228.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4878,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 136.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 236.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 247.8
+      }
+     },
+     "halved": false,
+     "wall_s": 223.3
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4878,
+     "sim_fault": false,
+     "probes": 44,
+     "probes_passed": 44,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 136.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 236.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 247.8
+      }
+     },
+     "halved": false,
+     "wall_s": 226.9
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u3",
+   "index": 7,
+   "seed": 2769239563428117470,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 130
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 2
+      },
+      "soup_ml": 110
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6087,
+     "sim_fault": false,
+     "probes": 72,
+     "probes_passed": 72,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 196.4
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 127.3
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 2
+       },
+       "soup_ml": 106.3
+      }
+     },
+     "halved": false,
+     "wall_s": 253.4
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 0,
+   "seed": 4033608007082184579,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 120
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6544,
+     "sim_fault": false,
+     "probes": 65,
+     "probes_passed": 65,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 138.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 197.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 116.8
+      }
+     },
+     "halved": false,
+     "wall_s": 294.4
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 1,
+   "seed": 14669407330670605987,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 130
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6708,
+     "sim_fault": false,
+     "probes": 68,
+     "probes_passed": 68,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 106.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 127.8
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.3
+      }
+     },
+     "halved": false,
+     "wall_s": 312.1
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 2,
+   "seed": 2885815497217599763,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 210
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 160
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 200
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.3333,
+     "reason": "ok",
+     "steps": 6562,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 207.8
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 157.4
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 197.6
+      }
+     },
+     "halved": true,
+     "wall_s": 293.0
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 3,
+   "seed": 9424669501519440503,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 240
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.1667,
+     "reason": "ok",
+     "steps": 7696,
+     "sim_fault": false,
+     "probes": 81,
+     "probes_passed": 81,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 177.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.7
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 237.6
+      }
+     },
+     "halved": true,
+     "wall_s": 335.6
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 4,
+   "seed": 12923654705157689924,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 130
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 3,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 170
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 7348,
+     "sim_fault": false,
+     "probes": 72,
+     "probes_passed": 72,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 3,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 167.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.3
+      }
+     },
+     "halved": false,
+     "wall_s": 303.6
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 7348,
+     "sim_fault": false,
+     "probes": 84,
+     "probes_passed": 84,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 3,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 167.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.3
+      }
+     },
+     "halved": false,
+     "wall_s": 298.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 7348,
+     "sim_fault": false,
+     "probes": 80,
+     "probes_passed": 80,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 3,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 167.9
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.3
+      }
+     },
+     "halved": false,
+     "wall_s": 301.2
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 5,
+   "seed": 6478106299610394193,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 110
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 5000,
+     "sim_fault": false,
+     "probes": 55,
+     "probes_passed": 55,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 107.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 147.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 177.2
+      }
+     },
+     "halved": false,
+     "wall_s": 224.9
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 6,
+   "seed": 956643807022653697,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 250
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 100
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6119,
+     "sim_fault": false,
+     "probes": 52,
+     "probes_passed": 52,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 246.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 98.0
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 146.3
+      }
+     },
+     "halved": false,
+     "wall_s": 243.1
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 7,
+   "seed": 12223395710082244707,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 120
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 230
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 240
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 7758,
+     "sim_fault": false,
+     "probes": 82,
+     "probes_passed": 82,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 117.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 227.6
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 236.0
+      }
+     },
+     "halved": false,
+     "wall_s": 288.6
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 8,
+   "seed": 8028688721349832339,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 3,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 240
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 2
+      },
+      "soup_ml": 190
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 210
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5092,
+     "sim_fault": false,
+     "probes": 37,
+     "probes_passed": 37,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 3,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.3
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 187.3
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.4
+      }
+     },
+     "halved": false,
+     "wall_s": 205.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5092,
+     "sim_fault": false,
+     "probes": 47,
+     "probes_passed": 47,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 3,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.3
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 187.3
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.4
+      }
+     },
+     "halved": false,
+     "wall_s": 214.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5092,
+     "sim_fault": false,
+     "probes": 53,
+     "probes_passed": 53,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 3,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.3
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 2
+       },
+       "soup_ml": 187.3
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 207.4
+      }
+     },
+     "halved": false,
+     "wall_s": 238.2
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 9,
+   "seed": 15372688719159062083,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 150
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 150
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 130
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5531,
+     "sim_fault": false,
+     "probes": 64,
+     "probes_passed": 64,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 146.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.3
+      }
+     },
+     "halved": false,
+     "wall_s": 232.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5531,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 146.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.3
+      }
+     },
+     "halved": false,
+     "wall_s": 250.0
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5531,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 146.6
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 147.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 127.3
+      }
+     },
+     "halved": false,
+     "wall_s": 250.4
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 10,
+   "seed": 1151188625668089326,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 120
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 180
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 6137,
+     "sim_fault": false,
+     "probes": 63,
+     "probes_passed": 63,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 117.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 197.8
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 178.3
+      }
+     },
+     "halved": true,
+     "wall_s": 282.3
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u4",
+   "index": 11,
+   "seed": 11478765334994876954,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 2,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 170
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 250
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5509,
+     "sim_fault": false,
+     "probes": 51,
+     "probes_passed": 51,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 248.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 137.1
+      }
+     },
+     "halved": false,
+     "wall_s": 222.7
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5509,
+     "sim_fault": false,
+     "probes": 56,
+     "probes_passed": 56,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 248.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 137.1
+      }
+     },
+     "halved": false,
+     "wall_s": 213.1
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 5509,
+     "sim_fault": false,
+     "probes": 49,
+     "probes_passed": 49,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 2,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 167.9
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 248.2
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 1
+       },
+       "soup_ml": 137.1
+      }
+     },
+     "halved": false,
+     "wall_s": 227.2
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u5",
+   "index": 0,
+   "seed": 7554904394398290242,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 1,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 140
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 180
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 110
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6160,
+     "sim_fault": false,
+     "probes": 69,
+     "probes_passed": 69,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 136.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 176.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 106.3
+      }
+     },
+     "halved": false,
+     "wall_s": 253.4
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6160,
+     "sim_fault": false,
+     "probes": 75,
+     "probes_passed": 75,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 136.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 176.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 106.3
+      }
+     },
+     "halved": false,
+     "wall_s": 248.8
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 6160,
+     "sim_fault": false,
+     "probes": 60,
+     "probes_passed": 60,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 1,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 136.1
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 176.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 106.3
+      }
+     },
+     "halved": false,
+     "wall_s": 237.6
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  },
+  {
+   "unit": "u5",
+   "index": 1,
+   "seed": 6887447792583631720,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 200
+     },
+     "blue": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 1
+      },
+      "soup_ml": 190
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 140
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.0,
+     "reason": "ok",
+     "steps": 5364,
+     "sim_fault": false,
+     "probes": 61,
+     "probes_passed": 61,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 196.5
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 187.1
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 136.1
+      }
+     },
+     "halved": true,
+     "wall_s": 219.8
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u5",
+   "index": 2,
+   "seed": 4362848078749410228,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 210
+     },
+     "blue": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 250
+     },
+     "yellow": {
+      "items": {
+       "fishball": 1,
+       "shrimp": 0,
+       "tofu": 1,
+       "mushroom": 1
+      },
+      "soup_ml": 220
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 0.6667,
+     "reason": "ok",
+     "steps": 6240,
+     "sim_fault": false,
+     "probes": 71,
+     "probes_passed": 71,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 206.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 246.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 1,
+        "shrimp": 0,
+        "tofu": 1,
+        "mushroom": 1
+       },
+       "soup_ml": 217.0
+      }
+     },
+     "halved": false,
+     "wall_s": 254.0
+    }
+   ],
+   "status": "rejected",
+   "draw": 1
+  },
+  {
+   "unit": "u5",
+   "index": 3,
+   "seed": 12287616665507227039,
+   "drawn": {
+    "listed_places": [
+     0,
+     1,
+     2
+    ],
+    "order": {
+     "white": {
+      "items": {
+       "fishball": 2,
+       "shrimp": 0,
+       "tofu": 0,
+       "mushroom": 0
+      },
+      "soup_ml": 240
+     },
+     "blue": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 1,
+       "tofu": 1,
+       "mushroom": 0
+      },
+      "soup_ml": 190
+     },
+     "yellow": {
+      "items": {
+       "fishball": 0,
+       "shrimp": 0,
+       "tofu": 2,
+       "mushroom": 0
+      },
+      "soup_ml": 200
+     }
+    }
+   },
+   "wire": [
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4917,
+     "sim_fault": false,
+     "probes": 45,
+     "probes_passed": 45,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 187.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 196.5
+      }
+     },
+     "halved": false,
+     "wall_s": 192.5
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4917,
+     "sim_fault": false,
+     "probes": 50,
+     "probes_passed": 50,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 187.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 196.5
+      }
+     },
+     "halved": false,
+     "wall_s": 180.2
+    },
+    {
+     "credit": 1.0,
+     "reason": "ok",
+     "steps": 4917,
+     "sim_fault": false,
+     "probes": 48,
+     "probes_passed": 48,
+     "probes_idle_skipped": 0,
+     "bowls": {
+      "white": {
+       "items_in": {
+        "fishball": 2,
+        "shrimp": 0,
+        "tofu": 0,
+        "mushroom": 0
+       },
+       "soup_ml": 237.2
+      },
+      "blue": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 1,
+        "tofu": 1,
+        "mushroom": 0
+       },
+       "soup_ml": 187.5
+      },
+      "yellow": {
+       "items_in": {
+        "fishball": 0,
+        "shrimp": 0,
+        "tofu": 2,
+        "mushroom": 0
+       },
+       "soup_ml": 196.5
+      }
+     },
+     "halved": false,
+     "wall_s": 199.6
+    }
+   ],
+   "status": "kept",
+   "draw": 1
+  }
+ ],
+ "draws": [
+  {
+   "draw": 1,
+   "drawn_utc": "2026-12-19T12:14:09Z",
+   "key": "39a907b872cf8257cde4208cc901f582129166a84e400ef4d603cb549a4e9834",
+   "source": "os.urandom(32)",
+   "frozen_commit": "ffafd165788ae57d3d4d1d875a3f53ea85e88e41",
+   "status": "made",
+   "pool_by_unit_then_index": [
+    13776095509156850764,
+    10300185761263880588,
+    8099837970881210050,
+    13907043939428210615,
+    16685768758439277799,
+    7987793131585404476,
+    13499409874335723441,
+    5341325054446848592,
+    12034443790799113532,
+    2549355544292507198,
+    1045540752304626880,
+    7370698310040006105,
+    16245574141422474591,
+    4813011181518821446,
+    16236741065184899021,
+    182736512127597728,
+    6800746859109610712,
+    17520581833228748305,
+    15969751955476236238,
+    12865686507174996049,
+    17527560377593102284,
+    10147303593065956001,
+    783050567291900082,
+    8613853411941523338,
+    15558990831308864377,
+    10876181051150471652,
+    9121797427235962222,
+    4949665154804417928,
+    5411871209647694202,
+    10434028034779284721,
+    9657749223378356159,
+    3254946245338266058,
+    10082940750066534163,
+    13321354617180298748,
+    17829760813734642675,
+    16241710203386039377,
+    16358615910762512045,
+    9531198281900107930,
+    18381788681567371210,
+    9232892931521380457,
+    2059323873417930103,
+    7405612722667520560,
+    17654415441669700255,
+    2893402251248960222,
+    17166175054142145341,
+    492072545263293920,
+    10681657119765010928,
+    11396144000555700382,
+    2067132609292820313,
+    52753538636634440,
+    16293984815371335720,
+    15591990014541752409,
+    6712828777897175584,
+    17113904098993386359,
+    16626918545334327102,
+    3381576290327975973,
+    17462682048918827869,
+    3583462262254163084,
+    11658346628372410814,
+    4972766602207931105,
+    17204768941275759860,
+    12959382766643420930,
+    17930291516933534819,
+    18319641231296092070,
+    15445311653063103513,
+    3246675059303098825,
+    15249929254334448254,
+    12446580554093289882,
+    14131762651278556817,
+    3889706455075930586,
+    2497639008512923989,
+    727953188154586240,
+    5689196420419892386,
+    11440698671482798275,
+    9957202652061044647,
+    4890666095049524734,
+    12017123610185817528,
+    23251536463051469,
+    4531822525052805811,
+    711835692519778875,
+    7817476310876578330,
+    11396280214837304760,
+    4789325788931923455,
+    15552570293096031104,
+    12856556935642749635,
+    283245219432220968,
+    1434455517452491368,
+    14268339757421150854,
+    10666163902942108636,
+    13935482181914604132,
+    3115240170057510296,
+    3786736669961020715,
+    14202797146822233398,
+    17553476013749369422,
+    13418650342999127484,
+    8631914785772301908,
+    17082650699286556856,
+    1423947804658468092,
+    10095546102847399500,
+    9842428915371872559,
+    17963890170286892459,
+    863400565048030051,
+    16429325455068819790,
+    2866639743242560620,
+    3539790715923381016,
+    16425102412747246394,
+    14648929704586655243,
+    16881795066665833070,
+    5169265874091900835,
+    14748893689754062700,
+    10187889021359282532,
+    10693181708025109572,
+    10619699384950190409,
+    9963571593263979144,
+    6414312841057390798,
+    12699751243342658177,
+    8241689554726747708,
+    18043422776260348202,
+    5989868453997267327,
+    2357833751644147411,
+    5444067988683500083,
+    10493312543267560168,
+    9110552782614859497,
+    8657843382895223058,
+    5917621370731275873,
+    5325783213449435761,
+    7206409355921494942,
+    3730639186881584511,
+    12019476894239166347,
+    9989379342282117090,
+    12817603177787043973,
+    15990866812076512311,
+    17704056191884479029,
+    8192049364059430837,
+    1771323009028632398,
+    8733829968616490862,
+    17008707630470300041,
+    7521052276551184857,
+    3084581247588414166,
+    18078602450561487302,
+    12024540291333513727,
+    10661592534727346603,
+    14891638898854656714,
+    2447296456449959993,
+    15588087309923229756,
+    8715000577333598478,
+    14943148494730524070,
+    385212373462968876,
+    12021657892785445357,
+    7160640359234625921,
+    5156630674829281169,
+    2677180205505739770,
+    13860734927889521902,
+    14585687758807967458,
+    4330021667758515962,
+    12946578329166469467,
+    1830874521221265213,
+    1502214753405968392,
+    7171986498568346306,
+    461282022037929646,
+    1202945975194763523,
+    854065822114479553,
+    4953400164213451587,
+    14661556951627778074,
+    6516991596012824034,
+    1353502718564960634,
+    14766128520470501651,
+    16851058259421142038,
+    8683072626941600990,
+    15443830035681210547,
+    15367842173418004698,
+    14291461368794195332,
+    14004078549089291803,
+    395076809107683778,
+    9407965843796956945,
+    10319528328684011449,
+    3419865119633035704,
+    5373714380337984280,
+    3680745424154041356,
+    5527604370373758199,
+    11305130778832151899,
+    4243140482690624583,
+    15328574044226673689,
+    10325466496564542740,
+    17601462606768556527,
+    8956302944562669481,
+    5670885218281595021,
+    3113785865454851582,
+    3775838115777671425,
+    14814581935811839142,
+    11120364237907090245,
+    6725125860971544117,
+    16420893393980711015,
+    5737964229618596757,
+    14227159439023571961,
+    11128371267862660078,
+    1318640904440322285,
+    660190534434797411,
+    488842595484679934,
+    937128360454580550,
+    6737882874539767063,
+    16215670661578665406,
+    8135546236230659182,
+    15726109374526668761,
+    928261343087924512,
+    11927015944264555981,
+    617975552341411426,
+    12134596371807641644,
+    1773343241809934531,
+    15293486296810855171,
+    2505711942210673653,
+    36736379013664829,
+    3495337575806539569,
+    2536794596193881460,
+    12064783878901527091,
+    4734409036926065111,
+    441563819398335388,
+    16241628318673300050,
+    7770748768698880815,
+    10585436681297662375,
+    4178944061073267973,
+    14792707337666744146,
+    517166127867139129,
+    5536969096391254549,
+    17642680720827046255,
+    14523150484356894058,
+    3103487414660784651,
+    16107523946331476475,
+    8233410304305695901,
+    4441511462314192881,
+    2952988815171903318,
+    15966213564245777295,
+    17054093527378794818,
+    15288551149533483372,
+    13747408765273898606,
+    11473196605627797506,
+    6424449588116218038,
+    6359132953837529641,
+    1343476107373593279,
+    6672232244121360786,
+    9756488526858018063,
+    12826828437134088688,
+    2571527153125157630,
+    17416827855513111248,
+    18152179831196235524,
+    11491732732832072182,
+    8490196701445430355,
+    2769239563428117470,
+    14494875473072654148,
+    5812240002926223849,
+    16544252200713618400,
+    9491714120193220553,
+    14144586825126133662,
+    15428417687155237501,
+    9731103350520399955,
+    11865219968705095634,
+    14023068781420211391,
+    13064069283907419755,
+    10296080527810933031,
+    2134266164586704795,
+    9221040453902732848,
+    14033688510035093539,
+    10288086293458840264,
+    810231907983442014,
+    16837850999060669365,
+    540300814194105521,
+    2639839891168669575,
+    12979443594504802619,
+    16850669630299083759,
+    14383315054996078817,
+    9024062841762056362,
+    15222912721269358405,
+    3259600860310443067,
+    7732688432083737152,
+    16478583248051063712,
+    14251911270060894593,
+    8565830502825307403,
+    11105019041219972944,
+    10098270876485571365,
+    9427160888430877237,
+    12215511476991530391,
+    5822647609367057526,
+    759661349140196371,
+    16685589098675411244,
+    16738321918563941808,
+    13257127948512885496,
+    13426669486786927589,
+    7934735663514880828,
+    1933288869231934496,
+    11959750691608285147,
+    15217111277929913399,
+    13423216814531604424,
+    8183231897071531330,
+    12883892876095775735,
+    10170126716780966297,
+    8655004542618929584,
+    14090403521106295827,
+    10938650847878471219,
+    12368223086997611678,
+    5500114906859443785,
+    4092958190209553980,
+    18056704812909890644,
+    9809764266071510530,
+    15725703452758542786,
+    3329495083427672376,
+    4188200330243822231,
+    16634993604242405311,
+    3610147365581111458,
+    9387075389222890257,
+    11855784405278429915,
+    14464276130192008457,
+    4669249608764397741,
+    13038404138245642529,
+    16427985611757026268,
+    11379436963595404343,
+    4839011965427541660,
+    7275437560018592398,
+    16065634893105971086,
+    7556188617272237270,
+    17165025268247807874,
+    4033608007082184579,
+    14669407330670605987,
+    2885815497217599763,
+    9424669501519440503,
+    12923654705157689924,
+    6478106299610394193,
+    956643807022653697,
+    12223395710082244707,
+    8028688721349832339,
+    15372688719159062083,
+    1151188625668089326,
+    11478765334994876954,
+    1830868915995405585,
+    5129307800881753290,
+    4295433246622343744,
+    14756245458202872765,
+    950483352690296830,
+    15595383683765466738,
+    4275984130200214460,
+    4862395131702459174,
+    3058925318906317695,
+    3474986402503506409,
+    11658538839218611067,
+    13999890739455701855,
+    15473716985830137421,
+    929401151725558896,
+    8213208016653592730,
+    7078935887861093864,
+    10617989566277501352,
+    12779174659478394388,
+    12457751250400403213,
+    4928113529649220203,
+    13191758039442487588,
+    5451663834073298733,
+    18246261699677844325,
+    10868395738813110456,
+    5231878603063669542,
+    8760168546410316730,
+    10516507396357216184,
+    17231772274439292661,
+    12667854535190669594,
+    6386517597044549009,
+    15165576153675345291,
+    1000270053312524634,
+    18432109002723770016,
+    14798911249371261771,
+    978474167578021862,
+    13447209006942857076,
+    6911908091353980510,
+    4371417915674419512,
+    11961674844901919604,
+    15117584115200014506,
+    3275168287243728812,
+    6767115231276740431,
+    5912058073942667878,
+    11164812398711398040,
+    13172983444941484338,
+    14110833856640632404,
+    9293321406558510519,
+    2072494924921547238,
+    15723650715289527845,
+    9381561315571350716,
+    1614659426171411573,
+    7543443163749230992,
+    5845842825577702497,
+    7751647505607526573,
+    17854618958911477261,
+    15149703792173322479,
+    777691576397826129,
+    11829632414118099420,
+    13193071360890178833,
+    17258390679501016686,
+    15924222572828972886,
+    8881847490636792210,
+    10559617137828964609,
+    11717969823683304922,
+    17008607895715310916,
+    4724349973734428943,
+    17582239015118691563,
+    2487386896146488103,
+    7554904394398290242,
+    6887447792583631720,
+    4362848078749410228,
+    12287616665507227039,
+    15584421067629601920,
+    4417396168757250607,
+    7056233906034833983,
+    727101330195899189,
+    6165689385307489576,
+    8314145846730901737,
+    6586361684473712046,
+    12080705730973378348,
+    10275939957526741635,
+    12616201721652991453,
+    17448712263672233761,
+    9245327824248169326,
+    4283699135765665083,
+    6671380980285220266,
+    7745684979309260777,
+    2940406758381165992,
+    8575621666363825895,
+    9918206719471523209,
+    5616442264866691413,
+    15102452783598063897,
+    17394532248884602532,
+    16399947933623126183,
+    2816708834748687002,
+    6354113582012902902,
+    2691957283323013742,
+    18404644598494492735,
+    17900463558647101649,
+    18018743302678636082,
+    5076179884892247250,
+    9445162687304496440,
+    5111331759450329181,
+    15838312740080106174,
+    16566955369134073151,
+    6247891132357392183,
+    1708024896628371111,
+    5851784047957920229,
+    2730628093538241897,
+    16601205831456982564,
+    14546625774093395221,
+    11503654676039927411,
+    15307692612787805015,
+    6094088515863359717,
+    16087930009702092202,
+    11606599027886708693,
+    266277318176745463,
+    11017372993375756020,
+    16742262511678121767,
+    5802351612977840429,
+    6805096653433736947,
+    15901671764679931577,
+    2967916467200194438,
+    13663913248982486244,
+    8543895134855101917,
+    15420191353353503419,
+    15405433200082710878,
+    14437978097553963265,
+    1917448229367124663,
+    3395631619944245318,
+    17765775742308014144,
+    2614326522930199708,
+    4390737144657224210,
+    9371145004571624233,
+    9868471537014805201,
+    17217368926058137901,
+    16322802295413484252,
+    10323492920530835290,
+    891432496654680718,
+    11485549328177762297,
+    15814749218794883212,
+    3211529054832912505,
+    3920032434265689917,
+    15594050590719134567,
+    8169130269443178876,
+    14924086212000975762,
+    8784874574741647492,
+    1268854907118592989
+   ],
+   "made_utc": "2026-12-19T14:37:52Z",
+   "listed_by_place": [
+    12,
+    12,
+    12
+   ],
+   "graded_order": [
+    "u2#0",
+    "u1#2",
+    "u3#5",
+    "u4#4",
+    "u4#8",
+    "u0#11",
+    "u2#6",
+    "u5#0",
+    "u1#0",
+    "u3#4",
+    "u5#3",
+    "u0#12"
+   ]
+  }
+ ]
+}
