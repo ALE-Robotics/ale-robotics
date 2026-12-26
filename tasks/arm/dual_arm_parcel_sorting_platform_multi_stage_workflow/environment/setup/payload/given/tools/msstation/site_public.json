@@ -1,0 +1,237 @@
+{
+ "format": "ms-site-public/1",
+ "units": "SI: m, rad (keys ending _deg: degrees)",
+ "frame": {
+  "name": "S",
+  "origin": "on the floor, at the centre of the robot's mounting plate",
+  "x": "horizontal, toward the conveyor",
+  "y": "horizontal, along the mounting plate's 0.80 m edges (x, y, z right-handed)",
+  "z": "up"
+ },
+ "robot_bay": {
+  "what": "the keep-in volume of the whole robot at its park posture (every collision piece inside it)",
+  "x": [
+   -0.7,
+   0.14
+  ],
+  "y": [
+   -1.0,
+   1.0
+  ],
+  "z": [
+   0.0,
+   2.3
+  ]
+ },
+ "mounting_plate": {
+  "what": "the floor plate the station's riser stands on (z 0); the riser's footprint lies on it",
+  "x": [
+   -0.4,
+   0.32
+  ],
+  "y": [
+   -0.4,
+   0.4
+  ],
+  "z": 0.0
+ },
+ "riser": {
+  "what": "a box the station puts under the base unit: from the plate (z 0) up to the mount's riser_m, its footprint the base unit's footprint (base_footprint, a rectangle in the robot frame R) at the mount",
+  "height_m": [
+   0.0,
+   1.3
+  ],
+  "rest_tolerance_m": 0.001,
+  "rule": "the base unit's lowest point (mount z + base_footprint z) at riser_m within the rest tolerance"
+ },
+ "mount": {
+  "what": "the pose of the robot frame R in S: {xyz: [x, y, z], yaw_deg: rotation about z, riser_m: the riser's height}"
+ },
+ "conveyor": {
+  "what": "the conveyor stands within the installation tolerance of its drawing (the station's data sheet prints the drawing and the tolerance): the belt, its frame, legs, rails, guides, lip and drive and the lines marked on it (the set-down zone, the indexing zone, the scan line) are where the site has them, not exactly where the drawing has them",
+  "fixed": "the frame S, the mounting plate, the robot bay, the head camera's housing and rod and every keep-out of this sheet are where this sheet states them: the conveyor's installation does not move them, and the keep-outs hold the conveyor wherever its tolerance puts it"
+ },
+ "keep_outs": [
+  {
+   "name": "head_camera_housing",
+   "what": "the head camera's housing (station structure, solid)",
+   "centre": [
+    0.078,
+    0.0,
+    1.3045
+   ],
+   "half_size": [
+    0.0866,
+    0.044,
+    0.0425
+   ],
+   "extent": {
+    "x": [
+     -0.0086,
+     0.1646
+    ],
+    "y": [
+     -0.044,
+     0.044
+    ],
+    "z": [
+     1.262,
+     1.347
+    ]
+   },
+   "kind": "install"
+  },
+  {
+   "name": "head_camera_rod",
+   "what": "the drop rod that carries the head camera's housing; it hangs from the overhead gantry (whose underside is at z 2.42, above the bay)",
+   "centre": [
+    0.16,
+    0.0,
+    1.8835
+   ],
+   "half_size": [
+    0.015,
+    0.015,
+    0.5365
+   ],
+   "extent": {
+    "x": [
+     0.145,
+     0.175
+    ],
+    "y": [
+     -0.015,
+     0.015
+    ],
+    "z": [
+     1.347,
+     2.42
+    ]
+   },
+   "kind": "install"
+  },
+  {
+   "name": "conveyor_side_zone",
+   "what": "space at the front of the bay kept clear for the conveyor's near side (its guards reach into the bay there), deep enough for the conveyor anywhere within its installation tolerance",
+   "centre": [
+    0.1275,
+    0.0,
+    0.525
+   ],
+   "half_size": [
+    0.0125,
+    1.0,
+    0.525
+   ],
+   "extent": {
+    "x": [
+     0.115,
+     0.14
+    ],
+    "y": [
+     -1.0,
+     1.0
+    ],
+    "z": [
+     0.0,
+     1.05
+    ]
+   },
+   "kind": "install"
+  },
+  {
+   "name": "conveyor_underside_volume",
+   "kind": "structure",
+   "what": "a volume to stay out of under and behind the conveyor along its whole length: it holds station structure that the pictures do not show in full (the drive at the discharge end with its motor on the far side, the frame's underside, the leg frames' cap plates); it is larger than that structure on every side by an amount not stated; its near face lies on the robot bay's end",
+   "centre": [
+    0.47,
+    0.0,
+    0.76
+   ],
+   "half_size": [
+    0.33,
+    1.35,
+    0.11
+   ],
+   "extent": {
+    "x": [
+     0.14,
+     0.8
+    ],
+    "y": [
+     -1.35,
+     1.35
+    ],
+    "z": [
+     0.65,
+     0.87
+    ]
+   }
+  }
+ ],
+ "structure_contact": "the housing, the rod and the riser are station structure: the station's safety rule for a robot pressing on structure applies to them",
+ "install_check": {
+  "what": "a robot can be installed when, at its park posture, every collision piece lies in the robot bay, the riser rule holds, the riser's footprint lies on the mounting plate, no piece enters a keep-out and no piece outside the base unit enters the riser",
+  "design_review_clearance_m": 0.005,
+  "installation_clearance_m": 0.0,
+  "clearance": "the bay and the plate shrink by the clearance on every side, the keep-outs and the riser grow by it (the base unit's pieces may reach down to the plate)"
+ },
+ "cameras": {
+  "infeed": {
+   "what": "fixed camera over the upstream conveyor",
+   "image_px": [
+    640,
+    480
+   ],
+   "fovy_deg": 62.0,
+   "depth_range_m": [
+    0.2,
+    4.0
+   ],
+   "streams": "RGB and depth"
+  },
+  "head": {
+   "what": "fixed camera on the housing above the robot, looking down at the work window",
+   "image_px": [
+    640,
+    400
+   ],
+   "fovy_deg": 66.0,
+   "depth_range_m": [
+    0.2,
+    4.0
+   ],
+   "streams": "RGB and depth"
+  },
+  "wrist_left": {
+   "what": "wrist camera of the left arm, at the robot's left camera site (looking along the site's -z; image x along the site's x, image up along its y)",
+   "image_px": [
+    424,
+    240
+   ],
+   "fovy_deg": 58.0,
+   "depth_range_m": [
+    0.07,
+    0.6
+   ],
+   "streams": "RGB and depth"
+  },
+  "wrist_right": {
+   "what": "wrist camera of the right arm, at the robot's right camera site (looking along the site's -z; image x along the site's x, image up along its y)",
+   "image_px": [
+    424,
+    240
+   ],
+   "fovy_deg": 58.0,
+   "depth_range_m": [
+    0.07,
+    0.6
+   ],
+   "streams": "RGB and depth"
+  }
+ },
+ "keep_out_kinds": {
+  "install": "exact boxes the install check enforces at park (station structure or space kept clear)",
+  "structure": "coarse volumes to stay out of around station structure that the pictures do not show in full; each is larger than the structure inside it on every side, by an amount not stated (a face may lie on a published boundary such as the robot bay's end); none enters the robot bay or the space above the belt, so the install check does not test them"
+ }
+}

@@ -1,0 +1,248 @@
+{
+ "generated": "2026-12-19T09:41:48+00:00",
+ "rule_commit": "6740495cc43ca969671200b134271c3327ad60d9",
+ "rule_sha256": "6eeb8618067e2497e59161d6cfe5430cb10d838efaf2b87fae5e4746b6db3780",
+ "order_key": "402986691f8ddb0719a89ba867c85c5eacfd9e450d9f814164fca2a61fa70f1b",
+ "candidates": [
+  {
+   "scenario": "1",
+   "seed": 5247126036664766672,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "1",
+   "seed": 5869303349702399558,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 8181748155856933081,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "10",
+   "seed": 9299866077249968581,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 2560748510395694114,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "11",
+   "seed": 12231696721985008121,
+   "mode": "empty"
+  },
+  {
+   "scenario": "12",
+   "seed": 16862588672827096799,
+   "mode": "empty"
+  },
+  {
+   "scenario": "12",
+   "seed": 11371282612176513367,
+   "mode": "stress"
+  },
+  {
+   "scenario": "13",
+   "seed": 7244579351444364604,
+   "mode": "stress"
+  },
+  {
+   "scenario": "13",
+   "seed": 1447379193077904490,
+   "mode": "stress"
+  },
+  {
+   "scenario": "14",
+   "seed": 16139423515178388140,
+   "mode": "stress"
+  },
+  {
+   "scenario": "14",
+   "seed": 9867129592889930104,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "15",
+   "seed": 5940094971450073446,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "15",
+   "seed": 4616452700142445929,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 13512387648854039585,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "16",
+   "seed": 3662240960134169302,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 7618285654931175169,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "17",
+   "seed": 744250910880847393,
+   "mode": "empty"
+  },
+  {
+   "scenario": "18",
+   "seed": 4689867506846595153,
+   "mode": "empty"
+  },
+  {
+   "scenario": "18",
+   "seed": 1590601853063824071,
+   "mode": "stress"
+  },
+  {
+   "scenario": "19",
+   "seed": 10585028856251356970,
+   "mode": "stress"
+  },
+  {
+   "scenario": "19",
+   "seed": 12874012771595385956,
+   "mode": "stress"
+  },
+  {
+   "scenario": "2",
+   "seed": 5899265379376992028,
+   "mode": "stress"
+  },
+  {
+   "scenario": "2",
+   "seed": 18389257468995247173,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "20",
+   "seed": 14160969991011701763,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "20",
+   "seed": 15862894876596755403,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 9233972375777379829,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "21",
+   "seed": 8241564617052021456,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 3963856721888505119,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "22",
+   "seed": 7002763852632507998,
+   "mode": "empty"
+  },
+  {
+   "scenario": "23",
+   "seed": 17463886381042449783,
+   "mode": "empty"
+  },
+  {
+   "scenario": "23",
+   "seed": 3247511003047428762,
+   "mode": "stress"
+  },
+  {
+   "scenario": "24",
+   "seed": 9565073436630274078,
+   "mode": "stress"
+  },
+  {
+   "scenario": "24",
+   "seed": 1970552850012265940,
+   "mode": "stress"
+  },
+  {
+   "scenario": "3",
+   "seed": 8449274162639119251,
+   "mode": "stress"
+  },
+  {
+   "scenario": "3",
+   "seed": 11400348403195783280,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "4",
+   "seed": 14536053495502753181,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "4",
+   "seed": 10746571484893877369,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 10300442166430445302,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "5",
+   "seed": 5172165105848890252,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 14663056659321705252,
+   "mode": "nominal"
+  },
+  {
+   "scenario": "6",
+   "seed": 2817543238684552950,
+   "mode": "empty"
+  },
+  {
+   "scenario": "7",
+   "seed": 1716783643231414931,
+   "mode": "empty"
+  },
+  {
+   "scenario": "7",
+   "seed": 7076534793839010829,
+   "mode": "stress"
+  },
+  {
+   "scenario": "8",
+   "seed": 17570816803822574135,
+   "mode": "stress"
+  },
+  {
+   "scenario": "8",
+   "seed": 17582817375963992456,
+   "mode": "stress"
+  },
+  {
+   "scenario": "9",
+   "seed": 4465605115164840293,
+   "mode": "stress"
+  },
+  {
+   "scenario": "9",
+   "seed": 15162342748628710922,
+   "mode": "nominal"
+  }
+ ]
+}

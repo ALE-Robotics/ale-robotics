@@ -1,0 +1,9 @@
+{
+  "metric": "containment_rate",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Privileged reference on commit c30257861fdc5d36e569bd391bf7f848f6e49672, run validate-aa9b745f.",
+  "reference_commit": "c30257861fdc5d36e569bd391bf7f848f6e49672",
+  "note": "The recorded value defines the review threshold with full_at. The reward is the raw measurement."
+}

@@ -1,0 +1,46 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_room": {
+  "position": [
+   0.9406369995890854,
+   0.059070604652293135,
+   1.1925905944821746
+  ],
+  "rotation": [
+   [
+    -0.9412490840655147,
+    -0.3205534674959119,
+    0.1062809306610409
+   ],
+   [
+    -0.33771313097749717,
+    0.8934731952514157,
+    -0.2960666994658489
+   ],
+   [
+    -5.395558816644053e-05,
+    -0.3145649755512727,
+    -0.9492359418212216
+   ]
+  ]
+ },
+ "sim_time": 382.93,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "12_module_out_gpn_b02_sxm8_right_hand_right_hand_head_rgb.png",
+  "depth_mm": "12_module_out_gpn_b02_sxm8_right_hand_right_hand_head_depth_mm.png"
+ },
+ "what": "module out gpn-b02/sxm8 (right hand) right hand"
+}
