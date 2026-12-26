@@ -33,7 +33,7 @@ sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 
 import pack_grade as G  # noqa: E402
-import verify as V  # noqa: E402
+import offline_verify as V  # noqa: E402
 from packcell import cellproc, kin, wire  # noqa: E402
 from packcell import series as S  # noqa: E402
 
@@ -309,7 +309,7 @@ import os, sys
 sys.path.insert(0, os.environ["TG_TESTS"]); sys.path.insert(0, os.environ["TG_REVIEW"])
 sys.dont_write_bytecode = True
 import test_grader as T
-import verify as V
+import offline_verify as V
 V.canary = lambda host, config: (0.0, 0.0)
 V.CellHost.start = lambda self, timeout: T.StubCell()
 V.main()
@@ -324,7 +324,7 @@ def stage_main(work, scenario, deadline_s):
     cfg = json.load(open(os.path.join(TESTS, "grader_config.json")))
     cfg.update(verifier_deadline_s=deadline_s, step_timeout_s=5)
     json.dump(cfg, open(os.path.join(stage, "grader_config.json"), "w"))
-    shutil.copy(os.path.join(TESTS, "anchor.json"), stage)
+    shutil.copy(os.path.join(TESTS, "anchor_offline.json"), stage)
     sub = submission(work, scenario)
     verdict = os.path.join(work, "verdict-%s.json" % scenario)
     env = dict(os.environ, ALE_HOME=os.path.dirname(sub), ALE_STAGE_DIR=stage, ROBOTICS_GRADER_VERDICT_PATH=verdict,

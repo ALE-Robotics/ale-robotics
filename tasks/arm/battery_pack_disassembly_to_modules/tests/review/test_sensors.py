@@ -232,7 +232,7 @@ def leak_checks():
         for path in sorted(visible_files()):
             with open(path, "rb") as f:
                 digest.update(os.path.relpath(path, TASK).encode() + b"\x00" + hashlib.sha256(f.read()).digest())
-        assert digest.hexdigest() == "3120a6e3f51cf7f7eb3c8dbb79c74af24dbc666bb32cab1071c1bd4d61bf529a", "review scalar overlap in changed documents"
+        assert digest.hexdigest() == "e9bc96afd921f06db43d44a875373483aa104a01fbd2cd58907fe17b1c8f2f83", "review scalar overlap in changed documents"
     for cams in cells:
         for off in cams.values():
             pattern = r"\s*,\s*".join(re.escape(str(v)) for v in off)

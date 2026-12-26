@@ -37,6 +37,11 @@ at z = -0.4.
 
 ## 2. The wire
 
+This section describes program grading. The graded episode uses `~/graded_pack.py`. You supply one action
+per step using the same cell observations and actions. During live play there is no repeated-observation
+check, controller restart, program execution budget or per-reply controller deadline. A simulator failure
+during live play is a task error.
+
 The grader starts your program with `bash run.sh` in the submission folder and talks to it over its standard input
 and output, one JSON object per line. Your program first prints `READY` (within 120 s), then answers every request
 (each within 30 s):
@@ -61,7 +66,7 @@ not depend on the robot's readings it is sent (a replayed list of actions, absol
 advance) is recognised by this and scores nothing: compute each displacement from the `tcp_target` or `q_target`
 of the observation you answer. Requests that command no motion are not compared. Two replies differ when one of
 the 15 numbers the grader reads from an action differs by more than 1e-4 (`packcell_client.replies_differ` is the
-grader's rule); if fewer than 0.1 of the compared pairs, over all the packs, differ, the reward is 0.
+grader's rule); if fewer than 0.1 of the compared pairs, over all the packs, differ, the program item is 0.
 `~/commission/run_session.py` prints the count of a session.
 
 A pack ends early on your program's side in two ways; in both, what has been sorted so far still counts:
@@ -238,6 +243,9 @@ throughout a pack. The colour image shows all of it; the depth does not depend o
 
 ## 6. Budgets
 
+Both items use the same simulated time, frame and step limits. Only the program has the following
+controller limits. Live play lasts up to three hours after the graded start.
+
 Per pack: 1500 s of simulated time (`time_left`), 400 frames (`frames_left`), 20000 steps, and 1200 s of your program's own
 time: the time the grader waits for your answers, summed (the cell's simulation and rendering are not counted).
 Every single answer within 30 s. The time budget and the step limit are checked before each request: the answer
@@ -260,6 +268,8 @@ of what counts divided by the value of everything in the pack (a missing fastene
 not the pack was taken apart completely. Nothing is subtracted.
 
 ## 8. Commissioning
+
+Starting the graded episode permanently closes commissioning and ends any open commissioning session.
 
 The commissioning service in your sandbox runs this cell on 4 development packs of the series: packs with their own
 placements, head types, corroded, seized and missing fasteners, harness remnants, swollen modules and foam pads, none

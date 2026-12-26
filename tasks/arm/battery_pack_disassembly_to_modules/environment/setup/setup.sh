@@ -33,11 +33,28 @@ SERVICE=/opt/packcell-commission
 [ -f "$SERVICE/commissiond.py" ] || { echo "[setup] the image lacks the commissioning service ($SERVICE)" >&2; exit 1; }
 install -d -o packcell -g packcell -m 755 /run/packcell
 rm -f /run/packcell/commission.sock
+test "$(id -u)" -eq 0
+chmod -R go-rwx online
+test -f online/episode.json
+if ! id -u packgrade >/dev/null 2>&1; then
+    useradd --system --user-group --no-create-home --home-dir /var/lib/packgrade --shell /usr/sbin/nologin packgrade
+fi
+test "$(id -u packgrade)" != "$(id -u packcell)"
+test "$(id -u packgrade)" != "$(id -u "$AGENT_USER")"
+install -d -o root -g packgrade -m 0750 /opt/pack-grade
+install -d -o root -g packgrade -m 0750 /opt/pack-grade/cell /opt/pack-grade/cell/packcell
+install -o root -g packgrade -m 0640 online/cell/*.py /opt/pack-grade/cell/
+install -o root -g packgrade -m 0640 online/cell/packcell/*.py /opt/pack-grade/cell/packcell/
+install -o root -g packgrade -m 0640 online/grader_config.json /opt/pack-grade/
+install -o root -g root -m 0600 online/service.json online/episode.json online/graded_service.py /opt/pack-grade/
+install -d -o packgrade -g packgrade -m 0700 /var/lib/packgrade /var/lib/packgrade/{home,kit,tmp,optix,warp}
+install -d -o root -g packcell -m 0750 /opt/pack-practice
+install -o root -g packcell -m 0640 online/{practice_guard,graded_service}.py /opt/pack-practice/
+rm -f /run/packcell/practice_closed
 setsid runuser -u packcell -- env HOME=/var/lib/packcell PACKCELL_STATE_DIR="$SERVICE/state" \
     OMNI_KIT_ACCEPT_EULA=YES ACCEPT_EULA=Y PRIVACY_CONSENT=Y OPENBLAS_CORETYPE=Haswell OPENBLAS_L2_SIZE=256 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
     NVIDIA_DRIVER_CAPABILITIES="${NVIDIA_DRIVER_CAPABILITIES:-}" NVIDIA_VISIBLE_DEVICES="${NVIDIA_VISIBLE_DEVICES:-}" \
-    /bin/bash -c 'while :; do /opt/venv/bin/python3 -I -s /opt/packcell-commission/commissiond.py >> /var/lib/packcell/commission.log 2>&1; sleep 2; done' \
-    < /dev/null > /dev/null 2>&1 &
+    /opt/venv/bin/python3 -I -B /opt/pack-practice/practice_guard.py </dev/null >>/var/lib/packcell/commission.log 2>&1 &
 for _ in $(seq 1 60); do [ -S /run/packcell/commission.sock ] && break; sleep 0.5; done
-[ -S /run/packcell/commission.sock ] || { echo "[setup] the commissioning service did not come up" >&2; exit 1; }
-echo "[setup] commissioning service listening on /run/packcell/commission.sock" >&2
+test -S /run/packcell/commission.sock
+/opt/venv/bin/python3 -I -B /opt/pack-grade/graded_service.py --config /opt/pack-grade/service.json

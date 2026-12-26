@@ -4,6 +4,8 @@ You are the automation engineer of a battery recycling line. One of its cells ta
 (the HVB-P series) apart to module level: a Universal Robots UR20 with a tool changer, a nutrunner with exchangeable
 bits and a parallel gripper stands in front of a fixture that holds one pack; an RGB-D camera looks down on the
 fixture and another sits on the robot's wrist. Write the program that runs this cell unattended.
+You will also operate the cell yourself on one graded pack. Each item is worth half the reward.
+Read “The graded episode” before you start. The first graded start freezes the program and closes commissioning.
 
 For every pack the job is the same (`~/given/service_manual.md`, section 6): remove the lid's bolts and the lid,
 pull the service disconnect and wait for the pack to discharge, pull the low-voltage plugs, remove the busbars and
@@ -88,12 +90,12 @@ observation you are answering. Standard output is the wire: log to standard erro
 The program runs under your account's name but in a fresh sandbox that holds nothing of yours except the submission
 folder: no `~/given`, no other file, no process you started, no network (it may open no internet socket). It gets
 `PATH` (with `/opt/venv/bin` first), `HOME` and `LANG`, nothing else (`cell_interface.md`, section 9). Copy what it
-needs (the cell's configuration, for instance) into the submission folder: at most 5000 files and 200 MB in all; a
+needs (the cell's configuration, for instance) into the submission folder: at most 5000 files and 200 MiB in all; a
 larger folder is not run and scores 0.
 
 Keep each output line within 1048576 bytes of UTF-8, including the newline. An oversized line closes the wire.
 For repeated observations, the grader skips pairs where both actions are idle. If it counts any pairs, at least
-10 % must differ by more than 0.0001 in some compared component, or the entire run scores 0.
+10 % must differ by more than 0.0001 in some compared component, or the program item scores 0.
 
 After a missed deadline, a closed output, a reset reply without `"ok": true`, a missing action
 or more than 64 processes of your account
@@ -139,7 +141,7 @@ series (`cell_interface.md`, section 8).
 The cell's own code is not readable from your account. Isaac Sim and the robot's model are yours to build
 simulations of your own with.
 
-## How you are graded
+## Program grading
 
 The grader runs your program on a fixed hidden set of **six packs**, one after the other, each in its own cell (with
 its own camera mounting), with these limits per pack: 1500 s of simulated time, 400 camera frames, 20000 steps, and 1200 s of your program's
@@ -152,8 +154,8 @@ your program is stopped, every file of your account outside the submission folde
 account are removed, the submission folder is put back as it was handed over, and the pack is run again from the
 start in a fresh cell (that restart is not one of the three). If the cell itself fails a second time on the
 same pack, verification stops with a task error. If your program cannot be stopped completely before a
-restart, the pack counts 0. If any process of your account cannot be stopped when grading ends, the run
-scores 0. The grader stops 20,400 s after it starts. If it is waiting for your controller, completed packs
+restart, the pack counts 0. If any process of your account cannot be stopped when program grading ends, the program item
+scores 0. The program grader stops 20,400 s after it starts. If it is waiting for your controller, completed packs
 count and the rest count 0. A deadline outside a controller call is a task error. Six packs at every limit
 above take about 12,500 s.
 
@@ -169,8 +171,38 @@ divided by the value of everything in the pack: what was sorted before the pack 
 pack was taken apart completely, and nothing is subtracted. Where things are is read from the physics engine, not
 from pictures.
 
-`mean_pack_credit` is the mean of the six credits. Your reward is `mean_pack_credit`
-when the controller passes the repeated-observation check. A program that does nothing scores 0.
+The program item is the mean pack credit on the six packs if the program passes its response and execution checks. Otherwise the program item is zero. Leaving both items untouched earns zero.
+
+## The graded episode
+
+Your reward is **(program item + graded episode credit) / 2**. You have two hours (7,200 s from service start) to commission, prepare and start. Starting closes all commissioning sessions permanently, including an open one. Start only after completing your program. Allow time to freeze your work before the start deadline.
+
+At the earlier of graded start and the preparation deadline, the grader freezes the contents of your submission. Only your regular files are copied. Links, special files and files owned by others are skipped. Keep to 5,000 files, 200 MiB, 25,000 directory entries and 64 levels of folders. An oversized copy earns zero on the program item. A copy failure at start refuses the start. If copying fails at the preparation deadline, the program item scores zero. Later edits never replace a frozen copy. If your session ends before either trigger, the program is the submission you left then.
+
+Drive one fixed pack from the evaluation series directly. The graded window lasts up to three hours (10,800 s) after start. The whole session lasts at most five hours. Starting early ends preparation early. Missing the start leaves the graded item at zero. The commissioning packs, your tools and your code can help you plan. After start only your own tools and the graded connection remain available for new operations.
+
+Use the graded client in your home directory. The following session illustrates a single hold. Run it only when you intend to spend the single start.
+
+```python
+from graded_pack import connect_graded
+with connect_graded() as pack:
+    print(pack.status())
+    pack.start()
+    first = pack.observe()["obs"]
+    current = pack.step({})["obs"]
+    print(pack.status())
+```
+
+A live request may contain at most 4 MiB of UTF-8 including its newline.
+A longer request is refused and closes the connection without advancing the simulation.
+You can reconnect to the same attempt. The program output limit is separate.
+
+To resume, connect again and call `pack.observe()` without another start. Only one connection may hold the pack. `pack.status()` reports both time windows, whether your program has been frozen, steps and simulated time. Before start you can check only status. The first observation follows cell startup, which may take several minutes. Disconnecting leaves the state and clocks intact. Keep the connection idle for less than 900 s or reconnect.
+
+Each `pack.step(action)` uses the same action object, observations, camera requests, safety events and placement rules as the program. A hold is an empty action. You have 1,500 simulated seconds, 400 camera frames and 20,000 steps. The controller deadlines, repeated observations and program checks apply only to the program item. The graded clock continues between requests. Stop with `pack.finish()` on the same or a new connection. An invalid action ends the episode. On finish, deadline, the third protective stop or other termination the cell settles with the arm holding still. Credit is the same fraction of safely recovered value as for one program pack. You cannot see the credit during the session. A simulator failure during live play stops verification with a task error. If your session ends during play, the verifier settles the recorded actions. A worker restart ends the attempt and allows no second start.
+
+The live cell shares your sandbox and GPU. Budget approximately 6 GB of memory and 4 GB of GPU memory for the cell as during commissioning. Keep your own tools below 16 GB of memory and 12 GB of GPU memory.
+
 
 ## Notes
 
@@ -180,8 +212,6 @@ when the controller passes the repeated-observation check. A program that does n
 - Harness limits: a single tool call whose input runs above roughly 25-30k tokens is dropped (it is never executed
   and no error comes back), and a response that reaches the output-token limit is lost. Write large files in several
   parts, keep every response well below the limit, put a first complete submission in place early and refine it.
-- Session time: this session is stopped 2 hours after it starts (the commissioning slot the line gives you). Note
-  the start time with `date`, keep a complete submission in place from early on, and finish at least 15 minutes
-  before the limit.
+- Check both clocks in the graded client. Leave time for setup and final placement.
 
 The optional `receivers` RGB-D view covers the bins, six rack bays and lid stand. Request it through the ordinary `cams` list and use the surveyed mounting in `~/given/cell/cell.json`. Each requested view consumes one frame.

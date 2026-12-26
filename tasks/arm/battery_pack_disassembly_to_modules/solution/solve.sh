@@ -15,3 +15,5 @@ mkdir -p "$SUB"
 cp "$HERE"/reference/controller.py "$HERE"/reference/main.py "$HERE"/reference/cell.json "$HERE"/reference/run.sh "$SUB/"
 cp "$HERE/reference/oracle_token" "$SUB/.oracle_token"
 echo "[oracle] submission ready at $SUB" >&2
+
+exec /opt/venv/bin/python3 -I -B "$HERE/play_graded.py" "$SUB"

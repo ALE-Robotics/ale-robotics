@@ -18,7 +18,7 @@
 # Fasteners are rule-based constraints (the right bit, the axes aligned within 0.5 to 0.8 mm, enough axial force,
 # enough loosening turns; a bit one size off or a bad alignment strips the head the moment it is loaded; a weakened
 # shank's yield point is read from the torque-angle trace); everything else is rigid-body physics (PhysX on the CPU),
-# and the GPU renders the cameras. The metric, mean_pack_credit (tests/anchor.json), is the value-weighted
+# and the GPU renders the cameras. The program metric, mean_pack_credit (tests/anchor_offline.json), is the value-weighted
 # fraction of a pack's components that lie undamaged in the right rack, stand or bin at the end, read from the physics
 # engine's state and averaged over the packs. A safety event (a tool on a live busbar before isolation, a loose
 # fastener on a busbar, a dropped module, a swollen module moved off its seat) ends that pack and condemns it: it counts
@@ -28,7 +28,7 @@
 # Needs one NVIDIA RTX GPU in the agent's sandbox (the commissioning service) and in the verifier (the graded cell).
 
 schema_version = "1.4+ale.1"
-artifacts = ["/home/user/submission"]
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
 
 [task]
 name = "grounded-intelligence-initiative/battery_pack_disassembly_to_modules"
@@ -51,27 +51,30 @@ gpus = 1
 gpu_types = ["RTX-4090", "RTX-5090", "RTX-PRO-6000", "RTX-6000-Ada", "RTX-3090"]
 
 # Setup (environment/setup/setup.sh: the givens into the agent home, the commissioning service started; under a
-# minute) has no field: the engine bounds it at 1800 s. [agent] timeout_sec: 2 h, a condition of the job since the
+# minute) has no field: the engine bounds it at 1800 s. [agent] preparation: 2 h, a condition of the job since the
 # third hardening round (with three commissioning sessions, never refunded; tests/README.md, section 2); a session
 # takes at most 8 to 12 minutes of wall clock (1500 s of simulated time at 10 to 15 ms a control tick, plus the
 # cell's start). [verifier] timeout_sec: a canary cell (start and first render on a cold cache: a few minutes), then six
 # packs, each a fresh cell process (start and build: 1 to 4 min) with at most 1500 s of simulated time (30,000 control
 # ticks: 5 to 8 min of wall clock; the allowance since the third round, 1.31 times the reference's slowest hidden pack),
 # 400 frames (about 0.2 s each) and 1200 s of the controller's own time: about 2,000 s a pack at the bounds, 12,000 s
-# for the six, 12,500 s with the canary; 6 h leaves 9,100 s of margin. The
+# for the six, 12,500 s with the canary; the original 6 h allowance left 9,100 s of margin. The
 # grader's own deadline (tests/grader_config.json verifier_deadline_s, 20,400 s) ends grading 1,200 s
-# before the engine's limit, whatever runs then. The reference's packs take about 770 to 1080 s of simulated time
+# before the original program allowance ends, whatever runs then. The reference's packs take about 770 to 1080 s of simulated time
 # each since the third round; its whole verify took 18 to 34 minutes natively (1076 to 2031 s, tests/README.md,
 # section 6).
 # A timeout during a controller call preserves completed credits. Other stage timeouts are task errors.
+# Dual form. The 7200 s preparation window precedes one 10800 s graded window.
+# The reward is the arithmetic mean of the original gated reward and one live pack credit.
+# Allow 3600 s beyond the original verifier limit to settle a protected unfinished action log.
 [agent]
-timeout_sec = 7200
+timeout_sec = 18000
 network_mode = "no-network"
 
 [verifier]
-timeout_sec = 21600
+timeout_sec = 25200
 # Separate verification: a fresh verifier sandbox from the same image, which the agent never touched; only the
-# declared artifact (/home/user/submission) is restored into it. environment/setup/setup.sh does not run there (the
+# declared artifacts (submission and protected service data) are restored into it. environment/setup/setup.sh does not run there (the
 # grader starts its own cell processes and needs none of the givens).
 environment_mode = "separate"
 

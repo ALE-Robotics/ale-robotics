@@ -28,10 +28,14 @@ def main():
     grader = json.load(open(os.path.join(TESTS, "grader_config.json")))
     service = json.load(open(os.path.join(TASK, "environment", "commission_service", "dev_packs.json")))
     packs = json.load(open(os.path.join(TESTS, "hidden", "packs.json")))["packs"]
-    verify = open(os.path.join(TESTS, "verify.py")).read()
+    verify = open(os.path.join(TESTS, "offline_verify.py")).read()
+    online = json.load(open(os.path.join(TASK, "environment", "setup", "online", "service.json")))
     toml = open(os.path.join(TASK, "task.toml")).read()
     T, W = S.MOUNT_TOL, S.SENSORS
+    service_code = open(os.path.join(TASK, "environment", "setup", "online", "graded_service.py")).read()
     want = [
+        ("4 MiB of UTF-8 including its newline", "MAX_LINE = 4 * 1024 * 1024" in service_code
+         and "nl >= MAX_LINE" in service_code and "len(c.buf) >= MAX_LINE" in service_code),
         ("within 1048576 bytes of UTF-8", "MAX_REPLY = 1 << 20" in verify),
         ("10 % must differ by more than 0.0001", grader["probe_pass_fraction"] == 0.1
          and "tolerance=1e-4" in open(os.path.join(TESTS, "pack_grade.py")).read()),
@@ -52,7 +56,12 @@ def main():
         ("**six packs**", len(packs) == 6),
         ("four development packs", len(service["packs"]) == 4),
         ("**Three sessions in all, one at a time, never refunded**", service["sessions"] == 3),
-        ("this session is stopped 2 hours after it starts", int(re.search(r"\[agent\]\ntimeout_sec = (\d+)", toml).group(1)) == 7200),
+        ("The whole session lasts at most five hours", int(re.search(r"\[agent\]\ntimeout_sec = (\d+)", toml).group(1)) == 18000),
+        ("7,200 s from service start", online["prep_s"] == 7200),
+        ("10,800 s", online["graded_s"] == 10800),
+        ("25,000 directory entries", online["snapshot_max_entries"] == 25000),
+        ("64 levels of folders", online["snapshot_max_depth"] == 64),
+        ("200 MiB", online["snapshot_max_bytes"] == grader["max_submission_mb"] * 1024 ** 2),
         ("At the stripping threshold, partial engagement or Torx cam-out strips the head immediately (no reading warns first)", S.DAMAGE["torque"] <= 1.0),
         ("(its shear torque 70 to 100 % of the thread's)", S.SHANK["strength"] == (0.70, 1.00)),
         ("(a bulge of 0.45 to 0.8 mm on its top, where a healthy module's top is crowned by up to\n  0.33 mm and the criterion is 0.4 mm)",
@@ -68,11 +77,11 @@ def main():
                       "fastener": 0.5}),
         ("(4, 5 or 6 modules", sorted(v["modules"] for v in S.VARIANTS.values()) == [4, 5, 6]),
         ("at most three times", True),
-        ("at most 5000 files and 200 MB", (int(re.search(r"MAX_SUBMISSION_FILES = (\d+)", verify).group(1)),
+        ("at most 5000 files and 200 MiB", (int(re.search(r"MAX_SUBMISSION_FILES = (\d+)", verify).group(1)),
                                            grader["max_submission_mb"]) == (5000, 200)),
         ("more than 64 processes of your account", grader["max_processes"] == 64),
-        ("The grader stops 20,400 s after it starts", grader["verifier_deadline_s"] == 20400
-         and grader["verifier_deadline_s"] + 1200 == int(re.search(r"\[verifier\]\ntimeout_sec = (\d+)", toml).group(1))),
+        ("The program grader stops 20,400 s after it starts", grader["verifier_deadline_s"] == 20400
+         and grader["verifier_deadline_s"] + 1200 + 3600 == int(re.search(r"\[verifier\]\ntimeout_sec = (\d+)", toml).group(1))),
         ("about 12,500 s", "12,500 s with the canary" in toml),
         ("**seized** fasteners (up to four a pack", S.SEIZED["max"] == 4 and S.SEIZED["n_hidden"][1] <= 4
          and S.SEIZED["breakaway"][0] > 1.0),
