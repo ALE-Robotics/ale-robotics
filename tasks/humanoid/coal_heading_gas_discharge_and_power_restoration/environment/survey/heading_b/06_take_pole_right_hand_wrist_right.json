@@ -1,0 +1,47 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_site": {
+  "position": [
+   -29.47096337146274,
+   -13.89968750727769,
+   1.0044454090300392
+  ],
+  "rotation": [
+   [
+    0.9306920627101747,
+    0.0670529064068273,
+    -0.35960560639494865
+   ],
+   [
+    0.365796289553424,
+    -0.16437409829255867,
+    0.9160645339491412
+   ],
+   [
+    0.002314942165387218,
+    -0.9841163871986418,
+    -0.17750937296341676
+   ]
+  ]
+ },
+ "sim_time": 204.04,
+ "exposure_gain": 1.017,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "06_take_pole_right_hand_wrist_right_rgb.png",
+  "depth_mm": "06_take_pole_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "take pole right hand"
+}

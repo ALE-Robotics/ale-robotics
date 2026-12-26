@@ -1,0 +1,47 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_site": {
+  "position": [
+   -28.200833228085735,
+   -5.929659650358229,
+   0.8829876428401673
+  ],
+  "rotation": [
+   [
+    0.1991177358544213,
+    -0.17294982202854486,
+    0.9645934305853964
+   ],
+   [
+    -0.0005165780921017757,
+    0.9842848824417693,
+    0.17658709846324483
+   ],
+   [
+    -0.9799754386796049,
+    -0.03565991106112876,
+    0.19589923513844743
+   ]
+  ]
+ },
+ "sim_time": 322.24,
+ "exposure_gain": 0.744,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "08_take_duct_ring_right_hand_wrist_right_rgb.png",
+  "depth_mm": "08_take_duct_ring_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "take duct_ring right hand"
+}

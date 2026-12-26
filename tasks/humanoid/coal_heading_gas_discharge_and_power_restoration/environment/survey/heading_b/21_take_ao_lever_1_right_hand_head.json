@@ -1,0 +1,47 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_site": {
+  "position": [
+   75.0952694943308,
+   1.6934770443064915,
+   1.2636566426507383
+  ],
+  "rotation": [
+   [
+    0.9999813530196332,
+    -0.004519876013451509,
+    0.0041066207333741
+   ],
+   [
+    -0.006106830749709571,
+    -0.7384416810917136,
+    0.6742896931176089
+   ],
+   [
+    -1.5205892081003378e-05,
+    -0.6743021980887115,
+    -0.7384555135020077
+   ]
+  ]
+ },
+ "sim_time": 4859.86,
+ "exposure_gain": 0.764,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "21_take_ao_lever_1_right_hand_head_rgb.png",
+  "depth_mm": "21_take_ao_lever_1_right_hand_head_depth_mm.png"
+ },
+ "what": "take ao_lever_1 right hand"
+}

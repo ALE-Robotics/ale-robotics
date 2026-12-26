@@ -1,0 +1,47 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_site": {
+  "position": [
+   -36.18933756791487,
+   -37.72012053321064,
+   1.2165306559566733
+  ],
+  "rotation": [
+   [
+    -0.9432722849084554,
+    -0.3149764001909504,
+    -0.10501077966729098
+   ],
+   [
+    0.19981833043219277,
+    -0.2859558378780484,
+    -0.937177621161941
+   ],
+   [
+    0.26516038796711905,
+    -0.9049967547489958,
+    0.33267227498983637
+   ]
+  ]
+ },
+ "sim_time": 104.88,
+ "exposure_gain": 1.878,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "04_take_flap_f0_right_hand_wrist_right_rgb.png",
+  "depth_mm": "04_take_flap_f0_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "take flap_F0 right hand"
+}

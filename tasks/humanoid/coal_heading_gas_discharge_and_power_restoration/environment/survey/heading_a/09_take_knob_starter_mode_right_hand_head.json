@@ -1,0 +1,47 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_site": {
+  "position": [
+   -27.72415996752042,
+   -17.100153952399943,
+   1.2635710294661302
+  ],
+  "rotation": [
+   [
+    -0.0031799464473913418,
+    -0.7384516051362656,
+    0.674298980284165
+   ],
+   [
+    -0.9999949439575141,
+    0.002348247985696213,
+    -0.0021442459760837532
+   ],
+   [
+    6.606367675132674e-10,
+    -0.6743023895872464,
+    -0.7384553387964161
+   ]
+  ]
+ },
+ "sim_time": 269.14,
+ "exposure_gain": 1.331,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "09_take_knob_starter_mode_right_hand_head_rgb.png",
+  "depth_mm": "09_take_knob_starter_mode_right_hand_head_depth_mm.png"
+ },
+ "what": "take knob_starter_mode right hand"
+}
