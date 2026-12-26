@@ -497,6 +497,12 @@ summary = "Evaluate eight bids for an inspection ROV at a cold, deep reservoir i
 platforms = ["underwater"]
 stages = ["requirements"]
 
+[rov_seabed_artifact_excavation]
+title = "Excavate fragile artifacts with an ROV"
+summary = "Write a controller for a two-arm underwater vehicle to uncover buried ceramics in drifting silt and place every find intact in its basket."
+platforms = ["underwater"]
+stages = ["behavior"]
+
 [rov_subsea_manifold_leak_isolation]
 title = "Isolate a subsea manifold leak with an ROV"
 summary = "Program an inspection ROV to find a subsea manifold by sonar, trace the gas plume to the leaking branch, close its valves by rolling the vehicle and latch a hot stab."
