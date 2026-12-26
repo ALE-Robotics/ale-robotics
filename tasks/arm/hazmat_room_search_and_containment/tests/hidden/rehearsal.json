@@ -1,0 +1,235 @@
+{
+ "rule_commit": "0d652f7ec2298be00bd5988f24e2f8b5121aff05",
+ "rule_sha256": "7048bcbfb792e34818ba7efef23247ccda6452794f0412c42381b816b5f70ee4",
+ "generated": "2026-12-19T08:55:29+00:00",
+ "draws": [
+  {
+   "seed": 7835092350942911955,
+   "index": 1,
+   "features": {
+    "count": 3,
+    "geometry": "4dd8c8a2ce174f291b5bbccd74a11dedc163c1de12c2a117a683b24a0b0e3dd0",
+    "furniture": 17,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.7184367817704868
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8488419741668515747,
+   "index": 2,
+   "features": {
+    "count": 3,
+    "geometry": "4ff5362597bc2125e681c0473f63ea1a385eb24368948cbf5ea40220810e43ce",
+    "furniture": 18,
+    "style": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.760093671094013
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 5226595272522951327,
+   "index": 3,
+   "features": {
+    "count": 3,
+    "geometry": "932e7ff02714d78231cdde49557eecd16ab022fd467fe7966a12e5387326cf9d",
+    "furniture": 17,
+    "style": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     2
+    ],
+    "friction": 0.6284615947070668
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 6394950109242454308,
+   "index": 4,
+   "features": {
+    "count": 3,
+    "geometry": "0d03b884eefe46370f89d1425fc1db9ef8b6ddb91302063af65b82060a61971d",
+    "furniture": 16,
+    "style": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.9922186472707042
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 3921396916827278840,
+   "index": 5,
+   "features": {
+    "count": 3,
+    "geometry": "eca2e1815e238e744e1ecad8389c56b23b42800e1b526f9f2c279a80e66fb65d",
+    "furniture": 16,
+    "style": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.9533380101843458
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 13209722698091246473,
+   "index": 6,
+   "features": {
+    "count": 3,
+    "geometry": "ff939f62a8d17b898241a42fb4564e1cc7210fad8b62ff7311c8e21feb18718b",
+    "furniture": 15,
+    "style": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     2
+    ],
+    "friction": 0.7830110146598693
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 4691492038197774733,
+   "index": 7,
+   "features": {
+    "count": 2,
+    "geometry": "073ff3037a28f66b6a2d16b64688454834ce59c7e2ad39efda8eafcb7be64288",
+    "furniture": 13,
+    "style": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.6635119723568947
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 3687501700189004811,
+   "index": 8,
+   "features": {
+    "count": 3,
+    "geometry": "2085f236eaa1dd9bf4a1b8687976776452ef68b781402a1d867da1ce14b52452",
+    "furniture": 16,
+    "style": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.834522126466502
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 10795588570183188467,
+   "index": 9,
+   "features": {
+    "count": 3,
+    "geometry": "321e75797298e2730da8d62bf5186ab8a3eade15b0ca6c0ac948db12bb09ba01",
+    "furniture": 17,
+    "style": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.6129425560751829
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 8209333564370098245,
+   "index": 10,
+   "features": {
+    "count": 2,
+    "geometry": "0fabf5ff3295e968a3101d979a2a72638c23a2bfd10d84a0ba62fa61387c776a",
+    "furniture": 15,
+    "style": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2
+    ],
+    "friction": 0.901525734027574
+   },
+   "reason": "within quota"
+  }
+ ]
+}

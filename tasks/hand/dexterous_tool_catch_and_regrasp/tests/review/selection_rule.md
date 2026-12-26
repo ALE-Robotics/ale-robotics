@@ -1,0 +1,9 @@
+# Throw panel version 1
+
+Registered 2026-12-19. Prior scores use fresh instances and a camera controller. None is an evaluation of this pool. The authenticated controller gets physical tool inertia, centre of mass and scale. It uses both cameras for flight tracking and tactile and force feedback for the regrasp. It does not know the trajectory or the hidden target before its announcement. Carry learned gains within each run only.
+
+The unit is a run of twelve throws. The simulator shuffles three of each tool and stratifies flight time and spin into twelve bins each. All tools occur in all runs by construction. Compare geometry and release conditions against the four practice runs. Draw eight independent bytes per run from OS entropy, interpret as an unsigned integer, and exclude duplicates, rehearsal seeds and the reserved practice range below 1000000000.
+
+Rehearse on three independent runs. Require two admissions before proceeding. The main pool has forty runs, in draw order, with no reassignment. Keep the first thirty-six admissions. Both phases use the grading engine, rendering, step timing, response schedule and normal wire. A valid run must build, complete all twelve throws without abort or deadline, and earn positive held-tool credit. Log each run and its outcome. Failed catches and poor presentation are part of the metric. Do not exclude partly successful runs based on score. Keep the response check across the whole evaluation. If it fails on a batch, investigate before any selection.
+
+Compare the retained and excluded runs on release geometry, flight time, mass scale, tool scale, friction and spin. Record all exclusions and stop on a quota shortfall. Never change the rule on an opened pool. Freeze the selection, rule and generator before measuring the full panel. Record observed timing variation separately from the physical result.

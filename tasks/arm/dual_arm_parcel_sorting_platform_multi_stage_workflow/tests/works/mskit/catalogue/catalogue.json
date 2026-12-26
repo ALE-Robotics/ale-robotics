@@ -1,0 +1,1149 @@
+{
+ "end_effectors": {
+  "EE-2F-L": {
+   "bodies": {
+    "drive": {
+     "collision": "meshes/EE-2F-L/collision/drive/",
+     "com_m": [
+      -0.003094,
+      -0.018038,
+      -0.068657
+     ],
+     "inertia_diag": [
+      0.000110026,
+      0.000111485,
+      0.000120173
+     ],
+     "inertia_quat": [
+      -0.46498854,
+      0.54131274,
+      0.52281095,
+      -0.46629914
+     ],
+     "mass_kg": 0.3,
+     "meshes": {
+      "dark": "meshes/EE-2F-L/drive__dark.stl"
+     },
+     "offset_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "hand": {
+     "collision": "meshes/EE-2F-L/collision/hand/",
+     "com_m": [
+      0.012819,
+      0.001801,
+      -0.080628
+     ],
+     "inertia_diag": [
+      0.000302153,
+      0.000727882,
+      0.000763445
+     ],
+     "inertia_quat": [
+      0.59571201,
+      0.21565831,
+      -0.72550829,
+      0.26880552
+     ],
+     "mass_kg": 0.34929,
+     "meshes": {
+      "alu": "meshes/EE-2F-L/hand__alu.stl",
+      "dark": "meshes/EE-2F-L/hand__dark.stl",
+      "steel": "meshes/EE-2F-L/hand__steel.stl"
+     }
+    }
+   },
+   "designation": "two-finger parallel gripper, left-hand part",
+   "drive_module": "DM-J4310-2EC",
+   "figures": {
+    "camera": "in-hand USB camera (1920 x 1200)",
+    "fingers": 2,
+    "mass_kg": 0.64929
+   },
+   "fingers": {
+    "bodies": [
+     {
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "collision": "meshes/EE-2F-L/fingers/inner_collision/",
+      "collision_rule": "the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m) and by the hand's mid-plane y = 0: the part of each piece below the hinge plane on this finger's side (12 pieces); its look meshes the hand's look meshes cut the same way",
+      "com_m": [
+       0.019872,
+       -0.021329,
+       -0.105444
+      ],
+      "hinge_point_m": [
+       -0.00143,
+       -0.018,
+       -0.068
+      ],
+      "inertia_diag": [
+       3.54529e-05,
+       9.41033e-05,
+       0.0001126843
+      ],
+      "inertia_quat": [
+       0.54702251,
+       -0.53807401,
+       -0.42312622,
+       -0.48187855
+      ],
+      "mass_kg": 0.082136,
+      "name": "inner",
+      "range_rad": [
+       0.0,
+       0.7854
+      ],
+      "region": "hand material below z -0.0680 m on the -y side",
+      "visual": {
+       "alu": "meshes/EE-2F-L/fingers/inner__alu.stl",
+       "dark": "meshes/EE-2F-L/fingers/inner__dark.stl",
+       "steel": "meshes/EE-2F-L/fingers/inner__steel.stl"
+      }
+     },
+     {
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "collision": "meshes/EE-2F-L/fingers/outer_collision/",
+      "collision_rule": "the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m) and by the hand's mid-plane y = 0: the part of each piece below the hinge plane on this finger's side (13 pieces); its look meshes the hand's look meshes cut the same way",
+      "com_m": [
+       0.011892,
+       0.021679,
+       -0.099788
+      ],
+      "hinge_point_m": [
+       -0.00143,
+       0.018,
+       -0.068
+      ],
+      "inertia_diag": [
+       5.05415e-05,
+       0.0001147542,
+       0.0001444958
+      ],
+      "inertia_quat": [
+       -0.44983103,
+       -0.48419322,
+       -0.46113413,
+       0.59208469
+      ],
+      "mass_kg": 0.109625,
+      "name": "outer",
+      "range_rad": [
+       0.0,
+       0.7854
+      ],
+      "region": "hand material below z -0.0680 m on the +y side",
+      "visual": {
+       "alu": "meshes/EE-2F-L/fingers/outer__alu.stl",
+       "dark": "meshes/EE-2F-L/fingers/outer__dark.stl",
+       "steel": "meshes/EE-2F-L/fingers/outer__steel.stl"
+      }
+     }
+    ],
+    "closed_at_rad": 0.0,
+    "command": {
+     "0": "open, finger angle 0.7854 rad",
+     "1": "closed, finger angle 0.0000 rad",
+     "map": "linear in the angle"
+    },
+    "coupled": "both fingers move together (one drive; the second finger's angle equals the first's)",
+    "coupling": {
+     "polycoef": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "second_equals_first": true
+    },
+    "drive": {
+     "ctrl_range_rad": [
+      -0.4,
+      0.7854
+     ],
+     "hinge_damping_Nm_s_per_rad": 0.6,
+     "hinge_frictionloss_Nm": 0.0,
+     "joint": "the first finger (inner)",
+     "kind": "position",
+     "kp": 10.0,
+     "kv": 0.2,
+     "module": "DM-J4310-2EC",
+     "torque_range_Nm": [
+      -7.0,
+      7.0
+     ]
+    },
+    "fingertip_distance_m": 0.17,
+    "hinge_axes": [
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "hinge_points_m": [
+     [
+      -0.00143,
+      -0.018,
+      -0.068
+     ],
+     [
+      -0.00143,
+      0.018,
+      -0.068
+     ]
+    ],
+    "mass_rule": "one solid: the CAD hand's material below the finger hinges, by side of the hand's mid-plane, is each finger's (mass, centre, inertia, collision pieces, look meshes); the rest is the palm's; palm + closed fingers = the hand body",
+    "names": [
+     "inner",
+     "outer"
+    ],
+    "open_hand": {
+     "angle_rad": 0.7854,
+     "collision": "meshes/EE-2F-L/fingers/open_hand/",
+     "what": "the hand with its fingers at the open end of their range (0.7854 rad): the palm's pieces (palm_*.stl) and each finger's pieces turned about its hinge (<finger>_*.stl), convex pieces in the hand frame"
+    },
+    "opening": {
+     "closed_gap_m": 0.0,
+     "fingertip_by_command": {
+      "commands": [
+       0.0,
+       0.25,
+       0.5,
+       0.75,
+       1.0
+      ],
+      "opening_m": [
+       0.1341,
+       0.1031,
+       0.0696,
+       0.0348,
+       0.0
+      ],
+      "what": "the fingertip opening at each command with the fingers at the angle the command gives and no load: the smallest distance between a tip pad of one finger and a tip pad of the other, 0 where they touch (a finger's pads are its collision pieces, each its convex hull; a tip pad reaches at most 33 mm from the finger's tip toward its hinge, the reach being the largest distance of the finger's pads from its hinge line less the pad's smallest distance from that line)"
+     },
+     "fingertip_z_m": -0.1743,
+     "open_gap_m": 0.0105,
+     "open_span_m": 0.1723,
+     "what": "measured on the fingers' collision pieces: the smallest gap between the two fingers closed and at the open end of their range, the width across the open fingers (along y) and the fingertips' lowest point (hand z)"
+    },
+    "pad_contact": {
+     "condim": 4,
+     "torsional_friction": 0.01,
+     "what": "every collision piece of a finger is a pad: the finger's pieces are the hand body's pieces below the hinge plane on its side, its whole contact surface (the maker's finger has no separate pad part)"
+    },
+    "pads": {
+     "inner": "meshes/EE-2F-L/fingers/inner_collision/",
+     "outer": "meshes/EE-2F-L/fingers/outer_collision/"
+    },
+    "palm": {
+     "collision": "meshes/EE-2F-L/fingers/palm_collision/",
+     "collision_rule": "the palm's own convex pieces (13): the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m), the part of each piece at or above the plane kept (the region rule of the mass split: the hand's material below the hinges is the fingers'); no piece reaches below the plane; every point of the palm's surface lies within 0.1 mm of the pieces and no piece reaches more than 6.3 mm outside the hand",
+     "com_m": [
+      0.009787,
+      2.8e-05,
+      -0.054356
+     ],
+     "inertia_diag": [
+      9.20286e-05,
+      0.0002802686,
+      0.0002832822
+     ],
+     "inertia_quat": [
+      0.75352686,
+      0.41641844,
+      0.4490068,
+      -0.23913561
+     ],
+     "mass_kg": 0.15753,
+     "pieces": 13,
+     "visual": {
+      "alu": "meshes/EE-2F-L/fingers/palm__alu.stl",
+      "dark": "meshes/EE-2F-L/fingers/palm__dark.stl",
+      "steel": "meshes/EE-2F-L/fingers/palm__steel.stl"
+     },
+     "what": "the hand body without its fingers (palm + fingers = the hand body, mass, centre and inertia)"
+    },
+    "range_rad": [
+     0.0,
+     0.7854
+    ]
+   },
+   "frame": "the hand frame: origin on the axis of the joint module the hand bolts to (see mount_face), z along the hand away from the fingers; the module's meshes are given in it",
+   "grasp_point_m": [
+    0.0,
+    0.0,
+    -0.135
+   ],
+   "kind": "end_effector",
+   "mount": "bolts onto the output flange of the arm's last joint module",
+   "mount_face": {
+    "module_output_normal": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "point_m": [
+     -0.020748,
+     0.0,
+     0.0
+    ],
+    "what": "in the hand frame: the centre of the face the hand's adapter takes and the outward normal of the module's output face it bolts to (the module's case lies on the +x side, inside the hand's housing)"
+   },
+   "tool_frame": {
+    "pos_m": [
+     0.0,
+     0.0,
+     -0.17
+    ],
+    "what": "the palm point: the end face of the closed fingertips, +z out of the palm",
+    "x_axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "z_axis": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  },
+  "EE-2F-R": {
+   "bodies": {
+    "drive": {
+     "collision": "meshes/EE-2F-R/collision/drive/",
+     "com_m": [
+      -0.0018,
+      0.018271,
+      -0.068564
+     ],
+     "inertia_diag": [
+      0.000110026,
+      0.000111485,
+      0.000120173
+     ],
+     "inertia_quat": [
+      -0.46308929,
+      0.54526766,
+      0.52615127,
+      -0.45977856
+     ],
+     "mass_kg": 0.3,
+     "meshes": {
+      "dark": "meshes/EE-2F-R/drive__dark.stl"
+     },
+     "offset_m": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "hand": {
+     "collision": "meshes/EE-2F-R/collision/hand/",
+     "com_m": [
+      0.012625,
+      -0.001947,
+      -0.079893
+     ],
+     "inertia_diag": [
+      0.000307827,
+      0.00071358,
+      0.000731935
+     ],
+     "inertia_quat": [
+      0.71508265,
+      0.2771885,
+      0.59701718,
+      -0.23535891
+     ],
+     "mass_kg": 0.34929,
+     "meshes": {
+      "alu": "meshes/EE-2F-R/hand__alu.stl",
+      "dark": "meshes/EE-2F-R/hand__dark.stl",
+      "steel": "meshes/EE-2F-R/hand__steel.stl"
+     }
+    }
+   },
+   "designation": "two-finger parallel gripper, right-hand part",
+   "drive_module": "DM-J4310-2EC",
+   "figures": {
+    "camera": "in-hand USB camera (1920 x 1200)",
+    "fingers": 2,
+    "mass_kg": 0.64929
+   },
+   "fingers": {
+    "bodies": [
+     {
+      "axis": [
+       -1.0,
+       0.0,
+       0.0
+      ],
+      "collision": "meshes/EE-2F-R/fingers/inner_collision/",
+      "collision_rule": "the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m) and by the hand's mid-plane y = 0: the part of each piece below the hinge plane on this finger's side (11 pieces); its look meshes the hand's look meshes cut the same way",
+      "com_m": [
+       0.017658,
+       0.020891,
+       -0.10528
+      ],
+      "hinge_point_m": [
+       -0.00143,
+       0.018,
+       -0.068
+      ],
+      "inertia_diag": [
+       3.39406e-05,
+       9.74399e-05,
+       0.0001147624
+      ],
+      "inertia_quat": [
+       -0.4306549,
+       -0.42387866,
+       -0.53020618,
+       0.59476437
+      ],
+      "mass_kg": 0.084131,
+      "name": "inner",
+      "range_rad": [
+       -0.7854,
+       0.0
+      ],
+      "region": "hand material below z -0.0680 m on the +y side",
+      "visual": {
+       "alu": "meshes/EE-2F-R/fingers/inner__alu.stl",
+       "dark": "meshes/EE-2F-R/fingers/inner__dark.stl",
+       "steel": "meshes/EE-2F-R/fingers/inner__steel.stl"
+      }
+     },
+     {
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "collision": "meshes/EE-2F-R/fingers/outer_collision/",
+      "collision_rule": "the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m) and by the hand's mid-plane y = 0: the part of each piece below the hinge plane on this finger's side (16 pieces); its look meshes the hand's look meshes cut the same way",
+      "com_m": [
+       0.012362,
+       -0.022164,
+       -0.099814
+      ],
+      "hinge_point_m": [
+       -0.00143,
+       -0.018,
+       -0.068
+      ],
+      "inertia_diag": [
+       5.06868e-05,
+       0.0001113999,
+       0.0001420168
+      ],
+      "inertia_quat": [
+       0.58240725,
+       -0.49128852,
+       -0.46508429,
+       -0.45070388
+      ],
+      "mass_kg": 0.108085,
+      "name": "outer",
+      "range_rad": [
+       -0.7854,
+       0.0
+      ],
+      "region": "hand material below z -0.0680 m on the -y side",
+      "visual": {
+       "alu": "meshes/EE-2F-R/fingers/outer__alu.stl",
+       "dark": "meshes/EE-2F-R/fingers/outer__dark.stl",
+       "steel": "meshes/EE-2F-R/fingers/outer__steel.stl"
+      }
+     }
+    ],
+    "closed_at_rad": 0.0,
+    "command": {
+     "0": "open, finger angle -0.7854 rad",
+     "1": "closed, finger angle 0.0000 rad",
+     "map": "linear in the angle"
+    },
+    "coupled": "both fingers move together (one drive; the second finger's angle equals the first's)",
+    "coupling": {
+     "polycoef": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     "second_equals_first": true
+    },
+    "drive": {
+     "ctrl_range_rad": [
+      -0.7854,
+      0.4
+     ],
+     "hinge_damping_Nm_s_per_rad": 0.6,
+     "hinge_frictionloss_Nm": 0.0,
+     "joint": "the first finger (inner)",
+     "kind": "position",
+     "kp": 10.0,
+     "kv": 0.2,
+     "module": "DM-J4310-2EC",
+     "torque_range_Nm": [
+      -7.0,
+      7.0
+     ]
+    },
+    "fingertip_distance_m": 0.17,
+    "hinge_axes": [
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.0,
+      0.0,
+      0.0
+     ]
+    ],
+    "hinge_points_m": [
+     [
+      -0.00143,
+      0.018,
+      -0.068
+     ],
+     [
+      -0.00143,
+      -0.018,
+      -0.068
+     ]
+    ],
+    "mass_rule": "one solid: the CAD hand's material below the finger hinges, by side of the hand's mid-plane, is each finger's (mass, centre, inertia, collision pieces, look meshes); the rest is the palm's; palm + closed fingers = the hand body",
+    "names": [
+     "inner",
+     "outer"
+    ],
+    "open_hand": {
+     "angle_rad": -0.7854,
+     "collision": "meshes/EE-2F-R/fingers/open_hand/",
+     "what": "the hand with its fingers at the open end of their range (-0.7854 rad): the palm's pieces (palm_*.stl) and each finger's pieces turned about its hinge (<finger>_*.stl), convex pieces in the hand frame"
+    },
+    "opening": {
+     "closed_gap_m": 0.0,
+     "fingertip_by_command": {
+      "commands": [
+       0.0,
+       0.25,
+       0.5,
+       0.75,
+       1.0
+      ],
+      "opening_m": [
+       0.1348,
+       0.1038,
+       0.0701,
+       0.035,
+       0.0
+      ],
+      "what": "the fingertip opening at each command with the fingers at the angle the command gives and no load: the smallest distance between a tip pad of one finger and a tip pad of the other, 0 where they touch (a finger's pads are its collision pieces, each its convex hull; a tip pad reaches at most 33 mm from the finger's tip toward its hinge, the reach being the largest distance of the finger's pads from its hinge line less the pad's smallest distance from that line)"
+     },
+     "fingertip_z_m": -0.1733,
+     "open_gap_m": 0.0105,
+     "open_span_m": 0.1755,
+     "what": "measured on the fingers' collision pieces: the smallest gap between the two fingers closed and at the open end of their range, the width across the open fingers (along y) and the fingertips' lowest point (hand z)"
+    },
+    "pad_contact": {
+     "condim": 4,
+     "torsional_friction": 0.01,
+     "what": "every collision piece of a finger is a pad: the finger's pieces are the hand body's pieces below the hinge plane on its side, its whole contact surface (the maker's finger has no separate pad part)"
+    },
+    "pads": {
+     "inner": "meshes/EE-2F-R/fingers/inner_collision/",
+     "outer": "meshes/EE-2F-R/fingers/outer_collision/"
+    },
+    "palm": {
+     "collision": "meshes/EE-2F-R/fingers/palm_collision/",
+     "collision_rule": "the palm's own convex pieces (11): the hand body's pieces cut by the plane of the finger hinges (hand z -0.0680 m), the part of each piece at or above the plane kept (the region rule of the mass split: the hand's material below the hinges is the fingers'); no piece reaches below the plane; every point of the palm's surface lies within 0.1 mm of the pieces and no piece reaches more than 6.9 mm outside the hand",
+     "com_m": [
+      0.01011,
+      -0.000268,
+      -0.052587
+     ],
+     "inertia_diag": [
+      8.63805e-05,
+      0.000249,
+      0.0002559902
+     ],
+     "inertia_quat": [
+      0.87637147,
+      -0.07904547,
+      0.47439813,
+      0.02590887
+     ],
+     "mass_kg": 0.157074,
+     "pieces": 11,
+     "visual": {
+      "alu": "meshes/EE-2F-R/fingers/palm__alu.stl",
+      "dark": "meshes/EE-2F-R/fingers/palm__dark.stl",
+      "steel": "meshes/EE-2F-R/fingers/palm__steel.stl"
+     },
+     "what": "the hand body without its fingers (palm + fingers = the hand body, mass, centre and inertia)"
+    },
+    "range_rad": [
+     -0.7854,
+     0.0
+    ]
+   },
+   "frame": "the hand frame: origin on the axis of the joint module the hand bolts to (see mount_face), z along the hand away from the fingers; the module's meshes are given in it",
+   "grasp_point_m": [
+    0.0,
+    0.0,
+    -0.135
+   ],
+   "kind": "end_effector",
+   "mount": "bolts onto the output flange of the arm's last joint module",
+   "mount_face": {
+    "module_output_normal": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "point_m": [
+     -0.021629,
+     0.0,
+     0.0
+    ],
+    "what": "in the hand frame: the centre of the face the hand's adapter takes and the outward normal of the module's output face it bolts to (the module's case lies on the +x side, inside the hand's housing)"
+   },
+   "tool_frame": {
+    "pos_m": [
+     0.0,
+     0.0,
+     -0.17
+    ],
+    "what": "the palm point: the end face of the closed fingertips, +z out of the palm",
+    "x_axis": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "z_axis": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  }
+ },
+ "format": "ms-catalogue/1",
+ "joint_modules": {
+  "DM-J4310-2EC": {
+   "class": "DM4310",
+   "designation": "DM-J4310-2EC V1.1",
+   "drive": {
+    "command_note": "the MIT frame's torque register (+-10.0 N m) covers the peak torque",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      7.0
+     ],
+     [
+      12.566371,
+      7.0
+     ],
+     [
+      20.943951,
+      0.0
+     ]
+    ],
+    "envelope_source": "rated speed 120.0 rpm",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 10.0,
+     "v_max_rad_s": 30.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "height_m": 0.046,
+    "mass_kg": 0.3,
+    "no_load_speed_rpm": 200.0,
+    "outer_diameter_m": 0.056,
+    "peak_current_A": 7.5,
+    "peak_torque_Nm": 7.0,
+    "phase_inductance_H": 0.00034,
+    "phase_resistance_ohm": 0.65,
+    "pole_pairs": 14,
+    "rated_current_A": 2.5,
+    "rated_speed_rpm": 120.0,
+    "rated_torque_Nm": 3.0,
+    "rated_voltage_V": 24.0,
+    "reduction": 10.0,
+    "reflected_inertia_kg_m2": 0.0018,
+    "rotor_inertia_kg_m2": 1.8e-05,
+    "speed_torque_test": "speed held at 120 rpm up to about 4.5 N m, where the test ends: a LOWER bound"
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J4310-2EC/collision/",
+    "case_mesh": "meshes/DM-J4310-2EC/case.stl",
+    "output_disc_radius_m": 0.0225,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.01
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.002,
+    "coulomb_friction_Nm": 0.04,
+    "viscous_damping_Nm_s_per_rad": 0.03
+   }
+  },
+  "DM-J4310-2EC V1.2": {
+   "class": "DM4310",
+   "designation": "DM-J4310-2EC V1.2",
+   "drive": {
+    "command_note": "the edition's peak torque 12.5 N m exceeds its MIT frame's torque register (+-10.0 N m): a torque command is clipped at 10.0 N m, the position and speed terms can still reach the peak through the module's own loop",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      12.5
+     ],
+     [
+      12.566371,
+      12.5
+     ],
+     [
+      20.943951,
+      0.0
+     ]
+    ],
+    "envelope_source": "no rated speed published: knee at 0.6 of the no-load speed",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 10.0,
+     "v_max_rad_s": 30.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "mass_kg": 0.306,
+    "no_load_speed_rpm": 200.0,
+    "peak_current_A": 20.0,
+    "peak_torque_Nm": 12.5,
+    "phase_inductance_H": 0.00032,
+    "phase_resistance_ohm": 0.58,
+    "pole_pairs": 14,
+    "rated_current_A": 4.9,
+    "rated_torque_Nm": 3.5,
+    "rated_voltage_V": 24.0,
+    "reduction": 10.0,
+    "reflected_inertia_kg_m2": 0.002,
+    "rotor_inertia_kg_m2": 2e-05
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J4310-2EC/collision/",
+    "case_mesh": "meshes/DM-J4310-2EC/case.stl",
+    "output_disc_radius_m": 0.0225,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.01
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.002,
+    "coulomb_friction_Nm": 0.04,
+    "viscous_damping_Nm_s_per_rad": 0.03
+   }
+  },
+  "DM-J4340-2EC": {
+   "class": "DM4340",
+   "designation": "DM-J4340-2EC, first edition",
+   "drive": {
+    "command_note": "the MIT frame's torque register (+-28.0 N m) covers the peak torque",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      27.0
+     ],
+     [
+      3.769911,
+      27.0
+     ],
+     [
+      5.445427,
+      0.0
+     ]
+    ],
+    "envelope_source": "rated speed 36.0 rpm",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 28.0,
+     "v_max_rad_s": 8.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "height_m": 0.0533,
+    "mass_kg": 0.362,
+    "no_load_speed_rpm": 52.0,
+    "outer_diameter_m": 0.057,
+    "peak_current_A": 8.0,
+    "peak_torque_Nm": 27.0,
+    "phase_inductance_H": 0.000317,
+    "phase_resistance_ohm": 0.76,
+    "pole_pairs": 14,
+    "rated_current_A": 2.5,
+    "rated_speed_rpm": 36.0,
+    "rated_torque_Nm": 9.0,
+    "rated_voltage_V": 24.0,
+    "reduction": 40.0,
+    "reflected_inertia_kg_m2": 0.032,
+    "rotor_inertia_kg_m2": 2e-05,
+    "speed_torque_test": "speed 36 rpm up to about 13.5 N m, then falling to 27.5 rpm at 18 N m: points on the limit"
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J4340-2EC/collision/",
+    "case_mesh": "meshes/DM-J4340-2EC/case.stl",
+    "output_disc_radius_m": 0.0234,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.01
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.03,
+    "coulomb_friction_Nm": 0.1,
+    "viscous_damping_Nm_s_per_rad": 0.33
+   }
+  },
+  "DM-J4340-2EC V1.1": {
+   "class": "DM4340",
+   "designation": "DM-J4340-2EC V1.1",
+   "drive": {
+    "command_note": "the edition's peak torque 40.0 N m exceeds its MIT frame's torque register (+-28.0 N m): a torque command is clipped at 28.0 N m, the position and speed terms can still reach the peak through the module's own loop",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      40.0
+     ],
+     [
+      3.518584,
+      40.0
+     ],
+     [
+      5.864306,
+      0.0
+     ]
+    ],
+    "envelope_source": "no rated speed published: knee at 0.6 of the no-load speed",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 28.0,
+     "v_max_rad_s": 10.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "mass_kg": 0.362,
+    "no_load_speed_rpm": 56.0,
+    "peak_current_A": 19.85,
+    "peak_torque_Nm": 40.0,
+    "phase_inductance_H": 0.00029,
+    "phase_resistance_ohm": 0.72,
+    "pole_pairs": 14,
+    "rated_current_A": 4.11,
+    "rated_torque_Nm": 12.0,
+    "rated_voltage_V": 24.0,
+    "reduction": 40.0,
+    "reflected_inertia_kg_m2": 0.03152,
+    "rotor_inertia_kg_m2": 1.97e-05
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J4340-2EC/collision/",
+    "case_mesh": "meshes/DM-J4340-2EC/case.stl",
+    "output_disc_radius_m": 0.0234,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.01
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.03,
+    "coulomb_friction_Nm": 0.1,
+    "viscous_damping_Nm_s_per_rad": 0.33
+   }
+  },
+  "DM-J4340P-2EC": {
+   "class": "DM4340",
+   "designation": "DM-J4340P-2EC, first edition (cross-roller output bearing)",
+   "drive": {
+    "command_note": "the MIT frame's torque register (+-28.0 N m) covers the peak torque",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      27.0
+     ],
+     [
+      3.769911,
+      27.0
+     ],
+     [
+      5.445427,
+      0.0
+     ]
+    ],
+    "envelope_source": "rated speed 36.0 rpm",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 28.0,
+     "v_max_rad_s": 8.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "height_m": 0.0533,
+    "mass_kg": 0.362,
+    "no_load_speed_rpm": 52.0,
+    "outer_diameter_m": 0.057,
+    "peak_current_A": 8.0,
+    "peak_torque_Nm": 27.0,
+    "phase_inductance_H": 0.000317,
+    "phase_resistance_ohm": 0.76,
+    "pole_pairs": 14,
+    "rated_current_A": 2.5,
+    "rated_speed_rpm": 36.0,
+    "rated_torque_Nm": 9.0,
+    "rated_voltage_V": 24.0,
+    "reduction": 40.0,
+    "reflected_inertia_kg_m2": 0.032,
+    "rotor_inertia_kg_m2": 2e-05,
+    "speed_torque_test": "speed 36 rpm up to about 13.5 N m, then falling to 27.5 rpm at 18 N m: points on the limit"
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J4340P-2EC/collision/",
+    "case_mesh": "meshes/DM-J4340P-2EC/case.stl",
+    "output_disc_radius_m": 0.0226,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.01
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.03,
+    "coulomb_friction_Nm": 0.1,
+    "viscous_damping_Nm_s_per_rad": 0.33
+   }
+  },
+  "DM-J8009P-2EC": {
+   "class": "DM8009",
+   "designation": "DM-J8009P-2EC (cross-roller output bearing)",
+   "drive": {
+    "command_note": "the MIT frame's torque register (+-54.0 N m) covers the peak torque",
+    "envelope_rad_s_Nm": [
+     [
+      0.0,
+      40.0
+     ],
+     [
+      10.471976,
+      40.0
+     ],
+     [
+      16.755161,
+      0.0
+     ]
+    ],
+    "envelope_source": "rated speed 100.0 rpm",
+    "interface": "CAN, 1 Mbit/s",
+    "mit_frame": {
+     "kd_range": [
+      0.0,
+      5.0
+     ],
+     "kp_range": [
+      0.0,
+      500.0
+     ],
+     "p_max_rad": 12.5,
+     "t_max_Nm": 54.0,
+     "v_max_rad_s": 45.0
+    },
+    "modes": [
+     "MIT",
+     "position-speed",
+     "speed"
+    ],
+    "protection": {
+     "overspeed_factor": 1.15,
+     "reset_below": 0.9,
+     "thermal_time_constant_s": 120.0,
+     "thermal_trip": 1.0
+    }
+   },
+   "figures": {
+    "height_m": 0.0617,
+    "mass_kg": 0.896,
+    "no_load_speed_rpm": 160.0,
+    "outer_diameter_m": 0.098,
+    "peak_current_A": 50.0,
+    "peak_torque_Nm": 40.0,
+    "phase_inductance_H": 6.1e-05,
+    "phase_resistance_ohm": 0.09,
+    "pole_pairs": 21,
+    "rated_current_A": 20.0,
+    "rated_speed_rpm": 100.0,
+    "rated_torque_Nm": 20.0,
+    "rated_voltage_V": 24.0,
+    "reduction": 9.0,
+    "reflected_inertia_kg_m2": 0.015795,
+    "rotor_inertia_kg_m2": 0.000195,
+    "speed_torque_test": "speed held at 100 rpm from 0 to 25 N m, where the torque axis ends: a LOWER bound"
+   },
+   "geometry": {
+    "bolt_circle": null,
+    "bolt_circle_note": "not published in the module maker's data sheet; the bolt pitch is 60 deg",
+    "bolt_pitch_deg": 60.0,
+    "case_collision": "meshes/DM-J8009P-2EC/collision/",
+    "case_mesh": "meshes/DM-J8009P-2EC/case.stl",
+    "output_disc_radius_m": 0.0355,
+    "output_disc_thickness_m": 0.002,
+    "output_flange_mass_kg": 0.02
+   },
+   "kind": "joint_module",
+   "maker": "DAMIAO",
+   "nominal_backdrive": {
+    "armature_kg_m2": 0.016,
+    "coulomb_friction_Nm": 0.2,
+    "viscous_damping_Nm_s_per_rad": 0.13
+   }
+  }
+ },
+ "module_frame": "joint module: origin at the centre of the output face, z the face's outward normal (the case lies at z <= 0), x the reference direction of the module's mesh; end effector: the hand frame of its meshes",
+ "units": "SI (m, kg, s, rad); speeds in rpm where a key says _rpm"
+}
