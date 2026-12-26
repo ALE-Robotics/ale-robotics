@@ -396,6 +396,12 @@
     "spec_hash": "sha256:2f11dc6dcdbe8d809d44b478676a4de587c4d454d986918b87d746eafbfb06ae"
   },
   {
+    "content_digest": "sha256:3084e09757da83a5a48030fcea2ef4676807ff360996b8dfca244d5204d9c069",
+    "since": "2026-12-26T21:39:01Z",
+    "slug": "conveyor_precision_kitting",
+    "spec_hash": "sha256:69c18d9c940c9406b4f9b8e2056f423f2f6001410101b2fb87a8ee198e2a1fde"
+  },
+  {
     "content_digest": "sha256:5de43e8a48eaf2582789b6208cf750eba1060535e7a6ab08f6271864eef62a8a",
     "since": "2026-12-03T05:07:18Z",
     "slug": "cross_embodiment_adaptation",
