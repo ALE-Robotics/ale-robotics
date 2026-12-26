@@ -3240,6 +3240,12 @@
     "spec_hash": "sha256:9d494a347ded2e22d05def2c28c4eceb27d7e983547e908ee96a786da8eb6eed"
   },
   {
+    "content_digest": "sha256:3ab2801ae258c4ec57b695f6ccaf98214b7fb9ed34bb9365b5742585c6d4db1a",
+    "since": "2026-12-26T20:38:07Z",
+    "slug": "toy_car_assembly_from_manual",
+    "spec_hash": "sha256:04d0ab64706bbe19ea9ba209675779c8d8e131b4a08bb05476f969e51173a9c2"
+  },
+  {
     "content_digest": "sha256:5d928dbc0adc9b081de74d43c1698637dc2c307c7be58c43fd63899f7438057d",
     "since": "2026-12-21T15:51:25Z",
     "slug": "uav_assembly_agipix_xarm7",
