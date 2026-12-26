@@ -18,6 +18,12 @@
     "spec_hash": "sha256:0666582595f4edfb056b6d64162a915349d51d0fb88d04405fe736614fe59c39"
   },
   {
+    "content_digest": "sha256:85b8870e2e1afce0d4ca01c39afe332cafb4404f716448b6314725f9eded4f44",
+    "since": "2026-12-26T22:47:47Z",
+    "slug": "accessory_drive_belt_installation",
+    "spec_hash": "sha256:1741bc0878b136b6009d2fb6a556a9d2215061c06bc953825903333d36b59305"
+  },
+  {
     "content_digest": "sha256:83cfbaaae5e7392d6a7c9796b4b466fe06a422ab24c263d2cedbf291e43ef44e",
     "since": "2026-12-03T05:07:18Z",
     "slug": "aerial_search_geolocation",
