@@ -72,6 +72,12 @@
     "spec_hash": "sha256:b2e373ac30ce09736a30a916acb250dc84f4c2678f8c012e2dcc6e31aeda7706"
   },
   {
+    "content_digest": "sha256:8041d2a1344faa308be32cb299a9dfa32ccca75497945cac0d5fc58e708160fe",
+    "since": "2026-12-26T07:41:41Z",
+    "slug": "arm_accuracy_calibration_with_touch_probe",
+    "spec_hash": "sha256:8f4932bc7d491cc05692a4ee7d9e6c20535e2bb354779e7b9769e74cda6f0cd7"
+  },
+  {
     "content_digest": "sha256:23e5645632a1ac1a27f0dd48e121dce3af4180903c2b3ebca787af4cd5b15a5c",
     "since": "2026-12-19T17:55:24Z",
     "slug": "arm_hidden_mechanism_box",
