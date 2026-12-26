@@ -17,6 +17,12 @@ summary = "Two Franka Pandas must route a poly-V belt round an engine's accessor
 platforms = ["arm"]
 stages = ["behavior"]
 
+[accessory_drive_belt_installation_backside_idler]
+title = "Fit a belt past a backside idler with two Pandas"
+summary = "Two Franka Pandas must route a poly-V belt under a backside idler and round a slack-side automatic tensioner, by camera and force, on engines they meet for the first time."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [arm_accuracy_calibration_with_touch_probe]
 title = "Calibrate six arms with a touch probe"
 summary = "Use probe and camera measurements to predict tool and camera positions and program each arm to reach eight bores when cold, when warm and after service."
