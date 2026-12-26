@@ -1,0 +1,808 @@
+{
+ "rule_commit": "bfb3d553862e147395c2a1a9132cadb12122300d",
+ "rule_sha256": "bddedce3037ce6cedbec202f224715979b18fd6916f4e2207a7066195c06e641",
+ "draw_commit": "53116eccf660334b1678eae6c2c2500833efd3e5",
+ "rehearsal": {
+  "meta": {
+   "commit": "a66d2ce8bf01742ad9806033f3373c129c214f15",
+   "run": "validate-2e1c8f10",
+   "measured": 0.24749463985238998,
+   "untouched": 0,
+   "engine_gate": "fail_validate",
+   "probes_total": 130.0,
+   "probes_passed": 7.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "replies_late": 1.0,
+   "replies_missed": 0.0,
+   "runs_aborted": 0.0
+  },
+  "results": [
+   {
+    "admitted": true,
+    "throws": 12,
+    "credit_rounded": 3.021,
+    "reason": "ok"
+   },
+   {
+    "admitted": true,
+    "throws": 12,
+    "credit_rounded": 4.14,
+    "reason": "ok"
+   },
+   {
+    "admitted": true,
+    "throws": 12,
+    "credit_rounded": 1.749,
+    "reason": "ok"
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "1504775314be2e9f9b507e6519f9b870bc1fa121",
+   "run": "validate-f1d7e141",
+   "measured": 0.4242050917077582,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 1710.0,
+   "probes_passed": 88.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "replies_late": 467.0,
+   "replies_missed": 0.0,
+   "runs_aborted": 0.0
+  }
+ ],
+ "n": 36,
+ "outcomes": [
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 2.491,
+   "reason": "ok",
+   "index": 1,
+   "draws": [
+    1
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.433,
+   "reason": "ok",
+   "index": 2,
+   "draws": [
+    2
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 9.142,
+   "reason": "ok",
+   "index": 3,
+   "draws": [
+    3
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 8.595,
+   "reason": "ok",
+   "index": 4,
+   "draws": [
+    4
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.269,
+   "reason": "ok",
+   "index": 5,
+   "draws": [
+    5
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 7.126,
+   "reason": "ok",
+   "index": 6,
+   "draws": [
+    6
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 2.916,
+   "reason": "ok",
+   "index": 7,
+   "draws": [
+    7
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.524,
+   "reason": "ok",
+   "index": 8,
+   "draws": [
+    8
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 2.162,
+   "reason": "ok",
+   "index": 9,
+   "draws": [
+    9
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.999,
+   "reason": "ok",
+   "index": 10,
+   "draws": [
+    10
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.825,
+   "reason": "ok",
+   "index": 11,
+   "draws": [
+    11
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.359,
+   "reason": "ok",
+   "index": 12,
+   "draws": [
+    12
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.995,
+   "reason": "ok",
+   "index": 13,
+   "draws": [
+    13
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.84,
+   "reason": "ok",
+   "index": 14,
+   "draws": [
+    14
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.119,
+   "reason": "ok",
+   "index": 15,
+   "draws": [
+    15
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.534,
+   "reason": "ok",
+   "index": 16,
+   "draws": [
+    16
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.175,
+   "reason": "ok",
+   "index": 17,
+   "draws": [
+    17
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.133,
+   "reason": "ok",
+   "index": 18,
+   "draws": [
+    18
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.25,
+   "reason": "ok",
+   "index": 19,
+   "draws": [
+    19
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.859,
+   "reason": "ok",
+   "index": 20,
+   "draws": [
+    20
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.647,
+   "reason": "ok",
+   "index": 21,
+   "draws": [
+    21
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.175,
+   "reason": "ok",
+   "index": 22,
+   "draws": [
+    22
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.993,
+   "reason": "ok",
+   "index": 23,
+   "draws": [
+    23
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 7.203,
+   "reason": "ok",
+   "index": 24,
+   "draws": [
+    24
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.018,
+   "reason": "ok",
+   "index": 25,
+   "draws": [
+    25
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.75,
+   "reason": "ok",
+   "index": 26,
+   "draws": [
+    26
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.155,
+   "reason": "ok",
+   "index": 27,
+   "draws": [
+    27
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.677,
+   "reason": "ok",
+   "index": 28,
+   "draws": [
+    28
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.001,
+   "reason": "ok",
+   "index": 29,
+   "draws": [
+    29
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.229,
+   "reason": "ok",
+   "index": 30,
+   "draws": [
+    30
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.81,
+   "reason": "ok",
+   "index": 31,
+   "draws": [
+    31
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.319,
+   "reason": "ok",
+   "index": 32,
+   "draws": [
+    32
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.624,
+   "reason": "ok",
+   "index": 33,
+   "draws": [
+    33
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.646,
+   "reason": "ok",
+   "index": 34,
+   "draws": [
+    34
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.578,
+   "reason": "ok",
+   "index": 35,
+   "draws": [
+    35
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 5.653,
+   "reason": "ok",
+   "index": 36,
+   "draws": [
+    36
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 3.788,
+   "reason": "ok",
+   "index": 37,
+   "draws": [
+    37
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 6.542,
+   "reason": "ok",
+   "index": 38,
+   "draws": [
+    38
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 2.595,
+   "reason": "ok",
+   "index": 39,
+   "draws": [
+    39
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "throws": 12,
+   "credit_rounded": 4.469,
+   "reason": "ok",
+   "index": 40,
+   "draws": [
+    40
+   ],
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "comparison": {
+  "T[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.500638,
+    "high": 0.516156,
+    "mean": 0.5088901388888889
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.505852,
+    "high": 0.515896,
+    "mean": 0.511101
+   }
+  },
+  "T[1]": {
+   "retained": {
+    "n": 36,
+    "low": 0.683782,
+    "high": 0.698658,
+    "mean": 0.6902736944444444
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.692222,
+    "high": 0.699224,
+    "mean": 0.6954775
+   }
+  },
+  "T[2]": {
+   "retained": {
+    "n": 36,
+    "low": 0.596875,
+    "high": 0.603004,
+    "mean": 0.5997176666666667
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.6002,
+    "high": 0.602016,
+    "mean": 0.60118125
+   }
+  },
+  "count": {
+   "retained": {
+    "n": 36,
+    "low": 12,
+    "high": 12,
+    "mean": 12
+   },
+   "surplus": {
+    "n": 4,
+    "low": 12,
+    "high": 12,
+    "mean": 12
+   }
+  },
+  "friction[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.600764,
+    "high": 0.671274,
+    "mean": 0.6263522222222222
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.606078,
+    "high": 0.622474,
+    "mean": 0.61255075
+   }
+  },
+  "friction[1]": {
+   "retained": {
+    "n": 36,
+    "low": 0.862185,
+    "high": 0.998637,
+    "mean": 0.9656476111111111
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.904026,
+    "high": 0.994386,
+    "mean": 0.95402975
+   }
+  },
+  "friction[2]": {
+   "retained": {
+    "n": 36,
+    "low": 0.71957,
+    "high": 0.863102,
+    "mean": 0.7977457777777778
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.745386,
+    "high": 0.820254,
+    "mean": 0.78764675
+   }
+  },
+  "head_mass_scale[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.600233,
+    "high": 0.961496,
+    "mean": 0.6967374722222223
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.613008,
+    "high": 0.661475,
+    "mean": 0.6374420000000001
+   }
+  },
+  "head_mass_scale[1]": {
+   "retained": {
+    "n": 36,
+    "low": 1.246878,
+    "high": 1.596664,
+    "mean": 1.5200234722222223
+   },
+   "surplus": {
+    "n": 4,
+    "low": 1.340477,
+    "high": 1.593559,
+    "mean": 1.45496575
+   }
+  },
+  "head_mass_scale[2]": {
+   "retained": {
+    "n": 36,
+    "low": 0.929148,
+    "high": 1.28224,
+    "mean": 1.1102451944444445
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.983544,
+    "high": 1.172592,
+    "mean": 1.04403775
+   }
+  },
+  "scale[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.950338,
+    "high": 0.979821,
+    "mean": 0.95789725
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.953697,
+    "high": 0.959568,
+    "mean": 0.95684275
+   }
+  },
+  "scale[1]": {
+   "retained": {
+    "n": 36,
+    "low": 1.022416,
+    "high": 1.049793,
+    "mean": 1.0421395555555555
+   },
+   "surplus": {
+    "n": 4,
+    "low": 1.023074,
+    "high": 1.047859,
+    "mean": 1.0412857500000001
+   }
+  },
+  "scale[2]": {
+   "retained": {
+    "n": 36,
+    "low": 0.984375,
+    "high": 1.014283,
+    "mean": 1.0002347222222223
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.99621,
+    "high": 1.010475,
+    "mean": 1.00017625
+   }
+  },
+  "spin[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.028691,
+    "high": 1.65297,
+    "mean": 0.6551684166666667
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.260132,
+    "high": 0.619947,
+    "mean": 0.3962205
+   }
+  },
+  "spin[1]": {
+   "retained": {
+    "n": 36,
+    "low": 2.484595,
+    "high": 3.286059,
+    "mean": 2.9221766666666666
+   },
+   "surplus": {
+    "n": 4,
+    "low": 2.642297,
+    "high": 3.064651,
+    "mean": 2.9121955
+   }
+  },
+  "spin[2]": {
+   "retained": {
+    "n": 36,
+    "low": 1.378037,
+    "high": 2.37058,
+    "mean": 1.7913422777777779
+   },
+   "surplus": {
+    "n": 4,
+    "low": 1.52802,
+    "high": 1.999891,
+    "mean": 1.80025375
+   }
+  },
+  "t_release[0]": {
+   "retained": {
+    "n": 36,
+    "low": 0.301696,
+    "high": 0.495992,
+    "mean": 0.35195008333333333
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.308743,
+    "high": 0.350605,
+    "mean": 0.32447824999999997
+   }
+  },
+  "t_release[1]": {
+   "retained": {
+    "n": 36,
+    "low": 0.723491,
+    "high": 0.896439,
+    "mean": 0.8420203888888889
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.79824,
+    "high": 0.846343,
+    "mean": 0.82426575
+   }
+  },
+  "t_release[2]": {
+   "retained": {
+    "n": 36,
+    "low": 0.47074,
+    "high": 0.719033,
+    "mean": 0.6028852222222222
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.526124,
+    "high": 0.623597,
+    "mean": 0.56534325
+   }
+  }
+ }
+}

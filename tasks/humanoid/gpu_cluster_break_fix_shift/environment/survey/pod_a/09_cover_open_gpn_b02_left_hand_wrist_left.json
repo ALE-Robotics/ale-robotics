@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_left",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   0.9296662710654314,
+   -0.015856778977412694,
+   0.9068770896356679
+  ],
+  "rotation": [
+   [
+    0.9798813291923918,
+    -0.03809288652681529,
+    0.1959120024301908
+   ],
+   [
+    -0.0023572211290607253,
+    -0.9837568833803063,
+    -0.17949049532054656
+   ],
+   [
+    0.19956709199840691,
+    0.17541757722053286,
+    -0.9640547958458472
+   ]
+  ]
+ },
+ "sim_time": 240.53,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "09_cover_open_gpn_b02_left_hand_wrist_left_rgb.png",
+  "depth_mm": "09_cover_open_gpn_b02_left_hand_wrist_left_depth_mm.png"
+ },
+ "what": "cover open gpn-b02 left hand"
+}

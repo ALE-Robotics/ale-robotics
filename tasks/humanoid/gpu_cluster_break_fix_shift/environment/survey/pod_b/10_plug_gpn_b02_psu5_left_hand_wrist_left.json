@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_left",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   0.728549917986392,
+   -1.796548777946799,
+   0.6700361723163031
+  ],
+  "rotation": [
+   [
+    0.9800619133276217,
+    -0.03613596377578398,
+    0.19537870448592276
+   ],
+   [
+    -0.11951704998455935,
+    -0.8927526692315845,
+    0.43440573930701065
+   ],
+   [
+    0.1587271898812256,
+    -0.4490956064156912,
+    -0.8792717529242782
+   ]
+  ]
+ },
+ "sim_time": 179.98,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "10_plug_gpn_b02_psu5_left_hand_wrist_left_rgb.png",
+  "depth_mm": "10_plug_gpn_b02_psu5_left_hand_wrist_left_depth_mm.png"
+ },
+ "what": "plug gpn-b02/psu5 left hand"
+}

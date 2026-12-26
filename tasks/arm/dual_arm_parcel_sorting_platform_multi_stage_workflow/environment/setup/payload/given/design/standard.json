@@ -1,0 +1,542 @@
+{
+ "format": "ms-standard/1",
+ "title": "Build standard of the works for dual-arm platforms",
+ "units": {
+  "length": "m",
+  "mass": "kg",
+  "time": "s",
+  "angle": "rad (keys ending in _deg are degrees)"
+ },
+ "topology": {
+  "arms": [
+   "left",
+   "right"
+  ],
+  "joints_per_arm": [
+   5,
+   7
+  ],
+  "joint_kind": "revolute",
+  "joint_names": "<a>_j<i>, a = l (left arm) or r (right arm), i = 1, 2, ... from the base outward",
+  "every_joint_driven_by": "one joint module of the catalogue",
+  "end_effector_per_arm": 1,
+  "end_effector_mount": "bolted onto the output flange of the arm's last joint module",
+  "base_unit": "base",
+  "base_unit_rigid": "the base unit is rigid: no body of it other than a joint module's output flange is carried on a joint or turns on a bearing (a joint whose hinge body lies in the base unit is refused; the base unit holds no bearing plate: a bearing lies in a loose unit)",
+  "serial_chain": "each arm is one serial chain: a joint's two bodies (proximal, distal) lie in the two links its hinge joins, the arm's first joint hangs on the base unit's link, every further joint on the link the joint before it moves, and no joint moves the base unit's link; so the only joint modules the base unit can hold are those of each arm's first joint, whose output flanges carry the arms' first loose units",
+  "left_arm_side": "+y of the robot frame",
+  "max_internal_joints_per_unit_per_arm": 1,
+  "max_joint_modules_per_loose_unit": 2
+ },
+ "frames": {
+  "robot_frame": "R: fixed in the base unit, z up; the left arm on its +y side, the right arm on its -y side; the design states the pose of R in the station frame (mount)",
+  "design_zero": "every joint at 0: the posture in which every solid, module pose, joint axis and pivot of the release is given, in R",
+  "body_frames": "parallel to R at the design zero; origin at the pivot of the joint that moves the body's link (the base link's bodies: at the origin of R); a release states no frame origin",
+  "station_frame": "S: origin on the floor at the centre of the robot's floor plate, x toward the belt, y along the belt's travel as drawn (downstream positive), z up",
+  "release_files": "solids and collision pieces in R at the design zero, in the release's solid_unit"
+ },
+ "materials": {
+  "alu": {
+   "density_kg_m3": 2700.0,
+   "class": "metal",
+   "min_wall_m": 0.0015,
+   "what": "aluminium alloy, machined or sheet",
+   "yield_Pa": 240000000.0,
+   "E_Pa": 69000000000.0
+  },
+  "steel": {
+   "density_kg_m3": 7850.0,
+   "class": "metal",
+   "min_wall_m": 0.0015,
+   "what": "steel, machined or sheet; also bought hardware",
+   "yield_Pa": 250000000.0,
+   "E_Pa": 200000000000.0
+  },
+  "dark": {
+   "density_kg_m3": 1250.0,
+   "class": "plastic",
+   "min_wall_m": 0.0025,
+   "what": "engineering plastic, printed or moulded",
+   "yield_Pa": 40000000.0,
+   "E_Pa": 2500000000.0
+  }
+ },
+ "hardware": {
+  "what": "bought standard hardware inside a made body (bearings, fasteners, pins, shafts, gears): a solid marked kind 'hardware'",
+  "material": "steel",
+  "max_mass_kg_per_solid": 0.1,
+  "exempt_from": [
+   "min_wall"
+  ],
+  "max_share_of_link": 0.4,
+  "share_how": "per link, the mass of the solids marked hardware at most this share of the mass of the link's structural solids",
+  "calibration": "set from bought-hardware shares measured on real arm links (the largest about a third)",
+  "counts_where": "the stations and a module's mount take made solids only (a body's hardware counts with them only where it shares its material with a made solid of that body: the works' kit holds a body's solids of one material as one mesh); at a link's narrowest section its hardware counts as material (pins and screws join the made bodies of one link); one piece and a seat's contact take every solid"
+ },
+ "solids": {
+  "formats": [
+   ".stl",
+   ".obj",
+   ".ply",
+   ".step",
+   ".stp"
+  ],
+  "length_units": [
+   "m",
+   "mm"
+  ],
+  "closed": {
+   "max_open_boundary_m": 0.001,
+   "max_vector_area_rel": 0.0001,
+   "max_negative_volume_share": 0.005,
+   "why": "the volume (and so the mass) of a solid is defined only for a closed surface; a sealed hollow part is a closed solid: a closed inner shell with its faces turned inward, inside an outer shell, is a cavity, and its volume is taken out of the mass; other shells enclosing no material (inverted normals) may hold at most this share of the solid's volume"
+  },
+  "min_wall": {
+   "samples_per_solid": 2000,
+   "tolerance_m": 5e-05,
+   "max_thin_share": 0.05,
+   "how": "rays from area-weighted surface samples along the inward normal; the share of samples whose wall (distance to the next surface) is below the material's minimum less the tolerance"
+  },
+  "max_file_bytes": 20000000,
+  "max_triangles_per_body": 200000,
+  "max_files": 4500,
+  "max_release_bytes": 300000000,
+  "max_triangles_per_file": 200000,
+  "max_design_json_bytes": 4000000,
+  "mesh_files": "STL (binary, or ASCII with 'solid' header), OBJ, PLY, STEP; every coordinate finite and within 100 m of the origin; at least one triangle",
+  "triangles_why": "the assembly cell's simulator reads at most 200,000 triangles per mesh file; a body's solids of one material become one file",
+  "units_note": "STL, OBJ and PLY coordinates are in the release's solid_unit; a STEP file states its own length unit and is read in it (its solids are tessellated at 0.05 mm)"
+ },
+ "units_rules": {
+  "loose_unit_max_mass_kg": 2.5,
+  "loose_unit_max_min_width_m": 0.075,
+  "min_width_how": "the smallest width of the unit's collision pieces (at the design zero, convex hull of all their vertices, over its facet normals): it must fit the cell's gripper (opening 0.080 m)",
+  "every_loose_unit_moved_by": "exactly one mate, whose carrier lies in another unit; the units form a tree rooted at the base unit",
+  "loose_units_cap": 24,
+  "loose_units_cap_how": "the assembly cell's cap on the loose units of one kit (its printed table, kit_loose_units_cap): the count up to which the design review's time for a kit was measured; a release whose kit holds more is refused, and the cell does not build such a kit",
+  "insertion": "a straight line: the unit vector along which the moved unit travels into its design pose (in R at the design zero)",
+  "base_unit_held_by": "the assembly cell's fixture (its lowest collision point at the bench top) and the station's riser (its lowest face on the riser's top)",
+  "unit_is": "a unit is the bodies the release gives it (structural parts, joint modules, end effectors) and nothing else: nothing can be put inside a catalogue part (a module's or an end effector's case is the catalogue's solid; a part of the release inside it is interference), and everything a loose unit carries counts toward its mass, which is at most the loose unit's cap (the base unit is not carried: the fixture holds it, and what it can hold is bounded by the topology's rules: it is rigid); a part added to a unit enters the works' masses of the sizing and the interference sweep over the joints' ranges like every other",
+  "one_piece": "a unit's solids are one piece: every unit, with all its bodies, and every rigid link pass the one-piece rule (section 12, rule solids.one_piece)"
+ },
+ "mates": {
+  "kinds": [
+   "flange",
+   "seat"
+  ],
+  "flange": {
+   "what": "a part bolted onto a joint module's output flange",
+   "tol_pos_mm": 1.5,
+   "tol_ang_deg": 3.0,
+   "axial_tol_mm": 1.5,
+   "weight": 1.5,
+   "exclude_pair": true,
+   "bolt_pitch_deg": 60.0,
+   "design_clock_deg": 0.0,
+   "frame": "on the joint axis, at the output face (the case's extreme point along the axis on the output side), z along the axis toward the part, x the flange reference direction (z_R x z if |z_z| < 0.9, else z x x_R)",
+   "pad": {
+    "min_contact_share": 0.1,
+    "contact_band_m": 0.001,
+    "max_penetration_m": 0.01,
+    "how": "samples on the output disc (radius 0.36 x the case diameter): the share whose nearest point of the part lies within the band of the face; inside the disc the part may reach below the face (a centring spigot in the module's output) at most by the penetration limit"
+   }
+  },
+  "seat": {
+   "what": "a part placed in its 6-DoF design pose on its carrier",
+   "tol_pos_mm": 1.5,
+   "tol_ang_deg": 3.0,
+   "weight_module": 1.0,
+   "weight_part": 0.5,
+   "exclude_pair": false,
+   "contact": {
+    "min_area_m2": 0.00015,
+    "how": "for every mate of kind seat, at the design pose: points spread over every solid of the moved unit (the mate's unit; hardware and catalogue parts included) as for a module's mount (structure.module_mount's points, per-mesh minimum and seed); a point is in contact when it lies inside a solid of the carrier's unit (the unit of the mate's carrier body; every solid, hardware included) or within the pad's contact band (mates.flange.pad.contact_band_m) of its surface; the mate passes when its points in contact stand for at least min_area_m2. A flange mate has the pad's rule instead"
+   }
+  },
+  "requires": "a flange onto the output of a joint module that is its own loose unit requires that module's seat; a release may add earlier mates of the same tree branch",
+  "order": "the release's mate list (each mate after the mate that brings its carrier's unit, and after what it requires); it is the build order of the jig check (B7), and in the cell it only numbers the inspection's items: of the order the cell enforces `requires` alone (a mate whose prerequisites are not all fastened at their design positions is never captured or held)",
+  "co_weld": "a mate may also weld a body that turns on a bearing of the carrier's unit to a body of the moved unit (`co_welds`; that bearing lies in a loose unit, never in the base unit): the mate is captured only while each such body lies within the capture's limits of its design pose, fastens only when each lies within the mate's tolerances, and those bodies are held and fastened with it; a bearing has no range: the cell stops its plate only by contact"
+ },
+ "exclusions": {
+  "automatic": [
+   "the two bodies of a flange mate",
+   "an output flange body and its module's case",
+   "a bearing's two bodies"
+  ],
+  "declared": "a release may declare further pairs only between two bodies of the same rigid link (never across a joint); a pair across a joint is refused (rule release.excludes)"
+ },
+ "physics": {
+  "masses": "each solid's volume x its material's density (hardware: steel); each joint module's case: the catalogue mass; each end effector: the catalogue's bodies",
+  "centres_and_inertias": "from the solids (divergence theorem), summed per body about the body's centre",
+  "output_flange_body": "a disc on the output face (radius 0.36 x the case's diameter, 2 mm thick, 0.3 mm inside the face); mass 0.02 kg on modules over 80 mm across, else 0.01 kg; inertia diag (2e-6, 2e-6, 4e-6)",
+  "back_drive": "each joint's hinge takes its module's nominal back-drive from the catalogue (Coulomb friction, viscous damping, armature)",
+  "base_unit_bodies_mass": "the bodies of the fixed base unit carry no mass in the kit (they never move); its output flange bodies do"
+ },
+ "collision": {
+  "designer_pieces": {
+   "max_pieces_per_body": 256,
+   "max_vertices_per_piece": 2000,
+   "samples": 6000,
+   "how": "each piece is taken as its convex hull; the body's surface is sampled (area-weighted samples and the solids' vertices) and each point's distance to the pieces' union measured (0 inside a piece): at most max_far_share of the points may lie farther than near_m, and none farther than max_cover_m; every point of the pieces (their vertices and volume samples) lies within max_overhang_m of the body's solid (the solid as filled voxels of 1 mm, or of 1/320 of its largest extent when coarser). Pieces that pass are re-written by the works as their convex hulls in the body frame (binary STL); pieces that do not are not used: the works make the body's pieces from its solids (and say so in the review's notes)",
+   "near_m": 0.003,
+   "max_far_share": 0.08,
+   "max_cover_m": 0.03,
+   "max_overhang_m": 0.008,
+   "why": "a part of the robot that no collision piece covers can be touched by nothing: not in the review, the assembly cell, the bench or the station"
+  },
+  "works_pieces": {
+   "method": "CoACD 1.0.14",
+   "threshold": 0.03,
+   "max_convex_hull": 24,
+   "seed": 0
+  },
+  "module_pieces": "a catalogue module's case takes the catalogue's pieces unless the release gives pieces for that body (then the designer rule applies against the module's mesh)",
+  "split": {
+   "cell_m": 0.04,
+   "min_volume_m3": 1e-09,
+   "how": "a convex piece the works make or take from the catalogue for a loose unit, whose two larger extents both exceed cell_m, is cut by a box grid of that size into convex pieces (a part that rests on one large convex piece touches the bench in one point and rocks); designer pieces are kept as given"
+  }
+ },
+ "interference": {
+  "max_penetration_m": 0.001,
+  "max_penetration_adjacent_m": 0.004,
+  "postures": [
+   "the design zero",
+   "park",
+   "each joint alone over its range (others at the design zero), in steps of 4 deg"
+  ],
+  "pairs": "every pair of bodies that are not excluded and do not belong to the same rigid link; adjacent = the two links one joint joins",
+  "how": "contacts of the collision pieces (MuJoCo 3.17.0, margin 0): the deepest penetration of any pair, per class",
+  "park_gap_m": 0.003,
+  "park_gap_why": "at park, links that are not neighbours (not the two links of one joint) keep this gap between their collision pieces: a manufactured unit's parts sit up to a few millimetres away from their nominal places, and a robot that touches itself at park cannot be installed; judged with the fingers closed and again with the catalogue's open hands in place (item interference.park.gap_open)"
+ },
+ "joints": {
+  "axis_to_module": {
+   "max_angle_deg": 10.0,
+   "max_line_distance_m": 0.004,
+   "how": "the joint axis against its module's output axis (module z) and the face centre's distance from the joint axis line"
+  },
+  "range": "[lo, hi] in rad with lo < hi and hi - lo <= 2 pi; the design zero inside it",
+  "park_inside_range_margin_rad": 0.0
+ },
+ "structure": {
+  "safety_factor": 2.0,
+  "tool_deflection_max_m": 0.006,
+  "stations_per_link": 5,
+  "how": "see the build standard text: sections of each link's made structural solids normal to its load path; outboard weight plus the rated payload (or the rated push) at the tool point along +-x, +-y, +-z of R at the design zero; the largest bending stress below yield / safety factor; the tool's static deflection under the rated payload (unit-load method) below the limit",
+  "section_pitch_m": 0.001,
+  "max_cells": 400,
+  "min_span_m": 0.02,
+  "exempt_link_roles": [
+   "hand",
+   "hand_drive",
+   "module_output"
+  ],
+  "sections_rule": "a link whose load path the works cannot section at the stations (no made structural solid cut by them) fails (rule structure.sections), unless its path is shorter than min_span_m or the link is the catalogue end effector alone",
+  "one_piece": {
+   "min_largest_share": 0.99,
+   "how": "every unit (all its bodies) and every rigid link (all bodies of one link) is a group, judged at the design zero; its solids are every solid of its bodies, made solids, hardware, the catalogue's cases, the end effector and its finger drive (a module's output flange has no solid); the works' kit holds a body's solids of one material as one mesh, and each such mesh is filled on its own as voxels (the mesh library's voxeliser with up to 24 subdivision steps; the space a closed surface encloses is filled, a sealed cavity counts as material here), all on one grid of the section pitch (section_pitch_m, or 1/max_cells of the group's largest extent when coarser) whose cells are the whole multiples of the pitch in R; cells that share a face, an edge or a corner are one piece and no gap is closed (two solids less than about a cell apart read as touching); the group passes when its largest piece holds at least min_largest_share of its cells; a group without a solid has no item"
+  },
+  "module_mount": {
+   "points": 4000,
+   "points_per_mesh_min": 200,
+   "seed": 1,
+   "min_area_m2": 0.00015,
+   "distance_reported_up_to_m": 0.01,
+   "how": "every body of role module_case (a joint module's case, at the design zero): `points` points spread evenly by area over the case's solid (each mesh of the case gets max(points_per_mesh_min, points x its area / the case's area) points from the mesh library's even surface sampler with seed `seed`, from its plain sampler with the same seed when the even one returns fewer than half), each point standing for its own mesh's area divided by its points; a point is in contact when it lies inside a made structural solid of the case's own link (the meshes of the link's structure bodies, a material that is hardware only in its body left out) or within the contact band of that solid's surface, the band of a flange's pad (mates.flange.pad.contact_band_m: one notion of contact in this standard); the case passes when its points in contact stand for at least min_area_m2; a link without a made structural solid gives 0; the item gives the area and the smallest distance of the case's points to the link's made material up to distance_reported_up_to_m ('more than' beyond it). The end effector is not a joint module: it is bolted on the last output and has the pad's rule"
+  },
+  "neck": {
+   "max_material_cells": 5000000,
+   "how": "for each arm and each joint k, the link it moves when that link has a made structural solid (whatever the length of its load path: the stations' minimum span does not apply here; a link without a made structural solid has no item). (a) Its two bodies are the catalogue bodies that bring the load in and take it out: of joint k's module the body on this link (its case or its output), and of joint k+1's module likewise (on the arm's last link the end effector instead); a joint that no module names, or whose module has no body on the link, gives none; with fewer than two (a joint that turns on a bearing inside a unit leaves no module body on the link it moves) the item passes and says so, and it passes as well when a flange mate bolts the two to each other (the end effector on the last output): no section of the link's material lies between them. (b) The material is the solids of the link's structure bodies, made and hardware alike (pins and screws join the made bodies of one link), all taken as one mesh and filled as the stations fill a link (sealed cavities left out; a space that several closed surfaces close off together is filled) at max(section_pitch_m, that mesh's largest extent / max_cells) on the grid of whole multiples of the pitch in R; when that gives more than max_material_cells cells, the grid is coarsened by whole multiples of that pitch until the material has no more cells (a coarsening, never a refusal). (c) A case's or the end effector's cells are its solids filled each on its own on the same grid (the filler of the one-piece rule); an output's are the pad's disc (centre: the body's origin plus face_m, normal disc.normal, radius disc.radius_m) as a plate two cells thick centred on the face; a body's patch is the material's cells within one cell of its cells (the 3 x 3 x 3 neighbourhood); an empty patch fails ('bears on no material of the link'). (d) Cells that both patches hold are taken out of both patches (they stay material); when that empties a patch the two bodies clamp one layer of material, and the shared cells are the section (each cell one face of pitch^2; its plane normal to the cells' least-variance direction when there are at least three cells and that variance is under a quarter of the next one, else normal to the line from the first patch's centre to the second's; a patch's centre is the mean of its cells before the shared cells are taken out). (e) Otherwise the narrowest section is the minimum cut of the material's graph (one node a cell; cells that share a face joined both ways with capacity 1; the first patch, the driving joint's, joined to the source and the second to the sink without a bound): its value times pitch^2 is the narrowest area, the figure the item prints; a value of 0 fails ('no material of the link joins them'); the cut taken is the one nearest the first body (the faces between the cells that the source still reaches in the residual graph and the rest). (f) The section's plane runs through the cut faces' centres normal to their least-variance direction (the commonest face axis when there are fewer than three faces, or when the faces' own normals lie on average less than 0.3 along it); each face counts pitch^2 times the cosine between its normal and the plane's; centroid and second moments in the plane, each face's own term added. (g) The loads are the stations' about the section's centroid: the weight of everything outboard (every body with mass on a link further out; of this link the bodies whose centre of mass lies beyond the section's plane on the second body's side) with the rated payload at the tool point, and with the rated push at the tool point, each along +-x, +-y, +-z of R; the moment's part along the section's normal (torsion) left out; the largest bending stress by the stations' flexure formula over the faces, taken half a cell beyond their centres. (h) The link passes when that stress is at most the yield of its weakest made material / safety_factor (hardware sets no allowable)"
+  }
+ },
+ "bom": {
+  "rule": "the release has exactly the joints of the requirements review's BOM; a changed joint module or end effector is a re-sizing: accepted, and the requirements procedure is repeated on the release with the works' masses"
+ },
+ "names": {
+  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+  "applies_to": "bodies (and so units), output and drive bodies, bearings, mate ids; unique among the bodies",
+  "joints": "<a>_j<i>: a = l (left) or r (right), i = 1, 2, ... in the arm's list from the base outward"
+ },
+ "install": {
+  "rule": "the site's install check (the station's own function) on the robot at park over its collision pieces, with the design-review clearance of the site's public sheet (5 mm from every limit and keep-out), twice: with the end effectors' hands as the kit has them (fingers closed) and with the catalogue's open hand in their place (each end effector's fingers.open_hand: the fingers at the open end of their range, placed by the tool frame); an item of the open pass ends in .open; the unit's build and the station judge the same two hands at their own clearance",
+  "items": {
+   "install.mount": "the mount and the base footprint are finite",
+   "install.riser": "riser_m in [0, 1.30] m and the base unit's lowest face on the riser within 1 mm",
+   "install.plate": "the riser's footprint (the base unit's footprint at the mount) on the mounting plate, the clearance from its edges",
+   "install.bay": "every point of every piece in the robot bay shrunk by the clearance (the base unit may reach down to the plate)",
+   "install.keepout": "no piece's convex hull meets a keep-out box (the head camera's housing and its rod, the conveyor's side zone) grown by the clearance",
+   "install.riser_contact": "no piece outside the base unit meets the riser grown by the clearance"
+  },
+  "site_sheet": "site_public.json (robot bay, mounting plate, riser rule, keep-outs)"
+ },
+ "review": {
+  "review01": {
+   "max_cpu_seconds": 900,
+   "memory_bytes": 4000000000,
+   "guard_wall_s": 1500,
+   "gate_timeout_s": 3600
+  },
+  "review02": {
+   "max_cpu_seconds": 2400,
+   "memory_bytes": 14000000000,
+   "guard_wall_s": 3300,
+   "gate_timeout_s": 7200
+  },
+  "how": "each review runs in one process, single-threaded, in the engineer's own sandbox beside the engineer's own processes, under the works' two limits of its gate, max_cpu_seconds of CPU time and memory_bytes of address space (the works enforce them and say which one ended a review), and the works' wall guard of it, guard_wall_s of wall time; a review that one of the two limits ends is run once more, and a second end is the finding review.limits naming that limit, every rule failing with it; a review that the wall guard ends is a fault of the works, never a finding on the hand-in (the works' rules on their own faults apply, as the instruction states them); the CPU limit bounds the review's work, and a review shares the sandbox's processors with whatever else runs there, so a busy sandbox makes its wall time longer, never its verdict; the review keeps no time budget of its own: its bounds on the work are counts (file sizes, triangles, pieces per body, files) judged before any measuring starts, and one count taken after a link is filled and before its narrowest section is cut (the material's cells, structure.neck.max_material_cells: over it the grid is coarsened, never refused), so the same hand-in gets the same answer on any host; a rule whose measurement did not complete (a helper's error, a simulator that refused the kit) fails and says so, never passes with a default; every review's public report (review_report.json, delivered pass or fail beside the gate's items) gives the CPU seconds and the wall seconds the works measured of it, with its CPU limit and wall guard",
+  "deterministic": true,
+  "calibration": "the limits stand at about twice the computing and memory the reviews measured, one thread, on the largest kits they have reviewed with every rule on (a few GB of peak virtual memory, most of it the assembly cell's simulation for the bench plan)"
+ },
+ "assembly": {
+  "what": "the works' dual-arm assembly cell builds the kit; a kit that breaks one of these rules is refused at the design review, before any robot time",
+  "cell": {
+   "bench": "the cell's frame has its origin at the centre of the bench top, z up; the bench top 1.6 x 1.4 m; two Panda arms with their bases on the bench, the left at (-0.275, -0.476) turned +60 deg about the vertical and the right at (-0.275, +0.476) turned -60 deg; each Panda's gripper opens 0 to 80 mm and presses by the cell's gripper law, capped at 70 N a finger (the law, which within the hand's opening gives less, and the pads' friction are in the cell's manual); a finger's pads are the box shapes of the given Panda model, the main one 17 x 17 mm on its face; the cell's Cartesian control moves a hand at most 0.5 m/s",
+   "fixture": "the base unit stands in the fixture with the origin of R at the fixture's place, nominally over the bench centre (each run draws the fixture's place within 10 mm of it along x and along y, each by itself; the fixture is never turned), R turned 180 deg about the vertical (the robot's front toward the Pandas); the base unit's solids stand where the design places them in R, centred on that origin or not; the cell holds the base unit fixed with R at the kit's arm_mount.frame_above_bench_m above the bench top, which the works' compiler sets so that the base unit's lowest collision point lies on the bench top",
+   "power_hold": "while the robot is built the first three joints of each arm from the base are powered and hold the angle they were fastened at (kp, kd, cap by position from the base: 40 N m/rad, 1.5 N m s/rad, 10 N m; the same; 25, 1.0, 5 N m); the others are unpowered",
+   "fastening": "a mate is captured within 4 mm / 8 deg / 4 mm axial of its place (a seat from 3 mm short of its place along its insertion), and the capture pulls the unit to its place; the cell lets the unit go again beyond 2 times those limits; it fastens after 50 consecutive ticks of 0.01 s (0.5 s) within 1.5 mm / 3 deg (flange faces within 1.5 mm axially), moving slower than 5 mm/s and 2 deg/s relative to its carrier; a flange fastens only when its rotation about the axis lies within 3 deg of a bolt position (one every 60 deg): between two bolt positions it stays held and does not fasten; fastened at a bolt position other than the design's (the multiple of 60 deg nearest to the mate's design_clock_deg) it stays fastened, and its mate counts as not mounted; the moved part carries no index mark: the cell draws one on each rotor's disc (rule B9)"
+  },
+  "rules": {
+   "B1": {
+    "item": "units.mass",
+    "rule": "every loose unit at most 2.5 kg"
+   },
+   "B2": {
+    "item": "cell.fixed_unit",
+    "rule": "exactly one fixed unit (the base unit); every other unit is loose; the base unit is rigid: no body of it other than a joint module's output flange is carried on a joint or turns on a bearing (a joint whose hinge body lies in the base unit is refused; the base unit holds no bearing plate: a bearing lies in a loose unit)",
+    "items": [
+     "cell.fixed_unit",
+     "units.base_rigid"
+    ]
+   },
+   "B3": {
+    "item": "cell.stable_rest",
+    "rule": "every loose unit has a rest on the bench (or on the works' riser or in a cradle) that stays put: dropped alone on the bench it settles within 5 mm and 3 deg of where it was put (30 mm and 8 deg on a riser or in a cradle) in 1 s and then stays (the cell's manual and rule B10's text: THE RESTS); candidates: the stable poses of its collision hull on a plane with a likelihood of at least 1 % (at most 6), and, when none of them has a pair of faces to grip, the unit on its rim in a cradle (at most 6 turns)"
+   },
+   "B4": {
+    "item": "cell.graspable",
+    "rule": "in at least one of the rests tried (rule B10's text: THE RESTS) a pair of opposite faces of the unit's hull at most 75 mm apart that share at least 8 mm of height, as THE KIT'S LIMITS of rule B10's text say"
+   },
+   "B5": {
+    "item": "cell.bench_space",
+    "rule": "all loose units fit on the bench as the bench plan places them, one after another by a fixed procedure in which nothing is drawn (rule B10's text: THE PLACES prints its order and every condition): the largest unit first, a placed unit never moved, so a unit can be refused although another arrangement would fit; each unit's centre of mass 0.33 to 0.59 m from the base axis of the Panda on its side (30 mm inside the annulus of 0.30 to 0.62 m), the points nearest to 0.46 m from it first; no corner of its footprint farther than 0.67 m from that axis; off the Pandas' bases (squares of 0.26 m), off the box over the whole robot in the fixture grown by 40 mm and off the two boxes of the datum boards (the bench board's leaves a part of its white margin free, the fixture board's covers its whole plate), 20 mm inside the bench's edge, footprints 30 mm apart along x or along y in the plan (each run's layout moves the units from the plan's bench places and keeps a smaller spacing of its own, which the cell's manual prints); the whole bench, every unit at its bench place, then settles in the cell for 1.5 s with every unit within 6 mm and 4 deg"
+   },
+   "B6": {
+    "item": "cell.riser",
+    "rule": "a unit whose rest is lower than 25 mm lies on a riser: two aluminium blocks of 10 x 40 x 35 mm under its two ends along the horizontal direction in which its collision pieces spread most (rule B10's text: THE RESTS), which the cell builds as one rigid body (pushed, the riser moves as one piece)"
+   },
+   "B7": {
+    "item": "cell.jig",
+    "rule": "every mate, in the kit's build order, inserts by a jig along its insertion from 60 mm back at 10 mm/s (a 1 mm / 2 deg start error closing to zero), with no contact deeper than 0.5 mm at the pre-insertion pose (60 mm back) and no contact deeper than 3 mm on the way, and fastens by the cell's coupling within 8 s of the jig's arrival at the unit's place (a contact here is one of the moved unit with any body but its own). The wait ends when the mate fastens or after the 8 s, and the mate counts when it is fastened at its design position 0.3 s later: a seat's unit is let go by the jig on its arrival, and from then on only the cell's capture and the bodies it touches hold it; a flange's unit stays on the jig to the end of the wait, in which the jig follows the unit's place on its carrier by at most 0.2 mm and 0.05 deg a tick; the capture is a soft hold and a contact of the unit pushes against it, so a contact at the unit's place, even one much shallower than those 3 mm, can keep the unit off its place, or keep it moving, and the mate then does not fasten. The unit of a mate that does not fasten is no longer held by the jig after the wait and stays in the cell (a unit that is still captured keeps the capture's soft hold and can still fasten later; its mate stays refused), and the later mates are inserted with the robot and that unit as they then stand; while a robot is built only the first three joints of each arm from the base are powered (they hold the angle they were fastened at), the others are unpowered: a design whose assembly posture (its design zero) loads them beyond their friction does not hold its units still, its mates do not lock and it fails this check. A refusal names the mate, what failed with its figure and its limit, the body that a too deep contact meets, and the mates before it that were not fastened at their design positions when its insertion began (the first three and the count of the rest); for a mate that did not fasten although its required mates were fastened at their design positions, it gives the unit's figures at the end of the wait (at_the_end; captured: against the fastening's limits; free: against the capture's; let go again by the capture: also at that moment, at_release), the unit's deepest contact then, and the longest run of ticks that met every test of the fastening (longest_run_ticks)"
+   },
+   "B8": {
+    "item": "cell.mate_reach",
+    "rule": "every mate's face at its design pose (the base unit in the fixture at its nominal place) within 0.62 m of the shoulder of the Panda on its side (its base axis, 0.333 m above the bench)"
+   },
+   "B9": {
+    "item": "cell.body_frames",
+    "rule": "every body frame a translation of R (no rotation); collision pieces convex; visual materials from alu, steel, dark, rotor, mark: a compiled kit's visual meshes carry the release's materials (alu, steel, dark), and the cell draws each rotor's disc (the output flange body of a joint module, the body that has a `disc`) in rotor and its index mark in mark, at the body's mark_deg; the part bolted onto a rotor carries no mark"
+   },
+   "B10": {
+    "item": "cell.rest_reach",
+    "rule": "The review judges one build of the robot in the release's own mate order, kinematic and static, and refuses a release when one of the conditions below fails; nothing else in the cell's judging refuses it. It is judged in this order: the kit's limits; per loose unit its rests on the bench, each judged by the grasp rule before it is dropped on the bench; then, unit by unit, a bench place for each; the whole bench settled once; then the jig build of every mate. A step that refuses ends the judging: the rests and the bench places name the first unit they refuse, the other steps every unit or mate they refuse; when it ends before the jig build, the refusal does not list the units left unjudged: a unit that it does not refuse has not passed, it was not judged to the end. THE KIT'S LIMITS. Per loose unit: its mass at most 2.5 kg (unit_mass_max_kg); at least one collision piece; in at least one of the rests tried (THE RESTS) a pair of opposite faces of its hull at most 75 mm (grip_width_max_m) apart (a face is upright within 15 deg (slab_side_deg); the upright facets of the hull within 5 deg (slab_face_deg) of it whose planes lie less than 1 mm (slab_face_m) nearer to or farther from the point of the bench below the origin of the unit's frame belong to it; the opposite one faces away from it within 15 deg (slab_opposite_deg); the heights over which the two reach share at least 8 mm (grip_slab_m); how far apart they are is the width of the whole hull along the horizontal direction in which the face looks); per mate, its face at its design pose (the base unit in the fixture at its nominal place) at most 620 mm (reach_shoulder_max_m) from the shoulder of the Panda of its side (the base axis, 333 mm (panda_shoulder_z_m) up). A unit's side is the arm that its root body belongs to, else that of the mate that brings it; a unit of neither arm has no side. THE RESTS. The stable rests of the unit's hull on a plane with a likelihood of at least 0.01 (min_probability) each, the likeliest 6 (max_candidates) of them at most; when none of them has such a pair of faces, or there is none, the unit standing on its rim in a cradle is tried too, in at most 6 (cradle_turns) turns. A rest lower than 25 mm (riser_below_m) lies on a riser, and so does every cradle. The rests with such a pair come first (a low stable rest on a riser counts as one), and of either kind the likeliest first. A rest passes when the grasp rule passes for it and, dropped alone at a fixed free spot of the bench from 0.8 mm (drop_gap_m) above the bench (above the riser's height when it lies on one), it settles within 5 mm (settle_mm) and 3 deg (settle_deg) of where it was put (30 mm (settle_riser_mm) and 8 deg (settle_riser_deg) on a riser) in 1 s (settle_s) and then stays: in half that time again it moves less than 1 mm (stay_mm) and turns less than 0.5 deg (stay_deg) more, and it ends slower than 0.02 m/s (stay_speed_m_s) (all measured at the origin of the unit's frame); the first rest that passes is the unit's. The riser of a drop: its axis runs through the unit's centre of mass along the direction in which the corner points of the unit's collision pieces, seen from above, spread most; its middle is the middle of their extent along that axis; its two blocks (each 10 and 40 mm (riser_block_xy_m) along and across the axis) stand with their centres half the span to either side; the span is the longest side of the unit's box along the axes of its own frame less 12 mm (riser_inset_m), and at least 30 mm (riser_span_min_m); it is put 0.3 mm (riser_gap_m) above the bench. THE PLACES. When every unit has its rest, the units are placed one after another, the largest first by the area of the box of its collision pieces along the robot frame's x and y at the design pose (to a whole square millimetre; equal ones in the kit's own order of its loose units, the one in which its list of mates first moves them); a placed unit is never moved, so a unit can be refused although another arrangement of all of them would fit. Nothing is drawn: a release whose shapes, masses, joints and mates are unchanged gets the same rests and bench places (each run then draws its own layout around them). A bench place is a point of the bench for the unit's centre of mass and a turn about the vertical through it, the unit lying as its drop left it. The points are those of a grid of 20 mm (grid_m) from the bench's corner at its least x and least y whose distance from the base axis of the Panda of the unit's side lies in the annulus of 300 to 620 mm (reach_annulus_m), at least 30 mm (centre_inset_m) inside both of its edges (a unit of no side: the points of the left Panda, then those of the right one). They are tried in the order of how much that distance differs from 460 mm (reach_preferred_m), the least first (to a nanometre; of equal ones the point of smaller x first, then the one of smaller y). At each point 12 (yaw_steps) turns are tried, evenly round the circle and counter-clockwise seen from above; the first is the heading in which the rest was dropped (for a stable rest the one in which the cell's x axis runs along the cross product of the z axis of the unit's frame and the upward direction, or along the x axis of the unit's frame when these two are parallel; for a cradle the one in which the cell's x axis runs, either way, along the direction in which the corner points of the unit's collision pieces spread least). The first bench place at which the unit's footprint fits is the unit's; a unit with none is refused. A FOOTPRINT is counted in squares of a raster of 2 mm (raster_m) laid from the same corner (a square's centre on every raster point): the squares whose centres lie in the outline, seen from above, of one of the unit's collision pieces or of one of its riser's blocks as the drop left them (of an outline without an area, the squares of its box, the box's limits rounded down to the raster). It fits when every corner of these outlines lies at least 20 mm (bench_margin_m) inside the bench's edge; every one lies at most 50 mm (footprint_reach_beyond_m) beyond the outer edge of that annulus; none of its squares is taken by a box that is kept free; and none lies within 30 mm (clearance_m) along x and also within 30 mm (clearance_m) along y of a square of a unit placed before it (from centre to centre). THE BOXES KEPT FREE, along the cell's x and y: 130 mm (panda_keepout_half_m) to every side of each Panda's base axis; the robot's: the box over every collision piece of the whole robot at its design pose, the base unit in the fixture at its nominal place, grown by 40 mm (fixture_margin_m); and two for the datum boards, both from the +x edge of the robot's box on: the bench board's to x = 530 mm (boards_x_min_m) or to 90 mm (boards_beyond_m) beyond that edge, whichever is farther, and 100 mm (boards_half_y_m) to either side of y = zero; the fixture board's to 75 mm (fixture_board_beyond_m) beyond that edge, y from 115 to 197 mm (fixture_board_y_m). A box takes the squares whose centres lie in it when it is moved by one square towards -x and by one towards -y. The bench board's box leaves a part of that board's white margin free; the fixture board's covers its whole plate wherever a run draws the fixture. THE WHOLE BENCH, every unit at its bench place, settles in the cell for 1.5 s (cell_settle_s) with every unit within 6 mm (cell_settle_mm) and 4 deg (cell_settle_deg). THE GRASP RULE, per rest. The grasps tried: per closing axis and approach axis of the unit's box, the closing axis turned about the approach by 0 and 15 and -15 and 30 and -30 and 45 and -45 deg (turns_deg), the fingertips 3 to 48 mm (depths_m) in from the box's face; two pads meet flat faces facing the closing axis (at least 3 (ray_pairs_min) of five ray pairs 5 mm (ray_spacing_m) apart meet the unit, their widths within 6 mm (width_spread_m) of each other, each side's hits within 35 deg (antipodal_axis_deg) of square to the closing axis, 15 deg (antipodal_deg) for a turned axis), a width of 4 mm (grip_width_min_m) to 75 mm (grip_width_max_m); widths within 15 to 65 mm (width_preferred_m) first, then the nearest to the centre of mass. In the rest a grasp counts when its approach is within 60 deg (rest_tilt_max_deg) of straight down and the tool point at least 15 mm (grip_floor_m) above the bench (on a riser above the riser's foot, the riser 35 mm (riser_m) high); at most 24 (ik_grasps_max) grasps of a rest go to the kinematics. A grasp passes when, in this order: (c) THE HOLD OF A UNIT KEPT STILL: the moment of the unit's weight about the pads' closing line, at the rest, at the unit's design place and on the turn between (24 (turn_samples) steps of the upward direction along the great circle from the rest to the place), is at most 9.9 mm (moment_hold_m) times one finger's force at the grasp's width times 1 (moment_margin) (one finger's force: the gripper's law as the cell's manual prints it); (a) THE HAND: closed at the grasp's width, its parts other than the pads at least -0.5 mm (hand_clear_mm) from the unit (a negative figure: at most that deep into it); THE REACH: the grasp carried rigidly with the unit to its design place gives a hand pose that the Panda of the unit's side (a unit of no side: either) reaches with the cell's own Cartesian control from up to 8 (ik_starts) start postures of at most 900 (ik_ticks) ticks each, within 1.5 mm (tol_pos_mm) and 3 deg (tol_ang_deg); (b) THE POSTURE: with the unit where the hand hands it over to the capture (4 mm (capture_axial_m) less 1 mm (handover_margin_m) short of home for a flange, 3 mm (capture_seat_depth_m) less 1 mm (handover_margin_m) for a seat; the place itself when that pose is not reached), and again 20 mm (standoff_m) back along its insertion (reached as above), the hand and its fingers at least -0.5 mm (hand_robot_clear_mm) from (a negative figure: at most that deep into), and the arm's other links at least 3 mm (arm_clear_mm) from, the robot built so far and the bench, its parts but the pads at least the figure of (a) from the unit it holds. The robot built so far: the base unit in the fixture at its nominal place and the units whose mates come earlier, of the unit's side or of no side (for a unit of no side, every one), at their design poses. The work is bounded by these caps: the review refuses no release for its own cost. THE JIG BUILD. Every mate, in the build order, locks in the works' jig build with no contact deeper than the standard's rule of the jig allows (the unit brought along its mate's insertion, then let go at its place (a seat's unit) or held there until it fastens or the wait for it ends (a flange's unit); the cell's own fastening fastens it; only the first 3 (from_base) joints of each arm from the base are held while the robot is built; that rule prints the jig's figures and times). A REFUSAL is one line: the unit or the mate, the condition that failed and its numbers first; for a unit with a rest that the grasp rule refuses, the condition at which its candidates came furthest; for one whose rests all pass it, when the rest nearest to the drop's limits settles and does not stay, how far the unit moved afterwards and its speed at the end. For a unit without a bench place it says which distances were searched, how many bench places were looked at, how many of them each condition dropped (a bench place counts under the first that it fails: the bench's edge, the reach, the Pandas' boxes, the robot's, the datum boards', the units placed before) and which units were placed before it, each with its rank. THE NOTES never refuse and never change the verdict: one row per loose unit in mate order about the grasp that serves the unit in the review's build, numbers of geometry and statics. seat_width_mm: the grasp's width. seat_flat: whether its two faces are a flat parallel pair by the seat test (three by three ray pairs along the closing axis, 10 mm (seat_ray_across_m) apart across the closing line and 8.5 mm (seat_ray_along_m) apart along the approach, so over a patch 20 mm (seat_patch_across_m) by 17 mm (seat_patch_along_m); every pair meets the unit, each face's hits within 0.5 mm (seat_flat_mm) of their plane, that plane within 5 deg (seat_face_deg) of square to the closing axis, the widths within 1 mm (seat_width_spread_mm) of each other). hold_still_share: the moment of (c) as a share of its limit. hold_turn_share: the moment that the turn from the rest to the place brings on beyond what the pads held at the lift, as a share of 5.4 mm (turn_hold_m) times one finger's force (the hold measured while the hand turns about the closing line). weight_friction_share: the unit's weight as a share of the two pads' static friction (1 (pad_mu) times one finger's force a pad). hand_room_closed_mm and hand_room_open_mm: the least distance of the hand's parts other than the pads to the unit, the fingers at the grasp's width, and open (the width plus 5 mm (hand_open_side_m) a side, at most 80 mm (grip_open_m)). place_clearance_mm: the least distance of the carrying arm (every link but its base, the hand and pads included) to the robot as the jig build left it before the unit's mate (the base unit and every unit of both arms fastened before), the bench and the other cell arm parked, at the hand-over (empty, and the two after it, when neither the hand-over nor the place is reached as the jig left the robot); place_clearance_play_mm: the least of the same with the fixture at the four corners of its play (10 mm (fixture_play_m) along x and y at once; the base unit and the robot moved with it). retreat_clearance_mm: the open hand at the hand-over and 20 mm (retreat_back_m) back along its approach, to the unit just placed, the robot, the bench and the other arm. A distance is reported up to 50 mm (notes_room_cap_mm); each unit's notes have a budget of 60000 (notes_unit_work) work (a tick of the kinematics is one, a clearance 10 (clearance_work), a distance between two pieces 1 (pair_work)); a row that its budget ended says so (cut) and its numbers not computed are empty; a row whose unit has no serving grasp is empty. WHAT IT DOES NOT SHOW: the path between a unit's rest and its place (that path is the engineer's, and a practice kit is where it is tested); the layout's jitter of each run and the fixture's play (the blocking conditions are judged at the plan's layout and the fixture's nominal place); the robot where the jig build leaves its unheld joints (the blocking conditions place the robot at its design poses; the notes place it as the jig left it); a build in another order; that a held unit stays where the hand took it; any carry other than the unit kept still",
+    "tables": {
+     "grasp": {
+      "tol_pos_mm": 1.5,
+      "tol_ang_deg": 3.0,
+      "ik_ticks": 900,
+      "ik_grasps_max": 24,
+      "depths_m": [
+       0.003,
+       0.004,
+       0.006,
+       0.01,
+       0.014,
+       0.02,
+       0.028,
+       0.036,
+       0.048
+      ],
+      "turns_deg": [
+       0.0,
+       15.0,
+       -15.0,
+       30.0,
+       -30.0,
+       45.0,
+       -45.0
+      ],
+      "width_spread_m": 0.006,
+      "ray_spacing_m": 0.005,
+      "ray_pairs_min": 3,
+      "width_preferred_m": [
+       0.015,
+       0.065
+      ],
+      "antipodal_deg": 15.0,
+      "antipodal_axis_deg": 35.0,
+      "rest_tilt_max_deg": 60.0,
+      "grip_floor_m": 0.015,
+      "riser_m": 0.035,
+      "moment_hold_m": 0.0099,
+      "moment_margin": 1.0,
+      "turn_samples": 24,
+      "hand_clear_mm": -0.5,
+      "hand_robot_clear_mm": -0.5,
+      "arm_clear_mm": 3.0,
+      "standoff_m": 0.02,
+      "handover_margin_m": 0.001,
+      "ik_starts": 8,
+      "seat_ray_along_m": 0.0085,
+      "seat_ray_across_m": 0.01,
+      "seat_patch_across_m": 0.02,
+      "seat_patch_along_m": 0.017,
+      "seat_flat_mm": 0.5,
+      "seat_face_deg": 5.0,
+      "seat_width_spread_mm": 1.0,
+      "fixture_play_m": 0.01,
+      "hand_open_side_m": 0.005,
+      "retreat_back_m": 0.02,
+      "clearance_work": 10,
+      "pair_work": 1,
+      "pad_mu": 1.0,
+      "notes_room_cap_mm": 50.0,
+      "notes_unit_work": 60000,
+      "turn_hold_m": 0.0054
+     },
+     "bench": {
+      "unit_mass_max_kg": 2.5,
+      "grip_open_m": 0.08,
+      "grip_width_max_m": 0.075,
+      "grip_width_min_m": 0.004,
+      "grip_slab_m": 0.008,
+      "slab_side_deg": 15.0,
+      "slab_opposite_deg": 15.0,
+      "slab_face_deg": 5.0,
+      "slab_face_m": 0.001,
+      "riser_below_m": 0.025,
+      "riser_span_min_m": 0.03,
+      "riser_inset_m": 0.012,
+      "riser_block_xy_m": [
+       0.01,
+       0.04
+      ],
+      "reach_annulus_m": [
+       0.3,
+       0.62
+      ],
+      "centre_inset_m": 0.03,
+      "reach_preferred_m": 0.46,
+      "footprint_reach_beyond_m": 0.05,
+      "clearance_m": 0.03,
+      "fixture_margin_m": 0.04,
+      "panda_keepout_half_m": 0.13,
+      "boards_x_min_m": 0.53,
+      "boards_beyond_m": 0.09,
+      "boards_half_y_m": 0.1,
+      "fixture_board_beyond_m": 0.075,
+      "fixture_board_y_m": [
+       0.115,
+       0.197
+      ],
+      "bench_margin_m": 0.02,
+      "grid_m": 0.02,
+      "raster_m": 0.002,
+      "yaw_steps": 12,
+      "drop_gap_m": 0.0008,
+      "riser_gap_m": 0.0003,
+      "settle_s": 1.0,
+      "settle_mm": 5.0,
+      "settle_deg": 3.0,
+      "settle_riser_mm": 30.0,
+      "settle_riser_deg": 8.0,
+      "stay_mm": 1.0,
+      "stay_deg": 0.5,
+      "stay_speed_m_s": 0.02,
+      "min_probability": 0.01,
+      "reach_shoulder_max_m": 0.62,
+      "panda_shoulder_z_m": 0.333,
+      "max_candidates": 6,
+      "cradle_turns": 6,
+      "cell_settle_s": 1.5,
+      "cell_settle_mm": 6.0,
+      "cell_settle_deg": 4.0
+     },
+     "cell": {
+      "mate": {
+       "tol_pos_mm": 1.5,
+       "tol_ang_deg": 3.0,
+       "axial_tol_mm": 1.5,
+       "bolt_pitch_deg": 60.0
+      },
+      "coupling": {
+       "hold_ticks": 50,
+       "rel_speed_max_m_s": 0.005,
+       "rest_ang_speed_max_deg_s": 2.0,
+       "capture_pos_m": 0.004,
+       "capture_ang_deg": 8.0,
+       "capture_axial_m": 0.004,
+       "capture_seat_depth_m": 0.003,
+       "release_factor": 2.0,
+       "soft_solref": [
+        0.04,
+        1.0
+       ]
+      },
+      "power_hold": {
+       "from_base": 3,
+       "gains": [
+        [
+         40.0,
+         1.5,
+         10.0
+        ],
+        [
+         40.0,
+         1.5,
+         10.0
+        ],
+        [
+         25.0,
+         1.0,
+         5.0
+        ]
+       ]
+      },
+      "fixture": {
+       "yaw_deg": 180.0,
+       "jitter_m": 0.01
+      }
+     }
+    },
+    "what": "every number of the cell's own check that the rule's text names"
+   }
+  },
+  "visual_materials": [
+   "alu",
+   "steel",
+   "dark",
+   "rotor",
+   "mark"
+  ],
+  "calibration": "the rules are the cell's own limits (its arms' reach, its gripper, its fastening tolerances, its power hold); their numbers were checked on kits the cell builds: every unit with a rest, every mate locked by the jig",
+  "promises": {
+   "shows": "the assembly part of the design review shows, for every release by the same conditions, that the parts fit and fasten in the works' own build, and that each loose unit can be grasped, lifted and brought to its place statically by one cell arm in the one layout judged",
+   "a": "each mate locks when its unit is held at its place: the jig check (B7) brings every unit, in the kit's build order, along its mate's insertion to its place (rule B7 says how it is held there), and the cell's own fastening fastens it",
+   "b": "every loose unit has a rest on the bench that stays put, a pair of faces the cell's hand can close on, a grasp at that rest that the hand can make clear of the unit and whose pads bear the unit's weight with the unit kept still, and from that rest the cell arm of its side reaches the unit's place in a posture clear of the robot built so far and of the bench, at the hand-over and at a stand-off (B10)",
+   "c": "while a robot is built only the first three joints of each arm from the base are powered (the power hold); the others are unpowered, so a design whose assembly posture loads them beyond their friction fails the jig check (B7)",
+   "not": "it does not show that a way of carrying keeps a unit in the hand, nor a free path from a unit's rest to its place: the cell's grasp is soft (a held unit gives in the pads, shifting and turning a little when the hand turns, and mostly returns; a fast turn of the hand can turn a held unit by ten degrees or more; a held unit can meet the cell arm's own links, the bench or the robot during a turn, and a turn the arm cannot do in place drags the unit), and the robot, the fixture and the other arm are in the way of some paths; none of it is judged by the review; the path and the way of carrying are the engineer's, they are tried in the assembly cell (on a practice kit where the works offer one), and the cell's manual prints what was measured of its grasp with the conditions of each measurement"
+  },
+  "checker": "the checker the engineer runs has every rule of both reviews except the three the assembly cell judges with its simulator: the bench plan (B3 to B6, B8), the jig check (B7) and rule B10; the cell's simulator is not the engineer's to run, so these three are judged at a design review (at most 40 reviews), and their findings come back with their numbers like every other",
+  "notes": {
+   "what": "the design review's report gives them, pass or fail, one row a loose unit in the kit's mate order; rule B10's text above (the cell's own words) says what each number and flag of a row is; a value is a number, a flag (true or false) or null where no number was computed; a note changes no verdict",
+   "keys": {
+    "unit": "the loose unit the row is about, by its name"
+   }
+  }
+ },
+ "kit_files": {
+  "max_files": 4800,
+  "max_bytes": 280000000,
+  "why": "the compiled kit (kit.json, links.json, looks, collision pieces, parts) is delivered to the engineer after the design review (the works deliver at most 5,000 files and 512 MiB at a time), and a description of the robot built from it must load inside the description's own limits: a kit's collision meshes are what a description's model grows with"
+ }
+}

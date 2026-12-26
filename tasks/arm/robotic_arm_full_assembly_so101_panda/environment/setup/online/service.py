@@ -34,6 +34,11 @@ daemon (setsid, stdio on /dev/null) that lives into the agent phase. The layout 
       reads nothing hidden: the episode ends with its last record (end_reason worker_restart, no resume) and the worker
       answers `status` only.
   Both run under PR_SET_NO_NEW_PRIVS and a seccomp filter under which socket() / socketpair() work only for AF_UNIX.
+  The cell runs on ONE thread of the worker (its main thread): the cameras' Filament renderer is bound to the thread
+  that made it. The cell is built on that thread, its cameras open their render session there at the first frame, and
+  the cell's own finalize closes it there when the episode ends. Connection threads only read requests, hand them to
+  that thread and write its replies; every request, the two windows, the record, the replay record and the episode's
+  end run on that thread, one at a time.
 
 The graded episode:
   * `start` charges it once per session: the charge is persisted (state.json, fsync) before anything is simulated and is
@@ -99,6 +104,7 @@ import math
 import os
 import platform
 import pwd
+import queue
 import re
 import resource
 import select
@@ -502,7 +508,9 @@ def make_trace(episode_trace, server, every_ticks, log):
 
 # ---------------------------------------------------------------------------------------------- the service
 class Service:
-    """The graded episode behind the socket: one client at a time, the two windows, the record."""
+    """The graded episode behind the socket: one client at a time, the two windows, the record. Everything that touches
+    the cell runs on the worker's main thread, which built it (run()); the connection threads hand their requests over
+    (jobs)."""
 
     def __init__(self, cfg, log, reqlog, state, state_path, record_path, server=None, trace=None, build=None,
                  meta=None, freeze_chan=None):
@@ -516,7 +524,8 @@ class Service:
         self.meta = dict(meta or {})           # the episode's id, its seed's digest, the oracle token's digest
         self.prep_s, self.graded_s = float(cfg["prep_s"]), float(cfg["graded_s"])
         self.min_interval = float(cfg["record_min_interval_s"])
-        self.lock = threading.Lock()           # the episode: its requests, its record, its end
+        self.lock = threading.Lock()           # the episode: its requests, its record, its end (the cell thread's)
+        self.jobs = queue.Queue()              # (request, reply slot, connection id): the cell thread answers them
         self.active_lock = threading.Lock()
         self.active = False
         self.conn_seq = 0
@@ -954,42 +963,46 @@ class Service:
         return self._cell_call(rid, method, params)
 
     # -- threads
-    def ticker(self):
-        """The start window's close (the freeze), the graded window's end, a pending record write a quarter of a second
-        after the last change, and the replay record every trace_every_s while the episode runs."""
+    def periodic(self):
+        """(on the cell thread, between requests and at least every quarter of a second) The start window's close (the
+        freeze), the graded window's end, a pending record write a quarter of a second after the last change, and the
+        replay record every trace_every_s while the episode runs."""
         every = float(self.cfg["trace_every_s"])
+        with self.lock:
+            if (self.server is not None and not self.started and not self.state.get("prep_closed")
+                    and time.time() - float(self.state.get("service_start") or 0.0) >= self.prep_s):
+                self._close_prep()              # the program freezes at the start window's close
+                return
+            if self.server is None or not self.started or self.ended:
+                return
+            if time.time() - float(self.t_start) >= self.graded_s:
+                self._end("graded_window")
+            elif self.dirty and time.time() - self.last_write >= 0.25:
+                self._write_record()
+            elif time.time() - self.last_trace >= every:
+                if int(self.server.tick_count) != self.trace_ticks:
+                    self._save_trace()
+                else:
+                    self.last_trace = time.time()
+
+    def run(self):
+        """The cell thread (the worker's main thread, which built the cell): the requests one at a time, in the order
+        the connection threads hand them over, then the windows and the record (periodic())."""
         while True:
-            time.sleep(0.25)
             try:
-                if (self.server is not None and not self.started and not self.state.get("prep_closed")
-                        and time.time() - float(self.state.get("service_start") or 0.0) >= self.prep_s):
-                    with self.lock:
-                        if not self.started:
-                            self._close_prep()          # the program freezes at the start window's close
-                    continue
-                if self.server is None or not self.started or self.ended:
-                    continue
-                if time.time() - float(self.t_start) >= self.graded_s:
-                    with self.lock:
-                        if not self.ended:
-                            self._end("graded_window")
-                elif self.dirty and time.time() - self.last_write >= 0.25:
-                    if self.lock.acquire(timeout=0.2):
-                        try:
-                            if self.dirty and not self.ended:
-                                self._write_record()
-                        finally:
-                            self.lock.release()
-                elif time.time() - self.last_trace >= every:
-                    if self.lock.acquire(timeout=0.2):
-                        try:
-                            if not self.ended and self.server is not None:
-                                if int(self.server.tick_count) != self.trace_ticks:
-                                    self._save_trace()
-                                else:
-                                    self.last_trace = time.time()
-                        finally:
-                            self.lock.release()
+                job = self.jobs.get(timeout=0.25)
+            except queue.Empty:
+                job = None
+            if job is not None:
+                req, slot, cid = job
+                try:
+                    reply = self.handle_request(req)
+                except Exception:  # noqa: BLE001
+                    self.log.write(kind="internal_error", conn=cid, tb=traceback.format_exc(limit=20))
+                    reply = self._err(req.get("id"), "internal_error")
+                slot.put(reply)
+            try:
+                self.periodic()
             except Exception:  # noqa: BLE001
                 self.log.write(kind="ticker_error", tb=traceback.format_exc(limit=8))
 
@@ -1007,8 +1020,13 @@ class Service:
                 os._exit(75)
 
     def serve(self, listener):
-        threading.Thread(target=self.ticker, name="arbcell-ticker", daemon=True).start()
+        """On the worker's main thread, which built the cell: the accept loop and the watchdog get threads of their own,
+        and this thread becomes the cell thread (run())."""
+        threading.Thread(target=self.accept_loop, args=(listener,), name="arbcell-accept", daemon=True).start()
         threading.Thread(target=self.watchdog, name="arbcell-watchdog", daemon=True).start()
+        self.run()
+
+    def accept_loop(self, listener):
         listener.settimeout(None)
         while True:
             try:
@@ -1071,11 +1089,9 @@ class Service:
                     reply = self._err(None, "bad_request", "a request is one JSON object {\"id\": n, \"method\": "
                                                            "name, \"params\": {...}} on one line")
                 else:
-                    try:
-                        reply = self.handle_request(req)
-                    except Exception:  # noqa: BLE001
-                        self.log.write(kind="internal_error", conn=cid, tb=traceback.format_exc(limit=20))
-                        reply = self._err(req.get("id"), "internal_error")
+                    slot = queue.Queue(1)
+                    self.jobs.put((req, slot, cid))       # answered on the cell thread (run())
+                    reply = slot.get()
                 data = (json.dumps(reply, default=_jsonable) + "\n").encode("utf-8")
                 conn.settimeout(float(self.cfg["send_timeout_s"]))
                 conn.sendall(data)

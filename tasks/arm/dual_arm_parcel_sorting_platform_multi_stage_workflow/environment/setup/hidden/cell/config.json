@@ -1,0 +1,6 @@
+{
+ "panda_dir": "/opt/msworks-assets/panda",
+ "privileged_program": "cellref:program",
+ "privileged_program_dir": "cell/refprog",
+ "render_dir": "/opt/msworks-assets/cell_render"
+}
