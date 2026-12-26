@@ -1,6 +1,7 @@
 """The works' bench plan for any kit: where every loose unit rests on the bench before a run.
 
-`plan_for_kit(kit_dir, panda_dir, key)` -> (plan, report). Deterministic from the key and the kit:
+`plan_for_kit(kit_dir, panda_dir, key)` -> (plan, report). Deterministic from the kit's geometry, masses, joints and
+mates; nothing of it is drawn (the key serves the construct level's drawn layouts only):
   1. rests: per loose unit the stable poses of its collision hull on a plane (centre of mass from the kit's bodies),
      the likeliest first; each candidate is dropped in physics (the unit alone on the bench, `settle_s`) and kept when
      it stays within `settle_mm` / `settle_deg` of where it was put; of the kept rests the works take one that leaves a
@@ -13,13 +14,15 @@
      the numbers of the closest candidate; the candidates are capped by printed constants (at most `rests_max()` rests
      of a unit, and B10's own caps per rest), the first that passes ends the unit's search, and no kit is refused for
      the checker's own cost; the report's "turn" gives B10's turn figures of the chosen rests (reported, not judged);
-  2. risers: a unit whose rest is lower than `riser_below_m` lies on a riser (two blocks under its ends along its
-     longest horizontal axis, the cell's riser) so that the fingers find room under its edges; the riser rest is
-     dropped in physics too;
-  3. placement: each unit within the reach annulus of the Panda that carries it (the Panda on its arm's side; a unit
-     without a side: the nearer one), off the Pandas' bases, the robot's footprint in the fixture and the datum boards,
-     on the bench,
-     footprints `clearance_m` apart; candidates ordered by the distance from the annulus' middle, ties broken by the key;
+  2. risers: a unit whose rest is lower than `riser_below_m` lies on a riser (two blocks under its ends along the
+     horizontal direction in which its collision pieces spread most, the cell's riser) so that the fingers find room
+     under its edges; the riser rest is dropped in physics too;
+  3. placement, one unit after another (`place_order`: the largest first), a placed unit never moved: each unit's centre
+     of mass within the reach annulus (`centre_inset_m` inside it) of the Panda that carries it (the Panda on its arm's
+     side; a unit without a side: the left one, then the right one), its footprint on the bench, at most
+     `footprint_reach_beyond_m` beyond the annulus, off the Pandas' bases, the box over the robot in the fixture and the
+     datum boards' boxes, footprints `clearance_m` apart; the first place that fits, of the points in the order of
+     `place_points` (nearest to `reach_preferred_m` first) and of the turns in the order of `place_turns`;
   4. the whole bench settled once in the cell (every unit and riser at its planned rest): every unit must stay put.
 The plan carries the keep-out boxes the per-run jitter (`layout.jitter_layout`) uses. `check_kit_limits` lists what a
 kit must satisfy for a plan to exist; a refusal names the unit and the measured value. Rule B8 (`check_reach`) measures
@@ -35,7 +38,10 @@ import os
 
 import numpy as np
 
-__all__ = ["PLAN_FORMAT", "LIMITS", "SEAT_FACE", "plan_for_kit", "kit_digest", "unit_mass_props", "check_kit_limits", "check_reach",
+from .layout import GRID_M
+
+__all__ = ["PLAN_FORMAT", "LIMITS", "SEAT_FACE", "DISTANCE_DIGITS", "AREA_DIGITS", "DROPS", "place_order", "place_points",
+           "place_turns", "plan_for_kit", "kit_digest", "unit_mass_props", "check_kit_limits", "check_reach",
            "mate_face", "stable_rests", "robot_footprint_box", "rests_max", "construct_draws_for", "refusal", "settle_refusal", "space_refusal", "settle_in_cell_refusals"]
 
 PLAN_FORMAT = "ms-bench-plan/1"
@@ -47,21 +53,43 @@ LIMITS = {
     "grip_width_max_m": 0.075,          # a graspable slab is at most this wide (5 mm to close in)
     "grip_width_min_m": 0.004,
     "grip_slab_m": 0.008,               # the height two faces must share for the pads (17 mm tall) to hold them
+    "slab_side_deg": 15.0,              # a face counts for the pads within this of upright,
+    "slab_opposite_deg": 15.0,          # two faces as opposite within this of facing away from each other,
+    "slab_face_deg": 5.0,               # and facets of the hull as one face within this
+    "slab_face_m": 0.001,               # and with planes this close
     "riser_below_m": 0.025,             # a rest lower than this lies on a riser
     "riser_span_min_m": 0.030,          # a unit shorter than this along its long axis cannot lie on the two blocks
+    "riser_inset_m": 0.012,             # the blocks' spacing is the unit's longest side less this
+    "riser_block_xy_m": [0.010, 0.040], # a block along and across the riser's axis (the cell's riser, `cell.CELL_CONFIG`)
     "reach_annulus_m": [0.30, 0.62],    # distance of a rest's centre from its Panda's base axis
+    "centre_inset_m": 0.03,             # a unit's centre of mass is placed this far inside the annulus at both edges
     "reach_preferred_m": 0.46,
+    "footprint_reach_beyond_m": 0.05,   # no corner of a footprint lies farther than this beyond the annulus' outer edge
     "clearance_m": 0.030,               # between footprints in the plan (room for the per-run jitter)
     "fixture_margin_m": 0.040,          # around the robot's footprint in the fixture
     "panda_keepout_half_m": 0.13,
+    # the datum boards' two boxes, both from the +x edge of the robot's box: the bench board's (to `boards_x_min_m`, or
+    # `boards_beyond_m` beyond that edge when that is farther, `boards_half_y_m` either side of y = 0) and the fixture
+    # board's (`fixture_board_beyond_m` beyond that edge, y from .. to), which holds the whole plate in every fixture's draw
+    "boards_x_min_m": 0.53,
+    "boards_beyond_m": 0.09,
+    "boards_half_y_m": 0.10,
+    "fixture_board_beyond_m": 0.075,
+    "fixture_board_y_m": [0.115, 0.197],
     "bench_margin_m": 0.02,
     "grid_m": 0.02,                     # the candidate positions' grid (the occupancy is checked on the layout's 2 mm grid)
+    "raster_m": GRID_M,                 # the layout's grid of the occupancy
     "yaw_steps": 12,
+    "drop_gap_m": 0.0008,               # a unit is let go this far above the bench or its riser,
+    "riser_gap_m": 0.0003,              # its riser this far above the bench
     "settle_s": 1.0,
     "settle_mm": 5.0,
     "settle_deg": 3.0,
     "settle_riser_mm": 30.0,            # a unit in a cradle sinks between the blocks
     "settle_riser_deg": 8.0,
+    "stay_mm": 1.0,                     # after `settle_s` a unit stays: in half that time again it moves less than this
+    "stay_deg": 0.5,
+    "stay_speed_m_s": 0.02,             # and ends slower than this
     "min_probability": 0.01,
     # a mate's face at its design pose from the shoulder of the Panda that builds its side: measured in the cell, a
     # Panda's tcp pointing down reaches over the fixture 0.59 m from its shoulder and misses by 19-55 mm at 0.66 m
@@ -76,6 +104,12 @@ LIMITS = {
 # rule B8's face of a seat (`seatface.seat_face`): the lattice's spacing on the moved unit's hull triangles and the band
 # above the closest distance to the carrier's unit within which the sample points make the face
 SEAT_FACE = {"lattice_m": 0.006, "band_m": 0.003}
+# the placement's two orders compare rounded figures, so that no order hangs on the last bits of a host's arithmetic: a
+# point's distance (m) to these digits, a unit's area (m2) to these
+DISTANCE_DIGITS = 9
+AREA_DIGITS = 6
+# why a place is dropped, in the order in which the conditions are tried (a refusal's counts)
+DROPS = ("bench_edge", "beyond_reach", "panda_bases", "robot_box", "datum_boards", "units_placed")
 
 
 def _pose_T(pq):
@@ -134,25 +168,26 @@ def unit_mass_props(kit):
 
 def _slab_widths(V):
     """(width m, direction angle) of the narrowest graspable pair of faces of the point set V (n x 3, rest frame): two
-    opposite faces of its convex hull, each within 15 deg of vertical and of each other, that overlap in height over at
-    least `grip_slab_m` (a face = the hull's facets within 5 deg of one plane, 1 mm apart); (inf, 0) when there is none"""
+    opposite faces of its convex hull, each within `slab_side_deg` of vertical and `slab_opposite_deg` of each other, that
+    overlap in height over at least `grip_slab_m` (a face = the hull's facets within `slab_face_deg` of one plane,
+    `slab_face_m` apart); (inf, 0) when there is none"""
     from scipy.spatial import ConvexHull
     try:
         h = ConvexHull(V)
     except Exception:  # noqa: BLE001 - a flat point set: no pair of faces
         return (float("inf"), 0.0)
     eq = h.equations
-    side = np.nonzero(np.abs(eq[:, 2]) < math.sin(math.radians(15.0)))[0]
+    side = np.nonzero(np.abs(eq[:, 2]) < math.sin(math.radians(LIMITS["slab_side_deg"])))[0]
     if len(side) < 2:
         return (float("inf"), 0.0)
     N, D = eq[side, :3], eq[side, 3]
     zs = V[h.simplices[side]][:, :, 2]
     zlo, zhi = zs.min(1), zs.max(1)
     # each facet's face: the facets on (nearly) the same plane; its height range
-    same = (N @ N.T > math.cos(math.radians(5.0))) & (np.abs(D[:, None] - D[None, :]) < 0.001)
+    same = (N @ N.T > math.cos(math.radians(LIMITS["slab_face_deg"]))) & (np.abs(D[:, None] - D[None, :]) < LIMITS["slab_face_m"])
     flo = np.where(same, zlo[None, :], np.inf).min(1)
     fhi = np.where(same, zhi[None, :], -np.inf).max(1)
-    opp = N @ N.T < -math.cos(math.radians(15.0))
+    opp = N @ N.T < -math.cos(math.radians(LIMITS["slab_opposite_deg"]))
     ov = np.minimum(fhi[:, None], fhi[None, :]) - np.maximum(flo[:, None], flo[None, :])
     ok = np.any(opp & (ov >= LIMITS["grip_slab_m"]), axis=1)
     if not np.any(ok):
@@ -307,7 +342,7 @@ def _side_of(kit, u):
 def refusal(unit, rule, condition, text, numbers, limit, mate=None):
     """a refusal of the cell's rules: {"unit", "rule", "value" (one line of at most `reach.FINDING_TEXT_MAX` characters:
     the unit (or the mate), the failed condition, that condition's numbers first), "numbers" (the same as a table),
-    "limit" (the condition's own limits)[, "mate"]}; nothing of a bench plan is in it"""
+    "limit" (the condition's own limits)[, "mate"]}; no rest and no place of a bench plan is in it"""
     from .reach import refusal_line
     out = {"unit": unit, "rule": rule, "value": refusal_line(mate or unit, condition, text), "numbers": dict(numbers), "limit": dict(limit)}
     if mate:
@@ -323,32 +358,56 @@ def _append(value, extra):
 
 def settle_refusal(u, tried):
     """the refusal of a unit none of whose rests (that pass the grasp rule) stays put when dropped on the bench: the
-    figures of the drop that came closest to the settle limits, never the rests themselves"""
+    figures of the candidate that came closest over all five tests of a drop (the settling's two, the stay's three; its
+    largest ratio of figure to limit), never the rests themselves; one that settled and then did not stay is told by the
+    figures of the stay"""
     best = None
+    stay = (("then_mm", "stay_mm"), ("then_deg", "stay_deg"), ("speed", "stay_speed_m_s"))
     for t in tried or []:
         if "drop_mm" not in t:
             continue
         lim = (LIMITS["settle_riser_mm"], LIMITS["settle_riser_deg"]) if t.get("riser") else (LIMITS["settle_mm"], LIMITS["settle_deg"])
-        k = max(float(t["drop_mm"]) / lim[0], float(t["drop_deg"]) / lim[1])
+        settled = max(float(t["drop_mm"]) / lim[0], float(t["drop_deg"]) / lim[1])
+        k = max([settled] + [float(t.get(n, 0.0)) / LIMITS[m] for n, m in stay])
         if best is None or k < best[0]:
-            best = (k, t, lim)
+            best = (k, t, settled < 1.0 <= k)
     if best is None:
         return refusal(u, "stable_rest_in_physics", "stable rest", "0 rests with a graspable pair of faces settle on the bench",
                        {"rests_settled": 0}, {"settle_mm": LIMITS["settle_mm"], "settle_deg": LIMITS["settle_deg"]})
-    _k, t, _lim = best
+    _k, t, moved_on = best
     lim = {"settle_mm": LIMITS["settle_mm"], "settle_deg": LIMITS["settle_deg"], "settle_on_blocks_mm": LIMITS["settle_riser_mm"],
            "settle_on_blocks_deg": LIMITS["settle_riser_deg"]}
+    if moved_on:
+        numbers = {n: t[n] for n in ("drop_mm", "drop_deg", "then_mm", "then_deg", "speed")}
+        numbers["then_s"] = LIMITS["settle_s"] / 2
+        lim.update((m, LIMITS[m]) for _n, m in stay)
+        return refusal(u, "stable_rest_in_physics", "stable rest", "settled (%.1f mm / %.1f deg), then moved %.1f mm / %.2f deg more in %g s, "
+                       "%.3f m/s at the end (each below %g mm / %g deg / %g m/s)" % (
+                           float(t["drop_mm"]), float(t["drop_deg"]), float(t["then_mm"]), float(t["then_deg"]), numbers["then_s"],
+                           float(t["speed"]), lim["stay_mm"], lim["stay_deg"], lim["stay_speed_m_s"]), numbers, lim)
     return refusal(u, "stable_rest_in_physics", "stable rest", "%.1f mm / %.1f deg moved when dropped on the bench, at best (at most %g mm / %g deg; "
                    "%g mm / %g deg on the blocks under a low unit)" % (float(t["drop_mm"]), float(t["drop_deg"]), lim["settle_mm"], lim["settle_deg"],
                                                                      lim["settle_on_blocks_mm"], lim["settle_on_blocks_deg"]),
                    {"drop_mm": t["drop_mm"], "drop_deg": t["drop_deg"]}, lim)
 
 
-def space_refusal(u):
-    """the refusal of a unit for which no free place on the bench lies within its Panda's reach annulus"""
+def space_refusal(u, placed=(), dropped=None, points=None, pandas=1):
+    """the refusal of a unit for which no place on the bench fits: the band that was searched, the units placed before it
+    (`placed`, in the order in which they were placed: their names with their rank, never a place) and, when the search
+    was counted, how many places were looked at (`points` x the turns) and how many of them each condition dropped
+    (`dropped`: {name of `DROPS`: count}, a place under the first condition that it fails); `pandas` the Pandas whose
+    annulus was searched (2 for a unit of no side)"""
     lo, hi = LIMITS["reach_annulus_m"]
-    return refusal(u, "bench_space", "bench space", "0 free places on the bench %.2f to %.2f m from its Panda's base axis (footprints %.0f mm apart)"
-                   % (lo, hi, LIMITS["clearance_m"] * 1e3), {"places": 0}, {"reach_annulus_m": [lo, hi], "clearance_m": LIMITS["clearance_m"]})
+    ins, turns, k = LIMITS["centre_inset_m"], int(LIMITS["yaw_steps"]), len(placed)
+    numbers = {"places": 0, "placed": {v: i + 1 for i, v in enumerate(placed)}}
+    head = "0 free places"
+    if dropped is not None:
+        numbers.update(points=int(points), turns=turns, searched=int(points) * turns, dropped={n: int(dropped.get(n, 0)) for n in DROPS})
+        head += " of %d searched" % numbers["searched"]
+    text = "%s: its centre of mass %.0f to %.0f mm from its %s, %d turns a point; %d unit%s placed before it" % (
+        head, (lo + ins) * 1e3, (hi - ins) * 1e3, "Panda's base axis" if pandas == 1 else "Pandas' base axes", turns, k, "" if k == 1 else "s")
+    return refusal(u, "bench_space", "bench space", text, numbers,
+                   {n: LIMITS[n] for n in ("reach_annulus_m", "centre_inset_m", "footprint_reach_beyond_m", "bench_margin_m", "clearance_m")})
 
 
 def settle_in_cell_refusals(moved, bad):
@@ -360,10 +419,48 @@ def settle_in_cell_refusals(moved, bad):
 
 
 def _riser_span(V):
-    """the blocks' spacing under a unit: its longest extent less 12 mm (each block 10 mm wide, 1 mm in from an end)"""
+    """the blocks' spacing under a unit: its longest extent less `riser_inset_m` (each block 10 mm wide, 1 mm in from an
+    end)"""
     import trimesh
     ext = trimesh.Trimesh(V).convex_hull.extents
-    return round(float(np.max(ext)) - 0.012, 4)
+    return round(float(np.max(ext)) - LIMITS["riser_inset_m"], 4)
+
+
+def place_order(kit, outlines):
+    """the loose units in the order in which they are placed: the largest first by the area of the box of their collision
+    pieces along the unit frame's x and y (the robot frame's at the design pose), areas rounded to `AREA_DIGITS`; equal
+    areas in the kit's own order of its loose units"""
+    area = {u: float(np.ptp(np.vstack(outlines[u])[:, 0]) * np.ptp(np.vstack(outlines[u])[:, 1])) for u in kit["loose"]}
+    return sorted(kit["loose"], key=lambda x: -round(area[x], AREA_DIGITS))
+
+
+def place_points(base_xy):
+    """[xy] the points for a unit's centre of mass around a Panda's base axis `base_xy`, in the order in which they are
+    tried: the points of a grid of `grid_m` from the bench's -x, -y corner that lie `centre_inset_m` inside the reach
+    annulus, by how far their distance from the axis is from `reach_preferred_m` (rounded to `DISTANCE_DIGITS`); equal
+    ones in the grid's own order (the smaller x first, then the smaller y)"""
+    from .episode import BENCH_XY
+    gx, gy = BENCH_XY
+    x0, y0 = -gx / 2, -gy / 2
+    nx, ny = int(round(gx / GRID_M)) + 1, int(round(gy / GRID_M)) + 1        # (the bench's far edges are of the grid too)
+    lo_r, hi_r = LIMITS["reach_annulus_m"]
+    pb = np.asarray(base_xy, float)
+    pts = []
+    step = max(1, int(round(LIMITS["grid_m"] / GRID_M)))
+    for i in range(0, nx, step):
+        for j in range(0, ny, step):
+            xy = np.array([x0 + i * GRID_M, y0 + j * GRID_M])
+            r = float(np.linalg.norm(xy - pb))
+            if lo_r + LIMITS["centre_inset_m"] <= r <= hi_r - LIMITS["centre_inset_m"]:
+                pts.append((round(abs(r - LIMITS["reach_preferred_m"]), DISTANCE_DIGITS), xy))
+    pts.sort(key=lambda t: t[0])             # a stable sort: equal distances keep the grid's order
+    return [xy for _d, xy in pts]
+
+
+def place_turns():
+    """the turns (rad) of a unit about the vertical tried at each point, in their order: from the heading in which its
+    rest was dropped, evenly round the circle"""
+    return [2 * math.pi * k / LIMITS["yaw_steps"] for k in range(LIMITS["yaw_steps"])]
 
 
 def _registered(kit_dir, registered_dir):
@@ -377,8 +474,9 @@ def _registered(kit_dir, registered_dir):
 
 
 def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="record", rr=None, world=None, skip=None, on_unit=None):
-    """(plan, report): see the module doc. `key` = the caller's key bytes (16-64); `level` the check of the rests
-    (`reach.LEVELS`: "record" rule B10 as built, "construct" the firm grasp and every drawn layout). At the construct
+    """(plan, report): see the module doc. `key` = the caller's key bytes (16-64), read by the construct level's drawn
+    layouts (`construct_draws_for`) and by nothing else (at the record level the plan is the same for every key);
+    `level` the check of the rests (`reach.LEVELS`: "record" rule B10 as built, "construct" the firm grasp and every drawn layout). At the construct
     level (the assembly part's entry point, `assembly_part.review`): `rr` a `reach.RestReach` of the kit to use (its
     place sides already judged), `world` the jig's world of the place side, `skip` the units not judged (they are not
     laid out and no plan is returned), `on_unit(row)` called with each unit's row when it is refused."""
@@ -388,19 +486,17 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
     import mujoco
     from .cell import KitCell, load_kit
     from .coupling import quat_wxyz, rotation_angle
-    from .draws import seed_from_key
     from .episode import BENCH_XY, PANDAS, PARK_Q
     from .kitdata import CELL_STANDARD
-    from .layout import GRID_M, _fill, unit_outlines
+    from .layout import _fill, unit_outlines
     log = log or (lambda s: None)
-    from .reach import report as make_report
+    from .reach import REACH_LIMITS, report as make_report
     reg, dg = _registered(kit_dir, registered_dir)
     if reg is not None:
         # a registered plan: nothing of that reaches the printable object
         return reg, make_report({"level": level, "refused": []}, {"registered": True}, registered=True, kit_sha256=dg, level=level)
     dg = dg or kit_digest(kit_dir)
     kit = load_kit(kit_dir)
-    rng = np.random.default_rng(seed_from_key(key, "cell/benchplan", dg))
     outlines = unit_outlines(kit)
     mass = unit_mass_props(kit)
     findings = check_kit_limits(kit, outlines, mass, level=level)
@@ -410,10 +506,13 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
     keep_robot = robot_footprint_box(kit, fixture)
     hk = LIMITS["panda_keepout_half_m"]
     keep_pandas = [(p["pos"][0] - hk, p["pos"][0] + hk, p["pos"][1] - hk, p["pos"][1] + hk) for p in PANDAS]
-    # the datum boards printed on the bench beside the fixture (the cameras' references): no unit rests on them
-    keep_boards = (keep_robot[1], max(0.53, keep_robot[1] + 0.09), -0.10, 0.10)
-    keepouts = [keep_robot] + keep_pandas + [keep_boards]
-    riser_h = 0.035
+    # the datum boards behind the fixture (the cameras' references): no unit rests on the bench board's printed squares
+    # nor on any part of the fixture board, wherever the fixture is drawn
+    bh = LIMITS["boards_half_y_m"]
+    keep_boards = [(keep_robot[1], max(LIMITS["boards_x_min_m"], keep_robot[1] + LIMITS["boards_beyond_m"]), -bh, bh),
+                   (keep_robot[1], keep_robot[1] + LIMITS["fixture_board_beyond_m"]) + tuple(LIMITS["fixture_board_y_m"])]
+    keepouts = [keep_robot] + keep_pandas + keep_boards
+    riser_h = REACH_LIMITS["riser_m"]
     # 1) candidates per unit (geometry), the riser span per unit
     cands, spans = rest_candidates(kit, outlines, mass)
     need_riser = [u for u in kit["loose"] if any(c["riser"] for c in cands[u])]
@@ -437,7 +536,7 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
         com = R @ mass[u][1]
         xy = spot[_side_of(kit, u)] - com[:2]
         a = m.jnt_qposadr[m.joint("free_" + u).id]
-        z = c["z"] + (riser_h if c["riser"] else 0.0) + 0.0008
+        z = c["z"] + (riser_h if c["riser"] else 0.0) + LIMITS["drop_gap_m"]
         d.qpos[a:a + 3] = [xy[0], xy[1], z]
         d.qpos[a + 3:a + 7] = quat_wxyz(R)
         rb = None
@@ -449,7 +548,7 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
             mid = 0.5 * (s_.min() + s_.max())
             cxy = com[:2] + ax * (mid - float(com[:2] @ ax))
             ar = m.jnt_qposadr[m.joint("free_riser_" + u).id]
-            d.qpos[ar:ar + 3] = [xy[0] + cxy[0], xy[1] + cxy[1], riser_h / 2 + 0.0003]
+            d.qpos[ar:ar + 3] = [xy[0] + cxy[0], xy[1] + cxy[1], riser_h / 2 + LIMITS["riser_gap_m"]]
             d.qpos[ar + 3:ar + 7] = quat_wxyz(_rotz(math.atan2(float(ax[1]), float(ax[0]))))
             rb = m.body("riser_" + u).id
         d.qvel[:] = 0.0
@@ -472,7 +571,7 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
         # position and orientation; a convex piece on the bench touches it in one point and may rock in place, so the
         # angular velocity is not a criterion, the change of orientation is)
         lim = (LIMITS["settle_riser_mm"], LIMITS["settle_riser_deg"]) if c["riser"] else (LIMITS["settle_mm"], LIMITS["settle_deg"])
-        ok = drop_mm < lim[0] and drop_deg < lim[1] and dp < 1.0 and da < 0.5 and v < 0.02
+        ok = drop_mm < lim[0] and drop_deg < lim[1] and dp < LIMITS["stay_mm"] and da < LIMITS["stay_deg"] and v < LIMITS["stay_speed_m_s"]
         Tu = np.eye(4)
         Tu[:3, :3], Tu[:3, 3] = d.xmat[b].reshape(3, 3), d.xpos[b]
         Tr = None
@@ -487,7 +586,7 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
         rr = rr or RestReach(kit, panda_dir, outlines=outlines, mass=mass)
         if world is not None:
             rr.set_world(world)
-        return _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands, far_r, keepouts, rr, probe, drop, cfg, fixture,
+        return _plan_construct(kit, kit_dir, panda_dir, key, dg, outlines, mass, cands, far_r, keepouts, rr, probe, drop, cfg, fixture,
                                log, skip=skip, on_unit=on_unit)
     rr = RestReach(kit, panda_dir, outlines=outlines, mass=mass)
     chosen, info, turns = {}, {}, {}
@@ -517,7 +616,7 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
                 best = min(unreached, key=lambda r: r.get("rank") or (2,))
                 f = reach_finding(u, best)
                 if len(unreached) < len(order):
-                    f["value"] = _append(f["value"], "; its rests that pass do not settle on the bench")
+                    f["value"] = _append(f["value"], "; its rests that pass do not stay put on the bench")
                 return None, make_report({"level": "record", "refused": [f]}, {"units": info}, kit_sha256=dg, level="record")
             return None, make_report({"level": "record", "refused": [settle_refusal(u, tried)]}, {"units": info}, kit_sha256=dg, level="record")
         # (a rest chosen here passed rule B10: its grasp is a pair of faces the pads hold, within the gripper's range,
@@ -533,9 +632,14 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
     x0, y0 = -gx / 2, -gy / 2
     nx, ny = int(gx / GRID_M) + 1, int(gy / GRID_M) + 1
     from scipy.ndimage import binary_dilation
-    occ = np.zeros((nx, ny), bool)
-    for (a0, a1, b0, b1) in keepouts:
-        occ[max(0, int((a0 - x0) / GRID_M)):max(0, int((a1 - x0) / GRID_M)), max(0, int((b0 - y0) / GRID_M)):max(0, int((b1 - y0) / GRID_M))] = True
+
+    def squares(boxes):
+        """the raster's squares that the boxes take"""
+        s = np.zeros((nx, ny), bool)
+        for (a0, a1, b0, b1) in boxes:
+            s[max(0, int((a0 - x0) / GRID_M)):max(0, int((a1 - x0) / GRID_M)), max(0, int((b0 - y0) / GRID_M)):max(0, int((b1 - y0) / GRID_M))] = True
+        return s
+    occ = squares(keepouts)
     cl_px = max(1, int(round(LIMITS["clearance_m"] / GRID_M)))
     st = np.ones((2 * cl_px + 1, 2 * cl_px + 1), bool)
     bm = LIMITS["bench_margin_m"]
@@ -545,37 +649,29 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
         polys = [(v @ T[:3, :3].T + T[:3, 3])[:, :2] for v in outlines[u]]
         if Tr is not None:
             span = far_r["riser_" + u][2]
-            hx, hy = 0.005, 0.02
+            hx, hy = LIMITS["riser_block_xy_m"][0] / 2, LIMITS["riser_block_xy_m"][1] / 2
             for sx in (-0.5, 0.5):
                 cc = np.array([[sx * span - hx, -hy, 0], [sx * span + hx, -hy, 0], [sx * span + hx, hy, 0], [sx * span - hx, hy, 0]])
                 polys.append((cc @ Tr[:3, :3].T + Tr[:3, 3])[:, :2])
         return polys
 
     rest, risers, carrier = {}, {}, {}
-    area = {u: float(np.ptp(np.vstack(outlines[u])[:, 0]) * np.ptp(np.vstack(outlines[u])[:, 1])) for u in kit["loose"]}
-    lo_r, hi_r = LIMITS["reach_annulus_m"]
-    for u in sorted(kit["loose"], key=lambda x: -area[x]):
+    hi_r = LIMITS["reach_annulus_m"][1]
+
+    def search(u, pandas, dropped=None):
+        """the unit's place among the units placed so far: ((T, riser's T, its squares, turn), the Panda's name), the first
+        point and turn whose footprint fits, or None. With `dropped` (a table of counts, given only in the second pass of
+        a unit that has no place) each place is counted under the first condition of `DROPS` that it fails"""
+        def drop_place(why):
+            if dropped is not None:
+                dropped[why] = dropped.get(why, 0) + 1
+        named = [] if dropped is None else [("panda_bases", squares(keep_pandas)), ("robot_box", squares([keep_robot])),
+                                            ("datum_boards", squares(keep_boards))]
         c, Tu0, Tr0 = chosen[u]
-        side = _side_of(kit, u)
-        pandas = [pc_of[side]] if side in pc_of else list(PANDAS)
-        best = None
         for pnd in pandas:
             pb = np.array(pnd["pos"][:2])
-            pts = []
-            step = max(1, int(round(LIMITS["grid_m"] / GRID_M)))
-            for i in range(0, nx, step):
-                for j in range(0, ny, step):
-                    xy = np.array([x0 + i * GRID_M, y0 + j * GRID_M])
-                    r = float(np.linalg.norm(xy - pb))
-                    if lo_r + 0.03 <= r <= hi_r - 0.03:
-                        pts.append((abs(r - LIMITS["reach_preferred_m"]) + float(rng.uniform(0.0, 0.03)), xy))
-            pts.sort(key=lambda t: t[0])
-            yaws = [2 * math.pi * k / LIMITS["yaw_steps"] for k in range(LIMITS["yaw_steps"])]
-            off = float(rng.uniform(0, 2 * math.pi))
-            for score, xy in pts:
-                hit = None
-                for yw in yaws:
-                    yaw = yw + off
+            for xy in place_points(pb):
+                for yaw in place_turns():
                     Rz = np.eye(4)
                     Rz[:3, :3] = _rotz(yaw)
                     com_w = (Tu0 @ np.append(mass[u][1], 1.0))[:3]
@@ -586,22 +682,29 @@ def plan_for_kit(kit_dir, panda_dir, key, registered_dir=None, log=None, level="
                     polys = foot(u, T, Tr)
                     allp = np.vstack(polys)
                     if np.any(np.abs(allp[:, 0]) > gx / 2 - bm) or np.any(np.abs(allp[:, 1]) > gy / 2 - bm):
+                        drop_place("bench_edge")
                         continue
-                    # every footprint point within the annulus' outer edge
-                    if np.max(np.linalg.norm(allp - pb, axis=1)) > hi_r + 0.05:
+                    # every footprint point within the annulus' outer edge, or this little beyond it
+                    if np.max(np.linalg.norm(allp - pb, axis=1)) > hi_r + LIMITS["footprint_reach_beyond_m"]:
+                        drop_place("beyond_reach")
                         continue
                     mk = _fill(polys, x0, y0, nx, ny)
                     if np.any(mk & occ):
+                        drop_place(next((n for n, s in named if np.any(mk & s)), "units_placed"))
                         continue
-                    hit = (T, Tr, mk, yaw)
-                    break
-                if hit is not None:
-                    best = (hit, pnd["name"])
-                    break
-            if best is not None:
-                break
+                    return (T, Tr, mk, yaw), pnd["name"]
+        return None
+
+    for u in place_order(kit, outlines):
+        side = _side_of(kit, u)
+        pandas = [pc_of[side]] if side in pc_of else list(PANDAS)
+        best = search(u, pandas)
         if best is None:
-            return None, make_report({"level": "record", "refused": [space_refusal(u)]}, {"units": info}, kit_sha256=dg, level="record")
+            # the refusal is decided; the same search once more, only to count what dropped each place
+            dropped = {}
+            search(u, pandas, dropped)
+            f = space_refusal(u, list(rest), dropped, sum(len(place_points(p["pos"][:2])) for p in pandas), len(pandas))
+            return None, make_report({"level": "record", "refused": [f]}, {"units": info}, kit_sha256=dg, level="record")
         (T, Tr, mk, yaw), pn = best
         occ |= binary_dilation(mk, structure=st)
         rest[u] = [T[:3, 3].tolist(), quat_wxyz(T[:3, :3]).tolist()]
@@ -666,7 +769,7 @@ def construct_draws_for(key, kit_sha256, u):
     return jitter_draws(seed_from_key(key, "cell/construct-draws", kit_sha256, u))
 
 
-def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands, far_r, keepouts, rr, probe, drop, cfg, fixture, log,
+def _plan_construct(kit, kit_dir, panda_dir, key, dg, outlines, mass, cands, far_r, keepouts, rr, probe, drop, cfg, fixture, log,
                     skip=None, on_unit=None):
     """the bench plan at the construct level: per loose unit (the largest footprint first) its rests in the planner's
     order, each judged by the construct level's checks that do not depend on the layout (`reach.RestReach.
@@ -684,7 +787,7 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
     from .cell import KitCell
     from .coupling import quat_wxyz, rotation_angle
     from .episode import BENCH_XY, PANDAS, PARK_Q
-    from .layout import GRID_M, _fill
+    from .layout import _fill
     from .reach import construct_finding, construct_projection, _work_of
     skip = set(skip or ())
     emit = on_unit or (lambda row: None)
@@ -698,13 +801,13 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
     st = np.ones((2 * cl_px + 1, 2 * cl_px + 1), bool)
     bm = LIMITS["bench_margin_m"]
     pc_of = {p.get("arm"): p for p in PANDAS}
-    lo_r, hi_r = LIMITS["reach_annulus_m"]
+    hi_r = LIMITS["reach_annulus_m"][1]
 
     def foot(u, T, Tr):
         polys = [(v @ T[:3, :3].T + T[:3, 3])[:, :2] for v in outlines[u]]
         if Tr is not None:
             span = far_r["riser_" + u][2]
-            hx, hy = 0.005, 0.02
+            hx, hy = LIMITS["riser_block_xy_m"][0] / 2, LIMITS["riser_block_xy_m"][1] / 2
             for sx in (-0.5, 0.5):
                 cc = np.array([[sx * span - hx, -hy, 0], [sx * span + hx, -hy, 0], [sx * span + hx, hy, 0], [sx * span - hx, hy, 0]])
                 polys.append((cc @ Tr[:3, :3].T + Tr[:3, 3])[:, :2])
@@ -717,20 +820,8 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
         pandas = [pc_of[side]] if side in pc_of else list(PANDAS)
         for pnd in pandas:
             pb = np.array(pnd["pos"][:2])
-            pts = []
-            step = max(1, int(round(LIMITS["grid_m"] / GRID_M)))
-            for i in range(0, nx, step):
-                for j in range(0, ny, step):
-                    xy = np.array([x0 + i * GRID_M, y0 + j * GRID_M])
-                    r = float(np.linalg.norm(xy - pb))
-                    if lo_r + 0.03 <= r <= hi_r - 0.03:
-                        pts.append((abs(r - LIMITS["reach_preferred_m"]) + float(rng.uniform(0.0, 0.03)), xy))
-            pts.sort(key=lambda t: t[0])
-            yaws = [2 * math.pi * k / LIMITS["yaw_steps"] for k in range(LIMITS["yaw_steps"])]
-            off = float(rng.uniform(0, 2 * math.pi))
-            for score, xy in pts:
-                for yw in yaws:
-                    yaw = yw + off
+            for xy in place_points(pb):
+                for yaw in place_turns():
                     Rz = np.eye(4)
                     Rz[:3, :3] = _rotz(yaw)
                     com_w = (Tu0 @ np.append(mass[u][1], 1.0))[:3]
@@ -742,7 +833,7 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
                     allp = np.vstack(polys)
                     if np.any(np.abs(allp[:, 0]) > gx / 2 - bm) or np.any(np.abs(allp[:, 1]) > gy / 2 - bm):
                         continue
-                    if np.max(np.linalg.norm(allp - pb, axis=1)) > hi_r + 0.05:
+                    if np.max(np.linalg.norm(allp - pb, axis=1)) > hi_r + LIMITS["footprint_reach_beyond_m"]:
                         continue
                     mk = _fill(polys, x0, y0, nx, ny)
                     if np.any(mk & occ):
@@ -754,7 +845,6 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
                         mk = mk | hk
                     yield T, Tr, mk, yaw, pnd["name"]
 
-    area = {u: float(np.ptp(np.vstack(outlines[u])[:, 0]) * np.ptp(np.vstack(outlines[u])[:, 1])) for u in kit["loose"]}
     rest, risers, carrier, info, serves, draws_of, refused, units = {}, {}, {}, {}, {}, {}, [], {}
     kept_rc, kept_T = {}, {}
     from .reach import LIMITS_ALL
@@ -765,7 +855,7 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
         refused.append(f)
         units[u] = f
         emit(dict(f, judged=True, passed=False))
-    for u in sorted(kit["loose"], key=lambda x: -area[x]):
+    for u in place_order(kit, outlines):
         if u in skip:
             continue
         t_u = time.process_time()
@@ -818,7 +908,7 @@ def _plan_construct(kit, kit_dir, panda_dir, key, dg, rng, outlines, mass, cands
             elif work:
                 f = construct_finding(u, {"stage": "reach", "closest": {}}, work=work)
             elif not placed_any and any(t.get("ok") for t in tried):
-                f = space_refusal(u)
+                f = space_refusal(u, list(rest), pandas=1 if _side_of(kit, u) in pc_of else len(PANDAS))
             else:
                 f = settle_refusal(u, tried)
             refuse(u, f)

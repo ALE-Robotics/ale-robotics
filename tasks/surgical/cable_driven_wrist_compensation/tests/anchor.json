@@ -1,0 +1,9 @@
+{
+  "metric": "tip_accuracy_score",
+  "direction": "higher",
+  "value": 0.8941192309193438,
+  "full_at": 0.98,
+  "source": "Full reference verification validate-fb62b67b on 2d08ead55a86a9aa98c66e79a5137495f43d6cb9. The authenticated reference receives camera extrinsics. It identifies the instrument and calculates motor commands from calibration images and requests.",
+  "reference_commit": "2d08ead55a86a9aa98c66e79a5137495f43d6cb9",
+  "note": "The admission run and clean validation measured 0.8941192309193438 on the same eight stored instruments and 48 trajectories. The 2% relative allowance for numerical variation gives a review line of 0.876236846301. The task returns the measured score unchanged."
+}

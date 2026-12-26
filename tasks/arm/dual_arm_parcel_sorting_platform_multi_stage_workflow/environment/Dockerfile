@@ -101,9 +101,10 @@ COPY --chmod=0600 requirements.txt /opt/msworks-image/requirements.txt
 RUN chown root:root /opt/msworks-assets && chmod 0700 /opt/msworks-assets \
     && chown -R root:root /opt/msworks-image && chmod 0700 /opt/msworks-image
 # The agent's givens that the assets stage laid out (the Panda model, the catalogue's meshes, the survey pack's
-# pictures) arrive from it root's, with its modes (0755 folders, 0644 files), inside the root-only folder above, as
-# /opt/msworks-image/given: no account but root reaches them; setup.sh copies them into the agent's home. They are
-# copied after the line above, whose recursive change of owner would otherwise store them in its layer a second time.
+# pictures) arrive from that stage owned by root, with the modes it set (0755 folders, 0644 files), inside the
+# root-only folder above, as /opt/msworks-image/given: no account but root reaches them; setup.sh copies them into the
+# agent's home. They are copied after the line above, whose recursive change of owner could otherwise store them in its
+# layer a second time (on a builder that copies a file up to change its owner).
 COPY --from=assets /out/msworks-given /opt/msworks-image/given
 
 # The works service and its facilities (works/: the packages' bytes, as shipped in environment/works/, with the

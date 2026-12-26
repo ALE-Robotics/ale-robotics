@@ -72,6 +72,12 @@
     "spec_hash": "sha256:b2e373ac30ce09736a30a916acb250dc84f4c2678f8c012e2dcc6e31aeda7706"
   },
   {
+    "content_digest": "sha256:8041d2a1344faa308be32cb299a9dfa32ccca75497945cac0d5fc58e708160fe",
+    "since": "2026-12-26T07:41:41Z",
+    "slug": "arm_accuracy_calibration_with_touch_probe",
+    "spec_hash": "sha256:8f4932bc7d491cc05692a4ee7d9e6c20535e2bb354779e7b9769e74cda6f0cd7"
+  },
+  {
     "content_digest": "sha256:23e5645632a1ac1a27f0dd48e121dce3af4180903c2b3ebca787af4cd5b15a5c",
     "since": "2026-12-19T17:55:24Z",
     "slug": "arm_hidden_mechanism_box",
@@ -330,6 +336,12 @@
     "spec_hash": "sha256:a5209933f0fdb657c20d5a095e7110e569df4350fd43a1942bbfc1f29a25ccf5"
   },
   {
+    "content_digest": "sha256:26a34b26a70adec634f6e4c83f34a17c3800b53eb07c8a49ad9d13e84e33cb1a",
+    "since": "2026-12-25T16:17:28Z",
+    "slug": "cable_driven_wrist_compensation",
+    "spec_hash": "sha256:f7b6d400e9edab029b82db6c5fa9bb339493aece9c875349c40b10978e1fa2c2"
+  },
+  {
     "content_digest": "sha256:d1faa753d64160d9689391e208b004f324cdea13d25b652ba65e7c742b242b08",
     "since": "2026-12-19T17:55:24Z",
     "slug": "cable_routing_through_clips",
@@ -582,6 +594,12 @@
     "spec_hash": "sha256:176aff8c9b6bb2b7048d9483a4ebf54cbb338353101e6ded6ef12a4ddd9b9b63"
   },
   {
+    "content_digest": "sha256:0539893beebbf1f9cce51fc8673f5a19773cea4b0dac9527e09acba4a99a5b53",
+    "since": "2026-12-24T07:47:24Z",
+    "slug": "dexterous_tool_catch_and_regrasp",
+    "spec_hash": "sha256:6ad3126e0aba909d3f8af25699ee5e93194cea536fe088aa3480550caef3ef47"
+  },
+  {
     "content_digest": "sha256:e207606e44b634c3cb9b80fb660bdfd276eed8d5be231f6ccdca64c8ecbc2e4f",
     "since": "2026-12-03T23:09:12Z",
     "slug": "driving_safety_supervisor",
@@ -676,6 +694,12 @@
     "since": "2026-11-23T08:13:04Z",
     "slug": "dual_arm_parcel_sorting_on_conveyor",
     "spec_hash": "sha256:38470d93f809b3301a0a236f257639b28822cacfa63902fdfab0febfb432a1aa"
+  },
+  {
+    "content_digest": "sha256:5a3a5757ea5ac82b0185642527a2043eaedb8f3d83d09d6f5d351a4e5a78ef1d",
+    "since": "2026-12-22T21:45:52Z",
+    "slug": "dual_arm_parcel_sorting_platform_multi_stage_workflow",
+    "spec_hash": "sha256:2f14be06941d749705a25dee8353548e7e91d4f235e95b2fba2a7fbc32b85a79"
   },
   {
     "content_digest": "sha256:40eb5a546e7f03b1b9481a5fb20725fa5b0656e6b3cb25f04e0ee00843fc2549",
@@ -972,6 +996,12 @@
     "spec_hash": "sha256:6222d85efac6f26f5080591098aeb1583f9a3287d5d3e0c589502a9ee6757a73"
   },
   {
+    "content_digest": "sha256:5f3a4ea9b101aed42196802167eebb3b603dfdc5c0db041ac92941ca8c3a1cfc",
+    "since": "2026-12-24T07:47:24Z",
+    "slug": "gpu_cluster_break_fix_shift",
+    "spec_hash": "sha256:339569dfeb94ab98ef53fc4fef311d29e4761097cffd3e332ccbf3c1ee40ba32"
+  },
+  {
     "content_digest": "sha256:1a774be3050638bc77edd349db5fd6a614b55f4309edea26402d552f7c22b426",
     "since": "2026-12-19T17:55:24Z",
     "slug": "grocery_shelf_restocking",
@@ -1072,6 +1102,12 @@
     "since": "2026-11-08T07:02:19Z",
     "slug": "hazard_bay_build",
     "spec_hash": "sha256:f46e4001618a22393af73d1a23ac01adb6b6e992fa0c6982c47e3cfafad259de"
+  },
+  {
+    "content_digest": "sha256:b18597ca3534270df60d704b8f9be78197035dec3e636097fa44e7d3b4b79f41",
+    "since": "2026-12-24T05:48:49Z",
+    "slug": "hazmat_room_search_and_containment",
+    "spec_hash": "sha256:0814a5124b991decde8b01157a16b01973557ea6c1896f470ca9aff69bfa86da"
   },
   {
     "content_digest": "sha256:1649ddd426408a96cf00033f7bd949a2572401451fe5e531e023af1548ecb101",
@@ -1498,6 +1534,12 @@
     "since": "2026-11-19T17:19:38Z",
     "slug": "longtail_manipulation_recovery",
     "spec_hash": "sha256:38b19175b3b7233a66d299ab48e844f08b76fad5e43ac42e54577a3ef7b6fd16"
+  },
+  {
+    "content_digest": "sha256:a4e04aa7ab4804e41a1acc57593c607f3fbcbca94e00f31436c05ec507b00094",
+    "since": "2026-12-24T19:19:44Z",
+    "slug": "mixed_box_palletizing",
+    "spec_hash": "sha256:2937b435f6f283c88299064e89d3d42df470632aa4f04700c9525cb7b177f6e6"
   },
   {
     "content_digest": "sha256:53da547bf703b775c5844f5e05011a276da2d9c8bd954a17950b0d518c94a285",
@@ -1962,6 +2004,12 @@
     "spec_hash": "sha256:eb4760a3a5232e9d56a45752e4472d0cab5887213597c7d333359a4b53814df2"
   },
   {
+    "content_digest": "sha256:6afdb6560866084778e4b414bceedd86d6bd0d800fa80026b059f75ae4a6e45e",
+    "since": "2026-12-25T16:24:19Z",
+    "slug": "quadruped_morphology_for_terrain",
+    "spec_hash": "sha256:807e8c8daaedb07af2ad73728f7e12eae061408ea4f519630049de7b4b9fdb27"
+  },
+  {
     "content_digest": "sha256:35450e217e241e3344ff4cb1b7550d352b4139b699ceb389ebb8698025546c15",
     "since": "2026-12-03T05:07:18Z",
     "slug": "quadruped_requirements_replica_from_photos",
@@ -2200,6 +2248,12 @@
     "since": "2026-11-18T03:18:59Z",
     "slug": "racecar_time_trial_on_unseen_track",
     "spec_hash": "sha256:afcc680c0eeca640a9fcaa5afbca8cbf1523686c0feabc9c4be50a0b77036d86"
+  },
+  {
+    "content_digest": "sha256:c4f09f5fc6bc38b06d789aded6b2e8fcee6b05ff206e914703f5c9ebca373cad",
+    "since": "2026-12-25T08:02:42Z",
+    "slug": "restaurant_bussing_during_service",
+    "spec_hash": "sha256:28f226987bb735c24f583c63121f55313e627f51f84454eafd7999d3ce35d764"
   },
   {
     "content_digest": "sha256:dd7ab65d9324047f455a3ac7eae0368243833ac171785cb326fb50039891946a",
@@ -2922,6 +2976,12 @@
     "spec_hash": "sha256:6004fd8830f33fcc8acc35253cf9d02354d00688b61375c1c139e69c05cfcd52"
   },
   {
+    "content_digest": "sha256:31043d1a41f84d52d6c6b51825892203e7c5e6fe1426d814db6dd0c326c214f0",
+    "since": "2026-12-26T08:40:02Z",
+    "slug": "satellite_servicing_refuel",
+    "spec_hash": "sha256:91f3c74f2448cabf19f11ba0337a034d36c0164c0ec7c298a793cda20d3956e8"
+  },
+  {
     "content_digest": "sha256:886d915eec2c7132e7861cb06ab15fa47807b624d621dbc2509298cb56528518",
     "since": "2026-12-19T17:55:24Z",
     "slug": "shoe_lacing_and_boxing",
@@ -2992,6 +3052,12 @@
     "since": "2026-12-04T01:05:52Z",
     "slug": "swarm_uwb_cooperative_localization",
     "spec_hash": "sha256:0cd9a5c4fe6c01ef8b613db177188cdfb9d5d2248ed2a2e4d187c99774aed35e"
+  },
+  {
+    "content_digest": "sha256:e2baed11ca482a03b04038f1064126bb3c5a88c3f05b240438db24a4585a503c",
+    "since": "2026-12-26T08:19:31Z",
+    "slug": "tactile_inhand_reorientation_unknown_mass",
+    "spec_hash": "sha256:71b5c1b66edd2e21ca3d1cb07e2781c741e7f7646c5c56b0eed5aa2dc7443da6"
   },
   {
     "content_digest": "sha256:68fa65a9c10418b4c6764722c964010cbd37483e8fed52e923012c3d687a3bb4",
@@ -3388,5 +3454,17 @@
     "since": "2026-11-01T19:12:18Z",
     "slug": "visual_low_level_flight_control",
     "spec_hash": "sha256:3e40de5802d358684778ed2c61632f886a58cbb8f7c1cb490443c9688b84f478"
+  },
+  {
+    "content_digest": "sha256:f38803dafdef2cdd05081bb6c0ef41c7159aa382a3d916ea190adb5ced789368",
+    "since": "2026-12-25T06:34:58Z",
+    "slug": "workzone_lane_map_update",
+    "spec_hash": "sha256:db53845e611c2b1934d85771c344e0d3e34b1220663606bdd32a8d34154c82fb"
+  },
+  {
+    "content_digest": "sha256:f5f143d4ae4cb3835e5cb4570465551e1a945fee52f4bb2cf734e6c4b3444c84",
+    "since": "2026-12-26T09:49:28Z",
+    "slug": "yam_multi_object_precision_tossing",
+    "spec_hash": "sha256:abc013bf37b6438a4b3af41937b7061a2e60cde914a5e9683a1699033675ef78"
   }
 ]

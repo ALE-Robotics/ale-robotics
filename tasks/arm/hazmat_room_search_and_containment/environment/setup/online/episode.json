@@ -1,0 +1,8 @@
+{
+  "format": "arb-online-record/1",
+  "task": "hazmat_room_search_and_containment",
+  "episode": "graded-lab-1",
+  "seed_sha256": "e4b229017bdaee2fbb262c9b48a1363b060bd75c60b626e04baec3f1c92ad71d",
+  "seed": 17297742015478086093,
+  "oracle_token_sha256": "4fbde36b8d2a52bbfdc60071f8d73341aa197b24222b5e88c0c7326b40e44166"
+}

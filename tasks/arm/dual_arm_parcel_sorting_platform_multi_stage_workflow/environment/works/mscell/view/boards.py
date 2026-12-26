@@ -1,7 +1,7 @@
 """The cell's datum boards (physical facts the cell manual documents) and how they are attached to the render twin.
 
 BENCH_BOARD    a checkerboard printed on the bench top (cols x rows squares, square size, centre, yaw)
-FIXTURE_BOARD  a checkerboard plate on the bench beside the fixture
+FIXTURE_BOARD  a checkerboard plate on the bench behind the fixture, beside the bench board
 HAND_PLATE     a checkerboard plate on each Panda's hand (its pose in the hand frame)
 `board_ref` makes a render-layer scale reference of a board; `attach_ref` adds it to an MjSpec body (visual only).
 """
@@ -10,8 +10,11 @@ import numpy as np
 __all__ = ["BENCH_BOARD", "FIXTURE_BOARD", "HAND_PLATE", "board_ref", "attach_ref"]
 
 BENCH_BOARD = {"cols": 9, "rows": 6, "square_mm": 20.0, "pos": [0.46, 0.0, 0.0], "yaw_deg": 90.0, "thickness_mm": 3.0}
-# the fixture board: `gap_m` beyond the robot's footprint grown by the bench plan's fixture margin
-FIXTURE_BOARD = {"cols": 5, "rows": 4, "square_mm": 10.0, "margin_mm": 4.0, "thickness_mm": 2.0, "gap_m": 0.01}
+# the fixture board: `gap_m` beyond the robot's footprint grown by the bench plan's fixture margin, `side_m` towards the
+# cell's +y from the fixture's y: beside the bench board for every design and every draw of the fixture (half the bench
+# board's plate across y 0.110 m, the draw 0.010 m, half the fixture board's plate across y 0.029 m), so that no board's
+# printed face lies in the plane of another where they would overlap
+FIXTURE_BOARD = {"cols": 5, "rows": 4, "square_mm": 10.0, "margin_mm": 4.0, "thickness_mm": 2.0, "gap_m": 0.01, "side_m": 0.155}
 HAND_PLATE = {"cols": 5, "rows": 4, "square_mm": 7.0, "margin_mm": 3.0, "thickness_mm": 1.5,
               "pos_in_hand_m": [-0.0335, 0.050, 0.020], "normal_in_hand": [-1.0, 0.0, 0.0], "cols_along_in_hand": [0.0, 1.0, 0.0]}
 

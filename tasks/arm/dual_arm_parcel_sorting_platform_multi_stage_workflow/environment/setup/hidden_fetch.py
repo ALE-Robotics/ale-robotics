@@ -25,16 +25,17 @@ bytes.
 
 The download: one request per try, made as the task's `environment/fetch_assets.py` makes its own (the library's
 opener, no header of its own; a redirect is followed); at most 5 tries with waits of 5, 10, 15 and 20 s between them;
-each try's socket timeout is 120 s or the time left to the deadline, whichever is less, and so is every wait; one
-deadline of 600 s from the start, checked before each try and each wait and inside the read loop. The deadline bounds
-the waits between tries and each read of the archive's bytes from the answer that carries them (each such read has
-the time left as its timeout). It bounds no other step of a try: name resolution (the standard library gives it no
-timeout), the connection to each of the host's addresses in turn with its TLS handshake, the response headers, the
-body of a redirect's answer (the library reads it before it follows the redirect) and the framing lines of a chunked
-answer (its size lines and trailer) have the try's or the read's timeout per read only, so a server that sends them
-slowly is not stopped by the deadline: the engine's limit on the setup bounds those cases, and their outcome is the
-engine's time-out of the setup, not this script's one-line failure. No session starts without the store in any of
-them.
+each try's socket timeout is 120 s or the time left to the deadline, whichever is less, and a wait is cut to the time
+left; one deadline of 600 s from the start, checked before each try and each wait and inside the read loop. The
+deadline bounds the waits between tries and each read of the archive's bytes from the answer that carries them (each
+such read has 120 s or the time left as its timeout, whichever is less). It bounds no other step of a try. Name
+resolution has no timeout (the standard library gives it none). The connection to each of the host's addresses in turn
+has the try's timeout, and so has the TLS handshake after it, as a whole. The response headers, the body of a
+redirect's answer (the library reads it before it follows the redirect) and the framing lines of a chunked answer (its
+size lines and trailer) have the try's or the read's timeout per read only, so a server that sends them slowly is not
+stopped by the deadline. Such a server and a slow name resolution are bounded by the engine's limit on the setup, with
+the engine's time-out of the setup as the outcome, not this script's one-line failure. No session starts without the
+store in any of these cases.
 """
 
 import argparse

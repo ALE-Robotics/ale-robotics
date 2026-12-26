@@ -1,0 +1,5 @@
+# Round-three reference calibration
+
+Protocol declared before these measurements. The reference controller, scene and success predicates are unchanged. Standard scoring increases from 8 to 32 fresh layouts (416 pieces). The verification timeout scales from 7,500 to 30,000 seconds to preserve the per-layout allowance for controllers using their full 15-second response deadline.
+
+Run four independent oracle episodes with anchor value unset, no retries, retaining every result and ordering them by provision start. The first result sets the recorded value. If the maximum minus minimum completion fraction exceeds 0.03, double the layout count and repeat all four measurements, retaining the preceding batch as evidence. Set the review line to the minimum completion fraction minus 0.02 (two percentage points of cross-machine margin), and full_at to that line divided by the recorded value. Do not change the controller or success predicates based on calibration. Run an independent final gate with the recorded anchor; retain a failed gate as evidence and investigate rather than retrying until a favorable draw.

@@ -203,6 +203,7 @@ class CellEpisode(object):
         self.tick_count = 0
         self.events_log = []
         self.violations = []
+        self._watch_last = {}            # {pair of bodies: the time of its last record as a link's press}
         self.illegal_calls = 0
         self.calls = {}
         self.step_calls = 0
@@ -341,9 +342,12 @@ class CellEpisode(object):
                 if ca == 1 and (cb in (4, 5) or (cb in (1, 2) and self.geom_owner.get(gb) != self.geom_owner.get(ga))):
                     self.dmg["max_link_force_N"] = max(self.dmg["max_link_force_N"], fn)
                     if fn > thr:
-                        what = "panda_contact:%s:%s:%.0fN" % (m.body(m.geom_bodyid[ga]).name, m.body(m.geom_bodyid[gb]).name, fn)
-                        last = self.violations[-1] if self.violations else None
-                        if last is None or last["t"] < d.time - WATCH_RECORD_S or last["what"].split(":")[1:3] != what.split(":")[1:3]:
+                        na, nb = m.body(m.geom_bodyid[ga]).name, m.body(m.geom_bodyid[gb]).name
+                        what = "panda_contact:%s:%s:%.0fN" % (na, nb, fn)
+                        pair = (min(na, nb), max(na, nb))
+                        t_last = self._watch_last.get(pair)
+                        if t_last is None or t_last < d.time - WATCH_RECORD_S:
+                            self._watch_last[pair] = float(d.time)
                             self.violations.append({"t": float(d.time), "what": what, "force_N": fn})
                             events.append("safety:" + what)
                 if ca == 2 and cb == 4:
@@ -472,7 +476,7 @@ class CellEpisode(object):
                         "modes": ["joint", "cartesian"], "per_robot": True},
             "cameras": cams, "camera_budget_frames": int(self.cfg["camera_budget_frames"]),
             "bench": {"size_xy_m": list(BENCH_XY), "top_z_m": 0.0,
-                      "fixture": "the base unit at about (0, 0) m (+-10 mm), the robot frame turned 180 deg about the vertical, %.3f m above the bench" % self._frame_z()},
+                      "fixture": "the origin of the robot frame at about (0, 0) m (+-10 mm), the robot frame turned 180 deg about the vertical, %.3f m above the bench" % self._frame_z()},
             "budgets": {"sim_time_cap_s": float(self.cfg["sim_cap_s"]), "max_ticks_per_step": int(self.cfg["max_ticks_per_step"]),
                         "camera_frames": int(self.cfg["camera_budget_frames"])},
             "safety": {"panda_force_N": float(self.cfg["safety"]["panda_force_N"]), "part_speed_m_s": float(self.cfg["safety"]["part_speed_m_s"]),

@@ -11,6 +11,12 @@
 #
 # scripts/task_cards.py checks every card (CI); docs/task-cards.md has the rules.
 
+[arm_accuracy_calibration_with_touch_probe]
+title = "Calibrate six arms with a touch probe"
+summary = "Use probe and camera measurements to predict tool and camera positions and program each arm to reach eight bores when cold, when warm and after service."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [arm_hidden_mechanism_box]
 title = "Open puzzle boxes with hidden interlocks"
 summary = "A Franka Panda must open four wooden puzzle boxes whose lids are held by hidden interlocks, learning each mechanism through a limited number of lab trials."
@@ -113,6 +119,12 @@ summary = "Write the fallback controller of a mobile Panda: from the exact state
 platforms = ["arm"]
 stages = ["behavior"]
 
+[mixed_box_palletizing]
+title = "Palletize mixed cartons as they arrive"
+summary = "Write a controller for a vacuum-gripper arm that stacks incoming cartons so every carton in each order survives handling and a final tilt test."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [novel_object_6dof_grasp_detection]
 title = "Detect grasps on objects never seen before"
 summary = "Improve a 6-DoF parallel-jaw grasp detector that works from one RGB-D frame of a cluttered table, scored on objects it has never seen."
@@ -191,6 +203,18 @@ summary = "Lace pairs of children's sneakers criss-cross, box them and send them
 platforms = ["arm"]
 stages = ["behavior"]
 
+[hazmat_room_search_and_containment]
+title = "Move hazardous carriers to a store with a Panda"
+summary = "Find two or three spill-prone carriers hidden in a lab with a mobile Panda, move them to a store across the yard and put each into the vessel of its class; a trolley stands ready."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[yam_multi_object_precision_tossing]
+title = "Toss parts into place with two YAM arms"
+summary = "Program two YAM arms to use four RGB-D views to grasp and throw thirteen pieces into matching bins, onto posts and into fitted receivers."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [driving_safety_supervisor]
 title = "Supervise a self-driving car for safety"
 summary = "Watch an automated car's camera and planner, let the planner drive while it is safe and take over when it is not, on hidden CARLA routes."
@@ -263,11 +287,23 @@ summary = "Write, from the documents alone, the grip controller with which a fou
 platforms = ["hand"]
 stages = ["control"]
 
+[tactile_inhand_reorientation_unknown_mass]
+title = "Reorient unseen parts in a tactile hand"
+summary = "Program a 16-DoF LEAP hand to turn small machined parts — each with its own hidden mass and friction — through four target orientations in the cup, from fingertip tactile pads and a wrist camera."
+platforms = ["hand"]
+stages = ["behavior"]
+
 [dexterous_hand_robot_description_from_photos]
 title = "Write the MuJoCo model of a four-digit hand"
 summary = "Write the MJCF and calibration file of one as-built four-digit robot hand from eleven photographs and its servo read-outs, so that pinches planned on the model land on the real hand."
 platforms = ["hand"]
 stages = ["robot-description"]
+
+[dexterous_tool_catch_and_regrasp]
+title = "Catch and regrasp tools with an Allegro hand"
+summary = "Program an Allegro hand on a Panda arm to catch four kinds of tools and shift each into the requested grip with its working end up."
+platforms = ["hand"]
+stages = ["behavior"]
 
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
@@ -278,6 +314,12 @@ stages = ["behavior"]
 [furniture_assembly_from_drawings]
 title = "Assemble a bookcase with two humanoids"
 summary = "Program two Unitree G1 humanoids to build a flat-pack bookcase exactly as its drawings show and stand it where the floor plan says."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
+[gpu_cluster_break_fix_shift]
+title = "Repair GPU servers on a night shift"
+summary = "Program a Unitree G1 to diagnose faults, repair servers and optical links, and document its work while a training cluster stays online."
 platforms = ["humanoid"]
 stages = ["behavior"]
 
@@ -310,6 +352,12 @@ title = "Write a humanoid's model and calibration"
 summary = "Correct the maker's model file of a 25-actuator humanoid to one unit as crated and write its calibration, from the unit's build and calibration records, the maker's design and the lab's notes."
 platforms = ["humanoid"]
 stages = ["robot-description"]
+
+[restaurant_bussing_during_service]
+title = "Clear and reset tables during lunch service"
+summary = "Program a Unitree G1 to clear tables as diners leave, clean spills, set places and deliver used dishes to the kitchen without disturbing guests."
+platforms = ["humanoid"]
+stages = ["behavior"]
 
 [quadruped_cad_design_from_photos]
 title = "Model a quadruped in CAD"
@@ -395,6 +443,18 @@ summary = "Write the autonomous program of a cabin free-flyer that finds a block
 platforms = ["space"]
 stages = ["behavior"]
 
+[cable_driven_wrist_compensation]
+title = "Compensate a surgical robot's cable-driven wrist"
+summary = "Write a program that calibrates each newly mounted dVRK needle driver from its endoscope video and motor log, then sends the motor commands that put its jaw tips where asked."
+platforms = ["surgical"]
+stages = ["control"]
+
+[satellite_servicing_refuel]
+title = "Capture and refuel a tumbling satellite"
+summary = "Write a controller for a free-floating spacecraft to capture a tumbling satellite, open its fuel port, transfer fuel and reseat both caps without damaging the seals."
+platforms = ["space"]
+stages = ["behavior"]
+
 [hazard_bay_build]
 title = "Rebuild a hazard bay, design and run its fleet"
 summary = "Rebuild a plant's hazard bay in Isaac Sim from photos, design a fleet of flying and ground robots from a catalog, and program it through the job."
@@ -472,3 +532,15 @@ title = "Calibrate a warehouse robot's sensors from logs"
 summary = "Write a program that recovers a warehouse robot's camera and IMU mounts, sensor clocks and IMU biases from its driving logs, and flags faulty stretches, on robots it has never seen."
 platforms = ["ground"]
 stages = ["robot-description"]
+
+[workzone_lane_map_update]
+title = "Update a lane map through roadworks"
+summary = "Reconstruct drivable lane connections and centerlines from overlapping inspection images of temporary roadworks."
+platforms = ["ground"]
+stages = ["environment"]
+
+[quadruped_morphology_for_terrain]
+title = "Design a quadruped's body for rough terrain"
+summary = "Choose a quadruped's body, actuators, leg lengths and feet from a parts catalog and write its robot description, so a fixed gait crosses steps, ramps, rubble and pipes within budget and mass limits."
+platforms = ["quadruped"]
+stages = ["hardware-design"]

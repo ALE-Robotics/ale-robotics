@@ -111,6 +111,7 @@ def check_bom_sketch(bom, sk, cat, std):
     if not isinstance(mt, dict) or _vec(mt.get("xyz")) is None or _num(mt.get("yaw_deg")) is None:
         items.append(_item("sketch.mount", False, "sketch.json: mount needs xyz (3 finite numbers) and yaw_deg"))
     prefix = {"left": "l", "right": "r"}
+    refused = {"joints": set(), "end_effectors": set()}      # the BOM's entries that an item below refuses
     for arm, A in arms.items():
         js = A.get("joints")
         if not isinstance(js, list) or not all(isinstance(j, dict) for j in js):
@@ -155,12 +156,15 @@ def check_bom_sketch(bom, sk, cat, std):
             mid = bom["joints"].get(j.get("name")) if isinstance(j.get("name"), str) else None
             ok = isinstance(mid, str) and mid in jm
             if not ok:
+                if isinstance(j.get("name"), str):
+                    refused["joints"].add(j["name"])
                 items.append(_item("bom.%s" % gateutil_safe(j.get("name")), False, "bom.json: joint %s has %r, not a joint module of the catalogue" % (j.get("name"), mid)))
             elif k > 0:
                 # every module but the first joint's (which may sit on the base) moves with the arm
                 msum += float(jm[mid]["figures"]["mass_kg"])
         e = bom["end_effectors"].get(arm)
         if not isinstance(e, str) or e not in ee:
+            refused["end_effectors"].add(arm)
             items.append(_item("bom.%s_end_effector" % arm, False, "bom.json: arm %s end effector %r is not in the catalogue" % (arm, e)))
         else:
             msum += float(ee[e]["figures"]["mass_kg"])
@@ -169,7 +173,15 @@ def check_bom_sketch(bom, sk, cat, std):
                            % (arm, est, msum)))
     for j in bom["joints"]:
         if not any(j == jj.get("name") for A in arms.values() for jj in (A.get("joints") if isinstance(A.get("joints"), list) else []) if isinstance(jj, dict)):
+            refused["joints"].add(j)
             items.append(_item("bom.%s" % gateutil_safe(j), False, "bom.json: joint %s is not in the sketch" % j))
+    # an entry that is no string and that no item above refuses (an extra entry of end_effectors): the BOM of a passed
+    # review holds strings only
+    loose = ["%s.%s" % (part, gateutil_safe(k)) for part in ("joints", "end_effectors") for k, v in bom[part].items()
+             if not isinstance(v, str) and k not in refused[part]]
+    if loose:
+        items.append(_item("bom.entries", False, "bom.json: " + "; ".join("%s must be a string" % k for k in loose[:3])
+                           + ("; and %d more" % (len(loose) - 3) if len(loose) > 3 else "")))
     park = sk.get("park")
     park = park if isinstance(park, dict) else {}
     for arm, A in arms.items():

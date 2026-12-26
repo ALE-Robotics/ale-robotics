@@ -1,0 +1,425 @@
+{
+ "stage": "rehearsal",
+ "recorded_utc": "2026-12-19T20:08:11Z",
+ "image": "sha256:5ac64e94605e017fadfe65ffff2895084d9cc3125ed98a89a7c5ba7d8956bcef",
+ "rule_sha256": "3f45405b71164696800794d41c928c72dc62251ca4411da31ab131dda4c77f80",
+ "blocks": [
+  {
+   "name": "v3_rehearsal_1.json",
+   "sha256": "e1def9aa3c2cf7d5d3cf8f77df08ceec2da1122e270d7918077bd54af9686d90",
+   "commit": "a7bc41b329066ee9bd6a2fe02760b85606b5b4ad"
+  },
+  {
+   "name": "v3_rehearsal_2.json",
+   "sha256": "f713e594d0dbd4bb9c2e52d8c2dc0cac22ecdcd77a83afb31d2d9752065cdead",
+   "commit": "72d32db1c89a5145f54bea74e2f90c79e2d6e5a3"
+  }
+ ],
+ "summary": {
+  "drawn": {
+   "count": 6,
+   "features": {
+    "objects": {
+     "80": 2,
+     "96": 2,
+     "104": 1,
+     "72": 1
+    },
+    "items": {
+     "50": 2,
+     "70": 2,
+     "80": 1,
+     "40": 1
+    },
+    "broken": {
+     "0": 3,
+     "4": 1,
+     "2": 1,
+     "1": 1
+    }
+   }
+  },
+  "admitted": {
+   "count": 4,
+   "features": {
+    "objects": {
+     "80": 1,
+     "96": 1,
+     "104": 1,
+     "72": 1
+    },
+    "items": {
+     "50": 1,
+     "70": 1,
+     "80": 1,
+     "40": 1
+    },
+    "broken": {
+     "0": 2,
+     "2": 1,
+     "1": 1
+    }
+   }
+  },
+  "rejected": {
+   "count": 2,
+   "features": {
+    "objects": {
+     "80": 1,
+     "96": 1
+    },
+    "items": {
+     "50": 1,
+     "70": 1
+    },
+    "broken": {
+     "0": 1,
+     "4": 1
+    }
+   }
+  },
+  "retained": {
+   "count": 3,
+   "features": {
+    "objects": {
+     "80": 1,
+     "96": 1,
+     "104": 1
+    },
+    "items": {
+     "50": 1,
+     "70": 1,
+     "80": 1
+    },
+    "broken": {
+     "0": 2,
+     "2": 1
+    }
+   }
+  },
+  "excluded": {
+   "count": 3,
+   "features": {
+    "objects": {
+     "80": 1,
+     "96": 1,
+     "72": 1
+    },
+    "items": {
+     "50": 1,
+     "70": 1,
+     "40": 1
+    },
+    "broken": {
+     "0": 1,
+     "4": 1,
+     "1": 1
+    }
+   }
+  }
+ },
+ "selected": [
+  [
+   1,
+   1
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   2
+  ]
+ ],
+ "mean": 0.5984189992473318,
+ "rows": [
+  {
+   "geometry": "0da340eefda7c32a0a649ca5c205178ea445935a59021b35e15125e0a6eb7b21",
+   "duplicate": false,
+   "objects": 80,
+   "index": 1,
+   "block": 1,
+   "end_reason": "finish",
+   "simulated_seconds": 3938.12,
+   "score": 0.7370352634110136,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 4.1404,
+    "spill": 2.0,
+    "dish_return": 0.78,
+    "closing": 0.7
+   },
+   "frames": {
+    "ceiling_sw": [
+     255,
+     418210
+    ],
+    "ceiling_nw": [
+     255,
+     403810
+    ],
+    "ceiling_center": [
+     255,
+     544677
+    ],
+    "ceiling_service": [
+     233,
+     469583
+    ],
+    "head": [
+     254,
+     299169
+    ]
+   },
+   "elapsed": 977.71,
+   "safety_causes": [],
+   "items": 50,
+   "broken": 0,
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "6db41577529cc3a8e247e67bae32867f5ebd045a94410d430a7254c42f197bd7",
+   "duplicate": false,
+   "objects": 80,
+   "index": 2,
+   "block": 1,
+   "end_reason": "finish",
+   "simulated_seconds": 4050.51,
+   "score": 0.46572235348583135,
+   "safe": false,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "tables": 3.5072,
+    "spill": 1.75,
+    "dish_return": 0.4,
+    "closing": 0.0
+   },
+   "frames": {
+    "ceiling_sw": [
+     255,
+     415701
+    ],
+    "ceiling_nw": [
+     245,
+     408838
+    ],
+    "ceiling_center": [
+     253,
+     544224
+    ],
+    "ceiling_service": [
+     255,
+     469506
+    ],
+    "head": [
+     228,
+     297914
+    ]
+   },
+   "elapsed": 1444.6,
+   "safety_causes": [
+    "struck:napkin_T1S",
+    "struck:knife_T8N"
+   ],
+   "items": 50,
+   "broken": 0,
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "b5cf1eae30ba52281ef49819b5901b10bf4160425562938553b39f6087ae84fd",
+   "duplicate": false,
+   "objects": 96,
+   "index": 3,
+   "block": 1,
+   "end_reason": "finish",
+   "simulated_seconds": 4072.52,
+   "score": 0.32232823993337006,
+   "safe": false,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "tables": 2.4876,
+    "spill": 1.75,
+    "dish_return": 0.5857,
+    "closing": 0.4
+   },
+   "frames": {
+    "ceiling_sw": [
+     255,
+     417109
+    ],
+    "ceiling_nw": [
+     255,
+     410857
+    ],
+    "ceiling_center": [
+     255,
+     546669
+    ],
+    "ceiling_service": [
+     255,
+     469662
+    ],
+    "head": [
+     251,
+     298328
+    ]
+   },
+   "elapsed": 2415.29,
+   "safety_causes": [
+    "struck:rollup_11"
+   ],
+   "items": 70,
+   "broken": 4,
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "c73856230cb0b883a48befa4aad5ba69fcf88f59089e0ec2e564930621702d19",
+   "duplicate": false,
+   "objects": 96,
+   "index": 1,
+   "block": 2,
+   "end_reason": "finish",
+   "simulated_seconds": 4008.65,
+   "score": 0.6535743709597494,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 3.4,
+    "spill": 1.75,
+    "dish_return": 0.6857,
+    "closing": 0.7
+   },
+   "frames": {
+    "ceiling_sw": [
+     243,
+     416142
+    ],
+    "ceiling_nw": [
+     255,
+     408495
+    ],
+    "ceiling_center": [
+     255,
+     543919
+    ],
+    "ceiling_service": [
+     242,
+     469565
+    ],
+    "head": [
+     255,
+     298616
+    ]
+   },
+   "elapsed": 1067.55,
+   "safety_causes": [],
+   "items": 70,
+   "broken": 0,
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "e65c31cff082e9ab65bc8b7c8633d6d1e93859be906880983d00a08b476f24ad",
+   "duplicate": false,
+   "objects": 104,
+   "index": 2,
+   "block": 2,
+   "end_reason": "finish",
+   "simulated_seconds": 4029.4,
+   "score": 0.4046473633712326,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 2.634,
+    "spill": 2.0,
+    "dish_return": 0.5125,
+    "closing": 0.4
+   },
+   "frames": {
+    "ceiling_sw": [
+     235,
+     420116
+    ],
+    "ceiling_nw": [
+     243,
+     411097
+    ],
+    "ceiling_center": [
+     255,
+     542535
+    ],
+    "ceiling_service": [
+     255,
+     472202
+    ],
+    "head": [
+     243,
+     298828
+    ]
+   },
+   "elapsed": 1228.59,
+   "safety_causes": [],
+   "items": 80,
+   "broken": 2,
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "30cfe9be543e0712a262103a690c5ba42a38aa6eb48324d24670ec782ba56c1c",
+   "duplicate": false,
+   "objects": 72,
+   "index": 3,
+   "block": 2,
+   "end_reason": "finish",
+   "simulated_seconds": 3169.01,
+   "score": 0.7530118081969744,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "tables": 4.3801,
+    "spill": 2.0,
+    "dish_return": 0.95,
+    "closing": 0.7
+   },
+   "frames": {
+    "ceiling_sw": [
+     237,
+     416215
+    ],
+    "ceiling_nw": [
+     255,
+     406404
+    ],
+    "ceiling_center": [
+     255,
+     543957
+    ],
+    "ceiling_service": [
+     255,
+     469779
+    ],
+    "head": [
+     233,
+     299576
+    ]
+   },
+   "elapsed": 906.98,
+   "safety_causes": [],
+   "items": 40,
+   "broken": 1,
+   "kept": false,
+   "reason": "surplus"
+  }
+ ]
+}

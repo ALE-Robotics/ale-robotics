@@ -351,9 +351,15 @@ answer): `fctx.last_fault_outcome` after its own `fctx.fault(...)` (`"void"`, `"
 nothing was in progress), and the restart context of its next process, `fctx.restart["fault"]` (`{"code", "outcome",
 "stage", "attempt", "seq", "t_session_s"}`), which also covers a fault the works counted when its process died
 (section 4). The live run's gate is reported by the facility at the run's end as usual; the verifier takes it (or
-scores the sealed shifts through `score_deployment` when the session ended first) and reports `works_faults_charged`.
+scores the sealed shifts through `score_deployment` when a run that was charged left no gate) and reports
+`works_faults_charged`.
 A void fault of the deployment (the first two) makes its attempt void as in every stage: the facility charges a new
-attempt and leaves the shift out. A charged setup fault of the deployment charges no attempt (the `fault` line alone).
+attempt and leaves the shift out. Where no new attempt is charged (the works refuse a charge in the last
+`close_margin_s` of the session, or the session ends before one is asked for) there is no gate line, and the verifier
+scores the run's sealed shifts in the same way: a fault costs the shift it ended, never the shifts already served; the
+shifts not served because the facility stayed down count as zero. A fault met with no attempt in progress is not
+counted, so the verifier bounds what such faults leave out: at most `FAULT_LIMIT` shifts of a run, every further one
+counts as it stood. A live run never charged scores 0. A charged setup fault of the deployment charges no attempt (the `fault` line alone).
 
 **Faults of a plugin's own declarations** (`plugin_error`: a `ctx.child` / `fctx.child` call of a program the plugin did
 not declare in the real regime, one beyond its declared `child_wall_s` or below its declared `child_limits`; the works
@@ -423,7 +429,7 @@ cannot stay up from an error of the task into charges against the agent.
 less the void attempts and free setup faults) and `setup_fault`. A stage
 counts by its passing gate, whatever faults came before it. The verdict's metrics carry `works_faults`,
 `works_faults_charged`, `works_fault_shifts`, `works_setup_faults_free`, `works_setup_faults_charged`,
-`session_begun`, `episode_clean`, one count per fault class `fault_class_<code>` for every code of
+`session_begun`, `episode_clean`, `gates_with_child_limit` (section 16), one count per fault class `fault_class_<code>` for every code of
 `machine.FAULT_CLASSES` (void, charged and chain-closing lines alike; 0 when none), and per stage
 `stage_NN_<key>_void`, `stage_NN_<key>_charged`.
 
@@ -597,8 +603,10 @@ at the stage the chain stood at; without one, the session's end (the stages as t
 
 The ledger's tail: an unterminated last line is dropped as never acknowledged (metric `ledger_tail_dropped`); the
 sealed record may lag the ledger by one line (its `last_mac` must equal that line's MAC) or lead it by one (its
-`prev_mac` must equal the ledger's last MAC). The episode: the service is started with `--episode-id
-"$ALE_EPISODE_ID"` (the engine puts the episode id into the sandbox's environment, so the setup sees it); the ledger's
+`prev_mac` must equal the ledger's last MAC). The episode: the service is started with the
+id in its environment, `ALE_EPISODE_ID` (the engine puts the episode id into the sandbox's environment, so the setup
+sees it), beside the configuration's path, `MSWORKS_CONFIG`: neither stands on the command line, which every account
+can read (`--config` and `--episode-id` name them for tests; with `--config` the environment is not read); the ledger's
 last service start names it; when both it and the verifier's `episode_id` are given they must be equal (metric
 `episode_bound`); a ledger without an id is noted in the diagnostic and the record says `episode_binding: none`.
 
@@ -629,8 +637,9 @@ the development regime (`require_regime="dev"`) the child runs as the verifier's
 `recompute(vctx)` returns `{"passed", "q", "items"}` like `run_gate`, and optionally `"metrics": {name: number}`:
 they are copied into the verdict's metrics with the stage's prefix (`stage_07_behavior_live_replay_equal`). `score_deployment(vctx)` (the deployment stage's
 module) returns `{"q", "passed", "metrics": {name: float}, "reason"}`: in mode program it grades the frozen program
-(`vctx.snapshot_dir`); in mode live it is called only when the live run left no gate (the session ended during it) and
-may read the facility's sealed files. With `pass_at` set the progress record's `passed` of the deployment is
+(`vctx.snapshot_dir`); in mode live it is called only when a live run that was charged left no gate (the session ended
+during it, or a fault of the works made its attempt void and none was charged after it; `vctx.attempt` is the last
+one charged) and may read the facility's sealed files. With `pass_at` set the progress record's `passed` of the deployment is
 `q >= pass_at`; its q counts in the reward whenever every earlier stage passed.
 
 Score: `reward = (1 - w) * mean(q_1 .. q_{N-1}) + w * q_N` with `w = score.deployment_weight` and `q_k = 0` for every
@@ -749,8 +758,9 @@ the freeze's rules and caps, deliveries, the session clock and its windows, the 
 deadline, the client's command line. Every number in it is read from the constant it states (`manual.bindings()`;
 `tests/test_manual.py` binds them).
 Where the table holds a stage of kits whose entry names `modes`, the manual also prints: in that stage's row and
-in its section one rule of what a kit costs (a kit counts when its run begins, by the facility call of
-`machine.MODE_BY`; the works put kit 1 on the bench at the pass of the stage before, another at every later
+in its section one rule of what a kit costs (a kit is counted from the moment the works begin to make it, and leaves the
+count only when a new release replaces it before its run begins, by the facility call of `machine.MODE_BY`, or when a
+fault of the works voids it; the works put kit 1 on the bench at the pass of the stage before, another at every later
 release and at `order_kit()`; the kit on the bench is in `attempts_counted` until a release replaces it
 before its run began), that the stage needs no hand-in (its submit only freezes the folder for the record),
 what follows a void kit (it is not counted; the works make the next one, a kit like every other, in
@@ -1030,7 +1040,10 @@ launcher's own exit codes: 93 launcher_failed, 94 program_missing / exec_failed,
   fault the gate line (the deployment: its charged `fault` line). The verdict sums them over gate and fault lines, so
   `session_child_works_ends` equals the service log's `child_works_end` lines of attempts. A gate line run on a submit
   also holds the published limits that ended its children (`detail.child_limit`). A gate line with `child_limit` is not re-computed (its snapshot's digest is still checked):
-  the session's limit finding stands (metric `recompute_skipped_limit`, per stage too).
+  the session's limit finding stands (metric `recompute_skipped_limit`, per stage too). The metric
+  `gates_with_child_limit` counts every gate line of the session with `child_limit`, passed or not, and the diagnostic
+  names the number when it is not 0: measurements that did not complete, which are findings, not faults of the works
+  (`episode_clean` and the score do not read it).
 * A re-computation agrees when `|q - q_ledger| <= score.q_tolerance` (0.02; the configuration may set 0 to 0.1); the
   ledger's `passed` and q then stand. A larger difference is `recompute_mismatch`, an error of the task.
 * The verifier compares the sha256 of the configuration it reads with every `service_start`'s
@@ -1186,7 +1199,7 @@ works write the kit's `mode` line `{attempt: n, detail: {mode: live, by: start, 
 attempt, recorded: true, already: false}`; a second call for the same kit answers `already: true` and writes nothing
 (the line never changes); a stage that records no runs writes nothing and answers `recorded: false`. (4) Only then
 does the cell build and serve the run. So the ledger holds, before anything of the run exists, the kit's line and
-its mode line; a kit's layout is never seen before the kit counts. Refused: `not_on_the_bench` (not the kit in
+its mode line; a kit's layout is never seen before the kit's run is recorded. Refused: `not_on_the_bench` (not the kit in
 progress), `release_in_review` (a release under its gate will replace this kit: it begins no run now, nothing was
 charged; it begins again only if the release fails), `practice_running`, `manufacturing`, `window_closed`,
 `session_over`, `not_open`, `works_fault_closed`, `bad_params` (a call that names any other way of beginning); a
