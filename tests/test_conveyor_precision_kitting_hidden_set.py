@@ -9,7 +9,7 @@ TASK = Path(__file__).resolve().parents[1] / "tasks/arm/conveyor_precision_kitti
 PINS = {
     "environment/cell/cpk_env.py": "089f03169ba33c6a1b9824674d72c937f6eac630b385c5e82bb875e66e26cf94",
     "environment/practice_service/practiced.py": "189ca63965296cf154e9b40e659d92aae6284e847718b5bb7178c38964dfd019",
-    "environment/setup/payload/practice/run_practice.py": "e0b5e991d3b013e0698b590c19c0f7b87cdd72bd9b0d1bf7bdadc95fcfbe5313",
+    "environment/setup/payload/practice/run_practice.py": "af83009cf5e5a1c7caae4a4bd3c71fdfb051e93fe89ebdc277655974b2dddef8",
     "tests/cpk_env.py": "089f03169ba33c6a1b9824674d72c937f6eac630b385c5e82bb875e66e26cf94",
     "tests/grader_config.json": "3d5719a4a86cb5a98d63c6b0501c2846d7e362b9df2299c90abcc7a094bc752a",
     "tests/hidden/admission.json": "354d3c80c84fa01f4b0ab5092116e1c9bcf59978f70f98fedd250d68d66dffc5",
