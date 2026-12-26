@@ -1,0 +1,9 @@
+{
+  "episode": "graded-hand-1",
+  "format": "arb-online-record/1",
+  "oracle_token_sha256": "7f5a30b47d8424e816d920de5be2453f0b24c63b6ff9481e433ebeba3ac293fb",
+  "seed": 50692618400204220,
+  "seed_sha256": "dbf8d1bbe67b90a1408d847dae4f87bea8dd58455bf9ae2612ce14f913e13a26",
+  "shape": "tee",
+  "task": "tactile_inhand_reorientation_unknown_mass"
+}

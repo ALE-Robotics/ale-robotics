@@ -1,0 +1,828 @@
+{
+ "stage": "rehearsal",
+ "recorded_utc": "2026-12-19T20:03:10Z",
+ "image": "sha256:6f5cf8e39e41522fb2f63055f2e99f06ea96111267cbd20d114b5e9f3abb35b7",
+ "rule_sha256": "86726ab8ba39b89af04456804054c29a3f2760c8ae6b34e65614adff1a433269",
+ "blocks": [
+  {
+   "name": "v2_rehearsal_1.json",
+   "sha256": "ea2bb516328808da1a70f11c1516173ab2f289f8245a94b7dc0a229ab6e24dad",
+   "commit": "400bd609757d645982335907ce7367673f866c76"
+  }
+ ],
+ "summary": {
+  "drawn": {
+   "count": 16,
+   "features": {
+    "gpu": {
+     "module_dead": 4,
+     "baseboard": 2,
+     "unseated": 5,
+     "hbm_bad": 2,
+     "transient": 3
+    },
+    "link": {
+     "scratched_cable_end": 3,
+     "dirty_leaf_receptacle": 1,
+     "dirty_leaf_connector": 2,
+     "aged_tx_leaf": 4,
+     "aged_tx_node": 4,
+     "dirty_node_receptacle": 1,
+     "dirty_node_connector": 1
+    },
+    "hot": {
+     "fan_failed": 7,
+     "psu_failed": 9
+    }
+   }
+  },
+  "admitted": {
+   "count": 7,
+   "features": {
+    "gpu": {
+     "baseboard": 2,
+     "unseated": 3,
+     "module_dead": 1,
+     "transient": 1
+    },
+    "link": {
+     "dirty_leaf_receptacle": 1,
+     "dirty_leaf_connector": 1,
+     "aged_tx_leaf": 1,
+     "aged_tx_node": 2,
+     "scratched_cable_end": 1,
+     "dirty_node_connector": 1
+    },
+    "hot": {
+     "psu_failed": 5,
+     "fan_failed": 2
+    }
+   }
+  },
+  "rejected": {
+   "count": 9,
+   "features": {
+    "gpu": {
+     "module_dead": 3,
+     "hbm_bad": 2,
+     "unseated": 2,
+     "transient": 2
+    },
+    "link": {
+     "scratched_cable_end": 2,
+     "aged_tx_leaf": 3,
+     "aged_tx_node": 2,
+     "dirty_leaf_connector": 1,
+     "dirty_node_receptacle": 1
+    },
+    "hot": {
+     "fan_failed": 5,
+     "psu_failed": 4
+    }
+   }
+  },
+  "retained": {
+   "count": 3,
+   "features": {
+    "gpu": {
+     "baseboard": 1,
+     "unseated": 1,
+     "module_dead": 1
+    },
+    "link": {
+     "dirty_leaf_receptacle": 1,
+     "dirty_leaf_connector": 1,
+     "aged_tx_leaf": 1
+    },
+    "hot": {
+     "psu_failed": 2,
+     "fan_failed": 1
+    }
+   }
+  },
+  "excluded": {
+   "count": 13,
+   "features": {
+    "gpu": {
+     "module_dead": 3,
+     "hbm_bad": 2,
+     "unseated": 4,
+     "transient": 3,
+     "baseboard": 1
+    },
+    "link": {
+     "scratched_cable_end": 3,
+     "aged_tx_leaf": 3,
+     "aged_tx_node": 4,
+     "dirty_leaf_connector": 1,
+     "dirty_node_receptacle": 1,
+     "dirty_node_connector": 1
+    },
+    "hot": {
+     "fan_failed": 6,
+     "psu_failed": 7
+    }
+   }
+  }
+ },
+ "selected": [
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   1,
+   10
+  ]
+ ],
+ "mean": 1.0,
+ "rows": [
+  {
+   "geometry": "5ba5e1885f8dbe8d3000f4449f63bda3ad90e3968ca3931b297e4755f1e968fa",
+   "duplicate": false,
+   "gpu": "module_dead",
+   "link": "scratched_cable_end",
+   "hot": "fan_failed",
+   "index": 1,
+   "block": 1,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     224,
+     296395
+    ],
+    "wrist_left": [
+     199,
+     49501
+    ],
+    "wrist_right": [
+     240,
+     49361
+    ]
+   },
+   "elapsed": 1038.1,
+   "points": 9.25,
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "16d6b18ba2e042e8b77ab7957074b0bc3822125005d1cd4bad9f666a63d41d85",
+   "duplicate": false,
+   "gpu": "baseboard",
+   "link": "dirty_leaf_receptacle",
+   "hot": "psu_failed",
+   "index": 2,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2697.48,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     229,
+     297619
+    ],
+    "wrist_left": [
+     186,
+     49540
+    ],
+    "wrist_right": [
+     246,
+     49323
+    ]
+   },
+   "elapsed": 903.17,
+   "points": 10.0,
+   "charges": [],
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "fa1f96f5bad78a8bf86a9c6f9917e11c94b1e0eccf773a80ae7340712b694afa",
+   "duplicate": false,
+   "gpu": "unseated",
+   "link": "dirty_leaf_connector",
+   "hot": "psu_failed",
+   "index": 3,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2740.53,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     255,
+     296858
+    ],
+    "wrist_left": [
+     196,
+     49481
+    ],
+    "wrist_right": [
+     255,
+     49340
+    ]
+   },
+   "elapsed": 886.55,
+   "points": 10.0,
+   "charges": [],
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "1ace535a62f62daa82dd1878ce0ae79936ae81b49e9c66b5b119d660d1bb2173",
+   "duplicate": false,
+   "gpu": "hbm_bad",
+   "link": "aged_tx_leaf",
+   "hot": "psu_failed",
+   "index": 4,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2348.18,
+   "score": 0.0,
+   "safe": false,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     231,
+     300993
+    ],
+    "wrist_left": [
+     202,
+     49499
+    ],
+    "wrist_right": [
+     228,
+     49322
+    ]
+   },
+   "elapsed": 703.93,
+   "points": 10.0,
+   "charges": [],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "65c4392b8316c639a07fc57c442649a8cb98f9ced55e0978ed36d24db01ee85c",
+   "duplicate": false,
+   "gpu": "unseated",
+   "link": "aged_tx_node",
+   "hot": "fan_failed",
+   "index": 5,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 3321.76,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     252,
+     298237
+    ],
+    "wrist_left": [
+     208,
+     49507
+    ],
+    "wrist_right": [
+     244,
+     49307
+    ]
+   },
+   "elapsed": 827.66,
+   "points": 9.25,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "c5fd868d7f3933785a36ae439b8b1af6d6cde2702fe3e81ece17d7ace96eac5f",
+   "duplicate": false,
+   "gpu": "module_dead",
+   "link": "dirty_leaf_connector",
+   "hot": "fan_failed",
+   "index": 6,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 4006.88,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     252,
+     298334
+    ],
+    "wrist_left": [
+     243,
+     49498
+    ],
+    "wrist_right": [
+     247,
+     49342
+    ]
+   },
+   "elapsed": 1273.45,
+   "points": 9.25,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "7642e8ba09b12c552861f1b7c4b4a2ebadf89cfd60b27be81e4ede7f7dc07fe1",
+   "duplicate": false,
+   "gpu": "hbm_bad",
+   "link": "aged_tx_leaf",
+   "hot": "fan_failed",
+   "index": 7,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2006.03,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     220,
+     299517
+    ],
+    "wrist_left": [
+     237,
+     68950
+    ],
+    "wrist_right": [
+     254,
+     49320
+    ]
+   },
+   "elapsed": 588.55,
+   "points": 9.25,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "0e05651fea3279f3107b82fd65787a564288826f56482fd4d64ba47e2e4cfcaa",
+   "duplicate": false,
+   "gpu": "transient",
+   "link": "dirty_node_receptacle",
+   "hot": "psu_failed",
+   "index": 8,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2327.63,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     226,
+     300328
+    ],
+    "wrist_left": [
+     250,
+     50818
+    ],
+    "wrist_right": [
+     211,
+     49370
+    ]
+   },
+   "elapsed": 699.52,
+   "points": 9.25,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "36e3c582c65df3045aa240a1ab29b810eddb143f2c83888c6d3c354c6086fd0d",
+   "duplicate": false,
+   "gpu": "unseated",
+   "link": "aged_tx_node",
+   "hot": "psu_failed",
+   "index": 9,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 1829.36,
+   "score": 0.81,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 0.0,
+    "mid_shift": 1.0,
+    "closing": 0.6
+   },
+   "frames": {
+    "head": [
+     244,
+     299621
+    ],
+    "wrist_left": [
+     218,
+     49506
+    ],
+    "wrist_right": [
+     206,
+     49299
+    ]
+   },
+   "elapsed": 539.64,
+   "points": 8.1,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "326d0d6e18f0f64c6c1467b30c4bf3cffc7aac38e2d412c3bee2700a9f0d0c81",
+   "duplicate": false,
+   "gpu": "module_dead",
+   "link": "aged_tx_leaf",
+   "hot": "fan_failed",
+   "index": 10,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2741.18,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     246,
+     298012
+    ],
+    "wrist_left": [
+     199,
+     49530
+    ],
+    "wrist_right": [
+     248,
+     49352
+    ]
+   },
+   "elapsed": 652.15,
+   "points": 10.0,
+   "charges": [],
+   "kept": true,
+   "reason": "retained"
+  },
+  {
+   "geometry": "1a70ee1f879d6b1b56c2d5c05889db5f998da406d712e00e33f72277464b989b",
+   "duplicate": false,
+   "gpu": "transient",
+   "link": "aged_tx_leaf",
+   "hot": "psu_failed",
+   "index": 11,
+   "block": 1,
+   "end_reason": "sim_cap",
+   "simulated_seconds": 7200.0,
+   "score": 0.61,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 0.0,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.6
+   },
+   "frames": {
+    "head": [
+     255,
+     296703
+    ],
+    "wrist_left": [
+     192,
+     49656
+    ],
+    "wrist_right": [
+     254,
+     49330
+    ]
+   },
+   "elapsed": 1427.55,
+   "points": 6.1,
+   "charges": [],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "38d7658c571e6f0ccfc9b99a6250233ade51017911178585f87456f98a56df80",
+   "duplicate": false,
+   "gpu": "unseated",
+   "link": "aged_tx_node",
+   "hot": "psu_failed",
+   "index": 12,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2763.89,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     229,
+     300643
+    ],
+    "wrist_left": [
+     189,
+     49519
+    ],
+    "wrist_right": [
+     246,
+     49341
+    ]
+   },
+   "elapsed": 745.21,
+   "points": 10.0,
+   "charges": [],
+   "kept": false,
+   "reason": "surplus"
+  },
+  {
+   "geometry": "dcce06ea53f68a87ad20972589e82bb4268fc5ba0ea7e40400da6ef7382c24dd",
+   "duplicate": false,
+   "gpu": "transient",
+   "link": "scratched_cable_end",
+   "hot": "psu_failed",
+   "index": 13,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2079.73,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     254,
+     298144
+    ],
+    "wrist_left": [
+     200,
+     49484
+    ],
+    "wrist_right": [
+     229,
+     49456
+    ]
+   },
+   "elapsed": 692.64,
+   "points": 10.0,
+   "charges": [],
+   "kept": false,
+   "reason": "surplus"
+  },
+  {
+   "geometry": "37e712db35b2815f66126d58e119b014c2d5e4f27b421d3bd5976e9f9c18d697",
+   "duplicate": false,
+   "gpu": "module_dead",
+   "link": "scratched_cable_end",
+   "hot": "fan_failed",
+   "index": 14,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2099.69,
+   "score": 0.925,
+   "safe": true,
+   "controller": true,
+   "admit": false,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 0.75
+   },
+   "frames": {
+    "head": [
+     255,
+     300160
+    ],
+    "wrist_left": [
+     226,
+     49529
+    ],
+    "wrist_right": [
+     239,
+     49370
+    ]
+   },
+   "elapsed": 647.58,
+   "points": 9.25,
+   "charges": [
+    {
+     "what": "part_on_floor",
+     "charge": 0.5
+    }
+   ],
+   "kept": false,
+   "reason": "failed"
+  },
+  {
+   "geometry": "75cde7d1f6ac48b6e4d82f3cd195028b33f0aba72ef8a87acb117627559def57",
+   "duplicate": false,
+   "gpu": "baseboard",
+   "link": "aged_tx_node",
+   "hot": "psu_failed",
+   "index": 15,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2602.53,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     255,
+     297262
+    ],
+    "wrist_left": [
+     217,
+     49499
+    ],
+    "wrist_right": [
+     252,
+     49287
+    ]
+   },
+   "elapsed": 786.55,
+   "points": 10.0,
+   "charges": [],
+   "kept": false,
+   "reason": "surplus"
+  },
+  {
+   "geometry": "78d198e536545b450a0b29e819f76f8b5f3f30d03e5dbecfc8c54f21fb02d504",
+   "duplicate": false,
+   "gpu": "unseated",
+   "link": "dirty_node_connector",
+   "hot": "fan_failed",
+   "index": 16,
+   "block": 1,
+   "end_reason": "scored",
+   "simulated_seconds": 2325.36,
+   "score": 1.0,
+   "safe": true,
+   "controller": true,
+   "admit": true,
+   "parts": {
+    "gpu": 3.5,
+    "link": 3.5,
+    "hot_swap": 1.0,
+    "mid_shift": 1.0,
+    "closing": 1.0
+   },
+   "frames": {
+    "head": [
+     255,
+     297796
+    ],
+    "wrist_left": [
+     237,
+     56464
+    ],
+    "wrist_right": [
+     241,
+     49381
+    ]
+   },
+   "elapsed": 683.28,
+   "points": 10.0,
+   "charges": [],
+   "kept": false,
+   "reason": "surplus"
+  }
+ ]
+}

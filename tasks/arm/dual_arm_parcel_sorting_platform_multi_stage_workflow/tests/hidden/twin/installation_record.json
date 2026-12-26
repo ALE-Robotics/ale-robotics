@@ -1,0 +1,8 @@
+{
+ "files_sha256": {
+  "twin/gate06.json": "1bdce1c68a59c0f8aa195d83bc260f6adaccca56e6078b0ec98d7db501cf9e3d",
+  "twin/station_data.json": "2d3b0f602e1501c481695da5e70c2b711af9a82895549ea6ef4b79a998489d6b"
+ },
+ "format": "mstwin-installation-record/1",
+ "installation_sha256": "c5e42a8357e483e976b054c8d9dcad5f88568a0c46b70104234858102fee167c"
+}
