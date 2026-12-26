@@ -24,6 +24,12 @@
     "spec_hash": "sha256:1741bc0878b136b6009d2fb6a556a9d2215061c06bc953825903333d36b59305"
   },
   {
+    "content_digest": "sha256:c1d06edbbddde2d12912160e5deabd2d4175b66b13e14ceb34af8e4803abef8f",
+    "since": "2026-12-26T23:54:58Z",
+    "slug": "accessory_drive_belt_installation_backside_idler",
+    "spec_hash": "sha256:22a107d2351b2c648fb78ac5ed5828e92df82205053049554a6ba02c46555773"
+  },
+  {
     "content_digest": "sha256:83cfbaaae5e7392d6a7c9796b4b466fe06a422ab24c263d2cedbf291e43ef44e",
     "since": "2026-12-03T05:07:18Z",
     "slug": "aerial_search_geolocation",
