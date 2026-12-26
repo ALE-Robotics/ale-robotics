@@ -1,0 +1,345 @@
+{
+ "rule_commit": "a2825264cb7f6da5fba9553cbb8d8bd4876a685f",
+ "rule_sha256": "e5c27b1b0184b2cdc0f58b93323b30416eee1aaffda869a10b9d4fa516de1e4d",
+ "draw_commit": "fb2ca5c546cd3ade3d38811dfeb321c984fd06f1",
+ "rehearsal": {
+  "meta": {
+   "commit": "f8878b2403dc39dbddf98bc8ec9f6af2e3662201",
+   "run": "validate-c6a63ddd",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 58.0,
+   "probes_passed": 58.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "episodes_aborted": 0.0,
+   "episodes_timed_out": 0.0
+  },
+  "results": [
+   {
+    "admitted": true,
+    "mates": 8,
+    "roll": true,
+    "fault": false,
+    "steps": 1750,
+    "reason": "built",
+    "score": 1.0
+   },
+   {
+    "admitted": true,
+    "mates": 8,
+    "roll": true,
+    "fault": false,
+    "steps": 1823,
+    "reason": "built",
+    "score": 1.0
+   },
+   {
+    "admitted": true,
+    "mates": 8,
+    "roll": true,
+    "fault": false,
+    "steps": 1812,
+    "reason": "built",
+    "score": 1.0
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "ed3f21a58e45901bb06e1afaa0d650281d8e84ea",
+   "run": "validate-0678a6e6",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 193.0,
+   "probes_passed": 192.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "episodes_aborted": 0.0,
+   "episodes_timed_out": 0.0
+  }
+ ],
+ "n": 6,
+ "outcomes": [
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1786,
+   "reason": "built",
+   "score": 1.0,
+   "index": 1,
+   "draws": [
+    1
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1928,
+   "reason": "built",
+   "score": 1.0,
+   "index": 2,
+   "draws": [
+    2
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1876,
+   "reason": "built",
+   "score": 1.0,
+   "index": 3,
+   "draws": [
+    3
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1842,
+   "reason": "built",
+   "score": 1.0,
+   "index": 4,
+   "draws": [
+    4
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1866,
+   "reason": "built",
+   "score": 1.0,
+   "index": 5,
+   "draws": [
+    5
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1736,
+   "reason": "built",
+   "score": 1.0,
+   "index": 6,
+   "draws": [
+    6
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1798,
+   "reason": "built",
+   "score": 1.0,
+   "index": 7,
+   "draws": [
+    7
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1935,
+   "reason": "built",
+   "score": 1.0,
+   "index": 8,
+   "draws": [
+    8
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 1840,
+   "reason": "built",
+   "score": 1.0,
+   "index": 9,
+   "draws": [
+    9
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "mates": 8,
+   "roll": true,
+   "fault": false,
+   "steps": 2359,
+   "reason": "built",
+   "score": 1.0,
+   "index": 10,
+   "draws": [
+    10
+   ],
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "comparison": {
+  "axle_length": {
+   "retained": {
+    "n": 6,
+    "low": 0.08,
+    "high": 0.093,
+    "mean": 0.0885
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.082,
+    "high": 0.096,
+    "mean": 0.09075
+   }
+  },
+  "cabin_length": {
+   "retained": {
+    "n": 6,
+    "low": 0.044,
+    "high": 0.06,
+    "mean": 0.050499999999999996
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.045,
+    "high": 0.061,
+    "mean": 0.05575
+   }
+  },
+  "chassis_length": {
+   "retained": {
+    "n": 6,
+    "low": 0.122,
+    "high": 0.146,
+    "mean": 0.12966666666666665
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.129,
+    "high": 0.14,
+    "mean": 0.13375
+   }
+  },
+  "chassis_width": {
+   "retained": {
+    "n": 6,
+    "low": 0.048,
+    "high": 0.059,
+    "mean": 0.05216666666666667
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.053,
+    "high": 0.06,
+    "mean": 0.05625
+   }
+  },
+  "count": {
+   "retained": {
+    "n": 6,
+    "low": 8,
+    "high": 8,
+    "mean": 8
+   },
+   "surplus": {
+    "n": 4,
+    "low": 8,
+    "high": 8,
+    "mean": 8
+   }
+  },
+  "stand[0]": {
+   "retained": {
+    "n": 6,
+    "low": 0.048896611089931714,
+    "high": 0.07285132376530731,
+    "mean": 0.057145527107732706
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.037367127868161376,
+    "high": 0.07868914744781784,
+    "mean": 0.05889355601621457
+   }
+  },
+  "stand[1]": {
+   "retained": {
+    "n": 6,
+    "low": -0.03932395700621639,
+    "high": 0.02928342227835999,
+    "mean": -0.009025681076856978
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.022285976648302744,
+    "high": 0.04283463170868372,
+    "mean": 0.033730945602111255
+   }
+  },
+  "stand[2]": {
+   "retained": {
+    "n": 6,
+    "low": -0.019583022881050044,
+    "high": 0.07230207534486198,
+    "mean": 0.0293424548379496
+   },
+   "surplus": {
+    "n": 4,
+    "low": -0.06109610570650732,
+    "high": 0.044171438707667,
+    "mean": -0.023566183919190308
+   }
+  },
+  "wheel_diameter": {
+   "retained": {
+    "n": 6,
+    "low": 0.043,
+    "high": 0.05,
+    "mean": 0.04666666666666667
+   },
+   "surplus": {
+    "n": 4,
+    "low": 0.042,
+    "high": 0.047,
+    "mean": 0.04425
+   }
+  }
+ }
+}
