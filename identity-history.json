@@ -2976,6 +2976,12 @@
     "spec_hash": "sha256:6004fd8830f33fcc8acc35253cf9d02354d00688b61375c1c139e69c05cfcd52"
   },
   {
+    "content_digest": "sha256:31043d1a41f84d52d6c6b51825892203e7c5e6fe1426d814db6dd0c326c214f0",
+    "since": "2026-12-26T08:40:02Z",
+    "slug": "satellite_servicing_refuel",
+    "spec_hash": "sha256:91f3c74f2448cabf19f11ba0337a034d36c0164c0ec7c298a793cda20d3956e8"
+  },
+  {
     "content_digest": "sha256:886d915eec2c7132e7861cb06ab15fa47807b624d621dbc2509298cb56528518",
     "since": "2026-12-19T17:55:24Z",
     "slug": "shoe_lacing_and_boxing",
