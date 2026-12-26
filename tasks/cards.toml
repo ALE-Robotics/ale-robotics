@@ -11,6 +11,12 @@
 #
 # scripts/task_cards.py checks every card (CI); docs/task-cards.md has the rules.
 
+[accessory_drive_belt_installation]
+title = "Fit an engine's accessory belt with two Pandas"
+summary = "Two Franka Pandas must route a poly-V belt round an engine's accessory drive and its automatic tensioner, by camera and force, on engines they meet for the first time."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [arm_accuracy_calibration_with_touch_probe]
 title = "Calibrate six arms with a touch probe"
 summary = "Use probe and camera measurements to predict tool and camera positions and program each arm to reach eight bores when cold, when warm and after service."
