@@ -1,0 +1,18 @@
+{
+  "draw": {
+    "count": 12,
+    "drawn_utc": "2026-12-20T04:57:18+00:00",
+    "method": "One zero-based uniform index into the twelve fixed evaluation entries, chosen with secrets.randbelow. The original shape and seed are retained for all sessions.",
+    "source": "tests/hidden/seeds.json",
+    "source_sha256": "509b11f1f3e6b452aab0698a3edd91c8ff4e2cf970d8adc817932ef93ea5ae83"
+  },
+  "episode": "graded-hand-1",
+  "format": "arb-online-record/1",
+  "graded_s": 10800,
+  "index": 9,
+  "prep_s": 28800,
+  "record": "/var/lib/arb-online/record.json",
+  "seed_sha256": "dbf8d1bbe67b90a1408d847dae4f87bea8dd58455bf9ae2612ce14f913e13a26",
+  "shape": "tee",
+  "task": "tactile_inhand_reorientation_unknown_mass"
+}

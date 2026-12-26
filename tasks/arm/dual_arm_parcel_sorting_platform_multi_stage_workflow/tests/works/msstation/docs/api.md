@@ -96,7 +96,7 @@ runs, no frame is charged).
 | `shift_open` | `graded_start` while a graded shift is open | nothing |
 | `no_shift_left` | `graded_start` after the last graded shift | nothing |
 | `no_shift_open` | a station call in the live run while no graded shift is open | nothing |
-| `window_closed` | the live window is closed | an open graded shift is ended as it stands |
+| `window_closed` | the live window is closed; or, at a first `graded_start`, the session's last 15 minutes | an open graded shift is ended as it stands |
 | `request_too_large` | a live request that changes the world longer than 65536 bytes as canonical JSON | nothing runs; counted |
 | `no_attempts_left`, `not_open`, `manufacturing`, `works_fault_closed` | the works refuse to charge the deployment's attempt at the first `graded_start` (no attempt left, the stage not open, the robot still being made, the chain closed by faults of the works) | nothing is started |
 | `busy` | another connection holds the site | the connection is closed |

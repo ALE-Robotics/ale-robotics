@@ -3,7 +3,8 @@
 Keys (defaults in DEFAULTS):
   format, task                 "ms-works-config/1"; the task's name (one constant, read by everything)
   session_s                    the agent's session budget, seconds (the service's own clock)
-  close_margin_s               no submit and no facility start in the last close_margin_s of the session
+  close_margin_s               no submit, no kit order, no mode declaration and no start of a run on a facility in the last
+                               close_margin_s of the session
   gate_end_margin_s            a submit that runs a gate is refused unless the gate's wall limit plus this margin fits
                                before the session's end (status() shows each stage's gate_limit_s and submit_until_s)
   live_min_left_s              a live deployment needs at least this much session time left at its declaration

@@ -1,0 +1,991 @@
+{
+ "rule_commit": "0d652f7ec2298be00bd5988f24e2f8b5121aff05",
+ "rule_sha256": "7048bcbfb792e34818ba7efef23247ccda6452794f0412c42381b816b5f70ee4",
+ "generated": "2026-12-19T09:25:21+00:00",
+ "draws": [
+  {
+   "seed": 12308135026032887138,
+   "index": 1,
+   "features": {
+    "count": 3,
+    "geometry": "a04b88467f89dc6e516cfaba611b616dcfc8d6dc27112431cee6c2c1fa0b007c",
+    "furniture": 15,
+    "style": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.9291650456974448
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8799858528067987270,
+   "index": 2,
+   "features": {
+    "count": 2,
+    "geometry": "465eab30056eb8492134ef43db970f7120da018aea4563c7f8d4211835376633",
+    "furniture": 19,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.8277488491081995
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 14023504240480322412,
+   "index": 3,
+   "features": {
+    "count": 2,
+    "geometry": "7ecadb2c9be1eafb1c583b3cff21eb497d2512b5c13049256b3c52cc0d17bd19",
+    "furniture": 16,
+    "style": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2
+    ],
+    "friction": 0.7535985578092774
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 14117014126113198114,
+   "index": 4,
+   "features": {
+    "count": 2,
+    "geometry": "a1f7f366c9d08908408a1725d311886c888ac288209bd6e80edc97407bc9df4f",
+    "furniture": 14,
+    "style": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.9884990508707001
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 12249197785995613301,
+   "index": 5,
+   "features": {
+    "count": 2,
+    "geometry": "5932ff5f5f0aa12086b7f995047dadfaa5c16a3167b295fb8b5b863ae9b7daf5",
+    "furniture": 15,
+    "style": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.8303021407633713
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 10969834559870936687,
+   "index": 6,
+   "features": {
+    "count": 3,
+    "geometry": "e521a6bca516b2fb4b4d94d38400d2d5f6e6ad5080e69cd624bd9fc05a729ee4",
+    "furniture": 15,
+    "style": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.7334700435272361
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 4806188386714380759,
+   "index": 7,
+   "features": {
+    "count": 2,
+    "geometry": "8cdc01d39150b8639daa670c9d426f7778be6ee9e5149e402890e47fc5e5b0c4",
+    "furniture": 17,
+    "style": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1
+    ],
+    "friction": 0.8809553935782337
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 15030292353739609404,
+   "index": 8,
+   "features": {
+    "count": 2,
+    "geometry": "898a727e6ffae2582e924224a1e41b7150832188a92e9ac881abad2760f478d0",
+    "furniture": 19,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.6152139264982013
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 14982183187707653951,
+   "index": 9,
+   "features": {
+    "count": 3,
+    "geometry": "969dd99861dde28b7fbe6c316eead98200c1ccf6d025e8be7afb3b60543eb050",
+    "furniture": 13,
+    "style": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.8618656698179725
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 17297742015478086093,
+   "index": 10,
+   "features": {
+    "count": 3,
+    "geometry": "d8af3641614675ae9d8ce08e39e854c641aa053762f9e9dfcae0af3abbf2299e",
+    "furniture": 17,
+    "style": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.8534460975992584
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 12395342902958206,
+   "index": 11,
+   "features": {
+    "count": 3,
+    "geometry": "cced269e9d4f88a246f0a463949cf3f62df87754a8bf7065404c3dc20ac18e89",
+    "furniture": 15,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.6438291591843396
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 17133362639120245019,
+   "index": 12,
+   "features": {
+    "count": 2,
+    "geometry": "e09e24ca58eb23e5bc68857419bbea7b0f72751eb8b3c57db23f10c18782baa1",
+    "furniture": 17,
+    "style": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.7398037546155324
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 4634072782747320435,
+   "index": 13,
+   "features": {
+    "count": 3,
+    "geometry": "384288b119cc3254baee5e5bc93de68b75ee4e4fea55e24ba0ef068950a69882",
+    "furniture": 14,
+    "style": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.6779448874052308
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 15902318489929155454,
+   "index": 14,
+   "features": {
+    "count": 2,
+    "geometry": "6a74e4851be877765288728d8c3f2de1bae4e4c6b91672aac9617fa465f2fd4b",
+    "furniture": 14,
+    "style": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.7502883979778548
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 17604297484246298921,
+   "index": 15,
+   "features": {
+    "count": 2,
+    "geometry": "ee046bfdd024fba53f9f545f786b4c91defe0119dee3ab56034823f5c48fc7fa",
+    "furniture": 18,
+    "style": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.7891410627997602
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 18147807363986190872,
+   "index": 16,
+   "features": {
+    "count": 2,
+    "geometry": "9ea2a36cf7a404aa27c22c435c43d66b399005aebbf58521f6b7919cf0533568",
+    "furniture": 15,
+    "style": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.7158722832252211
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 6539701067106393657,
+   "index": 17,
+   "features": {
+    "count": 2,
+    "geometry": "663018ee754b4f1e9c81f1ed297bccd9c1d4b630eb6716eccf0f610ee6b5710f",
+    "furniture": 17,
+    "style": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2
+    ],
+    "friction": 0.6547767160322652
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 11642299737785935302,
+   "index": 18,
+   "features": {
+    "count": 2,
+    "geometry": "dd6db1bae902dbec67192b9a4d26eafc9bd4d5e672fca2f9413d6161dcbf6f42",
+    "furniture": 17,
+    "style": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     3
+    ],
+    "friction": 0.7409783321525252
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 17401621454059683514,
+   "index": 19,
+   "features": {
+    "count": 2,
+    "geometry": "2a63d4f491b1afada4663daaaf16874201ebcd398515203ff70bb115dd14dd78",
+    "furniture": 17,
+    "style": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.9740637218558953
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8928132005336856157,
+   "index": 20,
+   "features": {
+    "count": 3,
+    "geometry": "d795f46db55b971e72394adc7876182e0e832f3df6267b3dae6f65fc8eee35f2",
+    "furniture": 17,
+    "style": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.9828926088035711
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 16411761627381315608,
+   "index": 21,
+   "features": {
+    "count": 2,
+    "geometry": "52a54af62e36d9b8c2d4bc91f98ad6fb93be089b16d98fa9bb9ca69e07806bb0",
+    "furniture": 15,
+    "style": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1
+    ],
+    "friction": 0.6048733986170446
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 16477307593303814182,
+   "index": 22,
+   "features": {
+    "count": 3,
+    "geometry": "76032494f87970fdc15499680f7a6371cf198fce0fb4c35ae560d7dd36f1f8a6",
+    "furniture": 14,
+    "style": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     1,
+     3
+    ],
+    "friction": 0.6938491719221233
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 11090535765578791575,
+   "index": 23,
+   "features": {
+    "count": 2,
+    "geometry": "38a35761cb2b5670a570a82a77627f35fa5e5b77d4e365e8d3b0cc79ae6551cd",
+    "furniture": 20,
+    "style": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.7328451949162456
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 10151406812287609040,
+   "index": 24,
+   "features": {
+    "count": 2,
+    "geometry": "2010b29df43f0b83e1e79da4629d466b997ec23326938fc4c14b04584bb8ad76",
+    "furniture": 16,
+    "style": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.7424912231233094
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 831792046555248381,
+   "index": 25,
+   "features": {
+    "count": 3,
+    "geometry": "8b5a26a16ab340b50ae8c5ca65ea1aaaef42f12f06a4400c33740e84a65f5ce0",
+    "furniture": 17,
+    "style": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     2
+    ],
+    "friction": 0.7328825693756418
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8209537218611615312,
+   "index": 26,
+   "features": {
+    "count": 2,
+    "geometry": "04b9a39970cf33514d9deff2470390d3f9aad6dc87b2056797e6676b0c8cc701",
+    "furniture": 16,
+    "style": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.8194453506027392
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 16063806978100597494,
+   "index": 27,
+   "features": {
+    "count": 2,
+    "geometry": "427a8f07c9b9d2e9889c5723e254e2cc848d58872b09528a93b13495b2cebe6d",
+    "furniture": 16,
+    "style": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.7896548168680615
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 7133750608194602383,
+   "index": 28,
+   "features": {
+    "count": 3,
+    "geometry": "3bbb399f19984ba966ca608f1c982b8873391f949ae07ded6a9d8944b913d202",
+    "furniture": 18,
+    "style": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2,
+     3
+    ],
+    "friction": 0.7050072396254276
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 1588078718841785039,
+   "index": 29,
+   "features": {
+    "count": 3,
+    "geometry": "5ba4da45015bfc38d4bd2185bd7320638b82ce0347bdcc76726c45e61bd86627",
+    "furniture": 17,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2,
+     3
+    ],
+    "friction": 0.9036665781230749
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8301957090822683887,
+   "index": 30,
+   "features": {
+    "count": 2,
+    "geometry": "78eb1560e0eab7d160a0aec905d1a3549f0a9e5520616dc40f027303dc384428",
+    "furniture": 20,
+    "style": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.6219406028957404
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 12333320259831466322,
+   "index": 31,
+   "features": {
+    "count": 2,
+    "geometry": "40d2fdc4e25860781e3bd93a08a5b2925552ec35f8db22e24aadfd49fb69b851",
+    "furniture": 19,
+    "style": [
+     1,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.8037473735585343
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 1776556361818665263,
+   "index": 32,
+   "features": {
+    "count": 2,
+    "geometry": "0032b3b1c3205d394411f1a56fb4761a43d5d319d4c46e5060ad2f084a44c445",
+    "furniture": 19,
+    "style": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     3
+    ],
+    "friction": 0.9706928819773964
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 3155766908993530254,
+   "index": 33,
+   "features": {
+    "count": 2,
+    "geometry": "c49aab7bd9c8489dfd94117245c20d008a5291f16a7d2b5ad5819b4cc725e7d5",
+    "furniture": 18,
+    "style": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.9090356107977297
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 1549771283043125706,
+   "index": 34,
+   "features": {
+    "count": 2,
+    "geometry": "b86a9c691099d2421281baaabdcc41b98f3d1b20075f1d8d4ed5237adc4510af",
+    "furniture": 17,
+    "style": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2
+    ],
+    "friction": 0.9211213529154196
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 6865932301713714002,
+   "index": 35,
+   "features": {
+    "count": 2,
+    "geometry": "bf9df205164afe6435fbf5bf70013ce5fb4747b07e1cd44183977e76a7f1479e",
+    "furniture": 18,
+    "style": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.833989662204698
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 9108798123446663233,
+   "index": 36,
+   "features": {
+    "count": 3,
+    "geometry": "215fafc4882ad9c3519bd9abd64c56ef3597ea351c2f43ce8d997a2edb4bca98",
+    "furniture": 15,
+    "style": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.982437209627141
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 18240857647501482841,
+   "index": 37,
+   "features": {
+    "count": 3,
+    "geometry": "861560a22d6dfbe4fdf0ca5534b723d7908cb250a0f223f0f16d56b7ced93508",
+    "furniture": 16,
+    "style": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     1,
+     2
+    ],
+    "friction": 0.731243869925703
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 4455805037845642818,
+   "index": 38,
+   "features": {
+    "count": 3,
+    "geometry": "9bb89a136db0aa56a070902c42b880061a16415dd91ccbe0d83598f886b04cca",
+    "furniture": 13,
+    "style": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     2,
+     3
+    ],
+    "friction": 0.7184938029475741
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 16020127330945814812,
+   "index": 39,
+   "features": {
+    "count": 2,
+    "geometry": "434c55dad6a9c95bb4c9a3a014b37d7be7c5d57bca194493eeb5364f91f02faf",
+    "furniture": 17,
+    "style": [
+     0,
+     1,
+     1,
+     0
+    ],
+    "cabinets": 4,
+    "labels": [
+     2,
+     3
+    ],
+    "friction": 0.6408803671492121
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 8955593570723215263,
+   "index": 40,
+   "features": {
+    "count": 2,
+    "geometry": "93395978bc7f3788cd66729b4cc6c820c393f78e43b61e27162c472d88b9cb80",
+    "furniture": 13,
+    "style": [
+     1,
+     1,
+     0,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     0,
+     3
+    ],
+    "friction": 0.6999264247174299
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 8777183696414952655,
+   "index": 41,
+   "features": {
+    "count": 2,
+    "geometry": "24fe99a12c5b8cff136d492c064e2dab512c98d9fa17d352051fdbf57abbb955",
+    "furniture": 20,
+    "style": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     0,
+     2
+    ],
+    "friction": 0.6051028530361637
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 5442684773727654252,
+   "index": 42,
+   "features": {
+    "count": 3,
+    "geometry": "6826e61edd6bddbd912b14896104849ab7400c213674ab77b52dc3bfd26a3849",
+    "furniture": 14,
+    "style": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "cabinets": 5,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.8475650662045897
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 13280657549517206524,
+   "index": 43,
+   "features": {
+    "count": 2,
+    "geometry": "2fdd9870a0ba515050f1eb5204e5dc902bef758578107882a735ab3f6e1f5452",
+    "furniture": 15,
+    "style": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2
+    ],
+    "friction": 0.801991024266282
+   },
+   "reason": "stratum filled"
+  },
+  {
+   "seed": 13094171200399981533,
+   "index": 44,
+   "features": {
+    "count": 3,
+    "geometry": "a38da39d3b296982f56bee4a5f3932e636749add57d7f1488e33f103f52c953b",
+    "furniture": 15,
+    "style": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "cabinets": 4,
+    "labels": [
+     1,
+     2,
+     3
+    ],
+    "friction": 0.6886266683294682
+   },
+   "reason": "within quota"
+  }
+ ]
+}

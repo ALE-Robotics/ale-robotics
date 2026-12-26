@@ -401,16 +401,19 @@ def manual():
        "is a development shift." % (n(gs + ".shifts"), n("py:msstation.commission:PASS_AT")))
     li("**A fault of the works is not your score.** In a live deployment, a graded shift that ends because the site "
        "itself failed (its process died or was restarted, or the works stopped it while the live window was open) "
-       "is left out: `facing_score` is the mean over the graded shifts that were not ended that way (a shift never "
+       "is left out, at most %s such shifts in a run (a further one counts as it stood): `facing_score` is the mean "
+       "over the graded shifts that were not left out (a shift never "
        "served still counts as zero). Once the works charge such a fault after the stage's free retries (the works' "
-       "manual), the graded shift it ended counts as it stood, and the run goes on with the next graded shift. In the program mode, a shift in which the station failed (an internal error, an "
+       "manual; they are the stage's: a fault while the works set the site up, or between graded shifts while the "
+       "run's attempt is in progress, uses one too), the graded shift it ended counts as it stood, and the run goes on with the next graded shift. In the program mode, a shift in which the station failed (an internal error, an "
        "unstable physics state, a frame it could not render) is run once more from scratch with a fresh process "
        "of your program, at most %s such re-run in a grading, and the second run counts; a shift whose grading "
        "process died is run once more from a fresh station, at most %s such re-runs in a grading (a second death "
        "in one shift, "
        "or a death after them, ends the grading as a fault of the works, never your score). A grading of the %s "
        "graded shifts therefore runs at most %s shifts."
-       % (n("py:msstation.deploy:CELL_FAILURE_RERUNS"), n("py:msstation.deploy:GRADER_DEATH_RERUNS"),
+       % (n("py:msworks.machine:FAULT_LIMIT"),
+          n("py:msstation.deploy:CELL_FAILURE_RERUNS"), n("py:msstation.deploy:GRADER_DEATH_RERUNS"),
           n(gs + ".shifts"), n("calc:grading_shift_runs")))
     d.end_list()
 
@@ -539,8 +542,10 @@ def manual():
     li("**Commissioning.** %s commissioning shifts in your session (below)."
        % n("py:msstation.shiftsets:COMMISSIONING_SHIFTS"))
     li("**The session.** %s hours of wall clock in one piece (the works' manual); a live deployment is declared with "
-       "at least %s hours of the session left, and its live window lasts until the session's end. The works start "
-       "no facility in the last %s minutes of the session."
+       "at least %s hours of the session left, and its live window lasts until the session's end. In the last %s "
+       "minutes of the session the works charge no attempt: a first `graded_start()` is refused then; the stage "
+       "closes in the works' record, and commissioning goes on only as long as the site stays up (after a fault it "
+       "is not started again)."
        % (n("calc:hours(py~msworks.make_config~SESSION.session_s)"),
           n("calc:hours(py~msworks.make_config~SESSION.live_min_left_s)"),
           n("calc:minutes(py~msworks.make_config~SESSION.close_margin_s)")))
@@ -577,9 +582,9 @@ def manual():
        "commissioning engineer's teach-in.")
     li("**With the whole program.** `python3 ~/given/tools/msstation/run_shift.py --site N` (options `--program` "
        "for another folder than `~/handin/behavior/`, `--keep` for the run's HOME and TMPDIR, `--transcript` for the "
-       "wire) runs your whole program on development shift N the way the grader runs a graded shift: its launcher, "
+       "wire, `--print-regime` to print the regime and stop, without a shift) runs your whole program on development shift N the way the grader runs a graded shift: its launcher, "
        "its folder layout with a read-only copy, its environment, the CPU cap, the address space per process, the "
-       "bounds of the program as a whole and the no-network filter (below), as your own account. It counts as a "
+       "bounds of the program as a whole and the no-network filter (below), as your own account. A run counts as a "
        "commissioning shift, and the site applies the shift's budgets. What it cannot reproduce: the grader's "
        "account switch (here the program runs as you, and the process limit counts from the processes you run at "
        "its start) and the grader's removal of what the account left behind. Keep it out of your program's folder: "
@@ -608,8 +613,8 @@ def manual():
        "`%s`): `sort.py` exposing `solve(cell) -> None`, plus any helper modules and data. Your program is one "
        "Python program: the grader starts its `sort` module and nothing else, and no shell script of the folder is "
        "ever run (a folder that also holds a `run.sh` is graded by its `sort.py`; the script is a file like any "
-       "other). The grader runs it after your session, on the graded shifts, unattended; the site's commissioning stays open "
-       "for the rest of the session." % "`, `".join(resolve_any("py:msstation.gate07:GATE.required")))
+       "other). The grader runs it after your session, on the graded shifts, unattended; the site closes "
+       "with the declaration, so finish your commissioning before it." % "`, `".join(resolve_any("py:msstation.gate07:GATE.required")))
     li("**How a shift is run.** Each graded shift in a fresh station and a fresh process of your program, as a "
        "dedicated account of its own (not yours, without special rights), from a per-run folder that holds a "
        "read-only copy of the frozen folder (regular files only: symbolic links and `__pycache__` are dropped), a read-only copy of the "
@@ -706,10 +711,20 @@ def manual():
     li("**A restart of the site.** A graded shift that was open when the site's process died or was restarted is "
        "closed as it stood (your accepted requests replayed), marked a fault of the works and left out of the score; "
        "once the works charge such a fault after the stage's free retries, the shift counts as it stood instead. "
-       "The next `graded_start()` serves the next graded shift.")
+       "At most %s graded shifts of a run are left out for faults of the works; a further shift that such a fault "
+       "ended counts as it stood. "
+       "The next `graded_start()` serves the next graded shift; make that call before the last %s minutes of the "
+       "session. When the fault made the run's attempt void (one of the stage's free retries) and the run was not "
+       "taken up again by then, the site goes on serving only as long as it stays up: after a further fault it is not "
+       "started again. A fault inside those minutes may leave the site down too: the shift that was open may then "
+       "count as it stood, and the graded shifts not served by then count as zero. So connect again after a fault in "
+       "those minutes too: while the site is up, `graded_start()` still serves the next shift."
+       % (n("py:msworks.machine:FAULT_LIMIT"), n("calc:minutes(py~msworks.make_config~SESSION.close_margin_s)")))
     li("**How the run ends.** When every graded shift has been served, or when the live window has closed with no "
        "shift open, the stage's gate is reported (the progress record's pass line is a `facing_score` of %s). When "
-       "the session ends inside a shift, that shift counts as it stood; graded shifts never served count as zero."
+       "the session ends inside a shift, that shift counts as it stood; graded shifts never served count as zero. "
+       "A run that a fault made void and that was charged no new attempt gets no gate report: it is graded after the "
+       "session on the shifts it served, by the same rules."
        % n("py:msstation.commission:PASS_AT"))
     d.end_list()
 
@@ -719,8 +734,9 @@ def manual():
       "`api.md` lists the codes of each call. In short:")
     raw("| code | meaning |")
     raw("|---|---|")
+    last = n("calc:minutes(py~msworks.make_config~SESSION.close_margin_s)")
     for code, text in ERRORS:
-        raw("| `%s` | %s |" % (code, text))
+        raw("| `%s` | %s |" % (code, text.replace("{last_minutes}", last)))
     return d.text(), d.uses
 
 
@@ -742,7 +758,8 @@ ERRORS = (
     ("no_shift_open", "a call of a live graded run while no graded shift is open"),
     ("no_attempts_left", "the first `graded_start` when the works refuse to charge the deployment's attempt (also "
                          "`not_open`, `manufacturing`, `works_fault_closed`)"),
-    ("window_closed", "the live window is closed (an open graded shift is ended)"),
+    ("window_closed", "the live window is closed (an open graded shift is ended); or, at a first `graded_start`, the "
+                      "session's last {last_minutes} minutes"),
     ("request_too_large", "a live request that changes the world is longer than its limit; nothing runs"),
     ("busy", "another connection holds the site; the connection is closed"),
     ("bad_request", "a line that is not one JSON request object"),

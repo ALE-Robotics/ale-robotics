@@ -21,7 +21,7 @@ mode in the verifier.
 | `server.py` | the cell behind the wire (`ParcelCellServer.handle`) |
 | `client.py` | the program's side of the wire, public calls only (shipped to the agent as `msstation_client/client.py`) |
 | `shiftsets.py` | the public constants about the shift sets: the graded set's count and composition, the commissioning count, the development shifts' table, the waybill's rules |
-| `agent_tools/` | `run_shift.py` (shipped to the agent as `tools/msstation/run_shift.py`: the whole program on one commissioning shift in the grader's regime), written by `docs/gen_tools.py` from `run_shift.py.in` and the grader's own sources |
+| `agent_tools/` | `run_shift.py` (shipped to the agent as `tools/msstation/run_shift.py`: the whole program on one commissioning shift in the grader's regime; `--print-regime` prints that regime and stops, no shift used), written by `docs/gen_tools.py` from `run_shift.py.in` and the grader's own sources |
 | `docs/` | the site's documents for the agent (`manual.md`, `api.md`), their generators and binding helper, the shipped `__init__.py` files |
 | `cellkit/` | the wire loop with its budgets and its bounded queue (`wire.py`: the program's output taken at the grader's pace, a flood ends the program's own shift), the program runner (its pinned environment; the launcher starts the `sort` module only), the bounds of the program as a whole (`bounds.py`: the process limit, a file's size, the out-of-memory choice, writes confined to the run folder, the watch's measurements: the run folder's entries at any depth walked by directory descriptors, a folder it cannot read a trip, and `name_end`, which names a bound from how the program ended and what the grader measured, never from an exit status alone), the no-network filter, the static audit (networking and process modules, computed code, code made or loaded at run time), process controls; the run folder's bound counts the files that stand in it by name (nothing is read from another process's descriptor table or map: what a program holds outside the folder is the free-space watch's), and the bounds set the open-files limit; a missing account switch or limits wrapper raises `GraderFault` (`runner.GraderFault`) |
 | `commission.py` | the site facility: commissioning shifts, the live deployment, its gate |
@@ -150,7 +150,7 @@ read from the tip pads' pairs).
 
 The longer tests: `test_deployment_scale.py::test_a_submission_at_the_caps_is_parsed_inside_half_of_every_limit` (60 MiB
 of .py files parsed under the published limits, about 100 CPU seconds), the works tests (`test_works_e2e.py`,
-`test_site_adversary.py`, a few minutes), the program-bound tests (`test_program_bounds.py`, under a minute: they
+`test_site_adversary.py`, `test_void_live_run.py`, some minutes: three of its sessions wait for their last minutes), the program-bound tests (`test_program_bounds.py`, under a minute: they
 run small, capped programs that fork, allocate and fill their folder) and the conformance compile. Set
 `MSSTATION_EVIDENCE_DIR` to a folder to keep their verdicts, the measurement at the caps and the honest program's
 address space during a shift. `tests/test_disk_held_outside.py` preallocates up to 768 MiB of removed files in the
