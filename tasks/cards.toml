@@ -550,3 +550,9 @@ title = "Design a quadruped's body for rough terrain"
 summary = "Choose a quadruped's body, actuators, leg lengths and feet from a parts catalog and write its robot description, so a fixed gait crosses steps, ramps, rubble and pipes within budget and mass limits."
 platforms = ["quadruped"]
 stages = ["hardware-design"]
+
+[conveyor_precision_kitting]
+title = "Kit moving parts into tight pockets off a belt"
+summary = "A Franka Panda picks parts from a moving belt under command latency, turns over the ones lying upside down, and presses each into its keyed kit pocket by wrist force, on a station that never waits."
+platforms = ["arm"]
+stages = ["behavior"]
