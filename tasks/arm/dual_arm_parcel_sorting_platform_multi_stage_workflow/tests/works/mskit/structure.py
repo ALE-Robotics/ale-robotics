@@ -28,6 +28,8 @@ import os
 import numpy as np
 import trimesh
 
+from . import gateutil
+
 G = 9.81
 
 
@@ -589,7 +591,7 @@ def necks(kit, std, urs, cells):
             except MemoryError:
                 raise
             except Exception as e:  # noqa: BLE001 - a measurement that did not complete fails its item
-                row.update({"ok": False, "case": "unmeasured", "why": "%s: %s" % (type(e).__name__, str(e).replace("\n", " ")[:200])})
+                row.update({"ok": False, "case": "unmeasured", "why": gateutil.own_error_text(e, 200)})
             rows.append(row)
     return rows
 

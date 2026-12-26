@@ -7,7 +7,8 @@ writes, for the task's hidden folder,
     <out>/kit_store/<release sha256>/kit/            the stock kit: the stock kit's own files, its kit.json the kit of
                                                      record's own text with the keys of `ms-kit/1` it lacks appended
                                                      (from a fresh compile of the release: modules, tools, park, mount,
-                                                     base_footprint, links, standard, chains)
+                                                     base_footprint, links, chains; `standard` names the standard of
+                                                     the kit's registration, REGISTERED_STANDARD)
     <out>/kit_store/<release sha256>/bench_plan.json the bench plan registered with it (format ms-bench-plan/1)
     <out>/kit_store/<release sha256>/store.json      format ms-kit-store/1: the release digest, the kit's digest,
                                                      the comparison with the fresh compile
@@ -33,6 +34,9 @@ from . import geometry as G
 
 STORE_FORMAT = "ms-kit-store/1"
 FILLED_KEYS = ("modules", "tools", "park", "mount", "base_footprint", "links", "standard", "chains")
+# the stock kit was registered once, under the standard of its registration: its record names that one, so an edit of
+# the standard's words makes no other stock kit
+REGISTERED_STANDARD = {"format": "ms-standard/1", "sha256": "eb229f17e0e4ebd0a1e18ad3b03f35c3f8d79723fe15f0f937c55eced665424b"}
 # the keep-out boxes of the registered plan (bench frame, x0 x1 y0 y1): the robot's footprint in the fixture and the
 # two Panda bases; the per-run jitter of the layout keeps every footprint off them
 PLAN_KEEPOUTS = [[-0.25, 0.32, -0.30, 0.30], [-0.405, -0.145, -0.606, -0.346], [-0.405, -0.145, 0.346, 0.606]]
@@ -205,16 +209,17 @@ def compare(stock_dir, fresh_dir, mass_tol=0.01, piece_tol=2e-5, pos_tol=1e-6):
 
 def stock_kit_text(stock_text, fresh_kit):
     """the stock kit's kit.json text: the source kit's own text (its objects in their order, json indent 1, no final
-    newline) with the ms-kit/1 keys it lacks appended after its own keys, taken from the fresh compile. The assembly
-    cell builds its model in the order of the kit's objects (another order is another simulation), so the text up to
-    the record's last brace is the record's byte for byte; raises ValueError when the record is not in that form"""
+    newline) with the ms-kit/1 keys it lacks appended after its own keys, taken from the fresh compile, `standard` from
+    REGISTERED_STANDARD. The assembly cell builds its model in the order of the kit's objects (another order is another
+    simulation), so the text up to the record's last brace is the record's byte for byte; raises ValueError when the
+    record is not in that form"""
     rec = json.loads(stock_text)
     if json.dumps(rec, indent=1) != stock_text:
         raise ValueError("the source kit's kit.json is not in the form json.dumps(indent=1) writes")
     out = dict(rec)
     added = [k for k in FILLED_KEYS if k not in rec]
     for k in added:
-        out[k] = fresh_kit[k]
+        out[k] = dict(REGISTERED_STANDARD) if k == "standard" else fresh_kit[k]
     text = json.dumps(out, indent=1)
     if added and not text.startswith(stock_text[:-2]):
         raise ValueError("the stock kit's text does not begin with the source kit's")

@@ -1,0 +1,3 @@
+# Controller protocol check
+
+The 2026-12-19 verification change enforces the documented reset response in the task's solver subclass. Valid reset acknowledgements and action replies pass through unchanged. A negative, absent, numeric or non-boolean acknowledgement aborts the current exchange and uses the existing broken-wire handling. The shared solver is unchanged. The authenticated reference already replies with a JSON boolean true. The admission measurements use that reply. No candidate, order, observation, simulator, scoring rule or deadline changes with this check. The complete panel is measured again after staging the check.
