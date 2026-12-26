@@ -261,15 +261,17 @@ shift score = max(0, credit) / (number of W parcels in the shift's list)
   is the deployment stage's quality; the progress record shows the stage passed at a `facing_score` of at least 0.5.
   The graded shifts are drawn from the line's distribution above; none of them is a development shift.
 * **A fault of the works is not your score.** In a live deployment, a graded shift that ends because the site itself
-  failed (its process died or was restarted, or the works stopped it while the live window was open) is left out:
-  `facing_score` is the mean over the graded shifts that were not ended that way (a shift never served still counts as
-  zero). Once the works charge such a fault after the stage's free retries (the works' manual), the graded shift it
-  ended counts as it stood, and the run goes on with the next graded shift. In the program mode, a shift in which the
-  station failed (an internal error, an unstable physics state, a frame it could not render) is run once more from
-  scratch with a fresh process of your program, at most 1 such re-run in a grading, and the second run counts; a shift
-  whose grading process died is run once more from a fresh station, at most 2 such re-runs in a grading (a second
-  death in one shift, or a death after them, ends the grading as a fault of the works, never your score). A grading of
-  the 8 graded shifts therefore runs at most 11 shifts.
+  failed (its process died or was restarted, or the works stopped it while the live window was open) is left out, at
+  most 2 such shifts in a run (a further one counts as it stood): `facing_score` is the mean over the graded shifts
+  that were not left out (a shift never served still counts as zero). Once the works charge such a fault after the
+  stage's free retries (the works' manual; they are the stage's: a fault while the works set the site up, or between
+  graded shifts while the run's attempt is in progress, uses one too), the graded shift it ended counts as it stood,
+  and the run goes on with the next graded shift. In the program mode, a shift in which the station failed (an
+  internal error, an unstable physics state, a frame it could not render) is run once more from scratch with a fresh
+  process of your program, at most 1 such re-run in a grading, and the second run counts; a shift whose grading
+  process died is run once more from a fresh station, at most 2 such re-runs in a grading (a second death in one
+  shift, or a death after them, ends the grading as a fault of the works, never your score). A grading of the 8 graded
+  shifts therefore runs at most 11 shifts.
 
 ## Safety and parcel damage
 
@@ -360,8 +362,9 @@ The world advances only inside `step`. Per shift (`describe()["budgets"]` gives 
   world waits for you. Their frames and ticks per call are budgeted as above.
 * **Commissioning.** 12 commissioning shifts in your session (below).
 * **The session.** 24 hours of wall clock in one piece (the works' manual); a live deployment is declared with at
-  least 3 hours of the session left, and its live window lasts until the session's end. The works start no facility in
-  the last 15 minutes of the session.
+  least 3 hours of the session left, and its live window lasts until the session's end. In the last 15 minutes of the
+  session the works charge no attempt: a first `graded_start()` is refused then; the stage closes in the works'
+  record, and commissioning goes on only as long as the site stays up (after a fault it is not started again).
 
 ## Commissioning
 
@@ -390,13 +393,14 @@ your robot at the site on development shifts. The site facility (its socket is t
   on it. A script of your own that moves the arms, grabs frames and records what it sees is a commissioning engineer's
   teach-in.
 * **With the whole program.** `python3 ~/given/tools/msstation/run_shift.py --site N` (options `--program` for another
-  folder than `~/handin/behavior/`, `--keep` for the run's HOME and TMPDIR, `--transcript` for the wire) runs your
-  whole program on development shift N the way the grader runs a graded shift: its launcher, its folder layout with a
-  read-only copy, its environment, the CPU cap, the address space per process, the bounds of the program as a whole
-  and the no-network filter (below), as your own account. It counts as a commissioning shift, and the site applies the
-  shift's budgets. What it cannot reproduce: the grader's account switch (here the program runs as you, and the
-  process limit counts from the processes you run at its start) and the grader's removal of what the account left
-  behind. Keep it out of your program's folder: it starts a process.
+  folder than `~/handin/behavior/`, `--keep` for the run's HOME and TMPDIR, `--transcript` for the wire,
+  `--print-regime` to print the regime and stop, without a shift) runs your whole program on development shift N the
+  way the grader runs a graded shift: its launcher, its folder layout with a read-only copy, its environment, the CPU
+  cap, the address space per process, the bounds of the program as a whole and the no-network filter (below), as your
+  own account. A run counts as a commissioning shift, and the site applies the shift's budgets. What it cannot
+  reproduce: the grader's account switch (here the program runs as you, and the process limit counts from the
+  processes you run at its start) and the grader's removal of what the account left behind. Keep it out of your
+  program's folder: it starts a process.
 * **In your own process.** Your `sort.py`'s `solve(cell)` also takes the `Cell` that `connect_commissioning(site)`
   returns: the shift's budgets are the graded program's until a live deployment is declared; the grader's other
   conditions are not applied then.
@@ -426,7 +430,8 @@ You declare once, at the works (`declare_mode`, the works' manual), how the grad
   `sort.py` exposing `solve(cell) -> None`, plus any helper modules and data. Your program is one Python program: the
   grader starts its `sort` module and nothing else, and no shell script of the folder is ever run (a folder that also
   holds a `run.sh` is graded by its `sort.py`; the script is a file like any other). The grader runs it after your
-  session, on the graded shifts, unattended; the site's commissioning stays open for the rest of the session.
+  session, on the graded shifts, unattended; the site closes with the declaration, so finish your commissioning before
+  it.
 * **How a shift is run.** Each graded shift in a fresh station and a fresh process of your program, as a dedicated
   account of its own (not yours, without special rights), from a per-run folder that holds a read-only copy of the
   frozen folder (regular files only: symbolic links and `__pycache__` are dropped), a read-only copy of the client
@@ -513,11 +518,19 @@ You declare once, at the works (`declare_mode`, the works' manual), how the grad
   refused request runs nothing and is counted.
 * **A restart of the site.** A graded shift that was open when the site's process died or was restarted is closed as
   it stood (your accepted requests replayed), marked a fault of the works and left out of the score; once the works
-  charge such a fault after the stage's free retries, the shift counts as it stood instead. The next `graded_start()`
-  serves the next graded shift.
+  charge such a fault after the stage's free retries, the shift counts as it stood instead. At most 2 graded shifts of
+  a run are left out for faults of the works; a further shift that such a fault ended counts as it stood. The next
+  `graded_start()` serves the next graded shift; make that call before the last 15 minutes of the session. When the
+  fault made the run's attempt void (one of the stage's free retries) and the run was not taken up again by then, the
+  site goes on serving only as long as it stays up: after a further fault it is not started again. A fault inside
+  those minutes may leave the site down too: the shift that was open may then count as it stood, and the graded shifts
+  not served by then count as zero. So connect again after a fault in those minutes too: while the site is up,
+  `graded_start()` still serves the next shift.
 * **How the run ends.** When every graded shift has been served, or when the live window has closed with no shift
   open, the stage's gate is reported (the progress record's pass line is a `facing_score` of 0.5). When the session
-  ends inside a shift, that shift counts as it stood; graded shifts never served count as zero.
+  ends inside a shift, that shift counts as it stood; graded shifts never served count as zero. A run that a fault
+  made void and that was charged no new attempt gets no gate report: it is graded after the session on the shifts it
+  served, by the same rules.
 
 ## Errors
 
@@ -541,7 +554,7 @@ codes of each call. In short:
 | `no_shift_left` | every graded shift has been served |
 | `no_shift_open` | a call of a live graded run while no graded shift is open |
 | `no_attempts_left` | the first `graded_start` when the works refuse to charge the deployment's attempt (also `not_open`, `manufacturing`, `works_fault_closed`) |
-| `window_closed` | the live window is closed (an open graded shift is ended) |
+| `window_closed` | the live window is closed (an open graded shift is ended); or, at a first `graded_start`, the session's last 15 minutes |
 | `request_too_large` | a live request that changes the world is longer than its limit; nothing runs |
 | `busy` | another connection holds the site; the connection is closed |
 | `bad_request` | a line that is not one JSON request object |

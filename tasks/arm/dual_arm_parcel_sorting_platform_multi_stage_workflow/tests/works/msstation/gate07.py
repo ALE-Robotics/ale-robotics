@@ -10,8 +10,9 @@
     score_deployment(vctx)   the verifier. Mode program: the frozen ``sort.py`` graded on the graded shifts
                              (``deploy.grade_program``); q = facing_score of the line set, or with the token
                              clamp((rated facing score / value) / full_at, 0, 1) on the rated set (the anchor). Mode
-                             live (called when the live run left no gate: the session ended inside it): the shift
-                             records as ``_live_view`` reads them, every shift not served 0
+                             live (called when a live run that was charged left no gate: the session ended inside
+                             it, or a fault of the works made its attempt void and it was not charged again): the
+                             shift records as ``_live_view`` reads them, every shift not served 0
     recompute(vctx)          the verifier, mode live: the gate from the same view; every sealed shift's command log
                              checked against its record's digests and run again (``live_replay_equal``)
 
@@ -615,12 +616,29 @@ def _require_complete(vctx):
         raise RuntimeError("the token's live grading is incomplete (%s)" % str((mk or {}).get("why"))[:80])
 
 
+def _left_out(records):
+    """The graded shifts a live run leaves out of its score (their indices), of ``records`` as they are marked
+    (``works_fault``): the first ``FAULT_LIMIT`` in the order of the shifts, the works' number of free faults of a
+    stage; a further one counts as it stood, as the shift of a charged fault does. A run whose faults the works
+    counted has no further one: they charge the next fault. The bound holds where they count none, for a fault that
+    meets no attempt in progress (the session's last minutes charge no new one). The end by the privileged
+    reference's wall-clock guard (only a run the token opened has it) is left out each time and outside the bound:
+    it ends no process of the site, writes no ledger line, and the site reports its gate without such shifts."""
+    from msworks.machine import FAULT_LIMIT
+    from .server import REFERENCE_WALL_GUARD
+    marked = sorted((int(r["i"]), r.get("end_reason") == REFERENCE_WALL_GUARD) for r in records if r.get("works_fault"))
+    return set([i for i, guard in marked if not guard][:FAULT_LIMIT] + [i for i, guard in marked if guard])
+
+
 def _live_view(vctx, replay_sealed=False):
     """The live deployment as the verifier reads it: every sealed shift record; every started shift without one
     closed by the one rule (``deploy.unsealed_shift_end``: void only when the works' record, the stage's ledger lines
     ``vctx.events``, shows that the facility died or was restarted while it was open; else as it stood at its last
-    accepted command); ``replay_sealed``: every sealed shift's command log checked against its record's digests (a
-    mismatch raises) and run again. Returns {"set", "n", "records", "q", "raw", "replay_equal", "unsealed"}."""
+    accepted command); of the shifts a fault of the works ended, sealed or closed here, at most ``FAULT_LIMIT`` are
+    left out and every further one enters the score with its own ``shift_score`` (``_left_out``; the records stay as
+    they are); ``replay_sealed``: every sealed shift's command log checked against its record's digests (a mismatch
+    raises) and run again. Returns {"set", "n", "records", "q", "raw", "replay_equal", "sealed", "unsealed",
+    "works_fault_shifts"} (the last: the shifts left out)."""
     _require_complete(vctx)
     set_name, shifts, recs, started = _live_records(vctx)
     if rated_without_set(set_name, shifts):
@@ -653,11 +671,12 @@ def _live_view(vctx, replay_sealed=False):
                 r["i"] = i
                 closed[i] = r
     records = [recs[i] for i in sorted(recs)] + [closed[i] for i in sorted(closed)]
-    raw = live_facing_score(records, len(shifts))
+    left_out = _left_out(records)
+    raw = live_facing_score([dict(r, works_fault=int(r["i"]) in left_out) for r in records], len(shifts))
     q = anchored(raw, anchor) if anchor is not None else raw
     return {"set": set_name, "n": len(shifts), "records": records, "raw": raw, "q": q, "replay_equal": equal,
             "sealed": len(recs), "unsealed": len(closed),
-            "works_fault_shifts": sum(1 for r in records if r.get("works_fault"))}
+            "works_fault_shifts": len(left_out)}
 
 
 def _live_metrics(view):
@@ -677,8 +696,10 @@ def _live_metrics(view):
 
 
 def _score_live(vctx):
-    """The session ended inside the live run (no gate line): every sealed shift's score, every started shift without
-    a record closed by the one rule (``_live_view``), every shift not served 0."""
+    """A live run that was charged and left no gate line (the session ended inside it, or its attempt was made void by
+    a fault of the works and not charged again): every sealed shift's score, every started shift without a record
+    closed by the one rule, at most ``FAULT_LIMIT`` shifts left out for faults of the works (``_live_view``), every
+    shift not served 0."""
     view = _live_view(vctx)
     q = view["q"]
     return {"q": q, "passed": bool(q >= PASS_AT), "reason": "live run unfinished: %d of %d shifts recorded"

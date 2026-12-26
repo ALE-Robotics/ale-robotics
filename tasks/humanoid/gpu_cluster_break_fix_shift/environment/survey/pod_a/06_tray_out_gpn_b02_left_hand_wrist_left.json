@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_left",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   1.177524064138817,
+   -0.5554509034575824,
+   0.7910399674767875
+  ],
+  "rotation": [
+   [
+    -0.9784167032376878,
+    0.03714171208419063,
+    -0.2032762850136495
+   ],
+   [
+    0.20664108608819087,
+    0.17364558614881512,
+    -0.9628845579566268
+   ],
+   [
+    -0.0004651513605894303,
+    -0.9841075671055938,
+    -0.17757274565575148
+   ]
+  ]
+ },
+ "sim_time": 187.33,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "06_tray_out_gpn_b02_left_hand_wrist_left_rgb.png",
+  "depth_mm": "06_tray_out_gpn_b02_left_hand_wrist_left_depth_mm.png"
+ },
+ "what": "tray out gpn-b02 left hand"
+}

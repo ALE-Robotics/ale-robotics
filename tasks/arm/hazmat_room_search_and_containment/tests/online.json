@@ -1,0 +1,17 @@
+{
+  "format": "arb-online-record/1",
+  "task": "hazmat_room_search_and_containment",
+  "episode": "graded-lab-1",
+  "seed_sha256": "e4b229017bdaee2fbb262c9b48a1363b060bd75c60b626e04baec3f1c92ad71d",
+  "index": 9,
+  "record": "/var/lib/arb-online/record.json",
+  "prep_s": 10800,
+  "graded_s": 10800,
+  "draw": {
+    "source": "tests/hidden/episodes.json",
+    "source_sha256": "968d391040824433f7d9eea1e8477ef6d9aa7a1df622aca06f7879541e3760e2",
+    "count": 24,
+    "method": "One uniformly random zero-based index using secrets.randbelow, fixed for all attempts.",
+    "drawn_utc": "2026-12-20T05:57:21+00:00"
+  }
+}

@@ -14,8 +14,8 @@ called through the door its package offers (`assembly_door`): its one entry poin
 of the review; else its bench planner and its jig check with their own defaults (`benchplan.plan_for_kit`,
 `jigcheck.jig_check`). No argument that would choose another set of conditions is ever passed.
 
-The bench plan of the review is drawn with one fixed key (BENCH_KEY): every review of one compiled kit lays it out
-the same way, in the session and in a re-computation.
+Nothing of the review's bench plan is drawn: every review of one compiled kit lays it out the same way, in the session
+and in a re-computation. The key that the cell's entry points take (BENCH_KEY) is one fixed key.
 
 A refusal of the cell is printed by its fixed keys only (`refusal_text`): its `value` whole (the cell's one line) and
 the named numbers of its `numbers` and `limit`; nothing else of the refusal object, and nothing is cut.
@@ -191,15 +191,25 @@ def assembly_door():
 
 
 def _jig_items(mates, findings, std_max_pen):
-    """the B7 items: one a mate, from the jig's public figures and its findings"""
+    """the B7 items: one a mate, from the jig's public figures and its findings; a refused mate's text names the coupling's
+    state when the mate is judged, the mates before it that were not fastened at their design positions (the first three
+    and the count of the rest), then the refusals and what else the end of the jig's wait showed"""
     items = []
     for mid in mates:
         mm = mates[mid] or {}
         fs = [f for f in findings if f.get("mate") == mid]
-        text = "B7 mate %s: %s; deepest contact on the way %.2f mm (max %.1f mm)" % (
-            mid, mm.get("state"), float(mm.get("penetration_mm") or 0.0), std_max_pen)
+        pen = float(mm.get("penetration_mm") or 0.0)
+        text = "B7 mate %s: %s; deepest contact on the way %.2f mm (max %.1f mm)" % (mid, mm.get("state"), pen, std_max_pen)
         if fs:
+            text = "B7 mate %s: refused; coupling state %s when judged; deepest contact on the way in %.2f mm (max %.1f mm)" % (
+                mid, mm.get("state"), pen, std_max_pen)
+            before = [str(q) for q in (mm.get("earlier_not_fastened") or [])]
+            if before:
+                more = " and %d more" % (len(before) - 3) if len(before) > 3 else ""
+                text += "; mates before it not fastened at their design positions: %s%s" % (", ".join(before[:3]), more)
             text += "; " + "; ".join(refusal_text(f) if f.get("value") else _raw_jig_text(f) for f in fs)
+            if mm.get("end_note"):
+                text += "; " + str(mm["end_note"])
         items.append(_item("cell.jig.%s" % gateutil.safe_id(mid), not fs, text))
     return items
 
