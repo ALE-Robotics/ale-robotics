@@ -620,6 +620,9 @@ class Manipulate:
 
     def pickup(self):
         """Transfer support to the bare tip before changing the left grasp."""
+        # Reset elevated threading cadence and keep the left shaft grip firm while tilting and opening the right jaw.
+        self.cadence = 1.0
+        self.a[11] = 0.0
         yield from self.tip_up_for_handover()
         self.anchors['left']=self.tcp('left')
         yield from self.release_hand('right',[0,.04,.09],25)
