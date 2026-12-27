@@ -1,0 +1,668 @@
+{
+ "rule_commit": "0d652f7ec2298be00bd5988f24e2f8b5121aff05",
+ "rule_sha256": "7048bcbfb792e34818ba7efef23247ccda6452794f0412c42381b816b5f70ee4",
+ "draw_commit": "d498465fc9b2460a9bb9efbbaa1c632ef5d0452f",
+ "rehearsal": {
+  "meta": {
+   "commit": "e4166f051420563466b18c567585bd114db5be55",
+   "run": "validate-1d126cb4",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 6299.0,
+   "probes_passed": 6299.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "episodes_aborted": 0.0
+  },
+  "results": [
+   {
+    "admitted": true,
+    "reason": "contained"
+   },
+   {
+    "admitted": true,
+    "reason": "contained"
+   },
+   {
+    "admitted": true,
+    "reason": "contained"
+   },
+   {
+    "admitted": true,
+    "reason": "contained"
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "b381088eddbc41ae487180ca92d19a697719a01c",
+   "run": "validate-bd7dca65",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 24482.0,
+   "probes_passed": 24482.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "episodes_aborted": 0.0
+  },
+  {
+   "commit": "cb4b0a49ddb17e7bb31916315a187d321d9e9ea8",
+   "run": "validate-5a6c31bb",
+   "measured": 0.875,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 24714.0,
+   "probes_passed": 24714.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "episodes_aborted": 0.0
+  }
+ ],
+ "n": 24,
+ "outcomes": [
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 1,
+   "draws": [
+    1
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 2,
+   "draws": [
+    2
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 3,
+   "draws": [
+    3
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 4,
+   "draws": [
+    4
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 5,
+   "draws": [
+    5
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 6,
+   "draws": [
+    6
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 7,
+   "draws": [
+    7
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 8,
+   "draws": [
+    8
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 9,
+   "draws": [
+    9
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 10,
+   "draws": [
+    10
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 11,
+   "draws": [
+    11
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 12,
+   "draws": [
+    12
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 13,
+   "draws": [
+    13
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 14,
+   "draws": [
+    14
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 15,
+   "draws": [
+    15
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 16,
+   "draws": [
+    16
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 17,
+   "draws": [
+    17
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 18,
+   "draws": [
+    18
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 19,
+   "draws": [
+    19
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": false,
+   "reason": "spilled:shock",
+   "index": 20,
+   "draws": [
+    20
+   ],
+   "kept": false,
+   "status": "incomplete"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 21,
+   "draws": [
+    21
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 22,
+   "draws": [
+    22
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 23,
+   "draws": [
+    23
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 24,
+   "draws": [
+    24
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 25,
+   "draws": [
+    25
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 26,
+   "draws": [
+    28
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 27,
+   "draws": [
+    29
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 28,
+   "draws": [
+    36
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": false,
+   "reason": "spilled:countdown",
+   "index": 29,
+   "draws": [
+    37
+   ],
+   "kept": false,
+   "status": "incomplete"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 30,
+   "draws": [
+    38
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 31,
+   "draws": [
+    42
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "reason": "contained",
+   "index": 32,
+   "draws": [
+    44
+   ],
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "comparison": {
+  "cabinets": {
+   "retained": {
+    "n": 24,
+    "low": 4,
+    "high": 5,
+    "mean": 4.375
+   },
+   "surplus": {
+    "n": 6,
+    "low": 4,
+    "high": 5,
+    "mean": 4.5
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 4,
+    "high": 4,
+    "mean": 4
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 4,
+    "high": 5,
+    "mean": 4.416666666666667
+   }
+  },
+  "count": {
+   "retained": {
+    "n": 24,
+    "low": 2,
+    "high": 3,
+    "mean": 2.5
+   },
+   "surplus": {
+    "n": 6,
+    "low": 2,
+    "high": 3,
+    "mean": 2.3333333333333335
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 3,
+    "high": 3,
+    "mean": 3
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 2,
+    "high": 2,
+    "mean": 2
+   }
+  },
+  "friction": {
+   "retained": {
+    "n": 24,
+    "low": 0.6152139264982013,
+    "high": 0.9884990508707001,
+    "mean": 0.7801348308451503
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0.6048733986170446,
+    "high": 0.9740637218558953,
+    "mean": 0.7650775455077587
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 0.731243869925703,
+    "high": 0.9828926088035711,
+    "mean": 0.857068239364637
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0.6051028530361637,
+    "high": 0.9706928819773964,
+    "mean": 0.7847940267491172
+   }
+  },
+  "furniture": {
+   "retained": {
+    "n": 24,
+    "low": 13,
+    "high": 19,
+    "mean": 15.875
+   },
+   "surplus": {
+    "n": 6,
+    "low": 14,
+    "high": 20,
+    "mean": 16.166666666666668
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 16,
+    "high": 17,
+    "mean": 16.5
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 13,
+    "high": 20,
+    "mean": 17.333333333333332
+   }
+  },
+  "labels[0]": {
+   "retained": {
+    "n": 24,
+    "low": 0,
+    "high": 2,
+    "mean": 0.5
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0,
+    "high": 1,
+    "mean": 0.3333333333333333
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 0,
+    "high": 0,
+    "mean": 0
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0,
+    "high": 2,
+    "mean": 0.75
+   }
+  },
+  "labels[1]": {
+   "retained": {
+    "n": 24,
+    "low": 1,
+    "high": 3,
+    "mean": 2
+   },
+   "surplus": {
+    "n": 6,
+    "low": 1,
+    "high": 3,
+    "mean": 2.1666666666666665
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 1,
+    "high": 1,
+    "mean": 1
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 2,
+    "high": 3,
+    "mean": 2.5833333333333335
+   }
+  },
+  "labels[2]": {
+   "retained": {
+    "n": 12,
+    "low": 2,
+    "high": 3,
+    "mean": 2.9166666666666665
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 2,
+    "high": 3,
+    "mean": 2.5
+   },
+   "surplus": {
+    "n": 2,
+    "low": 3,
+    "high": 3,
+    "mean": 3
+   }
+  },
+  "style[0]": {
+   "retained": {
+    "n": 24,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5416666666666666
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 1,
+    "high": 1,
+    "mean": 1
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5833333333333334
+   }
+  },
+  "style[1]": {
+   "retained": {
+    "n": 24,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 1,
+    "high": 1,
+    "mean": 1
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   }
+  },
+  "style[2]": {
+   "retained": {
+    "n": 24,
+    "low": 0,
+    "high": 1,
+    "mean": 0.375
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0,
+    "high": 1,
+    "mean": 0.6666666666666666
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   }
+  },
+  "style[3]": {
+   "retained": {
+    "n": 24,
+    "low": 0,
+    "high": 1,
+    "mean": 0.625
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5
+   },
+   "incomplete": {
+    "n": 2,
+    "low": 1,
+    "high": 1,
+    "mean": 1
+   },
+   "stratum filled": {
+    "n": 12,
+    "low": 0,
+    "high": 1,
+    "mean": 0.5833333333333334
+   }
+  }
+ }
+}

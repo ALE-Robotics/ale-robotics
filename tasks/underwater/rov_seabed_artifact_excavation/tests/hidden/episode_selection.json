@@ -1,0 +1,502 @@
+{
+ "rule_commit": "5f96fad5a297af89520c7777c9a92055e5e3878e",
+ "rule_sha256": "eee1c08e91b29624bfbe86182edd6efadc8e86239151c28310a034fb3def63a3",
+ "rule": "selection_rule.md",
+ "n": 10,
+ "order_salt": 14768819598796045806,
+ "graded_order": [
+  {
+   "candidate": 10,
+   "unit": "s9"
+  },
+  {
+   "candidate": 5,
+   "unit": "s5"
+  },
+  {
+   "candidate": 9,
+   "unit": "s8"
+  },
+  {
+   "candidate": 3,
+   "unit": "s3"
+  },
+  {
+   "candidate": 1,
+   "unit": "s1"
+  },
+  {
+   "candidate": 4,
+   "unit": "s4"
+  },
+  {
+   "candidate": 7,
+   "unit": "s7"
+  },
+  {
+   "candidate": 2,
+   "unit": "s2"
+  },
+  {
+   "candidate": 6,
+   "unit": "s6"
+  },
+  {
+   "candidate": 0,
+   "unit": "s0"
+  }
+ ],
+ "candidates": [
+  {
+   "credit": 1.0,
+   "steps": 4266,
+   "index": 0,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 4772,
+   "index": 1,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 6612,
+   "index": 2,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5866,
+   "index": 3,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 8486,
+   "index": 4,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 9666,
+   "index": 5,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 7583,
+   "index": 6,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5859,
+   "index": 7,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 0.0,
+   "steps": 6191,
+   "index": 8,
+   "kept": false,
+   "status": "incomplete"
+  },
+  {
+   "credit": 1.0,
+   "steps": 8438,
+   "index": 9,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 6663,
+   "index": 10,
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "credit": 1.0,
+   "steps": 7011,
+   "index": 11,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5018,
+   "index": 12,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 6568,
+   "index": 13,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 6085,
+   "index": 14,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 4942,
+   "index": 15,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 4642,
+   "index": 16,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5280,
+   "index": 17,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 4450,
+   "index": 18,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5397,
+   "index": 19,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 4684,
+   "index": 20,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 7487,
+   "index": 21,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 5063,
+   "index": 22,
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "credit": 1.0,
+   "steps": 6308,
+   "index": 23,
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "draw_commit": "e6d77a136f24a18aaabf7524cecc2ef975fa6312",
+ "rehearsal": {
+  "batches": [
+   {
+    "commit": "3238cecb0c9294350006e662a118cecc8dbe2c6d",
+    "run": "validate-17e124f0",
+    "untouched": 0,
+    "measured": 0.75,
+    "gate": "fail_validate",
+    "pairs": 306.0,
+    "changed": 204.0
+   }
+  ],
+  "outcomes": [
+   {
+    "credit": 1.0,
+    "steps": 9287
+   },
+   {
+    "credit": 1.0,
+    "steps": 6188
+   },
+   {
+    "credit": 0.0,
+    "steps": 7264
+   },
+   {
+    "credit": 1.0,
+    "steps": 7619
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "90a139ae9d7e66a0a3fa741ff75645a1834a6741",
+   "run": "validate-fb904040",
+   "untouched": 0,
+   "measured": 0.9166666666666666,
+   "gate": "fail_validate",
+   "pairs": 819.0,
+   "changed": 533.0
+  },
+  {
+   "commit": "b19042458c5c1dfe5a8c035a9fed5efef6d7d4fe",
+   "run": "validate-cbf41772",
+   "untouched": 0,
+   "measured": 1.0,
+   "gate": "pass",
+   "pairs": 634.0,
+   "changed": 410.0
+  }
+ ],
+ "comparison": {
+  "cohesion": {
+   "retained": {
+    "n": 10,
+    "low": 0.7439041266584714,
+    "high": 1.486756541113791,
+    "mean": 1.180574578148372
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.6147454702687072,
+    "high": 0.6147454702687072,
+    "mean": 0.6147454702687072
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.6234201761458428,
+    "high": 1.4792884744298473,
+    "mean": 1.0597070632955583
+   }
+  },
+  "current": {
+   "retained": {
+    "n": 10,
+    "low": 0.06262526145541561,
+    "high": 0.1885928979119715,
+    "mean": 0.13419191743070433
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.06963979438822034,
+    "high": 0.06963979438822034,
+    "mean": 0.06963979438822034
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.04364428583454342,
+    "high": 0.20131817105588898,
+    "mean": 0.11363730780582944
+   }
+  },
+  "depth": {
+   "retained": {
+    "n": 10,
+    "low": 41.856544568361414,
+    "high": 60.61370492567304,
+    "mean": 52.808982278590186
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 46.48524117684484,
+    "high": 46.48524117684484,
+    "mean": 46.48524117684484
+   },
+   "surplus": {
+    "n": 13,
+    "low": 38.202625677266624,
+    "high": 57.74479943655407,
+    "mean": 46.71737645129152
+   }
+  },
+  "objects": {
+   "retained": {
+    "n": 10,
+    "low": 2,
+    "high": 3,
+    "mean": 2.5
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 3,
+    "high": 3,
+    "mean": 3
+   },
+   "surplus": {
+    "n": 13,
+    "low": 2,
+    "high": 3,
+    "mean": 2.3076923076923075
+   }
+  },
+  "opacity[0]": {
+   "retained": {
+    "n": 10,
+    "low": 0.45116294140110197,
+    "high": 0.6721853436278745,
+    "mean": 0.5439040270385769
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.44316785534686837,
+    "high": 0.44316785534686837,
+    "mean": 0.44316785534686837
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.4542038894518139,
+    "high": 0.6655405241135928,
+    "mean": 0.5506120684284397
+   }
+  },
+  "opacity[1]": {
+   "retained": {
+    "n": 10,
+    "low": 0.2662663514252614,
+    "high": 0.37032895026350793,
+    "mean": 0.3206399866235944
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.3079383313636573,
+    "high": 0.3079383313636573,
+    "mean": 0.3079383313636573
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.2495176775399685,
+    "high": 0.36778737153898217,
+    "mean": 0.3094905275297024
+   }
+  },
+  "opacity[2]": {
+   "retained": {
+    "n": 10,
+    "low": 0.2948146314629573,
+    "high": 0.4380762476920503,
+    "mean": 0.35788060967759994
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.4230694891335253,
+    "high": 0.4230694891335253,
+    "mean": 0.4230694891335253
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.31478214350867556,
+    "high": 0.4274522398508425,
+    "mean": 0.3712595729157406
+   }
+  },
+  "pose[0]": {
+   "retained": {
+    "n": 10,
+    "low": -0.3523946431662525,
+    "high": 0.15848406490282463,
+    "mean": -0.08904765890090062
+   },
+   "incomplete": {
+    "n": 1,
+    "low": -0.13632732073235732,
+    "high": -0.13632732073235732,
+    "mean": -0.13632732073235732
+   },
+   "surplus": {
+    "n": 13,
+    "low": -0.3383072910642623,
+    "high": 0.38069072555678485,
+    "mean": 0.042981816442862385
+   }
+  },
+  "pose[1]": {
+   "retained": {
+    "n": 10,
+    "low": -0.35235502895232584,
+    "high": 0.32011529159830043,
+    "mean": -0.058480054376226116
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.0005667448875247283,
+    "high": 0.0005667448875247283,
+    "mean": 0.0005667448875247283
+   },
+   "surplus": {
+    "n": 13,
+    "low": -0.39006777023183636,
+    "high": 0.2004174556502093,
+    "mean": -0.16996545824661707
+   }
+  },
+  "pose[2]": {
+   "retained": {
+    "n": 10,
+    "low": 0.0,
+    "high": 0.0,
+    "mean": 0.0
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.0,
+    "high": 0.0,
+    "mean": 0.0
+   },
+   "surplus": {
+    "n": 13,
+    "low": 0.0,
+    "high": 0.0,
+    "mean": 0.0
+   }
+  },
+  "yaw": {
+   "retained": {
+    "n": 10,
+    "low": -0.19944128602013333,
+    "high": 0.14274056476544028,
+    "mean": -0.012122747007580984
+   },
+   "incomplete": {
+    "n": 1,
+    "low": 0.18594857831560038,
+    "high": 0.18594857831560038,
+    "mean": 0.18594857831560038
+   },
+   "surplus": {
+    "n": 13,
+    "low": -0.1677710272996668,
+    "high": 0.16588451599067375,
+    "mean": -0.0024269570885474324
+   }
+  }
+ },
+ "frozen_sha256": {
+  "rov_sim.py": "f92349683ae8058fd78c11c361ea6927b677deb2e97c69b1bdd294ed644a6dfd",
+  "rov_env.py": "60d4cf53ea3ed1496434bd2d005130a0ccb8a6d7b12615c74f4c5f32ddf8810f",
+  "rov_grade.py": "11d633aa589216961ba6f861e405349f27ea859d8b63b78d4f1ee0050cc12916",
+  "episode.py": "2cf8ed1625a6759f07fc191ea340a599309a2acbd9dbe4ded39af9fb645b376e",
+  "verify.py": "ec25916a01f786d2516e0d86e2070ca2270250a77953d2279990198d23247a8b",
+  "review/cohort.py": "2d5b814c5aa997e731fabc1299b425204f4fbc7acca2a7e73e2176f40a7de99c",
+  "review/make_sets.py": "5d493728b9cbca6991dd2c41330a9ffe5db268b150c45c70ef52e8b922247f34"
+ }
+}

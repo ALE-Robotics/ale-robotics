@@ -1,0 +1,1051 @@
+{
+ "rule": {
+  "commit": "f2d85a8e64e76105ca622c317e5d9f4694060535",
+  "date": "2026-12-19T13:31:59-05:00"
+ },
+ "draw": {
+  "commit": "c887aeb221e458b1504499ac711527d567078fc0",
+  "date": "2026-12-19T15:05:19-05:00"
+ },
+ "freeze": "2026-12-19T21:16:03+00:00",
+ "rule_sha256": "ff5dbd7d22317999d5691001096cf5277b118c62ddb334489d865a1ea137aeda",
+ "generator_sha256": "be313a7da7d11a5e0c5de4fd5c1b395de4645ba0a8a87352661f9084c6a92b9a",
+ "candidate_sha256": "70aa27c6ca5c7c940eab2b3318b077b06796f4ee424dd626ebe11354e0cdee7b",
+ "episodes_sha256": "2db406c53b72a70ea2be9ec6138960a03d16f7cbccdc221a97fba29874f8e004",
+ "winners": [
+  33,
+  21,
+  18,
+  49,
+  54,
+  17,
+  38,
+  19
+ ],
+ "results": [
+  {
+   "ordinal": 0,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 43,
+   "changed": 27,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 1,
+   "complete": false,
+   "cause": "3 x outside the pallet",
+   "pairs": 41,
+   "changed": 31,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 2,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 61,
+   "changed": 50,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 3,
+   "complete": false,
+   "cause": "6 x outside the pallet",
+   "pairs": 46,
+   "changed": 37,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 4,
+   "complete": false,
+   "cause": "2 x outside the pallet",
+   "pairs": 43,
+   "changed": 31,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 5,
+   "complete": true,
+   "cause": "",
+   "pairs": 35,
+   "changed": 25,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 6,
+   "complete": true,
+   "cause": "",
+   "pairs": 45,
+   "changed": 30,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 7,
+   "complete": true,
+   "cause": "",
+   "pairs": 65,
+   "changed": 47,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 8,
+   "complete": true,
+   "cause": "",
+   "pairs": 40,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 9,
+   "complete": true,
+   "cause": "",
+   "pairs": 55,
+   "changed": 38,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 10,
+   "complete": true,
+   "cause": "",
+   "pairs": 46,
+   "changed": 37,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 11,
+   "complete": true,
+   "cause": "",
+   "pairs": 50,
+   "changed": 44,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 12,
+   "complete": true,
+   "cause": "",
+   "pairs": 41,
+   "changed": 27,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 13,
+   "complete": true,
+   "cause": "",
+   "pairs": 53,
+   "changed": 44,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 14,
+   "complete": true,
+   "cause": "",
+   "pairs": 50,
+   "changed": 40,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 15,
+   "complete": true,
+   "cause": "",
+   "pairs": 42,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 16,
+   "complete": true,
+   "cause": "",
+   "pairs": 37,
+   "changed": 28,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 17,
+   "complete": true,
+   "cause": "",
+   "pairs": 55,
+   "changed": 39,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 18,
+   "complete": true,
+   "cause": "",
+   "pairs": 65,
+   "changed": 51,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 19,
+   "complete": true,
+   "cause": "",
+   "pairs": 55,
+   "changed": 38,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 20,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 28,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 21,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 34,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 22,
+   "complete": true,
+   "cause": "",
+   "pairs": 50,
+   "changed": 37,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 23,
+   "complete": true,
+   "cause": "",
+   "pairs": 48,
+   "changed": 37,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 24,
+   "complete": true,
+   "cause": "",
+   "pairs": 74,
+   "changed": 49,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 25,
+   "complete": true,
+   "cause": "",
+   "pairs": 48,
+   "changed": 31,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 26,
+   "complete": true,
+   "cause": "",
+   "pairs": 64,
+   "changed": 52,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 27,
+   "complete": true,
+   "cause": "",
+   "pairs": 77,
+   "changed": 57,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 28,
+   "complete": false,
+   "cause": "1 x damaged",
+   "pairs": 52,
+   "changed": 31,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 29,
+   "complete": true,
+   "cause": "",
+   "pairs": 64,
+   "changed": 45,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 30,
+   "complete": true,
+   "cause": "",
+   "pairs": 40,
+   "changed": 34,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 31,
+   "complete": true,
+   "cause": "",
+   "pairs": 47,
+   "changed": 31,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 32,
+   "complete": true,
+   "cause": "",
+   "pairs": 54,
+   "changed": 35,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 33,
+   "complete": true,
+   "cause": "",
+   "pairs": 60,
+   "changed": 45,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 34,
+   "complete": true,
+   "cause": "",
+   "pairs": 57,
+   "changed": 42,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 35,
+   "complete": true,
+   "cause": "",
+   "pairs": 47,
+   "changed": 40,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 36,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 29,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 37,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 53,
+   "changed": 36,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 38,
+   "complete": true,
+   "cause": "",
+   "pairs": 42,
+   "changed": 35,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 39,
+   "complete": true,
+   "cause": "",
+   "pairs": 49,
+   "changed": 33,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 40,
+   "complete": true,
+   "cause": "",
+   "pairs": 39,
+   "changed": 28,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 41,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 42,
+   "complete": true,
+   "cause": "",
+   "pairs": 41,
+   "changed": 24,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 43,
+   "complete": true,
+   "cause": "",
+   "pairs": 59,
+   "changed": 43,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 44,
+   "complete": true,
+   "cause": "",
+   "pairs": 60,
+   "changed": 48,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 45,
+   "complete": false,
+   "cause": "1 x outside the pallet",
+   "pairs": 42,
+   "changed": 29,
+   "decision": "incomplete"
+  },
+  {
+   "ordinal": 46,
+   "complete": true,
+   "cause": "",
+   "pairs": 39,
+   "changed": 30,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 47,
+   "complete": true,
+   "cause": "",
+   "pairs": 42,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 48,
+   "complete": true,
+   "cause": "",
+   "pairs": 54,
+   "changed": 40,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 49,
+   "complete": true,
+   "cause": "",
+   "pairs": 67,
+   "changed": 48,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 50,
+   "complete": true,
+   "cause": "",
+   "pairs": 41,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 51,
+   "complete": true,
+   "cause": "",
+   "pairs": 47,
+   "changed": 31,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 52,
+   "complete": true,
+   "cause": "",
+   "pairs": 42,
+   "changed": 29,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 53,
+   "complete": true,
+   "cause": "",
+   "pairs": 69,
+   "changed": 48,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 54,
+   "complete": true,
+   "cause": "",
+   "pairs": 64,
+   "changed": 40,
+   "decision": "selected"
+  },
+  {
+   "ordinal": 55,
+   "complete": true,
+   "cause": "",
+   "pairs": 47,
+   "changed": 25,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 56,
+   "complete": true,
+   "cause": "",
+   "pairs": 49,
+   "changed": 36,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 57,
+   "complete": true,
+   "cause": "",
+   "pairs": 44,
+   "changed": 29,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 58,
+   "complete": true,
+   "cause": "",
+   "pairs": 57,
+   "changed": 42,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 59,
+   "complete": true,
+   "cause": "",
+   "pairs": 73,
+   "changed": 55,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 60,
+   "complete": true,
+   "cause": "",
+   "pairs": 41,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 61,
+   "complete": true,
+   "cause": "",
+   "pairs": 56,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 62,
+   "complete": true,
+   "cause": "",
+   "pairs": 54,
+   "changed": 34,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 63,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 32,
+   "decision": "surplus"
+  },
+  {
+   "ordinal": 64,
+   "complete": true,
+   "cause": "",
+   "pairs": 43,
+   "changed": 33,
+   "decision": "surplus"
+  }
+ ],
+ "profiles": {
+  "all": {
+   "orders": 65,
+   "length": {
+    "16": 13,
+    "17": 13,
+    "18": 13,
+    "19": 13,
+    "20": 13
+   },
+   "volume_litres": {
+    "minimum": 484.914425,
+    "mean": 532.0103,
+    "maximum": 601.750824
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 5.7795,
+    "maximum": 13.5
+   },
+   "cartons": 1170,
+   "fragile": 242,
+   "offset": 34
+  },
+  "selected": {
+   "orders": 8,
+   "length": {
+    "18": 1,
+    "19": 3,
+    "20": 3,
+    "17": 1
+   },
+   "volume_litres": {
+    "minimum": 567.932346,
+    "mean": 580.4705,
+    "maximum": 596.863446
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 6.2171,
+    "maximum": 13.5
+   },
+   "cartons": 152,
+   "fragile": 30,
+   "offset": 3
+  },
+  "surplus": {
+   "orders": 49,
+   "length": {
+    "16": 11,
+    "17": 11,
+    "18": 10,
+    "19": 8,
+    "20": 9
+   },
+   "volume_litres": {
+    "minimum": 484.914425,
+    "mean": 523.4564,
+    "maximum": 566.089409
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 5.6543,
+    "maximum": 13.5
+   },
+   "cartons": 875,
+   "fragile": 166,
+   "offset": 22
+  },
+  "incomplete": {
+   "orders": 8,
+   "length": {
+    "16": 2,
+    "17": 1,
+    "18": 2,
+    "19": 2,
+    "20": 1
+   },
+   "volume_litres": {
+    "minimum": 487.201601,
+    "mean": 535.943,
+    "maximum": 601.750824
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 6.0804,
+    "maximum": 13.5
+   },
+   "cartons": 143,
+   "fragile": 46,
+   "offset": 9
+  },
+  "nominal": {
+   "orders": 60,
+   "length": {
+    "16": 12,
+    "17": 12,
+    "18": 12,
+    "19": 12,
+    "20": 12
+   },
+   "volume_litres": {
+    "minimum": 484.914425,
+    "mean": 532.2199,
+    "maximum": 596.863446
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 5.7537,
+    "maximum": 13.5
+   },
+   "cartons": 1080,
+   "fragile": 212,
+   "offset": 29,
+   "complete": 57,
+   "drops_volume": 448,
+   "drops_geometry": 1027
+  },
+  "volume_only": {
+   "orders": 5,
+   "length": {
+    "16": 1,
+    "17": 1,
+    "18": 1,
+    "19": 1,
+    "20": 1
+   },
+   "volume_litres": {
+    "minimum": 487.201601,
+    "mean": 529.4954,
+    "maximum": 601.750824
+   },
+   "mass_kg": {
+    "minimum": 1.5,
+    "mean": 6.0889,
+    "maximum": 13.5
+   },
+   "cartons": 90,
+   "fragile": 30,
+   "offset": 5,
+   "complete": 0,
+   "drops_volume": 4,
+   "drops_geometry": 0
+  }
+ },
+ "shapes": {
+  "all": {
+   "orders": 65,
+   "cartons": 1170,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 183,
+    "400 by 200": 195,
+    "400 by 300": 208,
+    "400 by 400": 159,
+    "600 by 200": 144,
+    "600 by 300": 117,
+    "600 by 400": 164
+   },
+   "limits_kg": {
+    "10": 299,
+    "20": 226,
+    "40": 446,
+    "5": 97,
+    "None": 102
+   },
+   "heaviest_order_kg": 130.5,
+   "orders_with_offset": 28,
+   "orders_with_fragile": 63,
+   "largest_order_ordinal": 3,
+   "largest_volume_mm3": 601750824,
+   "largest_length": 19
+  },
+  "selected": {
+   "orders": 8,
+   "cartons": 152,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 21,
+    "400 by 200": 22,
+    "400 by 300": 23,
+    "400 by 400": 28,
+    "600 by 200": 19,
+    "600 by 300": 15,
+    "600 by 400": 24
+   },
+   "limits_kg": {
+    "10": 42,
+    "20": 24,
+    "40": 67,
+    "5": 10,
+    "None": 9
+   },
+   "heaviest_order_kg": 130.5,
+   "orders_with_offset": 3,
+   "orders_with_fragile": 8,
+   "largest_order_ordinal": 33,
+   "largest_volume_mm3": 596863446,
+   "largest_length": 19
+  },
+  "surplus": {
+   "orders": 49,
+   "cartons": 875,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 139,
+    "400 by 200": 153,
+    "400 by 300": 166,
+    "400 by 400": 106,
+    "600 by 200": 104,
+    "600 by 300": 84,
+    "600 by 400": 123
+   },
+   "limits_kg": {
+    "10": 214,
+    "20": 180,
+    "40": 334,
+    "5": 66,
+    "None": 81
+   },
+   "heaviest_order_kg": 122.5,
+   "orders_with_offset": 19,
+   "orders_with_fragile": 47,
+   "largest_order_ordinal": 14,
+   "largest_volume_mm3": 566089409,
+   "largest_length": 20
+  },
+  "incomplete": {
+   "orders": 8,
+   "cartons": 143,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 23,
+    "400 by 200": 20,
+    "400 by 300": 19,
+    "400 by 400": 25,
+    "600 by 200": 21,
+    "600 by 300": 18,
+    "600 by 400": 17
+   },
+   "limits_kg": {
+    "10": 43,
+    "20": 22,
+    "40": 45,
+    "5": 21,
+    "None": 12
+   },
+   "heaviest_order_kg": 127.5,
+   "orders_with_offset": 6,
+   "orders_with_fragile": 8,
+   "largest_order_ordinal": 3,
+   "largest_volume_mm3": 601750824,
+   "largest_length": 19
+  },
+  "nominal": {
+   "orders": 60,
+   "cartons": 1080,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 166,
+    "400 by 200": 184,
+    "400 by 300": 199,
+    "400 by 400": 144,
+    "600 by 200": 132,
+    "600 by 300": 101,
+    "600 by 400": 154
+   },
+   "limits_kg": {
+    "10": 266,
+    "20": 211,
+    "40": 420,
+    "5": 86,
+    "None": 97
+   },
+   "heaviest_order_kg": 130.5,
+   "orders_with_offset": 25,
+   "orders_with_fragile": 58,
+   "largest_order_ordinal": 33,
+   "largest_volume_mm3": 596863446,
+   "largest_length": 19
+  },
+  "volume_only": {
+   "orders": 5,
+   "cartons": 90,
+   "kinds": 14,
+   "footprints_mm": {
+    "300 by 200": 17,
+    "400 by 200": 11,
+    "400 by 300": 9,
+    "400 by 400": 15,
+    "600 by 200": 12,
+    "600 by 300": 16,
+    "600 by 400": 10
+   },
+   "limits_kg": {
+    "10": 33,
+    "20": 15,
+    "40": 26,
+    "5": 11,
+    "None": 5
+   },
+   "heaviest_order_kg": 127.5,
+   "orders_with_offset": 3,
+   "orders_with_fragile": 5,
+   "largest_order_ordinal": 3,
+   "largest_volume_mm3": 601750824,
+   "largest_length": 19
+  }
+ },
+ "view": [
+  {
+   "index": 0,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    189.1,
+    0.983
+   ],
+   "labels": [
+    19,
+    19,
+    19,
+    27.0,
+    50.3,
+    0.992
+   ],
+   "valid": [
+    0.994969,
+    0.994922,
+    0.995039
+   ]
+  },
+  {
+   "index": 1,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    156.9,
+    0.991
+   ],
+   "labels": [
+    17,
+    17,
+    17,
+    27.0,
+    50.7,
+    0.989
+   ],
+   "valid": [
+    0.995246,
+    0.995075,
+    0.995036
+   ]
+  },
+  {
+   "index": 2,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    205.2,
+    0.986
+   ],
+   "labels": [
+    24,
+    24,
+    24,
+    25.0,
+    50.7,
+    0.991
+   ],
+   "valid": [
+    0.994948,
+    0.994919,
+    0.995065
+   ]
+  },
+  {
+   "index": 3,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    163.0,
+    0.982
+   ],
+   "labels": [
+    20,
+    20,
+    20,
+    27.0,
+    57.7,
+    0.993
+   ],
+   "valid": [
+    0.995033,
+    0.995088,
+    0.995049
+   ]
+  },
+  {
+   "index": 4,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    232.0,
+    0.991
+   ],
+   "labels": [
+    21,
+    21,
+    21,
+    27.0,
+    59.7,
+    0.992
+   ],
+   "valid": [
+    0.994992,
+    0.99526,
+    0.995218
+   ]
+  },
+  {
+   "index": 5,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    167.9,
+    0.987
+   ],
+   "labels": [
+    22,
+    22,
+    22,
+    31.0,
+    52.7,
+    0.991
+   ],
+   "valid": [
+    0.995033,
+    0.995104,
+    0.994941
+   ]
+  },
+  {
+   "index": 6,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    198.3,
+    0.986
+   ],
+   "labels": [
+    24,
+    24,
+    24,
+    27.0,
+    42.0,
+    0.992
+   ],
+   "valid": [
+    0.995029,
+    0.995023,
+    0.995143
+   ]
+  },
+  {
+   "index": 7,
+   "fid": [
+    12,
+    12,
+    12,
+    15.0,
+    193.7,
+    0.99
+   ],
+   "labels": [
+    26,
+    26,
+    26,
+    27.0,
+    50.7,
+    0.991
+   ],
+   "valid": [
+    0.995002,
+    0.995003,
+    0.995068
+   ]
+  }
+ ],
+ "full_panel": 1.0
+}

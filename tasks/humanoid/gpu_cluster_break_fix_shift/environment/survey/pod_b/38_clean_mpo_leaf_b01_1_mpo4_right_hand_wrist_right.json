@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   -0.008561153144600507,
+   -2.531486342316167,
+   0.9605844208363337
+  ],
+  "rotation": [
+   [
+    -0.06355388791852787,
+    -0.8882754869831424,
+    -0.45489291328322556
+   ],
+   [
+    -0.9795456063143932,
+    -0.03167849303087148,
+    0.1987130550051024
+   ],
+   [
+    -0.1909222576878008,
+    0.45821734177588047,
+    -0.8680930590756033
+   ]
+  ]
+ },
+ "sim_time": 1605.57,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "38_clean_mpo_leaf_b01_1_mpo4_right_hand_wrist_right_rgb.png",
+  "depth_mm": "38_clean_mpo_leaf_b01_1_mpo4_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "clean mpo:leaf-b01-1/mpo4 right hand"
+}

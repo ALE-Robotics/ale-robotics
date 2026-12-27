@@ -5,8 +5,9 @@ mount: from a sketch (gate 01: the designer's joint axes, pivots, ranges and est
 kit (gate 02: the works' computed masses). The procedure then checks, for every tool pose the requirement
 specification lists:
 
-  reach     numerical inverse kinematics (damped least squares from fixed seeds) reaches the pose within the position
-            and angle tolerance with every joint at least the joint margin inside its range
+  reach     numerical inverse kinematics (damped least squares, from every start of `seeds`: the design zero, the park
+            posture and postures drawn by a fixed generator) reaches the pose from at least one start within the
+            position and angle tolerance with every joint at least the joint margin inside its range
   torque    at that solution, the static joint torques with the payload at the tool, and with the push force along the
             palm (no payload), each against the joint module's rated torque x the derating
   speed     the joint speeds for the rated tool speed along +-x, +-y, +-z of S (orientation held, minimum-norm
@@ -273,6 +274,8 @@ def ref_perp(z):
 
 
 def seeds(robot, arm, park, n=8, seed=11):
+    """the starts of the inverse kinematics: the design zero, the park posture and `n` postures with every joint drawn
+    evenly within its range by a generator of a fixed seed (the same draw at every call)"""
     names = robot.joint_names[arm]
     rng = np.random.default_rng(seed)
     out = [{k: 0.0 for k in names}, {k: park.get(k, 0.0) for k in names}]
@@ -398,8 +401,8 @@ def render_markdown(urs):
           "| handling cycle of one carton | at most %s s | | %s |" % (du["cycle_s"], dv["cycle_s"]), ""]
     L += ["## 3. Acceptance procedure (the works run it at the requirements review and again, with the works' computed masses, at the design review)", "",
           "1. The design's two serial chains are placed in the station frame by the mount.",
-          "2. Reach: for every listed tool pose, damped least squares inverse kinematics from %d fixed seeds (%d iterations) must reach the point within %s mm and the palm direction within %s deg, with every joint at least %s deg inside its range."
-          % (urs["ik"]["seeds"] + 2, urs["ik"]["iterations"], urs["reach_tol"]["pos_m"] * 1000, urs["reach_tol"]["ang_deg"], urs["joint_margin_deg"]),
+          "2. Reach, for every listed tool pose: damped least squares inverse kinematics runs from %d starts of the arm (of either arm where the pose names either), at most %d iterations each: the design zero, the park posture and %d postures with every joint drawn evenly within its range by a fixed generator (the same draw at every run). From at least one start it must reach the point within %s mm and the palm direction within %s deg, with every joint at least %s deg inside its range (a joint whose range is narrower than twice that is held at the middle of its range). The design checker that the works deliver when stage 1 opens runs the same starts."
+          % (urs["ik"]["seeds"] + 2, urs["ik"]["iterations"], urs["ik"]["seeds"], urs["reach_tol"]["pos_m"] * 1000, urs["reach_tol"]["ang_deg"], urs["joint_margin_deg"]),
           "3. Torque: at the solution with the smallest worst torque ratio, for each load case below, every joint's static torque (gravity of the arm plus the case's load at the tool point) must stay within the case's limit x %s." % urs["torque_derating"]]
     for c in urs["load_cases"]:
         L.append("   - `%s`: payload %s kg, push %s N along the palm; limit: the module's `%s`." % (c["id"], c["payload_kg"], c["push_N"], c["limit"]))
