@@ -174,6 +174,12 @@
     "spec_hash": "sha256:d91c0fad5900fe366a4469808a9068d7faaa3eb703d15ed1a83cc13e5e8d5cb9"
   },
   {
+    "content_digest": "sha256:8bfa01ac3ebc8f2633a34053cf3deb0e15d1d76924be5803254a4ef1e72eb44f",
+    "since": "2026-12-27T10:51:54Z",
+    "slug": "battery_pack_disassembly_to_modules",
+    "spec_hash": "sha256:fa45f424689f358b7f2d72e64c83d3147d0abffd9b39777bf82a9bf791906600"
+  },
+  {
     "content_digest": "sha256:3b81f9da5d52e8089eb133184d2fa0fb3719d5e8a73bb43e9d83d07ffe4e9f3f",
     "since": "2026-12-03T05:07:18Z",
     "slug": "bimanual_cad_design_from_photos",
