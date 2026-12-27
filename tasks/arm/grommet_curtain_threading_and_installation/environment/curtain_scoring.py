@@ -39,14 +39,19 @@ def score_curtain(
     by_direction = (_valid_prefix(rings, facing), _valid_prefix(rings[::-1], facing))
     correct = max(by_direction, key=len)
 
-    between = threaded & (np.abs(intersections[:, 1]) < hook_half_span - hook_thickness / 2)
+    correct_mask = np.zeros(EYELET_COUNT, dtype=bool)
+    if correct:
+        correct_mask[correct] = True
+    between = correct_mask & (np.abs(intersections[:, 1]) < hook_half_span - hook_thickness / 2)
     on_both_brackets = bool(np.all(bracket_loads >= MIN_UPWARD_LOAD))
     installed = bool(grippers_clear and on_both_brackets and between.any())
-    points = len(correct)
+    frac = len(correct) / float(EYELET_COUNT)
+    threading_score = 0.6 * frac
+    installation_score = (0.4 * frac) if installed else 0.0
     return {
-        "score": (points + 4 * installed) / 10,
-        "threading_score": points / 10,
-        "installation_score": 0.4 if installed else 0.0,
+        "score": threading_score + installation_score,
+        "threading_score": threading_score,
+        "installation_score": installation_score,
         "correct_eyelets": correct,
         "threading_counts_by_direction": [len(prefix) for prefix in by_direction],
         "eyelets_on_rod": int(threaded.sum()),

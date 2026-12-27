@@ -1,0 +1,27 @@
+{
+  "format": "curtain.hidden_episodes/1",
+  "drawn_at": "2026-12-27",
+  "method": "secrets.SystemRandom OS entropy, planar curtain shift + independent rod shift and yaw, disjoint from nominal dev layout",
+  "episodes": [
+    {
+      "id": "hidden_00",
+      "seed": 8314833065086797630,
+      "dx": -0.0343,
+      "dy": -0.0279,
+      "dyaw": 0.0,
+      "rod_dx": 0.0253,
+      "rod_dy": 0.0222,
+      "rod_dyaw": 0.0314
+    },
+    {
+      "id": "hidden_01",
+      "seed": 7858358988625617681,
+      "dx": 0.0163,
+      "dy": -0.0596,
+      "dyaw": 0.0,
+      "rod_dx": -0.0334,
+      "rod_dy": -0.0252,
+      "rod_dyaw": -0.0556
+    }
+  ]
+}

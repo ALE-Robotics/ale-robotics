@@ -1,4 +1,4 @@
-"""MuJoCo scene for the six-eyelet curtain task."""
+"""Practice MuJoCo scene for the six-eyelet curtain task (development layout only)."""
 
 import argparse
 from base64 import b64encode
@@ -50,22 +50,22 @@ def encode_observation(frame):
 
 
 class CurtainScene:
-    """Load the MJCF and reset to its fixed layout."""
+    """Load the development MJCF and reset to its fixed practice layout."""
 
-    def __init__(self, *, robot=False):
+    def __init__(self, *, robot=False, xml_path=None):
+        model_path = Path(xml_path) if xml_path is not None else MODEL_PATH
         self.robot = None
         if robot:
             from mujoco_robot import MobileFR3Duo, build_robot_scene
 
-            self.model = build_robot_scene(MODEL_PATH)
+            self.model = build_robot_scene(model_path)
             self.data = mujoco.MjData(self.model)
             self.robot = MobileFR3Duo(self.model, self.data)
         else:
-            self.model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
+            self.model = mujoco.MjModel.from_xml_path(str(model_path))
             self.data = mujoco.MjData(self.model)
         self.rod = self.model.body("rod").id
         self.eyelets = np.array([self.model.body(name).id for name in EYELETS])
-        node_xy = self.model.body_pos[self.model.flex_vertbodyid, :2]
         self._seat_ids = [self.model.geom(f"{side}_bracket_seat").id for side in ("left", "right")]
         # The backing rails and seats share part of the same support surface.
         self._seat_for_mount = {self.model.geom(f"{side}_bracket_mount").id: seat
@@ -73,15 +73,6 @@ class CurtainScene:
         self.control_steps = round(CONTROL_DT / self.model.opt.timestep)
         if not np.isclose(self.control_steps * self.model.opt.timestep, CONTROL_DT):
             raise ValueError("The control period must be a whole number of MuJoCo timesteps")
-        edge_distance = node_xy[:, 1].max() - node_xy[:, 1]
-        eyelet_x = self.model.body_pos[self.eyelets, 0]
-        order = np.lexsort((-node_xy[:, 0], edge_distance))
-        self._hem_patches = []
-        for first in (0, 2, 4):
-            center = eyelet_x[first:first + 2].mean()
-            near = np.abs(node_xy[:, 0] - center) <= .038
-            # Keep fixed material points so the oracle can track a folded or moving hem.
-            self._hem_patches.append(order[(near & (edge_distance <= .021))[order]])
         self.reset()
 
     def reset(self):
@@ -130,21 +121,6 @@ class CurtainScene:
         if any(warning.number for warning in self.data.warning):
             raise RuntimeError(f"MuJoCo warnings: {[warning.number for warning in self.data.warning]}")
 
-    def privileged_state(self, data):
-        """Read the oracle's current object geometry from the sampled positions."""
-        rotation = data.xmat[self.rod].reshape(3, 3)
-        offset = ROD_HALF_LENGTH * rotation[:, 1]
-        center = data.xpos[self.rod]
-        return {
-            "eyelets": dict(centers_world_m=data.xpos[self.eyelets].tolist(),
-                            normals_world=data.xmat[self.eyelets].reshape(-1, 3, 3)[:, :, 2].tolist()),
-            "rod": dict(endpoints_world_m=[(center - offset).tolist(), (center + offset).tolist()]),
-            "cloth_hem": [
-                dict(eyelet_pair=[first, first + 1], points_world_m=data.flexvert_xpos[nodes].tolist())
-                for first, nodes in zip((0, 2, 4), self._hem_patches, strict=True)
-            ],
-        }
-
     def fixture_calibration(self):
         """Static scene geometry shared by all controllers."""
         brackets = {}
@@ -158,13 +134,8 @@ class CurtainScene:
                     eyelet_inner_radius_m=EYELET_INNER_RADIUS)
 
     @contextmanager
-    def rgbd_cameras(self, *, privileged=False):
-        """Capture robot feedback and four RGBD views from one physics snapshot.
-
-        Each frame includes uint8 RGB, uint16 optical-axis depth in mm (0
-        means invalid), a 3x3 pixel intrinsic matrix and T_world_camera.
-        Camera coordinates are optical: x right, y down and z forward.
-        """
+    def rgbd_cameras(self):
+        """Capture robot feedback and four RGBD views from one physics snapshot."""
         if self.robot is None:
             raise ValueError("The four RGBD cameras require CurtainScene(robot=True)")
 
@@ -192,7 +163,6 @@ class CurtainScene:
                 cameras[name] = (index, renderers[w, h], intrinsics, limits)
 
             def capture():
-                # mj_step can leave camera poses at the previous position stage.
                 mujoco.mj_copyState(model, self.data, snapshot, mujoco.mjtState.mjSTATE_INTEGRATION)
                 mujoco.mj_fwdPosition(model, snapshot)
                 mujoco.mj_comVel(model, snapshot)
@@ -212,15 +182,12 @@ class CurtainScene:
                     pose[:3, 3] = snapshot.cam_xpos[index]
                     views[name] = dict(rgb=rgb, depth_mm=depth_mm, K=intrinsics.copy(),
                                        T_world_camera=pose, depth_range_m=(lo, hi))
-                frame = dict(time_s=float(snapshot.time), cameras=views, robot_state=self.robot.feedback(snapshot))
-                if privileged:
-                    frame["privileged"] = self.privileged_state(snapshot)
-                return frame
+                return dict(time_s=float(snapshot.time), cameras=views, robot_state=self.robot.feedback(snapshot))
 
             yield capture
 
     def measure(self):
-        """Evaluate the existing geometric scorer and read actual seat support forces."""
+        """Evaluate the geometric scorer and read actual seat support forces."""
         m, d = self.model, self.data
         mujoco.mj_forward(m, d)
         ordered = np.r_[self.rod, self.eyelets]
@@ -239,8 +206,6 @@ class CurtainScene:
                 continue
             if support in self._seat_for_mount:
                 seat = self._seat_for_mount[support]
-                # Count the mount only where it overlaps the seat. The rail
-                # extending toward the wall is outside the receiving slot.
                 local = d.geom_xmat[seat].reshape(3, 3).T @ (contact.pos - d.geom_xpos[seat])
                 if np.any(np.abs(local[:2]) > m.geom_size[seat, :2] + 1e-9):
                     continue

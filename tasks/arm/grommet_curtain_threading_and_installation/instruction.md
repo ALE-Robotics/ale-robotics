@@ -4,19 +4,18 @@ A Mobile FR3 Duo starts on the ground beside a residential window, facing the as
 
 Thread the rod through consecutive eyelets starting from either end of the curtain. Alternate the entry face at each eyelet. Carry the assembly to the window, raise the lift, lower the rod into both brackets, and withdraw both grippers. Keep the curtain threaded on the rod between the brackets.
 
-The robot, rod, curtain and brackets have the same initial configuration in every practice and evaluation rollout.
+Each hidden evaluation episode places the curtain and rod with a fresh planar offset and yaw on the assembly floor, distinct from the nominal development layout in practice. Use the four synchronized RGBD camera streams to locate the curtain, eyelets, and rod in every episode.
 
 ## Runtime
 
-You have one hour with eight CPUs, 32 GiB of memory and an RTX 5090. Separate verification runs
-under a two-hour wall-clock limit. Startup, simulation, rendering, data transfer and controller
-replies share that time. For all 7,200 steps the entire loop needs to average less than one second
-per step. The per-request deadline also applies. Send a JSON boolean `true` in the `ok` field
-when you acknowledge a reset.
+You have one hour with eight CPUs, 32 GiB of memory and one GPU (RTX 4090 or RTX 5090). Separate verification runs
+under a 2.5-hour wall-clock limit across the hidden evaluation episodes. Startup, simulation, rendering, data transfer
+and controller replies share that time. The per-request deadline (8 s) and a cumulative controller wall-clock budget
+(1,800 s per episode) also apply. Send a JSON boolean `true` in the `ok` field when you acknowledge a reset.
 
 ## Deliverable
 
-Write a self-contained controller in `/home/user/submission/` with `run.sh` as its entry point. The verifier runs `bash run.sh` from that directory. Keep diagnostics on stderr. Stdout carries one protocol response per line.
+Write a self-contained controller in `/home/user/submission/` with `run.sh` as its entry point. The verifier runs `bash run.sh` from that directory with no network access. Keep diagnostics on stderr. Stdout carries one protocol response per line.
 
 Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 
@@ -26,9 +25,9 @@ Print `READY` within 32 seconds of launch. Then read JSON requests from stdin.
 | `{"type":"act","t":0,"obs":{...}}` | `{"action":[...]}` with exactly 20 finite numbers, or `{"done":true}` to end the episode |
 | `{"type":"close"}` | `{"ok":true}` and exit |
 
-The control period is 0.05 simulated seconds. The episode allows up to 7,200 control steps (360 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time.
+The control period is 0.05 simulated seconds. Each episode allows up to 7,200 control steps (360 simulated seconds). Reply to `reset` and each `act` within 8 seconds of wall-clock time. A step index `t` may be queried twice with slightly perturbed joint readings (closed-loop check); repeated queries do not advance the simulator and must be answered from the observation each carries.
 
-Reply with `{"done":true}` once the robot has released the rod and the scene has settled. The verifier scores the current scene immediately and sends `close`. A true `done` ends the episode before any accompanying action can be applied. Keep the controller running until it receives that request. An episode that reaches 7,200 actions is scored on the scene after the last action.
+Reply with `{"done":true}` once the robot has released the rod and withdrawn clear of the curtain and rod. After `{"done":true}` (or after 7,200 actions), the verifier holds the robot stationary for a 2.0-second passive settling window (40 steps) before scoring the settled scene, then sends `reset` for the next episode or `close` at the end. Keep the controller running until it receives `close`.
 
 ## Observations
 
@@ -94,16 +93,16 @@ action[4:11] = ik.solve("left", target, frame="base").tolist()
 
 Create the helper once and refresh it with each observation. The target is a rigid 4 × 4 transform from the TCP to the selected frame. The helper raises `IKError` when it cannot meet the target within tolerance. Your controller chooses the targets, collision-free waypoints, and how quickly to command them.
 
-Run a short rollout with `python3 /opt/curtain/practice.py /home/user/submission 120`. The practice run uses the evaluation layout, observations and action interpretation. Adjust the number of steps as needed.
+Run a short rollout on the nominal development layout with `python3 /opt/curtain/practice.py /home/user/submission 120`. Adjust the number of steps as needed.
 
 ## Scoring
 
-The final scene determines the score. Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts. Each counted eyelet is worth 0.1, up to 0.6. The rod axis must intersect the eyelet plane strictly inside the opening and strictly between the rod ends. The absolute dot product of the unit rod axis and eyelet normal must be at least 0.2.
+The settled final scene of each hidden evaluation episode determines its score, and the task reward is the mean score across the hidden episodes (in [0, 1]). Starting from each end of the rod, count the consecutive threaded eyelets starting at a curtain end, with adjacent eyelets and alternating faces. Stop at the first violation and keep the larger of the two counts (`k`, from 0 to 6). The rod axis must intersect the eyelet plane strictly inside the opening and strictly between the rod ends, with absolute dot product of unit rod axis and eyelet normal at least 0.2.
 
-Installation adds 0.4 when all three conditions hold.
+- **Threading score**: `0.6 × (k / 6)` (0.1 per correctly threaded eyelet, up to 0.6).
+- **Installation score**: `0.4 × (k / 6)` when all three conditions hold after the 2.0-second settling window, else 0:
+  - Each bracket supports the rod with at least 0.2 N of upward force on its seat (the overlapping part of the backing rail counts as part of the seat; the extension toward the wall does not).
+  - Every fingertip link origin is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex, **and** no part of the robot is in physical contact with the rod, eyelets, or cloth.
+  - At least one **correctly threaded** eyelet intersects the rod axis strictly between the brackets' inner faces.
 
-- Each bracket supports the rod with at least 0.2 N of upward force on its seat. The overlapping part of the backing rail counts as part of the seat. The extension toward the wall does not count.
-- Each fingertip link origin is at least 5 cm from the rod's axis segment, every eyelet center and every cloth mesh vertex.
-- For at least one threaded eyelet the intersection of the rod axis and its plane lies strictly between the brackets' inner faces.
-
-A full score requires all six correctly threaded eyelets and successful installation.
+A full score of 1.0 requires all six correctly threaded eyelets and successful settled installation across the hidden episodes.

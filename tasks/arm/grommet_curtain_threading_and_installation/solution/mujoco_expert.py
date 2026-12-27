@@ -111,7 +111,7 @@ class RodCarry:
         command[2] = np.clip(2.4 * error[2], -.23, .23)
         return command.tolist()
 
-    def act(self, t, obs):
+    def act(self, t, obs, floor_frame=None):
         self.ik.observe(obs)
         now = obs["time_s"]
         feedback = np.asarray(obs["robot_state"])
@@ -130,7 +130,7 @@ class RodCarry:
             self.command = measured.copy()
             self.integral = np.zeros_like(self.command)
             self.base_command = np.zeros(3)
-            self.heading = feedback[2]
+            self.heading = (-np.pi / 2 + floor_frame.yaw) if floor_frame is not None else feedback[2]
         if first_request:
             self.prior_command = self.command.copy()
             self.prior_integral = self.integral.copy()
@@ -150,13 +150,19 @@ class RodCarry:
             if ends[:, 2].min() < .14:
                 raise MotionError(f"Both rod ends must lift together, got {ends[:, 2].round(4)} m")
             self.rod_goal, self.rod_heading = entry_alignment(obs, self.rod_length)
-            # Keep the chassis back far enough for the wall-side elbow to clear.
-            self.base_goal = np.array([BASE_STAGING_X, feedback[1] + .85 * (self.rod_goal[1] - ends[:, 1].mean())])
+            # Keep the chassis at the exact curtain-frame staging pose so floor manipulation starts consistently.
+            if floor_frame is not None:
+                self.base_goal = floor_frame.translation[:2] + floor_frame.rotation[:2, :2] @ np.array([BASE_STAGING_X, -0.1316])
+                self.heading = -np.pi / 2 + floor_frame.yaw
+            else:
+                self.base_goal = np.array([BASE_STAGING_X, feedback[1] + .85 * (self.rod_goal[1] - ends[:, 1].mean())])
             self._phase("carry", now)
         elif first_request and self.phase == "carry":
             if ends[:, 2].min() < .12:
                 raise MotionError(f"Rod slipped during carry, end heights {ends[:, 2].round(4)} m")
-            if np.linalg.norm(self.base_goal - feedback[:2]) < .008 and np.linalg.norm(feedback[20:22]) < .018:
+            if (np.linalg.norm(self.base_goal - feedback[:2]) < .008
+                    and np.linalg.norm(feedback[20:22]) < .018
+                    and abs(angle_error(self.heading, feedback[2])) < .015):
                 self.align_origin = ends[:, :2].mean(axis=0)
                 rod_axis = ends[1, :2] - ends[0, :2]
                 self.align_yaw = angle_error(self.rod_heading, np.arctan2(rod_axis[1], rod_axis[0]))
@@ -309,7 +315,7 @@ class CurtainOracle:
             rings = obs["privileged"]["eyelets"]["centers_world_m"]
             self.floor_frame = CurtainFrame(self.fixed.reference["initial_rings"], rings)
         if self.motion is None:
-            action = self.carry.act(t, obs)
+            action = self.carry.act(t, obs, floor_frame=self.floor_frame)
             if self.carry.phase != "ready":
                 return action
             self.motion = self.driver_type(self.carry.ik, self.reference, action, obs, self.floor_frame)

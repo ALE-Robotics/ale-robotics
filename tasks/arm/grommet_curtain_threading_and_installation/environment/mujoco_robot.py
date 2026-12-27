@@ -204,6 +204,15 @@ class MobileFR3Duo:
         self._base = model.jnt_bodyid[joints[BASE_JOINT]]
         bodies = {short_name(model.body(i).name): i for i in range(model.nbody)}
         self._fingers = [bodies[f"{arm}_robotiq_85_{finger}_finger_tip_link"] for arm in SIDES for finger in SIDES]
+        robot_bodies = set()
+        for body_id in range(model.nbody):
+            cur = body_id
+            while cur > 0:
+                if cur == self._base:
+                    robot_bodies.add(body_id)
+                    break
+                cur = int(model.body_parentid[cur])
+        self._robot_bodies = frozenset(robot_bodies)
         self._twist = np.zeros(3)
 
     def reset(self):
@@ -316,6 +325,7 @@ class MobileFR3Duo:
 
     def grippers_clear(self, rod, half_length, eyelets):
         d = self.data
+        m = self.model
         fingers = d.xpos[self._fingers]
         axis = d.xmat[rod].reshape(3, 3)[:, 1]
         relative = fingers - d.xpos[rod]
@@ -324,4 +334,14 @@ class MobileFR3Duo:
         if np.any(np.linalg.norm(to_rod, axis=1) < GRIPPER_CLEARANCE):
             return False
         curtain = np.vstack((d.xpos[eyelets], d.flexvert_xpos))
-        return bool(np.all(np.linalg.norm(fingers[:, None] - curtain, axis=2) >= GRIPPER_CLEARANCE))
+        if not bool(np.all(np.linalg.norm(fingers[:, None] - curtain, axis=2) >= GRIPPER_CLEARANCE)):
+            return False
+        object_bodies = {int(rod), *(int(e) for e in eyelets), *(int(b) for b in m.flex_vertbodyid)}
+        for contact in d.contact:
+            first, second = map(int, contact.geom)
+            if first < 0 or second < 0 or contact.efc_address < 0:
+                continue
+            b1, b2 = int(m.geom_bodyid[first]), int(m.geom_bodyid[second])
+            if (b1 in self._robot_bodies and b2 in object_bodies) or (b2 in self._robot_bodies and b1 in object_bodies):
+                return False
+        return True
