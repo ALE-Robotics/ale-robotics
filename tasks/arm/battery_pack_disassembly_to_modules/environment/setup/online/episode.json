@@ -1,0 +1,45 @@
+{
+  "format": "arb-online-record/1",
+  "task": "battery_pack_disassembly_to_modules",
+  "episode": "graded-pack-1",
+  "seed_sha256": "79093639a91b5fdc8228385e872b679249b938d14ddccb59d5435f6a1196a589",
+  "entry": {
+    "seed": 4930976761407647056,
+    "variant": "P4",
+    "harness": "busbars",
+    "cameras": {
+      "overhead": [
+        -14.886,
+        2.0,
+        -12.87,
+        0.138,
+        -1.076,
+        -1.128
+      ],
+      "wrist": [
+        3.703,
+        -0.163,
+        -1.763,
+        0.09,
+        -0.948,
+        -0.343
+      ]
+    },
+    "appearance_seed": 1716088513239794553,
+    "sealant_seed": 7974048110527285954,
+    "seized_seed": 9847796706709865233,
+    "seized_n": 4,
+    "swollen_seed": 7988867373975475424,
+    "swollen": true,
+    "foam_seed": 7893386368718306469,
+    "foam_n": 1,
+    "shank_seed": 141592244841484245,
+    "swollen3_seed": 13111967411236611244,
+    "transducer": [
+      1.0852,
+      -0.1883
+    ]
+  },
+  "seed": 4930976761407647056,
+  "oracle_token_sha256": "f54dfdb6ba3d578f67f46f17cca92d088bb582e2d53c790d627e28d4bfc3418d"
+}

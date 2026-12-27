@@ -1,0 +1,7 @@
+{
+  "metric": "dual_mode_score",
+  "direction": "higher",
+  "full_at": 0.98,
+  "value": 1.0,
+  "source": "Privileged reference solution measured dual_mode_score = 1.0 (offline_measured = 1.0 over the 6-pack hidden set, online_measured = 1.0 on the fixed graded episode) in clean validate-fc80d1d4 at 37310b54f2f1 on RTX 4090."
+}
