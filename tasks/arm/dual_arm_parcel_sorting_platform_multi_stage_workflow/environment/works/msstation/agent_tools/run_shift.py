@@ -4,6 +4,7 @@ folder) over the site's wire on a development shift, the way the deployment's gr
 
     python3 ~/given/tools/msstation/run_shift.py --site 3                     # ~/handin/behavior on development shift 3
     python3 ~/given/tools/msstation/run_shift.py --site 3 --keep ~/runs/s3 --transcript ~/runs/s3/wire.jsonl
+    python3 ~/given/tools/msstation/run_shift.py --site 3 --print-regime      # the regime only: no shift is used
 
 What is the grader's here: the launcher line (``python -B -E -s`` through the client's bootstrap, the program's
 ``sort`` module and nothing else: a ``run.sh`` in the folder is never run), the folder layout (a fresh read-only copy of the program's folder, regular files only,
@@ -25,7 +26,8 @@ account of its own; here it runs as you, so the process limit counts from the pr
 the floor ends only the program's process group, not every process of an account), and the grader's removal of
 what the account left behind.
 
-Each run uses one commissioning shift of the session. What it prints is what the program and the station saw: how
+Each run uses one commissioning shift of the session, except with --print-regime, which prints the regime and stops
+before a shift is opened. What a rehearsal prints is what the program and the station saw: how
 the shift ended, the simulated time, the frames, the stops and refused commands, the bound the program met if one
 ended it (named as the grader names it: from how the program's process ended and from what the runner measured of its
 processes and its folder, never from what the program printed). There is no score. --keep keeps the run's HOME and TMPDIR, where the program may write its own records.
@@ -57,6 +59,7 @@ GIVEN = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_LIB = os.path.join(GIVEN, "lib")
 DEFAULT_SOCKET = "/run/msworks/site.sock"
 DEFAULT_PROGRAM = os.path.expanduser("~/handin/behavior")
+CPU_LIMIT = "CPU_LIMIT_S"            # stands for the CPU limit while no shift is open (--print-regime)
 BOOTSTRAP = ("import sys; sys.path.insert(0, sys.argv[1]); from msstation_client.client import main; "
              "sys.exit(main(sys.argv[2:]))")
 PINNED_ENV = {
@@ -451,6 +454,9 @@ def bounds_spec(run_root, regime):
             "nofile": int(regime["open_files"]), "oom_score_adj": int(regime["oom_score_adj"]), "write_root": run_root}
 
 
+WRAPPERS = (("nonet", "the no-network filter"), ("bounds", "the bounds of the program as a whole"))
+
+
 def wrappers_work(python, run_root, regime):
     """Whether the no-network filter and the bounds install here (as the grader proves them before its first shift):
     {"nonet": bool, "bounds": bool}."""
@@ -468,7 +474,8 @@ def wrappers_work(python, run_root, regime):
 
 def program_argv(python, lib, program_dir, run_root, regime, program_time_s, use=None):
     """The program's argv with the grader's wrappers, innermost first: the bounds, the no-network filter, the CPU and
-    address-space limits (``use``: which of the first two install here)."""
+    address-space limits (``use``: which of the first two install here). ``program_time_s`` None: no shift is open,
+    so the CPU limit is not known and its name stands in its place."""
     use = use or {"nonet": True, "bounds": True}
     argv = launcher(python, lib, program_dir, regime["python_flags"])
     if use["bounds"]:
@@ -476,11 +483,12 @@ def program_argv(python, lib, program_dir, run_root, regime, program_time_s, use
                 "--"] + argv
     if use["nonet"]:
         argv = [python, "-I", "-B", "-c", NONET_SRC, "--"] + argv
-    cpu_s = int(float(regime["cpu_factor"]) * float(program_time_s))
+    cpu_s = (CPU_LIMIT if program_time_s is None else
+             "%d" % int(float(regime["cpu_factor"]) * float(program_time_s)))
     tool = shutil.which("prlimit") or shutil.which("prlimit", path="/usr/sbin:/sbin:/usr/bin:/bin")
     if tool is None:                                 # never a rehearsal without the CPU and address-space limits
         raise SystemExit("error: prlimit is not installed: the CPU and address-space limits cannot be set")
-    return [tool, "--cpu=%d" % cpu_s, "--as=%d" % int(regime["address_space_bytes"]), "--core=0", "--"] + argv
+    return [tool, "--cpu=%s" % cpu_s, "--as=%d" % int(regime["address_space_bytes"]), "--core=0", "--"] + argv
 
 
 class Watch(object):
@@ -587,6 +595,25 @@ class Site(object):
         return line
 
 
+def print_regime(python, lib, prog, run, regime, env):
+    """One JSON line: the argv, the environment and the working directory a rehearsal's program would get, the site's
+    regime, and what in them a run sets anew."""
+    use = wrappers_work(python, run, regime)
+    notes = ["%s: the CPU limit in whole seconds, cpu_factor (%s) times the shift's program-time budget "
+             "(describe.budgets.program_time_s in the answer to reset), rounded down; this runner knows it once a shift "
+             "is open (the site's manual gives the budget's formula)"
+             % (CPU_LIMIT, regime["cpu_factor"]),
+             "the run folder %s is removed after this line: every run makes one of its own" % run]
+    if use["bounds"]:
+        notes.append("nproc in the argv is the number of your processes and threads now plus the regime's processes: "
+                     "every run counts them again")
+    for name, what in WRAPPERS:
+        if not use[name]:
+            notes.append("%s does not install here; a program runs without it" % what)
+    print(json.dumps({"argv": program_argv(python, lib, prog, run, regime, None, use), "env": env, "cwd": prog,
+                      "regime": regime, "notes": notes}))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Rehearse the graded program's regime on one commissioning shift.")
     ap.add_argument("--site", type=int, required=True, help="the development shift (1 .. the number of them)")
@@ -595,9 +622,12 @@ def main(argv=None):
     ap.add_argument("--transcript", default=None, help="write every request and reply (images elided) here")
     ap.add_argument("--socket", default=DEFAULT_SOCKET, help="the site's socket")
     ap.add_argument("--lib", default=DEFAULT_LIB, help="the folder holding msstation_client")
-    ap.add_argument("--print-regime", action="store_true", help="print the regime (argv, environment) and stop")
+    ap.add_argument("--print-regime", action="store_true", help="print the regime (argv, environment, limits) and "
+                    "stop: no shift is opened and none is used; the program's folder is not read and no transcript is "
+                    "written")
     args = ap.parse_args(argv)
-    tr = open(args.transcript, "w") if args.transcript else None   # a bad path must not use a shift
+    # opened first: a bad path must not use a shift
+    tr = open(args.transcript, "w") if args.transcript and not args.print_regime else None
     python = sys.executable
     site = Site(args.socket)
     st = site.call("site_status")
@@ -608,12 +638,18 @@ def main(argv=None):
     prog = os.path.join(run, "program")
     lib = os.path.join(run, "lib")
     home, tmp = os.path.join(run, "home"), os.path.join(run, "tmp")
+    env = program_env(home, tmp, lib, regime["threads_per_pool"], regime["malloc_arenas"])
+    if args.print_regime:                            # before anything is reset: no shift is used
+        try:
+            print_regime(python, lib, prog, run, regime, env)
+        finally:
+            shutil.rmtree(run, ignore_errors=True)
+        return 0
     copy_program(os.path.abspath(args.program), prog)
     shutil.copytree(os.path.join(args.lib, "msstation_client"), os.path.join(lib, "msstation_client"),
                     ignore=shutil.ignore_patterns("__pycache__"))
     os.makedirs(home, mode=0o700)
     os.makedirs(tmp, mode=0o700)
-    env = program_env(home, tmp, lib, regime["threads_per_pool"], regime["malloc_arenas"])
     first = site.call("reset", site=int(args.site))
     if "error" in first:
         shutil.rmtree(run, ignore_errors=True)
@@ -621,12 +657,10 @@ def main(argv=None):
     info = first["result"]
     budget = float(info["describe"]["budgets"]["program_time_s"])
     use = wrappers_work(python, run, regime)
-    for name, what in (("nonet", "the no-network filter"), ("bounds", "the bounds of the program as a whole")):
+    for name, what in WRAPPERS:
         if not use[name]:
             print("note: %s does not install here; the program runs without it" % what, flush=True)
     argv = program_argv(python, lib, prog, run, regime, budget, use)
-    if args.print_regime:
-        print(json.dumps({"argv": argv, "env": env, "cwd": prog, "regime": regime}))
     print("commissioning shift on development shift %d (%.0f s; program-time budget %.0f s); shifts left: %d"
           % (info["site"], float(info["describe"]["shift"]["duration_s"]), budget, info["shifts_left"]), flush=True)
     err = open(os.path.join(run, "stderr.log"), "wb")

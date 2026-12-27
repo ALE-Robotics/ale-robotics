@@ -118,8 +118,10 @@ NOT_GRADED = {"frame_bottom": "the frame's underside (the pictures do not show i
                             "exactly; their presence is judged)",
               "window_ends": "the ends of the near side's access window (the requirement specification states the "
                              "work window)",
-              "belt_travel": "the belt's travel direction as an item (the station frame's y is the travel; the "
-                             "identity rule and the belt motion still depend on it)",
+              "belt_travel": "the belt's travel direction as an item of its own (the belt travels along the "
+                             "conveyor: along the station frame's +y on the installation drawing, turned from it "
+                             "by the conveyor's heading as installed; the identity rule and the belt motion depend "
+                             "on it)",
               "floor": "the floor's height (the station frame's origin is on the floor)",
               "tops": "the tops of the far rail, the near guides and the lip (the data sheet gives them above the "
                       "belt's top, which is graded)",

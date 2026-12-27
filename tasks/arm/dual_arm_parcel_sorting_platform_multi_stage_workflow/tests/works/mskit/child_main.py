@@ -84,9 +84,7 @@ def selftest_models(prelude):
 
 def _fault_text(e):
     from mskit import gateutil
-    msg = str(e).replace("\n", " ")[:400]
-    return "the works could not process the hand-in while %s: %s%s" % (gateutil.where(), type(e).__name__,
-                                                                         (": " + msg) if msg else "")
+    return "the works could not process the hand-in while %s: %s" % (gateutil.where(), gateutil.own_error_text(e))
 
 
 def _read_input():

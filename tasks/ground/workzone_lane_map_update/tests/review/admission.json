@@ -1,0 +1,43 @@
+{
+ "rule_commit": "c92e995779a5209fc67602bf49a110e7ec20dba9",
+ "rule_sha256": "35a7d4c3d3dbf074879634f7dde45173ba170f331aaedad9ea1a28eb470c50ea",
+ "draw_commit": "7aa4a0962719f7cefafa856d7651059695cce4de",
+ "rehearsal": {
+  "meta": {
+   "commit": "d9b62272a4fa24b6464537dccd79a5a4f0d138c8",
+   "run": "validate-c0404b6e",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass"
+  },
+  "results": [
+   {
+    "admitted": true,
+    "counts": {
+     "changed": 10,
+     "unchanged": 5
+    }
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "42744f9abd7c036e3717eae9e12665f0a6075068",
+   "run": "validate-fb545904",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass"
+  }
+ ],
+ "n": 15,
+ "outcomes": [
+  {
+   "admitted": true,
+   "counts": {
+    "changed": 10,
+    "unchanged": 5
+   }
+  }
+ ],
+ "distinct_roads": 30
+}
