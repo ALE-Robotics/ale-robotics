@@ -408,6 +408,12 @@
     "spec_hash": "sha256:2f11dc6dcdbe8d809d44b478676a4de587c4d454d986918b87d746eafbfb06ae"
   },
   {
+    "content_digest": "sha256:0f1ece648c2d9d8afcdbc685a038680f080ea7edd77f7bb49b9942750b1665d3",
+    "since": "2026-12-27T02:25:01Z",
+    "slug": "coal_heading_gas_discharge_and_power_restoration",
+    "spec_hash": "sha256:082099beb46fbb7a82d1873187e92f066773d366f0970fc49533baebf18584d5"
+  },
+  {
     "content_digest": "sha256:3084e09757da83a5a48030fcea2ef4676807ff360996b8dfca244d5204d9c069",
     "since": "2026-12-26T21:39:01Z",
     "slug": "conveyor_precision_kitting",
