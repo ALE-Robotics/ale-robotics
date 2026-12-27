@@ -3,15 +3,15 @@
  "full_at": 1.0,
  "metric": "workflow_score",
  "rule": "the reward is this metric: 0.5 x the mean of the six gates' q (stages 1 to 6) + 0.5 x q7 (the deployment), where every stage from the first gate that did not pass on counts 0 (q7 counts only when stages 1 to 6 passed) and an error of the task scores 0. With the reference token the deployment's rated set is graded and q7 = clamp((rated facing score / stage7_record.value) / stage7_record.full_at, 0, 1); without it q7 is the facing score of the graded line set as measured, not normalised.",
- "source": "Measured on 2026-12-21 by the benchmark's gate (ale validate, validate-b66d5fcf; vendor/ale 43abab5, engine 0.1.1) on a clean checkout of this task: the privileged reference solution (solution/: the reference run through the seven gates of the works and the deployment shift at the station) scored reward 1.0 with seven gates of seven passed, and the untouched sandbox scored 0.0. workflow_score is the reward itself. Two things changed after that run. First, wording: two documents of the works (environment/works/mskit/INTERFACE.md and environment/works/mscell/README.md, each with its copy under tests/works/), two comment lines of environment/Dockerfile, one sentence of tests/NOTICE.md and this text. Second, a move out of git: files that this folder held in git at that run are now fetched from the benchmark's asset dataset instead, each byte-equal to the file held then: 538 of the agent's 587 given files under environment/setup/payload/given/ (the other 49 stay there in git), the works' meshes and fonts, and the files of the hidden data's part store (as one archive). The fetched files are checked against sha256 pins: the list environment/assets.sha256, which grew from 204 rows to 675 (the 204 unchanged) and names another commit of the dataset, and, all three new with the move, tests/works_fetched.sha256, tests/grader_config.json and its copy environment/setup/hidden_fetch.json. The second copies that the folder held under tests/ (of the works' meshes and fonts, of the agent's given files in tests/setup_payload, and of the part store) are no longer shipped, and the one-row asset list environment/assets_station.sha256 is merged into environment/assets.sha256. The following files, which fetch, lay out, check or describe the fetched files, changed with the move or are new: environment/Dockerfile, environment/setup/setup.sh, environment/setup/hidden_fetch.py (new), tests/test.sh, tests/README.md and tests/NOTICE.md; this text changed too. Every other program, the hidden data other than the part store, and solution/ are byte-equal to those of that run. The reference solution's own measured value on this task; nothing else enters it.",
+ "source": "Measured on 2026-12-22 by the benchmark's gate (ale validate, validate-69d6e056; vendor/ale 43abab5, engine 0.1.1) on a clean checkout of this task: the privileged reference solution (solution/: the reference run through the seven gates of the works, the seventh of them the deployment at the station) scored reward 1.0 with seven gates of seven passed, and the untouched sandbox scored 0.0. workflow_score is the reward itself. After that run one revision changed the task's folder, in these files only: 50 files of the works' packages mscell, mskit, msstation, mstwin and msworks under environment/works/, each with its byte-equal copy under tests/works/; 11 of the agent's given files under environment/setup/payload/given/; instruction.md; environment/Dockerfile (one comment); environment/setup/setup.sh; environment/setup/hidden_fetch.py (its docstring); tests/anchor.json (its source, which is this text, and stage7_record); and the hidden data's copy of stage7_record (station/anchor.json in environment/setup/hidden/ and in tests/hidden/). stage7_record was measured again on 2026-12-22 with the works' packages in their revised form; the reference program and the rated set are those of the measurement before. Every other file of the task's folder is byte-equal to the file of the validated checkout, solution/ among them. This text cannot cite a run of the benchmark's gate on the revised form, because the text is part of that form. The reference solution's own measured value on this task; nothing else enters it.",
  "stage7_record": {
   "direction": "higher",
   "full_at": 0.98,
   "measurement": {
    "code": {
     "msplant": "5892af4bc19cd24dd46fd5acc1cadfe34dc831888b03e19714a9bcb4addccb9e",
-    "msstation": "c99f31e886c82b7c4d6dc4a9abea692f69328aed68b81d876f70606035b9df21",
-    "msworks": "5864987f5e7e51ba3e83667c542d19968526d7700b3805147c3cdfae462d5f23"
+    "msstation": "36bfca6184fbf6376f4cb6982e19ead81cd44a19d40876e6e04248c97499bad3",
+    "msworks": "8183926d0790eec68546131b24e189beb76a548b8f19ae91c30da472efa3bbd6"
    },
    "kind": "the frozen reference program with the token on every shift of the rated set, through the station's grading path (the runner account, the no-network filter, the program's bounds, a grader worker per shift), 2 fresh processes",
    "pins": {
@@ -49,11 +49,11 @@
     "robot_xml_sha256": "d8229c73668232680a5eb23b88519836eccfa0d08bd8db2dfb391ffb3ad89cdd",
     "tar_sha256": "fc0699b42eac8ef7921b535ce799291b0747882899f5fb0e987bf5fa603ab237"
    },
-   "utc": "2026-12-20T20:35:52Z/2026-12-20T21:16:02Z"
+   "utc": "2026-12-22T20:11:44Z/2026-12-22T21:05:52Z"
   },
   "metric": "facing_score",
   "rule": "with the reference token the rated set is graded and q7 = clamp((rated facing score / value) / full_at, 0, 1); without it q7 is the facing score of the graded line set, not normalised",
-  "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-20T20:35:52Z to 2026-12-20T21:16:02Z UTC), equal shift by shift: mean facing score 0.835811",
+  "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-22T20:11:44Z to 2026-12-22T21:05:52Z UTC), equal shift by shift: mean facing score 0.835811",
   "value": 0.835811
  },
  "value": 1.0

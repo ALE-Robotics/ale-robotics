@@ -97,12 +97,13 @@ def works_call(what, fn, *args, **kwargs):
         raise WorksSideError("%s raised %s: %s" % (what, type(e).__name__, str(e).replace("\n", " ")[:600]))
 
 
-SHOWN_MESSAGE_MAX = 300      # the longest message of another package's exception an item may show
+SHOWN_MESSAGE_MAX = 300      # the longest message of an exception an item may show
 
 
 class Unjudged(object):
-    """what `result_or_unjudged` gives when the code it called raised an ordinary exception while it judged the
-    release: the exception's type name, and its message where the message may be shown (else None)"""
+    """an ordinary exception as an item may show it: its type name, and its message where the message may be shown (else
+    None). Two uses: what `result_or_unjudged` gives when another package's code raised while it judged the release, and
+    the text of an error of the review's own code (`own_error_text`)"""
 
     __slots__ = ("type_name", "message")
 
@@ -127,6 +128,12 @@ def shown_message(text):
     if any(not (32 <= ord(c) < 127) for c in s):
         return None
     return s
+
+
+def own_error_text(e, limit=SHOWN_MESSAGE_MAX):
+    """an exception of the review's own code as a finding shows it: "<type>: <message>" with the message's first `limit`
+    characters on one line, or the type name alone where these do not pass `shown_message` (they hold a path)"""
+    return Unjudged(type(e).__name__, shown_message(str(e).replace("\n", " ")[:limit])).shown()
 
 
 def result_or_unjudged(what, shown, fn, *args, **kwargs):

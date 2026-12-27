@@ -1,0 +1,19 @@
+{
+  "format": "arb-online-record/1",
+  "task": "accessory_drive_belt_installation",
+  "record": "/var/lib/arb-online/record.json",
+  "episode": "graded-belt-1",
+  "index": 2,
+  "engine_id": "EN-00003",
+  "seed_sha256": "37b785103ed3fb321d3a7ed058c35e4db3c654d7dbaacb1a4047550f721e9be1",
+  "prep_s": 21600,
+  "graded_s": 10800,
+  "draw": {
+    "method": "One uniform zero-based index with secrets.randbelow over the full ordered offline panel. No exclusion, trial or redraw.",
+    "offline_commit": "1eb31e0d3da257a5630ce162da7becd9daa2477b",
+    "panel": "tests/hidden/seeds.json",
+    "panel_sha256": "01c3a2dcbb1c41a92873b6dcc38933ff284262229de334dcefc3050d7c6b78bd",
+    "size": 6,
+    "utc": "2026-12-20T04:52:03+00:00"
+  }
+}

@@ -154,7 +154,8 @@ def api():
         ("`shift_open`", "`graded_start` while a graded shift is open", "nothing"),
         ("`no_shift_left`", "`graded_start` after the last graded shift", "nothing"),
         ("`no_shift_open`", "a station call in the live run while no graded shift is open", "nothing"),
-        ("`window_closed`", "the live window is closed", "an open graded shift is ended as it stands"),
+        ("`window_closed`", "the live window is closed; or, at a first `graded_start`, the session's last %s minutes"
+         % n("calc:minutes(py~msworks.make_config~SESSION.close_margin_s)"), "an open graded shift is ended as it stands"),
         ("`request_too_large`", "a live request that changes the world longer than %s bytes as canonical JSON"
          % n("py:msstation.deploy:LIVE_REQUEST_MAX_BYTES", fmt="%d"), "nothing runs; counted"),
         ("`no_attempts_left`, `not_open`, `manufacturing`, `works_fault_closed`", "the works refuse to charge the "

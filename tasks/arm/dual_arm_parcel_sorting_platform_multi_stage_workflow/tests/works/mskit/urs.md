@@ -1,6 +1,6 @@
 # Requirement specification of the label-facing station's dual-arm platform: the station's rated duty
 
-Generated from `urs.json` (format `ms-urs/1`, issue 1). Frame: S: origin on the floor at the centre of the robot's floor plate, x toward the belt, y along the belt's travel (downstream positive), z up.
+Generated from `urs.json` (format `ms-urs/1`, issue 1). Frame: S: origin on the floor at the centre of the robot's floor plate, x toward the belt, y along the belt's travel as drawn (downstream positive), z up.
 
 ## 1. The station's rated duty
 
@@ -24,7 +24,7 @@ The graded shifts hold more than the rated duty: soft mailers and flat cartons, 
 ## 3. Acceptance procedure (the works run it at the requirements review and again, with the works' computed masses, at the design review)
 
 1. The design's two serial chains are placed in the station frame by the mount.
-2. Reach: for every listed tool pose, damped least squares inverse kinematics from 26 fixed seeds (300 iterations) must reach the point within 2.0 mm and the palm direction within 2.0 deg, with every joint at least 10.0 deg inside its range.
+2. Reach, for every listed tool pose: damped least squares inverse kinematics runs from 26 starts of the arm (of either arm where the pose names either), at most 300 iterations each: the design zero, the park posture and 24 postures with every joint drawn evenly within its range by a fixed generator (the same draw at every run). From at least one start it must reach the point within 2.0 mm and the palm direction within 2.0 deg, with every joint at least 10.0 deg inside its range (a joint whose range is narrower than twice that is held at the middle of its range). The design checker that the works deliver when stage 1 opens runs the same starts.
 3. Torque: at the solution with the smallest worst torque ratio, for each load case below, every joint's static torque (gravity of the arm plus the case's load at the tool point) must stay within the case's limit x 1.0.
    - `payload`: payload 1.5 kg, push 0.0 N along the palm; limit: the module's `rated_torque_Nm`.
    - `peak_payload`: payload 2.0 kg, push 0.0 N along the palm; limit: the module's `peak_torque_Nm`.

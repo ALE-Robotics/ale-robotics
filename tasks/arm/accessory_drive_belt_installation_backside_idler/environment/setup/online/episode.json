@@ -1,0 +1,9 @@
+{
+  "format": "arb-online-record/1",
+  "task": "accessory_drive_belt_installation_backside_idler",
+  "episode": "graded-belt-1",
+  "engine_id": "EN-00004",
+  "seed_sha256": "b107cff809ec0dd12f5d90f0d98179fbeef10f676d7243097e4832e1f0f34ebc",
+  "seed": 5891452976602925009,
+  "oracle_token_sha256": "59db299458f989d091183532fe5c476e2293ee915e2f276e603ea365d9d5a088"
+}

@@ -309,7 +309,11 @@ class Compiler(object):
             try:
                 m = G.load_mesh(dmod.safe_join(self.rel_dir, f), scale, max_triangles=cap)
             except (ValueError, OSError) as e:
-                P.append("release.files: %s (body %s): the works cannot take this file: %s" % (f, b, e))
+                if gateutil.allocation_refused(e):
+                    raise MemoryError(str(e)[:200])     # the works' memory limit: never a finding on the file
+                # a ValueError holds the works' own words on the file; the system's own error text can name a path
+                why = gateutil.own_error_text(e) if isinstance(e, OSError) else e
+                P.append("release.files: %s (body %s): the works cannot take this file: %s" % (f, b, why))
                 continue
             if kind == "piece":
                 if len(m.vertices) > dp["max_vertices_per_piece"]:

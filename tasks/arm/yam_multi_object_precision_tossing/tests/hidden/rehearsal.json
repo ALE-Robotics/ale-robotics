@@ -1,0 +1,159 @@
+{
+ "rule_commit": "4ad391a6e1ca706cedec58d6f6598bf448634936",
+ "rule_sha256": "ab0e84cb867179445ff593ee0f3ab28ddae3ccf871e9939b1707ebdcf83a2a5e",
+ "generated": "2026-12-19T09:20:22+00:00",
+ "draws": [
+  {
+   "seed": 1595828151135761838,
+   "index": 1,
+   "features": {
+    "count": 13,
+    "geometry": "a0e0541ef6e59f96b506f593906000de09b4a04147729455507a84c3c45acf66",
+    "scale": 1.00729,
+    "extent": 0.72438,
+    "shapes": [
+     "brick",
+     "drum",
+     "oval",
+     "brick",
+     "round",
+     "oval"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 573259328805903922,
+   "index": 2,
+   "features": {
+    "count": 13,
+    "geometry": "862cb079a81695746729be7e5a0f91743df1e54790e4182cf413adbc5d582dd8",
+    "scale": 0.94072,
+    "extent": 0.70224,
+    "shapes": [
+     "brick",
+     "oval",
+     "oval",
+     "round",
+     "drum",
+     "brick"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 3057850103838104340,
+   "index": 3,
+   "features": {
+    "count": 13,
+    "geometry": "a828513f43083cfbe37c7353d3901c6c3ac52f45ba4d3eb3d25958b9775b61bb",
+    "scale": 1.01317,
+    "extent": 0.72046,
+    "shapes": [
+     "brick",
+     "oval",
+     "oval",
+     "drum",
+     "round",
+     "brick"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 1250263919032921623,
+   "index": 4,
+   "features": {
+    "count": 13,
+    "geometry": "d71253074da245cedce04282f931fea22a7ca35c04591a4f849e395aa8261369",
+    "scale": 0.97379,
+    "extent": 0.69457,
+    "shapes": [
+     "oval",
+     "round",
+     "drum",
+     "oval",
+     "brick",
+     "brick"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 10848591331288228908,
+   "index": 5,
+   "features": {
+    "count": 13,
+    "geometry": "bea2ba960eeeb777ee5380c5466ba40d3b5c38f0797ec61a06f9d863bc6e81be",
+    "scale": 1.02352,
+    "extent": 0.73019,
+    "shapes": [
+     "drum",
+     "brick",
+     "brick",
+     "oval",
+     "round",
+     "oval"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 10518308786780281620,
+   "index": 6,
+   "features": {
+    "count": 13,
+    "geometry": "f1a81ca0648ecd19489598e99ad9ef2a0c5e45239ddb1a141200a36d36e154c9",
+    "scale": 0.93892,
+    "extent": 0.73122,
+    "shapes": [
+     "drum",
+     "brick",
+     "round",
+     "brick",
+     "oval",
+     "oval"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8283794662337647605,
+   "index": 7,
+   "features": {
+    "count": 13,
+    "geometry": "d406309fa6907ef124e3a9ace54478949cefc090f9fe0229f47875c314bcfea9",
+    "scale": 0.9678,
+    "extent": 0.70757,
+    "shapes": [
+     "oval",
+     "round",
+     "brick",
+     "brick",
+     "drum",
+     "oval"
+    ]
+   },
+   "reason": "within quota"
+  },
+  {
+   "seed": 8073303702642144996,
+   "index": 8,
+   "features": {
+    "count": 13,
+    "geometry": "0f5ff07ec58f26b8aafd868e11b09baf56431d3950b7fcce3d3cc4c5bf2a5035",
+    "scale": 1.02735,
+    "extent": 0.71718,
+    "shapes": [
+     "drum",
+     "oval",
+     "round",
+     "oval",
+     "brick",
+     "brick"
+    ]
+   },
+   "reason": "within quota"
+  }
+ ]
+}
