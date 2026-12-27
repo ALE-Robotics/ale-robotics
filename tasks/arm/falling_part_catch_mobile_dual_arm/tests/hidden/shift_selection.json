@@ -1,0 +1,5 @@
+{
+  "method": "Six uniform 63-bit integers plus a 63-bit salt drawn once from OS entropy (secrets.randbits(63)) with no trial, filtering, or redraw.",
+  "count": 6,
+  "utc": "2026-12-27T06:21:18.423061+00:00"
+}

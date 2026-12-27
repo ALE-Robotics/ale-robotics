@@ -53,7 +53,7 @@ def rot(q):
 
 
 class Cell:
-    def __init__(self, station: str, seed: int, n_parts: int = 20, cam_res: int = 320, overrides: dict | None = None, room: bool = True, assisted: bool = False):
+    def __init__(self, station: str, seed: int, n_parts: int = 20, cam_res: int = 320, overrides: dict | None = None, room: bool = True, assisted: bool = False, salt: int = 0):
         import sys
         import omnigibson as og, torch as th
         from omegaconf import OmegaConf
@@ -82,10 +82,10 @@ class Cell:
                 if og.sim._editing_usd: return _init(mat, *args, **kwargs)
                 with og.sim.editing_usd(): return _init(mat, *args, **kwargs)
             PhysicsMaterial.__init__ = _init_in_context; PhysicsMaterial._cell_edit_context = True
-        self.plan = SH.make_shift("A", seed, n_parts, station=station)
+        self.plan = SH.make_shift("A", seed, n_parts, station=station, salt=salt)
         c = self.plan.constants
         c.update(overrides or {})
-        g = np.random.default_rng([21, seed])
+        g = np.random.default_rng([21, seed] if not salt else [21, seed, salt])
         # Installed layout: nominal plus this shift's hidden offsets.
         self.low_end = LOW_END + np.array([g.uniform(-0.05, 0.05), g.uniform(-0.08, 0.08), g.uniform(-0.03, 0.03)])
         self.yaw = float(g.uniform(-0.15, 0.15))
@@ -113,7 +113,7 @@ class Cell:
             # Each event lets go the rod at one place of the rack; when the event is over a new rod is hung there. Which
             # place goes is drawn anew for every event, every place equally likely: there is no favourite place to wait under
             # (2026-11-28; with per-shift weights a frontier model kept its hand under the likeliest places and scored 0.74).
-            gr = np.random.default_rng([51, seed]); S = RACK["rows"] * RACK["cols"]
+            gr = np.random.default_rng([51, seed] if not salt else [51, seed, salt]); S = RACK["rows"] * RACK["cols"]
             w = np.full(S, 1.0 / S); seq = [int(gr.choice(S, p=w)) for _ in range(n_parts)]      # every place equally likely (2026-11-28)
             slot_of, hang_at, extra = {}, {}, []          # object index -> place; object index -> event at whose start it is hung (-1: from the start)
             for sl in range(S):
@@ -132,9 +132,8 @@ class Cell:
         robot_cfg = _to_plain_dict(OmegaConf.load(DEFAULT_ROBOT_CONFIG_PATH)); robot_cfg.pop("eval", None)
         robot_cfg["model"] = robot_cfg["model"].lower()
         robot_cfg.update(position=[0.0, 0.0, 0.0], orientation=[0.0, 0.0, 0.0, 1.0], obs_modalities=["proprio", "rgb", "depth_linear"])
-        # Grasping is physical: a part stays in the hand by finger friction alone. OmniGibson's "assisted" mode (the simulator
-        # attaches the part to the hand once both fingers have touched it for 0.3 s) is a privilege of the reference only.
-        robot_cfg["grasping_mode"] = "assisted" if assisted else "physical"; self.assisted = bool(assisted)
+        # Grasping is strictly physical for contestants and the privileged reference alike.
+        robot_cfg["grasping_mode"] = "physical"; self.assisted = False
         # Rubber finger pads: with no assisted grasp a part is held by squeezing it, so the pads grip well (the author's
         # decision, 2026-11-26). OmniGibson puts this material on the finger links only.
         robot_cfg["finger_static_friction"] = FINGER_FRICTION; robot_cfg["finger_dynamic_friction"] = FINGER_FRICTION
@@ -242,7 +241,7 @@ class Cell:
 
     def _in_tote(self, pos):
         local = rot(self._quat(self.tote)).T @ (np.asarray(pos) - self._pos(self.tote)); (a, b, h) = PR.TOTE["inner"]
-        return bool(abs(local[0]) < a / 2 and abs(local[1]) < b / 2 and -0.01 < local[2] < h + 0.30)     # parts pile up over a shift
+        return bool(abs(local[0]) < a / 2 and abs(local[1]) < b / 2 and -0.01 < local[2] < h + 0.14)
 
     # -------------------------------------------------------------------- events
     def _hang(self, k):
@@ -357,7 +356,11 @@ class Cell:
         if self.held_run >= HOLD_STEPS: self.was_held = True
         in_tote = self._in_tote(pos)
         speed = float(np.linalg.norm(part.get_linear_velocity().cpu().numpy()))
-        if in_tote and not any(any(f) for f in fing.values()) and speed < REST_SPEED: return self._end_event("placed", "in_tote")
+        settled_tote = in_tote and not any(any(f) for f in fing.values()) and speed < REST_SPEED
+        self.tote_run = (getattr(self, "tote_run", 0) + 1) if settled_tote else 0
+        if self.tote_run >= 3:
+            self.tote_run = 0
+            return self._end_event("placed", "in_tote")
         if floor: return self._end_event("lost", "hit_floor")
         # Jam: a part that stands still on the feed surface for a second without being held blocks the line. This is
         # what rules out parking a hand in the part's way and picking it up at leisure: it must be taken while it moves.

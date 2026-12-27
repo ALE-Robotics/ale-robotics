@@ -9,7 +9,7 @@ FAKE = textwrap.dedent('''
     sys.path.insert(0, %r)
     import cell_server as S
     class Fake:
-        def __init__(s, station, seed, parts): s.t = 0; s.parts = parts; s.frames = 0
+        def __init__(s, station, seed, parts, assisted=False, salt=0): s.t = 0; s.parts = parts; s.frames = 0
         def observe(s, cams=()):
             o = {"t": s.t, "done": s.t >= 5, "proprio": np.arange(61) * 0.01, "odometry": [0, 0, 0]}
             for c in cams: o[c] = {"rgb": np.full((4, 6, 3), 7, np.uint8), "depth": np.full((4, 6), 1.25, np.float32), "K": np.eye(3), "pos_base": np.zeros(3), "rot_base": np.eye(3)}
@@ -17,7 +17,7 @@ FAKE = textwrap.dedent('''
         def step(s, a, cams=(), late=0): s.t += late + 1 + 3 * len(cams); s.frames += len(cams); return s.observe(cams)
         def truth(s): return {"phase": "live"}
         def summary(s): return {"score": 0.25, "steps": s.t, "frames_charged": s.frames}
-    S.serve(lambda st, seed, parts: Fake(st, seed, parts))
+    S.serve(lambda st, seed, parts, assisted=False, salt=0: Fake(st, seed, parts, assisted, salt))
 ''') % HERE
 
 

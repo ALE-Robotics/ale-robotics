@@ -433,9 +433,6 @@ class RodOracle(DropOracle):
         return q, float(np.linalg.norm(e_p))
 
     def act(self, obs, tr):
-        # Repeated observations must not advance timers or the commanded motion.
-        if getattr(self, "_last_step", None) == tr["step"]:
-            return self._last_row.copy()
         proprio = np.asarray(obs["proprio"], float); q_now = self._q(proprio)
         if self.tool is None: self._calibrate(tr, proprio); self.target_q = q_now.copy(); self.home_left = proprio[PRO["arm_left"]].copy()
         self.t_state += 1
@@ -468,12 +465,15 @@ class RodOracle(DropOracle):
                     self.grip = -1.0; self._go("close"); tp, _ = self._measured(tr)
                     self.log[-1].update(fallen_at_cmd=round(fallen, 3), t_rem=round(t_rem, 1), ts_close=round(ts_close, 1), tip_err=(tp - want).round(3).tolist())
             elif self.state == "close":
-                self.stall = self.stall + 1 if abs(gap - self._gap) < 0.0015 else 0; self._gap = gap; att = tr.get("attached_right")
+                self.stall = self.stall + 1 if abs(gap - self._gap) < 0.0015 else 0; self._gap = gap
+                fc = tr.get("finger_contact_right") or [False, False]
+                bilateral = bool(fc[0] and fc[1])
+                self.contact_run = (getattr(self, "contact_run", 0) + 1) if bilateral else 0
                 if self.t_state == 1 or "fallen_at_stop" not in self.log[-1]:
-                    if self.stall >= 2 or att: self.log[-1]["fallen_at_stop"] = round(float(P["c"][2] - pos[2]), 3); self.log[-1]["grip_gap"] = round(gap, 3)
-                if att and self.t_state > 6: self.log[-1]["attached"] = True; self._go("carry")
-                elif self.stall >= 10 and gap > 0.0295 and self.t_state > 12: self.log[-1]["attached"] = bool(att); self._go("carry")
-                elif self.t_state > 14 and gap <= 0.0295: self._go("rest")
+                    if self.stall >= 2 or bilateral: self.log[-1]["fallen_at_stop"] = round(float(P["c"][2] - pos[2]), 3); self.log[-1]["grip_gap"] = round(gap, 3)
+                if self.contact_run >= 6 and gap > 0.020 and self.t_state > 6: self.log[-1]["attached"] = False; self._go("carry")
+                elif self.stall >= 10 and gap > 0.025 and self.t_state > 12: self.log[-1]["attached"] = False; self._go("carry")
+                elif self.t_state > 14 and gap <= 0.025 and not bilateral: self._go("rest")
                 elif self.t_state > 40: self._go("rest")
         elif self.state in ("carry", "lower", "drop", "back"):
             # Lay the rod down in the tote rather than stand it there: the hand turns fingertips-down over the tote, which

@@ -43,9 +43,10 @@ class ShiftPlan:
     events: list = field(default_factory=list)
 
 
-def make_shift(task: str, seed: int, n_events: int, station: str | None = None) -> ShiftPlan:
+def make_shift(task: str, seed: int, n_events: int, station: str | None = None, salt: int = 0) -> ShiftPlan:
     """station: for task A, run the whole shift at one feed point ("track", "belt" or "drop"); None mixes all three."""
-    g = np.random.default_rng([{"A": 11, "B": 12}[task], seed])
+    seq = [{"A": 11, "B": 12}[task], seed] if not salt else [{"A": 11, "B": 12}[task], seed, salt]
+    g = np.random.default_rng(seq)
     u = lambda lo, hi: float(g.uniform(lo, hi))
     if task == "A":
         c = {

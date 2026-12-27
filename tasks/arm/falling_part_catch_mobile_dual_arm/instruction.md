@@ -70,8 +70,8 @@ and the hand has to get there while the rod falls.
 
 A part's event ends when one of these happens:
 
-- it rests in the tote with no finger on it;
-- it touches the floor;
+- it rests in the tote with no finger on it (speed `< 0.08 m/s` for 3 consecutive control steps, inside the tote opening up to `0.14 m` above the rim);
+- it touches the floor (lowest point `< 0.015 m`, or comes to rest `< 0.05 m/s` more than `0.30 m` below the feeder outside the tote with no finger touching it);
 - **a finger touches it before it has fallen 0.25 m, or touches any rod that still hangs** while this rod's event runs
   (taking a rod out of the rack is not a way to catch it; keep the hands below the rack);
 - the place it left is refilled (see below), or 10 s have passed since it was let go.
@@ -92,9 +92,7 @@ Judged on the cell's own physical state, per part:
 | anything else | 0 |
 | a bystander item moved more than 5 cm | -0.5 each, once |
 
-`part_pickup_score` = the mean credit over the shift's 20 parts, not below 0. The reward is its mean over the hidden
-shifts, relative to the reference recorded with the task. The grader also reports, unscored, the score of each shift's
-first six and last six parts.
+`part_pickup_score` = the mean credit over the shift's 20 parts, floored at 0. The task reward is the mean of `part_pickup_score` directly as measured in `[0, 1]` across the 6 hidden shifts (no division by any reference score). The grader also reports, unscored, the score of each shift's first six and last six parts.
 
 ## What you are given
 
@@ -116,4 +114,6 @@ included) must be inside `/home/user/submission/`; the grader gives it camera fr
 
 ## Limits
 
-4 h of wall time for you. No single reply may take more than 30 s. The network is closed.
+- **Session & hardware**: 4 h of wall time (`14,400 s`), 8 CPUs, 32 GiB RAM, and 1 GPU (RTX 4090 or H200). Separate verification runs with a 3 h (`10,800 s`) timeout and the same hardware, plus a per-shift wall-clock cap (`1,200 s`).
+- **Reply contract & zeroing rules**: Each reply must be a JSON list of exactly 26 finite numbers (no booleans) with `|v| < 1e6`, arriving within 30 s. Malformed, out-of-range, or timed-out replies abort that shift (`score = 0.0` for that shift); the controller may be restarted at most 3 times (`max_restarts = 3`), after which remaining shifts score `0.0`.
+- **Network**: Closed in both agent and verification phases.

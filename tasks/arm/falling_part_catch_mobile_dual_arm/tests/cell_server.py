@@ -4,7 +4,7 @@ Requests: {"op": "reset", "station", "seed", "parts"} | {"op": "step", "action":
 {"op": "truth", "token"} | {"op": "summary"} | {"op": "close"}. Replies carry "ok". Images travel as base64 PNG (RGB) and
 base64 little-endian uint16 millimetres (depth). Nothing but the reply line is written to stdout.
 The same file serves the grader, the reference and the agent's lab; `truth` answers only the holder of the token."""
-import base64, hashlib, io, json, os, sys
+import base64, hashlib, io, json, os, secrets, sys
 
 # The simulator's own chatter must not reach the wire. Kit also writes from native code, straight to file descriptor 1,
 # so the wire gets a private copy of that descriptor and descriptor 1 itself is pointed at stderr.
@@ -39,15 +39,14 @@ def serve(make_cell):
             req = json.loads(line); op = req.get("op")
             if op == "reset":
                 if cell is not None: raise RuntimeError("one shift per process")
-                privileged = bool(TOKEN_SHA) and hashlib.sha256(str(req.get("token", "")).encode()).hexdigest() == TOKEN_SHA
-                cell = make_cell(req["station"], int(req["seed"]), int(req.get("parts", 20)), privileged)   # assisted grasp: the reference only
+                cell = make_cell(req["station"], int(req["seed"]), int(req.get("parts", 20)), False, int(req.get("salt", 0)))
                 rep = {"ok": True, "obs": pack(cell.observe(tuple(req.get("cameras", ()))))}
             elif op == "step":
                 a = req["action"]
-                if not (isinstance(a, list) and len(a) == 23 and all(isinstance(v, (int, float)) and v == v and abs(v) < 1e6 for v in a)): raise ValueError("action must be 23 finite numbers")
+                if not (isinstance(a, list) and len(a) == 23 and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) < 1e6 for v in a)): raise ValueError("action must be 23 finite numbers")
                 rep = {"ok": True, "obs": pack(cell.step(a, tuple(c for c in req.get("cameras", ()) if c in ("head", "left_wrist", "right_wrist")), late=max(0, min(900, int(req.get("late", 0))))))}
             elif op == "truth":
-                if not TOKEN_SHA or hashlib.sha256(str(req.get("token", "")).encode()).hexdigest() != TOKEN_SHA: raise PermissionError("truth is not available")
+                if not TOKEN_SHA or not secrets.compare_digest(hashlib.sha256(str(req.get("token", "")).encode()).hexdigest(), TOKEN_SHA): raise PermissionError("truth is not available")
                 rep = {"ok": True, "truth": cell.truth()}
             elif op == "summary":
                 rep = {"ok": True, "summary": cell.summary()}
@@ -60,9 +59,9 @@ def serve(make_cell):
 
 
 if __name__ == "__main__":
-    def make_cell(station, seed, parts, assisted=False):
+    def make_cell(station, seed, parts, assisted=False, salt=0):
         import cell_env
-        return cell_env.Cell(station, seed, n_parts=parts, assisted=assisted)
+        return cell_env.Cell(station, seed, n_parts=parts, assisted=False, salt=salt)
     serve(make_cell)
     try:
         import omnigibson as og; og.shutdown()

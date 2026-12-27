@@ -30,8 +30,8 @@ class SimClient(object):
         if not rep.get("ok"): raise SimError(rep.get("error", "request failed"))
         return rep
 
-    def reset(self, station, seed, parts=20, cameras=(), token=""):
-        return self.call(timeout=self.ready_timeout, op="reset", station=station, seed=seed, parts=parts, cameras=list(cameras), token=str(token))["obs"]
+    def reset(self, station, seed, parts=20, cameras=(), token="", salt=0):
+        return self.call(timeout=self.ready_timeout, op="reset", station=station, seed=seed, parts=parts, cameras=list(cameras), token=str(token), salt=int(salt))["obs"]
 
     def step(self, action, cameras=(), late=0): return self.call(op="step", action=[float(v) for v in action], cameras=list(cameras), late=int(late))["obs"]
     def truth(self, token): return self.call(op="truth", token=token)["truth"]
