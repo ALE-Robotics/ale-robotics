@@ -334,7 +334,7 @@ class CurtainOracle:
         else:
             is_outlier = (
                 self.prev_arm_pos is not None
-                and float(np.median(np.abs(arm_now - (self.prev_arm_pos + 0.05 * self.prev_arm_vel)))) > 0.065
+                and float(np.linalg.norm(arm_now - (self.prev_arm_pos + 0.05 * self.prev_arm_vel))) > 0.175
             )
             if is_outlier:
                 self.outlier_t = t
