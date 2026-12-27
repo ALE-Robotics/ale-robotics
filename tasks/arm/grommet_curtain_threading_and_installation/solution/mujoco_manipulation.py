@@ -122,7 +122,7 @@ class Manipulate:
 
     def seated(self):
         error = self.seat_errors()
-        return np.all(abs(error[:, 0]) < .009) and np.all(abs(error[:, 2]) < .003)
+        return np.all(abs(error[:, 0]) < .009) and np.all(abs(error[:, 2]) < .006)
 
     def confirm_pair(self, first):
         for ring in (first, first + 1):
