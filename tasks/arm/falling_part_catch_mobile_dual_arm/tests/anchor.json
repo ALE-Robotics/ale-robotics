@@ -1,8 +1,8 @@
 {
   "metric": "part_pickup_score",
   "direction": "higher",
-  "value": null,
-  "full_at": 0.90,
-  "source": "Pending clean RTX 4090 physical-grasp validation on the six fresh OS-entropy salted hidden shifts in tests/hidden/shifts.json (assisted grasping removed; both contestants and reference use physical finger friction).",
-  "note": "part_pickup_score = mean per-part credit (1.0 settled in the tote, 0.5 held for 1 s, 0 lost, -0.5 per disturbed bystander), averaged directly over the 6 hidden shifts."
+  "value": 0.9625,
+  "full_at": 0.95,
+  "source": "Own measurement, 2026-12-27 (validate-88e4466f on commit cb5ff915f0cd, NVIDIA GeForce RTX 4090, PhysX on CPU): privileged reference (solution/solve.sh) under strictly physical grasping on the 6 salted hidden shifts of tests/hidden/shifts.json over tests/verify.py (AF_UNIX-only seccomp, ProbeLock 346/346, 0 aborted shifts). Per-shift scores: 1.00, 0.975, 0.90, 1.00, 0.95, 0.95; mean = 0.9625.",
+  "note": "part_pickup_score = mean per-part credit (1.0 resting in the tote for >= 3 consecutive steps with no finger contact, 0.5 held for 1 s, 0 lost, -0.5 per disturbed bystander), mean over the 6 salted hidden shifts under strictly physical grasping."
 }
