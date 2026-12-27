@@ -68,7 +68,8 @@ ERRORS = {
     "stage_submitted": "the deployment program is frozen; it is graded after the session",
     "no_attempts_left": "no attempt of this stage is left",
     "no_kit_left": "the next stage has no kit left, so the works cannot make one of a new release",
-    "window_closed": "the session's last minutes: the works take no further submit",
+    "window_closed": "the session's last minutes: the works take no submit, no kit order, no mode declaration and no start "
+                     "of a run any more",
     "too_late_for_gate": "the time left in the session is shorter than this stage's gate limit plus the margin "
                          "(status() shows submit_until_s per stage): nothing was charged",
     "handin_too_large": "the hand-in folder is over a cap (bytes, files, entries or depth): nothing was charged",

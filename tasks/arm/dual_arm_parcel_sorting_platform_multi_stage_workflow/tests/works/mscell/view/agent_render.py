@@ -4,7 +4,7 @@
 One session per run. The render twin is built from the run's physics spec without its collision geoms and the floor
 plane (rebuilt from the kit's visual meshes, the Pandas and the risers: copying the physics spec and deleting thousands
 of collision geoms is slow), plus a steel workbench frame under the 1.6 x 1.4 m bench top and the datum boards (a
-checkerboard on the bench, one on the bench beside the fixture, a plate on each Panda's hand: the cell manual documents
+checkerboard on the bench, one beside it behind the fixture, a plate on each Panda's hand: the cell manual documents
 them), the factory room bundle and the look (`agent_look.json` + the material classes below). RGB from Filament as an
 exact pinhole, depth from the MuJoCo backend on the same geometry; optical distortion, noise, blur, vignetting, colour
 jitter and the depth-sensor model in render/postprocess.py. `filament=False`: the same twin through MuJoCo's classic
@@ -71,13 +71,14 @@ def _frame(z, x):
 
 def fixture_board_pos(server):
     """the fixture's datum board: on the bench behind the robot's footprint in the fixture, on the cell's +x side (away
-    from the Pandas; world xy)"""
+    from the Pandas), `side_m` towards +y from the fixture's y (clear of the bench board): the centre of the plate's lower
+    face, which lies on the bench"""
     from ..benchplan import robot_footprint_box
     fx = server.layout["fixture"]
     box = robot_footprint_box(server.kit, {"xy": [0.0, 0.0], "yaw_deg": fx["yaw_deg"]})
     f = FIXTURE_BOARD
     half = 0.5 * (f["cols"] * f["square_mm"] + 2 * f["margin_mm"]) * 1e-3
-    return [box[1] + half + f["gap_m"] + fx["xy"][0], fx["xy"][1], f["thickness_mm"] * 1e-3 / 2]
+    return [box[1] + half + f["gap_m"] + fx["xy"][0], fx["xy"][1] + f["side_m"], 0.0]
 
 
 def board_poses(server):

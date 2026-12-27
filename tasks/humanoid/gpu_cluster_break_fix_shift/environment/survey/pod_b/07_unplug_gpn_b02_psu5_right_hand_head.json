@@ -1,0 +1,46 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_room": {
+  "position": [
+   0.7798815969168715,
+   -1.9082668004258418,
+   0.9073664882366118
+  ],
+  "rotation": [
+   [
+    0.9390300131141192,
+    0.3355176871338803,
+    -0.07516991480125812
+   ],
+   [
+    0.3438350957875959,
+    -0.9164718205360474,
+    0.20458941582613024
+   ],
+   [
+    -0.0002477410573936828,
+    -0.21796165668225714,
+    -0.9759573017507959
+   ]
+  ]
+ },
+ "sim_time": 144.91,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "07_unplug_gpn_b02_psu5_right_hand_head_rgb.png",
+  "depth_mm": "07_unplug_gpn_b02_psu5_right_hand_head_depth_mm.png"
+ },
+ "what": "unplug gpn-b02/psu5 right hand"
+}

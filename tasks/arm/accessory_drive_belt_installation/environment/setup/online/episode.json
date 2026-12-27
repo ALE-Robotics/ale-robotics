@@ -1,0 +1,9 @@
+{
+  "format": "arb-online-record/1",
+  "task": "accessory_drive_belt_installation",
+  "episode": "graded-belt-1",
+  "engine_id": "EN-00003",
+  "seed_sha256": "37b785103ed3fb321d3a7ed058c35e4db3c654d7dbaacb1a4047550f721e9be1",
+  "seed": 2787155521551125904,
+  "oracle_token_sha256": "1ad8d5704183c4eea4a2005d968d2a110b1c6cfcfd870be862dc49b9bc4167ab"
+}
