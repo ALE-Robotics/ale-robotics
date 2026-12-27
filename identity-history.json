@@ -1032,6 +1032,12 @@
     "spec_hash": "sha256:339569dfeb94ab98ef53fc4fef311d29e4761097cffd3e332ccbf3c1ee40ba32"
   },
   {
+    "content_digest": "sha256:ae669a777bf1218fd2f9bb3f9fb52fd911a52044e3724f5bb528a94ff3c331b5",
+    "since": "2026-12-27T09:07:06Z",
+    "slug": "greenhouse_truss_tomato_harvesting",
+    "spec_hash": "sha256:e2e0ce0a66d729d50aa4fc66675d4133c65aed08969a698f2235ac4070b0cbc9"
+  },
+  {
     "content_digest": "sha256:1a774be3050638bc77edd349db5fd6a614b55f4309edea26402d552f7c22b426",
     "since": "2026-12-19T17:55:24Z",
     "slug": "grocery_shelf_restocking",
