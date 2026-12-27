@@ -768,6 +768,12 @@
     "spec_hash": "sha256:053a357a5cb668b03c57e1ed1250151a7f8869300f2f3e8420895c05ec33f86e"
   },
   {
+    "content_digest": "sha256:6eb55d663fb821d3b23fe7804d7e58195989a6d3aef85ea292cde59a22014936",
+    "since": "2026-12-27T08:06:17Z",
+    "slug": "endoscope_camera_assistance_from_video",
+    "spec_hash": "sha256:d8f6e90a256b63d232cb905d44d883be27d3013fb9b74ed928967f7c796d8f11"
+  },
+  {
     "content_digest": "sha256:9391097c8e4c10bc2120282210eb44ad973b400d39049463a7dc531ca162b857",
     "since": "2026-12-03T05:07:18Z",
     "slug": "fault_adaptive_spacecraft_docking",
