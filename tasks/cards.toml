@@ -473,16 +473,22 @@ summary = "Write the autonomous program of a cabin free-flyer that finds a block
 platforms = ["space"]
 stages = ["behavior"]
 
+[satellite_servicing_refuel]
+title = "Capture and refuel a tumbling satellite"
+summary = "Write a controller for a free-floating spacecraft to capture a tumbling satellite, open its fuel port, transfer fuel and reseat both caps without damaging the seals."
+platforms = ["space"]
+stages = ["behavior"]
+
 [cable_driven_wrist_compensation]
 title = "Compensate a surgical robot's cable-driven wrist"
 summary = "Write a program that calibrates each newly mounted dVRK needle driver from its endoscope video and motor log, then sends the motor commands that put its jaw tips where asked."
 platforms = ["surgical"]
 stages = ["control"]
 
-[satellite_servicing_refuel]
-title = "Capture and refuel a tumbling satellite"
-summary = "Write a controller for a free-floating spacecraft to capture a tumbling satellite, open its fuel port, transfer fuel and reseat both caps without damaging the seals."
-platforms = ["space"]
+[endoscope_camera_assistance_from_video]
+title = "Hold a laparoscope by video alone"
+summary = "Write the controller of a four-joint camera holder that keeps a surgeon's instruments in a usable view through recorded procedures, from the endoscope's video and its own joints alone."
+platforms = ["surgical"]
 stages = ["behavior"]
 
 [hazard_bay_build]
