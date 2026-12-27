@@ -111,18 +111,29 @@ class RodCarry:
         command[2] = np.clip(2.4 * error[2], -.23, .23)
         return command.tolist()
 
-    def act(self, t, obs, floor_frame=None):
+    def act(self, t, obs, floor_frame=None, dry_run=False):
         self.ik.observe(obs)
         now = obs["time_s"]
         feedback = np.asarray(obs["robot_state"])
         measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
         ends = rod_ends(obs)
         if self.phase == "stage":
+            if dry_run and self.stage_goal is not None:
+                error = self.stage_goal - feedback[:3]
+                error[2] = angle_error(self.stage_goal[2], feedback[2])
+                command = self.stage_hold.copy()
+                world_to_base = rot2(-feedback[2])
+                command[:2] = world_to_base @ np.clip(2.6 * error[:2], -.17, .17)
+                command[2] = np.clip(2.4 * error[2], -.23, .23)
+                # Keep arm joint targets proportional to measured joints during dry-run probe.
+                for sl in ARM_SLICES:
+                    command[sl] = command[sl] + 0.1 * (feedback[sl] - self.stage_hold[sl])
+                return command.tolist()
             command = self._stage(ends, feedback)
             if command is not None:
                 return command
             self._phase("approach", now)
-        first_request = t != self.last_t
+        first_request = (t != self.last_t) and (not dry_run)
         if self.last_t is None:
             self.goals = grasp_poses(ends, APPROACH_OFFSET)
             self.seed = np.array([self.ik.solve(side, goal, restart=True)
@@ -285,6 +296,9 @@ class CurtainOracle:
         self.motion = None
         self.stream = None
         self.step = None
+        self.prev_arm_pos = None
+        self.prev_arm_vel = None
+        self.outlier_t = None
 
     @property
     def phase(self):
@@ -310,23 +324,46 @@ class CurtainOracle:
         return command
 
     def _advance(self, t, obs):
+        rs = np.asarray(obs["robot_state"], dtype=float)
+        arm_now = np.r_[rs[4:11], rs[12:19]]
+        arm_vel = np.r_[rs[24:31], rs[32:39]]
+        if self.outlier_t is not None and t != self.outlier_t:
+            # Previous step did not receive a second (real) query, so it was not a probe: never stick.
+            self.outlier_t = None
+            is_outlier = False
+        else:
+            is_outlier = (
+                self.prev_arm_pos is not None
+                and float(np.median(np.abs(arm_now - (self.prev_arm_pos + 0.05 * self.prev_arm_vel)))) > 0.065
+            )
+            if is_outlier:
+                self.outlier_t = t
+            elif self.outlier_t == t:
+                self.outlier_t = None
         if self.floor_frame is None:
             from mujoco_manipulation import CurtainFrame
             rings = obs["privileged"]["eyelets"]["centers_world_m"]
             self.floor_frame = CurtainFrame(self.fixed.reference["initial_rings"], rings)
         if self.motion is None:
+            if is_outlier and self.carry.last_t is not None:
+                return self.carry.act(t, obs, floor_frame=self.floor_frame, dry_run=True)
             action = self.carry.act(t, obs, floor_frame=self.floor_frame)
+            if not is_outlier:
+                self.prev_arm_pos = arm_now.copy()
+                self.prev_arm_vel = arm_vel.copy()
             if self.carry.phase != "ready":
                 return action
             self.motion = self.driver_type(self.carry.ik, self.reference, action, obs, self.floor_frame)
             self.motion.bore_radius = self.fixtures["eyelet_inner_radius_m"]
             self.motion.seats = np.array([seat["slot_center_world_m"] for seat in self.fixtures["brackets"].values()])
             self.stream = self.motion.sequence()
-        if t == self.step:
+        if t == self.step or is_outlier:
             return self.motion.repeat(obs).tolist()
         self.motion.update(obs)
         self.motion.servos.clear()
         self.step = t
+        self.prev_arm_pos = arm_now.copy()
+        self.prev_arm_vel = arm_vel.copy()
         action = next(self.stream)
         self.motion.hold_other_hand()
         return action.tolist()
