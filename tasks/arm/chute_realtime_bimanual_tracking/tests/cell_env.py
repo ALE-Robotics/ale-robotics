@@ -96,9 +96,8 @@ class Cell:
         robot_cfg = _to_plain_dict(OmegaConf.load(DEFAULT_ROBOT_CONFIG_PATH)); robot_cfg.pop("eval", None)
         robot_cfg["model"] = robot_cfg["model"].lower()
         robot_cfg.update(position=[0.0, 0.0, 0.0], orientation=[0.0, 0.0, 0.0, 1.0], obs_modalities=["proprio", "rgb", "depth_linear"])
-        # Grasping is physical: a part stays in the hand by finger friction alone. OmniGibson's "assisted" mode (the simulator
-        # attaches the part to the hand once both fingers have touched it for 0.3 s) is a privilege of the reference only.
-        robot_cfg["grasping_mode"] = "assisted" if assisted else "physical"; self.assisted = bool(assisted)
+        # Grasping is strictly physical for contestants and the privileged reference alike.
+        robot_cfg["grasping_mode"] = "physical"; self.assisted = False
         robot_cfg["sensor_config"] = {"VisionSensor": {"sensor_kwargs": {"image_height": cam_res, "image_width": cam_res}}}
         objs = []
         fwd = np.array([math.cos(self.yaw), math.sin(self.yaw), 0.0]); left = np.array([-math.sin(self.yaw), math.cos(self.yaw), 0.0])
@@ -266,7 +265,11 @@ class Cell:
         if self.held_run >= HOLD_STEPS: self.was_held = True
         in_tote = self._in_tote(pos)
         speed = float(np.linalg.norm(part.get_linear_velocity().cpu().numpy()))
-        if released_and_resting(in_tote, any(any(f) for f in fing.values()), speed, REST_SPEED): return self._end_event("placed", "in_tote")
+        settled_tote = released_and_resting(in_tote, any(any(f) for f in fing.values()), speed, REST_SPEED)
+        self.tote_run = (getattr(self, "tote_run", 0) + 1) if settled_tote else 0
+        if self.tote_run >= 3:
+            self.tote_run = 0
+            return self._end_event("placed", "in_tote")
         if floor: return self._end_event("lost", "hit_floor")
         # Jam: a part that stands still on the feed surface for a second without being held blocks the line. This is
         # what rules out parking a hand in the part's way and picking it up at leisure: it must be taken while it moves.

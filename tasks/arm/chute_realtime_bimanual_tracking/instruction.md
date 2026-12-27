@@ -98,7 +98,7 @@ Judged on the cell's own physical state, per part:
 | a bystander item moved more than 5 cm | -0.5 each, once |
 
 `part_pickup_score` = the mean credit over the shift's 20 parts, not below 0. The reward is its mean over the hidden
-shifts, relative to the reference recorded with the task. The grader also reports, unscored, the score of each shift's
+shifts (in [0, 1]), clamped to [0, 1]. The grader also reports, unscored, the score of each shift's
 first six and last six parts.
 
 ## What you are given

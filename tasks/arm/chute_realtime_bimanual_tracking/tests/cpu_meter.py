@@ -12,11 +12,20 @@ from pathlib import Path
 
 
 class CpuMeter:
-    def __init__(self, pgid, proc_root="/proc"):
+    def __init__(self, pgid, proc_root="/proc", uid=None):
         self.pgid = int(pgid)
+        self.uid = None if uid is None else int(uid)
         self.root = Path(proc_root)
         self.tick = float(os.sysconf("SC_CLK_TCK"))
         self.previous = 0.0
+
+    def _matches(self, path, row):
+        if self.uid is not None:
+            try:
+                return path.stat().st_uid == self.uid
+            except OSError:
+                return False
+        return row[1] == self.pgid
 
     def _stat(self, pid):
         try:
@@ -34,7 +43,7 @@ class CpuMeter:
         for path in self.root.iterdir():
             if path.name.isdigit():
                 row = self._stat(path.name)
-                if row is not None and row[1] == self.pgid:
+                if row is not None and self._matches(path, row):
                     members[int(path.name)] = row
 
         def depth(pid):

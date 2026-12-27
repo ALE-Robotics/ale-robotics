@@ -260,12 +260,12 @@ class Oracle:
                 # still close let the part slip out (seen 2026-11-25). A gap at its minimum means nothing was caught.
                 gap = float(tr.get("finger_gap_right", 0.0)); stalled = self.grip < 0 and abs(gap - getattr(self, "_gap", 9.0)) < 0.0015
                 self.stall = getattr(self, "stall", 0) + 1 if stalled else 0; self._gap = gap
-                att = tr.get("attached_right")
-                # Lift only once the simulator has attached the part to the hand (both fingers on it for 0.3 s): parts lifted
-                # on finger pressure alone were lost or thrown on the way to the tote (anchor run of 2026-11-25).
-                if self.grip < 0 and att: self.log[-1]["grip_gap"] = round(gap, 3); self.log[-1]["attached"] = True; self._go("lift")
-                elif self.grip < 0 and att is None and self.stall >= 5 and gap > 0.0295: self.log[-1]["grip_gap"] = round(gap, 3); self._go("lift")
-                elif self.grip < 0 and ((self.stall >= 3 and gap <= 0.0295) or self.t_state >= self.t_close + (24 if att is not None else 16)):
+                fc = tr.get("finger_contact_right") or [False, False]
+                bilateral = bool(fc[0] and fc[1])
+                self.contact_run = (getattr(self, "contact_run", 0) + 1) if (self.grip < 0 and bilateral) else 0
+                if self.grip < 0 and ((self.contact_run >= 6 and gap > 0.015) or (self.stall >= 6 and gap > 0.025 and bilateral)):
+                    self.log[-1]["grip_gap"] = round(gap, 3); self.log[-1]["attached"] = False; self._go("lift")
+                elif self.grip < 0 and ((self.stall >= 3 and gap <= 0.025 and not bilateral) or self.t_state >= self.t_close + 20):
                     # Closed on nothing: open again and keep travelling with the part for another try (parts are slow).
                     self.log[-1]["retries"] = self.log[-1].get("retries", 0) + 1
                     if s_ref > self.s_min + 0.03 and self.log[-1]["retries"] <= 3: self.grip = 1.0; self.reopen_until = self.t_state + 7; self.stall = 0; self._gap = 9.0

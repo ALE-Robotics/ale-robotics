@@ -78,7 +78,11 @@ class Oracle(Assisted):
                     if errors[i]<.030 and depths[i]<.022:self.grips[i]=-1.
                 if self.state=='follow' and min(self.grips)<0:
                     self._go('close');self.close_rots=rots;self.closed_step=tr['step'];self.log.append({'event':ev,'item':name,'close_s':s,'errors':errors})
-                if tr.get('attached_right') or tr.get('attached_left'):
+                f_l = tr.get('finger_contact_left') or [False, False]
+                f_r = tr.get('finger_contact_right') or [False, False]
+                held_phys = (bool(f_l[0] and f_l[1]) or bool(f_r[0] and f_r[1])) and self.state == 'close'
+                self.contact_run = (getattr(self, 'contact_run', 0) + 1) if held_phys else 0
+                if self.contact_run >= 6 or (self.state == 'close' and tr['step'] - self.closed_step >= 12 and (any(f_l) and any(f_r))):
                     self.attached_once=True;self._go('lift');self.grips=[-1.,-1.];self.hold_rots=mrs
                     self.lift_targets=[cur+np.array([0.,0.,.12]) for cur in measured]
             self.diag[ev]={'item':name,'s':s,'errors':errors,'depths':depths,'eta':eta}
