@@ -1,0 +1,503 @@
+{
+ "batches": [
+  {
+   "run": "validate-ac754879",
+   "commit": "824847013d69644f8bf8ba219ec8d25ca5f69fe6",
+   "successes": 16,
+   "aborted": 0.0,
+   "raw": 1.0,
+   "untouched": 0,
+   "gate": "pass"
+  },
+  {
+   "run": "validate-42a83c8c",
+   "commit": "8db95ddbe26819c9e82130036052ef2435a540a0",
+   "successes": 16,
+   "aborted": 0.0,
+   "raw": 1.0,
+   "untouched": 0,
+   "gate": "pass"
+  }
+ ],
+ "outcomes": [
+  {
+   "index": 1,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 2,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 3,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 4,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 5,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 6,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 7,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 8,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 9,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 10,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 11,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 12,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 13,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 14,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 15,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 16,
+   "successful": true,
+   "status": "retained"
+  },
+  {
+   "index": 17,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 18,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 19,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 20,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 21,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 22,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 23,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 24,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 25,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 26,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 27,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 28,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 29,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 30,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 31,
+   "successful": true,
+   "status": "surplus"
+  },
+  {
+   "index": 32,
+   "successful": true,
+   "status": "surplus"
+  }
+ ],
+ "order": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "rule_commit": "5b023baa0fddc35725b89aac524d6ff8f68f3fe1",
+ "rule_sha256": "b6c2bcd6d90e4e9e484b9231d98c3e8096ceb868f9ed8db61c4736a0cc7447b5",
+ "draw_commit": "442396cae339700e6238d4d5d850fd6ee404c00d",
+ "rehearsal": {
+  "batches": [
+   {
+    "run": "validate-4146036f",
+    "commit": "a1154e1b28005bfe23567d01908caca68fbca401",
+    "successes": 16,
+    "aborted": 0.0,
+    "raw": 1.0,
+    "untouched": 0,
+    "gate": "pass"
+   },
+   {
+    "run": "validate-af63a80a",
+    "commit": "75a5808d8644405704be4bb7a96b984c959073e1",
+    "successes": 16,
+    "aborted": 0.0,
+    "raw": 1.0,
+    "untouched": 0,
+    "gate": "pass"
+   }
+  ],
+  "outcomes": [
+   {
+    "index": 1,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 2,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 3,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 4,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 5,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 6,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 7,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 8,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 9,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 10,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 11,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 12,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 13,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 14,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 15,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 16,
+    "successful": true,
+    "status": "retained"
+   },
+   {
+    "index": 17,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 18,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 19,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 20,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 21,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 22,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 23,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 24,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 25,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 26,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 27,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 28,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 29,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 30,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 31,
+    "successful": true,
+    "status": "surplus"
+   },
+   {
+    "index": 32,
+    "successful": true,
+    "status": "surplus"
+   }
+  ],
+  "order": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ]
+ },
+ "comparison": {
+  "cabinet": {
+   "retained": {
+    "none": 8,
+    "right": 4,
+    "left": 4
+   },
+   "omitted": {
+    "none": 8,
+    "right": 4,
+    "left": 4
+   }
+  },
+  "first_m": {
+   "retained": {
+    "n": 16,
+    "low": 5.603598204746015,
+    "high": 7.196134882477113,
+    "mean": 6.376257418390281
+   },
+   "omitted": {
+    "n": 16,
+    "low": 5.570796424221876,
+    "high": 7.1895415572368835,
+    "mean": 6.387558267057679
+   }
+  },
+  "last_m": {
+   "retained": {
+    "n": 16,
+    "low": 3.847046006311842,
+    "high": 4.278370498653056,
+    "mean": 4.048513417234498
+   },
+   "omitted": {
+    "n": 16,
+    "low": 3.809263053515422,
+    "high": 4.251281587643538,
+    "mean": 4.0465759476804015
+   }
+  },
+  "left": {
+   "retained": {
+    "low-left": 6,
+    "high-right": 2,
+    "low-right": 6,
+    "high-left": 2
+   },
+   "omitted": {
+    "low-left": 6,
+    "high-right": 2,
+    "low-right": 6,
+    "high-left": 2
+   }
+  },
+  "right": {
+   "retained": {
+    "low-right": 6,
+    "low-left": 6,
+    "high-right": 2,
+    "high-left": 2
+   },
+   "omitted": {
+    "low-right": 6,
+    "low-left": 6,
+    "high-right": 2,
+    "high-left": 2
+   }
+  },
+  "service": {
+   "retained": {
+    "left": 4,
+    "right": 4,
+    "both": 8
+   },
+   "omitted": {
+    "left": 4,
+    "right": 4,
+    "both": 8
+   }
+  },
+  "turn_deg": {
+   "retained": {
+    "n": 16,
+    "low": -99.7125432939392,
+    "high": 97.60972221144851,
+    "mean": -0.008467468095582298
+   },
+   "omitted": {
+    "n": 16,
+    "low": -98.14360745097156,
+    "high": 98.61082699229937,
+    "mean": 0.20585215545750657
+   }
+  }
+ }
+}
