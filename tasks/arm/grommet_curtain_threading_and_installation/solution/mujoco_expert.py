@@ -118,21 +118,28 @@ class RodCarry:
         measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
         ends = rod_ends(obs)
         if self.phase == "stage":
-            if dry_run and self.stage_goal is not None:
-                error = self.stage_goal - feedback[:3]
-                error[2] = angle_error(self.stage_goal[2], feedback[2])
-                command = self.stage_hold.copy()
-                world_to_base = rot2(-feedback[2])
-                command[:2] = world_to_base @ np.clip(2.6 * error[:2], -.17, .17)
-                command[2] = np.clip(2.4 * error[2], -.23, .23)
-                # Keep arm joint targets proportional to measured joints during dry-run probe.
+            if dry_run:
+                base_hold = self.stage_hold if self.stage_goal is not None else feedback[:20].copy()
+                command = base_hold.copy()
+                if self.stage_goal is not None:
+                    error = self.stage_goal - feedback[:3]
+                    error[2] = angle_error(self.stage_goal[2], feedback[2])
+                    world_to_base = rot2(-feedback[2])
+                    command[:2] = world_to_base @ np.clip(2.6 * error[:2], -.17, .17)
+                    command[2] = np.clip(2.4 * error[2], -.23, .23)
+                else:
+                    command[:3] = 0.0
                 for sl in ARM_SLICES:
-                    command[sl] = command[sl] + 0.1 * (feedback[sl] - self.stage_hold[sl])
+                    command[sl] = command[sl] + 0.1 * (feedback[sl] - base_hold[sl])
                 return command.tolist()
             command = self._stage(ends, feedback)
             if command is not None:
                 return command
             self._phase("approach", now)
+        if dry_run and self.last_t is None:
+            command = feedback[:20].copy()
+            command[:3] = 0.0
+            return command.tolist()
         first_request = (t != self.last_t) and (not dry_run)
         if self.last_t is None:
             self.goals = grasp_poses(ends, APPROACH_OFFSET)
@@ -226,7 +233,7 @@ class RodCarry:
         integral = np.clip(self.prior_integral + integration, -.13, .13)
         command = self.prior_command + np.clip(desired + integral - self.prior_command, -.052, .052)
         base = np.zeros(3)
-        if phase == "carry":
+        if phase in ("carry", "align", "lower", "release"):
             yaw = feedback[2]
             world_to_body = Rotation.from_euler("z", -yaw).as_matrix()[:2, :2]
             delta = self.base_goal - feedback[:2]
@@ -345,7 +352,7 @@ class CurtainOracle:
             rings = obs["privileged"]["eyelets"]["centers_world_m"]
             self.floor_frame = CurtainFrame(self.fixed.reference["initial_rings"], rings)
         if self.motion is None:
-            if is_outlier and self.carry.last_t is not None:
+            if is_outlier:
                 return self.carry.act(t, obs, floor_frame=self.floor_frame, dry_run=True)
             action = self.carry.act(t, obs, floor_frame=self.floor_frame)
             if not is_outlier:
