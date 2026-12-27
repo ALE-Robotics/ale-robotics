@@ -119,6 +119,8 @@ def bindings(cfg=None, limits=None):
     put("kits_section", _kits_section(cfg), src + ": stages[].modes, stages[].practice, facilities[].practice")
     put("order_kit_row", _order_kit_row(cfg), src + ": stages[].charge, stages[].modes")
     put("fault_reply", _fault_reply(cfg), src + ": stages[].modes; facility_host.INTERNAL_IN_A_ROW")
+    put("kit_in_progress", " (for this rule a kit is one once its run has begun)" if _runs_stages(cfg) else "",
+        src + ": stages[].modes; machine.Stage.kit_begun")
     put("control_exception", _control_exception(cfg), src + ": stages[].modes")
     put("socket_rule", _socket_rule(cfg), src + ": stages[].modes")
     return b
@@ -154,10 +156,10 @@ def _kit_cost_rule(s):
     """What a kit costs in stage `s` of kits whose runs are recorded: the stage table's row and the stage's section
     print these words (machine.Stage.kit_begun, attempts_counted; worker._after_pass, order_kit)."""
     fac, prev = s["facility"], "%02d" % (s["n"] - 1)
-    return ("an attempt is a kit, and a kit counts when its run begins (the %s's %s); the works put kit 1 on the bench "
-            "when stage %s passes, another kit at every later release of stage %s (the kit it replaces is not counted "
-            "if its run never began, and counts as a failed kit if it began) and at `order_kit()`" % (
-                fac, _begin_calls(s), prev, prev))
+    return ("an attempt is a kit, counted from the moment the works begin to make it; the works make kit 1 when stage "
+            "%s passes, and another at every later release of stage %s and at `order_kit()`; a kit leaves the count "
+            "only when a release replaces it before its run began (the %s's %s) or when a fault of the works voids "
+            "it; one replaced after its run began counts as failed" % (prev, prev, fac, _begin_calls(s)))
 
 
 # the ends of a practice run in the engineer's words (machine.PRACTICE_AGENT_ENDS count what the run used,
@@ -207,13 +209,13 @@ def _kits_section(cfg):
         rule = _kit_cost_rule(s)
         out.append("* What a kit costs: %s; `order_kit()` on a kit whose run never began is refused (`kit_not_begun`, "
                    "nothing charged). In `status()` the kit on the bench is the stage's `attempt_in_progress` and is "
-                   "already in `attempts_counted` (and out of `attempts_left`) before any %s; it leaves the count "
-                   "again (into `kits_unused`) when a release replaces it before its run began." % (
+                   "already in `attempts_counted` (and out of `attempts_left`) before any %s; `kits_unused` "
+                   "lists the kits that a release replaced before their run began." % (
                        rule, begin))
         out.append("* After a fault of the works during a kit: when the fault voids the kit (one of the stage's free "
                    "retries), that kit is not counted, and the works put another kit of the release on the bench by "
-                   "themselves, with a new layout: a kit like every other, in `attempts_counted` from the moment the "
-                   "works make it and counted for good once its run begins (`status()` shows the stage's "
+                   "themselves, with a new layout: it counts from the moment the works make it, like every kit, and once "
+                   "its run begins only another void takes it out of the count (`status()` shows the stage's "
                    "`attempts_void` one more and `free_retries_left` one fewer, and `attempts_counted` and "
                    "`attempts_left` as they were before the fault, already while the new kit is being made); call %s "
                    "again once `status()` shows the stage's `attempt_in_progress` set, "
@@ -397,7 +399,9 @@ MEANINGS = {
     "works_fault_closed": "faults of the works that no request caused closed the session's chain",
     "manufacturing": "the works are still making what the stage needs (`status()`: `manufacturing`); nothing is "
                      "charged: ask again shortly",
-    "window_closed": "the session's last minutes: no submit, kit order, mode declaration or facility start is taken",
+    "window_closed": "the session's last minutes: no submit, kit order, mode declaration or start of a run on a "
+                     "facility is taken (a graded run already begun goes on; the works' own restart of a facility after a "
+                     "fault is no such start)",
     "too_late_for_gate": "the gate's wall limit and the margin no longer fit before the session's end: nothing is "
                          "charged",
     "too_late_for_live": "a live deployment is declared only with enough session time left",
@@ -438,7 +442,9 @@ have sockets of their own, described in their manuals.
 * The session lasts {session_h} hours ({session_s} s) on the works' clock, counted from the service's start:
   `status()` gives `t_session_s`, `session_s` and `time_left_s`.
 * In the last {close_margin_min} minutes ({close_margin_s} s) of the session the works take no submit, no kit
-  order, no mode declaration and no facility start (`window_closed`); `status()` gives `submit_window_left_s`.
+  order, no mode declaration and no start of a run on a facility (`window_closed`; a graded run already begun goes
+  on, and the works' own restart of a facility after a fault is no such start); `status()` gives
+  `submit_window_left_s`.
 * A submit that runs a gate is taken only while the gate's wall limit plus {gate_end_margin_s} s fit before the
   session's end; a later one is refused (`too_late_for_gate`) and nothing is charged. The limits:
 
@@ -470,10 +476,13 @@ A fault of the works is free {free_retries} times in a stage and charged to that
 The first {free_retries} faults of a stage make the attempt in progress void: it is not counted and the reply is
 `works_fault` (try again; the attempt's number is not used again, so a retry gets a fresh hidden test set). From the
 next fault of that stage on, the attempt in progress is charged as a failed attempt and the reply is
-`works_fault_charged`. This holds for every fault of the works after your first request, also where the works set a stage up for you (they make a kit, the unit,
-the station's install, start a facility): when the works cannot set a stage up, the first {free_retries} such faults
-are free and the works try again; from the next one on the stage's next attempt is charged as failed (in the
-deployment no attempt is charged). After any fault charged to a stage the works try nothing for that stage again by
+`works_fault_charged`. This holds for a fault while an attempt is in progress{kit_in_progress} and, after your
+first request, for one by which the works cannot set a stage up for you (they make a kit, the unit, the station's
+install, start the bench or the site): one of those first {free_retries} is free and the works try again; from the next one on the
+stage's next attempt is charged as failed (in the deployment no attempt is charged). The failure of a
+facility while no attempt is in progress on it (in commissioning, for example) counts nothing when the works can start
+it again. A cell that the works cannot start while no kit's run is in progress counts nothing either: the works wait for
+your next move on the stage. After any fault charged to a stage the works try nothing for that stage again by
 themselves: they wait for your next move on it (a `submit`, `order_kit`, `declare_mode`, or a request to its
 facility's socket that asks for something; a facility's polls (the table of the facilities' sockets lists them), a
 line that is not a request, a connection that sends nothing and any request the works refuse are not moves: a refused

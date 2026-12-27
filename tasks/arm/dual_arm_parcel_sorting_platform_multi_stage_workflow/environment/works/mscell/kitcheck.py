@@ -19,8 +19,9 @@ hold on record), "construct" the firm grasp and every drawn layout (every other 
 A step runs only when the steps before it found nothing. Returns {"passed", "findings", "plan", "plan_report", "jig",
 "cpu_s"}: every finding is {"rule" (the rule id of the cell's standard, B1 .. B10), "check" (the measuring function's
 own name), "unit", "mate", "value" (one line, at most `reach.FINDING_TEXT_MAX` characters, the failed condition's
-numbers first), "limit"}; `cpu_s` the process CPU seconds of each step. Nothing here draws a hidden quantity: the plan's
-key is public, the per-run jitter of a run is drawn by the cell when a kit is made.
+numbers first), "limit"}; `cpu_s` the process CPU seconds of each step. Nothing here draws a hidden quantity: the plan
+draws nothing at the level "record" and its key is public, the per-run jitter of a run is drawn by the cell when a kit is
+made.
 THE OUTPUT FILE of the command line holds the bench plan and the plan's whole report ("hidden" included): it is a file
 of the works' side. It is written only where the engineer's account cannot read it (in the design review, inside the
 works' own work folder of the review's child); only "findings" and "passed" may be printed to the engineer.
@@ -50,17 +51,12 @@ def _cpu():
 
 
 def _finding(check, f):
-    """a finding of the cell's checks: its value the refusal's one line (the jig check's findings are put in the same
-    form here: the mate, the failed condition, its numbers first)"""
+    """a finding of the cell's checks: its value the refusal's one line (the jig check's findings, which give the failed
+    condition and its words with the numbers first, are put in the same form here behind the mate)"""
     v = f.get("value")
     if v is None:
         from .reach import refusal_line
-        from .jigcheck import JIG_LIMITS
-        if f.get("depth_mm") is not None:
-            what = "blocked before the insertion" if check == "pre_insertion_blocked" else "jams in the insertion"
-            v = refusal_line(f.get("mate"), "insertion", "%s mm deepest contact: %s (at most %s mm)" % (f["depth_mm"], what, JIG_LIMITS["max_penetration_mm"]))
-        else:
-            v = refusal_line(f.get("mate"), "fastening", "0 fastened: state %s after the jig's insertion" % f.get("state"))
+        v = refusal_line(f.get("mate"), f["condition"], f["text"])
     out = {"rule": RULE_IDS.get(check, "B9"), "check": check, "unit": f.get("unit"), "mate": f.get("mate"), "value": v, "limit": f.get("limit")}
     if f.get("numbers") is not None:
         out["numbers"] = f["numbers"]

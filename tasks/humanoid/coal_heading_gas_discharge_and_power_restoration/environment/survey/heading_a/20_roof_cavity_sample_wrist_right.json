@@ -1,0 +1,47 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_site": {
+  "position": [
+   123.44980862691548,
+   0.30087237964790703,
+   1.235702914284126
+  ],
+  "rotation": [
+   [
+    0.6578561171844449,
+    -0.14528708574148663,
+    0.7389972880868727
+   ],
+   [
+    -0.7531387881332534,
+    -0.12338577282771043,
+    0.6461872150336028
+   ],
+   [
+    -0.0027009058074585757,
+    -0.9816657342397436,
+    -0.19059142511499483
+   ]
+  ]
+ },
+ "sim_time": 6077.23,
+ "exposure_gain": 0.751,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "20_roof_cavity_sample_wrist_right_rgb.png",
+  "depth_mm": "20_roof_cavity_sample_wrist_right_depth_mm.png"
+ },
+ "what": "roof cavity sample"
+}

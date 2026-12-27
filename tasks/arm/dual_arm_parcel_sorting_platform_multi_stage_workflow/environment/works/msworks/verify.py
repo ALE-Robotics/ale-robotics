@@ -30,7 +30,9 @@ Steps:
      passed not a bool, items not {id, ok}) is an error of the task (recompute_raised / recompute_invalid).
   5. The deployment: mode program -> the plugin's `score_deployment(vctx)` grades the frozen program; mode live ->
      the gate the facility wrote. Its q counts when every earlier stage passed; its pass (for the progress record) is
-     the hook's `passed` (else q >= pass_at, or q > 0 without pass_at). A grader result whose q is not a finite
+     the hook's `passed` (else q >= pass_at, or q > 0 without pass_at). A live run that was charged and left no gate
+     line is graded by the same hook on its sealed shifts, whether its last charged attempt is still in progress or a
+     fault of the works made it void; a live run never charged scores 0. A grader result whose q is not a finite
      number in [0, 1] (or whose metrics are not finite numbers) is an error of the task (deployment_invalid_result),
      never a score.
   6. Score (the prefix rule): q_k = 0 for every stage at or after the first one that did not pass;
@@ -56,7 +58,9 @@ FAULT_LIMIT times, the deployment's grading does not mark itself not clean (its 
 where the deployment's result carries it; a result without it is clean as before) and the verdict carries no error of
 the task: the metric `works_faults_charged` (every charged gate line and every charged fault line of the ledger, the
 deployment's and the setup faults' included) is 0 and `task_error` is null. An episode that is not clean should be
-run again before its reward is reported. Nothing hidden (no secret, no draw, no truth) is written; the stages' q are written (the
+run again before its reward is reported. The metric `gates_with_child_limit` counts the gate lines that record a child
+ended by a published limit (a measurement that did not complete) and the diagnostic names their number; it changes
+neither `episode_clean` nor the score. Nothing hidden (no secret, no draw, no truth) is written; the stages' q are written (the
 agent never reads the verdict).
 """
 
@@ -977,8 +981,13 @@ def _evaluate(cfg, state_dir, secret_path, hidden_dir, require_regime, episode_i
                 q_dep = gates[-1]["q"]
                 pass_dep = q_dep >= float(pa) if pa is not None else gates[-1]["passed"]
                 reasons[N - 1] = "live run %s" % ("passed" if pass_dep else "not passed")
-            elif hook is not None and dep.pending is not None:
-                vctx = VerifyContext(table[-1], dep.pending, state_dir, hidden_dir, secret, skey, m.design_digest(),
+            elif hook is not None and dep.charges and m.works_fault is None:
+                # no gate line, but the run was charged: it is graded on its sealed shifts. Its attempt is the last one
+                # charged: still in progress, or made void by a fault of the works and never charged again (the session
+                # ended first, or the works charge nothing in its last minutes). The fault costs the shift it ended,
+                # as the hook reads the records; it never costs the shifts already served
+                vctx = VerifyContext(table[-1], dep.charges[-1]["attempt"], state_dir, hidden_dir, secret, skey,
+                                     m.design_digest(),
                                      cfg, mode="live", events=[e for e in events if e.get("stage") == N],
                                      store=store, machine=m, require_regime=require_regime, work=work,
                                      secret_path=secret_path, locked=locked, decl=decls.get(N))
@@ -1038,7 +1047,11 @@ def _evaluate(cfg, state_dir, secret_path, hidden_dir, require_regime, episode_i
                "episode_bound": 1.0 if episode_bound else 0.0,
                "forbidden_calls": float((rec or {}).get("forbidden_calls", 0) or 0),
                "service_starts": float(m.service_starts), "ledger_lines": float(len(events)),
-               "gates_recomputed": float(recomputed), "gates_replayed_not_recomputed": float(replayed_only)}
+               "gates_recomputed": float(recomputed), "gates_replayed_not_recomputed": float(replayed_only),
+               # the gate lines of the session (every attempt's) that record a child ended by a published limit: a
+               # measurement that did not complete. A finding, not a fault of the works: episode_clean does not read it
+               "gates_with_child_limit": float(sum(1 for ev in events if ev["event"] == "gate" and
+                                                   (ev.get("detail") or {}).get("child_limit")))}
     # the works' faults as whoever reads the result sees them
     metrics["works_faults"] = float(sum(st.faults for st in m.stages))
     metrics["works_faults_charged"] = float(sum(st.charged for st in m.stages))
@@ -1163,6 +1176,10 @@ def _evaluate(cfg, state_dir, secret_path, hidden_dir, require_regime, episode_i
     elif not clean:
         diag += "; not a clean episode: the verdict carries an error of the task (run it again before its reward is " \
                 "reported)"
+    if metrics["gates_with_child_limit"]:
+        diag += "; %d gate line(s) record a measurement that did not complete (a child process ended by the session's " \
+                "limits; no fault of the works, and not part of whether the episode is clean)" \
+                % int(metrics["gates_with_child_limit"])
     progress["episode"]["clean"] = clean
     store.close()
     return {"reward": float(reward), "metrics": metrics, "progress": progress, "diagnostic": diag,

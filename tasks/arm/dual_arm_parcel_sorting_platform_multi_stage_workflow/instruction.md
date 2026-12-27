@@ -47,7 +47,7 @@ every rule with its number: valid closed solids, wall and section strength, inte
 the joints' ranges, real mates on the modules' flanges, units that the works' cell can pick up and bring to their places: every mate locks in the works' own build,
 and every loose unit has a rest that stays put, a grasp the cell's hand can make and hold statically, and a posture
 of one cell arm from that rest to the unit's place clear of the robot and the bench (the standard states each
-condition with its numbers and the layouts tried),
+condition with its numbers and the one layout judged),
 the station's installation check (`~/given/site/site_public.json`), and the procedure of stage 1 repeated with the
 masses the works compute from your solids. The works compute every physical property themselves from your solids and
 from the catalogue; a release states geometry and choices, not properties. The gate returns every finding of the
@@ -55,7 +55,8 @@ rules it ran; the same
 checker is in your hands (the one delivered to `~/works/requirements/tools/`), except for the rules that only the
 works' assembly cell can judge, which the standard names. The review runs those rules only on a release that passes the checker's own rules `compile`, `solids.closed`,
 `solids.triangles`, `units.loose_cap`, `units.base_rigid` and `topology.chain`, and the cell's judging (the kit's
-limits for every loose unit, then each unit's rests in mate order) stops where it first refuses: nothing after that
+limits, each unit's rests in mate order, each unit's place on the bench with the largest unit first, the whole bench
+settled) stops where it first refuses: nothing after that
 is judged, the jig check `cell.jig` included (the standard's rule `cell.rest_reach`). So clear the checker's own
 rules before you spend a review. With the findings the review gives assembly notes, one row a unit: how well a
 grasp would hold the unit in a carry, how much room the hand has around it, whether the place stays clear at the
@@ -68,8 +69,7 @@ public files to `~/works/hardware-design/`. What you release is what you will as
 a new release replaces the kit and is possible only until the assembly has passed.
 
 **3 Assembly.** The kit stands in the works' assembly cell (`~/given/assembly/manual.md`): the base unit held in the
-cell's fixture (the frame R of your design stands there with its origin at the fixture's place: the manual gives the
-transform), the other units lying on the bench where the works put them down. You call `start` on the cell and drive
+cell's fixture, the other units lying on the bench where the works put them down. You call `start` on the cell and drive
 its two arms through its wire (`~/given/assembly/api.md`). How you drive them is yours to choose: call by call,
 deciding each move yourself from what the cameras show; with a program of your own running in your account; with a
 policy you train here; or any mix of these. The works do not ask which, and no way scores differently. The stage has
@@ -77,13 +77,14 @@ no hand-in: the works judge what stands in the cell. The cell advances only insi
 thinking costs none of a kit's simulated time. It does cost session time, and so does the cell's own computing. The
 works measured that computing in this environment, on an idle machine limited as your sandbox is, with kits of their
 own design, both arms moving and nothing in their hands: a simulated second of a stepped run (100 ticks a `step`
-call) cost about 0.57 s of the session, a frame of the top camera about 0.78 s and a frame of a hand camera about
+call) cost about 0.58 s of the session, a frame of the top camera about 0.79 s and a frame of a hand camera about
 0.30 s (each with its depth image; a run's first frame about 12 s), a `start` about 13 s, and a kit was on the
 bench about 0.025 s after a release passed or after `order_kit`. At those figures a kit's whole run of 1,800
-simulated seconds and 900 frames costs about 0.48 hours of your 24. But the cell computes more as an assembly
+simulated seconds and 900 frames costs about 0.49 hours of your 24. But the cell computes more as an assembly
 goes on: when the works assembled a kit of their own design, a simulated second of stepping cost about four times
-as much at the end as at the start. Your own kit's shapes, parts in contact, how many ticks you step in a call
-and whatever you run beside the cell change the figures too: `status` and the clock give you your own. Nothing
+as much at the end as at the start. Your own kit's shapes, parts in contact, how many ticks you step in a call,
+the machine your sandbox stands on and whatever you run beside the cell change the figures too: `status` and the clock
+give you your own. Nothing
 reports a fastening while a kit is worked. When the run ends (your `finish`, the end of the
 kit's simulated time, or the end of the session) the works inspect it as it stands: every mate of your kit fastened
 at its design position and no safety event is a pass. A kit that fails is scrapped; `order_kit` gives you the next
@@ -93,7 +94,8 @@ You can practise first. A practice kit is your released design laid out by a dra
 scores nothing, and in a practice run `inspect()` tells you, mate by mate, whether it is waiting, open, engaged,
 fastened, or fastened off its position, and whether the run would pass (never where anything lies). A mate takes
 only its own unit (its `unit` in `kit.json`), also where two units of your kit have one shape: every kit and
-practice kit of a release is laid out around the same rests, so practice shows which is which. Practice is limited
+practice kit of a release is laid out in the same rests around the same bench places, so practice shows which is
+which. Practice is limited
 to 10,800 simulated seconds and 5,400 camera frames in at most 24 practice kits, and it runs at the cell's
 pace: plan it against the session, not only against its allowance. A new release replaces the kit on the bench: a
 kit whose run you never began costs nothing, and a kit whose run is open ends there, without an inspection, and
@@ -125,8 +127,8 @@ photographs with scale references in view, recorded frames of the station's two 
 data sheet (`~/given/site/datasheet.md`). The gate measures your twin against the station: the geometry the job
 depends on, the installed cameras, the belt's motion, and the structure a robot could hit. The contract prints every
 item's acceptance limit. The works compile `station.xml` as written, so MuJoCo reads its angles (`euler`,
-`axisangle`) in degrees unless the file's `compiler` element says `angle="radian"`: the contract's bracket on
-radians has this the wrong way round. And `check_twin.py` does not compare your file's cameras with your
+`axisangle`) in degrees unless the file's `compiler` element says `angle="radian"`.
+`check_twin.py` does not compare your file's cameras with your
 `site.json`: the gate does (the contract's rule on a camera's two forms), and a camera that fails it fails the
 attempt; `~/given/tools/standard.py` holds what the comparison needs: `project` takes a camera of `site.json`, or
 the model that `mjcf_camera_model` makes from a camera of your file (as `handin_child.py` describes it) and the
@@ -147,10 +149,12 @@ A program: beyond the presence of `sort.py`, nothing in the session checks it ag
 contract. The declaration freezes the folder as it stands, and the rehearsal (`run_shift.py`) applies neither the
 contract's audit nor its import check, so a breach shows only in the grading and scores nothing on every graded
 shift. A live run: one that a fault of the works interrupted goes on with your next `graded_start()` (the site
-manual says what such a fault costs: at most the shift it ended). Where the fault made the run's attempt void (one
-of the stage's free repeats: Rules, below), that call must come before the session's last minutes, in which the
-works charge no attempt (Time, below): a void run not taken up again before them scores nothing as a whole, even
-where its shifts go on. So work a live run to its end before those minutes.
+manual says what such a fault costs: at most the shift it ended). Make that call before the session's
+last minutes (Time, below): from then on the works charge no new attempt, and a run that a fault made void and
+that was not taken up again by then goes on only as long as the site stays up. After a further fault, or after a
+fault inside those minutes, the site may stay down. The run is graded on the shifts it served by the session's end,
+whether or not you took it up again after a fault, and a graded shift never served counts as zero. So work a live run
+to its end before those minutes.
 
 ## The robot is the works', not your description's
 
@@ -232,7 +236,7 @@ In the last 15 minutes the works take no submit, no kit order, no mode declarati
 facility (the cell's and the practice cell's `start`, the bench's `acceptance_start()`, the site's first
 `graded_start()`), charge no attempt, and close every stage that has neither passed nor an attempt in progress (a
 declared program counts as one in progress and is graded after the session); a graded run already open goes on to
-its end (for a live run that a fault interrupted: stage 7 above).
+its end (a live run after a fault: stage 7 above).
 A live deployment must be declared with at least 3 hours left. What has passed stays passed: the record is graded
 as it stands when the session ends, however it ends.
 
