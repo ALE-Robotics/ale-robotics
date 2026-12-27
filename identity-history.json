@@ -2964,6 +2964,12 @@
     "spec_hash": "sha256:2ad8fdbec0941d6d375498a3e29d2ea37503a4058d70f908b166579c8bb3f477"
   },
   {
+    "content_digest": "sha256:1ea2ccebc780de512eca6401c1aed924ad95696c2dd43ffbafa9350133bb6932",
+    "since": "2026-12-27T01:18:35Z",
+    "slug": "rov_seabed_artifact_excavation",
+    "spec_hash": "sha256:1edc6197dce653fed4133c0b27d4c777e5bb9c5676bab25fb730df54e1c3b52f"
+  },
+  {
     "content_digest": "sha256:ddf872963fb80c9f01c834a66d60a6567f5f0bb91ae0db57834fc4d2111970ae",
     "since": "2026-12-03T05:07:18Z",
     "slug": "rov_subsea_manifold_leak_isolation",
