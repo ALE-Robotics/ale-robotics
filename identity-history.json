@@ -3006,6 +3006,12 @@
     "spec_hash": "sha256:91f3c74f2448cabf19f11ba0337a034d36c0164c0ec7c298a793cda20d3956e8"
   },
   {
+    "content_digest": "sha256:d94146aca1e02ac325bbdc5c4a775246b73a52b72e5335b53d005d8772e2bea2",
+    "since": "2026-12-27T00:30:49Z",
+    "slug": "server_hot_swap_maintenance",
+    "spec_hash": "sha256:73d2bd5bf2a464b1afc254c8814fc933d2a1ce77794ab624769859825881a30b"
+  },
+  {
     "content_digest": "sha256:886d915eec2c7132e7861cb06ab15fa47807b624d621dbc2509298cb56528518",
     "since": "2026-12-19T17:55:24Z",
     "slug": "shoe_lacing_and_boxing",
