@@ -620,8 +620,11 @@ class Manipulate:
 
     def pickup(self):
         """Transfer support to the bare tip before changing the left grasp."""
-        # Reset elevated threading cadence, zero servo integral windup, and keep both jaws firm before tilting.
+        # Reset elevated threading cadence, stale anchors, and servo command/integral windup before tilting.
         self.cadence = 1.0
+        self.anchors.clear()
+        self.a[:] = self.fb[:20]
+        self.a[:3] = 0.0
         self.a[[11, 19]] = 0.0
         for side, joints in SL.items():
             self.q[side] = self.fb[joints].copy()
