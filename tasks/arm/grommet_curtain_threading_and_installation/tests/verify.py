@@ -232,7 +232,7 @@ def _run_main(config, anchor, meta, rng, deadline):
         rng,
         rate=float(config.get("probe_rate", 0.005)),
         pass_fraction=float(config.get("probe_pass_fraction", 0.1)),
-        magnitude=0.20,
+        magnitude=0.40,
         dims=14,
     )
 

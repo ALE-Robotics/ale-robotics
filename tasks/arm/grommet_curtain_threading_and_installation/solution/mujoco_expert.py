@@ -163,7 +163,7 @@ class RodCarry:
             self.rod_goal, self.rod_heading = entry_alignment(obs, self.rod_length)
             # Keep the chassis at the exact curtain-frame staging pose so floor manipulation starts consistently.
             if floor_frame is not None:
-                self.base_goal = floor_frame.translation[:2] + floor_frame.rotation[:2, :2] @ np.array([BASE_STAGING_X, -0.1316])
+                self.base_goal = floor_frame.translation[:2] + floor_frame.rotation[:2, :2] @ np.array([BASE_STAGING_X, -0.13005])
                 self.heading = -np.pi / 2 + floor_frame.yaw
             else:
                 self.base_goal = np.array([BASE_STAGING_X, feedback[1] + .85 * (self.rod_goal[1] - ends[:, 1].mean())])
@@ -171,9 +171,9 @@ class RodCarry:
         elif first_request and self.phase == "carry":
             if ends[:, 2].min() < .12:
                 raise MotionError(f"Rod slipped during carry, end heights {ends[:, 2].round(4)} m")
-            if (np.linalg.norm(self.base_goal - feedback[:2]) < .008
-                    and np.linalg.norm(feedback[20:22]) < .018
-                    and abs(angle_error(self.heading, feedback[2])) < .015):
+            if (np.linalg.norm(self.base_goal - feedback[:2]) < .0025
+                    and np.linalg.norm(feedback[20:22]) < .012
+                    and abs(angle_error(self.heading, feedback[2])) < .004):
                 self.align_origin = ends[:, :2].mean(axis=0)
                 rod_axis = ends[1, :2] - ends[0, :2]
                 self.align_yaw = angle_error(self.rod_heading, np.arctan2(rod_axis[1], rod_axis[0]))
@@ -202,7 +202,7 @@ class RodCarry:
 
         age = now - self.phase_time
         phase = self.phase
-        if age > {"approach": 6., "descend": 4., "grip": 3., "lift": 4., "carry": 15.,
+        if age > {"approach": 6., "descend": 4., "grip": 3., "lift": 4., "carry": 20.,
                   "align": 10., "lower": 5., "release": 3., "ready": np.inf}[phase]:
             raise MotionError(f"{phase} timed out at {now:.2f}s, rod ends {ends.round(4).tolist()}")
         if phase == "descend":
@@ -334,7 +334,7 @@ class CurtainOracle:
         else:
             is_outlier = (
                 self.prev_arm_pos is not None
-                and float(np.linalg.norm(arm_now - (self.prev_arm_pos + 0.05 * self.prev_arm_vel))) > 0.175
+                and float(np.linalg.norm(arm_now - self.prev_arm_pos)) > 0.35
             )
             if is_outlier:
                 self.outlier_t = t
