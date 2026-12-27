@@ -578,6 +578,9 @@ stages = ["robot-description"]
 [greenhouse_truss_tomato_harvesting]
 title = "Harvest truss tomatoes from a greenhouse row"
 summary = "A UR20 on a rail cart finds the ripe trusses of a greenhouse tomato row behind leaves, cuts each thin peduncle with a narrow cutter-gripper and lays them in crates, from cameras and gripper readings."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [workzone_lane_map_update]
 title = "Update a lane map through roadworks"
 summary = "Reconstruct drivable lane connections and centerlines from overlapping inspection images of temporary roadworks."
