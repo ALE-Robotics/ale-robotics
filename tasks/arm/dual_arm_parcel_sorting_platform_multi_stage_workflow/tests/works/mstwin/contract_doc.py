@@ -79,8 +79,9 @@ def contract_markdown():
                    WHERE["contract_json"], WHERE["checker"]))
     w("## 1. What you hand in\n")
     w("Put these files in `handin/environment/` and submit the stage `environment`:\n")
-    w("* `station.xml`: one MJCF file for %s, in the station frame S of `survey.json` (metres, radians unless the "
-      "file says `angle=\"degree\"`)." % C["simulator"])
+    w("* `station.xml`: one MJCF file for %s, in the station frame S of `survey.json` (metres; the angles of "
+      "`euler` and `axisangle` in degrees unless the file's `compiler` element says `angle=\"radian\"`; a camera's "
+      "`fovy` always in degrees)." % C["simulator"])
     w("* `site.json`: the installed cameras' models and the belt's travel direction (section 3).")
     w("* optionally mesh files and textures (%s) in sub-folders, referenced by plain relative paths (no absolute "
       "path, no `..`).\n" % ", ".join("`%s`" % e for e in F["asset_extensions"]))
@@ -101,10 +102,12 @@ def contract_markdown():
       "as wide as the belt |" % (C["names"]["belt_body"], C["names"]["belt_geom"]))
     w("| actuator (optional) | `%s` | a `velocity` or `general` actuator on `%s`, for your own simulations |"
       % (C["names"]["belt_actuator"], C["names"]["belt_joint"]))
-    w("| box site | `setdown_zone` | spans the set-down zone along the belt. What is read of it: the place along "
-      "your belt's travel of the site's centre, and the site's half size on its own axis that runs most nearly "
+    w("| box site | `setdown_zone` | spans the set-down zone along the belt. What is read of it: the place of "
+      "the site's centre along your belt's travel (the horizontal axis of your `%s` box that is nearest to the station "
+      "frame's y, downstream positive), and the site's half size on its own axis that runs most nearly "
       "along the travel; its ends are that place less and plus that half size, on your belt's centre line. Where "
-      "the site lies across the belt, its height, its extent across and how it is turned or tilted are not read |")
+      "the site lies across the belt, its height, its extent across and how it is turned or tilted are not read |"
+      % C["names"]["belt_geom"])
     w("| box site | `indexing_zone` | spans the indexing zone along the belt, read as `setdown_zone` |")
     w("| site | `scan_line` | on the scan line. What is read of it: the place along your belt's travel of the "
       "site's centre, on your belt's centre line; where the site lies across the belt, its height and how it is "
@@ -158,7 +161,7 @@ def contract_markdown():
       "integers from %s to %s; `fx`, `fy` from %s to %s; `cx`, `cy` from %s to %s; every entry of `T_S_cam` and of "
       "`travel_direction` from %s to %s. The file is read strictly: nesting at most %s deep, integers of at most %s "
       "digits, numbers of at most %s characters, every number finite, no key twice. The MJCF cameras must agree with "
-      "`site.json` (a camera whose two forms project the same points more than %s px apart is judged as wrong). "
+      "`site.json` (a camera whose two forms project the same points more than %s px apart in the median is judged as wrong). "
       "`travel_direction` is a unit vector in S (downstream), within %s deg of `%s`'s axis.\n"
       % (n(rg["width"][0], "site_json.ranges.width"), n(rg["width"][1], "site_json.ranges.width"),
          n(rg["fx"][0], "site_json.ranges.fx"), n(rg["fx"][1], "site_json.ranges.fx"),
@@ -226,7 +229,7 @@ def contract_markdown():
       "(the mean over the boxes); and the structure (which is zero when a part in reach is missing or a solid stands "
       "in the free space). An item merely above zero does not pass. A twin whose belt is not where the station's "
       "belt is (its top more than %s mm off, an edge more than %s mm off, or its travel turned by more than %s deg) "
-      "scores nothing.\n"
+      "scores nothing (the identity rule).\n"
       % ("; ".join("%s %s" % (G.ITEM_WORDS[k], n(G.WEIGHTS[k], "gate06.WEIGHTS.%s" % k)) for k in G.WEIGHTS),
          n(gw["a"], "gate06.GROUP_WEIGHTS.a"), n(gw["b"], "gate06.GROUP_WEIGHTS.b"),
          n(gw["c"], "gate06.GROUP_WEIGHTS.c"), n(gw["d"], "gate06.GROUP_WEIGHTS.d"), n(G.PASS_AT, "gate06.PASS_AT"),
@@ -255,7 +258,8 @@ def contract_markdown():
       "or a crash as the works do (it reads no "
       "probes: it exercises the instruments on probes made from your own geometry) and prints its verdict, the "
       "program's CPU seconds and peak address space and whether they lie inside half of every limit. Exit status 0: "
-      "the twin meets the contract; 1: it does not (the code and the reason are printed); 2: the checker could not "
+      "the twin meets the contract, but for the agreement of the cameras' two forms (section 3), which only the gate "
+      "checks; 1: it does not (the code and the reason are printed); 2: the checker could not "
       "run.\n" % WHERE["checker"])
     w("## 6. What you learn\n")
     w("`submit(\"environment\")` answers passed or failed and the names of the failed item groups: %s. A failed "

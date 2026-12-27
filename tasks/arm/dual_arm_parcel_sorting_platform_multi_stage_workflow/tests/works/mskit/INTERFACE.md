@@ -212,7 +212,9 @@ works compute when they freeze the release as a hand-in (`msworks.freeze.tree_di
 the works' digest of the frozen hand-in. `store.json` is written in a fixed order (every table walked by sorted
 names: three builds give equal bytes). The stock kit is the stock kit's own files; its kit.json is the
 source kit's own text (its objects in their order, json indent 1, no final newline) with the `ms-kit/1` keys it lacks
-appended after its own keys (`stock_kit_text`; the cell builds its model in the order of the kit's objects).
+appended after its own keys (`stock_kit_text`; the cell builds its model in the order of the kit's objects); its
+`standard` names the standard the kit was registered under (`REGISTERED_STANDARD`), the other added keys are a fresh
+compile's.
 `store.json`: `equal` (bodies, units, joints, mates, targets: every part's design pose in R; pieces equal as geometry;
 masses within 1 %), `differences` (named: j7 flange frames, centres, inertias, body frames, exclusions across a joint,
 body order), `order` (`order_proof`: the record's keys first in its order, every object in the record's order, the text

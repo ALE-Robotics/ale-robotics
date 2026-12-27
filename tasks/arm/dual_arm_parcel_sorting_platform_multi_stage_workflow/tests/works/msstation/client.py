@@ -85,7 +85,7 @@ def frame(p, v=None, kp=None, kd=None, tau=None):
 class Cell(object):
     """The proxy. Units: metres, radians, seconds, newton metres; station frame:
     origin on the floor at the centre of the robot's floor plate, x toward the belt,
-    y along the belt's travel, z up."""
+    y along the belt's travel as drawn (downstream positive), z up."""
 
     def __init__(self, send, recv):
         self._send = send

@@ -1,0 +1,47 @@
+{
+ "camera": "head",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 432.97146126514167,
+  "fy": 432.97146126514167,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 58.0
+ },
+ "pose_in_site": {
+  "position": [
+   49.24909613831066,
+   3.8090932763083445,
+   1.2636288915525746
+  ],
+  "rotation": [
+   [
+    0.9999999952602868,
+    -4.440606021634708e-05,
+    8.664599131023176e-05
+   ],
+   [
+    -9.122313765499236e-05,
+    -0.7383434546019328,
+    0.6744248918336443
+   ],
+   [
+    3.402594819323736e-05,
+    -0.674424896541183,
+    -0.7383434551532568
+   ]
+  ]
+ },
+ "sim_time": 6898.53,
+ "exposure_gain": 0.789,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "21_take_ejector_right_hand_head_rgb.png",
+  "depth_mm": "21_take_ejector_right_hand_head_depth_mm.png"
+ },
+ "what": "take ejector right hand"
+}

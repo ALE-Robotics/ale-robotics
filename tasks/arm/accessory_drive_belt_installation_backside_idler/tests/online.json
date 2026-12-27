@@ -1,0 +1,19 @@
+{
+  "format": "arb-online-record/1",
+  "task": "accessory_drive_belt_installation_backside_idler",
+  "record": "/var/lib/arb-online/record.json",
+  "episode": "graded-belt-1",
+  "index": 3,
+  "engine_id": "EN-00004",
+  "seed_sha256": "b107cff809ec0dd12f5d90f0d98179fbeef10f676d7243097e4832e1f0f34ebc",
+  "prep_s": 21600,
+  "graded_s": 10800,
+  "draw": {
+    "method": "One uniform zero-based index with secrets.randbelow over the full ordered offline panel. No exclusion, trial or redraw.",
+    "offline_commit": "49f516a57d2d6376823a535ce74c146d5a0d4f8b",
+    "panel": "tests/hidden/seeds.json",
+    "panel_sha256": "4395c48cdc0c8844be47bd29be1ad0565a3f18016cc6f416c7c83ccc7c22720d",
+    "size": 6,
+    "utc": "2026-12-20T04:14:19+00:00"
+  }
+}

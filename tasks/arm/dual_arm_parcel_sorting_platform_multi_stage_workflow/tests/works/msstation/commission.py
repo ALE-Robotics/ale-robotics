@@ -309,8 +309,8 @@ class SiteFacility(object):
     def _maybe_report(self):
         """Report the gate as soon as every graded shift is sealed (or the window closed with none open): on any
         request, at the session's end and when the facility stops. When the works made the run's attempt void (a fault
-        of the works), the run is charged again first (a refused charge, at the session's end, leaves the sealed
-        records to the verifier)."""
+        of the works), the run is charged again first (a refused charge, in the session's last minutes or after its
+        end, leaves the sealed records to the verifier)."""
         lv = self.live
         if lv is None or self.state["reported"] or self.state["attempt"] is None:
             return
@@ -319,7 +319,7 @@ class SiteFacility(object):
         if self.in_progress is not None and self.in_progress() != self.state["attempt"]:
             try:
                 self.state["attempt"] = self.charge()
-            except Exception as e:  # noqa: BLE001 - the works refused the charge (the session is over): no gate line
+            except Exception as e:  # noqa: BLE001 - the works refused the charge (the last minutes on): no gate line
                 self.log("[site] the live run's attempt could not be charged again (%s)" % e)
                 return
             self._save()

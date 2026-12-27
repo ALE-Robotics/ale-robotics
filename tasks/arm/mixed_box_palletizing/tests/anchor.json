@@ -1,0 +1,9 @@
+{
+  "metric": "complete_order_fraction",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Measured at 9625fbbe884febccb0535c7f287d793e566df6fd with validate-b00d7b10. The authenticated reference shipped all eight orders complete. The untouched task earned zero.",
+  "reference_commit": "9625fbbe884febccb0535c7f287d793e566df6fd",
+  "note": "Every completely shipped order contributes one eighth. The controller receives realized calibration and arrived carton state when authenticated. 57 of 65 candidates shipped complete in independent replay. The eight largest successful volumes form the fixed set. Their grouped replay and full reference verification both measured 1.0. A two percent repeatability allowance gives 1.0 times 0.98. Seven of eight measure 0.875. The reward is the complete order fraction itself."
+}

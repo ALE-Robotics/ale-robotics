@@ -1,6 +1,6 @@
 """The parcel station as installed: its functional geometry, its two fixed cameras as installed and its belt's motion,
 in the station frame S (origin on the floor below the floor plate's datum mark, x toward the belt, y along the belt's
-travel, z up; metres, radians).
+travel as drawn (downstream positive), z up; metres, radians).
 
     tr = load_truth(hidden_dir)             # the truth of the task: the drawing table and the installation
     tr.boxes                                # [(name, centre, half sizes)] the solid parts a robot can hit

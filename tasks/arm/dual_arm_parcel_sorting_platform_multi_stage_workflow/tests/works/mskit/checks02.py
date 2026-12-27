@@ -660,7 +660,7 @@ def _measured(fn, *args):
     except MemoryError:
         raise
     except Exception as e:  # noqa: BLE001 - a measurement that did not complete fails its item
-        return None, "%s: %s" % (type(e).__name__, str(e).replace("\n", " ")[:200])
+        return None, gateutil.own_error_text(e, 200)
 
 
 def check_one_piece(rep, std, cells):

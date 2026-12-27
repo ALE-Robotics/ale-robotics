@@ -938,7 +938,7 @@ class ParcelCellServer(object):
             "cell_version": CELL_VERSION,
             "units": {"length": "m", "angle": "rad", "time": "s", "force": "N", "torque": "N m",
                       "frame": "station: origin on the floor at the centre of the robot's floor plate, x toward the "
-                               "belt, y along the belt's travel, z up"},
+                               "belt, y along the belt's travel as drawn (downstream positive), z up"},
             "tick_s": 0.02, "physics_step_s": 0.002,
             "robot": {
                 "arms": arms,
