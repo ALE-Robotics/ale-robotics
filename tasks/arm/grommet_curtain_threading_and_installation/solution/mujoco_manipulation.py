@@ -753,7 +753,7 @@ class Manipulate:
         turn = rot2(yaw - initial[2])
         placement = self.placement_center(turn)
         offset = turn @ (self.rod.mean(0)[:2] - initial[:2])
-        goal = np.r_[np.array([.045, placement[1]]) - offset, yaw]
+        goal = np.r_[np.array([.055, placement[1]]) - offset, yaw]
         yield from self.chassis('turn to the window',goal,175)
         self.phase='raise above the bracket lips'
         poses={s:self.ik.tcp_pose(s,frame='base') for s in SIDES}
@@ -774,7 +774,7 @@ class Manipulate:
             self.a[:2] = rot2(-self.fb[2]) @ np.clip(2. * error, -.22, .22)
             self.a[2] = np.clip(1.7 * yaw, -.17, .17)
             yield self.a
-            if k >= 85 and np.linalg.norm(error) < .008 and abs(yaw) < .020:
+            if k >= 85 and np.linalg.norm(error) < .003 and abs(yaw) < .006:
                 break
 
         self.a[:3] = 0.
@@ -792,7 +792,7 @@ class Manipulate:
                 error[1] = target[1] - self.rod.mean(axis=0)[1]
                 offsets[side] = np.clip(offsets[side] + np.clip(.16 * error, -.00065, .00065), -.035, .035)
                 self.servo(side, shift(poses[side], target - start + offsets[side]),
-                           position_tol=.012, rotation_tol=.22)
+                           position_tol=.012, rotation_tol=.26)
             yield self.a
             settled = settled + 1 if self.seated() else 0
             if settled >= 8:

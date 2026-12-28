@@ -193,8 +193,8 @@ class RodCarry:
                 raise MotionError(f"Rod slipped during alignment, end heights {ends[:, 2].round(4)} m")
             rod_axis = ends[1, :2] - ends[0, :2]
             error = angle_error(self.rod_heading, np.arctan2(rod_axis[1], rod_axis[0]))
-            if (age >= ALIGN_DURATION and np.linalg.norm(self.rod_goal - ends[:, :2].mean(axis=0)) < .004
-                    and abs(error) < .010):
+            if (age >= ALIGN_DURATION and np.linalg.norm(self.rod_goal - ends[:, :2].mean(axis=0)) < .002
+                    and abs(error) < .004):
                 self.goals = [self.ik.tcp_pose(side, q, frame="carriage")
                               for side, q in zip(SIDES, self.seed, strict=True)]
                 self._phase("lower", now)
@@ -210,7 +210,7 @@ class RodCarry:
         age = now - self.phase_time
         phase = self.phase
         if age > {"approach": 6., "descend": 4., "grip": 3., "lift": 4., "carry": 20.,
-                  "align": 10., "lower": 5., "release": 3., "ready": np.inf}[phase]:
+                  "align": 14., "lower": 5., "release": 3., "ready": np.inf}[phase]:
             raise MotionError(f"{phase} timed out at {now:.2f}s, rod ends {ends.round(4).tolist()}")
         if phase == "descend":
             progress = min(age / 2.4, 1.)
