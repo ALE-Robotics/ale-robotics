@@ -753,7 +753,7 @@ class Manipulate:
         turn = rot2(yaw - initial[2])
         placement = self.placement_center(turn)
         offset = turn @ (self.rod.mean(0)[:2] - initial[:2])
-        goal = np.r_[np.array([.055, placement[1]]) - offset, yaw]
+        goal = np.r_[np.array([.045, placement[1]]) - offset, yaw]
         yield from self.chassis('turn to the window',goal,175)
         self.phase='raise above the bracket lips'
         poses={s:self.ik.tcp_pose(s,frame='base') for s in SIDES}
