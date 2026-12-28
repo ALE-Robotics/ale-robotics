@@ -193,8 +193,8 @@ class RodCarry:
                 raise MotionError(f"Rod slipped during alignment, end heights {ends[:, 2].round(4)} m")
             rod_axis = ends[1, :2] - ends[0, :2]
             error = angle_error(self.rod_heading, np.arctan2(rod_axis[1], rod_axis[0]))
-            if (age >= ALIGN_DURATION and np.linalg.norm(self.rod_goal - ends[:, :2].mean(axis=0)) < .002
-                    and abs(error) < .004):
+            if (age >= ALIGN_DURATION and np.linalg.norm(self.rod_goal - ends[:, :2].mean(axis=0)) < .004
+                    and abs(error) < .010):
                 self.goals = [self.ik.tcp_pose(side, q, frame="carriage")
                               for side, q in zip(SIDES, self.seed, strict=True)]
                 self._phase("lower", now)
