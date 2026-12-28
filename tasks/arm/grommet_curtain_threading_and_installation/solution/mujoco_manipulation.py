@@ -96,18 +96,38 @@ class Manipulate:
         return count
 
     def placement_center(self, axis_rotation):
-        """Place all six rings inside the supports while leaving both rod ends overhanging."""
+        """Place the rod across both supports with at least one ring inside and both grippers clear of the brackets."""
         goal = self.seats.mean(axis=0)
         lo, hi = np.sort(self.seats[:, 1])
         center = self.rod.mean(axis=0)
-        rod = ((self.rod[:, :2] - center[:2]) @ axis_rotation.T)[:, 1] + goal[1]
-        rings = ((self.eyes[:, :2] - center[:2]) @ axis_rotation.T)[:, 1] + goal[1]
+        u_y = self.tcp('left')[:2, 3] - self.tcp('right')[:2, 3]
+        u_y = u_y / max(1e-9, float(np.linalg.norm(u_y)))
+        rod = (self.rod[:, :2] - center[:2]) @ u_y + goal[1]
+        rings = (self.eyes[:, :2] - center[:2]) @ u_y + goal[1]
+        tcps = np.array([(self.tcp(s)[:2, 3] - center[:2]) @ u_y + goal[1] for s in SIDES])
         margin = .016
-        min_shift = max(lo + margin - rings.min(), hi + margin - rod.max())
-        max_shift = min(hi - margin - rings.max(), lo - margin - rod.min())
-        if min_shift <= max_shift:
-            shift = np.clip(0., min_shift, max_shift)
-            goal[1] += shift
+        # First try keeping all six rings between the brackets if both grippers still clear both brackets by >= 3.0 cm.
+        all_lo = max(lo + margin - rings.min(), hi + margin - rod.max())
+        all_hi = min(hi - margin - rings.max(), lo - margin - rod.min())
+        rod_lo = hi + margin - rod.max()
+        rod_hi = lo - margin - rod.min()
+        def _clr(s):
+            return min(abs(y + s - b) for y in tcps for b in (lo, hi))
+        if all_lo <= all_hi:
+            s0 = float(np.clip(0., all_lo, all_hi))
+            if _clr(s0) >= .030:
+                goal[1] += s0
+                return goal
+        if rod_lo <= rod_hi:
+            best_s = float(np.clip(0., rod_lo, rod_hi))
+            best_clr = _clr(best_s)
+            for cand in np.linspace(rod_lo, rod_hi, 41):
+                if not np.any((rings + cand > lo + .025) & (rings + cand < hi - .025)):
+                    continue
+                clr = _clr(float(cand))
+                if clr > best_clr + 1e-6 or (abs(clr - best_clr) <= 1e-6 and abs(cand) < abs(best_s)):
+                    best_clr, best_s = clr, float(cand)
+            goal[1] += best_s
         return goal
 
     def seat_errors(self):
@@ -761,7 +781,7 @@ class Manipulate:
         for k in self.samples(110):
             f=ease((k+1)/92)
             for s in SIDES:
-                g=shift(poses[s],np.array([.095,0,dh])*f)
+                g=shift(poses[s],np.array([.11,0,dh])*f)
                 qt=self.ik.solve(s,g,frame='base',seed=self.q[s],position_tol=.002,rotation_tol_rad=.04);self.servo(s,q=qt)
             yield self.a
         self.phase = 'align over both brackets'
@@ -774,28 +794,25 @@ class Manipulate:
             self.a[:2] = rot2(-self.fb[2]) @ np.clip(2. * error, -.22, .22)
             self.a[2] = np.clip(1.7 * yaw, -.17, .17)
             yield self.a
-            if k >= 85 and np.linalg.norm(error) < .003 and abs(yaw) < .006:
+            if k >= 85 and np.linalg.norm(error) < .008 and abs(yaw) < .020:
                 break
 
         self.a[:3] = 0.
         self.phase = 'lower into the bracket seats'
         start = self.rod.mean(axis=0)
-        lift_start = float(self.fb[3])
         poses = {side: self.tcp(side) for side in SIDES}
         offsets = {side: np.zeros(3) for side in SIDES}
         seated_center = placement + .006 * UP
         settled = 0
         for k in range(200):
-            frac = ease((k + 1) / 65)
-            self.a[3] = max(0.0, lift_start - 0.065 * frac)
-            target = start + frac * (seated_center - start)
+            target = start + ease((k + 1) / 65) * (seated_center - start)
             for side in SIDES:
                 end = self.rod[np.argmin(abs(self.rod[:, 1] - poses[side][1, 3]))]
                 error = target - end
                 error[1] = target[1] - self.rod.mean(axis=0)[1]
                 offsets[side] = np.clip(offsets[side] + np.clip(.16 * error, -.00065, .00065), -.035, .035)
                 self.servo(side, shift(poses[side], target - start + offsets[side]),
-                           position_tol=.018, rotation_tol=.34)
+                           position_tol=.012, rotation_tol=.22)
             yield self.a
             settled = settled + 1 if self.seated() else 0
             if settled >= 8:
