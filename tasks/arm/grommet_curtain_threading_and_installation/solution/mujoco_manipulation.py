@@ -792,7 +792,7 @@ class Manipulate:
                 error[1] = target[1] - self.rod.mean(axis=0)[1]
                 offsets[side] = np.clip(offsets[side] + np.clip(.16 * error, -.00065, .00065), -.035, .035)
                 self.servo(side, shift(poses[side], target - start + offsets[side]),
-                           position_tol=.010, rotation_tol=.18)
+                           position_tol=.012, rotation_tol=.22)
             yield self.a
             settled = settled + 1 if self.seated() else 0
             if settled >= 8:
@@ -1013,7 +1013,7 @@ class Manipulate:
                 if first_missing >= target:
                     break
                 tries = attempts.get(first_missing, 0)
-                if tries >= 2:
+                if tries >= 3:
                     raise ManipulationError(f"Could not retain ring {first_missing + 1}: {failure}")
                 attempts[first_missing] = tries + 1
                 try:
