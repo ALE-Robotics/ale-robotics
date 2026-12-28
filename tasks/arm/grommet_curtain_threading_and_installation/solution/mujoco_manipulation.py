@@ -790,9 +790,12 @@ class Manipulate:
                 end = self.rod[np.argmin(abs(self.rod[:, 1] - poses[side][1, 3]))]
                 error = target - end
                 error[1] = target[1] - self.rod.mean(axis=0)[1]
-                offsets[side] = np.clip(offsets[side] + np.clip(.16 * error, -.00065, .00065), -.035, .035)
-                self.servo(side, shift(poses[side], target - start + offsets[side]),
-                           position_tol=.012, rotation_tol=.26)
+                offsets[side] = np.clip(offsets[side] + np.clip(.16 * error, -.00065, .00065), -.022, .022)
+                try:
+                    self.servo(side, shift(poses[side], target - start + offsets[side]),
+                               position_tol=.015, rotation_tol=.32)
+                except IKError:
+                    self.servo(side, q=self.q[side])
             yield self.a
             settled = settled + 1 if self.seated() else 0
             if settled >= 8:
