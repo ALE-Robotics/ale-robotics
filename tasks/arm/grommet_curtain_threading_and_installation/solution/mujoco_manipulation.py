@@ -761,7 +761,7 @@ class Manipulate:
         for k in self.samples(110):
             f=ease((k+1)/92)
             for s in SIDES:
-                g=shift(poses[s],np.array([.11,0,dh])*f)
+                g=shift(poses[s],np.array([.07,0,dh])*f)
                 qt=self.ik.solve(s,g,frame='base',seed=self.q[s],position_tol=.002,rotation_tol_rad=.04);self.servo(s,q=qt)
             yield self.a
         self.phase = 'align over both brackets'
