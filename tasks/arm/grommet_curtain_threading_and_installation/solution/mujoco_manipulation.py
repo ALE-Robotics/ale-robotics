@@ -761,7 +761,7 @@ class Manipulate:
         for k in self.samples(110):
             f=ease((k+1)/92)
             for s in SIDES:
-                g=shift(poses[s],np.array([.07,0,dh])*f)
+                g=shift(poses[s],np.array([.095,0,dh])*f)
                 qt=self.ik.solve(s,g,frame='base',seed=self.q[s],position_tol=.002,rotation_tol_rad=.04);self.servo(s,q=qt)
             yield self.a
         self.phase = 'align over both brackets'
@@ -780,12 +780,15 @@ class Manipulate:
         self.a[:3] = 0.
         self.phase = 'lower into the bracket seats'
         start = self.rod.mean(axis=0)
+        lift_start = float(self.fb[3])
         poses = {side: self.tcp(side) for side in SIDES}
         offsets = {side: np.zeros(3) for side in SIDES}
         seated_center = placement + .006 * UP
         settled = 0
         for k in range(200):
-            target = start + ease((k + 1) / 65) * (seated_center - start)
+            frac = ease((k + 1) / 65)
+            self.a[3] = max(0.0, lift_start - 0.065 * frac)
+            target = start + frac * (seated_center - start)
             for side in SIDES:
                 end = self.rod[np.argmin(abs(self.rod[:, 1] - poses[side][1, 3]))]
                 error = target - end
