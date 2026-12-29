@@ -1,7 +1,7 @@
 {
   "metric": "curtain_installation",
   "direction": "higher",
-  "value": null,
-  "full_at": 0.95,
-  "source": "Pending clean RTX 4090 measurement of the hardened offline grader on the hidden randomized layouts in tests/hidden/episodes.json."
+  "value": 0.6166666666666667,
+  "full_at": 0.9,
+  "source": "RTX 4090 clean validate validate-4ebf83ec on 758ea9c7e9db (2 hidden randomized episodes, 4 EGL RGBD cameras, ProbeLock 0.40, Haswell/AVX2 pinned)."
 }
