@@ -22,9 +22,18 @@ def test_hidden_episodes_and_public_scene_isolation():
 def test_hardened_grader_and_scoring():
     assert (TASK / "tests/nonet_exec.py").is_file()
     assert (TASK / "tests/eval_scene.py").is_file()
-    verify_text = (TASK / "tests/verify.py").read_text()
+    offline_verify = TASK / "tests/offline_verify.py"
+    verify_text = (offline_verify if offline_verify.is_file() else TASK / "tests/verify.py").read_text()
     for needle in ("GuardedSolver", "egress_self_test", "ProbeLock", "VerifierDeadline", "settle_steps"):
         assert needle in verify_text
+    if offline_verify.is_file():
+        assert (TASK / "tests/online.json").is_file()
+        assert (TASK / "tests/anchor_offline.json").is_file()
+        assert (TASK / "tests/anchor_online.json").is_file()
+        assert (TASK / "tests/curtain_session.py").is_file()
+        dual_verify_text = (TASK / "tests/verify.py").read_text()
+        assert "dual_mode_score" in dual_verify_text
+        assert "offline_verify.py" in dual_verify_text
     scoring_text = (TASK / "tests/curtain_scoring.py").read_text()
     assert "correct_mask" in scoring_text
     assert "0.4 * frac" in scoring_text
