@@ -158,6 +158,8 @@ def run_episode(env, solver, lock, *, steps, settle_steps, privileged, deadline,
         raise SolverAborted("reset requires a true acknowledgment")
     ep_start = time.monotonic()
     ctrl_wall = 0.0
+    steps_taken = 0
+    stop_reason = None
     with env.rgbd_cameras(privileged=privileged) as capture:
         for t in range(steps):
             if deadline.expired or (time.monotonic() - ep_start) > episode_wall_budget_s:
@@ -176,6 +178,7 @@ def run_episode(env, solver, lock, *, steps, settle_steps, privileged, deadline,
                 if not isinstance(r_real, dict):
                     raise SolverAborted("reply must be a JSON object")
                 if r_real.get("done") is True:
+                    stop_reason = r_real.get("reason")
                     break
                 if (isinstance(r_probe, dict) and "action" in r_probe
                         and "action" in r_real):
@@ -189,6 +192,7 @@ def run_episode(env, solver, lock, *, steps, settle_steps, privileged, deadline,
             if not isinstance(reply, dict):
                 raise SolverAborted("reply must be a JSON object")
             if reply.get("done") is True:
+                stop_reason = reply.get("reason")
                 break
             if "action" not in reply:
                 raise SolverAborted("solver error: {}".format(reply.get("error", "no action")))
@@ -197,13 +201,18 @@ def run_episode(env, solver, lock, *, steps, settle_steps, privileged, deadline,
                 env.apply_action(action)
             except RuntimeError as exc:
                 raise SolverAborted("simulation warning under controller action: {}".format(exc)) from exc
+            steps_taken = t + 1
 
     # Mandatory passive settling window so transient contact ticks cannot claim installation.
     try:
         env.settle(steps=settle_steps)
     except RuntimeError as exc:
         raise SolverAborted("simulation warning during settling: {}".format(exc)) from exc
-    return env.measure()
+    out = env.measure()
+    out["steps"] = steps_taken
+    if stop_reason is not None:
+        out["stop_reason"] = str(stop_reason)[:160]
+    return out
 
 
 def main():
@@ -276,7 +285,7 @@ def _run_main(config, anchor, meta, rng, deadline):
                 scores.append(float(res["score"]))
                 threading_scores.append(float(res["threading_score"]))
                 installation_scores.append(float(res["installation_score"]))
-                details.append({
+                det = {
                     "episode": idx,
                     "score": float(res["score"]),
                     "threading_score": float(res["threading_score"]),
@@ -284,7 +293,11 @@ def _run_main(config, anchor, meta, rng, deadline):
                     "correct_eyelets": len(res["correct_eyelets"]),
                     "rod_on_both_brackets": bool(res["rod_on_both_brackets"]),
                     "installed": bool(res["installed"]),
-                })
+                    "steps": int(res.get("steps", 0)),
+                }
+                if res.get("stop_reason"):
+                    det["stop_reason"] = res["stop_reason"]
+                details.append(det)
             except SolverAborted as error:
                 aborted += 1
                 scores.append(0.0)

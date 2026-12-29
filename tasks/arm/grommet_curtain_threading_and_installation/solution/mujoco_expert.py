@@ -344,7 +344,7 @@ class CurtainOracle:
             return False
         ref_arm = self.prev_arm_pos if self.prev_arm_pos is not None else self.initial_arm_pos
         diff = arm_now - ref_arm
-        is_outlier = float(np.linalg.norm(diff)) > 0.30 or float(np.max(np.abs(diff))) > 0.22
+        is_outlier = float(np.linalg.norm(diff)) > 0.35
         if is_outlier:
             self.outlier_t = t
             return True
