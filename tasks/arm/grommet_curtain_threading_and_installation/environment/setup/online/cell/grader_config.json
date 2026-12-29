@@ -1,0 +1,10 @@
+{
+  "max_steps": 7200,
+  "step_timeout_s": 8,
+  "settle_steps": 40,
+  "probe_rate": 0.005,
+  "probe_pass_fraction": 0.1,
+  "verifier_deadline_s": 8400,
+  "episode_wall_budget_s": 4000,
+  "controller_wall_budget_s": 1800
+}

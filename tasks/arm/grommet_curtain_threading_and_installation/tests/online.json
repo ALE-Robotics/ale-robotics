@@ -1,0 +1,15 @@
+{
+  "format": "arb-online-record/1",
+  "task": "grounded-intelligence-initiative/grommet_curtain_threading_and_installation",
+  "episode": "hidden_01",
+  "index": 1,
+  "seed_sha256": "ba5944e51eaa2ca5511b922a2227adc5565b1ed90f7ba12319d1fb936190ad98",
+  "panel_sha256": "70f25a6c35295ba12773c8a92de2b7b6789b02261aae6ee0d60bf47aad632e2c",
+  "record": "/var/lib/arb-online/record.json",
+  "prep_s": 3600,
+  "graded_s": 10800,
+  "offline_commit": "5a39966b1939497e8773f9b6f0e2f0d34e81636a",
+  "drawn_from": "tests/hidden/episodes.json",
+  "drawn_method": "secrets.randbelow(len(episodes))",
+  "drawn_utc": "2026-12-29T15:41:01Z"
+}

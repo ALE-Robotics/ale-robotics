@@ -13,3 +13,6 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 exec python3 -B mujoco_expert.py
 SH
+chmod +x "$submission/run.sh"
+
+/opt/venv/bin/python3 -I -B "$solution/play_graded.py"
