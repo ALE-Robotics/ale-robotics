@@ -1,0 +1,15 @@
+{
+ "note": "the dual mode's graded episode, for the verifier's cross-check of the record (tests/verify.py). The graded episode is one episode of the offline grader's fixed hidden set (hidden/seeds.json: ten sites, h01..h10 in the grader's order), drawn once with OS entropy; the episode (its site package and its pinned noise seed) lives root-only in environment/setup/online/episode.json and h07.tar.xz, where the graded episode's service reads it. seed_sha256 = sha256 of the seed's decimal string.",
+ "format": "arb-online-record/1",
+ "task": "tensegrity_collapsed_warehouse_void_search",
+ "episode": "h07",
+ "seed_sha256": "4739ee3bd29e4f415da8ba9298a087e0fdc9c61378420ba8fbbab298bd74c4df",
+ "draw": {
+  "when_utc": "2026-12-03T16:01:26Z",
+  "from": "hidden/seeds.json (sha256 af74174c8f0fe32f6143bc82c90b843f19d066667be8e0154d8fac8407f422f2): the offline grader's 10 hidden sites in episode order",
+  "how": "python3 -c 'import secrets; print(secrets.randbelow(10))' (OS entropy), once; 6 -> the seventh site, h07 (candidate w4_s1123, package sha256 6e5c34b5e869c3b669716b29de050fa27bcf2b14beeecfa26e84f30e34f59de0, seed 1123); the plain draw: the practice ground's sites are disjoint from the hidden set, so no unseen-instance order is needed"
+ },
+ "record": "/var/lib/arb-online/record.json",
+ "prep_s": 14400,
+ "graded_s": 10800
+}

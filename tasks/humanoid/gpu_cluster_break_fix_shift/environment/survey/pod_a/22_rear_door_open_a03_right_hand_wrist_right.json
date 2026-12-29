@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   1.7082597207864987,
+   1.9682548399776216,
+   1.1845913921901414
+  ],
+  "rotation": [
+   [
+    -0.9792971151602186,
+    -0.03630270579777578,
+    0.19914636273513558
+   ],
+   [
+    -0.20242805010649806,
+    0.17665166741460855,
+    -0.9632326162094597
+   ],
+   [
+    -0.00021158675564229845,
+    -0.9836037321764284,
+    -0.1803431542356021
+   ]
+  ]
+ },
+ "sim_time": 848.53,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "22_rear_door_open_a03_right_hand_wrist_right_rgb.png",
+  "depth_mm": "22_rear_door_open_a03_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "rear door open A03 right hand"
+}

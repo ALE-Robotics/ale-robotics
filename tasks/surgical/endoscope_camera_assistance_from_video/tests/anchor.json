@@ -1,0 +1,8 @@
+{
+ "metric": "useful_view_fraction",
+ "direction": "higher",
+ "value": 0.8113541666666667,
+ "full_at": 0.98,
+ "source": "The authenticated version 0.4 reference on commit b5282fc9, full engine run validate-26691e98 on 2026-12-19. All twelve procedures completed. There were 7789 useful frames out of 9600. See review/schedule.md for the fixed observation schedule.",
+ "note": "The 0.98 fraction is unchanged. It allows for small shifts at geometric thresholds on other hardware. The reference receives state from the delayed frame and uses the same rate commands as any controller. No score is divided by this value."
+}

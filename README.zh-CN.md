@@ -197,6 +197,8 @@ uv run pytest -q
 - [`docs/security-model.md`](docs/security-model.md)——阶段隔离对被测 agent 藏了什么，
   一个 verdict 能证明什么、不能证明什么。
 - [`docs/contributing-a-task.md`](docs/contributing-a-task.md)——贡献者从模板到 merge 的完整路径。
+- [`docs/dual-mode-scoring.md`](docs/dual-mode-scoring.md)——静态任务有两个评分项：agent 留下的程序在隐藏集上离线评分，
+  外加它在会话里亲手玩的一局隐藏计分 episode；reward 是两项实测值的平均。
 - [`docs/dev/`](docs/dev/)——带日期的设计记录；其中 2026-10-15 的说明写明了哪些已不再成立
   （网站上传渠道与 leaderboard 之桥已退役），它们描述的任务形态早于 2026-11-03 改用 `task.toml`。
 

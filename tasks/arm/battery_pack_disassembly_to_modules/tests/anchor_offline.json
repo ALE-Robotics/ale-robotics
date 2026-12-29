@@ -1,0 +1,8 @@
+{
+ "metric": "mean_pack_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "source": "Independent fixed panel under tests/review/panel_renewal.md. The full reference in validate-8a9dfba2 on 7f4bc0895765 with engine 43abab5015d6 earned all six credits without a retry. Untouched scored zero.",
+ "note": "The reward is mean_pack_credit when the response check passes and zero otherwise. Earlier full-credit runs on the original panel and a separate full-credit rehearsal motivate the provisional review line of 1.0 × 0.98 = 0.98. The same fixed panel must repeat at full credit for acceptance. The review line affects validation only."
+}

@@ -1,0 +1,52 @@
+{
+ "direction": "higher",
+ "full_at": 0.98,
+ "measurement": {
+  "code": {
+   "msplant": "5892af4bc19cd24dd46fd5acc1cadfe34dc831888b03e19714a9bcb4addccb9e",
+   "msstation": "36bfca6184fbf6376f4cb6982e19ead81cd44a19d40876e6e04248c97499bad3",
+   "msworks": "8183926d0790eec68546131b24e189beb76a548b8f19ae91c30da472efa3bbd6"
+  },
+  "kind": "the frozen reference program with the token on every shift of the rated set, through the station's grading path (the runner account, the no-network filter, the program's bounds, a grader worker per shift), 2 fresh processes",
+  "pins": {
+   "MALLOC_ARENA_MAX": "2",
+   "MKL_NUM_THREADS": "1",
+   "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_CORETYPE": "Haswell",
+   "OPENBLAS_L2_SIZE": "256",
+   "OPENBLAS_NUM_THREADS": "1",
+   "OPENCV_FOR_THREADS_NUM": "1",
+   "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "program_sha256": "ecc48ad78b814fd492f2017adc6bd6eb080b3ee7c908d7ae60ac873ad402a0af",
+  "rated_set_sha256": "94dc90ef69bf9828a1aff291a9ed13e34580e3ededd5c1d2b4a7ec20a1fdfe69",
+  "reference_sha256": "701f0948cf7e4f900e1d67f7070e090d546717a4899c337cfdc5fdcded7d6262",
+  "requirements_sha256": "d2aeb0b0cbd8b457eeb90e84e26e906edd1a9a32aa8dcb25a15b963be19fc413",
+  "runs": 2,
+  "runs_equal": true,
+  "shift_scores": [
+   0.791667,
+   0.806452,
+   0.805556,
+   0.821429,
+   0.852941,
+   0.875,
+   0.83871,
+   0.894737
+  ],
+  "tool_sha256": "b73f41838c3365a6ee7733d517faed0e7c85f20458bdb846f761ca2a03a3fa2e",
+  "unit": {
+   "catalogue_sha256": "7396aa3cc50b60dd1fa785314247e5b3895cee25dc3c87900b3eca7adcc9872d",
+   "kit_sha256": "87f50977e59b9c8fb1795bd6f34d1a2532d0b0002207a9e901e711f0ea974470",
+   "robot_xml_sha256": "d8229c73668232680a5eb23b88519836eccfa0d08bd8db2dfb391ffb3ad89cdd",
+   "tar_sha256": "fc0699b42eac8ef7921b535ce799291b0747882899f5fb0e987bf5fa603ab237"
+  },
+  "utc": "2026-12-22T20:11:44Z/2026-12-22T21:05:52Z"
+ },
+ "metric": "facing_score",
+ "rule": "with the reference token the rated set is graded and q7 = clamp((rated facing score / value) / full_at, 0, 1); without it q7 is the facing score of the graded line set, not normalised",
+ "source": "the frozen reference program with the token on the 8 shifts of the rated set through the station's grading path, 2 runs from fresh processes (2026-12-22T20:11:44Z to 2026-12-22T21:05:52Z UTC), equal shift by shift: mean facing score 0.835811",
+ "value": 0.835811
+}

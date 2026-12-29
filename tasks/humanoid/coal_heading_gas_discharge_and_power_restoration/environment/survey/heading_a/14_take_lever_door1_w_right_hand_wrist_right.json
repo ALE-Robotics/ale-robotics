@@ -1,0 +1,47 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_site": {
+  "position": [
+   -19.96819711810151,
+   -1.3121538952347611,
+   1.0920987896652041
+  ],
+  "rotation": [
+   [
+    0.5889361768542636,
+    -0.48086474509826277,
+    0.6495562150529135
+   ],
+   [
+    -0.5093198529075212,
+    0.40320233003502237,
+    0.7602770340399546
+   ],
+   [
+    -0.6274930015757507,
+    -0.7785865256835057,
+    -0.0074535224923028
+   ]
+  ]
+ },
+ "sim_time": 900.21,
+ "exposure_gain": 1.854,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "14_take_lever_door1_w_right_hand_wrist_right_rgb.png",
+  "depth_mm": "14_take_lever_door1_w_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "take lever_door1_w right hand"
+}

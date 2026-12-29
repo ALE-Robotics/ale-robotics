@@ -1,0 +1,7 @@
+# Evaluation maintenance on 2026-12-19
+
+Version 2 and the first amendment of the selection record remain the rule of record. Its historical hashes describe the code used to draw and test the pool. The current regression check verifies the stored results of 488 trials against the recorded quotas and admission criterion, as well as the current generator, sensors, selection script and selected cases. No cases were redrawn. To run the historical selector with its original frozen checks, use the original tree, before the tactile change.
+
+The change since 8cb053d0 added tactile creep and drift on an independent random stream. The controller and the scoring code do not use that channel. In the task image, the privileged controller drove the current cell and the earlier cell in parallel on all twelve hidden parts. The same command went to both. Across 19242 steps the physical state, non-tactile observations, terminations and final scores agreed. All 1612 recorded action and state hashes for the first part agreed with the pre-change record. The tactile channel did change, as intended. This paired replay checked the selected twelve, not all 488 historical candidates.
+
+On the reference trajectories the wrist image showed the manipulated part at least once for every one of the 48 targets. Every target also had at least one pressure observation above 0.1. These are checks of the observation channels. The reference uses authenticated state. Its score is the mean credit over the twelve parts.

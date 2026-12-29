@@ -1,0 +1,8 @@
+{
+ "metric": "mean_episode_credit",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "note": "the dual mode's graded-episode item: the credit (episode.Episode.score: the listed jars done over the two listed, halved for a disturbed unlisted jar, a fallen jar or a piece off the counter; 0 after an unstable simulation) of the ONE graded episode the agent plays itself, read from the graded episode's record (/var/lib/arb-online/record.json), scored as measured. This file is the reference's review record on that episode (what it measured); no score is computed from it. full_at as on main.",
+ "source": "measured: the privileged reference (solution/play_graded.py: oracle/reference.py driven by oracle/wire_world.Oracle on the token's truth, through ~/graded/client.py) on the graded episode ep04 (unit u0, list {berry: 2, sugar: 3}) in this dual mode's confirmation validate, validate-6c14dc1a (a clean checkout of commit e4995cbb, engine vendor/ale 01de168, 2026-12-03): credit 1.0, the end declared, the counter read at step 4730; the same in a container of the task image built from this tree (both listed jars filled and closed again, seat peaks 0.889 and 0.804 N m; not halved; no fault). 4730 is the step at which the selection's three wire runs of this episode ended at credit 1.0 (tests/hidden/episode_selection.json, draw 3, u0#0), so the graded episode reproduces the offline episode step for step."
+}

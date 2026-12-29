@@ -1,0 +1,506 @@
+{
+ "rule_commit": "4fdca1b653ab958718e6e66124a5925af070e5dc",
+ "rule_sha256": "ce3aade8149d85c5c207714fd78813a7a44026496903df2710cc5bdb78b1103a",
+ "draw_commit": "feef5de5353e0e5fdefb6c2d4205fc8f83c612ea",
+ "rehearsal": {
+  "meta": {
+   "commit": "a38c493d12f23fdd5d3f1bb5db1680d0763a1575",
+   "run": "validate-1f6dcf60",
+   "measured": 0.9722222222222222,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 276.0,
+   "probes_passed": 262.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "late_replies": 0.0,
+   "late_steps": 0.0,
+   "shifts_aborted": 0.0,
+   "shifts_faulted": 0.0
+  },
+  "results": [
+   {
+    "admitted": true,
+    "seated": 6,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4508
+   },
+   {
+    "admitted": true,
+    "seated": 6,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4294
+   },
+   {
+    "admitted": true,
+    "seated": 5,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4413
+   },
+   {
+    "admitted": true,
+    "seated": 6,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4460
+   },
+   {
+    "admitted": true,
+    "seated": 6,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4175
+   },
+   {
+    "admitted": true,
+    "seated": 6,
+    "offered": 6,
+    "lost": 2,
+    "reason": "ok",
+    "steps": 4169
+   }
+  ]
+ },
+ "batches": [
+  {
+   "commit": "dc5fd8b22261b4dfb1fd3472617c0968170a4f2b",
+   "run": "validate-20b09741",
+   "measured": 0.9259259259259259,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 384.0,
+   "probes_passed": 369.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "late_replies": 0.0,
+   "late_steps": 0.0,
+   "shifts_aborted": 0.0,
+   "shifts_faulted": 0.0
+  },
+  {
+   "commit": "46eef0168caeffd824de20450be62450b4529633",
+   "run": "validate-a38018bb",
+   "measured": 1.0,
+   "untouched": 0,
+   "engine_gate": "pass",
+   "probes_total": 366.0,
+   "probes_passed": 339.0,
+   "match_lock_ok": 1.0,
+   "privileged": 1.0,
+   "late_replies": 1.0,
+   "late_steps": 1.0,
+   "shifts_aborted": 0.0,
+   "shifts_faulted": 0.0
+  }
+ ],
+ "n": 12,
+ "outcomes": [
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4163,
+   "index": 1,
+   "draws": [
+    1
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4218,
+   "index": 2,
+   "draws": [
+    2
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4090,
+   "index": 3,
+   "draws": [
+    3
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4240,
+   "index": 4,
+   "draws": [
+    4
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4191,
+   "index": 5,
+   "draws": [
+    5
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 3,
+   "offered": 6,
+   "lost": 3,
+   "reason": "ok",
+   "steps": 4270,
+   "index": 6,
+   "draws": [
+    6
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "seated": 5,
+   "offered": 6,
+   "lost": 3,
+   "reason": "ok",
+   "steps": 4215,
+   "index": 7,
+   "draws": [
+    8
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4550,
+   "index": 8,
+   "draws": [
+    9
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4313,
+   "index": 9,
+   "draws": [
+    10
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4319,
+   "index": 10,
+   "draws": [
+    11
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4275,
+   "index": 11,
+   "draws": [
+    13
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4185,
+   "index": 12,
+   "draws": [
+    16
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4418,
+   "index": 13,
+   "draws": [
+    21
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4328,
+   "index": 14,
+   "draws": [
+    24
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4370,
+   "index": 15,
+   "draws": [
+    25
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4184,
+   "index": 16,
+   "draws": [
+    26
+   ],
+   "kept": true,
+   "status": "retained"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4350,
+   "index": 17,
+   "draws": [
+    34
+   ],
+   "kept": false,
+   "status": "surplus"
+  },
+  {
+   "admitted": true,
+   "seated": 6,
+   "offered": 6,
+   "lost": 2,
+   "reason": "ok",
+   "steps": 4331,
+   "index": 18,
+   "draws": [
+    49
+   ],
+   "kept": false,
+   "status": "surplus"
+  }
+ ],
+ "comparison": {
+  "count": {
+   "retained": {
+    "2-3": 2,
+    "3-2": 2,
+    "4-3": 2,
+    "4-2": 2,
+    "2-4": 2,
+    "3-4": 2
+   },
+   "surplus": {
+    "3-2": 1,
+    "4-2": 1,
+    "2-3": 1,
+    "2-4": 1,
+    "4-3": 1,
+    "3-4": 1
+   },
+   "stratum filled": {
+    "3-2": 10,
+    "4-2": 5,
+    "2-3": 7,
+    "2-4": 6,
+    "4-3": 3
+   }
+  },
+  "friction": {
+   "retained": {
+    "n": 12,
+    "low": 0.2587023874881901,
+    "high": 0.5436167057379824,
+    "mean": 0.41930779840641424
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0.2780064827217092,
+    "high": 0.5312158489787552,
+    "mean": 0.36617917831787516
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": 0.25119105397294095,
+    "high": 0.5476977709274203,
+    "mean": 0.37769361700794085
+   }
+  },
+  "kit[0]": {
+   "retained": {
+    "n": 12,
+    "low": -0.1663126866687997,
+    "high": -0.14351129666756027,
+    "mean": -0.1569784617018386
+   },
+   "surplus": {
+    "n": 6,
+    "low": -0.1669252038026256,
+    "high": -0.14905753122070992,
+    "mean": -0.15824778352601768
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": -0.16629607016844924,
+    "high": -0.14315920302681825,
+    "mean": -0.1563713904105195
+   }
+  },
+  "kit[1]": {
+   "retained": {
+    "n": 12,
+    "low": -0.2773948594422217,
+    "high": -0.2586797089387789,
+    "mean": -0.26945944039393177
+   },
+   "surplus": {
+    "n": 6,
+    "low": -0.28155152453895066,
+    "high": -0.26311135445253014,
+    "mean": -0.2725679184983977
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": -0.2813541831071422,
+    "high": -0.2580099456204452,
+    "mean": -0.26932377806461943
+   }
+  },
+  "kit[2]": {
+   "retained": {
+    "n": 12,
+    "low": 1.493135705045586,
+    "high": 1.6275474888732524,
+    "mean": 1.5626466087112347
+   },
+   "surplus": {
+    "n": 6,
+    "low": 1.4992388903908547,
+    "high": 1.6320439481462605,
+    "mean": 1.580239565288355
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": 1.4929726624224142,
+    "high": 1.6463742635701384,
+    "mean": 1.557227585042282
+   }
+  },
+  "speed": {
+   "retained": {
+    "n": 12,
+    "low": 0.03030774507278317,
+    "high": 0.0540661356352726,
+    "mean": 0.042582109821595576
+   },
+   "surplus": {
+    "n": 6,
+    "low": 0.030120359453823138,
+    "high": 0.053180672483068986,
+    "mean": 0.04236849430704351
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": 0.03139918019599534,
+    "high": 0.05486680585176217,
+    "mean": 0.042844202145532445
+   }
+  },
+  "switch": {
+   "retained": {
+    "n": 12,
+    "low": 159.31012075917627,
+    "high": 259.3971249919316,
+    "mean": 205.37477749315605
+   },
+   "surplus": {
+    "n": 6,
+    "low": 189.22400287383903,
+    "high": 273.0619987596044,
+    "mean": 225.96234500837755
+   },
+   "stratum filled": {
+    "n": 31,
+    "low": 150.76483604544185,
+    "high": 297.30806482213825,
+    "mean": 214.24947383012451
+   }
+  }
+ }
+}
