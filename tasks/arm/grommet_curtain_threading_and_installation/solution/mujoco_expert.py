@@ -112,16 +112,12 @@ class RodCarry:
         return command.tolist()
 
     def act(self, t, obs, floor_frame=None, dry_run=False):
-        self.ik.observe(obs)
-        now = obs["time_s"]
-        feedback = np.asarray(obs["robot_state"])
-        measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
-        ends = rod_ends(obs)
-        if self.phase == "stage":
-            if dry_run:
-                base_hold = self.stage_hold if self.stage_goal is not None else feedback[:20].copy()
+        if dry_run:
+            feedback = np.asarray(obs["robot_state"], dtype=float)
+            if self.phase == "stage" or self.last_t is None:
+                base_hold = self.stage_hold if (self.phase == "stage" and self.stage_goal is not None) else feedback[:20].copy()
                 command = base_hold.copy()
-                if self.stage_goal is not None:
+                if self.phase == "stage" and self.stage_goal is not None:
                     error = self.stage_goal - feedback[:3]
                     error[2] = angle_error(self.stage_goal[2], feedback[2])
                     world_to_base = rot2(-feedback[2])
@@ -132,15 +128,37 @@ class RodCarry:
                 for sl in ARM_SLICES:
                     command[sl] = command[sl] + 0.1 * (feedback[sl] - base_hold[sl])
                 return command.tolist()
+            # Pure side-effect-free response to perturbed arm joint readings during RodCarry.
+            measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
+            joint_error = self.seed - measured
+            integration = np.where(np.abs(joint_error) < .11, .12 * joint_error, 0.)
+            integral = np.clip(self.prior_integral + integration, -.13, .13)
+            command = self.prior_command + np.clip(self.seed + integral - self.prior_command, -.052, .052)
+            base = self.base_command.copy()
+            age = obs["time_s"] - self.phase_time
+            phase = self.phase
+            lift = LIFT if phase in ("lift", "carry", "align") else 0.
+            opening = GRIP if phase in ("grip", "lift", "carry", "align", "lower") else OPEN
+            if phase == "descend":
+                opening = OPEN - .038 * min(age / 1.6, 1.)
+            if phase == "grip":
+                opening = .047 * .5 * (1. + np.cos(np.pi * min(age / 1., 1.)))
+            if phase == "lower":
+                lift = max(0., LIFT - LOWER_SPEED * age)
+            if phase == "release":
+                opening = OPEN * min(age / .55, 1.)
+            return [*base, lift, *command[0], opening, *command[1], opening]
+        self.ik.observe(obs)
+        now = obs["time_s"]
+        feedback = np.asarray(obs["robot_state"])
+        measured = np.vstack([feedback[joints] for joints in ARM_SLICES])
+        ends = rod_ends(obs)
+        if self.phase == "stage":
             command = self._stage(ends, feedback)
             if command is not None:
                 return command
             self._phase("approach", now)
-        if dry_run and self.last_t is None:
-            command = feedback[:20].copy()
-            command[:3] = 0.0
-            return command.tolist()
-        first_request = (t != self.last_t) and (not dry_run)
+        first_request = t != self.last_t
         if self.last_t is None:
             self.goals = grasp_poses(ends, APPROACH_OFFSET)
             self.seed = np.array([self.ik.solve(side, goal, restart=True)
@@ -303,6 +321,9 @@ class CurtainOracle:
         self.motion = None
         self.stream = None
         self.step = None
+        self.last_real_t = None
+        p0 = np.asarray(self.fixed.reference["position"][0], dtype=float)
+        self.initial_arm_pos = np.r_[p0[4:11], p0[12:19]]
         self.prev_arm_pos = None
         self.prev_arm_vel = None
         self.outlier_t = None
@@ -313,11 +334,37 @@ class CurtainOracle:
             return "holding after a failed manipulation"
         return self.carry.phase if self.motion is None else self.motion.phase
 
+    def _is_probe(self, t, arm_now):
+        # Second query at the same step (R_FIRST order): always a probe; never set outlier_t.
+        if self.last_real_t is not None and t == self.last_real_t:
+            return True
+        if self.outlier_t is not None and t != self.outlier_t:
+            # Previous step never received a second query, so it was not a probe: never stick.
+            self.outlier_t = None
+            return False
+        ref_arm = self.prev_arm_pos if self.prev_arm_pos is not None else self.initial_arm_pos
+        diff = arm_now - ref_arm
+        is_outlier = float(np.linalg.norm(diff)) > 0.30 or float(np.max(np.abs(diff))) > 0.22
+        if is_outlier:
+            self.outlier_t = t
+            return True
+        if self.outlier_t == t:
+            self.outlier_t = None
+        return False
+
     def act(self, t, obs):
         if self.stop_reason is not None:
             return self.held_action.copy()
+        rs = np.asarray(obs["robot_state"], dtype=float)
+        arm_now = np.r_[rs[4:11], rs[12:19]]
+        is_probe = self._is_probe(t, arm_now)
+        if is_probe:
+            # Side-effect-free response to a probe query: never mutate controller state or stop_reason.
+            if self.motion is not None:
+                return self.motion.repeat(obs).tolist()
+            return self.carry.act(t, obs, floor_frame=self.floor_frame, dry_run=True)
         try:
-            command = self._advance(t, obs)
+            command = self._advance(t, obs, arm_now, rs)
         except (ManipulationError, IKError, MotionError) as error:
             self.stop_reason = str(error)
             print(f"Curtain controller stopped at step {t}: {error}", file=sys.stderr, flush=True)
@@ -330,45 +377,29 @@ class CurtainOracle:
         self.held_action = list(command)
         return command
 
-    def _advance(self, t, obs):
-        rs = np.asarray(obs["robot_state"], dtype=float)
-        arm_now = np.r_[rs[4:11], rs[12:19]]
+    def _advance(self, t, obs, arm_now, rs):
         arm_vel = np.r_[rs[24:31], rs[32:39]]
-        if self.outlier_t is not None and t != self.outlier_t:
-            # Previous step did not receive a second (real) query, so it was not a probe: never stick.
-            self.outlier_t = None
-            is_outlier = False
-        else:
-            is_outlier = (
-                self.prev_arm_pos is not None
-                and float(np.linalg.norm(arm_now - self.prev_arm_pos)) > 0.35
-            )
-            if is_outlier:
-                self.outlier_t = t
-            elif self.outlier_t == t:
-                self.outlier_t = None
         if self.floor_frame is None:
             from mujoco_manipulation import CurtainFrame
             rings = obs["privileged"]["eyelets"]["centers_world_m"]
             self.floor_frame = CurtainFrame(self.fixed.reference["initial_rings"], rings)
         if self.motion is None:
-            if is_outlier:
-                return self.carry.act(t, obs, floor_frame=self.floor_frame, dry_run=True)
             action = self.carry.act(t, obs, floor_frame=self.floor_frame)
-            if not is_outlier:
-                self.prev_arm_pos = arm_now.copy()
-                self.prev_arm_vel = arm_vel.copy()
+            self.last_real_t = t
+            self.prev_arm_pos = arm_now.copy()
+            self.prev_arm_vel = arm_vel.copy()
             if self.carry.phase != "ready":
                 return action
             self.motion = self.driver_type(self.carry.ik, self.reference, action, obs, self.floor_frame)
             self.motion.bore_radius = self.fixtures["eyelet_inner_radius_m"]
             self.motion.seats = np.array([seat["slot_center_world_m"] for seat in self.fixtures["brackets"].values()])
             self.stream = self.motion.sequence()
-        if t == self.step or is_outlier:
+        if t == self.step:
             return self.motion.repeat(obs).tolist()
         self.motion.update(obs)
         self.motion.servos.clear()
         self.step = t
+        self.last_real_t = t
         self.prev_arm_pos = arm_now.copy()
         self.prev_arm_vel = arm_vel.copy()
         action = next(self.stream)
