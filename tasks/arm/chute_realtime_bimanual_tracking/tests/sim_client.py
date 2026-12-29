@@ -1,5 +1,5 @@
 """Talk to cell_server.py from the task's own interpreter (stdlib only)."""
-import json, os, subprocess, threading, queue
+import json, os, signal, subprocess, threading, queue
 
 SIM_PYTHON = os.environ.get("CELL_SIM_PYTHON", "/opt/sim/bin/python")
 
@@ -9,10 +9,15 @@ class SimError(Exception):
 
 
 class SimClient(object):
-    def __init__(self, server, python=None, ready_timeout=1800.0, step_timeout=300.0, env=None, log_path=None):
+    def __init__(self, server, python=None, ready_timeout=480.0, step_timeout=300.0, env=None, log_path=None):
         self.step_timeout, self.ready_timeout = float(step_timeout), float(ready_timeout)
+        self.log_path = log_path
         self._log = open(log_path, "a") if log_path else subprocess.DEVNULL
-        self.proc = subprocess.Popen([python or SIM_PYTHON, server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._log, env=env, text=True, bufsize=1)
+        self.proc = subprocess.Popen(
+            [python or SIM_PYTHON, server],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._log,
+            env=env, text=True, bufsize=1, start_new_session=True,
+        )
         self._q = queue.Queue(); threading.Thread(target=self._pump, daemon=True).start()
 
     def _pump(self):
@@ -38,7 +43,16 @@ class SimClient(object):
     def summary(self): return self.call(op="summary")["summary"]
 
     def close(self):
-        try: self.call(timeout=60, op="close")
+        try: self.call(timeout=30, op="close")
         except Exception: pass
-        try: self.proc.wait(timeout=60)
-        except Exception: self.proc.kill()
+        try: self.proc.wait(timeout=30)
+        except Exception:
+            try: os.killpg(os.getpgid(self.proc.pid), signal.SIGKILL)
+            except Exception:
+                try: self.proc.kill()
+                except Exception: pass
+            try: self.proc.wait(timeout=15)
+            except Exception: pass
+        if self._log not in (None, subprocess.DEVNULL):
+            try: self._log.close()
+            except Exception: pass

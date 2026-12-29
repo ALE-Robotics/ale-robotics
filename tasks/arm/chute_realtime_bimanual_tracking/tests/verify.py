@@ -321,13 +321,48 @@ def _run_main(config, anchor, meta, rng, deadline):
                 OPENBLAS_CORETYPE="Haswell",
                 NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR",
             )
-            sim = SimClient(
-                os.path.join(HERE, "cell_server.py"),
-                log_path=os.path.join(private, "cell-sim-{}.log".format(k)),
-                env=env,
-            )
-            try:
-                s = run_shift(sim, solver, lock, config, seed, salt, token=token, agent_uid=uid, deadline=deadline)
+            s = None
+            last_sim_err = None
+            for attempt in range(2):
+                log_path = os.path.join(private, "cell-sim-{}-{}.log".format(k, attempt))
+                sim = SimClient(
+                    os.path.join(HERE, "cell_server.py"),
+                    log_path=log_path,
+                    env=env,
+                )
+                try:
+                    s = run_shift(sim, solver, lock, config, seed, salt, token=token, agent_uid=uid, deadline=deadline)
+                    last_sim_err = None
+                    break
+                except SolverAborted as exc:
+                    aborted += 1
+                    scores.append(0.0)
+                    details.append({"aborted": str(exc)[:160]})
+                    last_sim_err = None
+                    break
+                except SimError as exc:
+                    last_sim_err = exc
+                    tail = ""
+                    try:
+                        tail = open(log_path, "r", errors="replace").read()[-600:]
+                    except OSError:
+                        pass
+                    print(
+                        "[grader] shift {} attempt {} SimError: {} | log tail: {}".format(
+                            k, attempt, exc, tail.replace("\n", " | ")
+                        ),
+                        file=sys.stderr,
+                        flush=True,
+                    )
+                    if attempt == 0 and not deadline.expired and "reset" in str(exc):
+                        continue
+                    raise
+                finally:
+                    sim.close()
+            shutil.rmtree(private, ignore_errors=True)
+            if last_sim_err is not None:
+                raise last_sim_err
+            if s is not None:
                 scores.append(float(s["score"]))
                 details.append({
                     k2: s[k2]
@@ -338,13 +373,6 @@ def _run_main(config, anchor, meta, rng, deadline):
                         "fell_behind", "late_replies", "slowest_reply_s", "blind",
                     )
                 })
-            except SolverAborted as exc:
-                aborted += 1
-                scores.append(0.0)
-                details.append({"aborted": str(exc)[:160]})
-            finally:
-                sim.close()
-                shutil.rmtree(private, ignore_errors=True)
             print("[grader] shift {}: {}".format(k, details[-1]), file=sys.stderr, flush=True)
     except SimError as exc:
         raise SystemExit("task error: {}".format(exc))
