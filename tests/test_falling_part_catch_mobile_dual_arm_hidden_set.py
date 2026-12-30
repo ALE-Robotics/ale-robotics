@@ -7,7 +7,7 @@ TASK = Path(__file__).resolve().parents[1] / "tasks/arm/falling_part_catch_mobil
 PINS = {
     "tests/hidden/shifts.json": "7d925103abcf3d09a966d00bbdc28a6e7f820f2ec7872d804e169b893c8ec8bd",
     "tests/hidden/shift_selection.json": "f00f41f90eaf4312857b840ddfc8a230bd1aa3532cb7ca4b56f66d623bd14999",
-    "tests/verify.py": "88b72cec695061445ba7b38738bc6564fc7eac939b6c5eed72a5f538245bc4c2",
+    "tests/verify.py": "be3fd8eace4e297ec791a25cd349647e4ae494ec86368cc1440dd94580796d6a",
     "tests/cell_server.py": "7df4148f1012c8a5da8f4bfc94cefba27da873a4fcb81db8030a23d4d6f714b4",
     "tests/cell_env.py": "444e1b697577426f6d6753fb1ca7eb7e411582cfddc8766c3181a8412bf01772",
     "tests/shift.py": "aab9d94b507cf8862bc380a3a13d6137afec59959af2369706a3baea4f912e4a",
