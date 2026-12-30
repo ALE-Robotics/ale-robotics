@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_right",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   1.6594584969870905,
+   1.7824277628584648,
+   0.8081852503095818
+  ],
+  "rotation": [
+   [
+    0.0008029462124502516,
+    -0.98412905507136,
+    -0.1774524112029259
+   ],
+   [
+    -0.19758724259406912,
+    0.17379791097826597,
+    -0.964755703638835
+   ],
+   [
+    0.9802849773619162,
+    0.0358369795594316,
+    -0.19431179597390497
+   ]
+  ]
+ },
+ "sim_time": 891.93,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "24_unplug_gpn_a03_mpo4_right_hand_wrist_right_rgb.png",
+  "depth_mm": "24_unplug_gpn_a03_mpo4_right_hand_wrist_right_depth_mm.png"
+ },
+ "what": "unplug gpn-a03/mpo4 right hand"
+}

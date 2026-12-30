@@ -21,6 +21,15 @@ Wire: one JSON object per line. Request {"id": ..., "method": ..., "params": {..
 or {"id": ..., "error": code, "detail": text}. Methods: status, reset {board}, step {action}, look {cams} (the
 cameras now, no step), probe (the other copy of the last observation, as the grader's repeated requests carry),
 close.
+
+Practice ends when the graded episode starts (the dual mode's rule O13, docs/dual-mode-scoring.md): offline, a controller is
+commissioned before it is graded, never during its graded run. The graded episode's service
+(environment/setup/online/graded_service.py) writes the flag GRADED_FLAG the moment the agent starts the graded episode
+(before its first observation is served), in a directory only that service's account can write. From then on this
+service ends every open board (its process is closed where it stands: no settle, nothing more charged; a bench looks at
+the flag before every request and at least once a second while it waits) and answers every request, on an open
+connection or a new one, {"error": "practice_closed"}, then closes the connection; commission_status.json says
+practice_closed. A flag that cannot be checked counts as set.
 """
 
 import fcntl
@@ -59,6 +68,21 @@ SILENCE_S = float(BENCH["silence_s"])
 MAX_LINE = 1 << 16
 FLUSH = 50
 PUBLIC = ("status", "reset", "step", "look", "probe", "close")
+GRADED_FLAG = os.environ.get("HARNESSBENCH_GRADED_FLAG", "/run/harnesscell-graded/flags/started")
+FLAG_POLL_S = 1.0
+PRACTICE_CLOSED = ("the graded episode has started: commissioning has ended for this session (practice ends when the "
+                   "graded episode starts)")
+
+
+def practice_closed():
+    """True once the graded episode has started (GRADED_FLAG exists); a flag that cannot be checked counts as set."""
+    try:
+        os.stat(GRADED_FLAG)
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
 
 
 def board_seed(j):
@@ -91,7 +115,7 @@ def write_status(open_benches):
         json.dump({"window_steps": WINDOW_STEPS, "steps_used": led["steps_used"],
                    "steps_left": max(0, WINDOW_STEPS - led["steps_used"]), "resets": led["resets"],
                    "reset_steps": RESET_STEPS, "max_benches": MAX_BENCHES, "benches_open": open_benches,
-                   "image_steps": IMAGE_STEPS, "boards": BOARDS}, f)
+                   "image_steps": IMAGE_STEPS, "boards": BOARDS, "practice_closed": practice_closed()}, f)
     os.chmod(tmp, 0o644)
     os.replace(tmp, STATUS)
 
@@ -111,10 +135,16 @@ class Bench(object):
 
     # -- the wire
     def read(self):
+        quiet = time.monotonic()
         while b"\n" not in self.buf:
-            ready, _, _ = select.select([self.conn], [], [], SILENCE_S)
-            if not ready:
+            left = SILENCE_S - (time.monotonic() - quiet)
+            if left <= 0:
                 return None
+            ready, _, _ = select.select([self.conn], [], [], min(left, FLAG_POLL_S))
+            if not ready:
+                if self.ep is not None and practice_closed():
+                    self.end_practice()             # O13: the open board ends when the graded episode starts
+                continue
             chunk = self.conn.recv(65536)
             if not chunk or len(self.buf) + len(chunk) > MAX_LINE:
                 return None
@@ -148,6 +178,12 @@ class Bench(object):
         ep, self.ep = self.ep, None
         if ep is not None:
             ep.close()
+
+    def end_practice(self):
+        """O13: the open board ends where it stands (its process closed, no settle); what it used stays charged."""
+        self.done = True
+        self.flush(force=True)
+        self.drop()
 
     def reset(self, params):
         board = params.get("board", 0)
@@ -208,6 +244,10 @@ class Bench(object):
                 if msg is None:
                     break
                 rid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+                if practice_closed():               # O13: nothing is served once the graded episode has started
+                    self.end_practice()
+                    self.send(rid, error="practice_closed", detail=PRACTICE_CLOSED)
+                    break
                 if method not in PUBLIC or not isinstance(params, dict):
                     self.send(rid, error="forbidden", detail="methods: " + ", ".join(PUBLIC))
                     continue
@@ -267,7 +307,7 @@ def main():
         if not ready:
             continue
         conn, _ = srv.accept()
-        if len(children) >= MAX_BENCHES:
+        if len(children) >= MAX_BENCHES and not practice_closed():   # once closed, a child answers practice_closed
             time.sleep(0.5)                     # a bench that has just been closed frees its place
             for pid in list(children):
                 try:
@@ -275,7 +315,7 @@ def main():
                         children.discard(pid)
                 except ChildProcessError:
                     children.discard(pid)
-        if len(children) >= MAX_BENCHES:
+        if len(children) >= MAX_BENCHES and not practice_closed():
             try:
                 conn.sendall((json.dumps({"id": None, "error": "busy", "detail": "{} benches are in use".format(
                     MAX_BENCHES)}) + "\n").encode("utf-8"))

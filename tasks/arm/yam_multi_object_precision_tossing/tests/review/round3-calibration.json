@@ -1,0 +1,1181 @@
+{
+  "protocol": "round3-calibration-protocol.md",
+  "source_commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba",
+  "layouts_per_episode": 64,
+  "pieces_per_episode": 832,
+  "counts_in_provision_order": [
+    520,
+    534,
+    530,
+    543
+  ],
+  "completion_fractions": [
+    0.625,
+    0.6418269230769231,
+    0.6370192307692307,
+    0.6526442307692307
+  ],
+  "spread": 0.027644230769230727,
+  "value": 0.625,
+  "review_line": 0.605,
+  "full_at": 0.968,
+  "margin_below_minimum": 0.02,
+  "runs": [
+    {
+      "episode": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-fadca63b",
+      "run": "yam-round3-64-layouts",
+      "verification": {
+        "reward": 0.63,
+        "metrics": {
+          "anchor_recorded": 0.0,
+          "completion_fraction": 0.625,
+          "left": 319.0,
+          "right": 201.0,
+          "left_total": 384.0,
+          "right_total": 448.0,
+          "episodes": 64.0,
+          "episodes_aborted": 0.0,
+          "probes_total": 64.0,
+          "probes_passed": 64.0,
+          "match_lock_ok": 1.0,
+          "single_set_diagnostic": 0.0,
+          "action_limit": 20.0,
+          "privileged_reference": 1.0,
+          "diagnostic_only": 0.0,
+          "reward_exact": 0.625
+        },
+        "diagnostic": "[{\"left\": 4, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 3, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 3, \"right\": 3, \"actions\": 14}, {\"left\": 3, \"right\": 4, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 3, \"right\": 2, \"actions\": 14}, {\"left\": 4, \"right\": 4, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 3, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 14}, {\"left\": 4, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 1, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}, {\"left\": 3, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}]"
+      },
+      "lock": {
+        "agent": {
+          "authentication": {
+            "credential_exposed_to_agent": false,
+            "effective": "api-key",
+            "gateway_observability": "available",
+            "requested": "auto",
+            "selection_source": "default",
+            "transport": "gateway",
+            "validated_cli_version": "1"
+          },
+          "family": "autonomous",
+          "harness": "oracle",
+          "integrity": "unpinned",
+          "model": "claude-sonnet-5",
+          "native_limits": {},
+          "resources": [],
+          "resources_digest": "sha256:22cd2547f80172a5ee6f7ec311f0d7b63bfc3f5d6fb1fb525b3d582bf45d00ba",
+          "settings": {},
+          "version": "1"
+        },
+        "ale_verify": {
+          "content_hash": "sha256:69b6a1c160e8ce13267689d7069d21b83b3f267d11b45a8567546ba58f5c01f4",
+          "version": "0.1.1"
+        },
+        "config_hash": "sha256:a9cda18719e1dd3cfd83d9008d0f995030cac5b37c2214b79edbc14ca5fd8946",
+        "execution_schema_version": 1,
+        "framework": {
+          "commit": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c",
+          "schema_version": 2,
+          "version": "0.1.1"
+        },
+        "gateway": {
+          "dialect": "anthropic",
+          "limits": {
+            "max_input_tokens": "unlimited",
+            "max_model_calls": "unlimited",
+            "max_output_tokens": "unlimited",
+            "max_total_tokens": "unlimited"
+          },
+          "observability": "available"
+        },
+        "image": {
+          "base_materials": [
+            "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+            "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+            "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+            "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+          ],
+          "declaration": {
+            "build_timeout_sec": 3600.0,
+            "kind": "container",
+            "user": "user"
+          },
+          "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+          "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+          "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "provider": "docker",
+          "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "source": "local"
+        },
+        "judges": [],
+        "resources": {
+          "effective": {
+            "cpus": 2,
+            "desktop_resolution": {
+              "height": 768,
+              "width": 1024
+            },
+            "memory_mb": 4096,
+            "network_mode": "block",
+            "provider": "docker",
+            "sudo": false
+          },
+          "requested": {
+            "cpus": 2,
+            "gpu_types": [],
+            "gpus": 0,
+            "memory_mb": 4096,
+            "sudo": false
+          }
+        },
+        "result_schema_version": 2,
+        "sandbox": {
+          "sudo": false,
+          "user": "user"
+        },
+        "sandbox_outcomes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "seed": 0,
+        "task": {
+          "content_digest": "sha256:56da8b2d661768a90f9c74a0524fa9dab3c5bb3359b41d137f6b3b455d1640f2",
+          "name": "grounded-intelligence-initiative/yam_multi_object_precision_tossing",
+          "non_verifier_digest": "sha256:cdbc665b8212091e13b4ba402cdc023854d968af36ac425f4cab4c067a667dab",
+          "source": {
+            "commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba",
+            "dirty": false,
+            "kind": "git",
+            "path": "tasks/arm/yam_multi_object_precision_tossing",
+            "repo": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git"
+          },
+          "spec_hash": "sha256:6a06301cee2a6e872852d6602af7f09e80c6a9cb926ec0815abb81b8be3e3476",
+          "variables": [
+            {
+              "name": "YAM_EVALUATION_PROFILE",
+              "source": "env_file",
+              "table": "verifier"
+            }
+          ]
+        },
+        "timeouts": {},
+        "trajectory_schema": "ATIF-v1.8",
+        "transport_schema_version": 1,
+        "verification": {
+          "image": {
+            "base_materials": [
+              "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+              "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+              "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+              "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+            ],
+            "declaration": {
+              "build_timeout_sec": 3600.0,
+              "kind": "container",
+              "user": "user"
+            },
+            "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+            "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+            "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "provider": "docker",
+            "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "source": "local"
+          },
+          "mode": "separate",
+          "resources": {
+            "effective": {
+              "cpus": 2,
+              "desktop_resolution": {
+                "height": 768,
+                "width": 1024
+              },
+              "memory_mb": 4096,
+              "network_mode": "open",
+              "provider": "docker",
+              "sudo": false
+            },
+            "requested": {
+              "cpus": 2,
+              "gpu_types": [],
+              "gpus": 0,
+              "memory_mb": 4096,
+              "sudo": false
+            }
+          }
+        }
+      },
+      "result": {
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-fadca63b",
+        "finished_at": "2026-12-08T20:26:32.941410Z",
+        "metrics": {},
+        "phases": [
+          {
+            "duration_ms": 2892,
+            "finished_at": "2026-12-08T19:57:02.465555Z",
+            "outcome": "succeeded",
+            "phase": "provision",
+            "started_at": "2026-12-08T19:56:59.573504Z"
+          },
+          {
+            "duration_ms": 2000,
+            "finished_at": "2026-12-08T19:57:04.466435Z",
+            "outcome": "succeeded",
+            "phase": "setup",
+            "started_at": "2026-12-08T19:57:02.466044Z"
+          },
+          {
+            "duration_ms": 6,
+            "finished_at": "2026-12-08T19:57:04.546710Z",
+            "outcome": "succeeded",
+            "phase": "agent",
+            "started_at": "2026-12-08T19:57:04.540139Z"
+          },
+          {
+            "duration_ms": 1768241,
+            "finished_at": "2026-12-08T20:26:32.937485Z",
+            "outcome": "succeeded",
+            "phase": "verify",
+            "started_at": "2026-12-08T19:57:04.695947Z"
+          },
+          {
+            "duration_ms": 0,
+            "finished_at": "2026-12-08T20:26:32.939473Z",
+            "outcome": "succeeded",
+            "phase": "teardown",
+            "started_at": "2026-12-08T20:26:32.938473Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:26:32.941410Z",
+            "outcome": "succeeded",
+            "phase": "finalize",
+            "started_at": "2026-12-08T20:26:32.939899Z"
+          }
+        ],
+        "rewards": {
+          "reward": 0.63
+        },
+        "sandboxes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "started_at": "2026-12-08T19:56:59.573465Z",
+        "status": "completed"
+      },
+      "first_event": {
+        "component": "episode-protocol",
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-fadca63b",
+        "kind": "phase_started",
+        "level": "info",
+        "phase": "provision",
+        "schema_version": 1,
+        "seq": 0,
+        "timestamp": "2026-12-08T19:56:59.573Z"
+      }
+    },
+    {
+      "episode": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-9c218931",
+      "run": "yam-round3-64-layouts",
+      "verification": {
+        "reward": 0.64,
+        "metrics": {
+          "anchor_recorded": 0.0,
+          "completion_fraction": 0.6418269230769231,
+          "left": 338.0,
+          "right": 196.0,
+          "left_total": 384.0,
+          "right_total": 448.0,
+          "episodes": 64.0,
+          "episodes_aborted": 0.0,
+          "probes_total": 64.0,
+          "probes_passed": 64.0,
+          "match_lock_ok": 1.0,
+          "single_set_diagnostic": 0.0,
+          "action_limit": 20.0,
+          "privileged_reference": 1.0,
+          "diagnostic_only": 0.0,
+          "reward_exact": 0.6418269230769231
+        },
+        "diagnostic": "[{\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 3, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 2, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 14}, {\"left\": 4, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 1, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}]"
+      },
+      "lock": {
+        "agent": {
+          "authentication": {
+            "credential_exposed_to_agent": false,
+            "effective": "api-key",
+            "gateway_observability": "available",
+            "requested": "auto",
+            "selection_source": "default",
+            "transport": "gateway",
+            "validated_cli_version": "1"
+          },
+          "family": "autonomous",
+          "harness": "oracle",
+          "integrity": "unpinned",
+          "model": "claude-sonnet-5",
+          "native_limits": {},
+          "resources": [],
+          "resources_digest": "sha256:22cd2547f80172a5ee6f7ec311f0d7b63bfc3f5d6fb1fb525b3d582bf45d00ba",
+          "settings": {},
+          "version": "1"
+        },
+        "ale_verify": {
+          "content_hash": "sha256:69b6a1c160e8ce13267689d7069d21b83b3f267d11b45a8567546ba58f5c01f4",
+          "version": "0.1.1"
+        },
+        "config_hash": "sha256:a9cda18719e1dd3cfd83d9008d0f995030cac5b37c2214b79edbc14ca5fd8946",
+        "execution_schema_version": 1,
+        "framework": {
+          "commit": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c",
+          "schema_version": 2,
+          "version": "0.1.1"
+        },
+        "gateway": {
+          "dialect": "anthropic",
+          "limits": {
+            "max_input_tokens": "unlimited",
+            "max_model_calls": "unlimited",
+            "max_output_tokens": "unlimited",
+            "max_total_tokens": "unlimited"
+          },
+          "observability": "available"
+        },
+        "image": {
+          "base_materials": [
+            "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+            "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+            "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+            "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+          ],
+          "declaration": {
+            "build_timeout_sec": 3600.0,
+            "kind": "container",
+            "user": "user"
+          },
+          "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+          "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+          "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "provider": "docker",
+          "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "source": "local"
+        },
+        "judges": [],
+        "resources": {
+          "effective": {
+            "cpus": 2,
+            "desktop_resolution": {
+              "height": 768,
+              "width": 1024
+            },
+            "memory_mb": 4096,
+            "network_mode": "block",
+            "provider": "docker",
+            "sudo": false
+          },
+          "requested": {
+            "cpus": 2,
+            "gpu_types": [],
+            "gpus": 0,
+            "memory_mb": 4096,
+            "sudo": false
+          }
+        },
+        "result_schema_version": 2,
+        "sandbox": {
+          "sudo": false,
+          "user": "user"
+        },
+        "sandbox_outcomes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "seed": 0,
+        "task": {
+          "content_digest": "sha256:56da8b2d661768a90f9c74a0524fa9dab3c5bb3359b41d137f6b3b455d1640f2",
+          "name": "grounded-intelligence-initiative/yam_multi_object_precision_tossing",
+          "non_verifier_digest": "sha256:cdbc665b8212091e13b4ba402cdc023854d968af36ac425f4cab4c067a667dab",
+          "source": {
+            "commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba",
+            "dirty": false,
+            "kind": "git",
+            "path": "tasks/arm/yam_multi_object_precision_tossing",
+            "repo": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git"
+          },
+          "spec_hash": "sha256:6a06301cee2a6e872852d6602af7f09e80c6a9cb926ec0815abb81b8be3e3476",
+          "variables": [
+            {
+              "name": "YAM_EVALUATION_PROFILE",
+              "source": "env_file",
+              "table": "verifier"
+            }
+          ]
+        },
+        "timeouts": {},
+        "trajectory_schema": "ATIF-v1.8",
+        "transport_schema_version": 1,
+        "verification": {
+          "image": {
+            "base_materials": [
+              "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+              "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+              "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+              "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+            ],
+            "declaration": {
+              "build_timeout_sec": 3600.0,
+              "kind": "container",
+              "user": "user"
+            },
+            "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+            "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+            "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "provider": "docker",
+            "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "source": "local"
+          },
+          "mode": "separate",
+          "resources": {
+            "effective": {
+              "cpus": 2,
+              "desktop_resolution": {
+                "height": 768,
+                "width": 1024
+              },
+              "memory_mb": 4096,
+              "network_mode": "open",
+              "provider": "docker",
+              "sudo": false
+            },
+            "requested": {
+              "cpus": 2,
+              "gpu_types": [],
+              "gpus": 0,
+              "memory_mb": 4096,
+              "sudo": false
+            }
+          }
+        }
+      },
+      "result": {
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-9c218931",
+        "finished_at": "2026-12-08T20:23:47.739575Z",
+        "metrics": {},
+        "phases": [
+          {
+            "duration_ms": 2887,
+            "finished_at": "2026-12-08T19:57:02.462818Z",
+            "outcome": "succeeded",
+            "phase": "provision",
+            "started_at": "2026-12-08T19:56:59.575463Z"
+          },
+          {
+            "duration_ms": 1983,
+            "finished_at": "2026-12-08T19:57:04.447055Z",
+            "outcome": "succeeded",
+            "phase": "setup",
+            "started_at": "2026-12-08T19:57:02.463975Z"
+          },
+          {
+            "duration_ms": 6,
+            "finished_at": "2026-12-08T19:57:04.517320Z",
+            "outcome": "succeeded",
+            "phase": "agent",
+            "started_at": "2026-12-08T19:57:04.510760Z"
+          },
+          {
+            "duration_ms": 1603073,
+            "finished_at": "2026-12-08T20:23:47.735348Z",
+            "outcome": "succeeded",
+            "phase": "verify",
+            "started_at": "2026-12-08T19:57:04.662233Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:23:47.737458Z",
+            "outcome": "succeeded",
+            "phase": "teardown",
+            "started_at": "2026-12-08T20:23:47.736379Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:23:47.739575Z",
+            "outcome": "succeeded",
+            "phase": "finalize",
+            "started_at": "2026-12-08T20:23:47.737933Z"
+          }
+        ],
+        "rewards": {
+          "reward": 0.64
+        },
+        "sandboxes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "started_at": "2026-12-08T19:56:59.575442Z",
+        "status": "completed"
+      },
+      "first_event": {
+        "component": "episode-protocol",
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-9c218931",
+        "kind": "phase_started",
+        "level": "info",
+        "phase": "provision",
+        "schema_version": 1,
+        "seq": 0,
+        "timestamp": "2026-12-08T19:56:59.575Z"
+      }
+    },
+    {
+      "episode": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-1a53cfe6",
+      "run": "yam-round3-64-layouts",
+      "verification": {
+        "reward": 0.64,
+        "metrics": {
+          "anchor_recorded": 0.0,
+          "completion_fraction": 0.6370192307692307,
+          "left": 333.0,
+          "right": 197.0,
+          "left_total": 384.0,
+          "right_total": 448.0,
+          "episodes": 64.0,
+          "episodes_aborted": 0.0,
+          "probes_total": 64.0,
+          "probes_passed": 64.0,
+          "match_lock_ok": 1.0,
+          "single_set_diagnostic": 0.0,
+          "action_limit": 20.0,
+          "privileged_reference": 1.0,
+          "diagnostic_only": 0.0,
+          "reward_exact": 0.6370192307692307
+        },
+        "diagnostic": "[{\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 3, \"right\": 4, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 5, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 14}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 3, \"right\": 4, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 4, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 14}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}]"
+      },
+      "lock": {
+        "agent": {
+          "authentication": {
+            "credential_exposed_to_agent": false,
+            "effective": "api-key",
+            "gateway_observability": "available",
+            "requested": "auto",
+            "selection_source": "default",
+            "transport": "gateway",
+            "validated_cli_version": "1"
+          },
+          "family": "autonomous",
+          "harness": "oracle",
+          "integrity": "unpinned",
+          "model": "claude-sonnet-5",
+          "native_limits": {},
+          "resources": [],
+          "resources_digest": "sha256:22cd2547f80172a5ee6f7ec311f0d7b63bfc3f5d6fb1fb525b3d582bf45d00ba",
+          "settings": {},
+          "version": "1"
+        },
+        "ale_verify": {
+          "content_hash": "sha256:69b6a1c160e8ce13267689d7069d21b83b3f267d11b45a8567546ba58f5c01f4",
+          "version": "0.1.1"
+        },
+        "config_hash": "sha256:a9cda18719e1dd3cfd83d9008d0f995030cac5b37c2214b79edbc14ca5fd8946",
+        "execution_schema_version": 1,
+        "framework": {
+          "commit": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c",
+          "schema_version": 2,
+          "version": "0.1.1"
+        },
+        "gateway": {
+          "dialect": "anthropic",
+          "limits": {
+            "max_input_tokens": "unlimited",
+            "max_model_calls": "unlimited",
+            "max_output_tokens": "unlimited",
+            "max_total_tokens": "unlimited"
+          },
+          "observability": "available"
+        },
+        "image": {
+          "base_materials": [
+            "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+            "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+            "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+            "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+          ],
+          "declaration": {
+            "build_timeout_sec": 3600.0,
+            "kind": "container",
+            "user": "user"
+          },
+          "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+          "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+          "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "provider": "docker",
+          "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "source": "local"
+        },
+        "judges": [],
+        "resources": {
+          "effective": {
+            "cpus": 2,
+            "desktop_resolution": {
+              "height": 768,
+              "width": 1024
+            },
+            "memory_mb": 4096,
+            "network_mode": "block",
+            "provider": "docker",
+            "sudo": false
+          },
+          "requested": {
+            "cpus": 2,
+            "gpu_types": [],
+            "gpus": 0,
+            "memory_mb": 4096,
+            "sudo": false
+          }
+        },
+        "result_schema_version": 2,
+        "sandbox": {
+          "sudo": false,
+          "user": "user"
+        },
+        "sandbox_outcomes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "seed": 0,
+        "task": {
+          "content_digest": "sha256:56da8b2d661768a90f9c74a0524fa9dab3c5bb3359b41d137f6b3b455d1640f2",
+          "name": "grounded-intelligence-initiative/yam_multi_object_precision_tossing",
+          "non_verifier_digest": "sha256:cdbc665b8212091e13b4ba402cdc023854d968af36ac425f4cab4c067a667dab",
+          "source": {
+            "commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba",
+            "dirty": false,
+            "kind": "git",
+            "path": "tasks/arm/yam_multi_object_precision_tossing",
+            "repo": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git"
+          },
+          "spec_hash": "sha256:6a06301cee2a6e872852d6602af7f09e80c6a9cb926ec0815abb81b8be3e3476",
+          "variables": [
+            {
+              "name": "YAM_EVALUATION_PROFILE",
+              "source": "env_file",
+              "table": "verifier"
+            }
+          ]
+        },
+        "timeouts": {},
+        "trajectory_schema": "ATIF-v1.8",
+        "transport_schema_version": 1,
+        "verification": {
+          "image": {
+            "base_materials": [
+              "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+              "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+              "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+              "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+            ],
+            "declaration": {
+              "build_timeout_sec": 3600.0,
+              "kind": "container",
+              "user": "user"
+            },
+            "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+            "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+            "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "provider": "docker",
+            "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "source": "local"
+          },
+          "mode": "separate",
+          "resources": {
+            "effective": {
+              "cpus": 2,
+              "desktop_resolution": {
+                "height": 768,
+                "width": 1024
+              },
+              "memory_mb": 4096,
+              "network_mode": "open",
+              "provider": "docker",
+              "sudo": false
+            },
+            "requested": {
+              "cpus": 2,
+              "gpu_types": [],
+              "gpus": 0,
+              "memory_mb": 4096,
+              "sudo": false
+            }
+          }
+        }
+      },
+      "result": {
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-1a53cfe6",
+        "finished_at": "2026-12-08T20:24:11.779239Z",
+        "metrics": {},
+        "phases": [
+          {
+            "duration_ms": 2908,
+            "finished_at": "2026-12-08T19:57:02.486106Z",
+            "outcome": "succeeded",
+            "phase": "provision",
+            "started_at": "2026-12-08T19:56:59.577394Z"
+          },
+          {
+            "duration_ms": 1989,
+            "finished_at": "2026-12-08T19:57:04.476527Z",
+            "outcome": "succeeded",
+            "phase": "setup",
+            "started_at": "2026-12-08T19:57:02.486631Z"
+          },
+          {
+            "duration_ms": 6,
+            "finished_at": "2026-12-08T19:57:04.559125Z",
+            "outcome": "succeeded",
+            "phase": "agent",
+            "started_at": "2026-12-08T19:57:04.552701Z"
+          },
+          {
+            "duration_ms": 1627060,
+            "finished_at": "2026-12-08T20:24:11.775061Z",
+            "outcome": "succeeded",
+            "phase": "verify",
+            "started_at": "2026-12-08T19:57:04.714359Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:24:11.777135Z",
+            "outcome": "succeeded",
+            "phase": "teardown",
+            "started_at": "2026-12-08T20:24:11.776036Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:24:11.779239Z",
+            "outcome": "succeeded",
+            "phase": "finalize",
+            "started_at": "2026-12-08T20:24:11.777591Z"
+          }
+        ],
+        "rewards": {
+          "reward": 0.64
+        },
+        "sandboxes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "started_at": "2026-12-08T19:56:59.577376Z",
+        "status": "completed"
+      },
+      "first_event": {
+        "component": "episode-protocol",
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-1a53cfe6",
+        "kind": "phase_started",
+        "level": "info",
+        "phase": "provision",
+        "schema_version": 1,
+        "seq": 0,
+        "timestamp": "2026-12-08T19:56:59.577Z"
+      }
+    },
+    {
+      "episode": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-036908ac",
+      "run": "yam-round3-64-layouts",
+      "verification": {
+        "reward": 0.65,
+        "metrics": {
+          "anchor_recorded": 0.0,
+          "completion_fraction": 0.6526442307692307,
+          "left": 334.0,
+          "right": 209.0,
+          "left_total": 384.0,
+          "right_total": 448.0,
+          "episodes": 64.0,
+          "episodes_aborted": 0.0,
+          "probes_total": 64.0,
+          "probes_passed": 64.0,
+          "match_lock_ok": 1.0,
+          "single_set_diagnostic": 0.0,
+          "action_limit": 20.0,
+          "privileged_reference": 1.0,
+          "diagnostic_only": 0.0,
+          "reward_exact": 0.6526442307692307
+        },
+        "diagnostic": "[{\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 6, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 3, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 4, \"actions\": 14}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 4, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 4, \"right\": 5, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 14}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 2, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 5, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 4, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 2, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 14}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 5, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 4, \"actions\": 13}, {\"left\": 5, \"right\": 3, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}, {\"left\": 6, \"right\": 2, \"actions\": 13}, {\"left\": 6, \"right\": 4, \"actions\": 13}]"
+      },
+      "lock": {
+        "agent": {
+          "authentication": {
+            "credential_exposed_to_agent": false,
+            "effective": "api-key",
+            "gateway_observability": "available",
+            "requested": "auto",
+            "selection_source": "default",
+            "transport": "gateway",
+            "validated_cli_version": "1"
+          },
+          "family": "autonomous",
+          "harness": "oracle",
+          "integrity": "unpinned",
+          "model": "claude-sonnet-5",
+          "native_limits": {},
+          "resources": [],
+          "resources_digest": "sha256:22cd2547f80172a5ee6f7ec311f0d7b63bfc3f5d6fb1fb525b3d582bf45d00ba",
+          "settings": {},
+          "version": "1"
+        },
+        "ale_verify": {
+          "content_hash": "sha256:69b6a1c160e8ce13267689d7069d21b83b3f267d11b45a8567546ba58f5c01f4",
+          "version": "0.1.1"
+        },
+        "config_hash": "sha256:a9cda18719e1dd3cfd83d9008d0f995030cac5b37c2214b79edbc14ca5fd8946",
+        "execution_schema_version": 1,
+        "framework": {
+          "commit": "43abab5015d6ff9ac67635d590f7e2d2dd68d73c",
+          "schema_version": 2,
+          "version": "0.1.1"
+        },
+        "gateway": {
+          "dialect": "anthropic",
+          "limits": {
+            "max_input_tokens": "unlimited",
+            "max_model_calls": "unlimited",
+            "max_output_tokens": "unlimited",
+            "max_total_tokens": "unlimited"
+          },
+          "observability": "available"
+        },
+        "image": {
+          "base_materials": [
+            "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+            "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+            "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+            "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+          ],
+          "declaration": {
+            "build_timeout_sec": 3600.0,
+            "kind": "container",
+            "user": "user"
+          },
+          "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+          "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+          "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "provider": "docker",
+          "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+          "source": "local"
+        },
+        "judges": [],
+        "resources": {
+          "effective": {
+            "cpus": 2,
+            "desktop_resolution": {
+              "height": 768,
+              "width": 1024
+            },
+            "memory_mb": 4096,
+            "network_mode": "block",
+            "provider": "docker",
+            "sudo": false
+          },
+          "requested": {
+            "cpus": 2,
+            "gpu_types": [],
+            "gpus": 0,
+            "memory_mb": 4096,
+            "sudo": false
+          }
+        },
+        "result_schema_version": 2,
+        "sandbox": {
+          "sudo": false,
+          "user": "user"
+        },
+        "sandbox_outcomes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "seed": 0,
+        "task": {
+          "content_digest": "sha256:56da8b2d661768a90f9c74a0524fa9dab3c5bb3359b41d137f6b3b455d1640f2",
+          "name": "grounded-intelligence-initiative/yam_multi_object_precision_tossing",
+          "non_verifier_digest": "sha256:cdbc665b8212091e13b4ba402cdc023854d968af36ac425f4cab4c067a667dab",
+          "source": {
+            "commit": "ad1c36d5bc9c0ed1980983cb1aaaab1995aea8ba",
+            "dirty": false,
+            "kind": "git",
+            "path": "tasks/arm/yam_multi_object_precision_tossing",
+            "repo": "https://github.com/Grounded-Intelligence-Initiative/ale-robotics.git"
+          },
+          "spec_hash": "sha256:6a06301cee2a6e872852d6602af7f09e80c6a9cb926ec0815abb81b8be3e3476",
+          "variables": [
+            {
+              "name": "YAM_EVALUATION_PROFILE",
+              "source": "env_file",
+              "table": "verifier"
+            }
+          ]
+        },
+        "timeouts": {},
+        "trajectory_schema": "ATIF-v1.8",
+        "transport_schema_version": 1,
+        "verification": {
+          "image": {
+            "base_materials": [
+              "77280f2f771df71f90786c314fe1bbc1e023feac652969bbf139c280babf2eb7",
+              "f891988f27075f9b19b10c1630956513554f3b5de290ae99ee4a69db59262c63",
+              "pkg:docker/ghcr.io/agentslastexam/container-ubuntu22-base@0.1.1?platform=linux%2Famd64",
+              "pkg:docker/ghcr.io/astral-sh/uv@0.11?platform=linux%2Famd64"
+            ],
+            "declaration": {
+              "build_timeout_sec": 3600.0,
+              "kind": "container",
+              "user": "user"
+            },
+            "image_source_identity": "sha256:1bca00c3eefe514ab2975c12386dde72be1f4b973ecc711bf57bc50d73386bfd",
+            "input_identity": "sha256:eda3eb9fddb26c556437fddd3c59b603c1d9d564c1de8ca8e84981e9ef188b69",
+            "observed_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "observed_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "prepared_identity": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "provider": "docker",
+            "runtime_ref": "sha256:74dd472d1a1ed5e8ed4f19af1cc98ce4802c76ae4e716e6ae511635be01a45c8",
+            "source": "local"
+          },
+          "mode": "separate",
+          "resources": {
+            "effective": {
+              "cpus": 2,
+              "desktop_resolution": {
+                "height": 768,
+                "width": 1024
+              },
+              "memory_mb": 4096,
+              "network_mode": "open",
+              "provider": "docker",
+              "sudo": false
+            },
+            "requested": {
+              "cpus": 2,
+              "gpu_types": [],
+              "gpus": 0,
+              "memory_mb": 4096,
+              "sudo": false
+            }
+          }
+        }
+      },
+      "result": {
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-036908ac",
+        "finished_at": "2026-12-08T20:24:09.657801Z",
+        "metrics": {},
+        "phases": [
+          {
+            "duration_ms": 2876,
+            "finished_at": "2026-12-08T19:57:02.456075Z",
+            "outcome": "succeeded",
+            "phase": "provision",
+            "started_at": "2026-12-08T19:56:59.579468Z"
+          },
+          {
+            "duration_ms": 1932,
+            "finished_at": "2026-12-08T19:57:04.389437Z",
+            "outcome": "succeeded",
+            "phase": "setup",
+            "started_at": "2026-12-08T19:57:02.457417Z"
+          },
+          {
+            "duration_ms": 7,
+            "finished_at": "2026-12-08T19:57:04.444979Z",
+            "outcome": "succeeded",
+            "phase": "agent",
+            "started_at": "2026-12-08T19:57:04.437972Z"
+          },
+          {
+            "duration_ms": 1625061,
+            "finished_at": "2026-12-08T20:24:09.653934Z",
+            "outcome": "succeeded",
+            "phase": "verify",
+            "started_at": "2026-12-08T19:57:04.592286Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:24:09.655935Z",
+            "outcome": "succeeded",
+            "phase": "teardown",
+            "started_at": "2026-12-08T20:24:09.654913Z"
+          },
+          {
+            "duration_ms": 1,
+            "finished_at": "2026-12-08T20:24:09.657801Z",
+            "outcome": "succeeded",
+            "phase": "finalize",
+            "started_at": "2026-12-08T20:24:09.656374Z"
+          }
+        ],
+        "rewards": {
+          "reward": 0.65
+        },
+        "sandboxes": [
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "solver"
+            ]
+          },
+          {
+            "gpu_devices": [],
+            "outcome": "destroyed",
+            "provider": "docker",
+            "requested": "destroy",
+            "roles": [
+              "verifier"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "started_at": "2026-12-08T19:56:59.579444Z",
+        "status": "completed"
+      },
+      "first_event": {
+        "component": "episode-protocol",
+        "episode_id": "grounded-intelligence-initiative.yam_multi_object_precision_tossing-036908ac",
+        "kind": "phase_started",
+        "level": "info",
+        "phase": "provision",
+        "schema_version": 1,
+        "seq": 0,
+        "timestamp": "2026-12-08T19:56:59.580Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# tactile_inhand_reorientation_unknown_mass (dexterous in-hand reorientation of parts with UNKNOWN mass, on a
+# LEAP 16-DoF hand; platform "hand"; tests/README.md).
+#
+# A cupped LEAP right hand holds a small machined part. At 50 Hz the hand supplies joint readings,
+# tactile pads, a wrist camera stream and a sequence of four targets. Each command sets 16 joints.
+# The controller freezes at the successful start of a live episode or at the preparation deadline.
+# The separate verifier grades it over the original twelve parts, then combines that mean with
+# performance on one of those parts operated live. Each score keeps the original units.
+
+# Realism rule: the agent gets what a robotics engineer would have: the hand's data sheet and nominal model, a public
+# object catalogue (nominal dims, mass range, crush load, symmetries, rest orientations), three practice objects with
+# full truth and recorded scripted manipulations, the training ground (a black-box service: six trials among 24 parts on the training
+# hand, the robot's own log and an inspection-station end orientation), the grader's submission checks and a wire
+# skeleton; the cell's code, the hidden hand and every ground truth stay out of reach.
+
+schema_version = "1.4+ale.1"
+# The program and the live episode contribute equal shares of the reward.
+# Store both the program and its protected snapshot and live record for verification.
+artifacts = ["/home/user/submission", "/var/lib/arb-online"]
+
+[task]
+name = "grounded-intelligence-initiative/tactile_inhand_reorientation_unknown_mass"
+
+[metadata]
+# One of the benchmark's platform keys (tasks/platforms.json); the folder lives at tasks/hand/<name>/. The metric
+# (reorientation_score, higher) lives in tests/anchor.json.
+platform = "hand"
+tags = ["dexterous-manipulation", "in-hand", "tactile", "leap-hand", "unknown-mass", "mujoco", "closed-loop",
+        "code-as-policy", "hidden-seed", "oracle-token"]
+
+[environment]
+cpus = 8
+memory_mb = 16384
+
+# setup (no field: the engine bounds it at a fixed 1800 s): the givens in the agent home and the training ground.
+# Each of the twelve episodes allows 600 s of controller time within a wall cap of 1800 s.
+# The total grading cap includes 600 s of overhead. The verifier has an additional 1200 s.
+# The hand service shares the agent machine. In one full development episode the sum of
+# sampled service and supervisory resident memory peaked at 644 MiB after rounding up.
+# The reference process used up to 407 MiB. Shared mappings can be counted more than once.
+[agent]
+# Eight hours to prepare plus three hours to operate the hand live.
+timeout_sec = 39600
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 23400
+# A fresh verifier receives the two declared artifacts. It runs the frozen program with
+# the same original limits and reads the protected record of the live manipulation.
+
+environment_mode = "separate"
+
+[verifier.environment]
+cpus = 8
+memory_mb = 16384
+gpus = 0

@@ -233,6 +233,8 @@ maintainer re-runs it before merging.
   tested agent, and what a verdict can and cannot prove.
 - [`docs/contributing-a-task.md`](docs/contributing-a-task.md) — the contributor's path from
   the template to a merged task.
+- [`docs/dual-mode-scoring.md`](docs/dual-mode-scoring.md) — static tasks: an offline item and
+  an online item in one session, scored as their mean.
 - [`docs/unreleased-tasks.md`](docs/unreleased-tasks.md) — a task that is not released yet:
   its marker, its workspace's layout, and the tools here that work on one.
 - [`docs/dev/`](docs/dev/) — dated design records; their 2026-10-15 notes say what no longer

@@ -1,0 +1,11 @@
+{
+ "_doc": "Look of the agent's cameras (agent_render.py) in the baked factory hall: exposure, the AgX display transform and its gain, the baked emission and light scale of the room, the image light's intensity, the lamps' bulb size and the bench top's albedo gain.",
+ "exposure_scale": 0.35,
+ "post_tonemap": "agx_punchy",
+ "post_tonemap_gain": 1.9,
+ "room_baked_emission": 0.51,
+ "room_baked_light_scale": 6500,
+ "room_ibl_ktx_intensity": 12000,
+ "room_bulb_m": 0.6,
+ "surface_albedo_gain": 0.9
+}

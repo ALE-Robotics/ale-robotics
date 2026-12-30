@@ -6,6 +6,11 @@ not graded boards, for a stated window of bench time, answering the public obser
 one the pre-registered rule gives (tests/review/PREREG.md), and the numbers the instruction states are the code's.
 
 Standard library only (the host-side suite has no numpy): files are read as text and syntax trees, not run.
+
+In the dual mode main's grader is tests/offline_verify.py (main's tests/verify.py byte for byte;
+tests/verify.py grades both items, tests/test_cable_routing_through_clips_dual_mode.py), the graded board's seed lives
+in the root-only setup folder environment/setup/online/ (never in an image, never the agent's), and the session is the
+2-hour preparation window within a 5-hour session.
 """
 
 import ast
@@ -26,6 +31,9 @@ INSTRUCTION = " ".join((TASK / "instruction.md").read_text().split())
 SIMULATOR = ("harness_env.py", "harness_sim.py", "harness_render.py", "harness_scene.py", "harness_geom.py",
              "harness_parts.py", "harness_looks.py", "harness_look.json")
 GRADED_KEY = "cable_routing_through_clips/graded/v%d/%d"
+# main's grader: on the dual mode's branch tests/offline_verify.py (main's tests/verify.py), else tests/verify.py
+GRADER = TASK / "tests" / ("offline_verify.py" if (TASK / "tests/offline_verify.py").is_file() else "verify.py")
+ONLINE_SETUP = TASK / "environment/setup/online"          # the dual mode's root-only setup folder (the graded board)
 DEV_KEY = "cable_routing_through_clips/dev/v1/%d"
 
 
@@ -86,7 +94,7 @@ class Service(unittest.TestCase):
         version = int(re.search(r"/v(\d+)/", selection["key"]).group(1))
         candidates = set(key_seed(GRADED_KEY % (version, c["k"])) for c in selection["candidates"])
         numerics = int(json.loads((TASK / "tests/numerics.json").read_text())["seed"])
-        selftest = constants(TASK / "tests/verify.py", ("SELFTEST_SEED",))["SELFTEST_SEED"]
+        selftest = constants(GRADER, ("SELFTEST_SEED",))["SELFTEST_SEED"]
         self.assertFalse(set(dev) & (graded | candidates), "a development board is a graded board or a candidate")
         self.assertFalse({numerics, selftest} & (graded | candidates | set(dev)))
 
@@ -155,8 +163,15 @@ class HiddenSet(unittest.TestCase):
     def test_token_and_set_are_not_in_an_image_or_the_agents_files(self):
         token = (TASK / "solution/oracle_token").read_text().strip()
         self.assertEqual(hashlib.sha256(token.encode()).hexdigest(), (HIDDEN / "oracle_token.sha256").read_text().strip())
+        if ONLINE_SETUP.is_dir():   # the dual mode: the graded board's seed is root-only in setup/ (no image holds it)
+            setup = (TASK / "environment/setup/setup.sh").read_text()
+            self.assertIn('chown -R root:root "$GRADED"', setup)
+            self.assertIn('chmod -R go-rwx "$GRADED"', setup)
+            self.assertIn('GRADED="$PWD/online"', setup)
         for folder in (TASK / "environment",):
             for p in folder.rglob("*"):
+                if ONLINE_SETUP in p.parents:
+                    continue
                 if p.is_file() and p.suffix in (".py", ".json", ".sh", ".md", ".txt", "") and p.stat().st_size < 2_000_000:
                     text = p.read_text(errors="replace")
                     self.assertNotIn(token, text)
@@ -167,11 +182,13 @@ class HiddenSet(unittest.TestCase):
             self.assertFalse([line for line in code if "hidden" in line or "oracle_token" in line])
 
     def test_grader_log_names_no_seed(self):
-        src = (TASK / "tests/verify.py").read_text()
-        for node in ast.walk(ast.parse(src)):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("log", "fail"):
-                names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
-                self.assertNotIn("seed", names, "a log or fail call formats a seed (line %d)" % node.lineno)
+        for path in sorted({GRADER, TASK / "tests/verify.py"}):
+            src = path.read_text()
+            for node in ast.walk(ast.parse(src)):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("log", "fail"):
+                    names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+                    self.assertNotIn("seed", names, "%s: a log or fail call formats a seed (line %d)" % (
+                        path.name, node.lineno))
 
 
 class Statements(unittest.TestCase):
@@ -220,9 +237,15 @@ class Statements(unittest.TestCase):
         self.assertIn("a fixed hidden set of 20 boards with 3 or 4 fixtures each", INSTRUCTION)
         self.assertIn("**1 if the whole route is made in order and the connector was not damaged, otherwise 0**", INSTRUCTION)
         toml = (TASK / "task.toml").read_text()
-        self.assertIn("timeout_sec = 7200", toml)
         self.assertIn("You have 2 hours from the start of the session", INSTRUCTION)
-        self.assertIn("LIMIT_MIN=120", (PAYLOAD / "session_time.sh").read_text())
+        if ONLINE_SETUP.is_dir():   # the dual mode: 2 h to prepare (main's budget) within a 5-hour session
+            self.assertEqual(json.loads((ONLINE_SETUP / "service.json").read_text())["prep_s"], 7200)
+            self.assertIn("timeout_sec = 18000", toml)
+            self.assertIn("PREP_MIN=120", (PAYLOAD / "session_time.sh").read_text())
+            self.assertIn("LIMIT_MIN=300", (PAYLOAD / "session_time.sh").read_text())
+        else:
+            self.assertIn("timeout_sec = 7200", toml)
+            self.assertIn("LIMIT_MIN=120", (PAYLOAD / "session_time.sh").read_text())
         self.assertIn("cpus = 4", toml)
         self.assertIn("this machine has 4 CPUs and 12 GB", INSTRUCTION)
 

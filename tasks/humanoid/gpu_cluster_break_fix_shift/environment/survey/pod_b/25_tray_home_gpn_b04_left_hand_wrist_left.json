@@ -1,0 +1,46 @@
+{
+ "camera": "wrist_left",
+ "width": 640,
+ "height": 480,
+ "intrinsics": {
+  "width": 640,
+  "height": 480,
+  "fx": 376.72453850819767,
+  "fy": 376.72453850819767,
+  "cx": 319.5,
+  "cy": 239.5,
+  "fovy_deg": 65.0
+ },
+ "pose_in_room": {
+  "position": [
+   2.3694561720091083,
+   0.1748832031596395,
+   0.7910790351545632
+  ],
+  "rotation": [
+   [
+    -0.9799552236340017,
+    0.03582411658883669,
+    -0.1959703863931061
+   ],
+   [
+    0.19921729111809405,
+    0.17384763766196307,
+    -0.9644114629134825
+   ],
+   [
+    -0.0004801999608795432,
+    -0.984120740331177,
+    -0.17749968410679878
+   ]
+  ]
+ },
+ "sim_time": 736.18,
+ "depth_unit_m": 0.001,
+ "depth_invalid_value": 0,
+ "files": {
+  "rgb": "25_tray_home_gpn_b04_left_hand_wrist_left_rgb.png",
+  "depth_mm": "25_tray_home_gpn_b04_left_hand_wrist_left_depth_mm.png"
+ },
+ "what": "tray home gpn-b04 left hand"
+}

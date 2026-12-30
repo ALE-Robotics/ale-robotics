@@ -1,0 +1,1134 @@
+{
+ "arrivals": [
+  {
+   "parcel": {
+    "com_offset": [
+     0.0245,
+     -0.0178,
+     -0.0044
+    ],
+    "friction": 0.959,
+    "kind": "rigid",
+    "label_face": 5,
+    "label_uv": [
+     -0.53,
+     -0.153
+    ],
+    "lateral": 0.0,
+    "mass": 0.728,
+    "size": [
+     0.245,
+     0.141,
+     0.114
+    ],
+    "yaw": -3.0479
+   },
+   "t": 0.0,
+   "y": -1.0388
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0388,
+     0.0344,
+     0.0105
+    ],
+    "friction": 0.753,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.492,
+     0.423
+    ],
+    "lateral": 0.0,
+    "mass": 1.687,
+    "size": [
+     0.224,
+     0.167,
+     0.146
+    ],
+    "yaw": -1.4337
+   },
+   "t": 0.0,
+   "y": -1.07
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0015,
+     -0.0078,
+     -0.0026
+    ],
+    "friction": 0.846,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.164,
+     -0.182
+    ],
+    "lateral": 0.0,
+    "mass": 1.418,
+    "size": [
+     0.296,
+     0.183,
+     0.111
+    ],
+    "yaw": 3.0485
+   },
+   "t": 0.0,
+   "y": -1.1281
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0359,
+     -0.0194,
+     -0.015
+    ],
+    "friction": 0.832,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     0.134,
+     -0.46
+    ],
+    "lateral": 0.0,
+    "mass": 0.575,
+    "size": [
+     0.17,
+     0.192,
+     0.115
+    ],
+    "yaw": 3.029
+   },
+   "t": 0.0,
+   "y": -1.1061
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0399,
+     -0.0093,
+     0.0149
+    ],
+    "friction": 0.771,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.17,
+     0.028
+    ],
+    "lateral": 0.0,
+    "mass": 0.795,
+    "size": [
+     0.231,
+     0.257,
+     0.145
+    ],
+    "yaw": -1.4604
+   },
+   "t": 0.0,
+   "y": -1.0116
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0209,
+     -0.0314,
+     -0.0115
+    ],
+    "friction": 0.67,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.042,
+     0.484
+    ],
+    "lateral": 0.0,
+    "mass": 0.414,
+    "size": [
+     0.242,
+     0.155,
+     0.146
+    ],
+    "yaw": -0.0783
+   },
+   "t": 0.0,
+   "y": -1.0115
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.02,
+     -0.0057,
+     0.0059
+    ],
+    "friction": 0.734,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.313,
+     -0.173
+    ],
+    "lateral": 0.0,
+    "mass": 1.946,
+    "size": [
+     0.293,
+     0.153,
+     0.134
+    ],
+    "yaw": 1.4794
+   },
+   "t": 0.0,
+   "y": -1.0982
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0249,
+     -0.0317,
+     -0.0143
+    ],
+    "friction": 0.618,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     0.477,
+     -0.315
+    ],
+    "lateral": 0.0,
+    "mass": 0.83,
+    "size": [
+     0.203,
+     0.251,
+     0.124
+    ],
+    "yaw": -1.4475
+   },
+   "t": 0.0,
+   "y": -1.1227
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0036,
+     0.0049,
+     0.0095
+    ],
+    "friction": 0.741,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.018,
+     0.141
+    ],
+    "lateral": 0.0,
+    "mass": 1.594,
+    "size": [
+     0.236,
+     0.244,
+     0.155
+    ],
+    "yaw": 1.7036
+   },
+   "t": 0.0,
+   "y": -1.0239
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0111,
+     0.0034,
+     0.0159
+    ],
+    "friction": 0.823,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     0.236,
+     -0.081
+    ],
+    "lateral": 0.0,
+    "mass": 0.694,
+    "size": [
+     0.175,
+     0.152,
+     0.17
+    ],
+    "yaw": 0.0671
+   },
+   "t": 0.0,
+   "y": -1.1237
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0386,
+     0.0097,
+     0.0041
+    ],
+    "friction": 0.738,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.221,
+     -0.317
+    ],
+    "lateral": 0.0,
+    "mass": 1.979,
+    "size": [
+     0.177,
+     0.238,
+     0.13
+    ],
+    "yaw": -3.0606
+   },
+   "t": 0.0,
+   "y": -1.1394
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0393,
+     0.0363,
+     -0.0166
+    ],
+    "friction": 0.515,
+    "kind": "rigid",
+    "label_face": 4,
+    "label_uv": [
+     0.355,
+     0.01
+    ],
+    "lateral": 0.0,
+    "mass": 1.942,
+    "size": [
+     0.189,
+     0.172,
+     0.114
+    ],
+    "yaw": 0.1172
+   },
+   "t": 0.0,
+   "y": -1.1075
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0177,
+     -0.014,
+     -0.0163
+    ],
+    "friction": 0.716,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.445,
+     0.014
+    ],
+    "lateral": 0.0,
+    "mass": 0.589,
+    "size": [
+     0.215,
+     0.165,
+     0.143
+    ],
+    "yaw": 1.6285
+   },
+   "t": 0.0,
+   "y": -1.0165
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0252,
+     0.02,
+     -0.0053
+    ],
+    "friction": 0.578,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.235,
+     -0.242
+    ],
+    "lateral": 0.0,
+    "mass": 1.781,
+    "size": [
+     0.268,
+     0.25,
+     0.163
+    ],
+    "yaw": 0.0642
+   },
+   "t": 0.0,
+   "y": -1.0775
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0174,
+     0.0043,
+     -0.0061
+    ],
+    "friction": 0.983,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.223,
+     0.008
+    ],
+    "lateral": 0.0,
+    "mass": 1.019,
+    "size": [
+     0.168,
+     0.153,
+     0.115
+    ],
+    "yaw": 1.6677
+   },
+   "t": 0.0,
+   "y": -1.0393
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0204,
+     0.011,
+     -0.005
+    ],
+    "friction": 0.647,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.054,
+     -0.267
+    ],
+    "lateral": 0.0,
+    "mass": 1.081,
+    "size": [
+     0.284,
+     0.196,
+     0.132
+    ],
+    "yaw": 3.1036
+   },
+   "t": 0.0,
+   "y": -1.1423
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0048,
+     0.0349,
+     0.0221
+    ],
+    "friction": 0.855,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.351,
+     -0.382
+    ],
+    "lateral": 0.0,
+    "mass": 0.941,
+    "size": [
+     0.228,
+     0.15,
+     0.172
+    ],
+    "yaw": 3.1295
+   },
+   "t": 0.0,
+   "y": -1.0016
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0081,
+     -0.0046,
+     -0.0083
+    ],
+    "friction": 0.862,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.109,
+     -0.317
+    ],
+    "lateral": 0.0,
+    "mass": 0.723,
+    "size": [
+     0.283,
+     0.256,
+     0.178
+    ],
+    "yaw": 0.0053
+   },
+   "t": 0.0,
+   "y": -1.0635
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0174,
+     -0.0157,
+     0.0211
+    ],
+    "friction": 0.537,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.363,
+     0.328
+    ],
+    "lateral": 0.0,
+    "mass": 0.884,
+    "size": [
+     0.298,
+     0.178,
+     0.159
+    ],
+    "yaw": 1.6114
+   },
+   "t": 0.0,
+   "y": -1.148
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0326,
+     -0.0148,
+     -0.0117
+    ],
+    "friction": 0.619,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     0.015,
+     -0.148
+    ],
+    "lateral": 0.0,
+    "mass": 0.778,
+    "size": [
+     0.262,
+     0.16,
+     0.152
+    ],
+    "yaw": 3.1311
+   },
+   "t": 0.0,
+   "y": -1.1477
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0216,
+     -0.0046,
+     -0.0239
+    ],
+    "friction": 0.714,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.036,
+     0.352
+    ],
+    "lateral": 0.0,
+    "mass": 1.611,
+    "size": [
+     0.248,
+     0.188,
+     0.16
+    ],
+    "yaw": -3.0409
+   },
+   "t": 0.0,
+   "y": -1.1428
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.019,
+     0.0291,
+     -0.0139
+    ],
+    "friction": 0.662,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     0.328,
+     0.531
+    ],
+    "lateral": 0.0,
+    "mass": 1.156,
+    "size": [
+     0.29,
+     0.209,
+     0.125
+    ],
+    "yaw": -1.5182
+   },
+   "t": 0.0,
+   "y": -1.1487
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0063,
+     0.0008,
+     0.0116
+    ],
+    "friction": 0.721,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.261,
+     0.135
+    ],
+    "lateral": 0.0,
+    "mass": 1.58,
+    "size": [
+     0.188,
+     0.161,
+     0.155
+    ],
+    "yaw": 3.1048
+   },
+   "t": 0.0,
+   "y": -1.0402
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0085,
+     0.0363,
+     0.0178
+    ],
+    "friction": 0.963,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     0.333,
+     0.3
+    ],
+    "lateral": 0.0,
+    "mass": 1.941,
+    "size": [
+     0.203,
+     0.198,
+     0.133
+    ],
+    "yaw": 3.0608
+   },
+   "t": 0.0,
+   "y": -1.0456
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0367,
+     -0.0108,
+     0.0002
+    ],
+    "friction": 0.702,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.448,
+     -0.255
+    ],
+    "lateral": 0.0,
+    "mass": 1.507,
+    "size": [
+     0.234,
+     0.147,
+     0.128
+    ],
+    "yaw": 3.0115
+   },
+   "t": 0.0,
+   "y": -1.1194
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0069,
+     0.0329,
+     -0.0009
+    ],
+    "friction": 0.558,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.453,
+     -0.005
+    ],
+    "lateral": 0.0,
+    "mass": 1.61,
+    "size": [
+     0.188,
+     0.251,
+     0.143
+    ],
+    "yaw": -1.4724
+   },
+   "t": 0.0,
+   "y": -1.1129
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0064,
+     -0.0283,
+     0.0176
+    ],
+    "friction": 0.757,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.308,
+     0.39
+    ],
+    "lateral": 0.0,
+    "mass": 1.32,
+    "size": [
+     0.239,
+     0.165,
+     0.119
+    ],
+    "yaw": 3.1345
+   },
+   "t": 0.0,
+   "y": -1.1096
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0362,
+     0.0168,
+     0.004
+    ],
+    "friction": 0.946,
+    "kind": "rigid",
+    "label_face": 5,
+    "label_uv": [
+     -0.148,
+     -0.313
+    ],
+    "lateral": 0.0,
+    "mass": 1.813,
+    "size": [
+     0.178,
+     0.258,
+     0.118
+    ],
+    "yaw": -3.0963
+   },
+   "t": 0.0,
+   "y": -1.1235
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0324,
+     0.0089,
+     -0.0034
+    ],
+    "friction": 0.633,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.276,
+     0.2
+    ],
+    "lateral": 0.0,
+    "mass": 1.583,
+    "size": [
+     0.258,
+     0.188,
+     0.119
+    ],
+    "yaw": -1.4886
+   },
+   "t": 0.0,
+   "y": -1.0081
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.02,
+     0.0219,
+     -0.0058
+    ],
+    "friction": 0.872,
+    "kind": "rigid",
+    "label_face": 3,
+    "label_uv": [
+     -0.405,
+     -0.412
+    ],
+    "lateral": 0.0,
+    "mass": 1.505,
+    "size": [
+     0.164,
+     0.158,
+     0.124
+    ],
+    "yaw": -1.6192
+   },
+   "t": 0.0,
+   "y": -1.0477
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0078,
+     -0.0169,
+     -0.0061
+    ],
+    "friction": 0.942,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.385,
+     0.28
+    ],
+    "lateral": 0.0,
+    "mass": 0.919,
+    "size": [
+     0.176,
+     0.143,
+     0.164
+    ],
+    "yaw": 3.0947
+   },
+   "t": 0.0,
+   "y": -1.0611
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0004,
+     -0.0367,
+     0.01
+    ],
+    "friction": 0.919,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.068,
+     -0.305
+    ],
+    "lateral": 0.0,
+    "mass": 1.124,
+    "size": [
+     0.279,
+     0.229,
+     0.165
+    ],
+    "yaw": -3.0065
+   },
+   "t": 0.0,
+   "y": -1.015
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0195,
+     0.0289,
+     -0.0223
+    ],
+    "friction": 0.968,
+    "kind": "rigid",
+    "label_face": 2,
+    "label_uv": [
+     0.185,
+     0.526
+    ],
+    "lateral": 0.0,
+    "mass": 0.83,
+    "size": [
+     0.219,
+     0.227,
+     0.176
+    ],
+    "yaw": 1.4771
+   },
+   "t": 0.0,
+   "y": -1.0838
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     -0.0154,
+     -0.0063,
+     0.0169
+    ],
+    "friction": 0.745,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.484,
+     0.101
+    ],
+    "lateral": 0.0,
+    "mass": 0.63,
+    "size": [
+     0.235,
+     0.193,
+     0.179
+    ],
+    "yaw": -1.6256
+   },
+   "t": 0.0,
+   "y": -1.1491
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0161,
+     0.0304,
+     0.0139
+    ],
+    "friction": 0.994,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.186,
+     0.197
+    ],
+    "lateral": 0.0,
+    "mass": 0.536,
+    "size": [
+     0.282,
+     0.147,
+     0.136
+    ],
+    "yaw": 1.7016
+   },
+   "t": 0.0,
+   "y": -1.0015
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0248,
+     0.0119,
+     -0.0067
+    ],
+    "friction": 0.881,
+    "kind": "rigid",
+    "label_face": 5,
+    "label_uv": [
+     -0.297,
+     0.332
+    ],
+    "lateral": 0.0,
+    "mass": 1.513,
+    "size": [
+     0.257,
+     0.224,
+     0.129
+    ],
+    "yaw": 3.1333
+   },
+   "t": 0.0,
+   "y": -1.0071
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.0287,
+     -0.0144,
+     0.0061
+    ],
+    "friction": 0.982,
+    "kind": "rigid",
+    "label_face": 1,
+    "label_uv": [
+     -0.313,
+     -0.001
+    ],
+    "lateral": 0.0,
+    "mass": 1.324,
+    "size": [
+     0.3,
+     0.18,
+     0.129
+    ],
+    "yaw": 3.0448
+   },
+   "t": 0.0,
+   "y": -1.0928
+  },
+  {
+   "parcel": {
+    "com_offset": [
+     0.001,
+     0.0391,
+     0.0064
+    ],
+    "friction": 0.82,
+    "kind": "rigid",
+    "label_face": 0,
+    "label_uv": [
+     -0.417,
+     0.184
+    ],
+    "lateral": 0.0,
+    "mass": 1.931,
+    "size": [
+     0.22,
+     0.238,
+     0.133
+    ],
+    "yaw": 1.6471
+   },
+   "t": 0.0,
+   "y": -1.0679
+  }
+ ],
+ "belt_speed": [
+  [
+   0.0,
+   0.176
+  ]
+ ],
+ "duration": 600.0,
+ "format": "parcelcell.shift/1",
+ "meta": {
+  "belt_class": "rated_slow",
+  "features": {
+   "belt_speed": 0.176,
+   "classes": {
+    "U": 14,
+    "W": 24,
+    "X": 0
+   },
+   "duration_s": 600.0,
+   "indexing": false,
+   "label_faces": {
+    "0": 14,
+    "1": 18,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 3
+   },
+   "label_positions": {
+    "downstream": 6,
+    "far_side": 0,
+    "near_side": 0,
+    "top": 14,
+    "underneath": 18,
+    "upstream": 0
+   },
+   "mass_kg_max": 1.979,
+   "n_flat": 0,
+   "n_label_not_up": 24,
+   "n_parcels": 38,
+   "n_soft": 0
+  },
+  "generator": "parcel-linegen/1",
+  "indexing": false,
+  "k": 0,
+  "label": "rated-6",
+  "label_places": [
+   "downstream",
+   "top",
+   "top",
+   "underneath",
+   "top",
+   "top",
+   "underneath",
+   "underneath",
+   "top",
+   "underneath",
+   "top",
+   "downstream",
+   "underneath",
+   "underneath",
+   "underneath",
+   "underneath",
+   "top",
+   "top",
+   "top",
+   "underneath",
+   "underneath",
+   "top",
+   "underneath",
+   "underneath",
+   "underneath",
+   "underneath",
+   "underneath",
+   "downstream",
+   "underneath",
+   "downstream",
+   "top",
+   "underneath",
+   "downstream",
+   "top",
+   "top",
+   "downstream",
+   "underneath",
+   "top"
+  ],
+  "profile": "full",
+  "rule_sha256": "381db58c748032e4c4b2c1dc2727a30a6a061b2e58ee25ee1d4f947a719e1f07",
+  "seed": 9153812321883176984,
+  "set": "rated",
+  "setting": "line",
+  "slot": 6,
+  "turns": [
+   2,
+   3,
+   2,
+   2,
+   3,
+   0,
+   1,
+   3,
+   1,
+   0,
+   2,
+   0,
+   1,
+   0,
+   1,
+   2,
+   2,
+   0,
+   1,
+   2,
+   2,
+   3,
+   2,
+   2,
+   2,
+   3,
+   2,
+   2,
+   3,
+   3,
+   2,
+   2,
+   1,
+   3,
+   1,
+   2,
+   2,
+   1
+  ]
+ },
+ "seed": 9153812321883176984,
+ "setting": {
+  "feed": "on_settle",
+  "indexing": false,
+  "name": "line",
+  "zone_y": [
+   -0.15,
+   0.1
+  ]
+ }
+}

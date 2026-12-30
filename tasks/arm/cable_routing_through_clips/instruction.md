@@ -9,6 +9,17 @@ has not seen, from two cameras, the robot's own sensors and a wrist force/torque
 You have no simulator of the cell. You have this document, a commissioning service with three development boards
 (a limited amount of bench time, no ground truth, no score), and 2 hours.
 
+You are scored on **two items, equally weighted** (section 8):
+
+1. **The controller** you hand in (section 1), which the grader runs on 20 hidden boards (section 5).
+2. **The graded episode**: one of those 20 boards, which you route yourself, live, through the cell's graded episode
+   service, step by step, with whatever programs you write (section 7).
+
+The controller graded is the one in `/home/user/submission/` at the moment you start the graded episode, or when its
+start window closes if you have not started it by then: that folder is frozen at that moment, and nothing you change
+in it afterwards counts. The 2 hours are your preparation, shared by both items: start the graded episode within
+them, with your controller in place. From its start you have up to 3 hours to play it.
+
 ## 1. What you hand in
 
 A folder `/home/user/submission/` with a `run.sh`. The grader starts `bash run.sh` in that folder (as your account,
@@ -149,6 +160,12 @@ The window is **20000 control steps** in all; staging a board costs 100, every p
 `look`). At most two boards at a time. A step takes about 0.1 s of real time and a picture about 0.1 s more, a
 reset about 8 s. `Bench().status()` tells what is left.
 
+**Practice ends when the graded episode starts.** The moment the graded episode's `start()` is accepted (section 7),
+the commissioning service ends any open board where it stands and answers every request from then on with
+`BenchError("practice_closed")`, for the rest of the session: a controller is commissioned before it goes into
+production, not during its graded run, so commission first. What is yours stays available: this document and
+everything you wrote or recorded.
+
 ## 5. Grading
 
 The grader runs your controller on a fixed hidden set of 20 boards with 3 or 4 fixtures each (clips and posts in
@@ -174,10 +191,89 @@ up the running episode ends as it lies and the remaining boards score 0. Asking 
 every episode would cost more than three times the budget.
 
 The grading machine gives your controller 4 CPUs shared with the simulation and no GPU; this machine has 4 CPUs and
-12 GB.
+12 GB. The graded episode's service runs in this sandbox beside your own work, as another account: it holds under
+0.1 GB until the graded episode starts and up to 1.4 GB during it (its cell and a render process), when the
+commissioning boards, which hold up to 2.5 GB for two, have closed.
 
 ## 6. Session time
 
-You have 2 hours from the start of the session, for everything. `bash /home/user/session_time.sh` prints how much is
-used and left. Whatever is in `/home/user/submission/` when the session ends is graded; keep a working `run.sh`
-there from early on.
+You have 2 hours from the start of the session to prepare: to build and test your controller and to get ready for
+the graded episode. Start the graded episode within them (section 7); your controller is frozen at that start, or when
+its start window closes. From the start you have up to 3 hours for the graded episode; the session is stopped 5 hours
+after it started at the latest. `bash /home/user/session_time.sh` prints how much of the 2-hour preparation window and
+of the session is used and left, and the graded episode's `status()` gives both windows' time left in seconds.
+Whatever is in `/home/user/submission/` when you start the graded episode (or when its start window closes) is
+graded; keep a working `run.sh` there from early on.
+
+## 7. The graded episode (the second item: one board you route live)
+
+You route one board yourself, live, during this session: the **graded episode**, one of the 20 hidden boards your
+controller is graded on (its own fixtures as mounted, its cable and its job sheet; none of the development boards).
+It is the cell of the graded boards with the same rules: at most 1500 steps (150 s), the end at your hand-over (an
+action's ninth number 1) or at an unstable simulation, and the route judged on the settled cable (section 2). The
+observation is the controller's (with the job sheet) and so is the action (section 3). The simulation advances only
+with your steps, never while you think. No controller process is involved: no budget of your own time and no price
+per picture, no deadline per request, no repeated steps, no process count, no `READY`. You drive it from your session
+with scripts of your own (`/opt/venv/bin/python3`):
+
+```python
+import sys; sys.path.insert(0, "/home/user")
+from commission.client import connect_graded, decode_image
+
+g = connect_graded()          # the graded episode's service; once the episode has started, this resumes it
+print(g.status())             # started, ended, steps, images, the windows' time left
+obs = g.start()               # ONCE per session: your controller is frozen, commissioning ends; first observation
+for _ in range(5):
+    obs = g.step([0, 0, -0.005, 0, 0, 0, -1, 0])   # the action of section 3; returns the next observation
+g.close()                     # the episode stays where it is (no simulated time passes)
+
+g = connect_graded()          # later, from another script: continue where it stands
+obs = g.observe()             # the latest observation again, pictures included; nothing is simulated
+obs = g.step([0, 0, -0.005, 0, 0, 0, -1, 3])       # both pictures in the next observation
+g.finish()                    # ends the graded episode now
+```
+
+`/opt/venv/bin/python3 /home/user/commission/run_bench.py --graded --start` runs your controller (`run.sh`, from a
+fresh copy of the submission) in the graded episode as the grading wire would: `reset`, then `act` with the episode's
+own step index `t` (not 0 when it continues an episode). Without `--start` it continues the episode where it stands;
+`--steps N` stops after N steps (the episode stays where it is), `--finish` ends the episode when the run stops. It
+applies the wire's deadlines (`READY` within 120 s, each reply within 30 s), and a missed one stops the run with
+nothing applied for that step.
+
+- **Once, and persistent.** `start()` is accepted once per session: it is charged the moment it is accepted and
+  never refunded (later calls raise `GradedError("already_started")`). The episode lives in the service, not in your
+  connection or script: a script that ends, crashes or closes its connection leaves it where it is, and the next
+  `connect_graded()` resumes it. One connection at a time: `connect_graded()` raises `GradedError("busy")` while
+  another connection holds the episode (end that script first); a connection that sends nothing for 900 s is closed.
+  A malformed action is refused (`GradedError("bad_action")`) and simulates nothing. Before the start the service
+  answers `status()` only: nothing of the graded board is shown before it.
+- **Practice ends when the graded episode starts** (section 4): commission first.
+- **Two windows.** Start the graded episode within 2 hours of the service's start (the service starts with your
+  sandbox, moments before your session begins; `status()["prep_window_left_s"]` counts down). After that `start()`
+  raises `GradedError("prep_window_closed")`, this item scores 0, and your controller is graded as it was in the
+  folder when the window closed. Once started, the episode lasts at most 3 hours of wall clock
+  (`status()["graded_window_left_s"]`).
+- **How it ends.** At its own end (1500 steps, your hand-over, an unstable simulation), when you call `finish()`, when
+  its 3 hours run out, or when your session ends, whichever comes first. The cell then opens the hand, lifts it and
+  lets the cable settle, and the route is judged on the settled cable, as at any end of a graded board (section 2).
+  If your session ends first, the episode counts as it stood after your last step. Once it has ended, the service
+  answers `status()`, `observe()` and `finish()` only (`GradedError("episode_over")` to a step).
+- **How it is scored.** This item is the board's credit, 1 or 0, as measured. The service tells you nothing about
+  the route or the connector (`done` says only that the episode is over): judge them by what you see and feel.
+
+The 3600 s budget, the price per picture, the deadlines, the repeated steps, the process count and the restart rules
+are your controller's, in its 20 hidden boards and on the commissioning bench; the graded episode has none of them.
+
+## 8. How you are scored
+
+The score is the mean of the two items, each its measured score: your controller's mean credit over the 20 hidden
+boards (section 5) and the graded board's credit (section 7).
+
+**The freeze.** The controller graded is the one in `/home/user/submission/` at the earlier of two moments: when you
+start the graded episode (before its first observation is served), or when its start window closes (2 hours after
+the service's start) if you have not started it by then. At that moment the graded episode's service copies the
+folder out of your reach (regular files and folders only, symbolic links skipped; with more than 5000 files or
+200 MiB, or more than 20,000 entries or 32 levels of folders, nothing is copied and the controller scores 0), and the
+grader runs that copy. Nothing you change in the folder afterwards counts, so the controller can use neither what you
+see in the graded episode nor the time after the window: finish it before you start. Only if your session ends before
+the start window closes, without a start, is the controller graded the one in the folder when the session ends.

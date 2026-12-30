@@ -1,46 +1,8 @@
 {
- "metric": "void_search_score",
+ "metric": "dual_mode_score",
  "direction": "higher",
  "value": 1.0,
  "full_at": 0.95,
- "source": "the privileged reference's own measured value, not a published figure: the mean void_search_score of two full runs of tests/verify.py with the oracle submission (solution/solve.sh: operate.py and the oracle token; the cell's privileged reference_run, tests/reference/reference.py) on the 10 frozen hidden sites (tests/hidden/seeds.json, limits.json: time limit 1820 s); every final state equal bit for bit between the two runs and to the admission run of the selection (tests/hidden/selection.json): yes",
- "measured": {
-  "runs": [
-   "oracleA",
-   "oracleB"
-  ],
-  "void_search_score": [
-   1.0,
-   1.0
-  ],
-  "episode_scores": [
-   [
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
-   ],
-   [
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0,
-    1.0
-   ]
-  ],
-  "seeds_json_sha256": "af74174c8f0fe32f6143bc82c90b843f19d066667be8e0154d8fac8407f422f2",
-  "limits_json_sha256": "22f5bb0bc3fc4da098dbfc3da7201cf161a23f8b3f78642aa256f105f2344724"
- },
- "note": "reward = clamp(mean / value / full_at, 0, 1); value = the privileged reference's measured mean on the hidden set (two runs)"
+ "source": "the oracle's measured dual_mode_score, 1.0 = (program item 1.0 + live item 1.0) / 2: the program item is main's oracle submission frozen at the graded start, graded by main's grading on the 10 hidden sites (main's anchor_offline.json records 1.0 for it, every site 1.000); the live item is the privileged reference's S on the graded episode h07, measured 2026-12-03 in the task image (a local run of setup.sh, the graded episode's service and solution/solve.sh): 1.0; confirmed 2026-12-03 by ale validate validate-33e486b4 (engine 01de168, the dual mode at 4280bd94): untouched reward 0.0; oracle reward 1.0, reward_exact 1.0, dual_mode_score 1.0 (offline_measured 1.0: main's grading of the frozen oracle submission, 10 sites at 1.000, no episode run again; online_measured 1.0: h07, c1 = c2 = c3 = 1, F 1.0, 1134.18 s simulated)",
+ "note": "dual mode, scored as measured: reward = (the program item's void_search_score + the graded episode's score S) / 2, no item divided by an anchor; this file, anchor_offline.json (main's anchor.json, byte for byte) and anchor_online.json are the reference's review records (value = what the reference measured, full_at = main's share of it a re-validation must reach)"
 }

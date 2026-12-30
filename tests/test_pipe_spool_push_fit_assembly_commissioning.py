@@ -12,6 +12,14 @@ grader), environment/commission_service/ (the service) and solution/oracle/ (the
 
 Standard library only (the host-side suite has no numpy): the task's files are read as text and syntax trees; the
 maintainer tool that draws the benches is imported for its hash rules only (it imports nothing else at load time).
+
+DUAL MODE: main's program item and one live graded episode in one session and one verify (their
+own tests: test_pipe_spool_push_fit_assembly_dual_mode.py). Main's tests/verify.py lives on byte for byte as
+tests/offline_verify.py (the dual verify.py runs it for the program item): the checks of main's grader read it there
+(MAIN_VERIFY). Of the files frozen by the hidden set's selection only solution/solve.sh changed (DUAL_CHANGED: main's
+reference, then the play of the graded episode appended); the part before the appended block is main's file. The
+commissioning service closes when the graded episode starts (its status file gains `commissioning_closed`), the agent's
+home gains commission/run_graded.py, and the session is the 3-hour preparation window and the 3-hour graded window.
 """
 
 import ast
@@ -49,6 +57,12 @@ PRACTICE_SEEDS = [0x9E3779B97F4A7C15, 0xBF58476D1CE4E5B9, 0x94D049BB133111EB, 0x
 PAIRS = [([0.0, 1.0], [0.0, 1.0], False), ([0.0, 1.0], [0.0, 1.0 + 5e-5], False),
          ([0.0, 1.0], [0.0, 1.0 + 2e-4], True), ([0.0, 1.0], [0.0, 1.0, 2.0], False),
          ([0.0] * 9, [0.0] * 8 + [0.5], True), ([0.0] * 9, [0.0] * 7 + [0.5], False), ([], [], False)]
+
+
+#: main's verifier: tests/verify.py on main; in the dual mode it lives on byte for byte as tests/offline_verify.py
+MAIN_VERIFY = TASK / "tests/offline_verify.py"
+#: the frozen files the dual mode changed, and where its own part of each begins (the part before it is main's file)
+DUAL_CHANGED = {"solution/solve.sh": b"# Dual mode, for both items"}
 
 
 def constants(path, names):
@@ -588,7 +602,7 @@ class CommissioningService(unittest.TestCase):
         self.assertEqual(keys, {"id", "result", "error", "detail", "obs", "unit", "episode", "steps_left", "done",
                                 "ended", "closed", "window_steps", "steps_used", "resets", "reset_steps",
                                 "max_benches", "benches_open", "units", "episodes", "cams", "cycle_steps",
-                                "cycle_time_passed"})
+                                "cycle_time_passed", "commissioning_closed"})
 
     def test_every_bench_reply_says_whether_the_cycle_time_passed(self):
         """`reset`, `step`, `look` and `probe` answer with `cycle_time_passed`, as the instruction and the client say."""
@@ -765,13 +779,18 @@ class HiddenSet(unittest.TestCase):
         for lab in labels:
             self.assertRegex(lab, r"^s[0-9a-f]{6}$")
             self.assertNotIn(lab, units)
-        verify = (TASK / "tests/verify.py").read_text()
+        verify = MAIN_VERIFY.read_text()
         self.assertIn("labels=labels", verify)
 
     def test_the_frozen_hashes_are_the_files(self):
         rec = json.loads((HIDDEN / "episode_selection.json").read_text())
         for rel, digest in rec["frozen"].items():
+            if rel in DUAL_CHANGED:
+                data = (TASK / rel).read_bytes()
+                self.assertEqual(hashlib.sha256(data[:data.index(DUAL_CHANGED[rel])]).hexdigest(), digest, rel)
+                continue
             self.assertEqual(sha256(TASK / rel), digest, rel)
+        self.assertTrue(set(DUAL_CHANGED) <= set(rec["frozen"]))
 
 
 class Assets(unittest.TestCase):
@@ -815,8 +834,8 @@ class AgentSide(unittest.TestCase):
         files = sorted(p.relative_to(PAYLOAD).as_posix() for p in PAYLOAD.rglob("*")
                        if p.is_file() and "__pycache__" not in p.parts)
         self.assertEqual(files, ["NOTICE.md", "bench_units.json", "commission/__init__.py", "commission/client.py",
-                                 "commission/run_bench.py", "helpers/wire_skeleton.py", "session_time.sh",
-                                 "task_card.md"])
+                                 "commission/run_bench.py", "commission/run_graded.py", "helpers/wire_skeleton.py",
+                                 "session_time.sh", "task_card.md"])
         for rel in files:
             text = (PAYLOAD / rel).read_text().replace("bench_units.json", "")
             for word in ("import mujoco", "MjSpec", "MjModel", "mj_step", "SpoolEnv", "spool_sim", "spool_env",
@@ -845,7 +864,8 @@ class AgentSide(unittest.TestCase):
         script = (PAYLOAD / "session_time.sh").read_text()
         limit = int(re.search(r"^LIMIT_MIN=(\d+)$", script, re.M).group(1))
         self.assertEqual(limit * 60, timeout)
-        self.assertIn("3-hour session", script)
+        self.assertIn("the 3-hour preparation window", script)
+        self.assertIn("the 6-hour session", script)
         self.assertEqual(re.search(r"^STAMP=(\S+)$", script, re.M).group(1), "/run/session/start")
         setup = (TASK / "environment/setup/setup.sh").read_text()
         for line in ("install -d -o root -g root -m 755 /run/session", "date -u +%s > /run/session/start",

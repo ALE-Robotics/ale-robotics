@@ -1,0 +1,8 @@
+{
+ "metric": "mean_row_yield",
+ "direction": "higher",
+ "value": 1.0,
+ "full_at": 0.98,
+ "source": "Full reference on the fixed rows at 0d40f904 with engine 43abab50, run validate-88738797. All six units earned full credit. The same reference with compact JSON replies reproduced all six credits in validate-2f6531a2.",
+ "note": "The reward is mean_row_yield when the response check passes and zero otherwise. The validation line is 1.0 × 0.98 = 0.98 because the fixed-set scores repeated to four decimal places. This line affects reference review only."
+}

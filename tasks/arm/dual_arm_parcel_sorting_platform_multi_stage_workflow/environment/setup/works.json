@@ -1,0 +1,175 @@
+{
+ "accounts": {
+  "agent": "user",
+  "child": "msparse",
+  "service": "msworks"
+ },
+ "assets": {
+  "cell_arm_model": "/opt/msworks-assets/panda"
+ },
+ "child_env": {
+  "LP_NUM_THREADS": "4",
+  "MALLOC_ARENA_MAX": "2",
+  "MKL_NUM_THREADS": "1",
+  "MUJOCO_GL": "osmesa",
+  "NPY_DISABLE_CPU_FEATURES": "AVX512F AVX512CD AVX512_KNL AVX512_KNM AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL",
+  "NUMEXPR_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_CORETYPE": "Haswell",
+  "OPENBLAS_L2_SIZE": "256",
+  "OPENBLAS_NUM_THREADS": "1",
+  "OPENCV_FOR_THREADS_NUM": "1",
+  "PYOPENGL_PLATFORM": "osmesa",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "VECLIB_MAXIMUM_THREADS": "1",
+  "VK_DRIVER_FILES": "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+  "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+ },
+ "child_programs": [
+  null
+ ],
+ "close_margin_s": 900,
+ "facilities": [
+  {
+   "module": "mscell.gate03",
+   "name": "cell",
+   "socket": "cell.sock",
+   "stages": [
+    3
+   ]
+  },
+  {
+   "module": "msplant.facility",
+   "name": "bench",
+   "socket": "bench.sock",
+   "stages": [
+    4,
+    5
+   ]
+  },
+  {
+   "module": "msstation.gate07",
+   "name": "site",
+   "socket": "site.sock",
+   "stages": [
+    7
+   ]
+  },
+  {
+   "module": "mscell.practice",
+   "name": "practice",
+   "practice": true,
+   "socket": "practice.sock",
+   "stages": [
+    3
+   ]
+  }
+ ],
+ "format": "ms-works-config/1",
+ "live_min_left_s": 10800,
+ "paths": {
+  "child_root": "/var/lib/msworks-child",
+  "handin": "/home/user/handin",
+  "hidden_copy": "/var/lib/msworks-hidden",
+  "hidden_dir": "hidden",
+  "run_dir": "/run/msworks",
+  "secret_file": "secret.hex",
+  "snap_work": "/var/lib/msworks-work",
+  "state_dir": "/var/lib/msworks",
+  "works": "/home/user/works"
+ },
+ "plugin_path": [
+  "/opt/msworks"
+ ],
+ "python": "/opt/venv/bin/python3",
+ "score": {
+  "deployment_weight": 0.5,
+  "q_tolerance": 0.02
+ },
+ "session_s": 86400,
+ "stages": [
+  {
+   "attempts": 40,
+   "charge": "submit",
+   "feedback": "published",
+   "key": "requirements",
+   "module": "mskit.review01",
+   "n": 1,
+   "title": "Requirements and actuator sizing"
+  },
+  {
+   "attempts": 40,
+   "charge": "submit",
+   "charge_next_on_pass": true,
+   "feedback": "published",
+   "key": "hardware-design",
+   "max_passes": 3,
+   "module": "mskit.review02",
+   "n": 2,
+   "title": "Hardware design release"
+  },
+  {
+   "attempts": 3,
+   "charge": "kit",
+   "facility": "cell",
+   "feedback": "hidden",
+   "key": "assembly",
+   "modes": [
+    "live"
+   ],
+   "module": "mscell.gate03",
+   "n": 3,
+   "practice": {
+    "facility": "practice",
+    "frames": 5400,
+    "kits": 24,
+    "run_frames": 900,
+    "run_sim_s": 1800.0,
+    "sim_s": 10800.0
+   },
+   "title": "Assembly of the kit"
+  },
+  {
+   "attempts": 3,
+   "charge": "submit",
+   "facility": "bench",
+   "feedback": "hidden",
+   "key": "robot-description",
+   "module": "msplant.gate04",
+   "n": 4,
+   "title": "Robot description"
+  },
+  {
+   "attempts": 3,
+   "charge": "facility",
+   "facility": "bench",
+   "feedback": "hidden",
+   "key": "control",
+   "module": "msplant.gate05",
+   "n": 5,
+   "title": "Controller"
+  },
+  {
+   "attempts": 3,
+   "charge": "submit",
+   "feedback": "hidden",
+   "key": "environment",
+   "module": "mstwin.gate06",
+   "n": 6,
+   "title": "Simulation twin of the station"
+  },
+  {
+   "attempts": 1,
+   "charge": "mode",
+   "deployment": true,
+   "facility": "site",
+   "feedback": "hidden",
+   "key": "behavior",
+   "module": "msstation.gate07",
+   "n": 7,
+   "pass_at": 0.5,
+   "title": "Deployment at the station"
+  }
+ ],
+ "task": "dual_arm_parcel_sorting_platform_multi_stage_workflow"
+}
