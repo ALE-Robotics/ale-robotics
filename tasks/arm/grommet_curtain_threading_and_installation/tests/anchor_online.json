@@ -1,7 +1,7 @@
 {
   "metric": "curtain_installation",
   "direction": "higher",
-  "value": null,
+  "value": 0.19999999999999998,
   "full_at": 0.9,
-  "source": "Pending clean RTX 4090 dual-mode measurement of the online graded episode."
+  "source": "Measured on clean RTX 4090 dual-mode validate-fb63970d (commit 0b1456f9b346, privileged reference playing the live graded episode through /run/curtain-graded/graded.sock, 3107 steps, 2/6 eyelets threaded after 40-step passive settle)."
 }
