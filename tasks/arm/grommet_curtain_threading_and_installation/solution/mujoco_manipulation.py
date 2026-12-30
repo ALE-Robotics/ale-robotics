@@ -1034,7 +1034,7 @@ class Manipulate:
                     break
                 tries = attempts.get(first_missing, 0)
                 if tries >= 3:
-                    if self.threaded_prefix() > 0:
+                    if self.threaded_prefix() > 0 and self.fb[11] < 0.04 and self.rod[:, 2].mean() > 0.020:
                         try:
                             yield from self.lay()
                         except Exception:
