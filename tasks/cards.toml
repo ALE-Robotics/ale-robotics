@@ -604,3 +604,9 @@ title = "Kit moving parts into tight pockets off a belt"
 summary = "A Franka Panda picks parts from a moving belt under command latency, turns over the ones lying upside down, and presses each into its keyed kit pocket by wrist force, on a station that never waits."
 platforms = ["arm"]
 stages = ["behavior"]
+
+[falling_part_catch_mobile_dual_arm]
+title = "Catch falling rods in mid-air with an R1Pro"
+summary = "Program a mobile dual-arm robot to catch rods that drop without warning from a ten-place overhead rack, seeing them only through late camera frames, and put them in a tote."
+platforms = ["arm"]
+stages = ["behavior"]
