@@ -55,19 +55,29 @@ def main():
                 if t != last_t:
                     if calls:
                         if len(calls) == 1:
-                            prev_p, orc = calls[0]
-                        elif prev_p is not None:
-                            prev_p, orc = min(calls, key=lambda c: float(np.linalg.norm(c[0] - prev_p)))
+                            prev_p, orc = calls[0][0], calls[0][1]
                         else:
-                            prev_p, orc = min(calls, key=lambda c: float(np.linalg.norm(c[0] - p_arr)))
+                            real_calls = [c for c in calls if c[2]]
+                            if real_calls:
+                                prev_p, orc = real_calls[0][0], real_calls[0][1]
+                            elif prev_p is not None:
+                                best_c = min(calls, key=lambda c: float(np.linalg.norm(c[0] - prev_p)) + float(np.linalg.norm(c[0] - p_arr)))
+                                prev_p, orc = best_c[0], best_c[1]
+                            else:
+                                best_c = min(calls, key=lambda c: float(np.linalg.norm(c[0] - p_arr)))
+                                prev_p, orc = best_c[0], best_c[1]
                     snap = _clone_oracle(orc)
+                    is_real = ("proprio" in tr and len(tr["proprio"]) == len(p_arr)
+                               and float(np.max(np.abs(np.asarray(tr["proprio"], float) - p_arr))) < 1e-9)
                     row = [float(v) for v in orc.act({"proprio": p_arr}, tr)]
-                    calls = [(p_arr, orc)]
+                    calls = [(p_arr, orc, is_real)]
                     last_t = t
                 else:
                     orc_alt = _clone_oracle(snap)
+                    is_real = ("proprio" in tr and len(tr["proprio"]) == len(p_arr)
+                               and float(np.max(np.abs(np.asarray(tr["proprio"], float) - p_arr))) < 1e-9)
                     row = [float(v) for v in orc_alt.act({"proprio": p_arr}, tr)]
-                    calls.append((p_arr, orc_alt))
+                    calls.append((p_arr, orc_alt, is_real))
             out = {"action": row + [0.0, 0.0, 0.0]}
         else:
             print(json.dumps({"ok": True}), flush=True)
