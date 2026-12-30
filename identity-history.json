@@ -780,6 +780,12 @@
     "spec_hash": "sha256:d8f6e90a256b63d232cb905d44d883be27d3013fb9b74ed928967f7c796d8f11"
   },
   {
+    "content_digest": "sha256:c7fdd694b841ed0e056c6674269d1f43ec0d37db6958c3f75676597ba10de870",
+    "since": "2026-12-30T18:27:50Z",
+    "slug": "falling_part_catch_mobile_dual_arm",
+    "spec_hash": "sha256:60ffc606af6cce30cc22aa0c2425a5eacbf186a7cdc8527d4f712f216da0e10f"
+  },
+  {
     "content_digest": "sha256:9391097c8e4c10bc2120282210eb44ad973b400d39049463a7dc531ca162b857",
     "since": "2026-12-03T05:07:18Z",
     "slug": "fault_adaptive_spacecraft_docking",
