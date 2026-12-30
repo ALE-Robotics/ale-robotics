@@ -319,7 +319,6 @@ def _run_main(config, anchor, meta, rng, deadline):
                 OPENBLAS_NUM_THREADS="1",
                 OMP_NUM_THREADS="1",
                 OPENBLAS_CORETYPE="Haswell",
-                NPY_DISABLE_CPU_FEATURES="X86_V4 AVX512_ICL AVX512_SPR",
             )
             s = None
             last_sim_err = None
