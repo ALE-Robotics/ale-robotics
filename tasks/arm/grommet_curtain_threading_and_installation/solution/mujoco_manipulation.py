@@ -1034,6 +1034,11 @@ class Manipulate:
                     break
                 tries = attempts.get(first_missing, 0)
                 if tries >= 3:
+                    if self.threaded_prefix() > 0:
+                        try:
+                            yield from self.lay()
+                        except Exception:
+                            pass
                     raise ManipulationError(f"Could not retain ring {first_missing + 1}: {failure}")
                 attempts[first_missing] = tries + 1
                 try:
