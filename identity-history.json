@@ -396,6 +396,12 @@
     "spec_hash": "sha256:6150e869f30239af8af4779cf3cd6038fab179baa8b36e4bc0fbcca90c17b80a"
   },
   {
+    "content_digest": "sha256:d851bcadab117f3623a36fbe83c4d078b84f414e44f1b127f158f2a9a4937a14",
+    "since": "2026-12-31T00:07:43Z",
+    "slug": "chute_realtime_bimanual_tracking",
+    "spec_hash": "sha256:49d65afe25cf86734a800fd7d6c8d67a0c012924a866bdf131661a7cd06af831"
+  },
+  {
     "content_digest": "sha256:5d0c146b52c796eef0a0cd2e008e3d3670bea5991ec6af39df50c72cb62754b6",
     "since": "2026-12-03T05:07:18Z",
     "slug": "cloth_material_id_from_video",
