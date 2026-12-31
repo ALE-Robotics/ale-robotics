@@ -14,7 +14,7 @@
     "curtain_session.py": "fd55d9eb8ad614eb1b5c0c83b66a43fab8051b2bbae8fea87241be645fa650ba",
     "eval_scene.py": "0fbb73e624349092513a345b9b4113ecc4245fa891a8874ca0701ac4d7f9dfd3",
     "curtain_scoring.py": "9532ca6c5c7e7edffeacd0a9a9e6f18e77c3474f78cd0c796472b37b76d538fa",
-    "grader_config.json": "db27714b950c120a04a9bef0ad4f6c178e52af42ba6129b2d277fbecb585dfd3"
+    "grader_config.json": "501a63274f928afe66d543714e1c1e51df89afe5e8a95905cb910bd05c35fed2"
   },
   "calls_log_cap_bytes": 33554432,
   "snapshot_max_bytes": 62914560,

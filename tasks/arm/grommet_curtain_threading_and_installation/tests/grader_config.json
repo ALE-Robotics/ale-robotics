@@ -4,7 +4,7 @@
   "settle_steps": 40,
   "probe_rate": 0.005,
   "probe_pass_fraction": 0.1,
-  "verifier_deadline_s": 8400,
-  "episode_wall_budget_s": 4000,
+  "verifier_deadline_s": 15000,
+  "episode_wall_budget_s": 7200,
   "controller_wall_budget_s": 1800
 }

@@ -19,7 +19,7 @@ network_mode = "no-network"
 
 [verifier]
 environment_mode = "separate"
-timeout_sec = 9600
+timeout_sec = 16200
 
 [verifier.environment]
 cpus = 8

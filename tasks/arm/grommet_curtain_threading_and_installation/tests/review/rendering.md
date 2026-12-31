@@ -37,7 +37,12 @@
     `left_wrist_d405_rgb` (`424x240`) `91.2 ms`, `right_wrist_d405_rgb` (`424x240`) `73.4 ms`,
     `agent_global` (`960x720`) `358.4 ms` (`0.611 s` all 4 cameras combined).
   - Steady-state 4-camera combined on 8 CPUs (`LP_NUM_THREADS=8`, matching `task.toml`):
-    `531.5 ms` (`616.0 ms` under the graded service's `AF_UNIX`-only `seccomp` filter).
+    `531.5 ms` (`616.0 ms` under the graded service's `AF_UNIX`-only `seccomp` filter);
+    end-to-end offline step time (physics + Filament RGB + EGL depth + PNG) `0.842 s/step`
+    (`3,171 s` for 3,765 steps).
+  - Verifier timeout re-sizing from measured Filament step time: `episode_wall_budget_s`
+    raised `4000 -> 7200 s` (covers both reference episodes and a 7,200-step submission),
+    `verifier_deadline_s` `8400 -> 15000 s`, `[verifier].timeout_sec` `9600 -> 16200 s`.
   - Peak RSS: `1.87 GB` (well within `32768 MB` container memory limit).
 
 ## Hidden-Set Amendment
