@@ -1,0 +1,8 @@
+{
+  "metric": "mean_episode_credit",
+  "direction": "higher",
+  "value": 1.0,
+  "full_at": 0.98,
+  "source": "Measured on the fixed panel at e472d2ddbd5b961d8b7ae487f392ae121ef2fed1 by validate-45e1a923. The untouched task measured zero and the authenticated reference measured 1.0.",
+  "note": "The mean episode credit was 1.0 across twelve episodes. Admission required three full credits on the wire per selected episode. A repeatability allowance of two percent gives 1.0 times 0.98. With no other loss, one missed bowl gives 35/36 and fails review. The metric itself is the reward."
+}

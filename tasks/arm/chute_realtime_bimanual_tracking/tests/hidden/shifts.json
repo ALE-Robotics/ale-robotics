@@ -1,0 +1,12 @@
+{
+  "salt": 7203573495267598004,
+  "seeds": [
+    4477190556687995937,
+    2736467066724873551,
+    5455137094866839487,
+    8652869615691075892,
+    5593229866570098363,
+    2299323688288018176
+  ],
+  "note": "Six OS-entropy 63-bit hidden shift seeds with a 63-bit domain salt, drawn once with secrets.randbits(63) without filtering or cherry-picking."
+}

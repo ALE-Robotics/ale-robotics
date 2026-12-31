@@ -59,6 +59,10 @@ RUN env -u DISPLAY python3 -c "import mujoco._render_filament as F, mujoco.exper
 
 # The practice ground's own account (the service below is readable by it only).
 RUN useradd --system --no-create-home --home-dir /opt/voidcell-practice --shell /usr/sbin/nologin voidcell
+# Dual mode: the graded episode's service (environment/setup/online/graded_service.py, started by
+# environment/setup/setup.sh) serves the agent's one graded episode as its own account, never root, never the agent,
+# and not `voidcell`, whose service answers the agent's practice episodes.
+RUN useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin voidgrade
 
 # The declared artifact path must exist even when nobody works (the engine captures declared artifacts after every
 # episode, untouched validation passes included).

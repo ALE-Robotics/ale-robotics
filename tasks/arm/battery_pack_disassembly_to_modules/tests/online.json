@@ -1,0 +1,17 @@
+{
+  "format": "arb-online-record/1",
+  "task": "battery_pack_disassembly_to_modules",
+  "episode": "graded-pack-1",
+  "seed_sha256": "79093639a91b5fdc8228385e872b679249b938d14ddccb59d5435f6a1196a589",
+  "index": 1,
+  "record": "/var/lib/arb-online/record.json",
+  "prep_s": 7200,
+  "graded_s": 10800,
+  "draw": {
+    "source": "tests/hidden/packs.json",
+    "source_sha256": "21b0570ced22f315a5a1348964602ef86209694b0302e901712f89307c2345b3",
+    "count": 6,
+    "method": "One uniformly random zero-based index using secrets.randbelow, fixed for all attempts.",
+    "drawn_utc": "2026-12-26T09:14:28+00:00"
+  }
+}

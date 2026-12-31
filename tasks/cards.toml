@@ -11,9 +11,33 @@
 #
 # scripts/task_cards.py checks every card (CI); docs/task-cards.md has the rules.
 
+[accessory_drive_belt_installation]
+title = "Fit an engine's accessory belt with two Pandas"
+summary = "Two Franka Pandas must route a poly-V belt round an engine's accessory drive and its automatic tensioner, by camera and force, on engines they meet for the first time."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[accessory_drive_belt_installation_backside_idler]
+title = "Fit a belt past a backside idler with two Pandas"
+summary = "Two Franka Pandas must route a poly-V belt under a backside idler and round a slack-side automatic tensioner, by camera and force, on engines they meet for the first time."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[arm_accuracy_calibration_with_touch_probe]
+title = "Calibrate six arms with a touch probe"
+summary = "Use probe and camera measurements to predict tool and camera positions and program each arm to reach eight bores when cold, when warm and after service."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [arm_hidden_mechanism_box]
 title = "Open puzzle boxes with hidden interlocks"
 summary = "A Franka Panda must open four wooden puzzle boxes whose lids are held by hidden interlocks, learning each mechanism through a limited number of lab trials."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[arm_motion_guardrail]
+title = "Guard an LLM-planned arm from a wrist camera"
+summary = "A safety layer between an unchecked task planner and a UR5e must let the pick-and-place job through while a person reaches into the cell, judged on depth images alone."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -41,6 +65,12 @@ summary = "Two fixed Franka Pandas replace a cabinet door on loose-pin hinges: a
 platforms = ["arm"]
 stages = ["behavior"]
 
+[chute_realtime_bimanual_tracking]
+title = "Take moving parts off a chute with an R1Pro"
+summary = "Program a mobile dual-arm robot to take 20 different parts off a chute while they accelerate past, seeing them only through late camera frames, and put them in a tote."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [grommet_curtain_threading_and_installation]
 title = "Hang a curtain with a Mobile FR3 Duo"
 summary = "A Mobile FR3 Duo threads a rod through six alternating curtain eyelets on the floor, then lifts the assembly onto two window brackets using RGB-D cameras and robot state."
@@ -65,6 +95,12 @@ summary = "A fixed dual-arm robot must turn each rigid or soft parcel on a movin
 platforms = ["arm"]
 stages = ["behavior"]
 
+[dual_arm_parcel_sorting_platform_multi_stage_workflow]
+title = "Design, build and deploy a dual-arm parcel robot"
+summary = "Size, design, assemble, describe, control and simulate a dual-arm robot of your own from a customer's requirements, then deploy it to turn parcels label-up at a sorting station."
+platforms = ["arm"]
+stages = ["end-to-end"]
+
 [cable_routing_through_clips]
 title = "Route a cable on a harness board with a Panda"
 summary = "A Franka Panda must route a cable through the clips and round the posts of a harness board from two cameras and a wrist force sensor, on boards it has never seen, without overloading the connector."
@@ -74,6 +110,12 @@ stages = ["behavior"]
 [grocery_shelf_restocking]
 title = "Restock a grocery shelf with a lifted Panda"
 summary = "A Franka Panda on a vertical lift restocks a three-shelf bay from a nearly full tote, reading tiny date codes to rotate the stock oldest-first and facing each lane, from cameras and wrist force."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[hotpot_serving]
+title = "Cook and serve hotpot with two arms"
+summary = "Write a controller for two Panda arms to cook ingredients and serve three bowls with the ordered contents and broth volumes while avoiding spills."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -98,6 +140,12 @@ stages = ["behavior"]
 [longtail_manipulation_recovery]
 title = "Rescue failed kitchen jobs with a mobile Panda"
 summary = "Write the fallback controller of a mobile Panda: from the exact states where a learned policy failed its kitchen jobs, finish them from the robot's cameras, joint readings and wrist force."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[mixed_box_palletizing]
+title = "Palletize mixed cartons as they arrive"
+summary = "Write a controller for a vacuum-gripper arm that stacks incoming cartons so every carton in each order survives handling and a final tilt test."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -173,9 +221,33 @@ summary = "Write the MJCF of a customised six-servo desktop arm from one photo s
 platforms = ["arm"]
 stages = ["robot-description"]
 
+[server_hot_swap_maintenance]
+title = "Replace a failed drive and fan with two arms"
+summary = "Write a controller for two Franka Pandas to identify a failed drive and fan by their lights and replace both without interrupting cooling or disturbing healthy drives."
+platforms = ["arm"]
+stages = ["behavior"]
+
 [shoe_lacing_and_boxing]
 title = "Lace and box sneakers with two arms"
 summary = "Lace pairs of children's sneakers criss-cross, box them and send them on with a two-arm cell that is seen only through its cameras."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[hazmat_room_search_and_containment]
+title = "Move hazardous carriers to a store with a Panda"
+summary = "Find two or three spill-prone carriers hidden in a lab with a mobile Panda, move them to a store across the yard and put each into the vessel of its class; a trolley stands ready."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[yam_multi_object_precision_tossing]
+title = "Toss parts into place with two YAM arms"
+summary = "Program two YAM arms to use four RGB-D views to grasp and throw thirteen pieces into matching bins, onto posts and into fitted receivers."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[toy_car_assembly_from_manual]
+title = "Build a wooden toy car with a Panda"
+summary = "Program a Franka Panda to read a picture manual, select matching parts from mixed kits and assemble a wooden car that rolls on all four wheels."
 platforms = ["arm"]
 stages = ["behavior"]
 
@@ -251,11 +323,23 @@ summary = "Write, from the documents alone, the grip controller with which a fou
 platforms = ["hand"]
 stages = ["control"]
 
+[tactile_inhand_reorientation_unknown_mass]
+title = "Reorient unseen parts in a tactile hand"
+summary = "Program a 16-DoF LEAP hand to turn small machined parts — each with its own hidden mass and friction — through four target orientations in the cup, from fingertip tactile pads and a wrist camera."
+platforms = ["hand"]
+stages = ["behavior"]
+
 [dexterous_hand_robot_description_from_photos]
 title = "Write the MuJoCo model of a four-digit hand"
 summary = "Write the MJCF and calibration file of one as-built four-digit robot hand from eleven photographs and its servo read-outs, so that pinches planned on the model land on the real hand."
 platforms = ["hand"]
 stages = ["robot-description"]
+
+[dexterous_tool_catch_and_regrasp]
+title = "Catch and regrasp tools with an Allegro hand"
+summary = "Program an Allegro hand on a Panda arm to catch four kinds of tools and shift each into the requested grip with its working end up."
+platforms = ["hand"]
+stages = ["behavior"]
 
 [hot3d_sharpa_retarget]
 title = "Retarget human hand motion to robot hands"
@@ -263,9 +347,21 @@ summary = "Turn clips of people moving objects with both hands into joint target
 platforms = ["hand"]
 stages = ["behavior"]
 
+[coal_heading_gas_discharge_and_power_restoration]
+title = "Restore ventilation and power in a mine"
+summary = "Program a Unitree G1 to investigate a stopped fan, restore ventilation, survey gas levels and bring a simulated mine heading back into service."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
 [furniture_assembly_from_drawings]
 title = "Assemble a bookcase with two humanoids"
 summary = "Program two Unitree G1 humanoids to build a flat-pack bookcase exactly as its drawings show and stand it where the floor plan says."
+platforms = ["humanoid"]
+stages = ["behavior"]
+
+[gpu_cluster_break_fix_shift]
+title = "Repair GPU servers on a night shift"
+summary = "Program a Unitree G1 to diagnose faults, repair servers and optical links, and document its work while a training cluster stays online."
 platforms = ["humanoid"]
 stages = ["behavior"]
 
@@ -298,6 +394,12 @@ title = "Write a humanoid's model and calibration"
 summary = "Correct the maker's model file of a 25-actuator humanoid to one unit as crated and write its calibration, from the unit's build and calibration records, the maker's design and the lab's notes."
 platforms = ["humanoid"]
 stages = ["robot-description"]
+
+[restaurant_bussing_during_service]
+title = "Clear and reset tables during lunch service"
+summary = "Program a Unitree G1 to clear tables as diners leave, clean spills, set places and deliver used dishes to the kitchen without disturbing guests."
+platforms = ["humanoid"]
+stages = ["behavior"]
 
 [quadruped_cad_design_from_photos]
 title = "Model a quadruped in CAD"
@@ -383,6 +485,24 @@ summary = "Write the autonomous program of a cabin free-flyer that finds a block
 platforms = ["space"]
 stages = ["behavior"]
 
+[satellite_servicing_refuel]
+title = "Capture and refuel a tumbling satellite"
+summary = "Write a controller for a free-floating spacecraft to capture a tumbling satellite, open its fuel port, transfer fuel and reseat both caps without damaging the seals."
+platforms = ["space"]
+stages = ["behavior"]
+
+[cable_driven_wrist_compensation]
+title = "Compensate a surgical robot's cable-driven wrist"
+summary = "Write a program that calibrates each newly mounted dVRK needle driver from its endoscope video and motor log, then sends the motor commands that put its jaw tips where asked."
+platforms = ["surgical"]
+stages = ["control"]
+
+[endoscope_camera_assistance_from_video]
+title = "Hold a laparoscope by video alone"
+summary = "Write the controller of a four-joint camera holder that keeps a surgeon's instruments in a usable view through recorded procedures, from the endoscope's video and its own joints alone."
+platforms = ["surgical"]
+stages = ["behavior"]
+
 [hazard_bay_build]
 title = "Rebuild a hazard bay, design and run its fleet"
 summary = "Rebuild a plant's hazard bay in Isaac Sim from photos, design a fleet of flying and ground robots from a catalog, and program it through the job."
@@ -449,6 +569,12 @@ summary = "Evaluate eight bids for an inspection ROV at a cold, deep reservoir i
 platforms = ["underwater"]
 stages = ["requirements"]
 
+[rov_seabed_artifact_excavation]
+title = "Excavate fragile artifacts with an ROV"
+summary = "Write a controller for a two-arm underwater vehicle to uncover buried ceramics in drifting silt and place every find intact in its basket."
+platforms = ["underwater"]
+stages = ["behavior"]
+
 [rov_subsea_manifold_leak_isolation]
 title = "Isolate a subsea manifold leak with an ROV"
 summary = "Program an inspection ROV to find a subsea manifold by sonar, trace the gas plume to the leaking branch, close its valves by rolling the vehicle and latch a hot stab."
@@ -460,3 +586,39 @@ title = "Calibrate a warehouse robot's sensors from logs"
 summary = "Write a program that recovers a warehouse robot's camera and IMU mounts, sensor clocks and IMU biases from its driving logs, and flags faulty stretches, on robots it has never seen."
 platforms = ["ground"]
 stages = ["robot-description"]
+
+[battery_pack_disassembly_to_modules]
+title = "Take a battery pack apart to module level"
+summary = "Program a UR20 cell with a nutrunner and a gripper to take hybrid battery packs apart to module level, reading every fastener's place, head and state from RGB-D cameras and the nutrunner's torque."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[greenhouse_truss_tomato_harvesting]
+title = "Harvest truss tomatoes from a greenhouse row"
+summary = "A UR20 on a rail cart finds the ripe trusses of a greenhouse tomato row behind leaves, cuts each thin peduncle with a narrow cutter-gripper and lays them in crates, from cameras and gripper readings."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[workzone_lane_map_update]
+title = "Update a lane map through roadworks"
+summary = "Reconstruct drivable lane connections and centerlines from overlapping inspection images of temporary roadworks."
+platforms = ["ground"]
+stages = ["environment"]
+
+[quadruped_morphology_for_terrain]
+title = "Design a quadruped's body for rough terrain"
+summary = "Choose a quadruped's body, actuators, leg lengths and feet from a parts catalog and write its robot description, so a fixed gait crosses steps, ramps, rubble and pipes within budget and mass limits."
+platforms = ["quadruped"]
+stages = ["hardware-design"]
+
+[conveyor_precision_kitting]
+title = "Kit moving parts into tight pockets off a belt"
+summary = "A Franka Panda picks parts from a moving belt under command latency, turns over the ones lying upside down, and presses each into its keyed kit pocket by wrist force, on a station that never waits."
+platforms = ["arm"]
+stages = ["behavior"]
+
+[falling_part_catch_mobile_dual_arm]
+title = "Catch falling rods in mid-air with an R1Pro"
+summary = "Program a mobile dual-arm robot to catch rods that drop without warning from a ten-place overhead rack, seeing them only through late camera frames, and put them in a tote."
+platforms = ["arm"]
+stages = ["behavior"]

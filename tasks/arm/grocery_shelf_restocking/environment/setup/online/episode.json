@@ -1,0 +1,249 @@
+{
+ "note": "the dual mode's graded episode, read by graded_service.py's worker only (as root, before it drops privileges; /opt/ale/setup is root-only while the agent works). It is entry 9 (0-based) of the offline grader's fixed hidden set (tests/hidden/episodes.json: 12 episodes, 2 on each of the 6 hidden units, in the grader's order), drawn once on 2026-12-03T15:45:37Z with OS entropy (secrets.randbelow(12) -> index 9); the same episode serves every model. unit is that entry's hidden unit as tests/units.json holds it (the bay's design and its six SKUs), seed its 64-bit seed, unchanged. seed_sha256 = sha256 of the seed's decimal string (tests/online.json holds it for the verifier's cross-check); oracle_token_sha256 = tests/hidden/oracle_token.sha256 (the reference solution's token).",
+ "episode": "ep09",
+ "index": 9,
+ "unit_id": "u2",
+ "unit": {
+  "shelves": [
+   {
+    "board": 0.2944,
+    "headroom": 0.5271,
+    "skus": [
+     "bottle0a",
+     "bottle0b"
+    ]
+   },
+   {
+    "board": 0.8415,
+    "headroom": 0.5213,
+    "skus": [
+     "bottle1a",
+     "bottle1b"
+    ]
+   },
+   {
+    "board": 1.3828,
+    "headroom": 0.4569,
+    "skus": [
+     "box2a",
+     "box2b"
+    ]
+   }
+  ],
+  "skus": {
+   "bottle0a": {
+    "kind": "cyl",
+    "size": [
+     0.0314,
+     0.0893
+    ],
+    "mass": 0.503,
+    "rgba": [
+     0.75,
+     0.1,
+     0.12,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.55,
+      0.4,
+      0.25
+     ],
+     "logo": [
+      0.8,
+      0.3,
+      0.5
+     ],
+     "logo_shape": "disc",
+     "logo_z": -0.245,
+     "band_h": 0.29,
+     "cap": [
+      0.2,
+      0.25,
+      0.3
+     ]
+    }
+   },
+   "bottle0b": {
+    "kind": "cyl",
+    "size": [
+     0.0302,
+     0.0893
+    ],
+    "mass": 0.456,
+    "rgba": [
+     0.55,
+     0.4,
+     0.25,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.85,
+      0.65,
+      0.2
+     ],
+     "logo": [
+      0.45,
+      0.65,
+      0.15
+     ],
+     "logo_shape": "disc",
+     "logo_z": -0.065,
+     "band_h": 0.346,
+     "cap": [
+      0.6,
+      0.3,
+      0.7
+     ]
+    }
+   },
+   "bottle1a": {
+    "kind": "cyl",
+    "size": [
+     0.0332,
+     0.0893
+    ],
+    "mass": 0.599,
+    "rgba": [
+     0.35,
+     0.35,
+     0.8,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.92,
+      0.92,
+      0.88
+     ],
+     "logo": [
+      0.3,
+      0.7,
+      0.3
+     ],
+     "logo_shape": "disc",
+     "logo_z": 0.01,
+     "band_h": 0.345,
+     "cap": [
+      0.95,
+      0.45,
+      0.1
+     ]
+    }
+   },
+   "bottle1b": {
+    "kind": "cyl",
+    "size": [
+     0.0334,
+     0.0893
+    ],
+    "mass": 0.46,
+    "rgba": [
+     0.9,
+     0.85,
+     0.3,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.92,
+      0.92,
+      0.88
+     ],
+     "logo": [
+      0.35,
+      0.35,
+      0.8
+     ],
+     "logo_shape": "disc",
+     "logo_z": -0.159,
+     "band_h": 0.244,
+     "cap": [
+      0.92,
+      0.92,
+      0.88
+     ]
+    }
+   },
+   "box2a": {
+    "kind": "box",
+    "size": [
+     0.0244,
+     0.035,
+     0.0659
+    ],
+    "mass": 0.268,
+    "rgba": [
+     0.3,
+     0.7,
+     0.3,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.85,
+      0.65,
+      0.2
+     ],
+     "logo": [
+      0.35,
+      0.35,
+      0.8
+     ],
+     "logo_shape": "disc",
+     "logo_z": 0.032,
+     "band_h": 0.258,
+     "cap": [
+      0.55,
+      0.4,
+      0.25
+     ]
+    }
+   },
+   "box2b": {
+    "kind": "box",
+    "size": [
+     0.0247,
+     0.035,
+     0.0659
+    ],
+    "mass": 0.28,
+    "rgba": [
+     0.3,
+     0.7,
+     0.3,
+     1.0
+    ],
+    "look": {
+     "band": [
+      0.8,
+      0.3,
+      0.5
+     ],
+     "logo": [
+      0.92,
+      0.92,
+      0.88
+     ],
+     "logo_shape": "disc",
+     "logo_z": -0.113,
+     "band_h": 0.188,
+     "cap": [
+      0.92,
+      0.92,
+      0.88
+     ]
+    }
+   }
+  },
+  "depth": 0.2723,
+  "pitch": 0.1272,
+  "top_z": 1.8397,
+  "front_x": 0.5
+ },
+ "seed": 4115778853138146189,
+ "seed_sha256": "f28a44fb5e1c61996fd4f2f9598bbeea6ea0a9b2eabb424f29ac7ad92ec38c7f",
+ "oracle_token_sha256": "5c3b34522d9e8d0ae04725bc217498bea3d955da7547a35718660dc8e6d388ad"
+}

@@ -1,0 +1,52 @@
+{
+ "units": {
+  "u0": {
+   "pot_mass": 2.322,
+   "soup_l": 2.974,
+   "cd": 0.445,
+   "burner_kw": 2.498,
+   "piece_scale": 0.867,
+   "piece_mu": 0.583
+  },
+  "u1": {
+   "pot_mass": 1.415,
+   "soup_l": 2.543,
+   "cd": 0.462,
+   "burner_kw": 2.188,
+   "piece_scale": 0.913,
+   "piece_mu": 0.505
+  },
+  "u2": {
+   "pot_mass": 1.481,
+   "soup_l": 2.872,
+   "cd": 0.684,
+   "burner_kw": 2.027,
+   "piece_scale": 1.104,
+   "piece_mu": 0.454
+  },
+  "u3": {
+   "pot_mass": 2.157,
+   "soup_l": 2.635,
+   "cd": 0.549,
+   "burner_kw": 2.624,
+   "piece_scale": 1.054,
+   "piece_mu": 0.518
+  },
+  "u4": {
+   "pot_mass": 1.47,
+   "soup_l": 2.954,
+   "cd": 0.614,
+   "burner_kw": 3.464,
+   "piece_scale": 0.891,
+   "piece_mu": 0.424
+  },
+  "u5": {
+   "pot_mass": 2.123,
+   "soup_l": 2.604,
+   "cd": 0.579,
+   "burner_kw": 3.383,
+   "piece_scale": 0.937,
+   "piece_mu": 0.486
+  }
+ }
+}

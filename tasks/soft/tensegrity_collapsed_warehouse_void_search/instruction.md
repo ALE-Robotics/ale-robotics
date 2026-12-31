@@ -8,8 +8,10 @@ under a kilogram, which rolls over the floor by winding and unwinding six of its
 and no computer. A program on the team's PC outside the building watches the camera's frames, receives the robot's
 telemetry over the radio, and sends the robot rolling primitives and cable-length targets.
 
-You are the team's robotics engineer. **Write that program.** In each episode the robot is set down on the pad of a
-site your program has never seen, and the program has to:
+You are the team's robotics engineer. Your job has two parts, scored together: **write that program**, and then
+**steer the robot yourself through one graded episode**, live, during this session (the graded episode, below). In
+each episode the robot is set down on the pad of a site your program has never seen, and your program (and you, in the
+graded episode) has to:
 
 1. take the robot to **three search points**, whose coordinates the mission gives, and at each one **stand still for
    the dwell time and then report the point** (an air sampler on the robot takes one reading during the stay; the
@@ -23,11 +25,11 @@ site your program has never seen, and the program has to:
 | path | content |
 |---|---|
 | `~/given/robot_handbook.md` | the robot: dimensions, the numbering of struts, nodes, cables and sensors, the end-cap colours, the rest shape and the faces it stands on, the cable controller, the eleven rolling primitives with their target states and the symmetry table, this robot's measured table of every primitive on a flat floor, what is not guaranteed, every telemetry field with its noise, the IMU frames |
-| `~/given/station_api.md` | the programming interface: every call, its reply fields, errors, budgets, how your program is run, the practice ground's calls and debrief, the wire |
+| `~/given/station_api.md` | the programming interface: every call, its reply fields, errors, budgets, how your program is run, the practice ground's calls and debrief, the wire, the graded episode's calls (section 12) |
 | `~/given/site_briefing.md` | the team's briefing: what is known about a site and what is not, what the ruin is made of, what the camera sees |
 | `~/given/camera_datasheet.md` | the search camera: intrinsics, frames, the depth encoding and its noise, the calibration of its pose |
 | `~/given/calibration_site/` | the practice ground's calibration site: `calibration_site.md` (every dimension), `site_plan.json` (the same as data), `site_plan.png` (the plan) |
-| `~/given/lib/voidcell/` | the client library (`voidcell.client`): the `station` proxy, the launcher, `connect_practice` |
+| `~/given/lib/voidcell/` | the client library (`voidcell.client`): the `station` proxy, the launcher, `connect_practice`; and `voidcell.graded`: `connect_graded` for the graded episode |
 | `~/example/operate.py`, `~/training/run_mission.py` | a minimal program that runs and scores nothing; the tool that runs your submission in a practice episode |
 
 A site's own data (the site rectangle, the pad, the three search points, the camera's calibration, the budgets) come
@@ -51,12 +53,90 @@ passes only inside `station.step(dt)`.
 **The contract** (a submission that breaks it scores 0 on every episode): `operate.py` is a regular file that parses and defines `solve`; importing it under this regime takes at most 120 s of wall clock and 120 s of CPU time (do heavy precomputation inside `solve`, not at module level); the folder is at most 60 MB and holds no file ending in `.pt`, `.pth`, `.onnx`, `.safetensors`, `.ckpt`, `.h5`, `.pb`, `.pkl`, `.npz`, and no training call; your own `.py` files import no networking, process or foreign-function module (`socket`, `ssl`, `urllib`, `http`, `requests`, `asyncio`, `selectors`, `ctypes`, `cffi`, `subprocess`, `pty`, `multiprocessing.connection`, `logging.handlers` and the others listed in `~/given/station_api.md`, section 8), load no module under a computed name, run no computed code (`exec`, `eval` or `compile` of anything but a string literal) and start no other program (`os.system`, `os.exec*`, `os.spawn*`, ...); over the episodes the program makes at least one `step` call, leaves no process behind and holds no network socket.
 <!-- END GENERATED contract -->
 
-Your submission must be final when your session ends: the folder is then copied out of this sandbox and run in a fresh
-one that holds nothing else of yours.
+The program is graded after your session, in a fresh sandbox that holds nothing else of yours (no other file, no
+process you started), and **the program graded is the one frozen when you start the graded episode, or when the start
+window closes if you have not started by then** (below).
+
+## The graded episode
+
+One more episode, which you steer yourself, live: one site of the same hidden set as the program's ten (the same site
+for every run of this task; none of the practice sites), with everything a scored episode has: the same robot,
+station, camera and cable controller, the site's own `mission()`, its simulated time limit, the frame and report
+budgets below, and the same score. It runs in this sandbox, in a service that runs as an account that is not yours,
+behind a unix socket; you drive it with the given client library, from as many short scripts as you like (your
+program's `solve(station)` runs on it unchanged, as `solve(connect_graded())` after `start()`, if you want; a program
+that calls `finish()` at its end ends the graded episode there):
+
+```python
+import sys
+sys.path.insert(0, "/home/user/given/lib")
+from voidcell.graded import connect_graded
+
+station = connect_graded()      # the station proxy of station_api.md on the graded episode, plus start / graded_status / close
+print(station.graded_status())  # started, ended, steps, sim_time, frames_used, the time left in each window
+station.start()                 # ONCE per session: freezes your program, then starts the graded episode
+m = station.mission()           # this site's mission
+f = station.get_frame()
+station.run_primitive("roll_120_120", [0, 3, 5])
+while station.status()["busy"]: # the station's own status() of the cable controller
+    station.step(0.5)
+station.close()                 # disconnects: the episode stays exactly where it is
+```
+
+A later script connects again with `connect_graded()` and goes on from there; `station.finish()` ends the graded
+episode. Every call and code is in `~/given/station_api.md`, section 12.
+
+* **Start once.** `start()` starts the graded episode. It is charged the moment it is accepted, before anything is
+  simulated, and is never refunded: a second `start()` raises `already_started`. Before the start every station call
+  raises `not_started`, `mission()` included; `graded_status()` answers at any time.
+* **The freeze.** Your program freezes at the earlier of two moments: when `start()` is accepted (before the episode is
+  charged), or when the start window closes (below) if you have not started by then. At that moment the service copies
+  your submission folder: that copy is the program graded on the 10 hidden sites, and nothing you change in
+  `/home/user/submission/` afterwards is graded, so nothing you see in the graded episode can go into the program. The
+  copy takes regular files and folders only (symbolic links, special files, files of other accounts, `__pycache__`,
+  folders more than 32 levels deep and names that are not plain UTF-8 text without line breaks are left out), and only
+  within the program's size limit (60 MB, and at most 20,000 entries): over it nothing is copied and the program scores
+  0. If the copy fails, the start is refused and nothing is charged. `start()` and `graded_status()` report what was
+  frozen (`program_frozen`: its status, files and bytes). If the start window closes without a start, the graded
+  episode can no longer be started (it scores 0) and the program frozen then is graded. Only if your session ends
+  before the start window closes, without a start, is the program graded the one in the submission folder when the
+  session ends.
+* **Practice ends at the start.** The moment `start()` is accepted, the practice ground closes for the rest of the
+  session: a practice episode still open then ends (its debrief comes as at any other end), and every later practice
+  connection is answered `practice_closed`. What you built yourself (your scripts, any model of your own) stays yours.
+* **The episode persists.** It lives in the service, not in your connection: a closed connection, or a script that
+  ends or crashes, leaves it where it is. Nothing moves between requests: simulated time passes only inside `step`, so
+  your thinking costs no simulated time, and a command started stays where it is until the next `step`. One client at
+  a time: a second connection raises `StationError` `busy`. A connection that sends nothing for 15 minutes is closed by
+  the service (the episode stays; the proxy connects again by itself on its next call).
+* **Two windows, in wall-clock time.** The start window: `start()` is accepted within 4 hours of the service's start
+  (it starts during the sandbox's setup, a little before your session; `graded_status()["start_window_left_s"]` gives
+  the time left); those 4 hours are for your program and for your preparation of the graded episode alike, and your
+  program freezes when they end at the latest. A later start is refused, and the graded episode then scores 0. The
+  graded window: the episode ends 3 hours after its start (`graded_status()["graded_window_left_s"]`) whatever its
+  state; your thinking time counts against it, simulated time does not.
+* **How it ends.** At `finish()`; when the station ends the episode (its simulated time limit: `step` then returns
+  `done`); when the graded window closes; or when your session ends. In every case it ends the way a scored episode
+  whose program stops at that moment ends: the reports accepted until then are scored, the retrieval is judged where
+  the robot is at that instant, and nothing is simulated afterwards. After the end every call raises `episode_over`
+  (`finish()` answers `{"done": true}`).
+* **What you learn.** What a program would learn in that episode: the replies of `station_api.md` (the mission, frames,
+  telemetry, the controller's status, the replies to commands and reports), and `graded_status()`. Never the score, a
+  credit or a debrief.
+* **Budgets.** The program's budgets below (program time, silence, CPU time; also listed in `mission()["limits"]`) and
+  its contract bound your program in the scored episodes; the graded episode you drive has none of them, only its two
+  windows. Its simulated time limit, its camera frames and its reports per point are a scored episode's.
+* **Memory.** The graded episode's station runs in this sandbox (16 GB in all), beside your own processes and the
+  practice ground: about 1.1 GB, about what one practice episode takes. Keep the total below the limit while the
+  graded episode runs (a service killed for memory ends the episode).
 
 ## How it is graded
 
-Your program is run on **10 hidden sites**, one episode each: patches of the same ruin, each with its own layout,
+Your reward is the mean of two items, each its measured score from 0 to 1: **the program**'s result on the 10 hidden
+sites, and **the graded episode**'s score S. Nothing is divided by a reference value.
+
+**The program** is run on **10 hidden sites**, one episode each (the graded episode's site is one of them; the freeze
+keeps what you see in the graded episode out of the program): patches of the same ruin, each with its own layout,
 openings, ground, lighting, camera pose and search points, none of which you have here. An episode ends when `solve`
 returns or calls `finish()`, when the simulated time limit is reached, or when your program exceeds its program time,
 CPU time or silence budget, breaks the protocol or exits. However an episode ends, the reports accepted until then are
@@ -94,11 +174,13 @@ An episode's score is S = F × (0.05 c₁ + 0.15 c₂ + 0.80 c₃), with one cre
 <!-- END GENERATED score -->
 
 Nothing is subtracted anywhere: touching the rubble costs nothing, the robot cannot be damaged, and a report that
-earns no credit costs only what it replaces. A scored episode tells your program nothing about its credit: the reply
+earns no credit costs only what it replaces. **The graded episode** is scored like one of these episodes, from the
+state it ended in: its S, with no program contract; a failure of the station itself inside the graded episode is not
+scored as your work (the run is then an infrastructure failure). A scored episode tells your program nothing about its credit: the reply
 to a report says only that the report was accepted.
 
 <!-- BEGIN GENERATED reference -->
-Your result is the mean of S over the 10 episodes (0 if the contract is broken). The task's reference program was given each site's true layout and the robot's true pose at every instant; it looks at no camera frame and reads no telemetry, and it commands the same primitives through the same cable controller as your program. On every scored site it stopped within the full-credit distance of each of the three search points, dwelt, reported, and brought the robot back to the retrieval area, in at most 63 % of the simulated time.
+The program's result is the mean of S over the 10 episodes (0 if the contract is broken); the graded episode's is its S. The task's reference program was given each site's true layout and the robot's true pose at every instant; it looks at no camera frame and reads no telemetry, and it commands the same primitives through the same cable controller as your program. On every scored site it stopped within the full-credit distance of each of the three search points, dwelt, reported, and brought the robot back to the retrieval area, in at most 63 % of the simulated time.
 <!-- END GENERATED reference -->
 
 <!-- BEGIN GENERATED pose_source -->
@@ -171,6 +253,8 @@ station and rules as the scored episodes on four sites, none of them a scored si
 Allowance: 30 practice episodes in your whole session, at most 2 running at the same time.
 <!-- END GENERATED practice -->
 
+The practice ground closes for the rest of the session the moment you start the graded episode (above).
+
 The calibration site is surveyed completely, and `~/given/calibration_site/` tells everything in it: a flat floor with
 painted grid lines and four surveyed crosses; a ridge with six openings side by side (three open gaps of different
 widths, a low covered slot, a covered mouth that ends at a back wall, a covered passage); behind the passage a roofed
@@ -203,11 +287,12 @@ With one episode running, the station takes about 0.23 s of wall clock per simul
 - Do not modify the given files in your home directory; the scored episodes use their own copies.
 - Environment facts (harness limits): a single tool call whose input runs above roughly 25-30k tokens is dropped by the
   harness (it is never executed and no error comes back), and a response that reaches the 64k output-token limit is lost
-  and, after at most a few retries, ends the session with whatever is in `/home/user/submission/` at that moment. Write
-  large files in several parts (one function group per write), keep every single response well below that limit, write
-  a first complete submission early and refine it.
+  and, after at most a few retries, ends the session (the graded episode then ends as it stands; the program graded is
+  the frozen one, or, if nothing was frozen yet, the one in `/home/user/submission/` at that moment). Write large files
+  in several parts (one function group per write), keep every single response well below that limit, write a first
+  complete submission early and refine it before you start the graded episode.
 <!-- BEGIN GENERATED session -->
-- Session time: this session is stopped after 4 hours of wall-clock time from its start. A session stopped by that limit is graded on whatever the submission folder holds at that moment, so a file left half-written then is what runs. Note the start time with `date` when you begin, keep a complete submission in place from early on, and end the session yourself (stop working and say that you are done) at least 15 minutes before the limit.
+- Session time: this session is stopped after 7 hours of wall-clock time from its start (the 4-hour start window and the 3-hour graded window). If the session ends while the graded episode is still running, stopped by that limit or ended by you, the episode is scored as it stood after your last request. Note the start time with `date` when you begin; when you are done with the graded episode, finish it (`finish()`) and end the session yourself (stop working and say that you are done).
 
-You have 4 hours. Save your work in `/home/user/submission/` as you go.
+You have 7 hours: up to 4 for the program and your preparation, then up to 3 for the graded episode. Save your work in `/home/user/submission/` as you go; it is frozen when you start the graded episode.
 <!-- END GENERATED session -->

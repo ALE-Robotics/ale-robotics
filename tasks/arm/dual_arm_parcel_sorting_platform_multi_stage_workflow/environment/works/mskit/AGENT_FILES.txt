@@ -1,0 +1,50 @@
+# What of the design side the engineer receives, and where. One item a line ('#' starts a comment):
+#   <path relative to the packages' folder> <destination relative to given/>
+#   generate <module> <folder relative to given/> <the files it writes, relative to given/> ...
+#       (python -m <module> <given>/<folder> writes them)
+#   deliver <path relative to the packages' folder> <stage-key>/<destination relative to works/>
+#       (handed over by the works when that stage opens: gate 01's on_open delivers these lines of stage requirements)
+# A path ending in / stands for every file below that folder. Nothing else of the package is readable by the
+# engineer's account.
+#
+# the station's requirement specification
+mskit/urs.md requirements/urs.md
+mskit/urs.json requirements/urs.json
+# the build standard, the design format, the catalogue with its model files and data sheets
+mskit/standard.md design/standard.md
+mskit/standard.json design/standard.json
+mskit/FORMATS.md design/format.md
+mskit/catalogue/catalogue.json design/catalogue/catalogue.json
+mskit/catalogue/meshes/ design/catalogue/meshes/
+generate mskit.catalogue.sheets design/catalogue/sheets design/catalogue/sheets/index.md design/catalogue/sheets/DM-J4310-2EC.md design/catalogue/sheets/DM-J4310-2EC_V1.2.md design/catalogue/sheets/DM-J4340-2EC.md design/catalogue/sheets/DM-J4340-2EC_V1.1.md design/catalogue/sheets/DM-J4340P-2EC.md design/catalogue/sheets/DM-J8009P-2EC.md design/catalogue/sheets/EE-2F-L.md design/catalogue/sheets/EE-2F-R.md
+#
+# the engineer's checker: the works' own review program (the same reviews as gates 01 and 02, without the three rules
+# the assembly cell judges with its simulator), with the data it reads and the kit's format note; it imports the
+# site's install check from given/tools/msstation/ (the station package's own line)
+deliver mskit/__init__.py requirements/tools/mskit/__init__.py
+deliver mskit/check_design.py requirements/tools/mskit/check_design.py
+deliver mskit/requirements_review.py requirements/tools/mskit/requirements_review.py
+deliver mskit/design_review.py requirements/tools/mskit/design_review.py
+deliver mskit/gateutil.py requirements/tools/mskit/gateutil.py
+deliver mskit/design.py requirements/tools/mskit/design.py
+deliver mskit/compile.py requirements/tools/mskit/compile.py
+deliver mskit/coacd_run.py requirements/tools/mskit/coacd_run.py
+deliver mskit/geometry.py requirements/tools/mskit/geometry.py
+deliver mskit/kitschema.py requirements/tools/mskit/kitschema.py
+deliver mskit/checks02.py requirements/tools/mskit/checks02.py
+deliver mskit/structure.py requirements/tools/mskit/structure.py
+deliver mskit/robotmodel.py requirements/tools/mskit/robotmodel.py
+deliver mskit/sizing.py requirements/tools/mskit/sizing.py
+deliver mskit/handin01.py requirements/tools/mskit/handin01.py
+deliver mskit/standard.py requirements/tools/mskit/standard.py
+deliver mskit/standard.json requirements/tools/mskit/standard.json
+deliver mskit/urs.json requirements/tools/mskit/urs.json
+deliver mskit/KIT_FORMAT.md requirements/tools/mskit/KIT_FORMAT.md
+deliver mskit/catalogue/__init__.py requirements/tools/mskit/catalogue/__init__.py
+deliver mskit/catalogue/sheets.py requirements/tools/mskit/catalogue/sheets.py
+deliver mskit/catalogue/catalogue.json requirements/tools/mskit/catalogue/catalogue.json
+deliver mskit/catalogue/meshes/ requirements/tools/mskit/catalogue/meshes/
+#
+# Never given or delivered: the gates' works side (review01.py, review02.py, gateside.py, child_main.py, cellrules.py: the
+# assembly cell's rules with the cell's planner), the kit
+# store (build_store.py), oracle_source/, tests/, README.md, INTERFACE.md, this file.

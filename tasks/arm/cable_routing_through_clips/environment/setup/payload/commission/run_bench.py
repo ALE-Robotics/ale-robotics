@@ -17,6 +17,17 @@ How the route went you judge from what the cameras show: `--images DIR` saves bo
 every `--every` steps (default: never) and at the end, after the cell has opened the hand and the cable has
 settled. One difference to grading remains: there the controller's home holds the submission folder and nothing
 else, here your real home still exists under its own path.
+
+    /opt/venv/bin/python3 /home/user/commission/run_bench.py --graded [--start] [--steps N] [--finish]
+        [--submission /home/user/submission]
+
+With --graded it runs your controller in the graded episode instead (see the task instruction): with --start it first
+starts the graded episode (once per session: that freezes the submission folder as it is and ends commissioning);
+without it, it continues the episode where it stands, from its latest observation. The controller gets `reset`, then
+`act` with the episode's own step index (not 0 when it continues an episode), with the wire's deadlines (READY within
+120 s, each reply within 30 s); a missed one stops the run with nothing applied for that step, and the episode stays
+where it is. No step is asked twice. It stops when the episode is over, after --steps N steps, or on a wire failure;
+with --finish it then ends the graded episode. It prints the steps it ran and the episode's status, never its credit.
 """
 
 import argparse
@@ -33,7 +44,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from commission.client import Bench, BenchError, decode_image  # noqa: E402
+from commission.client import Bench, BenchError, GradedError, connect_graded, decode_image  # noqa: E402
 
 READY_TIMEOUT, STEP_TIMEOUT, MAX_LINE = 120.0, 30.0, 1 << 22
 PROBE_RATE, IMAGE_COST, BUDGET_PER_EPISODE = 0.01, 0.2, 3600.0 / 20
@@ -172,6 +183,41 @@ def save_images(bench, folder, tag):
             f.write(decode_image(obs[cam]))
 
 
+def run_graded(a):
+    """--graded: the controller in the graded episode (module docstring)."""
+    out, ran, stopped, ctl, g = {"graded": True}, 0, None, None, None
+    try:
+        g = connect_graded()
+        obs = g.start() if a.start else g.observe()
+        ctl = Controller(a.submission)
+        ctl.request({"type": "reset"})
+        while not g.done and obs is not None and not (a.steps and ran >= a.steps):
+            act = ctl.act(int(obs["t"]), obs)
+            if not valid_action(act):
+                raise WireError("malformed action: 8 or 9 finite numbers, the camera bits an integer 0-3, the ninth 0 or 1")
+            obs = g.step(act)
+            ran += 1
+    except WireError as exc:
+        stopped = "the controller's wire failed: {}".format(str(exc)[:200])
+    except GradedError as exc:
+        stopped = "the graded episode's service refused: {}".format(exc)
+    finally:
+        if ctl is not None:
+            ctl.stop()
+        if g is not None:
+            try:
+                if a.finish and not g.done:
+                    g.finish()
+                out["status"] = g.status()
+            except (GradedError, OSError):
+                pass
+            g.close()
+    out.update({"steps_run": ran, "stopped": stopped,
+                "note": "the graded episode: this reports where it stands, never its credit"})
+    print(json.dumps(out, indent=1))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--board", type=int, default=0)
@@ -179,10 +225,16 @@ def main():
     ap.add_argument("--max-steps", type=int, default=0, help="stop after this many steps (0: run to the episode's end)")
     ap.add_argument("--images", default=None)
     ap.add_argument("--every", type=int, default=0)
+    ap.add_argument("--graded", action="store_true", help="run the controller in the graded episode")
+    ap.add_argument("--start", action="store_true", help="with --graded: start the graded episode first (once)")
+    ap.add_argument("--steps", type=int, default=0, help="with --graded: stop after this many steps")
+    ap.add_argument("--finish", action="store_true", help="with --graded: end the graded episode when the run stops")
     a = ap.parse_args()
     if not os.path.isfile(os.path.join(a.submission, "run.sh")):
         print(json.dumps({"error": "no run.sh in {}".format(a.submission)}))
         return 2
+    if a.graded:
+        return run_graded(a)
     out = {"board": a.board}
     rng = random.Random()
     pairs = differed = idle = images = steps = 0
