@@ -1,0 +1,8 @@
+{
+  "metric": "part_pickup_score",
+  "direction": "higher",
+  "value": 0.6208333333333333,
+  "full_at": 0.90,
+  "source": "Own measurement, 2026-12-27 (validate-ac801c93 on commit 88fa36cc2eee, NVIDIA GeForce RTX 4090, PhysX on CPU): privileged reference (solution/solve.sh) under strictly physical grasping on the 6 salted hidden shifts of tests/hidden/shifts.json over tests/verify.py (AF_UNIX-only seccomp, ProbeLock 398/398, 0 aborted shifts, 0 fell_behind). Per-shift scores: 0.65, 0.65, 0.55, 0.60, 0.625, 0.65; mean = 0.6208333333333333.",
+  "note": "part_pickup_score = mean per-part credit (1.0 resting in the tote for >= 3 consecutive steps with no finger contact, 0.5 held for 1 s, 0 lost, -0.5 per disturbed bystander), mean over the 6 salted hidden shifts under strictly physical grasping."
+}
