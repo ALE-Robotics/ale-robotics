@@ -1,0 +1,7 @@
+# endpoint: https://huggingface.co
+# repo: ale-robo/ale-robotics-assets
+# revision: 031c119bac5db0cb86ddfb964379637682a03e1a
+# prefix: tasks/arm/grommet_curtain_threading_and_installation/payload
+f73c014c1c8ccb6b11cd798ba7c5772a3db5bdb2492de11fa612a4935cf9e103  render/ibl.ktx
+607fcc781edf7f439196d2420e05b2d07befe94e9ca72ae6bada92915154e720  render/room.json
+f96bd6499307025b94104702c12705e34780dc9fb0fc096e0303fa1eabdefe3a  render/room.npz
