@@ -8,7 +8,7 @@ Each hidden evaluation episode places the curtain and rod with a fresh planar of
 
 ## Runtime
 
-You have four hours in total with eight CPUs, 32 GiB of memory and one GPU (RTX 4090 or RTX 5090): a 1-hour preparation window (`3,600 s`) to build your autonomous controller and start the live graded episode, plus a 3-hour graded episode window (`10,800 s`) once you start it. The live graded episode service runs in the same sandbox and shares the 32 GiB memory budget; with MuJoCo and its four EGL cameras open, the service peaks at roughly 1.4 GiB of RSS.
+You have four hours in total with eight CPUs, 32 GiB of memory and one GPU (RTX 4090 or RTX 5090): a 1-hour preparation window (`3,600 s`) to build your autonomous controller and start the live graded episode, plus a 3-hour graded episode window (`10,800 s`) once you start it. The live graded episode service runs in the same sandbox and shares the 32 GiB memory budget; with MuJoCo and its four Filament RGB and EGL depth cameras open, the service peaks at roughly 1.9 GiB of RSS.
 
 Separate verification grades the offline program item on the hidden evaluation episodes and scores the live graded episode record. The offline program verification runs under a 2.5-hour wall-clock limit across the hidden episodes, with a 32 s startup `READY` limit, an 8 s per-request deadline, a 1,800 s cumulative controller wall-clock budget per episode, and repeated-step closed-loop checks. Those program-run deadlines and closed-loop probe checks apply only to the offline program item, not to the live graded episode. Send a JSON boolean `true` in the `ok` field when your offline controller acknowledges a reset.
 
@@ -43,6 +43,8 @@ Each observation contains one timestamp, robot feedback, and four synchronized R
 | `cameras` | An object with `head`, `left_wrist`, `right_wrist`, and `global` views. |
 
 Each view includes `rgb` and `depth_mm` as base64-encoded RGB and 16-bit grayscale PNGs. Depth is optical-axis distance in millimetres. Zero means no valid return. The view also supplies its pixel intrinsics `K`, the optical-frame pose `T_world_camera`, and `depth_range_m`. Resolution is 640 × 360 at the head, 424 × 240 at each wrist, and 960 × 720 at the fixed scene camera.
+
+RGB views are rendered with MuJoCo Filament on CPU Vulkan in the furnished sunlit interior room (perimeter furniture stands outside the assembly floor and robot workspace), while depth images are rendered directly from the physics model. Colour frames are not guaranteed bit-identical across runs or CPU architectures; depth, physics, and scoring are deterministic.
 
 The first 20 values of `robot_state` are positions. The next 20 values are velocities, in the same order.
 

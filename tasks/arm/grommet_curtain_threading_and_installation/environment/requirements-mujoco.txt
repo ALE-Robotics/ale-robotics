@@ -1,4 +1,5 @@
 mujoco-core[rendering,usd]==4.0.1
+mujoco-studio==4.0.1
 imgui-bundle==1.93.0
 Pillow==13.0.0
 SciPy==1.18.1

@@ -12,7 +12,7 @@
   "cell_dir": "/opt/arb-curtain/cell",
   "cell_sha256": {
     "curtain_session.py": "fd55d9eb8ad614eb1b5c0c83b66a43fab8051b2bbae8fea87241be645fa650ba",
-    "eval_scene.py": "5048bb78c5e3c7ffc8219d79647f35f58202d16f6265cfb623e579d3d39b9596",
+    "eval_scene.py": "0fbb73e624349092513a345b9b4113ecc4245fa891a8874ca0701ac4d7f9dfd3",
     "curtain_scoring.py": "9532ca6c5c7e7edffeacd0a9a9e6f18e77c3474f78cd0c796472b37b76d538fa",
     "grader_config.json": "db27714b950c120a04a9bef0ad4f6c178e52af42ba6129b2d277fbecb585dfd3"
   },
@@ -24,6 +24,10 @@
   "env": {
     "MUJOCO_GL": "egl",
     "PYTHONPATH": "/opt/curtain",
+    "CURTAIN_RENDER_DIR": "/opt/curtain/render",
+    "VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+    "LP_NUM_THREADS": "8",
+    "MESA_SHADER_CACHE_DISABLE": "1",
     "OPENBLAS_NUM_THREADS": "1",
     "OMP_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",

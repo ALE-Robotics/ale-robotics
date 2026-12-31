@@ -139,6 +139,7 @@ class EvalCurtainScene(CurtainScene):
             raise ValueError("The four RGBD cameras require EvalCurtainScene(robot=True)")
 
         from mujoco_robot import DESCRIPTION
+        import curtain_render
 
         streams = json.loads((DESCRIPTION / "calibration.json").read_text())["streams"]
         model = self.model
@@ -146,30 +147,33 @@ class EvalCurtainScene(CurtainScene):
         options = mujoco.MjvOption()
         options.geomgroup[3] = 0
         with ExitStack() as stack:
+            fil_view = curtain_render.open_view(model)
+            stack.callback(fil_view.close)
             renderers = {}
             cameras = {}
-            for name, (rgb, depth) in RGBD_STREAMS.items():
-                index = model.camera(rgb).id
+            for name, (rgb_cam, depth) in RGBD_STREAMS.items():
+                index = model.camera(rgb_cam).id
                 w, h = map(int, model.cam_resolution[index])
                 if (w, h) not in renderers:
-                    renderers[w, h] = stack.enter_context(mujoco.Renderer(model, height=h, width=w))
+                    renderer = stack.enter_context(mujoco.Renderer(model, height=h, width=w))
+                    renderer.enable_depth_rendering()
+                    renderers[w, h] = renderer
                 scale_x, scale_y = [w, h] / model.cam_sensorsize[index]
                 fx, fy, px, py = model.cam_intrinsic[index]
                 intrinsics = np.array([[fx * scale_x, 0., w / 2 + px * scale_x],
                                        [0., fy * scale_y, h / 2 - py * scale_y],
                                        [0., 0., 1.]])
                 limits = tuple(streams[depth]["range_m"]) if depth else GLOBAL_DEPTH_RANGE_M
-                cameras[name] = (index, renderers[w, h], intrinsics, limits)
+                cameras[name] = (rgb_cam, index, renderers[w, h], w, h, intrinsics, limits)
 
             def capture():
                 mujoco.mj_copyState(model, self.data, snapshot, mujoco.mjtState.mjSTATE_INTEGRATION)
                 mujoco.mj_fwdPosition(model, snapshot)
                 mujoco.mj_comVel(model, snapshot)
                 views = {}
-                for name, (index, renderer, intrinsics, (lo, hi)) in cameras.items():
+                for name, (rgb_cam, index, renderer, w, h, intrinsics, (lo, hi)) in cameras.items():
+                    rgb = fil_view.render(rgb_cam, snapshot, w, h)
                     renderer.update_scene(snapshot, camera=index, scene_option=options)
-                    renderer.disable_depth_rendering()
-                    rgb = renderer.render()
                     renderer.enable_depth_rendering()
                     depth = renderer.render()
                     valid = np.isfinite(depth) & (lo <= depth) & (depth <= hi)
