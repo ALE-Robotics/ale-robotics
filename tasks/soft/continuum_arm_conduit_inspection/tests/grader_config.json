@@ -1,0 +1,4 @@
+{
+  "step_timeout_s": 5.0,
+  "probe_pass_fraction": 0.35
+}
