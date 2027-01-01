@@ -1,0 +1,16 @@
+{
+  "episode": "hidden_01",
+  "seed": 7858358988625617681,
+  "seed_sha256": "ba5944e51eaa2ca5511b922a2227adc5565b1ed90f7ba12319d1fb936190ad98",
+  "oracle_token_sha256": "442e9213244ec1a8863dc561d5b72ccb2050e01bfc22508dbc2786602e85e355",
+  "layout": {
+    "id": "hidden_01",
+    "seed": 7858358988625617681,
+    "dx": 0.0163,
+    "dy": -0.0596,
+    "dyaw": 0.0,
+    "rod_dx": -0.0334,
+    "rod_dy": -0.0252,
+    "rod_dyaw": -0.0556
+  }
+}

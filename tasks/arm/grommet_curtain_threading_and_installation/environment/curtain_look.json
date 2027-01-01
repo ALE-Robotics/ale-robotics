@@ -1,0 +1,87 @@
+{
+  "format": "curtain-look/1",
+  "note": "Filament CPU Vulkan look for arm/grommet_curtain_threading_and_installation fitted against 48 OVRTX path-traced references across all four agent cameras (head, left_wrist, right_wrist, global).",
+  "exposure_scale": 1.0,
+  "ibl": {
+    "file": "ibl.ktx",
+    "intensity": 28000.0
+  },
+  "lamps": [
+    {
+      "type": "point",
+      "name": "pendant_fill",
+      "pos": [-1.40, 0.00, 2.72],
+      "color": [1.0, 0.98, 0.95],
+      "candela": 22000.0,
+      "bulb": 0.18,
+      "range": 12.0,
+      "shadow": false
+    },
+    {
+      "type": "point",
+      "name": "window_daylight",
+      "pos": [-0.35, 0.00, 2.78],
+      "color": [0.96, 0.98, 1.0],
+      "candela": 26000.0,
+      "bulb": 0.30,
+      "range": 12.0,
+      "shadow": false
+    },
+    {
+      "type": "point",
+      "name": "back_bounce",
+      "pos": [-2.80, 0.00, 2.40],
+      "color": [1.0, 0.99, 0.97],
+      "candela": 14000.0,
+      "bulb": 0.25,
+      "range": 12.0,
+      "shadow": false
+    }
+  ],
+  "headlight": {
+    "lux": 0.0
+  },
+  "room": {
+    "albedo_gain": 1.0,
+    "roughness_scale": 1.0,
+    "metallic_scale": 1.0,
+    "specular": 0.45,
+    "emissive": 0.0,
+    "cast_shadow": false,
+    "classes": {
+      "default": {},
+      "floor":    { "gain": 1.10, "specular": 0.40 },
+      "wall":     { "gain": 1.18, "specular": 0.20 },
+      "ceiling":  { "gain": 1.10, "specular": 0.15 },
+      "trim":     { "gain": 1.05, "specular": 0.35 },
+      "sill":     { "gain": 1.10, "specular": 0.40 },
+      "exterior": { "gain": 1.35, "specular": 0.20 },
+      "prop":     { "gain": 1.10, "specular": 0.35 },
+      "sky":      { "unlit": [0.92, 0.95, 0.99] }
+    }
+  },
+  "model_materials": {
+    "curtain_skin_gain": 1.15,
+    "robot_gain": 1.0
+  },
+  "filament_numeric": {
+    "filament.ao.enabled": 1,
+    "filament.bloom.enabled": 0,
+    "filament.vignette.enabled": 0,
+    "filament.shadows.type": 0,
+    "filament.dithering.enabled": 0
+  },
+  "filament_text": {
+    "filament.cg.tone_mapping": "filmic",
+    "filament.dithering.type": "none"
+  },
+  "render": {
+    "post_processing": true,
+    "shadows": false,
+    "reflections": false,
+    "clear_color": [0.90, 0.94, 0.98],
+    "supersample": 1,
+    "lavapipe_threads": 8,
+    "supersample_by_camera": {}
+  }
+}
