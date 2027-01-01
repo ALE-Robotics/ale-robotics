@@ -1110,6 +1110,12 @@
     "spec_hash": "sha256:16b5ee03ed62063b1ff07888516a11716b724570c514a0a14a05b9d66b48ae3a"
   },
   {
+    "content_digest": "sha256:f925a98d8dfbe2870c1e8d5d6e77f7319c3cf609edefa1a05db43673c3293a6d",
+    "since": "2027-01-01T02:21:26Z",
+    "slug": "grommet_curtain_threading_and_installation",
+    "spec_hash": "sha256:c482d75c091756c6795daf374116a7fcd289e6c8365c5f8b07c0ea344fa161e6"
+  },
+  {
     "content_digest": "sha256:e884cbe22192f2edf0fe9f768422e3b70407c102da9809d6c7687480d4811228",
     "since": "2026-12-03T05:07:18Z",
     "slug": "hazard_bay_build",
